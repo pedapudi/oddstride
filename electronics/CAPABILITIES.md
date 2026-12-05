@@ -4,6 +4,16 @@ Audit date: 2026-12-03. Audience: the robot owner and an electronics designer re
 
 The rework fixes serious faults, but it also reduces motor outlet capacity, accessory power, connection flexibility and diagnostic information. Several reductions remain in the circuit files after decisions to restore them. Passing the existing verifiers does not establish compliance with those newer decisions.
 
+## Logic connector update · 2026-12-04
+
+| Interface | Current circuit capability |
+|---|---|
+| Two camera USB-C ports | D29 specifies 15 W at 5 V, 3 A per port simultaneously. Both external TPS259470A switches remain fitted. The two camera loads and 3 A computer load total 9 A on bank 2. The PCB copper has not qualified this rating. |
+| Four limb A expansion ports and one supervisor port | Pin 7 is electrically open under L48. Pin 2 carries 3.3 V. The four limb A ports have a 50 mA modeled accessory load each, drawn from the clean 3.3 V supply. |
+| Four limb B expansion ports | Pin 2 exposes the module-local 3.3 V rail with a 50 mA modeled accessory load per port. Pin 7 carries D0. |
+
+The previous two-port reduction to 7.5 W per camera is part of the December 3 audit below. The current revision, component values and open qualification items are in [the logic notes](layout/logic/NOTES.md) and [per-port capability table](logic/switch_ratings.csv).
+
 ## Evidence and verdicts
 
 In the tables, **A** means `source/architecture-v8.6.md`, **N** means `source/netlist-v8.6.py`, and **B** means `source/bom-panel.csv`. Thus `N:550` identifies a source file and its line, not a review assertion. Other references give the complete relative filename and line. Repeated channels are grouped when their circuits and ratings are identical.
@@ -329,3 +339,9 @@ Not checked:
 - LiPo runtime/charging corners or firmware correctness.
 
 Existing SPICE/CAN/thermal model conclusions were read, but not independently reproduced or accepted as measurements. Prices, current stock, availability and assembly quotations were not requalified.
+
+### Logic board owner cuts, 2026-12-04
+
+L49–L56 supersede the options for the screw terminals, USB role switch, motor-bus joins and supervisor buttons in the comparison tables. The Orange Pi Zero 3W serves as USB host over a USB-A to USB-C cable. It receives up to 3 A through the separate protected header. Both peripheral USB-C ports retain 15 W and 3 A offers. A laptop can replace the Orange Pi data connection. The main 5 V and CAN supply contacts are described in the logic placement notes.
+
+Motor buses 1–4 are independent. Each has a fixed 77.65 Ω at the board and 240 Ω at the last motor. The supervisor retains its internal CAN-FD controller and exchanges motor traffic with the limb modules. The OLED I2C port and supervisor reset remain. The backup cell uses a protected 1S LiPo on a keyed GH2. The Orin feed retains its eFuse and blade fuse. Its 7.02 A upper current limit exceeds the blade's 6.00 A life-margined value at 60 °C. [Logic changes](logic/CHANGES.md) · [Circuit decisions](logic/DECISIONS.md)

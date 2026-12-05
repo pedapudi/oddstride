@@ -1,14 +1,14 @@
 {
-  "temperature_c": 100,
+  "temperature_c": 130,
   "ambient_c": 40,
-  "cell_mm": 0.1,
+  "cell_mm": 0.2,
   "plating_um": 18,
   "dc": [
     {
       "net": "VBAT_AUX",
       "paths": [
         {
-          "name": "link-to-brick-vin",
+          "name": "link-to-buck",
           "source": [
             "J_LINK.1",
             "J_LINK.2",
@@ -17,43 +17,90 @@
             "J_LINK.10"
           ],
           "sink": [
-            "U_ISO_12V.1"
+            "Q_BUCK_HS.5"
           ],
-          "amps": 30.0
+          "amps": 9.5
         }
       ]
     },
     {
-      "net": "ISO_VINN",
+      "net": "BUCK_SW",
       "paths": [
         {
-          "name": "brick-vinn-to-mosfet",
+          "name": "switch-to-inductor",
           "source": [
-            "U_ISO_12V.3"
+            "Q_BUCK_LS.5"
           ],
           "sink": [
-            "Q_BRICK.3"
+            "L_BUCK.1"
           ],
-          "amps": 30.0
+          "amps": 20.0
         }
       ]
     },
     {
-      "net": "PWR_GND",
+      "net": "BUCK_LS_SOURCE",
       "paths": [
         {
-          "name": "mosfet-to-link-return",
+          "name": "low-side-to-shunt",
           "source": [
-            "Q_BRICK.2"
+            "Q_BUCK_LS.1",
+            "Q_BUCK_LS.2",
+            "Q_BUCK_LS.3"
           ],
           "sink": [
-            "J_LINK.4",
-            "J_LINK.7",
-            "J_LINK.11",
-            "J_LINK.12",
-            "J_LINK.15"
+            "R_BUCK_CS.1"
           ],
-          "amps": 15.0
+          "amps": 15.918367346938776
+        }
+      ]
+    },
+    {
+      "net": "BUCK_RAW",
+      "paths": [
+        {
+          "name": "inductor-to-disconnect",
+          "source": [
+            "L_BUCK.2"
+          ],
+          "sink": [
+            "Q_OVP_FWD.5"
+          ],
+          "amps": 20.0
+        }
+      ]
+    },
+    {
+      "net": "OVP_COMMON",
+      "paths": [
+        {
+          "name": "between-disconnect-fets",
+          "source": [
+            "Q_OVP_FWD.1",
+            "Q_OVP_FWD.2",
+            "Q_OVP_FWD.3"
+          ],
+          "sink": [
+            "Q_OVP.1",
+            "Q_OVP.2",
+            "Q_OVP.3"
+          ],
+          "amps": 20.0
+        }
+      ]
+    },
+    {
+      "net": "OVP_SENSE",
+      "paths": [
+        {
+          "name": "disconnect-to-shunt",
+          "source": [
+            "Q_OVP.5"
+          ],
+          "sink": [
+            "R_OVP_CS.1"
+          ],
+          "amps": 20.0
         }
       ]
     },
@@ -63,7 +110,7 @@
         {
           "name": "supply-to-logic-fuse",
           "source": [
-            "U_ISO_12V.8"
+            "R_OVP_CS.2"
           ],
           "sink": [
             "U_LOGIC_EFUSE.1",
@@ -72,37 +119,122 @@
             "U_LOGIC_EFUSE.16",
             "U_LOGIC_EFUSE.25"
           ],
-          "amps": 14.444444444444445
+          "amps": 12.63
         },
         {
           "name": "supply-to-usb-fuse",
           "source": [
-            "U_ISO_12V.8"
+            "R_OVP_CS.2"
           ],
           "sink": [
             "U_USBC_EFUSE.5"
           ],
-          "amps": 4.9523809523809526
+          "amps": 3.37
         },
         {
           "name": "supply-to-fan1-fuse",
           "source": [
-            "U_ISO_12V.8"
+            "R_OVP_CS.2"
           ],
           "sink": [
             "U_FAN_EFUSE_1.5"
           ],
-          "amps": 3.3015873015873014
+          "amps": 2.0
         },
         {
           "name": "supply-to-fan2-fuse",
           "source": [
-            "U_ISO_12V.8"
+            "R_OVP_CS.2"
           ],
           "sink": [
             "U_FAN_EFUSE_2.5"
           ],
-          "amps": 3.3015873015873014
+          "amps": 2.0
+        }
+      ]
+    },
+    {
+      "net": "GND",
+      "paths": [
+        {
+          "name": "buck-to-link",
+          "source": [
+            "R_BUCK_DAMP_2.2",
+            "C_BUCK_HOT.2",
+            "C_BUCK_HF_1.2",
+            "C_BUCK_HF_2.2",
+            "C_BUCK_HF_3.2",
+            "C_BUCK_HF_4.2",
+            "C_BUCK_HF_5.2",
+            "C_BUCK_HF_6.2",
+            "C_BUCK_HF_7.2",
+            "C_BUCK_HF_8.2",
+            "C_BUCK_HF_9.2",
+            "C_BUCK_HF_10.2",
+            "C_BUCK_HF_11.2",
+            "C_BUCK_HF_12.2",
+            "C_BUCK_HF_13.2",
+            "C_BUCK_HF_14.2",
+            "C_BUCK_HF_15.2"
+          ],
+          "sink": [
+            "J_LINK.4",
+            "J_LINK.7",
+            "J_LINK.11",
+            "J_LINK.12",
+            "J_LINK.15"
+          ],
+          "amps": 9.5
+        },
+        {
+          "name": "logic-return",
+          "source": [
+            "J_UMBILICAL_PDN_XT60.2"
+          ],
+          "sink": [
+            "R_BUCK_CS.2"
+          ],
+          "amps": 12.63
+        },
+        {
+          "name": "fan1-return",
+          "source": [
+            "J_PDN_NOCTUA_FAN_1.1"
+          ],
+          "sink": [
+            "R_BUCK_CS.2"
+          ],
+          "amps": 2.0
+        },
+        {
+          "name": "fan2-return",
+          "source": [
+            "J_PDN_NOCTUA_FAN_2.1"
+          ],
+          "sink": [
+            "R_BUCK_CS.2"
+          ],
+          "amps": 2.0
+        },
+        {
+          "name": "usb-stage1-return",
+          "source": [
+            "U_PDN_PD_1.2"
+          ],
+          "sink": [
+            "R_BUCK_CS.2"
+          ],
+          "amps": 1.685
+        },
+        {
+          "name": "usb-stage2-return",
+          "source": [
+            "U_PDN_PD_2.2"
+          ],
+          "sink": [
+            "R_BUCK_CS.2"
+          ],
+          "amps": 1.685
         }
       ]
     },
@@ -139,7 +271,7 @@
           "sink": [
             "U_PDN_PD_1.1"
           ],
-          "amps": 3.0
+          "amps": 1.685
         },
         {
           "name": "usb-fuse-to-stage2",
@@ -149,68 +281,7 @@
           "sink": [
             "U_PDN_PD_2.1"
           ],
-          "amps": 3.0
-        }
-      ]
-    },
-    {
-      "net": "LOGIC_GND",
-      "paths": [
-        {
-          "name": "xt60-return",
-          "source": [
-            "J_UMBILICAL_PDN_XT60.2"
-          ],
-          "sink": [
-            "U_ISO_12V.4"
-          ],
-          "amps": 14.444444444444445
-        },
-        {
-          "name": "usb1-return",
-          "source": [
-            "J_PDN_USBC_PD_1.A1",
-            "J_PDN_USBC_PD_1.A12",
-            "J_PDN_USBC_PD_1.B1",
-            "J_PDN_USBC_PD_1.B12"
-          ],
-          "sink": [
-            "U_ISO_12V.4"
-          ],
-          "amps": 2.4761904761904763
-        },
-        {
-          "name": "usb2-return",
-          "source": [
-            "J_PDN_USBC_PD_2.A1",
-            "J_PDN_USBC_PD_2.A12",
-            "J_PDN_USBC_PD_2.B1",
-            "J_PDN_USBC_PD_2.B12"
-          ],
-          "sink": [
-            "U_ISO_12V.4"
-          ],
-          "amps": 2.4761904761904763
-        },
-        {
-          "name": "fan1-return",
-          "source": [
-            "J_PDN_NOCTUA_FAN_1.1"
-          ],
-          "sink": [
-            "U_ISO_12V.4"
-          ],
-          "amps": 3.3015873015873014
-        },
-        {
-          "name": "fan2-return",
-          "source": [
-            "J_PDN_NOCTUA_FAN_2.1"
-          ],
-          "sink": [
-            "U_ISO_12V.4"
-          ],
-          "amps": 3.3015873015873014
+          "amps": 1.685
         }
       ]
     },
@@ -259,7 +330,7 @@
           "sink": [
             "J_PDN_NOCTUA_FAN_1.2"
           ],
-          "amps": 4.0
+          "amps": 2.0
         }
       ]
     },
@@ -338,7 +409,7 @@
           "sink": [
             "J_PDN_NOCTUA_FAN_2.2"
           ],
-          "amps": 4.0
+          "amps": 2.0
         }
       ]
     },
@@ -373,177 +444,14 @@
       ]
     }
   ],
-  "series": [
-    {
-      "name": "J_LINK to XT60.1",
-      "amps": 17.5,
-      "chain": [
-        {
-          "path": "link-to-brick-vin",
-          "amps": 11.6
-        },
-        {
-          "path": "brick-vinn-to-mosfet",
-          "amps": 11.6
-        },
-        {
-          "path": "mosfet-to-link-return",
-          "amps": 11.6
-        },
-        {
-          "ref": "Q_BRICK",
-          "ohm": 0.0015,
-          "amps": 11.6,
-          "heat": false
-        },
-        {
-          "path": "supply-to-logic-fuse"
-        },
-        {
-          "path": "logic-fuse-to-xt60"
-        }
-      ]
-    },
-    {
-      "name": "J_LINK to USB-C 1 worst VBUS contact",
-      "amps": 4.0,
-      "chain": [
-        {
-          "path": "link-to-brick-vin",
-          "amps": 11.6
-        },
-        {
-          "path": "brick-vinn-to-mosfet",
-          "amps": 11.6
-        },
-        {
-          "path": "mosfet-to-link-return",
-          "amps": 11.6
-        },
-        {
-          "ref": "Q_BRICK",
-          "ohm": 0.0015,
-          "amps": 11.6,
-          "heat": false
-        },
-        {
-          "path": "supply-to-usb-fuse"
-        },
-        {
-          "path": "usb-fuse-to-stage1"
-        },
-        {
-          "path": "stage1-to-shunt"
-        },
-        {
-          "ref": "R_PD1_CS",
-          "ohm": 0.01,
-          "amps": 4.0,
-          "heat": false
-        },
-        {
-          "path": "shunt-to-usb1"
-        }
-      ]
-    },
-    {
-      "name": "J_LINK to USB-C 2 worst VBUS contact",
-      "amps": 4.0,
-      "chain": [
-        {
-          "path": "link-to-brick-vin",
-          "amps": 11.6
-        },
-        {
-          "path": "brick-vinn-to-mosfet",
-          "amps": 11.6
-        },
-        {
-          "path": "mosfet-to-link-return",
-          "amps": 11.6
-        },
-        {
-          "ref": "Q_BRICK",
-          "ohm": 0.0015,
-          "amps": 11.6,
-          "heat": false
-        },
-        {
-          "path": "supply-to-usb-fuse"
-        },
-        {
-          "path": "usb-fuse-to-stage2"
-        },
-        {
-          "path": "stage2-to-shunt"
-        },
-        {
-          "ref": "R_PD2_CS",
-          "ohm": 0.01,
-          "amps": 4.0,
-          "heat": false
-        },
-        {
-          "path": "shunt-to-usb2"
-        }
-      ]
-    }
-  ],
+  "series": [],
   "thermal": {
-    "cell_mm": 0.5,
+    "cell_mm": 0.8,
     "h_w_m2k": 10,
     "k_fr4": 0.3,
-    "sources": [
-      {
-        "ref": "U_ISO_12V",
-        "w": 21
-      },
-      {
-        "ref": "U_PDN_PD_1",
-        "w": 4
-      },
-      {
-        "ref": "U_PDN_PD_2",
-        "w": 4
-      },
-      {
-        "ref": "U_LOGIC_EFUSE",
-        "w": 0.8
-      }
-    ]
+    "sources": [],
+    "max_rise_c": 90
   },
-  "isolation": [
-    {
-      "name": "Motor side to logic side",
-      "a": [
-        "+5V_LINK",
-        "AUX_EN",
-        "ISO_VINN",
-        "LINK_LOOP",
-        "PDN_PRI_I2C_SCL",
-        "PDN_PRI_I2C_SDA",
-        "PWR_GND",
-        "VBAT_AUX"
-      ],
-      "b": [
-        "+12V_*",
-        "CUT_REF",
-        "FAN*",
-        "IMON_*",
-        "LED_12V_A",
-        "LOGIC_*",
-        "NOCTUA_FAN*",
-        "PDN_ISOB_*",
-        "PDN_ISO_*",
-        "PDN_PD*",
-        "USBC_*",
-        "USB_*",
-        "unconnected-*"
-      ],
-      "min_mm": 2.5,
-      "min_through_mm": 2.5
-    }
-  ],
   "loops": [
     {
       "name": "MPQ4242B stage 1 input",
@@ -592,25 +500,9 @@
   ],
   "rails": [
     {
-      "name": "12 V at brick output",
-      "net": "+12V_SUP",
-      "ref_net": "LOGIC_GND",
-      "load": [
-        "U_ISO_12V.8"
-      ],
-      "auto_caps": false,
-      "caps": [
-        "C_ISO12_OUT_1",
-        "C_ISO12_OUT_2",
-        "C_ISO12_OUT_B",
-        "C_ISO12_OUT_C",
-        "C_ISO12_OUT_D"
-      ]
-    },
-    {
       "name": "USB-C stage 1 output before the shunt",
       "net": "PDN_PD1_VOUT",
-      "ref_net": "LOGIC_GND",
+      "ref_net": "GND",
       "load": [
         "U_PDN_PD_1.3"
       ],
@@ -624,7 +516,7 @@
     {
       "name": "USB-C stage 2 output before the shunt",
       "net": "PDN_PD2_VOUT",
-      "ref_net": "LOGIC_GND",
+      "ref_net": "GND",
       "load": [
         "U_PDN_PD_2.3"
       ],

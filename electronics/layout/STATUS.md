@@ -61,3 +61,18 @@ STATUS 21:16 Computer power board (76 x 142): DRC 0 errors, 0 parity, 9 open (4 
 STATUS 21:58 Computer power board (76 x 142): finish_pdn2.py closed the last 9 opens by hand copper (PD2_PS In2 trunk, IMON lane, SDA via-in-pad and B hop, 5 ground islands via-in-pad); KiCad DRC 0 errors / 0 unconnected / 0 parity, rule table unchanged at 8 of 56.
 22:03 pdn: closing pass: opens 25 (>10, reported with causes; 17 S-band logic, 5 U_BAT_MON move, 3 scriptable), DRC 0 err/0 parity/35 warn; 60 A copper rise RAW 5.1 PROT 6.8 DRAIN 5.7 VBUS 10.2 GND 10.2 K PASS; 100 A/10 s 17.7 K (reused); min-cut 48.4/37.0/38.9/34.1/41.4 mm; brake drain 11.9 PASS, AUX 4.0 and PROT link feed 7.5 FAIL
 STATUS 22:41 pdn: The restored board has 25 open connections, 0 DRC errors, 0 parity issues and 4.0 mm of 2 oz-equivalent VBAT_AUX copper.
+STATUS 22:51 Logic: The circuit revision is incomplete and unrouted, with 79 opens, 6 DRC errors, 36 warnings and 0 parity errors on the previous copper, 0/4 pairs passing on the new board and 0/59 power cases solved after 15 terminal failures.
+STATUS 23:02 pdn: The adopted board has 0 open connections, 0 DRC errors, 0 parity issues and 13.8 mm of 2 oz-equivalent VBAT_AUX copper.
+STATUS 23:13 breakout6: The 4.60 mm keep-outs, legends and fiducials pass parity DRC and the far-outlet temperature rise is 8.01 K.
+STATUS 23:13 pdn2: The stage ground vias, two-ended e-fuse feeds and assembly markings pass parity DRC and the modeled peak without brick heat is 137.75 °C.
+STATUS 23:15 pdn: The GH4 board has 0 open connections, 0 DRC errors, 0 parity issues and 13.8 mm of 2 oz-equivalent VBAT_AUX copper.
+STATUS 23:21 pdn2: The L4 USB4105 trim clears all eight drill-to-pad checks at 0.200095 mm and passes schematic-parity DRC.
+STATUS 23:38 Logic: L47 and L48 are implemented and the single routing pass stopped with 345 opens, 7 DRC errors, 138 warnings, 0 parity discrepancies, 4/54 power cases passing and 1/4 USB pairs passing.
+STATUS 23:54 pdn: The review changes are in a draft board while hardware clearances, local routing and the copper paths are being checked.
+STATUS 00:12 pdn: The return cut was traced to the north brake corridor, and a new mounting position beside the precharge bank is being verified.
+STATUS 00:16 pdn: The review board has 0 open connections, 0 DRC errors, 0 parity issues and 13.8 mm of 2 oz-equivalent VBAT_AUX copper.
+STATUS 00:47 Logic: L49–L56 are implemented and the board stopped with 207 opens, 0 DRC errors, 197 warnings, 0 parity discrepancies, 1/50 power cases passing and 3/4 USB pair checks passing.
+STATUS 01:10 Logic: L57–L60 circuit edits are recorded and local routing stopped at 218 opens, 0 DRC errors, 221 warnings, 0 parity discrepancies, 1/49 power cases passing and 3/4 USB pair checks passing.
+STATUS 01:37 Logic: D81–D83 circuit checks pass and the revised board has 100 opens, 0 DRC errors, 102 warnings, 0 parity discrepancies, 4/4 USB pair checks and 5/39 power cases passing.
+STATUS 02:16 Logic: The power-plane trial has 238 opens, 0 rule errors, 245 warnings and 0 parity discrepancies with 11 of 39 power cases and all four USB pairs passing, so the working PCB retains its 100-open copper and the circuit is unchanged.
+STATUS 02:41 Logic: Orin latch-off and supervisory re-arm are routed, with 96 opens, 0 rule errors, 102 warnings, 0 parity discrepancies, 557 of 557 circuit checks, four of four USB pairs and five of 39 power cases passing, while D85 still needs the motor-core off request and hardware timeouts.

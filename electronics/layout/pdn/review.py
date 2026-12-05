@@ -9,6 +9,7 @@ sys.path.insert(0, str(E / 'tools'))
 from common import *  # noqa
 from shapely.geometry import Point, box
 from shapely.ops import unary_union
+from finish_pdn import trace_shape
 
 W, H = 130, 116
 HS = (23.5, 22.5, 86.5, 82.5)            # heatsink keep-free area on the underside (63 x 60)
@@ -16,6 +17,10 @@ POSTS_BAT = ['P_BAT_PLUS', 'P_BAT_MINUS']
 POSTS_LINK = ['P_OUT_PLUS', 'P_OUT_MINUS', 'P_OUT_MINUS_2']
 HS_PARTS = ['Q_ID_1', 'Q_ID_2', 'R_SHUNT', 'Q_HS_1', 'Q_HS_2', 'Q_CHOP']   # D79: 2+2
 PRECISION = ['U_REF', 'U_CHOP_REF', 'R_OV_TOP', 'R_OV_T2', 'R_OV_BOT', 'R_CB_B', 'R_CB_T2', 'R_CR_T2']
+LIVE = {'VBAT_RAW', 'VBAT_PROT', 'HS_DRAIN_NODE', 'VBUS_MOTOR', 'VBAT_AUX',
+        'BRAKE_POS', 'BRAKE_DRAIN', 'PCH_DRAIN', 'ID_VS', 'ID_GATE', 'MASTER_SRC',
+        'HS_VIN_KELVIN', 'HS_SENSE_KELVIN', 'HS_GATE_COMMON', 'HS_GATE_Q1',
+        'HS_GATE_Q2', 'HS_BST', 'PCH_GATE', 'PCH_GATE_Q'}
 COLORS = dict(BATIN='#d62728', HOTSWAP='#ff7f0e', SEQ='#2ca02c', PRECHARGE='#8c564b', MOTORBUS='#9467bd',
               LIMB='#17becf', CHOPPER='#e377c2', AUX='#1f77b4', MONITOR='#bcbd22', CAN='#7f7f7f', MOUNT='#000000')
 
@@ -40,6 +45,21 @@ def body_box(footprint):
                mm(max(r.GetRight() for r in outlines)), mm(max(r.GetBottom() for r in outlines)))
 
 
+def copper_objects(board):
+    # The union across all layers preserves the nearest copper boundary to
+    # hardware, regardless of which layer carries that copper.
+    for t in board.GetTracks():
+        yield t.GetNetname(), trace_shape(t)
+    for z in board.Zones():
+        for layer in LAYERS:
+            if not z.GetIsRuleArea() and z.IsOnLayer(layer):
+                yield z.GetNetname(), shape(z.GetFilledPolysList(layer))
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p.GetAttribute() != pcb.PAD_ATTRIB_NPTH and p.IsOnLayer(pcb.F_Cu):
+                yield p.GetNetname(), pad_shape(p, pcb.F_Cu)
+
+
 def rules(c, b):
     fps = {f.GetReference(): f for f in b.GetFootprints()}
     cy = {r: courtyard(f) for r, f in fps.items()}
@@ -57,11 +77,10 @@ def rules(c, b):
         add(f'{r}: no part within 14.5 mm of centre (7.5 mm around pad)', not bad, bad)
         add(f'{r}: pad and standoff (7.5 mm) outside heatsink area', not Point(xy(fps[r])).buffer(7.5).intersects(hs), round(Point(xy(fps[r])).buffer(7.5).distance(hs), 2))
     for r in POSTS_LINK:
-        zone7 = Point(xy(fps[r])).buffer(7.5); zone14 = Point(xy(fps[r])).buffer(14.5)
-        bad7 = [o for o in fps if o not in POSTS_LINK and cy[o].intersects(zone7)]
-        bad14 = [o for o in fps if o not in POSTS_LINK and cy[o].intersects(zone14)]
-        add(f'{r}: no part within 7.5 mm of centre', not bad7, bad7)
-        add(f'{r}: parts within 14.5 mm of centre (info)', True, bad14)
+        center = Point(xy(fps[r]))
+        bad = sorted((round(center.distance(cy[o]), 2), o) for o in fps
+                     if o not in POSTS_LINK and center.distance(cy[o]) < 14.5)
+        add(f'{r}: no part within 14.5 mm of centre (7.5 mm around pad)', not bad, bad)
     pl = [xy(fps[r]) for r in POSTS_LINK]
     add('link pads vector PLUS->MINUS (0,+23)', abs(pl[1][0]-pl[0][0]) < .01 and abs(pl[1][1]-pl[0][1]-23) < .01, (round(pl[1][0]-pl[0][0], 3), round(pl[1][1]-pl[0][1], 3)))
     add('link pads vector MINUS->MINUS_2 (0,+23)', abs(pl[2][0]-pl[1][0]) < .01 and abs(pl[2][1]-pl[1][1]-23) < .01, (round(pl[2][0]-pl[1][0], 3), round(pl[2][1]-pl[1][1], 3)))
@@ -96,6 +115,24 @@ def rules(c, b):
     far.sort()
     add('C_HS_TMR >= 10 mm from plugs, clips, holes, posts', far[0][0] >= 10, far[:3])
     add('C_HS_TMR >= 10 mm from board edge', edge >= 10, round(edge, 2))
+    for ref in ('C_HS_TMR', 'R_HS_TMR'):
+        add(f'{ref} outside the heatsink keep-out', not hs.intersects(cy[ref]), '')
+    copper = [(net, geom) for net, geom in copper_objects(b) if not geom.is_empty]
+    for prefix, count, required, nets in (('H_MOUNT_', 8, 4.6, None), ('H_HEATSINK_M3_', 4, 4.5, LIVE)):
+        for index in range(1, count + 1):
+            ref = f'{prefix}{index}'
+            center = Point(xy(fps[ref]))
+            radius, net = min((center.distance(geom), net) for net, geom in copper if nets is None or net in nets)
+            if nets is not None and any(z.GetZoneName() == f'{ref} insulated fastener clearance' for z in b.Zones()):
+                pe = max(mm(p.GetSize().x) / 2 for p in fps[ref].Pads())
+                gap = radius - max(pe, 2.75)
+                add(f'{ref} insulated fastener gap >= 1.0 mm', gap >= 1, [round(gap, 3), net])
+            else:
+                add(f'{ref} copper radius >= {required:.1f} mm', radius >= required, [round(radius, 3), net])
+    bus_copper = [geom for net, geom in copper if net in ('VBAT_RAW', 'VBAT_PROT', 'HS_DRAIN_NODE', 'VBUS_MOTOR')]
+    for ref in ('C_HS_TMR', 'R_HS_TMR'):
+        hit = any(cy[ref].intersection(geom).area > 1e-6 for geom in bus_copper)
+        add(f'{ref} clear of main-path copper', not hit, '')
     dr = math.dist(xy(fps['R_HS_TMR']), xy(fps['C_HS_TMR']))
     add('R_HS_TMR beside C_HS_TMR (<=4 mm)', dr <= 4, round(dr, 2))
     # Fuse clips: 13.5 mm apart on one line, fuse outline centred.
@@ -114,6 +151,14 @@ def rules(c, b):
         add(f'{r} near LM2903B (<=15 mm)', dd <= 15, round(dd, 2))
     dd = min(math.dist(xy(fps['U_PDN_TEMP']), xy(fps[u])) for u in ['U_CMP_A', 'U_CMP_B', 'U_CMP_C', 'U_CMP_MID'])
     add('TMP1075 away from LM2903B (>=10 mm)', dd >= 10, round(dd, 2))
+    temp = fps['U_PDN_TEMP']
+    temp_ground = pad_shape(next(p for p in temp.Pads() if p.GetNumber() == '4'))
+    thermal_plane = [shape(z.GetFilledPolysList(pcb.F_Cu)) for z in b.Zones()
+                     if z.GetNetname() == 'PWR_GND' and z.IsOnLayer(pcb.F_Cu)]
+    direct_contact = any(g.intersection(temp_ground).area > .01 for g in thermal_plane)
+    temp_gap = min(cy['U_PDN_TEMP'].distance(cy[r]) for r in ('Q_HS_1', 'Q_HS_2'))
+    add('TMP1075 within 3 mm of hot-swap FET courtyard', temp_gap <= 3, round(temp_gap, 2))
+    add('TMP1075 pin 4 joins top ground pour directly', direct_contact, direct_contact)
     for r in ['Q_DONE_SNS', 'R_DONE_T', 'R_DONE_PU']:
         dd = math.dist(xy(fps[r]), xy(fps['U_PDN_IO_EXP']))
         add(f'{r} beside U_PDN_IO_EXP (<=8 mm)', dd <= 8, round(dd, 2))
@@ -122,18 +167,23 @@ def rules(c, b):
         x0, y0, x1, y1 = cy[r].bounds; return dict(W=x0, N=y0, E=W-x1, S=H-y1)
     for r, e in [('J_BRAKE_DUMP', 'W'), ('J_LINK', 'E'), ('J_BAT_MID', None), ('J_ESTOP_SCREW', None), ('J_MASTER_PWR_SCREW', None),
                  ('SW_ONBOARD_ARM', None), ('SW_ONBOARD_MASTER_PWR', None), ('LED_MASTER', None), ('LED_5V', None), ('J_CAN5V_OUT', None)]:
+        if r == 'J_CAN5V_OUT' and r not in fps:
+            continue
         ed = edge_of(r); side = e or min(ed, key=ed.get)
         add(f'{r} at {side} edge (<=3 mm)', ed[side] <= 3, round(ed[side], 2))
     # The eastern grip can extend past the board edge. Check the occupied
-    # component bodies on the two sides of the installed upright plug.
-    x0, y0, x1, y1 = body_box(fps['J_CAN5V_OUT']).bounds
-    for side, strip in (('W', box(x0 - 10, y0, x0, y1)), ('E', box(x1, y0, x1 + 10, y1))):
-        blocked = sorted(r for r, fp in fps.items() if r != 'J_CAN5V_OUT' and not cy[r].is_empty
-                         and strip.intersection(body_box(fp)).area > 1e-6)
-        add(f'J_CAN5V_OUT: 10 mm hand space at {side} body face', not blocked, blocked)
+    # component bodies beside the legacy upright plug when present.
+    if 'J_CAN5V_OUT' in fps:
+        x0, y0, x1, y1 = body_box(fps['J_CAN5V_OUT']).bounds
+        for side, strip in (('W', box(x0 - 10, y0, x0, y1)), ('E', box(x1, y0, x1 + 10, y1))):
+            blocked = sorted(r for r, fp in fps.items() if r != 'J_CAN5V_OUT' and not cy[r].is_empty
+                             and strip.intersection(body_box(fp)).area > 1e-6)
+            add(f'J_CAN5V_OUT: 10 mm hand space at {side} body face', not blocked, blocked)
     # Mounting holes: screw within 40 mm of each plug/terminal, 25 mm of none here.
     mounts = [xy(fps[f'H_MOUNT_{i}']) for i in range(1, 9)]
     for r in ['J_BRAKE_DUMP', 'J_LINK', 'J_BAT_MID', 'J_ESTOP_SCREW', 'J_MASTER_PWR_SCREW', 'J_CAN5V_OUT']:
+        if r == 'J_CAN5V_OUT' and r not in fps:
+            continue
         dd = min(math.dist(xy(fps[r]), m) for m in mounts)
         add(f'{r}: screw within 40 mm', dd <= 40, round(dd, 1))
     return res

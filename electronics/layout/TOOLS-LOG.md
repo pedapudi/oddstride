@@ -9,3 +9,4 @@
 21:39 pdn route.py: --open-from <drc.json> (default off; needs keep_tracks) is a finisher that joins only the unconnected item pairs of a KiCad DRC report, keeping all copper: pad to pad, track, via or zone fill within 8 mm; used once after the bulk run instead of a second full route
 22:17 pdn route.py: --open-from now connects existing track and via endpoints so preserved routed islands can be joined.
 22:39 pdn route.py: --open-from fills the routed board in memory to keep its project settings and netclasses.
+2026-12-05 Logic: common.shape repairs invalid KiCad fill outlines with coincident bridge edges before computing the reference-plane envelope.

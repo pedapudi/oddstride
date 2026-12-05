@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Simulates a dead short on the 12 V wiring and shows the current the 12 V supply sees. Run: python3 sim_short.py
 
-Question: does the Jetson limiter (TPS259814A) cut off before the supply (Murata MPQ0125V3NBC) passes the 26 A where it may shut off?
+Question: does the Orin limiter (TPS259814L) cut off before the supply (Murata MPQ0125V3NBC) passes the 26 A where it may shut off?
 Model: 12.24 V supply behind a series R and L, 528 uF (-20 %) at its output, cable R and L, this board's input capacitors,
 the limiter as a switch that opens after its response time, then the short's own R and L.
 Datasheet (SLVSGG6D 6.5, 6.6): limit 5.73 to 7.02 A with our resistors; fast trip 170 to 242 % of it; 640 ns response is TYPICAL, no maximum is given.

@@ -5,6 +5,12 @@ Datasheet numbers sit next to each check. A check that depends on an unmeasured 
 import csv, math, os, re, sys, itertools
 import pcbnew
 from collections import Counter
+from soft_off import delay_limits, held_enable
+from soft_power import (ACTUATOR_IDLE_A, C_MAX, TIMER_C_F, TIMER_CURRENT_A, V_MAX,
+                        failed_fet_pulse, healthy_tracking_slope, power_limits,
+                        ramp_duration, regulated_current, stalled_cutoff_s, tracking_bias)
+from pisi_ratings import (TIMER_CAP_RATIO, TIMER_HOT_INSULATION_OHM, TIMER_RES_TOL,
+                          gate_parallel, timer_bounds, timer_seconds)
 HERE=os.path.dirname(os.path.abspath(__file__))
 rd=lambda f:list(csv.DictReader(open(f'{HERE}/{f}')))
 BRK=f'{HERE}/breakout'; rdb=lambda f:list(csv.DictReader(open(f'{BRK}/{f}'))) if os.path.exists(f'{BRK}/{f}') else []
@@ -148,17 +154,23 @@ SH=(Rs*.99*.988,Rs*1.01*1.012)   # 1 % and 200 ppm/K over 60 K (shunt datasheet)
 ck('J1: short-circuit trip, lowest (A); over the highest overload trip',vmin/SH[1],145); ck('J1: short-circuit trip, highest (A; FET pulse 1200)',vmax/SH[0],None,400)
 vo=11.9*R('R_HS_SET')/R('R_HS_IWRN'); io=(vo*.98-.002)/SH[1],(vo*1.02+.002)/SH[0]; print(f'   overload trip {io[0]:.0f} to {io[1]:.0f} A, nominal {vo/Rs:.0f} (datasheet: 25 mV level within 2 mV, resistors 1 % each)')
 ck('J1: overload trip, lowest (A): 100 A must always pass, with 10 % room',io[0],110); ck('J1: overload trip, highest (A), under the 150 A main fuse',io[1],None,150); flag('J1: one overload setting, no jumper','JP_LIMIT' not in P and 'R_HS_IWRN2' not in P and sorted(q for q,d in ref_pads.items() if 'HS_IWRN' in d.values())==['R_HS_IWRN','U_HOTSWAP'] and ref_pads['R_HS_IWRN']=={'1':'HS_IWRN','2':G})
-CT=C('C_HS_TMR'); TOL_=(.8*.85*.95,1.2); RTM=R('R_HS_TMR') if 'R_HS_TMR' in P else 1e12
-RI=100/(CT*1e6)*1e6; RIH=RI/10   # Samsung sheet CL32A227MQVNNNE: 100 Mohm x uF at 25 C and 6.3 V, 1 min. The sheet gives no hot figure; ten times less when hot is a guess
-wt=lambda c,i,vt,r:-r*c*math.log(1-vt/(i*r)) if i*r>vt else 9e9
-TOCL=wt(CT*TOL_[0],91e-6,1.03,RTM); TOCH=wt(CT*TOL_[1],73e-6,1.2,par(RTM,RIH)); TOCB=wt(CT*TOL_[1],73e-6,1.3,par(RTM,RIH)); TOC25=wt(CT*TOL_[1],73e-6,1.2,par(RTM,RI))
+timer_refs = [r for r in P if r == 'C_HS_TMR' or r.startswith('C_HS_TMR_')]
+CT = sum(C(r) for r in timer_refs)
+RTM = R('R_HS_TMR')
+hot_r = par(RTM * (1 - TIMER_RES_TOL), TIMER_HOT_INSULATION_OHM)
+TOCL, TOCB = timer_bounds(CT, RTM)
+TOCH = timer_seconds(CT * TIMER_CAP_RATIO[1], 73e-6, 1.2, hot_r)
+TOC25 = timer_seconds(CT * 1.10, 73e-6, 1.2, RTM * (1 - TIMER_RES_TOL))
 # TPS48111: 73 to 91 uA; fault flag at 1.03 to 1.2 V (cuts DONE through FAULT_N); chip's own turn-off at 1.112 to 1.3 V
-print(f'   D42: overload wait {TOCL:.2f} to {TOC25:.2f} s (25 C leak), {TOCH:.2f} s (hot leak, guess), {TOCB:.2f} s if only the chip itself acts; nominal {wt(CT,82e-6,1.1,par(RTM,RI)):.1f} s')
-flag('F3: 100k across the overload capacitor (sheet, latch-off wiring: a trip resets when DONE goes low)',ref_pads.get('R_HS_TMR')=={'1':'HS_TMR','2':G} and abs(RTM-1e5)<1 and ref_pads['C_HS_TMR']=={'1':'HS_TMR','2':G})
-ck('F3: retry charge cannot reach the trip level: 3.3 uA x 100k (V; 1.112)',3.3e-6*RTM,None,1.112*.5)
-ck('F2, F3: the trip is guaranteed: lowest charge current into 100k and the hot leak (V; 1.3 is the highest trip level)',73e-6*par(RTM,RIH),1.3*1.3)
+print(f'   D42: overload wait {TOCL:.2f} to {TOCB:.2f} s with hot leakage allowance, nominal {timer_seconds(CT,82e-6,1.1,RTM):.1f} s')
+flag('F3: the specified reset resistor is across every overload capacitor',
+     ref_pads.get('R_HS_TMR') == {'1': 'HS_TMR', '2': G} and abs(RTM - 39e3) < 1
+     and all(ref_pads[r] == {'1': 'HS_TMR', '2': G} for r in timer_refs))
+ck('F3: retry charge cannot reach the 1.112 V trip level',3.3e-6*RTM*(1+TIMER_RES_TOL),None,1.112*.5)
+ck('F2, F3: lowest charge current with hot leakage still reaches the 1.3 V trip level',73e-6*hot_r,1.3*1.3)
 ck('D42: overload wait, shortest (s)',TOCL,1.5); ck('D42: overload wait, longest (s), under what the transistors allow at 177 A (about 7 s, 90 C start, 2.1 J/K: guess)',max(TOCH,TOCB),None,7)
-flag('D42: the overload capacitor is ceramic (a leaky one would stop the timer)','X5R' in P['C_HS_TMR']['value'] or 'X7R' in P['C_HS_TMR']['value'])
+flag('D42: the overload timer uses four specified 125 C X7R capacitors',
+     len(timer_refs) == 4 and all(P[r]['mpn'] == 'CL32B476KPJNNWE' for r in timer_refs))
 flag('F2: no untested substitute is named for the overload capacitor; the placement rule is in the notes','C412252' not in P['C_HS_TMR']['notes'] and 'C_HS_TMR: within 15 mm of U_HOTSWAP pin 9' in NOTES)
 ck('D42: shunt heat at the highest current that can last (W; 12 W part steady)',(vmax/SH[0])**2*Rs,None,12)
 # C5, F6: transistors at the highest short trip. Busiest transistor carries 1.3 times its share; 2.1 J/K local heat mass (guess); 0.4 K/W junction to case; 90 C start; 57 K is 85 K over the 1.5 margin
@@ -237,16 +249,61 @@ openitem(f'D42: an RS04 at rated torque and top speed may need {_ST("RS04"):.1f}
 for q in [x['name'] for x in MI.values() if x['status']=='unverified']: openitem(f'unverified motor input: {q} = {MI[q]["value"]} {MI[q]["unit"]} ({MI[q]["source"]})')
 openitem('100 A copper and via heat is not simulated (2.8 times the 60 A case); needs the layout')
 print('-- precharge: see sim.py for the runs (spice)')
-flag('B1-1: the precharge transistor source is on the motor rail, which is the gate reference (SRC); the resistors are on its drain side',{ref_pads['Q_PCH'][p] for p in('2','3','5','6','7')}=={'VBUS_MOTOR'} and {ref_pads['Q_PCH'][p] for p in('4','8')}=={'PCH_DRAIN'} and all(ref_pads[f'R_PCH_{k}']=={'1':'VBAT_PROT','2':'PCH_DRAIN'} for k in(1,2,3,4)) and ref_pads['U_HOTSWAP']['13']=='VBUS_MOTOR')
+flag('D85: precharge source remains on the motor rail and the pulse shunt is on the drain side',
+     {ref_pads['Q_PCH'][p] for p in ('2','3','5','6','7')} == {'VBUS_MOTOR'}
+     and {ref_pads['Q_PCH'][p] for p in ('4','8')} == {'PCH_DRAIN'}
+     and ref_pads['R_PCH_CS'] == {'1':'VBAT_PROT','2':'PCH_DRAIN'}
+     and ref_pads['U_HOTSWAP']['13'] == 'VBUS_MOTOR'
+     and all(f'R_PCH_{n}' not in P for n in range(1, 5)))
+flag('D85: TPS2490 senses the divided shunt drop and owns the gate',
+     P['U_PCH_LIMIT']['mpn'] == 'TPS2490DGSR'
+     and ref_pads['U_PCH_LIMIT'] == {'1':'WIN','2':'PCH_REF','3':'PCH_PROG','4':'PCH_TIMER',
+                                    '5':G,'6':'','7':'PCH_OUT','8':'PCH_GATE',
+                                    '9':'PCH_SENSE','10':'VBAT_PROT'}
+     and ref_pads['R_PCH_SENSE_TOP'] == {'1':'VBAT_PROT','2':'PCH_SENSE'}
+     and ref_pads['R_PCH_SENSE'] == {'1':'PCH_DRAIN','2':'PCH_SENSE'}
+     and ref_pads['R_PCH_G'] == {'1':'PCH_GATE','2':'PCH_GATE_Q'})
+flag('D85: TPS2490 OUT has a local 100 V negative-transient clamp',
+     P['D_PCH_OUT']['lcsc']=='C42394245' and R('R_PCH_OUT')==560
+     and ref_pads['R_PCH_OUT']=={'1':'VBUS_MOTOR','2':'PCH_OUT'}
+     and ref_pads['D_PCH_OUT']=={'1':'PCH_OUT','2':G})
+flag('D85: the ramp comparator can discharge the existing precharge window and latch the stall',
+     P['U_SOFT_CMP']['mpn'] == 'TLV1702AIDGKR'
+     and tuple(ref_pads['U_SOFT_CMP'][str(i)] for i in (1,2,3,4,8))
+         == ('PCH_STALL','PCH_SCORE','PCH_TIMER',G,'+5V_PRI')
+     and ref_pads['R_PCH_SCORE'] == {'1':'VBUS_DIV','2':'PCH_SCORE'}
+     and ref_pads['R_PCH_BIAS'] == {'1':'PCH_SCORE','2':'+5V_PRI'}
+     and ref_pads['R_PCH_STALL_PU'] == {'1':'+5V_PRI','2':'PCH_STALL'}
+     and ref_pads['Q_PCH_LATCH'] == {'1':'PCH_STALL','2':G,'3':'VCW'})
 SEQB=all(P[u]['mpn']=='LM2903BIDR' for u in('U_CMP_MID','U_CMP_A','U_CMP_B','U_CMP_C')); IBS=50e-9 if SEQB else 400e-9; CWK=.7   # input current out of one comparator pin, over temperature (TI SLCS005AH 5.6; onsemi LM393). CWK: one capacitor minimum, -30 %
 flag('S1: the four start-logic comparators are LM2903B',SEQB)
 REARM=lambda v5,c:(lambda f:-R('R_CW_T')*.99*C('C_WIN')*c*math.log(1-(VR[0]-OFFC)/f))(v5+IBS*R('R_CW_T'))
 ck('C2: wait before the window can re-open: 5.35 V rail, input current, capacitor -30 % (s)',REARM(5.35,CWK),3)
 _s=open(f'{HERE}/sim.py').read(); flag('C2: the simulation uses the same capacitor minimum and input current',"CWMIN=.7" in _s and 'IBS=' in _s and 'b>=slow*1e3' in _s)
-NP=sum(x.startswith('R_PCH_') and P[x]['value'].startswith('10ohm') for x in P); Rpc=10/NP; flag('C4: four power resistors are counted, not the gate resistor',NP==4)
 _w=re.search(r'^def winT\(.*$',_s,re.M)[0]; _wn=dict(val=lambda r_:R(r_) if r_.startswith('R_') else C(r_),math=math,log=math.log); exec(_w,_wn); tw_min=_wn['winT'](.99,CWK,4.75,0,2.5*1.0055+.009); flag('Round 12 review: both programs use one shortest precharge window (4.75 V rail, reference +0.55 %, 9 mV)','winT(.99,CWMIN,4.75,0,2.5*1.0055+.009)' in _s and abs(tw_min-R('R_CW_DIS')*.99*C('C_WIN')*CWK*math.log((4.75-4.75*R('R_CW_DIS')*.99/(R('R_CW_DIS')*.99+R('R_CW_T')))/(2.5*1.0055+.009-4.75*R('R_CW_DIS')*.99/(R('R_CW_DIS')*.99+R('R_CW_T')))))<1e-9); kw=R('R_CW_DIS')/(R('R_CW_DIS')+R('R_CW_T')); v9=5.35+IBS*R('R_CW_T'); vf9=5.35*kw+IBS*R('R_CW_DIS'); TWMAX=R('R_CW_DIS')*1.01*C('C_WIN')*1.2*math.log((v9-vf9)/(VR[0]-OFFC-vf9)); print(f'   longest precharge window {TWMAX*1e3:.0f} ms, shortest {tw_min*1e3:.2f} ms')
-ck('precharge tau at 4 mF x4 vs window min (s)',Rpc*1.1*4e-3*4,None,tw_min)
-openitem('precharge resistor pulse power is above any published test of that part; bench test it')
+sense_network = tuple(R(r) for r in ('R_PCH_CS','R_PCH_SENSE_TOP','R_PCH_SENSE'))
+i_lo, i_nom, i_hi = regulated_current(*sense_network)
+pch_peak, pch_energy, pch_i2t, pch_i2t_limit, pch_width = failed_fet_pulse(*sense_network)
+bias_ohm = R('R_PCH_BIAS')
+normal_junction, short_junction, hot_soa, short_energy, edge_time, short_soa = (
+    power_limits(i_hi, sense_network[0], bias_ohm, C_MAX))
+ck('D85: high-current normal edge duration (s)', edge_time, None, .010)
+ck('D85: stalled-ramp start allowance (V)', tracking_bias(bias_ohm)[0], 0)
+ck('D85: hot short-pulse SOA margin', short_soa, 1.15)
+ck('D85: slowest 5.32 mF ramp at 0.48 A standby (s)', ramp_duration(V_MAX,C_MAX,ACTUATOR_IDLE_A,i_lo),
+   None, min(.5,tw_min))
+ck('D85: healthy rail score slope (V/s)', healthy_tracking_slope(C_MAX,i_lo,bias_ohm),
+   TIMER_CURRENT_A[1]/TIMER_C_F[0])
+ck('D85: stalled rail cutoff in regulation (s)',stalled_cutoff_s(bias_ohm),None,.010)
+ck('D85: normal-ramp junction upper bound (C)',normal_junction,None,150)
+ck('D85: shorted-rail junction upper bound (C)',short_junction,None,150)
+ck('D85: normal-ramp hot SOA margin',hot_soa,1.15)
+flag('D85: modelled failed-short pulse applies to the selected Vishay element',
+     P['R_PCH_CS']['mpn']=='PAC500001008FAC000' and sense_network==(1,39,1000))
+ck('D85: failed-short Q_PCH, shunt pulse integral at 90 C (A2s)',pch_i2t,None,pch_i2t_limit)
+ck('D85: failed-short divider resistor peak at full pack voltage (W)',
+   V_MAX**2/(sense_network[2]*.983),None,4)
+openitem('D85: bench check motor capacitance, standby draw, 90 C ramp and stalled-rail cutoff. Inspect the upright resistor lead forming and body clearance.')
 openitem('FET heat figures use one FET carrying all the current and a modeled short; bench test it')
 print('-- gates')
 print('-- chopper')
@@ -254,29 +311,38 @@ tb=R('R_CB_T1')+R('R_CB_T2'); HB=R('R_CHOP_HYS'); bb=par(R('R_CB_B'),HB); ta=R('
 def ratio(a,b,c,d): return (b/(a+b)) and (d/(c+d))/(b/(a+b))
 rlo,rhi=1e9,0
 TP=.002   # 0.1 % parts plus 0.1 % heat drift on the four named legs (25 ppm/K x 40 K), 1 % on the small series part
+HBTOL=.01 + 200e-6*60  # hysteresis resistor tolerance and 60 K temperature change
 flag('chopper legs are 0.1 %',all('0.1%' in P[x]['value'] for x in('R_CB_T1','R_CB_T2','R_CB_B','R_CR_T','R_CR_B')))
-for s in itertools.product((-1,1),repeat=5):
-    tt=R('R_CB_T1')*(1+s[0]*TP)+R('R_CB_T2')*(1+s[1]*TP); bb1=par(R('R_CB_B')*(1+s[2]*TP),HB); t2=R('R_CR_T')*(1+s[3]*TP)+R('R_CR_T2')*(1+s[3]*TOL); b2=ba*(1+s[4]*TP)
+for s in itertools.product((-1,1),repeat=6):
+    tt=R('R_CB_T1')*(1+s[0]*TP)+R('R_CB_T2')*(1+s[1]*TP); bb1=par(R('R_CB_B')*(1+s[2]*TP),HB*(1+s[5]*HBTOL)); t2=R('R_CR_T')*(1+s[3]*TP)+R('R_CR_T2')*(1+s[3]*TOL); b2=ba*(1+s[4]*TP)
     x=(b2/(t2+b2))/(bb1/(tt+bb1)); rlo=min(rlo,x); rhi=max(rhi,x)
 kr=ba/(ta+ba); VIO=.004 if P['U_CHOP_COMP']['mpn']=='LM2903BIDR' else .009; IBI=50e-9 if P['U_CHOP_COMP']['mpn']=='LM2903BIDR' else 400e-9   # offset and input current over temperature; LM2903B: TI SLCS005AH 5.6. LM393 9 mV, 400 nA
 OFF=lambda vb:VIO/(vb*kr)   # over temperature, at the real sense voltage
 hys=14.3*(par(tb,bb)/(R('R_CHOP_HYS')))*(tb+bb)/bb
+hys_max=(15.8-.7)*tb*(1+TP)/(HB*(1-HBTOL))
 RBI=par(R('R_CB_T1')+R('R_CB_T2'),par(R('R_CB_B'),HB)); BIAS=2*IBI*RBI   # two inputs on the node; current flows out of the pins, so it lowers the level
-FX=[(5.0*(1+d*.001)+d*VIO-(BIAS if d<0 else 0))*(1+((R('R_CB_T1')*(1+a*TP)+R('R_CB_T2')*(1+b*TP))/par(R('R_CB_B')*(1+c_*TP),HB))) for a,b,c_,d in itertools.product((-1,1),repeat=4)]   # REF5050I: 0.05 %, 3 ppm/K, hysteresis and ageing, rounded to 0.1 %; comparator offset and input current
+FX=[(5.0*(1+d*.001)+d*VIO-(BIAS if d<0 else 0))*(1+((R('R_CB_T1')*(1+a*TP)+R('R_CB_T2')*(1+b*TP))/par(R('R_CB_B')*(1+c_*TP),HB*(1+e*HBTOL)))) for a,b,c_,d,e in itertools.product((-1,1),repeat=5)]   # REF5050I: 0.05 %, 3 ppm/K, hysteresis and ageing, rounded to 0.1 %; comparator offset and input current
 FXL,FXH=min(FX),max(FX); FXN=5*(1+tb/bb); print(f'   input current shifts the fixed level down by {BIAS*(1+tb/bb)*1e3:.0f} mV at the rail'); print(f'   fixed brake level {FXL:.2f} to {FXH:.2f} V, nominal {FXN:.2f}')
 print(f'   chopper turn-on = battery x ({rlo:.4f} .. {rhi:.4f}); hysteresis {hys:.2f} V')
-ck('lowest turn-on above battery at 30 V (V) beats hysteresis',30*(rlo-OFF(30)-1)-hys,0.0)
+ck('lowest turn-on above battery at 30 V (V) beats hysteresis',30*(rlo-OFF(30)-1)-hys_max,0.0)
 ck('G3: 10S over-voltage trip above the highest brake level, for overshoot (V)',OV10[0]-42*(rhi+OFF(42)),2.0)
 ck('highest turn-on for a 10S pair at 42 V',42*(rhi+OFF(42)),None,MOT-1)
 TRK=lambda v:(v*(rlo-OFF(v)),v*(rhi+OFF(v)))
-ck('J2: brake always starts below the 60 V limit, whatever the pack (V)',FXH,None,MOT-.05); ck('J2: brake never on at a full 14S pack plus 0.3 V ripple (V)',min(FXL,TRK(V14LIM)[0]),V14LIM+.3); ck('J2: once on, the brake lets go above a full 14S pack (V)',FXL-hys,V14LIM)
+ck('J2: brake always starts below the 60 V limit, whatever the pack (V)',FXH,None,MOT-.05); ck('J2: brake never on at a full 14S pack plus 0.3 V ripple (V)',min(FXL,TRK(V14LIM)[0]),V14LIM+.3); ck('J2: once on, the brake lets go above a full 14S pack (V)',FXL-hys_max,V14LIM)
 ck('J2: tracking level, highest, over the battery (ratio)',rhi,None,1.03)
 ck('J2: nominal order: brake, then cutoff (V between them)',ovn-FXN,.4)
 for v in(42.0,50.4,54.6,56.4,58.8): print(f'   pack {v} V: brake starts at {min(FXL,TRK(v)[0]):.2f} to {min(FXH,TRK(v)[1]):.2f} V')
 flag('J2: brake wiring: either comparator half pulls CHOP_N low; the driver inverts it; hysteresis comes from the driver output',{k:v for k,v in ref_pads['U_CHOP_COMP'].items()}=={'1':'CHOP_N','2':'VBUS_SNS','3':'VRAW_SNS','4':G,'5':'REF_CHOP','6':'VBUS_SNS','7':'CHOP_N','8':'VCHOP'} and ref_pads['U_CHOP_DRV']=={'1':'VCHOP','2':G,'3':'VCHOP','4':'CHOP_N','5':'CHOP_DRV_OUT'} and ref_pads['R_CHOP_HYS']=={'1':'CHOP_DRV_OUT','2':'VBUS_SNS'} and ref_pads['R_CHOP_PULLUP']=={'1':'VCHOP','2':'CHOP_N'} and sorted(q for q,d in ref_pads.items() if 'CHOP_N' in d.values())==['R_CHOP_PULLUP','U_CHOP_COMP','U_CHOP_DRV'])
-flag('J2: fixed level reference and the two dividers',P['U_CHOP_REF']['mpn']=='REF5050IDR' and ref_pads['U_CHOP_REF']=={'1':'','2':'VCHOP','3':'','4':G,'5':'','6':'REF_CHOP','7':'','8':''} and ref_pads['C_CHOP_REF']=={'1':'REF_CHOP','2':G} and ref_pads['R_CB_T1']=={'1':'VBUS_MOTOR','2':'CB_A'} and ref_pads['R_CB_T2']=={'1':'CB_A','2':'VBUS_SNS'} and ref_pads['R_CB_B']=={'1':'VBUS_SNS','2':G} and ref_pads['R_CR_T']=={'1':'VBAT_RAW','2':'VRAW_M'} and ref_pads['R_CR_T2']=={'1':'VRAW_M','2':'VRAW_SNS'} and ref_pads['R_CR_B']=={'1':'VRAW_SNS','2':G})
+flag('J2: fixed level reference and the two dividers',P['U_CHOP_REF']['mpn']=='REF5050IDR' and ref_pads['U_CHOP_REF']=={'1':'','2':'VCHOP','3':'','4':G,'5':'','6':'REF_CHOP','7':'','8':''} and ref_pads['C_CHOP_REF']=={'1':'REF_CHOP','2':'CHOP_REF_ESR'} and ref_pads['R_CHOP_REF_ESR']=={'1':'CHOP_REF_ESR','2':G} and R('R_CHOP_REF_ESR')==1 and cnt['CHOP_REF_ESR']==2 and ref_pads['R_CB_T1']=={'1':'VBUS_MOTOR','2':'CB_A'} and ref_pads['R_CB_T2']=={'1':'CB_A','2':'VBUS_SNS'} and ref_pads['R_CB_B']=={'1':'VBUS_SNS','2':G} and ref_pads['R_CR_T']=={'1':'VBAT_RAW','2':'VRAW_M'} and ref_pads['R_CR_T2']=={'1':'VRAW_M','2':'VRAW_SNS'} and ref_pads['R_CR_B']=={'1':'VRAW_SNS','2':G})
+flag('J2: fast brake bypass lies across the diode cathode rail after the fuse and power ground',
+     all(ref_pads[f'C_BRAKE_HF_{i}']=={'1':'BRAKE_POS','2':G}
+         and C(f'C_BRAKE_HF_{i}')>=4.7e-6 and '100V X7R' in P[f'C_BRAKE_HF_{i}']['value']
+         for i in (1,2)) and ref_pads['D_BRAKE_FREEWHEEL']['2']=='BRAKE_POS'
+     and set(ref_pads['XF_BRAKE_2'].values())=={'BRAKE_POS'})
 flag('J2: brake light and expander input follow the driver output',ref_pads['Q_LED_CHOP']=={'1':'CHOP_DRV_OUT','2':G,'3':'CHOP_LED_SINK'} and sorted(q for q,d in ref_pads.items() if 'CHOP_LED_SINK' in d.values())==['LED_CHOP','Q_LED_CHOP','R_CHOP_LEDPU','U_PDN_IO_EXP'])
-ck('J2: comparator sink current at 15.8 V (mA; 0.4 V is promised at 4 mA)',15.8/R('R_CHOP_PULLUP')*1e3,None,4); ck('J2: reference capacitor (uF; datasheet 1 to 100)',C('C_CHOP_REF')*1e6,1,100)
+ck('J2: comparator sink current at 15.8 V (mA; 0.4 V is promised at 4 mA)',15.8/R('R_CHOP_PULLUP')*1e3,None,4); ck('J2: reference capacitor nominal (uF; REF5050I datasheet 1 to 50)',C('C_CHOP_REF')*1e6,1,50)
+flag('Round 2: REF5050 has an input bypass to ground at its supply',
+     ref_pads['C_CHOP_REFIN']=={'1':'VCHOP','2':G} and 1e-6<=C('C_CHOP_REFIN')<=10e-6)
 ck('K2: the brake always starts before the cutoff, worst parts (V between)',OV14[0]-FXH,.1); ck('K2: 10S: the same, at a full 42 V pack (V)',OV10[0]-TRK(42)[1],.1)
 openitem('J2: the tolerance of the motors own 60.0 V trip is not published; a motor that reads 1 % high trips at 59.4 V, at or before our brake')
 openitem(f'J2: 10S: the brake holds {42*(rlo+rhi)/2/2.2:.0f} A at a full 42 V pack; more returned current lifts the rail past that. The 10S cutoff ({OV10[0]:.1f} to {OV10[1]:.1f} V) is off while the motors run (B1-3), so the rail can reach the 60 V motor trip. Simulated: 27 A back, small capacitance, 58.86 V')
@@ -288,6 +354,22 @@ Vz_=15.8; ck('chopper supply for the gate (V)',Vz_-.7,10,18)
 ck('B1-8: chopper supply resistor heat at 60 V (W) as part of its 0.25 W',(60-15)**2/R('R_VZ')/(.25 if P['R_VZ']['footprint'].endswith('1206_3216Metric') else .1),None,.6)
 ck('B1-8: bleed resistor heat at 60 V, each (W; 1 W part, 0.6 W allowed)',60**2/R('R_BLEED_1'),None,.6)
 ck('B1-2: chopper supply transistor, power rating in watts at 25 C (SOT-223)',1.5 if P['Q_VCHOP']['footprint'].endswith('SOT-223-3_TabPin2') else .35,1.5)
+flag('Brake margin uses the specified 150 V switch and freewheel diode',
+     P['Q_CHOP']['mpn'] == 'IPT025N15NM6ATMA1'
+     and P['D_BRAKE_FREEWHEEL']['lcsc'] == 'C3874016'
+     and ref_pads['Q_CHOP'] == {'1': 'CHOPPER_GATE', '2': G, '3': 'BRAKE_DRAIN'}
+     and ref_pads['D_BRAKE_FREEWHEEL'] == {'1': 'BRAKE_DRAIN', '2': 'BRAKE_POS', '3': 'BRAKE_DRAIN'})
+brake_gate = ('R_CHOP_G','R_CHOP_G_A','R_CHOP_G_B')
+flag('Brake: three pulse-rated gate resistors are wired as 10 Ω in parallel with 20 Ω',
+     all(P[r]['mpn']=='CRGP0603F10R' and R(r)==10 for r in brake_gate)
+     and ref_pads['R_CHOP_G']=={'1':'CHOP_DRV_OUT','2':'CHOPPER_GATE'}
+     and ref_pads['R_CHOP_G_A']=={'1':'CHOP_DRV_OUT','2':'CHOP_GATE_MID'}
+     and ref_pads['R_CHOP_G_B']=={'1':'CHOP_GATE_MID','2':'CHOPPER_GATE'})
+ck('Brake: equivalent external gate resistance (Ω)',
+   gate_parallel(*(R(r) for r in brake_gate)),6.6,6.7)
+flag('Brake: stable sense filter capacitance and wiring',
+     abs(C('C_CB') - 820e-12) < 1e-15 and P['C_CB']['mpn']=='CC0603GRNPO9BN821'
+     and set(ref_pads['C_CB'].values())=={'VBUS_SNS',G})
 BK={'VBUS_MOTOR':0,'VBAT_PROT':0}
 for r in ('C_VBUS_BULK_1','C_VBUS_BULK_2','C_VBUS_BULK_3','C_PROT_BULK'):
     n_=ref_pads.get(r,{}).get('1'); BK[n_]=BK.get(n_,0)+(r in P and ref_pads[r].get('2')==G)
@@ -297,24 +379,17 @@ for n_,k_ in RIPS.items():
     rp=27*.5/max(k_,1); print(f'   ripple, {n_}: {rp:.2f} A in each of {k_} capacitors, sheet allows {RAT:.2f} A steady; worst braking allowed {(RAT/rp)**2*100:.1f} % of the time, or {60*27*(1-math.sqrt(max(0,1-4*(RAT*k_/27)**2)))/2:.0f} W on average')
 ck('C3: worst braking with the main switch on: part of the time the sheet allows it (%)',(RAT/(27*.5/RIPS['main switch on']))**2*100,50)
 ck('C3: worst braking with the main switch off, three capacitors (%)',(RAT/(27*.5/max(1,RIPS['main switch off (after a stop)'])))**2*100,29)
-openitem('C3 ripple: braking under half of any few minutes with the main switch on, and under 29 % after a stop, is our assumption, not measured. The sheet rule is for 105 C; cooler air gives more. Bench: measure capacitor heat in both states')
+openitem('C3 ripple: the prior square-wave screen gives 4.55 A RMS per can with the main switch open. The harmonic model includes both breakouts and motor leads. Cabled configurations can still exceed the frequency-adjusted rating. Measure the assembled spectrum and capacitor temperature.')
 ck('B1-2: the sim uses the highest fixed brake level (V difference)',abs(FXH-float(re.search(r'^FIXHI=([\d.]+)',open(f'{HERE}/sim.py').read(),re.M)[1])),None,.01)
 # F02: a reversed battery pulls the raw-battery divider negative; the comparator input may be pulled down only by a limited current
 IR2=58.8/(R('R_CR_T')+R('R_CR_T2'))*1e3
 IIK=50 if P['U_CHOP_COMP']['mpn']=='LM2903BIDR' else 0   # TI SLCS005AH: input current rating -50 mA (the voltage row is -0.3 V); LM393 from other makers: no such rating used
 ck('F02: reversed 58.8 V battery: current out of the comparator input (mA), as a part of its rating',IR2,None,.1*IIK); openitem(f'F02: with the battery reversed the comparator input goes 0.6 V below ground at {IR2:.2f} mA. The sheet has two rows: voltage -0.3 V, clamp current 50 mA. We are within the current row, not the voltage row; bench test')
-print('-- 5 V, CAN and isolator')
+print('-- local 5 V regulator and link supply')
 f5=lambda t,b,v=1.225:v*(1+t/b); 
 lo5=min(f5(R('R_B5_T')*a,R('R_B5_B')*b,v) for a in(.99,1.01) for b in(.99,1.01) for v in(1.2,1.25)); hi5=max(f5(R('R_B5_T')*a,R('R_B5_B')*b,v) for a in(.99,1.01) for b in(.99,1.01) for v in(1.2,1.25))
 ck('5 V rail low',lo5,4.75); ck('5 V rail high',hi5,None,5.35)
-import csv as _c
-LP=list(_c.DictReader(open(f'{HERE}/../logic/parts.csv'))); NCAN=sum(x['ref'].startswith('U_CAN_PHY_') and x['populate']=='1' for x in LP)
-ICAN=NCAN*.0737   # 73.7 mA each, all dominant at 60 ohm: TCAN1042HGV 70 + 0.3, ISO7721 bus side 3.4 (logic board designer, TI sheets)
-ck('CAN chips on the logic board (both boards agree: 5)',NCAN,5,5)
-ck('CAN 5 V at our connector (V; logic board asks 4.75)',lo5-ICAN*.135,4.75); ck('CAN 5 V at the far end, all dominant (V)',lo5-ICAN*(.135+.063+.064)-.05,4.5)
-RL=R('R_CAN5_SET')/1e3; ilo=25230/(RL*1.01)**1.016; ihi=22980/(RL*.99)**.94
-ck('CAN branch limit low end vs load x1.1 (mA)',ilo,ICAN*1.1*1e3); LOCAL5=65+1e3*(hi5-1.8)/R('R_LED_5V')+.9   # 5 V LED and the second monitor
-ck('CAN limit high end + local load vs LM5017 0.6 A (mA)',ihi+LOCAL5,None,600)
+LOCAL5=65+1e3*(hi5-1.8)/R('R_LED_5V')+.9   # local logic, 5 V indicator and battery monitor
 ck('LM5017 on-time at 58.8 V (ns, min 100)',9e-11*R('R_RON')/58.8*1e9,100)
 ck('LM5017 inductor peak at 0.6 A, 100 uH (A)',.6+(5.06*(1-5.06/58.8)/(100e-6*5.06/(9e-11*R('R_RON')))/2),None,1.3)
 print('-- AUX feed and link to board 2')
@@ -323,23 +398,62 @@ ck('F_AUX at 28 V, all 12 V loads at the 25 A supply limit, 93 %, plus the 5 V s
 RL5=[R(f'R_LINK5_{k}') for k in (1,2,3,4)]; R5=(RL5[0]+RL5[1])*(RL5[2]+RL5[3])/sum(RL5)
 flag('5 V wire to board 2 goes through the four resistors only',all(ref_pads[f'R_LINK5_{k}']==d for k,d in ((1,{'1':'+5V_PRI','2':'LINK5_M1'}),(2,{'1':'LINK5_M1','2':'+5V_LINK'}),(3,{'1':'+5V_PRI','2':'LINK5_M2'}),(4,{'1':'LINK5_M2','2':'+5V_LINK'}))) and sorted(q for q,d in ref_pads.items() if '+5V_LINK' in d.values())==['J_LINK','R_LINK5_2','R_LINK5_4','R_PDN_PRI_SCL_PU','R_PDN_PRI_SDA_PU'])
 ck('5 V wire shorted to ground: heat in each resistor (W; 0603 limit 0.1)',((hi5)/(R5*.99)/2)**2*100*1.01,None,.1)
-ck('5 V wire shorted: motor-side 5 V supply load, all CAN chips on (mA; 600 mA supply)',hi5/(R5*.99)*1e3+ICAN*1e3+LOCAL5,None,600)
-ISO_I=4.7e-3; PU=2*hi5/4700   # isolator side B worst (datasheet line VDDB 4.5-5.5 V), both bus lines held low
-V5L=lo5-(ISO_I+PU)*R5*1.01; ck('5 V at board 2 isolator (V; needs 3.0)',V5L,3.0); ck('bus high level for the TCA9534 (0.7 x its supply)',(lo5-ISO_I*R5*1.01)-.7*lo5,0.2)
-flag('I2C pull-ups share the link 5 V, so the bus can never sit above the isolator supply (limit +0.5 V)',ref_pads['R_PDN_PRI_SDA_PU']['1']==ref_pads['R_PDN_PRI_SCL_PU']['1']=='+5V_LINK')
+ck('5 V link wire shorted: motor-side 5 V supply load (mA; 600 mA supply)',hi5/(R5*.99)*1e3+LOCAL5,None,600)
+LINK_I=4.7e-3; PU=2*hi5/4700   # retained interface load allowance, with both bus lines held low
+V5L=lo5-(LINK_I+PU)*R5*1.01; ck('5 V at the board 2 interface (V; minimum 3.0)',V5L,3.0); ck('bus high level for the TCA9534 (0.7 x its supply)',(lo5-LINK_I*R5*1.01)-.7*lo5,0.2)
+flag('Both I2C pull-ups use the resistor-fed link 5 V',ref_pads['R_PDN_PRI_SDA_PU']['1']==ref_pads['R_PDN_PRI_SCL_PU']['1']=='+5V_LINK')
 CB=.5*100+10*5+3+20; ck('I2C rise time over 0.5 m of cable (ns; 1000 at 100 kHz; not enough for 400 kHz)',.8473*4700*1.01*CB*1e-12*1e9,None,1000)
 openitem('I2C to the sensors must run at 100 kHz: the cable makes 400 kHz too slow')
 flag('link in the arm loop, after the zener and before the arm switch',ref_pads['SW_ONBOARD_ARM']['1']=='ESTOP_LOOP_L' and ref_pads['R_LOOP_2']['2']=='ESTOP_LOOP_A' and ref_pads['D_LOOP']['1']=='ESTOP_LOOP_A' and _link['16']=='ESTOP_LOOP_A' and _link['8']=='ESTOP_LOOP_L' and sorted(q for q,d in ref_pads.items() if 'ESTOP_LOOP_L' in d.values())==['J_LINK','SW_ONBOARD_ARM'])
 flag('5 V lost turns the motors off (S3): pair wired gate to 5 V, pull-up from MASTER_SRC, drain on DONE',ref_pads.get('Q_V5_OK')=={'1':'+5V_PRI','2':G,'3':'V5_KILL'} and ref_pads.get('Q_V5_KILL')=={'1':'V5_KILL','2':G,'3':'DONE'} and ref_pads.get('R_V5_KILL')=={'1':'MASTER_SRC','2':'V5_KILL'})
-# G9 and G6: AUX_EN drives the gate of the supply's return transistor on board 2
-flag('12 V supply turns on only when the master enable is high',ref_pads.get('R_AUX_EN')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and ref_pads.get('D_AUX_OFF')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and _link['14']=='AUX_EN')
+# AUX_EN drives the high-side buck enable on board 2.
+flag('D85: SYS_PWR_EN feeds the 12 V supply through the held high-side switch',ref_pads.get('Q_OFF_HOLD')=={'1':'OFF_HOLD_GATE','2':'MASTER_SRC','3':'SYS_PWR_EN'} and ref_pads.get('R_AUX_EN')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and ref_pads.get('D_AUX_OFF')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and _link['14']=='AUX_EN')
 flag('G6: only these parts touch AUX_EN',sorted(q for q,d in ref_pads.items() if 'AUX_EN' in d.values())==['D_AUX_OFF','J_LINK','Q_PCOFF','R_AUX_EN'])
 flag('G6: software can cut 12 V only while the motors are off: DONE pulls the request down',ref_pads.get('Q_PCOFF')=={'1':'PC_OFF_G','2':G,'3':'AUX_EN'} and ref_pads.get('Q_PCOFF_BLK')=={'1':'DONE','2':G,'3':'PC_OFF_G'} and ref_pads.get('R_PCOFF_S')=={'1':'PC_OFF','2':'PC_OFF_G'} and ref_pads.get('R_PCOFF_PD')=={'1':'PC_OFF_G','2':G})
 ck('G6: blocked request, gate voltage (V; 2N7002 turns on at 1.0)',hi5*8/(R('R_PCOFF_S')*.99+8),None,.5); ck('G6: allowed request, gate voltage (V; 2N7002 fully on 2.5)',lo5*R('R_PCOFF_PD')/(R('R_PCOFF_S')+R('R_PCOFF_PD')),4)
-x_=ref_pads['U_PDN_IO_EXP']; flag('G6: expander at 0x21, off and safe until written (inputs, pull-downs on the two outputs)',P['U_PDN_IO_EXP']['mpn']=='TCA9534PWR' and (x_['1'],x_['2'],x_['3'])==('+5V_PRI',G,G) and (x_['4'],x_['5'],x_['6'],x_['7'],x_['9'],x_['10'])==('PDN_SOFT_DISARM_GATE','CHOP_LED_SINK','DONE_SNS','FAULT_N','PC_OFF','MODE14') and (x_['11'],x_['12'],x_['8'],x_['16'])==(G,G,G,'+5V_PRI') and ref_pads['R_SOFT_DISARM_PD']=={'1':'PDN_SOFT_DISARM_GATE','2':G})
-vt=28*R('R_SYS_EN_PD')/(R('R_MSTR')+R('R_SYS_EN_PD')); rt=par(R('R_MSTR'),R('R_SYS_EN_PD')); RBASE=R('R_LED_MB'); RAUX=R('R_AUX_EN')+1e6
-vs_=(vt/rt+.65/RBASE)/(1/rt+1/RBASE+1/RAUX); ck('G9: gate of the supply transistor at 28 V (V; fully on at 6)',vs_*1e6/RAUX,8.0); ck('G9: the same gate at the 15 V zener high end (V; limit 20)',15.8,None,18)
-ck('LM5017 enable at 28 V with the cut active (V; 1.25 turns on)',(vt/rt+.65/RBASE)/(1/rt+1/RBASE+1/R('R_AUX_EN')),3)
+x_=ref_pads['U_PDN_IO_EXP']; flag('G6, D85: expander at 0x21 has reset inhibit on P0, early release on P4 and active-low off request on P6',P['U_PDN_IO_EXP']['mpn']=='TCA9534PWR' and (x_['1'],x_['2'],x_['3'])==('+5V_PRI',G,G) and (x_['4'],x_['5'],x_['6'],x_['7'],x_['9'],x_['10'])==('PDN_SOFT_DISARM_GATE','CHOP_LED_SINK','DONE_SNS','FAULT_N','PC_OFF','MODE14') and (x_['11'],x_['12'],x_['8'],x_['16'])==('OFF_REQ_N',G,G,'+5V_PRI') and ref_pads['R_SOFT_DISARM_PU']=={'1':'PDN_SOFT_DISARM_GATE','2':'+5V_PRI'})
+flag('D85: the 10 kΩ reset pull-up asserts the hardware FAULT_N clamp',
+     R('R_SOFT_DISARM_PU')==10e3 and ref_pads['Q_SOFT_DISARM']=={'1':'PDN_SOFT_DISARM_GATE','2':G,'3':'FAULT_N'})
+flag('D85: either dry master contact can reset the timers and pull the hold gate on',
+     ref_pads['SW_ONBOARD_MASTER_PWR'] == {'1':G,'2':'MASTER_CONTACT','3':'','SH':G}
+     and ref_pads['J_MASTER_PWR_SCREW'] == {'1':G,'2':'MASTER_CONTACT'}
+     and ref_pads['R_OFF_RESET'] == {'1':'MASTER_CONTACT','2':'MASTER_OFF'}
+     and ref_pads['R_OFF_PULL'] == {'1':'MASTER_SRC','2':'MASTER_OFF'}
+     and ref_pads['R_OFF_GATE'] == {'1':'MASTER_SRC','2':'OFF_HOLD_GATE'}
+     and ref_pads['D_OFF_OR'] == {'1':'MASTER_OFF','2':'OFF_AUX_HOLD_N','3':'OFF_HOLD_GATE'}
+     and ref_pads['D_OFF_RESET'] == {'1':'OFF_MOTOR_RC','2':'OFF_PC_RC','3':'MASTER_OFF'})
+flag('D85: master opening signals P6 and blocks new precharge through WIN',
+     ref_pads['R_OFF_P6'] == {'1':'+5V_PRI','2':'OFF_REQ_N'}
+     and ref_pads['Q_OFF_SENSE'] == {'1':G,'2':'MASTER_OFF','3':'WIN',
+                                   '4':G,'5':'MASTER_OFF','6':'OFF_REQ_N'})
+flag('D85: the comparator sinks FAULT_N at the motor deadline and releases the hold at the computer deadline',
+     P['U_OFF_CMP']['mpn'] == 'LM2903BIDR'
+     and ref_pads['U_OFF_CMP'] == {'1':'FAULT_N','2':'OFF_MOTOR_RC','3':'OFF_REF','4':G,
+                                  '5':'OFF_PC_RC','6':'OFF_REF','7':'OFF_AUX_HOLD_N','8':'+5V_PRI'}
+     and ref_pads['R_OFF_TH_HI'] == {'1':'+5V_PRI','2':'OFF_REF'}
+     and ref_pads['R_OFF_TH_LO'] == {'1':'OFF_REF','2':G}
+     and R('R_OFF_TH_HI') == R('R_OFF_TH_LO') == 10e3
+     and all(ref_pads[f'R_OFF_{s}'] == {'1':'+5V_PRI','2':f'OFF_{s}_RC'}
+             and ref_pads[f'C_OFF_{s}'] == {'1':f'OFF_{s}_RC','2':G} for s in ('MOTOR','PC')))
+motor_nom, motor_min, motor_max = delay_limits(R('R_OFF_MOTOR'), C('C_OFF_MOTOR'), True)
+pc_nom, pc_min, pc_max = delay_limits(R('R_OFF_PC'), C('C_OFF_PC'), False)
+ck('D85: worst motor deadline plus the 20 ms gate-release allowance (s)',motor_max+.020,None,.5)
+ck('D85: nominal hardware AUX deadline (s)',pc_nom,28,32)
+print(f'   D85 RC timer bounds: motor {motor_min:.3f} to {motor_max:.3f} s, AUX {pc_min:.1f} to {pc_max:.1f} s')
+openitem('D85: at -40 to 85 C verify the mounted timer insulation, both hold times and the supervisor acknowledgments. J_LINK removal opens the arm loop and disconnects power and I2C at once.')
+power_parts = {p['ref']:p for p in rd('../pdn2/parts.csv')}
+receiver = par(float(power_parts['R_BUCK_EN_PD']['value'].split('kohm')[0])*1e3,
+               float(power_parts['R_VBAT_UV_H']['value'].split('kohm')[0])*1e3) * .99
+series = float(power_parts['R_BUCK_EN']['value'].split('kohm')[0])*1.01e3
+_, receiver_load = held_enable(
+    28, R('R_MSTR')*1.01, R('R_SYS_EN_PD')*.99, R('R_AUX_EN')*1.01,
+    R('R_LED_MB')*.99, R('R_OFF_GATE')*.99, R('R_OFF_PULL')*.99, receiver+series)
+ck('D81, D85: board 2 LM5146 enable at 28 V (V; max rising threshold 1.236)',receiver_load*receiver/(receiver+series),1.50)
+ck('D85: P-channel gate voltage at the 15 V zener high end (V; rating 20)',15.8,None,18)
+sys_cut, _ = held_enable(28, R('R_MSTR')*1.01, R('R_SYS_EN_PD')*.99,
+                         R('R_AUX_EN')*.99, R('R_LED_MB')*.99,
+                         R('R_OFF_GATE')*.99, R('R_OFF_PULL')*.99, 0)
+ck('D85: local LM5017 enable at 28 V with P4 asserted (V; 1.25 turns on)',sys_cut,3)
 print('-- G4, G5: monitors and lights')
 ina=ref_pads['U_PDN_INA238']; bm=ref_pads['U_BAT_MON']
 flag('G4: the main monitor reads the motor rail, through a series resistor, and current across the shunt',P['U_PDN_INA238']['mpn']=='INA228AIDGSR' and ina['8']=='INA_VBUS' and ref_pads['R_INA_VBUS']=={'1':'VBUS_MOTOR','2':'INA_VBUS'} and ina['10']=='INA_IN_PLUS_FILT' and ina['9']=='INA_IN_MINUS_FILT')
@@ -352,7 +466,7 @@ openitem('D47: INA228 stock is 233 (2026-12-03); one per board set. INA238 1, IN
 flag('G5: 5 V light',ref_pads['R_LED_5V']=={'1':'+5V_PRI','2':'LED_5V_A'} and ref_pads['LED_5V']=={'1':G,'2':'LED_5V_A'}); flag('G5: master light: battery through two resistors, switched by the master enable',ref_pads['R_LED_M1']=={'1':'VBAT_PROT','2':'LED_M_M'} and ref_pads['R_LED_M2']=={'1':'LED_M_M','2':'LED_M_A'} and ref_pads['LED_MASTER']=={'1':'LED_M_K','2':'LED_M_A'} and ref_pads['Q_LED_M']=={'1':'LED_M_B','2':G,'3':'LED_M_K'} and ref_pads['R_LED_MB']=={'1':'SYS_PWR_EN','2':'LED_M_B'})
 ck('G5: 5 V light current (mA)',1e3*(lo5-2.2)/R('R_LED_5V'),.4); im=lambda v:1e3*(v-2.2)/(R('R_LED_M1')+R('R_LED_M2')); ck('G5: master light current at 28 V (mA)',im(28),.4); ck('G5: master light resistor heat at 58.8 V, each (mW; limit 100)',im(58.8)**2*R('R_LED_M1')/1e3,None,70); ck('G5: master light transistor, base current x 25 over its load at 58.8 V',25*1e3*(14-.7)/R('R_LED_MB')/im(58.8),1.0)
 print('-- G9: stored robot, master off, 42 V')
-D_=[('master source 33k into its zener',(42-14.2)/R('R_MSTR')),('arm loop into its zener',(42-14.2)/(R('R_LOOP_1')+R('R_LOOP_2'))),('ready divider',42/(R('R_VP_T1')+R('R_VP_T2')+R('R_VP_B'))),('middle-wire window',42/T),('over-voltage divider',42/(R('R_OV_TOP')+R('R_OV_T2')+R('R_OV_BOT')+R('R_OV_10S'))),('brake divider',42/(tb+bb)),('middle wire (half the battery)',21/(R('R_MID_T')+R('R_MID_B'))),('5 V supply on-time resistor',42/R('R_RON')),('diode controller LM5050 (maximum allowance)',.5e-3),('5 V supply, switch controller, clamps (allowance)',.2e-3)]
+D_=[('master source into its zener',(42-14.2)/R('R_MSTR')),('arm loop into its zener',(42-14.2)/(R('R_LOOP_1')+R('R_LOOP_2'))),('ready divider',42/(R('R_VP_T1')+R('R_VP_T2')+R('R_VP_B'))),('middle-wire window',42/T),('over-voltage divider',42/(R('R_OV_TOP')+R('R_OV_T2')+R('R_OV_BOT')+R('R_OV_10S'))),('brake divider',42/(tb+bb)),('middle wire (half the battery)',21/(R('R_MID_T')+R('R_MID_B'))),('5 V supply on-time resistor',42/R('R_RON')),('diode controller LM5050 (maximum allowance)',.5e-3),('5 V supply, switch controller, clamps (allowance)',.2e-3)]
 for n_,i_ in D_: print(f'   {n_}: {i_*1e3:.2f} mA')
 IST=sum(i_ for _,i_ in D_); ck('G9: board 1 drain with the master off (mA)',IST*1e3,None,5.0); print(f'   an 8 Ah pack lasts {8/IST/24:.0f} days, a 12 Ah pack {12/IST/24:.0f} days; with the 12 V supply still connected (100 mA maximum) {8/(IST+.1)/24:.1f} days')
 openitem('G9: the LM5050 and controller drain figures are allowances, not measured; unplug packs for storage over a few weeks')
@@ -369,24 +483,93 @@ Cc=4*4.7e-6*.5; v0=58.8; e=.5*1e-6*io[1]**2
 vpk=math.sqrt(v0**2+2*e/Cc); ck('breaker peak at the overload trip, ceramics only, INA228 85 V',vpk,None,85)
 ck('LM5050 and FET rating against that peak (V)',100-vpk,10)
 CB_=C('C_PROT_BULK')*.8; I8=vmax/SH[0]; v8=math.sqrt(v0**2+1.5e-6*I8**2/(CB_+Cc))+I8*.03; ck('P08: cut at the highest current, 1.5 uH, bulk capacitor -20 % and its 30 mohm (V): below the lowest clamp voltage 66.7 V at 25 C would mean the clamp is not needed; INA228 limit',v8,None,85)
-LC=next(float(re.match(r'([\d.]+)uF',x['value'])[1])*1e-6*.8 for x in _c.DictReader(open(f'{HERE}/../pdn2/parts.csv')) if x['ref']=='C_ISO12_IN')
-def plug_in(esr,vbr,R_=.031,L_=1.5e-6,rt=.447/2,link=False):    # no spark limiter; lowest battery and cable resistance in the M3 table; clamp pair by the maker line 96.8 V at 51.7 A each (0.447 ohm), hot parts +10 %
-    i=vc=vn=vl=pk=0.; dt=1e-8
+pdn2_pins=rd('../pdn2/netlist.csv')
+pdn2_link={n['pad']:n['net'] for n in pdn2_pins if n['ref']=='J_LINK'}
+pdn2_aux_return=pdn2_link.get('4')
+pdn2_supply_pins={}
+for n in pdn2_pins:
+    if n['pad']:
+        pdn2_supply_pins.setdefault(n['ref'],{})[n['pad']]=n['net']
+def input_capacitance(ref):
+    value, prefix = re.match(r'([\d.]+)\s*([nuµ])F', power_parts[ref]['value']).groups()
+    return float(value) * (1e-9 if prefix=='n' else 1e-6)
+
+link_caps = sum(input_capacitance(ref) for ref, part in power_parts.items()
+                if (ref=='C_BUCK_HOT' or re.fullmatch(r'C_BUCK_HF_\d+',ref))
+                and part['populate']=='1'
+                and pdn2_supply_pins.get(ref)=={'1':'VBAT_AUX','2':pdn2_aux_return})
+link_has_damping = (
+    pdn2_supply_pins.get('C_BUCK_IN')=={'1':'VBAT_AUX','2':'BUCK_DAMP_LOW'}
+    and pdn2_supply_pins.get('R_BUCK_DAMP_1')=={'1':'BUCK_DAMP_LOW','2':'BUCK_DAMP_A'}
+    and pdn2_supply_pins.get('R_BUCK_DAMP_2')=={'1':'BUCK_DAMP_A','2':pdn2_aux_return}
+    and all(power_parts[ref]['populate']=='1'
+            for ref in ('C_BUCK_IN','R_BUCK_DAMP_1','R_BUCK_DAMP_2')))
+flag('F4: the computer link has the fitted ceramic bypass and damped polymer input',
+     link_caps>0 and link_has_damping)
+link_reservoir = input_capacitance('C_BUCK_IN') * .8
+link_damping = sum(float(power_parts[ref]['value'].split('ohm')[0])*.99
+                   for ref in ('R_BUCK_DAMP_1','R_BUCK_DAMP_2'))
+
+def plug_in(esr,vbr,R_=.031,L_=1.5e-6,rt=.447/2,link_c=0.,link_l=0.,link_esr=.03):
+    """Core clamp at battery insertion, including the optional damped link."""
+    i=vc=vn=vl=vr=il=pk=0.
+    dt=1e-8
     for _ in range(12000):
-        it=max(0,vn-vbr)/rt; ib=(vn-vc)/esr; d=(v0-.7-(R_+.004)*i-vn)/L_; i=max(0,i+d*dt); il=(vn-vl)/.077 if link else 0.; vn+=(i-it-ib-il)/Cc*dt; vc+=ib/CB_*dt; vl+=il/LC*dt; pk=max(pk,vn)
+        it=max(0,vn-vbr)/rt
+        ib=(vn-vc)/esr
+        i=max(0,i+dt*(v0-.7-(R_+.004)*i-vn)/L_)
+        if link_c:
+            il = il+dt*(vn-vl-.077*il)/link_l if link_l else (vn-vl)/.077
+            reservoir_current=(vl-vr)/(link_damping+link_esr)
+            vl+=(il-reservoir_current)/link_c*dt
+            vr+=reservoir_current/link_reservoir*dt
+        vn+=(i-it-ib-il)/Cc*dt
+        vc+=ib/CB_*dt
+        pk=max(pk,vn)
     return pk
 VPI=[plug_in(e_,vb_) for e_ in(.03,.015) for vb_ in(66.7,73.7,81.1)]; print('   P08: battery plugged in bare, peak on the battery side:',[round(x_,1) for x_ in VPI])
 ck('P08: battery plugged in bare: highest voltage on the INA228 pins (V; limit 85)',max(VPI),None,85)
 ck('P08: ... on the 12 V supply input (100 V for 100 ms by its sheet) and the 5 V converter (100) (V)',max(VPI),None,90)
-ck('F4: battery loop 2 uH and 20 mohm, link and its fuse in first: highest voltage on the INA228 pins (V; 85; link capacitor -20 % behind 77 mohm)',max(plug_in(e_,81.1,R_=.02,L_=2e-6,link=True) for e_ in(.03,.015)),None,85)
+# Use the pdn2 58.8 V ceramic bias factor at the low capacitance corner.
+link_cases = itertools.product((.015,.03),(.4*.85*.9,1.1*1.15),(0.,.50e-6,2.30e-6),(.010,.030))
+link_peak = max(plug_in(e,81.1,R_=.02,L_=2e-6,link_c=link_caps*cap_scale,link_l=inductance,link_esr=esr)
+                for e,cap_scale,inductance,esr in link_cases)
+ck('F4: 2 uH battery loop and mated, fused, damped computer link (INA228 peak V)',link_peak,None,85)
 flag('F4: both rules are in the notes',all(w_ in NOTES for w_ in('link plugged in, with its fuse, before a 12S to 14S battery','2 uH or less')))
 openitem('P08: bare plug-in assumes 31 mohm or more of battery, contacts and cable, 1.5 uH and 15 mohm or more in the bulk capacitor. At 5 mohm it would reach 86 V. Scope the first plug-in; keep the battery wires short and twisted')
 ICL=(85-81.1)/(.447/2); openitem(f'P08: motor rail with the brake dead: returned current above {ICL:.0f} A (clamps fully hot) or {(85-73.7)/(.447/2):.0f} A (25 C) would lift the INA228 pins over 85 V. The motors trip at 60 V long before')
 print('-- power board against logic board')
-LN=list(_c.DictReader(open(f'{HERE}/../logic/netlist.csv'))); _LP={x['ref']:x for x in _c.DictReader(open(f'{HERE}/../logic/parts.csv'))}
+LN=rd('../logic/netlist.csv'); _LP={x['ref']:x for x in rd('../logic/parts.csv')}
+fitted_logic={ref for ref, part in _LP.items() if part['populate']=='1'}
+can_pins={}
+for row in LN:
+    if row['ref'] in fitted_logic and row['pin_name'] in ('CANH','CANL') and row['net']:
+        can_pins.setdefault(row['ref'],{})[row['pin_name']]=row['net']
+motor_pairs={tuple(pins[k] for k in ('CANH','CANL')) for ref,pins in can_pins.items()
+             if re.fullmatch(r'J_CAN_BUS_\d+',ref) and len(pins)==2}
+internal_pins={}
+for ref,pins in can_pins.items():
+    if match:=re.fullmatch(r'(POGO_XIAO\d+)_CAN[HL]',ref):
+        internal_pins.setdefault(match[1],{}).update(pins)
+internal_pairs={tuple(pins[k] for k in ('CANH','CANL')) for pins in internal_pins.values() if len(pins)==2}
+phys={ref:tuple(pins[k] for k in ('CANH','CANL')) for ref,pins in can_pins.items() if ref.startswith('U_') and len(pins)==2}
+flag('D81: each motor CAN pair and the internal CAN pair have one fitted logic-board transceiver',
+     len(motor_pairs)==4 and len(internal_pairs)==1 and not (motor_pairs & internal_pairs)
+     and Counter(phys.values())==Counter(motor_pairs | internal_pairs),str(sorted(phys)))
 norm=lambda s:s.replace('_OUT','').replace('_PDN','')
 _tp={n['pad']:n[[k for k in n if k not in('ref','pad','net')][0]] for n in nets if n['ref']=='U_PDN_TEMP'}; flag('P10, D47: TMP1075DGKR (VSSOP-8) pins, maker sheet: 1 SDA, 2 SCL, 3 ALERT, 4 GND, 5 A2, 6 A1, 7 A0, 8 V+; address 0x48; alert on FAULT_N',P['U_PDN_TEMP']['mpn']=='TMP1075DGKR' and P['U_PDN_TEMP']['footprint']=='board:VSSOP-8_3x3mm_P0.65mm_DGK' and ref_pads['U_PDN_TEMP']=={'1':'PDN_PRI_I2C_SDA','2':'PDN_PRI_I2C_SCL','3':'FAULT_N','4':G,'5':G,'6':G,'7':G,'8':'+5V_PRI'} and (_tp['5'],_tp['6'],_tp['7'])==('A2','A1','A0'),str(_tp))
-flag('D74, logic L46 (owner 2026-12-04: JST GH): the motor CAN leaves the logic board on four JST GH headers J_CAN_BUS_1..4, each with its own bus pair (H on pin 1, L on the last pin), nothing on the pins between and no net on the mounting tabs; no logic-to-breakout data cable is left',all((lambda m_:m_.get('1')==f'CAN{k}_H_OUT' and m_.get(max(m_,key=int))==f'CAN{k}_L_OUT' and not [v_ for p_,v_ in m_.items() if v_ and p_ not in('1',max(m_,key=int))])({x['pad']:x['net'] for x in LN if x['ref']==f'J_CAN_BUS_{k}' and x['pad'].isdigit()}) and not [x for x in LN if x['ref']==f'J_CAN_BUS_{k}' and not x['pad'].isdigit() and x['net']] and _LP.get(f'J_CAN_BUS_{k}',{}).get('mpn','').startswith('B') and 'GH' in _LP.get(f'J_CAN_BUS_{k}',{}).get('mpn','') for k in range(1,5)) and 'J_CAN_BRIDGE_OUT' not in _LP)
+motor_headers = []
+for k in range(1, 5):
+    ref = f'J_CAN_BUS_{k}'
+    pinmap = {row['pad']: row['net'] for row in LN if row['ref'] == ref}
+    part = _LP.get(ref, {})
+    motor_headers.append(ref in fitted_logic
+                         and 'JST_GH_BM03B' in part.get('footprint', '')
+                         and pinmap == {'1': f'CAN{k}_H_OUT', '2': '',
+                                        '3': f'CAN{k}_L_OUT', 'MP': 'LOGIC_GND'})
+flag('D74, L46, L68: four fitted JST GH3 motor CAN headers have H/open/L '
+     'and both mechanical tabs bonded to local logic ground',
+     all(motor_headers) and 'J_CAN_BRIDGE_OUT' not in _LP)
 
 openitem('link plug: 5 A per contact (11.5 A over 5) is a guess; the maker gives 9 A for one contact. Measure temperature')
 print('-- ratings file')
@@ -405,6 +588,10 @@ for r,x in rows.items():
     if want!=x['result']: flag('rating recompute',False,r)
     if abs(mg-float(x['margin']))>.011: flag('margin arithmetic',False,r)
     if float(x['target'])!={'contact':2,'fet':1.5,'connector':2,'fuse':1,'signal':1.5}[x['kind']]: flag('target is the D3 target',False,r)
+for ref in ('SW_ONBOARD_MASTER_PWR','J_MASTER_PWR_SCREW'):
+    row=rows[ref]
+    ck(f'D85: {ref} contact peak margin during timing capacitor reset (×)',
+       float(row['rating_a'])/float(row['i_peak_a']),2)
 # D76: blown-fuse LED across each outlet fuse and F_BRAKE: rail - 47k - LED anode; LED cathode on the load side; 1N4148W reversed across the LED
 _FZ=[(f'X30_{k}',f'VBUS_X30_{k}') for k in range(1,13)]+[('BRAKE','BRAKE_POS')]
 flag('D76: every outlet fuse and F_BRAKE has a blown-fuse LED: 100k from the rail to the LED anode, LED cathode on the load side, a 1N4148W reversed across the LED, nothing else on the middle node',all(ref_pads.get(f'R_FUSE_{o}')=={'1':'VBUS_MOTOR','2':f'FLED_{o}'} and ref_pads.get(f'LED_FUSE_{o}')=={'1':n_,'2':f'FLED_{o}'} and ref_pads.get(f'D_FUSE_{o}')=={'1':f'FLED_{o}','2':n_} and P[f'R_FUSE_{o}']['value'].startswith('100kohm') and all(P[q]['class']=='Basic' for q in(f'R_FUSE_{o}',f'LED_FUSE_{o}',f'D_FUSE_{o}')) and P[f'D_FUSE_{o}']['mpn']=='1N4148W' and sorted(q for q,d in ref_pads.items() if f'FLED_{o}' in d.values())==sorted([f'R_FUSE_{o}',f'LED_FUSE_{o}',f'D_FUSE_{o}']) for o,n_ in _FZ))
@@ -452,7 +639,7 @@ def _cls(net):
 PADGAP={'Infineon_PG-HSOF-8-1': 0.4, 'KF128-2.54-2P': 0.54, 'SHUNT_ASR5_KELVIN': 0.4, 'SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm': 0.35, 'SOT-23-5': 0.35, 'SOT-23-6': 0.35, 'SOT-363_SC-70-6': 0.25, 'TO-263-7_TabPin8': 0.47, 'TSOT-23-6': 0.35, 'TSSOP-16_4.4x5mm_P0.65mm': 0.25, 'VSSOP-10_3x3mm_P0.5mm': 0.2, 'VSSOP-19_DGX0019A': 0.2, 'VSSOP-8_3x3mm_P0.65mm_DGK': 0.2, 'SK12D07VG3': 0.35}
 _bad=sorted({(net,P[r]['footprint'].split(':')[1]) for r,d in ref_pads.items() for net in d.values() if net and P[r]['footprint'].split(':')[1] in PADGAP and float(_cls(net)['clearance_mm'])>PADGAP[P[r]['footprint'].split(':')[1]]+1e-9})
 flag(f'LAY-2: no net class asks for more spacing than its parts have {_bad[:3]}',not _bad)
-PADW={'VBAT_RAW': 0.6, 'VBAT_PROT': 0.3, 'HS_DRAIN_NODE': 2.7, 'VBUS_MOTOR': 0.3, 'PWR_GND': 0.25, 'VBUS_X30_1': 2.9, 'BRAKE_POS': 1.1, 'BRAKE_DRAIN': 0.8, 'VBAT_AUX': 0.6, 'PCH_DRAIN': 0.8, '+5V_PRI': 0.25, 'CAN_5V': 0.6}
+PADW={'VBAT_RAW': 0.6, 'VBAT_PROT': 0.3, 'HS_DRAIN_NODE': 2.7, 'VBUS_MOTOR': 0.3, 'PWR_GND': 0.25, 'VBUS_X30_1': 2.9, 'BRAKE_POS': 1.1, 'BRAKE_DRAIN': 0.8, 'VBAT_AUX': 0.6, 'PCH_DRAIN': 0.8, '+5V_PRI': 0.25}
 _bad=sorted(n for n,w_ in PADW.items() if float(_cls(n)['track_mm'])>w_+1e-9); flag(f'LAY-2: no power net class asks for a track wider than its narrowest pad {_bad[:3]}',not _bad)
 _ipc=lambda a:((a/(.048*20**.44))**(1/.725))/(2*1.378)*.0254
 for _c in _NC:
@@ -464,7 +651,7 @@ for _f in _gl.glob(f'{HERE}/lib.pretty/*.kicad_mod'):
         x,y,d,e=float(m[1]),float(m[2]),float(m[3]),float(m[4] or m[3])
         if min(x-d,y-e)/2<.2539: _bad.append((_f.split('/')[-1],round(min(x-d,y-e)/2,3)))
 flag(f'LAY-3: every part hole has a copper ring of 0.254 mm or more {sorted(set(_bad))[:3]}',not _bad)
-for n_,a_ in {'VBUS_MOTOR':100,'PWR_GND':100,'VBUS_X30_1':mv('RS04_top_upper')*PT,'BRAKE_POS':60/2.2,'VBAT_AUX':30,'PCH_DRAIN':58.8/(10*.95/NP),'CAN_5V':.5}.items(): ck(f'F06: declared current of {n_} against its load (A)',float(_cls(n_)['current_a']),a_*.999)
+for n_,a_ in {'VBUS_MOTOR':100,'PWR_GND':100,'VBUS_X30_1':mv('RS04_top_upper')*PT,'BRAKE_POS':60/2.2,'VBAT_AUX':30,'PCH_DRAIN':pch_peak}.items(): ck(f'F06: declared current of {n_} against its load (A)',float(_cls(n_)['current_a']),a_*.999)
 ck('F06: ... and no outlet class is declared far above its load (x)',float(_cls('VBUS_X30_1')['current_a'])/(mv('RS04_top_upper')*PT),None,1.2)
 def service_errors(pos,refs=None):
     """pos: ref -> (x,y,rotation), one board. refs: that board's parts (Codex 12). Boxes are courtyards."""
@@ -528,8 +715,8 @@ for _pf,_rf,_bn_ in ((PFILE,_CPR,'core'),(f'{BRK}/positions.csv',_BPR,'breakout'
     if os.path.exists(_pf):
         er=service_errors({x['ref']:(float(x['x']),float(x['y']),float(x['rotation'])) for x in csv.DictReader(open(_pf))},_rf); flag(f'M4: every placed plug and fuse on the {_bn_} has its hand space',not er,'; '.join(er[:5]))
 if not os.path.exists(PFILE): openitem('M4: no layout yet. Outlines force the plug and fuse pitch; screw distance and tall parts are checked only when positions.csv exists. Room above, cable room, label position and reach under the cover are written rules; no check measures them')
-_pn=[c for c in _NC if c['class']=='PCH'][0]['notes']; ck('C4: precharge pulse time in the net class note against the longest window (s)',float(re.search(r'for ([\d.]+) s',_pn)[1]),TWMAX)
-ck('C4: ratings rows: main transistors at the highest short trip (A), and for the longest wait (s)',min(float(rows[f'Q_{a_}_{k_}']['i_peak_a']) for a_ in('ID','HS') for k_ in NQ[a_]),vmax/SH[0]*.999); ck('C4: ...',min(float(rows[f'Q_{a_}_{k_}']['t_peak_s']) for a_ in('ID','HS') for k_ in NQ[a_]),TOCH); ck('C4: precharge transistor row: pulse time (s)',float(rows['Q_PCH']['t_peak_s']),TWMAX)
+_pn=[c for c in _NC if c['class']=='PCH'][0]['notes']; ck('D85: precharge pulse cross-section in the net class note (mm)',float(re.search(r'at least ([\d.]+) mm',_pn)[1]),pch_width)
+ck('C4: ratings rows: main transistors at the highest short trip (A), and for the longest wait (s)',min(float(rows[f'Q_{a_}_{k_}']['i_peak_a']) for a_ in('ID','HS') for k_ in NQ[a_]),vmax/SH[0]*.999); ck('C4: ...',min(float(rows[f'Q_{a_}_{k_}']['t_peak_s']) for a_ in('ID','HS') for k_ in NQ[a_]),TOCH); ck('D85: precharge transistor row stall pulse time (s)',float(rows['Q_PCH']['t_peak_s']),stalled_cutoff_s(bias_ohm))
 flag('D45: each outlet has its clip pair, fuse reference and label, and no clip or pour is below the 30 A class',all(all(q in P and P[q]['value'].startswith('30A') for q in(f'XF_{o}_1',f'XF_{o}_2')) and f'F_{o}' in P and sv[f'F_{o}']['label']=='fuse: see legend' and float(_cls('VBUS_'+o)['current_a'])>=30 and _cls('VBUS_'+o)['method']=='pour' for o in [f'X30_{k}' for k in range(1,13)]))
 openitem('M4: 5 mm low limit, finger room, plug body width 15.5 mm (the socket drawing; the mated plug is not measured), cable bend room, screw distances and pull forces are assumptions; tall-part list is by footprint name, heights not all read')
 print('-- D48, D49: board 1 is a core board and one breakout board')
@@ -546,21 +733,24 @@ flag('D48: every breakout part is through-hole, from the top side, in the breako
 _STK={'C41355742':6233,'C19268030':39122,'C54915544':2087,'C17900':815977,'C84256':3047386,'C81598':3683592}   # JLCPCB stock looked up 2026-12-03/04 (T508 clip, XT30(2+2), 220 uF polymer, 100k 1206, red LED 0805, 1N4148W; the last three Basic)
 flag('D47, D48: every fitted breakout part has 1000 or more in stock at JLCPCB (looked up 2026-12-03)',all(_STK.get(p['lcsc'],0)>=1000 for p in BP_ if p['populate']=='1'))
 _cn={n['net'] for n in CN_ if n['net']}; _bn={n['net'] for n in BN_ if n['net']}; _CANN=[f'CAN{c}_{s}_PDN' for c in '1234' for s in 'HL']
-_bx=lambda nt:sorted({n['ref'] for n in BN_ if n['net']==nt}); _cx=lambda nt:sorted({n['ref'] for n in CN_ if n['net']==nt})
+_bx=lambda nt:sorted({n['ref'] for n in BN_ if n['net']==nt})
 flag('D49: only the motor rail and power ground cross between core and breakout, each through its own standoff pad',
   _cn&_bn=={'VBUS_MOTOR','PWR_GND'} and ref_pads.get('P_OUT_PLUS')==ref_pads.get('P_IN_PLUS')=={'1':'VBUS_MOTOR'} and ref_pads.get('P_OUT_MINUS')==ref_pads.get('P_IN_MINUS')==ref_pads.get('P_OUT_MINUS_2')==ref_pads.get('P_IN_MINUS_2')=={'1':'PWR_GND'}
   and _bx('VBUS_MOTOR')==sorted(['P_IN_PLUS','C_BRK_BULK']+[f'XF_{o}_1' for o in _OUT]+[f'R_FUSE_{o}' for o in _OUT]))
-_LJ=lambda r:{x['pad']:x['net'] for x in LN if x['ref']==r}
-gh4 = ('BM04B-GHS-TBT(LF)(SN)', 'C161692', 'Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical')
-flag('D52, D65: the core switch feeds the logic board through matching JST GH4 headers on a straight cable outside the breakout',
-     ref_pads.get('J_CAN5V_OUT') == {'1': 'CAN_5V', '2': 'PWR_GND', '3': 'CAN_5V', '4': 'PWR_GND', 'MP': ''}
-     and _LJ('J_CAN5V_IN') == {'1': '+5V_CAN_ISO_BUS', '2': 'CAN_ISO_GND',
-                               '3': '+5V_CAN_ISO_BUS', '4': 'CAN_ISO_GND', 'MP': ''}
-     and all(tuple(part.get(k) for k in ('mpn', 'lcsc', 'footprint')) == gh4
-             for part in (P.get('J_CAN5V_OUT', {}), _LP.get('J_CAN5V_IN', {})))
-     and ref_pads.get('U_CAN5V_SW', {}).get('6') == 'CAN_5V'
-     and _cx('CAN_5V') == ['C_CAN5', 'J_CAN5V_OUT', 'U_CAN5V_SW'] and 'CAN_5V' not in _bn)
-_pd2={n['net'] for n in csv.DictReader(open(f'{HERE}/../pdn2/netlist.csv'))}
+flag('D81: the motor power board has no dedicated CAN 5 V output',
+     not {'J_CAN5V_OUT','U_CAN5V_SW','R_CAN5_SET','C_CAN5','C_CAN5_IN'} & set(P)
+     and not {'CAN_5V','CAN5_ISET'} & (_cn | _bn))
+legacy_logic_feed=sorted({n['ref'] for n in LN if n['ref']=='J_CAN5V_IN'
+                          or n['net'] in ('+5V_CAN_ISO_BUS','CAN_ISO_GND')},
+                         key=lambda ref:(ref!='J_CAN5V_IN',ref))
+flag('D81: the logic board has no dedicated bus-side 5 V input',
+     'J_CAN5V_IN' not in _LP and not legacy_logic_feed, str(legacy_logic_feed[:6]))
+_pd2={n['net'] for n in pdn2_pins}
+computer_return=next((n['net'] for n in pdn2_pins if n['ref']=='J_UMBILICAL_PDN_XT60' and n['pad']=='2'),None)
+link_grounds={pad for pad,net in pdn2_link.items() if net==computer_return}
+flag('D81: J_LINK carries the five computer power ground contacts to the motor-core star',
+     computer_return in (G,'GND') and link_grounds=={pad for pad,net in _link.items() if net==G}=={'4','7','11','12','15'},
+     str(sorted(link_grounds)))
 flag('D74: no CAN on the power boards: no CAN pair on the core, breakout or board 2, no data plug or far-end resistor on the breakout, and every outlet pin 3 and 4 unconnected',
   not set(_CANN)&(_cn|_bn|_pd2) and not [n_ for n_ in _cn|_bn|_pd2 if re.fullmatch(r'CAN\d_[HL](_PDN|_OUT)?',n_)] and not [r for r in _bp if r.startswith(('J_CAN','R_CAN'))]
   and all(ref_pads.get(f'J_LIMB_XT30_2P2_{k}',{}).get(p_,'')=='' for k in range(1,13) for p_ in('3','4')) and 'No CAN on this board (D74)' in (open(f'{BRK}/placement_notes.md').read() if os.path.exists(f'{BRK}/placement_notes.md') else ''))
@@ -647,7 +837,6 @@ flag('Fable 7: only the two link pads in the overlap strip: the LINK group holds
 _v=[re.search(r'pad centres ([\d.]+) mm apart, PLUS, MINUS, MINUS_2 in the same direction',n_) for n_ in(_CNOT,_BN)]
 flag('Fable 8: both layouts use the same link pad-to-pad vector',all(_v) and _v[0][1]==_v[1][1] and 'the same pad-to-pad vector on both layouts' in _CNOT and 'the same pad-to-pad vector on both layouts' in _BN)
 flag('Fable 13: the motor return pour stays off the reference and sense parts',all(w_ in _CNOT for w_ in('the whole motor current comes back at P_OUT_MINUS and P_OUT_MINUS_2; join both pads to one pour','away from U_REF, the divider resistors and the shunt sense pair')))
-flag('Fable 12: + marked at the CAN 5 V plug',bool('Print "+" beside pin 1' in _CNOT))
 _sp=[]
 for _f in _g2.glob(f'{BRK}/lib.pretty/*.kicad_mod'):
     _t=open(_f).read(); _n=_f.split('/')[-1][:-10]

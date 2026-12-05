@@ -4,6 +4,7 @@
 Layers: F.Cu and B.Cu carry VBUS_MOTOR, PWR_GND and the six outlet pours side by side; In1.Cu and In3.Cu are
 PWR_GND planes, In2.Cu and In4.Cu VBUS_MOTOR planes. Run from electronics/tools with the tool environment.
 """
+import argparse
 import math, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -102,6 +103,25 @@ def add_zone(b, net, layer, poly, name, clearance, priority=0):
     b.Add(z); return z
 
 
+def power_joins(board):
+    """Use top-side soldering reliefs and direct joins on the other layers."""
+    for zone in board.Zones():
+        if zone.GetIsRuleArea():
+            continue
+        top = zone.IsOnLayer(pcb.F_Cu)
+        zone.SetPadConnection(pcb.ZONE_CONNECTION_THERMAL if top else pcb.ZONE_CONNECTION_FULL)
+        if top:
+            zone.SetThermalReliefSpokeWidth(nm(1.5))
+    for footprint in board.GetFootprints():
+        if not footprint.GetReference().startswith(('XF_X30_', 'J_LIMB_XT30_', 'C_BRK_BULK')):
+            continue
+        for pad in footprint.Pads():
+            if pad.GetNetname().startswith(('VBUS_', 'PWR_GND')):
+                pad.SetLocalZoneConnection(pcb.ZONE_CONNECTION_INHERITED)
+                pad.SetLocalThermalSpokeWidthOverride(nm(1.5))
+                pad.SetThermalGap(nm(0.5))
+
+
 def rule_area(b, name, poly, layers, tracks=True, vias=True, pour=True):
     z = pcb.ZONE(b); z.SetIsRuleArea(True); z.SetZoneName(name)
     ls = pcb.LSET()
@@ -188,21 +208,29 @@ def indicator_tracks(b, k, o):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--joins-only', type=Path, metavar='PCB', help='update and refill the power joins in an existing board')
+    args = parser.parse_args()
+    if args.joins_only:
+        board = pcb.LoadBoard(str(args.joins_only))
+        power_joins(board)
+        fill(board)
+        if not pcb.SaveBoard(str(args.joins_only), board):
+            raise OSError(f'Could not save {args.joins_only}')
+        return
     c = Contract(TOOLS / '..' / 'pdn' / 'breakout6'); brd = c.board()
     for z in list(brd.Zones()): brd.RemoveNative(z)
     for t in list(brd.GetTracks()): brd.RemoveNative(t)
     for d in list(brd.GetDrawings()):
         if d.GetLayer() != pcb.Edge_Cuts: brd.RemoveNative(d)
     O = outlets()
-    # Pad connection rules: indicator pads 0.5 mm spokes; C_BRK_BULK 1.5 mm spokes (D48).
+    # Indicator pads use 0.5 mm spokes where accessible from the top (D48).
     for f in brd.GetFootprints():
         ref = f.GetReference()
         for p in f.Pads():
             if ref.startswith(('R_FUSE', 'LED_FUSE', 'D_FUSE')):   # small spokes: hand soldering (D48), even reflow heating
                 p.SetLocalZoneConnection(pcb.ZONE_CONNECTION_THERMAL); p.SetLocalThermalSpokeWidthOverride(nm(0.5)); p.SetThermalGap(nm(0.5))
                 if ref.startswith('LED_FUSE'): p.SetLocalZoneConnection(pcb.ZONE_CONNECTION_FULL)   # boxed in by R and D: one spoke only
-            if ref == 'C_BRK_BULK':
-                p.SetLocalZoneConnection(pcb.ZONE_CONNECTION_THERMAL); p.SetLocalThermalSpokeWidthOverride(nm(1.5)); p.SetThermalGap(nm(0.5))
     # Rule areas.
     # Circumscribe the radius so polygon chords stay outside it.
     keep = [Point(x, y).buffer((HOLE_KEEP + 0.002) / math.cos(math.pi / 128), 32) for x, y in HOLES]
@@ -226,6 +254,7 @@ def main():
     plane = box(0.5, 0.5, W - 0.5, H - 0.5)
     for layer, net in ((pcb.In1_Cu, 'PWR_GND'), (pcb.In2_Cu, 'VBUS_MOTOR'), (pcb.In3_Cu, 'PWR_GND'), (pcb.In4_Cu, 'VBUS_MOTOR')):
         add_zone(brd, net, layer, plane, f'{net} plane {pcb.BOARD.GetStandardLayerName(layer)}', 0.5)
+    power_joins(brd)
     # Indicator tracks.
     for k, o in O.items(): indicator_tracks(brd, k, o)
     # Stitching vias: outer pours to the inner planes of the same net.

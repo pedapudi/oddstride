@@ -1,7 +1,7 @@
 import pcbnew,csv
 b=pcbnew.LoadBoard('out/pdn2/pdn2.kicad_pcb')
 mm=lambda v: round(v/1e6,3)
-pads=[(fp.GetReference(),p) for fp in b.GetFootprints() for p in fp.Pads() if p.GetAttribute()==pcbnew.PAD_ATTRIB_SMD]
+pads=[(fp.GetReference(),p) for fp in b.GetFootprints() for p in fp.Pads() if p.GetAttribute()==pcbnew.PAD_ATTRIB_SMD and p.GetNumber() and p.IsOnLayer(pcbnew.F_Cu)]
 rows=[]
 for t in b.GetTracks():
     if t.GetClass()!='PCB_VIA': continue

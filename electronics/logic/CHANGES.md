@@ -5,12 +5,20 @@
 | Change | Circuit decision |
 |---|---|
 | A1 · Recovery | Four BOOT and four NRST contacts remain. Four SWD headers and eight SWD contacts leave. The new expander at 0x22 drives four resets and a shared BOOT request. USB DFU uses the module's PA11/PA12. Seeed wired its CAN transmitter to PB13, while the ROM uses PB6. |
-| A2 · Limb expansion | Eight GH8 headers replace eight 1×7 breakout sockets and four GH4 Qwiic headers. Both original UART wires, SPI, I²C and D0/D2/D3 remain accessible. D1 retains its sync connection. Pin 7 on each A port awaits the A3 decision. |
-| A3 · Supervisor expansion | One GH8 replaces two 1×7 sockets. D2 and expander P5 reach the new connector. Five planned 5 V contacts have a combined 100 mA reservation. All five are open pending branch protection. A raw short exceeds the 1 A contact rating. |
+| A2 · Limb expansion | Eight GH8 headers replace eight 1×7 breakout sockets and four GH4 Qwiic headers. Both UART wires, SPI, I²C and D0/D2/D3 remain accessible. D1 carries sync. L47 specifies 4 mm at the JST GH latch and 40 mm maximum from a GH8 to its module. |
+| A3 · Supervisor expansion | One GH8 replaces two 1×7 sockets. D2 and recovery P5 reach the new connector. Under L48, pin 7 is open and marked NC on this port and all four limb A ports. The 3.3 V supply at pin 2 remains. The five 5 V load and fault reservations leave the power model. |
 | A4a · Camera power | Both TPS259470A port switches and their attach-control FETs remain. The TPS25810 has 1.0× continuous margin at the 3 A camera rating. |
 | A4b · Lighting | Eight covered LEDs and eight bypass capacitors leave. The existing buffer now drives the external RGB connector directly. Three bicolor status LEDs remain. |
 | A4c · Hub clocks | Both external 12 MHz crystals and their load components remain. WCH qualifies crystal-free operation as a factory option. |
 | A5 · CAN harnesses | Four GH3 data connectors retain H/open/L. Each isolated 5 V cable polarity uses two GH4 contacts. The core end requires the same connector and four wires. |
+
+Initial A6, before L47 and L48. KiCad independently exported 1,307 pins and 258 nets with no errors. The circuit passed 678 of 694 checks. The untouched-board prerequisite stopped mutation testing. All five simulation scripts exited zero. The unplaced PCB passed zero of four pair checks. Five held contacts caused 15 power-preflight terminal failures across seven cases, so none of the 59 copper cases ran. No router invocation was made.
+
+L47 and L48 follow-up, 2026-12-04. The fixed module centres, holes and edge power plugs retain their positions. All nine GH8 centres meet the 40 mm reach, 4 mm latch clearance and 3 mm plug spacing. The CAN inlet is on the isolated side without a courtyard conflict. The motor core source has the matching four-wire GH4.
+
+KiCad exported 382 references, 258 nets and 1,307 pins with zero schematic errors. The verifier passed all 693 circuit checks. The 12 V budget table on the computer power board still reserves 6.53 A for this board, while the revised modeled figure here is 6.48 A. All five simulations exited zero. The generated PCB passed zero of four pair checks and zero of 54 copper cases before the addition of tracks and pours.
+
+The revised checks trace the recovery and expansion replacements, require open pin 7 contacts under L48 and compare both GH4 ends. The removed SWD endpoints and eight internal LED stages no longer have a function. The external light output retains its buffer continuity and voltage checks. The module reset check now distinguishes series sinks from carrier pull-ups.
 
 The revision has 382 component references. The reference-by-reference changes, document sections, budget and qualification limits are in [the logic layout notes](../layout/logic/NOTES.md).
 
@@ -360,15 +368,15 @@ Circuit, checks, simulations and a placement that proves the parts fit. No routi
 <!-- 12V-BUDGET START -->
 | Load | A |
 |---|---|
-| Logic board with both 15 W camera ports | 6.53 |
-| Jetson port at its limiter maximum (65 W guaranteed) | 6.28 |
+| Logic board with both 15 W camera ports | 5.61 |
+| Orin eFuse maximum | 7.02 |
 | Two fans, 3 A each | 6.00 |
 | USB-C fast-charge branch, limiter maximum | 5.97 |
-| Total | 24.78 |
+| Total | 24.60 |
 | Supply rating | 25.00 |
 <!-- 12V-BUDGET END -->
 
-`verify.py` computes 6.62 A for this board; the table holds 6.63 A (91 % regulator efficiency, 11.4 V) and 6.23 A for the Jetson.
+`verify.py` computes 5.61 A for the logic board with D81 motor transceiver loads. It uses 91% regulator efficiency and 11.4 V input. The Orin eFuse allows up to 7.02 A.
 
 Real loads, per setup. **Guesses, not measured.** These are the power board's figures.
 
@@ -1032,3 +1040,55 @@ If it must be smaller: the ten breakout sockets (665 mm2) are the largest parts 
 ## Not verified
 
 Nothing built. Power copper width and heat, USB pair routing, EMC, real heat, creepage, USB and CAN signal quality, motor data rate, hot-plug peaks, computer port inrush, contact reliability, ESD and bus-to-battery shorts, backup run time, TPS25810 behaviour against odd devices, USB through the new transistors, Orange Pi lowest supply voltage, strap holding force under vibration, settling time with the real CAN cable.
+
+## 2026-12-04 owner cuts
+
+- **L49, owner, 2026-12-04.** Removed `J_SCREW_LOGIC_{12V,5V,3V3}`, `U_EFUSE_SCREW`, `D_SCREW_OUT`, `R_SCREW_{ILM,EN_T,EN_B}` and `C_SCREW_{DVDT,IN,OUT}`. The RGB/GPIO header remains behind `F_AUX_5V` with 0.2 A reserved. Bank 1 now budgets 1.952 A.
+- **L50, owner, 2026-12-04.** Added `TP_TAP_12V`, `TP_TAP_5V`, `TP_TAP_3V3` and `TP_TAP_GND_{1,2}`. These are bare wire pads. See the placement notes for protection limits.
+- **L51, owner, 2026-12-04.** Removed `U_SUP_CANFD_CTRL_2`, `U_CAN_ISO_SUP_5`, `U_CAN_PHY_SUP_5`, `R_SUP_OSC_DAMP_2`, `R_SUP_MCP2_{CS,INT}_PU`, `R_SUP_CANFD2_TXD_PU`, `C_SUP_MCP2_DEC`, `R_LED_CANFD2_ACT`, `C_ISO_VCC{1,2}_SUP`, `C_CAN_PHY_{VCC,VIO}_SUP`, `JP_CAN_JOIN_{12,34,ALL}`, `R_CAN_JOINTERM_{12,34}` and `R_CAN_SPARE_12`. Each motor bus 1–4 now has its own fixed 77.65 Ω logic end and 240 Ω at the last motor, giving 58.67 Ω combined. Use motors with the internal termination off. Controller 1 reaches the motor buses through the four limb modules on internal CAN-FD. D6 and D7 are spare and open. The isolated CAN budget is 294.8 mA, with the 0.9 A copper fault case retained.
+- **L52, owner, 2026-12-04.** Removed `SW_BTN_UI_{BACK,SEL,PREV,NEXT}`, `R_SUP_BACK_PU`, `R_SUP_USR_BTN_PU`, `R_UI_{PREV,NEXT}_PU` and `SW_BTN_USB_HUB_RST`. D3 becomes a spare. MTMS remains accessible on RGB/GPIO pin 5. Supervisor reset and the read-only OLED port remain.
+- **L53, owner, 2026-12-04.** Removed the mode slide, CC FETs, upstream source controller, duplicate USB SBC-power eFuse and their bias, timing and bypass parts. Retained 5.1 kΩ Rd on both CC pins. Added `R_SBCHDR_EN_PU` (0603WAF4703T5E, C23178, Basic, 1,021,233 stocked), `Q_USB_VBUS_SENSE` and `Q_USB_RESET` (both AO3400A, C20917, Basic, 1,055,844 stocked), and `R_USB_RESET_BIAS` (C25803, Basic, 15,435,408 stocked). The USB port receives host VBUS for detection. A laptop can replace the Orange Pi data connection.
+- **L54, owner, 2026-12-04.** Removed `U_ORIN_MON`, `R_ORIN_SNS`, `R_ORIN_LIM_A`, `R_ORIN_ALERT`, `C_ORIN_MON` and `C_ORIN_EN`. The eFuse range is 5.73–7.02 A and the modeled minimum output is 65.7 W. The retained blade's 60 °C life-margined figure is 6.00 A, short of 7.02 A.
+- **L55, owner, 2026-12-04.** Changed `J_LIPO_UPS_BACKUP` to BM02B-GHS-TBT(LF)(SN), C161690, Extended, 293 stocked. Changed `F_LIPO` to BSMD1812-075-24V, C883145, Extended, 8,841 stocked. Pin 1 is VBAT and pin 2 is ground. Cell and backup load limits are in the placement notes.
+- **L56, owner, 2026-12-04.** Retained USB-C ports 1 and 2, both bucks and hubs, sync buffer and all three visible status packages. The CAN activity package retains the green internal-bus indicator. The removed bus 5 used its red die.
+
+The circuit falls from 382 to 328 footprints and from 258 to 218 nets. Sixty-three references were removed and nine added, including five bare wire pads. Three parts changed at their original references, including the VBUS bleed resistor.
+
+The CAN simulations now exercise independent buses. The obsolete INA301 sensor simulation is kept with the pre-cut circuit.
+
+The fixed USB input retains the position and connections of `R_UP_VBUS_BLEED` with a 100 kΩ part (C25803). It draws at most 56 µA at 5.5 V while the attached host is suspended.
+
+## 2026-12-05 supervisor connector, Orin fuse, CAN and SBC
+
+- **L57, owner, 2026-12-05.** Supervisor GH8 pins 1–8 are GND, 3V3, SDA, SCL, D2, D3, D6 and GND. `TP_SUP_D7` and `TP_SUP_REC_P5` expose supervisor D7 and expander P5 without a BOM or placement-file entry. The P5 pull-down remains. Both GH ground contacts remain.
+- **L58, owner, 2026-12-05.** Retained the 10 A Orin blade. The owner accepts 6.00 A at 60 °C with the 25% life margin against 7.02 A from the eFuse and will change the blade if needed.
+- **L59, owner, 2026-12-05.** Removed `L_CAN_CMC_1..4` and `D_CAN_TVS_1..4`, including their footprints. Each PHY drives a direct pair to the existing header and 77.65 Ω termination. The choke family was not specified for CAN-FD. The 24 V TVS starts breakdown at 25.5 V, below a short from the 30–42 V battery onto a CAN line. TCAN1042HGV rates bus faults at ±70 V and IEC contact ESD at ±15 kV unpowered and ±8 kV powered. Full-load PWM-correlated CAN errors trigger a bench trial of a 51 µH CAN-FD choke. [CAN review](../layout/reviews/review-cmc-neon.md) · [TI TCAN1042HGV datasheet](https://www.ti.com/lit/ds/symlink/tcan1042hgv.pdf#page=7)
+- **L60, owner, 2026-12-05.** Restored D14. TPS25810 presents 3 A Rp. Its Rd detector gates the retained TPS259470A eFuse. The eFuse feeds the USB-C VBUS and hub VBUS detector from bank 2. The GPIO header keeps sync and ground with its supply pins open. Validate the Pi power port as a forced USB host while it remains a power sink. Laptop development uses Wi-Fi and SSH. A fixed-host laptop presents Rp, leaving the output off. A direct dual-role laptop can attach as a sink and receive ordinary 5 V. [TI TPS25810](https://www.ti.com/lit/ds/symlink/tps25810.pdf) · [TI TPS25947](https://www.ti.com/product/TPS25947)
+
+Restored JLC parts were `U_USBC_UP_CC` C473913 Extended (8,296), `R_USBUP_REF` and `R_UP_ATTACH_PU` C25803 Basic (15,424,812), `C_USBUP_IN` C15850 Basic (8,937,048), `C_USBUP_IN_HF` C14663 Basic (33,967,792), `Q_SBCUSB_EN` C20917 Basic (1,054,161) and `R_SBCUSB_EN_B` C23178 Basic (1,021,023). The discharge resistor returns to 1 kΩ, C21190 Basic (31,154,430).
+
+## Common ground, sole USB host and classic internal CAN · 2026-12-05
+
+- **L61, owner, 2026-12-05, D81.** Remove `U_CAN_ISO_1..4`, `C_ISO_VCC1_1..4` and `C_ISO_VCC2_1..4`, `C_Y_ISO1`, `J_CAN5V_IN`, `C_CAN5V_BULK`, `TP_5V_CAN_ISO_BUS` and `TP_CAN_ISO_GND`. Each TCAN1042HGV gets direct MCU TX/RX, 5 V on pin 3 and clean 3.3 V on pin 5. Grounds and standby pins join `LOGIC_GND`. Each fixed 77.65 Ω logic-end termination stays in place. Budget 280 mA on bank 1 and 1.2 mA on clean 3.3 V for the four PHYs. The telemetry cable retains pins 2–4. Return reaches the motor core through the 12 V XT60 and the computer power board. No CAN cable ground joins the two boards. [TI TCAN1042H datasheet, §§7.3–7.12](https://www.ti.com/lit/ds/symlink/tcan1042h.pdf) · [D81–D83](../DECISIONS.md)
+- **L62, owner, 2026-12-05, D82.** The Orange Pi is the sole USB host. It receives 5 V/3 A over the D14 cable while hosting the USB hubs. Keep attach gating, VBUS discharge, overcurrent and reverse-current protection, and the local hub VBUS detector. These serve the Pi port. The USB chip and regulator cases contain no laptop charging-return loads. Develop over the network and run module USB DFU on the Pi. Concurrent Pi boot, full load and enumeration remain a bench check. [D82](../DECISIONS.md)
+- **L63, owner, 2026-12-05, D83.** Remove `U_SUP_CANFD_CTRL`, `Y_SUP_CANFD_40M`, `C_SUP_OSC_DEC`, `R_SUP_OSC_DAMP_1`, `C_SUP_MCP1_DEC`, `R_SUP_MCP1_CS_PU` and `R_SUP_MCP1_INT_PU`. GPIO40 (MTDO) drives TXD and GPIO41 (MTDI) reads RXD on the retained TJA1051T/3. Keep the TXD pull-up and both 120 Ω end resistors. The green activity LED now follows dominant supervisor TX bits. D8/GPIO7, D9/GPIO8 and D10/GPIO9 are unconnected SPI spares. Configure all five internal controllers for classic CAN at 1 Mbit/s. Motor-bus firmware selects its own protocol and rate. [Seeed pin map](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) · [ESP32-S3 TWAI](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/twai.html) · [NXP TJA1051](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf)
+
+## 2026-12-05 — JLC stock and Basic parts (L64)
+
+Source: owner, 2026-12-05. The [JLC stock audit](../layout/logic/availability-dec05/AUDIT.md) lists the current stock for parts affected by D81–D83 and for the board's Extended parts.
+
+- `U_USB_ESD` and `U_USBC_15W_ESD_1/2` use ST USBLC6-2SC6Y (C2969755, Extended, 13,667 stocked). It shares the ST USBLC6-2SC6 (C7519, Extended, 4,034 stocked) pinout and footprint. Both specify 3.5 pF maximum per lane and the same stand-off and clamp voltages. [ST datasheets for USBLC6-2SC6Y](https://www.st.com/resource/en/datasheet/usblc6-2sc6y.pdf) and [USBLC6-2SC6](https://www.st.com/resource/en/datasheet/usblc6-2.pdf).
+- `F_LIPO` uses BHFUSE BSMD1812-075-33V (C883146, Extended, 17,303 stocked). It matches the BSMD1812-075-24V (C883145, Extended, 8,841 stocked) pad geometry, 0.75 A hold at 25 °C, 1.50 A trip and temperature derating. [BHFUSE BSMD1812 series, electrical and dimensional tables](https://xonstorage.z8.web.core.windows.net/pdf/bhfuse_bsmd181226030v__xonlink.pdf).
+
+## 2026-12-05 — Orin latch-off and soft on/off (L65–L66)
+
+- **L65, owner, 2026-12-05.** Replaced U_EFUSE_ORIN with TPS259814LRPWR (C5219030, JLC Extended, 293 in stock). The prior C5219029 was Extended with 146 in stock. Both use RPW-10, the same adjustable current limit and the same DVDT and ITIMER settings. Added Q_ORIN_REARM, a Basic AO3400A (C20917, 1,052,765 in stock) with a specified on-resistance at 2.5 V gate drive. Reused the two 10 kΩ Basic resistors (C25804, 50,005,438 in stock) from P6 and P7 for the gate pull-down and fault pull-up. P6 drives EN low for 10 ms after a cleared fault and P7 reads FLT. P5 stays at its tap. [TI TPS25981 §§4 and 7.3.5–7.3.6](https://www.ti.com/lit/ds/symlink/tps25981.pdf) · [AOS AO3400A](https://www.aosmd.com/res/datasheets/AO3400A.pdf)
+- **L66, owner, 2026-12-05, D85.** Calculated inrush for the two 5 V bucks and four eFuses using the fitted timing capacitors. Mapped the shutdown sequence to the existing supervisory telemetry and host links. The core already provides PC_OFF on 0x21 P4 and its motor interlock. The current core ties the proposed off-request bit P6 low. The remote hardware deadlines and the OS shutdown acknowledgments remain bench items. [Firmware sequence and inrush](placement_notes.md#orin-fault-recovery-and-d85-power-sequence)
+
+## 2026-12-05 · 5 V bank balance
+
+- **L67, coordinator, 2026-12-05.** Move the camera port 1 eFuse input, CC controller supply, attach pull-up, EN bias and three bypass inputs to bank 1. The fault and steady copper cases follow that assignment. Bank 1 carries 5.1232 A. Bank 2 carries 6.012 A with camera port 2 and the Orange Pi. Both cameras retain 15 W as required by D29 and the Pi retains its D14 cable. The resistor divider settings, port protection, part count and net count stay the same. [Layout and thermal results](../layout/logic/report-astra.md#bank-balance)
+
+## 2026-12-05 · Neon review fixes
+
+- **L68, coordinator, 2026-12-05.** Added ten populated XIAO socket rows, four 1 kΩ CAN RX series resistors, `C_SUP_VBAT` and `C_BUCK5_B1_IN4`. The module footprints retain the socket drills and strap holes. Grounded the GH anchors and the logic-side telemetry pin. Set bank 1 to 5.090 V nominal and changed each port discharge to 10 kΩ and 4.7 µF. The board retains the 0.75 A battery PTC because its existing feed failed the 3 A trip check required by the proposed upgrade. The review record lists the part numbers, layout checks and outstanding fault cases. [Neon review fixes](../layout/logic/report-astra.md#neon-review-fixes)

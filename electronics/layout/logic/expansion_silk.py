@@ -7,7 +7,6 @@ root = Path(__file__).resolve().parents[2]
 project = root / 'tools/out/logic/logic.kicad_pcb'
 board = k.LoadBoard(str(project))
 pins = {(r['ref'], r['pad']): r for r in csv.DictReader((root/'logic/netlist.csv').open())}
-ratings = {r['ref']: r for r in csv.DictReader((root/'logic/switch_ratings.csv').open())}
 ports = {f.GetReference(): f for f in board.GetFootprints() if f.GetReference().startswith('J_EXP_')}
 if set(ports) != {f'J_EXP_{p}_{n}' for p in 'AB' for n in range(1,5)} | {'J_EXP_SUP'}:
     raise ValueError('Expected all nine expansion ports')
@@ -34,11 +33,7 @@ for ref, fp in ports.items():
         names = []
         for n in (2*pair+1,2*pair+2):
             row = pins[ref,str(n)]
-            if n==7 and float(ratings[ref]['five_volt_load_a'])>0:
-                value = ('NC/0mA' if not row['net'] else
-                         f"5V/{float(ratings[ref]['five_volt_load_a'])*1000:.0f}mA")
-            else:
-                value = short.get(row['pin_name'], row['pin_name'])
+            value = short.get(row['pin_name'], row['pin_name']) if row['net'] else 'NC'
             names.append(f'{n} {value}')
         label(fp,k.B_SilkS,'   '.join(names),0,(pair-1.5)*1.28,.82)
 

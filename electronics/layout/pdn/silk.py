@@ -13,7 +13,7 @@ TEXTS = [  # text, x, y, size mm, angle deg
     ('BRAKE R', 7.5, 29.8, 1.0, 0),
     ('BAT -', 9.0, 30.2, 1.2, 0), ('BAT +', 9.0, 75.2, 1.2, 0),
     ('OUT +', 104.5, 15.0, 1.2, 90), ('OUT -', 104.5, 38.0, 1.2, 90), ('OUT -', 104.5, 61.0, 1.2, 90),
-    ('LINK', 112.5, 113.5, 1.0, 0), ('CAN 5V', 124.0, 66.5, 0.9, 0),
+    ('LINK', 112.5, 113.5, 1.0, 0),
     ('BAT MID', 13.0, 107.6, 0.9, 0), ('E-STOP', 22.0, 107.6, 0.9, 0), ('ARM', 33.0, 109.4, 0.9, 0),
     ('MASTER', 54.0, 109.4, 0.9, 0), ('MASTER PWR', 64.5, 107.6, 0.9, 0),
 ]
@@ -31,7 +31,9 @@ def main():
         if d.Type() == pcb.PCB_TEXT_T and d.GetLayer() == pcb.F_SilkS: b.RemoveNative(d)
     fps = {f.GetReference(): f for f in b.GetFootprints()}
     items = list(TEXTS)
-    items.append(('+', *can5_positive_position(fps['J_CAN5V_OUT']), 1.2, 0))
+    if 'J_CAN5V_OUT' in fps:
+        items.append(('CAN 5V', 124.0, 66.5, 0.9, 0))
+        items.append(('+', *can5_positive_position(fps['J_CAN5V_OUT']), 1.2, 0))
     for s, x, y, h, a in items:
         t = pcb.PCB_TEXT(b); t.SetText(s); t.SetLayer(pcb.F_SilkS); t.SetPosition(vec(x, y))
         t.SetTextSize(pcb.VECTOR2I(nm(h), nm(h))); t.SetTextThickness(nm(max(0.15, h * 0.15))); t.SetTextAngleDegrees(a)

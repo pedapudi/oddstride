@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Measure the breakout placement_notes rules on the built board (tools/out/breakout6). Read-only; prints one line per rule."""
+import argparse
 import json, math, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -11,7 +12,11 @@ import pcbnew as pcb
 from shapely.geometry import box, Point, LineString, Polygon
 from shapely.ops import unary_union
 
-b = pcb.LoadBoard(str(TOOLS / 'out' / 'breakout6' / 'breakout6.kicad_pcb'))
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--pcb', type=Path, default=TOOLS / 'out/breakout6/breakout6.kicad_pcb')
+parser.add_argument('--out', type=Path, default=HERE / 'rules.json')
+args = parser.parse_args()
+b = pcb.LoadBoard(str(args.pcb))
 fp = {f.GetReference(): f for f in b.GetFootprints()}
 O = outlets()
 rows = []
@@ -222,4 +227,4 @@ for v in b.GetTracks():
 summary = dict(rows=rows, pour_area_mm2={n: {l: round(a) for l, a in d.items()} for n, d in area.items()}, vias=vc,
                tracks=sum(1 for t in b.GetTracks() if t.Type() == pcb.PCB_TRACE_T))
 print(json.dumps({k: v for k, v in summary.items() if k != 'rows'}, indent=1))
-(HERE / 'rules.json').write_text(json.dumps(summary, indent=1) + '\n')
+args.out.write_text(json.dumps(summary, indent=1) + '\n')

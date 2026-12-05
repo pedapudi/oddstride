@@ -7,8 +7,8 @@
 - Shunt sense lines (pads 2 and 3) run as a pair, with nothing else on them.
 - Place the TPS48111 beside the shunt and FETs. Place LM5050 beside its FETs.
 - Put TMP1075 (VSSOP-8, no metal pad under it) on the hot-swap FET copper, over a ground pour, with its ground pin 4 on wide copper. It senses through its legs. Keep the LM2903B comparator chips away from it.
-- Raise the four precharge resistors 3 mm off the board.
-- Brake loop: FET, diode, fuse and terminal close together.
+- Fit R_PCH_CS upright with its body 3 mm off the board and its formed return lead clear of the body.
+- Brake loop: FET, diode, fuse and terminal close together. C_BRAKE_HF_1 and C_BRAKE_HF_2 connect BRAKE_POS, at the diode cathode after the fuse, to local ground. Place the 2 W snubber resistor beside its capacitor and keep their drain lead short.
 - Main path carries 60 A continuous and 100 A for 10 s bursts (D79): use pours on every layer.
 - Edges: battery W; link plug J_LINK E; brake terminal W.
 - Blown-fuse LED for F_BRAKE (D76): R_FUSE_BRAKE, LED_FUSE_BRAKE and D_FUSE_BRAKE beside XF_BRAKE, LED within 10 mm of the fuse, silk "LIT = FUSE OPEN"; R_BRK_PD_1 (100k) pulls BRAKE_POS to PWR_GND, so it lights whenever F_BRAKE is open (0.17 mA at 36 V, 0.28 mA at 58.86 V; brighter while braking); keep them beside the LED. R from the rail clip to the LED anode, LED cathode and D anode on BRAKE_POS. 0.3 mm tracks, not the pours.
@@ -23,13 +23,13 @@
 - The tabs carry battery voltage and the heatsink is on CHASSIS_PE. One insulating pad, 0.5 mm, 6 W/mK, rated 1 kV or more, covers the whole area. Solder mask on all copper under it except the four screw rings.
 - Keep 5 mm of air below the fins. Heatsink to air must be 1.8 K/W or less for 60 A continuous at 45 C (D79: 4 x 3.9 W = 16 W, about 73 C at the base; the copper heat is not counted; 100 A for 10 s bursts ride on the heatsink mass). By hand sums this needs a fan. OPEN.
 - Q_DONE_SNS, R_DONE_T and R_DONE_PU beside U_PDN_IO_EXP. R_DONE_T at the DONE end, so only the gate trace is long.
-- PCH_DRAIN: one pour, 3 mm or more wide, from the four R_PCH resistors to Q_PCH.
+- PCH_DRAIN: one pour at least 0.80 mm wide in 2 oz-equivalent copper between R_PCH_CS and the Q_PCH drain. The limit comes from the 9.51 A²s charge pulse if Q_PCH fails short.
 - Battery rules: link plugged in, with its fuse, before a 12S to 14S battery; battery loop 2 uH or less (short, twisted wires).
 - Q_V5_KILL and Q_V5_OK near the LM2903B comparator chips.
 - Power links to the breakout (D49, D54): P_OUT_PLUS, P_OUT_MINUS and P_OUT_MINUS_2 (second ground link, D62) on one line, pad centres 23.0 mm apart, PLUS, MINUS, MINUS_2 in the same direction as P_IN_PLUS, P_IN_MINUS and P_IN_MINUS_2 on the breakout: the same pad-to-pad vector on both layouts. Posts (stacked): the standoff presses on the BOTTOM of this board, screw from the top; board gap 10 mm (the standoff length); nothing on the bottom side over the overlap strip. Cable: the standoff stands on the TOP of each pad as a terminal post, screw from below, so leave 8 mm free under the board at each pad. Keep 7.5 mm around each pad free on both sides, and the 100 A pours on every layer up to the pad. No CAN pair on board 1 (D74): the motor buses leave the logic board on its own headers.
 - Link screws (D54): M5 x 8 socket head (ISO 4762) at every standoff end, one flat washer ISO 7089 (10 mm) and one conical spring washer DIN 6796 (11 mm) under each head, 2 N m. Washers stay on the 14 mm pad.
 - Motor return: the whole motor current comes back at P_OUT_MINUS and P_OUT_MINUS_2; join both pads to one pour. Run its pour to the battery pads away from U_REF, the divider resistors and the shunt sense pair; never under them.
-- J_CAN5V_OUT (D52, D65) is a vertical JST GH4 at (124.00, 72.00) mm, 0°. Pins 1 and 3 carry the limited CAN 5 V. Each path from U_CAN5V_SW pin 6 must be at least 0.5 mm wide and at most 80 mm long, with 40 mohm or less resistance. Pins 2 and 4 join the PWR_GND pour directly, with 10 mohm or less resistance. Both mounting tabs are electrically open. Put the plug at the edge nearest the logic board and label it "CAN 5V". Print "+" beside pin 1. Use a four-conductor cable 0.4 m or less to the matching logic-board GH4. Connect each pin to the same pin number and verify the cable before applying power.
+- D81 places the single power-return star on the motor core's PWR_GND plane. The logic and computer return reaches it through pdn2 and the five ground contacts of J_LINK, pins 4, 7, 11, 12 and 15. No other board-to-board ground path carries logic or computer power return. The logic board supplies its own CAN transceivers.
 - Heatsink holes are the four plated M3 holes. Keep the eight H_MOUNT holes out of the main-path copper.
 - U_REF, U_CHOP_REF, R_OV_TOP, R_OV_T2, R_OV_BOT, R_CB_B, R_CB_T2 and R_CR_T2 close together, away from the brake and the hot FETs: their drift sets the 59 to 60 V levels.
 
@@ -45,6 +45,8 @@ Numbers are the arbiter's bare-hand numbers. MIL-STD-1472F 5.9.14.7 asks for 25 
 - Screw: within 25 mm of every XT30, 30 mm of USB-C, 40 mm of other plugs. H_MOUNT holes at the corners and between plugs, out of the main-path copper. Pull forces assumed: USB-C 20 N, others 30 N.
 - Labels: beside the plug, 1.5 mm letters, not under plug or cable. No clip carries a value, see the legend. Print the plug name at each outlet.
 - E-stop, arm, master, link, battery identity and brake terminals at the edge, labelled. The battery leads bolt to P_BAT_PLUS and P_BAT_MINUS (D66); their plug and the main fuse are in the cable.
+- The master switch and J_MASTER_PWR_SCREW are dry contacts to PWR_GND. J_MASTER_PWR_SCREW pin 1 is ground and pin 2 is the master sense contact. Keep the two shutdown timing loops beside U_OFF_CMP and carry the long timer signals across the protected fuse feed on In2.Cu.
+- Keep R_SOFT_DISARM_PU in the monitor cluster. Run pad 2 to +5V_PRI on In4.Cu using the drop just south of the resistor. Pad 1 stays on the expander's P0 and Q_SOFT_DISARM gate.
 - Exempt: setup-only jumpers and debug plugs (there are none here).
 - Service order in Tinfox (from `tinfox/design/chassis-assembly-review.md`; assumes the boards sit on the electronics deck, which is not confirmed): 1. unplug the battery. 2. Main cover: four M3 screws, disconnect its display and switch wires, lift. 3. Fuses and plugs come out from above if the cover left 20 mm. Otherwise lift the deck: four top screws.
 
@@ -54,3 +56,15 @@ Numbers are the arbiter's bare-hand numbers. MIL-STD-1472F 5.9.14.7 asks for 25 
 - 200 C silicone-insulated copper wire on every motor plug, 14 AWG or thicker. 12 AWG behind a 40 A blade (breakout wire rule).
 - With an RS04: 12 AWG (D71: every outlet is XT30(2+2)).
 - The motor plug takes 16 AWG or thinner by its sheet: keep the last piece short.
+
+## Review layout record (2026-12-05)
+
+- The revised shunt uses 0.70 mm Kelvin tabs recessed into the current lands. The tabs span 1.60 to 2.30 mm from the transverse centreline, inside the 2.35 mm minimum terminal half-width.
+- H_MOUNT_1/2/3/6/7/8 have all-layer 4.6 mm copper keep-outs. H_MOUNT_4/5 still require clearance through the south signal lanes.
+- Fit insulating flat washers at H_HEATSINK_M3_1/4 under the M3 heads. The conductive radius is 3.0 mm at M3_1 and 3.2 mm at M3_4, including the PE rings. Use a head no larger than 5.5 mm across and omit metal washers there. H_HEATSINK_M3_2/3 use the 4.5 mm live-copper clearance with the original pad sizes.
+- The TMP1075 uses F.Cu and In2.Cu ground copper with six stitches beside the hot-swap FETs. The pulse shunt spans the protected and precharge drain pours. Fill and cap the two in-pad stitches on the precharge MOSFET source lands.
+- Each shunt current land has eight 0.40 mm through vias. Use plated-over via-in-pad with epoxy filling and copper capping to keep solder out of the barrels. Apply the same process to the Q_VCHOP tab vias.
+
+## Overload timer bank (2026-12-05)
+
+- C_HS_TMR and R_HS_TMR retain their anchors. Route the three additional 125 °C X7R capacitors to HS_TMR on In4.Cu and return each to ground. Fill and copper-cap the new timer vias that lie in solder lands. Confirm timing and leakage with the board hot and biased. The original timer assembly's copper and heatsink placement findings remain recorded by the layout review.

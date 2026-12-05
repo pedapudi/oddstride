@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Finds the largest start-up surge the Jetson limiter passes without cutting the Jetson off. Run: python3 sim_surge.py
 
-Limiter: TPS259814A (sheet SLVSGG6D), limit 5.71 A (the lower of the limiter and the sensor), no trip delay. Once on, it cuts off when its current stays above the limit for 1.8 us
+Limiter: TPS259814L (SLVSGG6D), conservative 5.71 A model, ITIMER open. Once on, it cuts off when its current stays above the limit for 1.8 us
 (typical; the sheet gives no minimum, so 0.9 us is run too) and tries again by itself after a delay the sheet calls fixed but does not give a maximum for.
 A: switching on into capacitors. The soft start ramps the output at 3300/C V/ms; its pin current may be 1.4 to 5.7 uA about 3.45 typical. Over the limit the chip
    holds the current at the limit. Heat: the sheet's Figure 6-26 (time to heat shut-off against watts), read from the graph, typical, not guaranteed.

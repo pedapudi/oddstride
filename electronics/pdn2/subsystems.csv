@@ -1,5 +1,5 @@
 subsystem,title,edge,neighbors,notes
-ISO,"Isolation barrier, brick, 12 V and telemetry connectors",E,FANS,logic side on E
-FANS,Fan controller and headers,E,ISO,on LOGIC_GND
-USBPD,12 V electronic fuse and two USB-C PD ports,E,ISO FANS,on LOGIC_GND
+POWER,"Battery buck, overvoltage protection and link",W,FANS USBPD,Shared ground
+FANS,Fan controller and headers,N,POWER,Shared ground
+USBPD,12 V electronic fuse and USB-C ports,E,POWER FANS,Shared ground
 MOUNT,Board mounting holes,C,,

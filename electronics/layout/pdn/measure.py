@@ -150,8 +150,28 @@ def paths(b):
         ('PWR_GND', 27.3, 'Q_CHOP source -> P_OUT_MINUS (brake return)', pads_of(b, 'Q_CHOP', ['2']), pads_of(b, 'P_OUT_MINUS') + pads_of(b, 'P_OUT_MINUS_2')),
         ('VBAT_PROT', 30, 'R_SHUNT pad 1 -> XF_AUX_1 (link feed)', pads_of(b, 'R_SHUNT', ['1']), pads_of(b, 'XF_AUX_1')),
         ('VBAT_AUX', 30, 'XF_AUX_2 -> J_LINK VBAT_AUX pins', pads_of(b, 'XF_AUX_2'), pads_of(b, 'J_LINK', ['1', '2', '3', '9', '10'])),
-        ('PCH_DRAIN', 24.8, 'Q_PCH tab -> R_PCH pin 2', pads_of(b, 'Q_PCH', ['4', '8']), q([f'R_PCH_{i}' for i in range(1, 5)], ['2'])),
-        ('VBAT_PROT', 24.8, 'R_SHUNT pad 1 -> R_PCH pin 1', pads_of(b, 'R_SHUNT', ['1']), q([f'R_PCH_{i}' for i in range(1, 5)], ['1'])),
+        *precharge_paths(b),
+    ]
+
+
+def precharge_paths(b):
+    refs = {fp.GetReference() for fp in b.GetFootprints()}
+    if 'R_PCH_CS' in refs:
+        sys.path.insert(0, str(E / 'pdn'))
+        from soft_power import failed_fet_pulse
+        peak, _, _, _, need = failed_fet_pulse(1, 39, 1000)
+        return [
+            ('PCH_DRAIN', peak, 'Q_PCH tab -> pulse shunt', pads_of(b, 'Q_PCH', ['4', '8']),
+             pads_of(b, 'R_PCH_CS', ['2']), need),
+            ('VBAT_PROT', peak, 'R_SHUNT pad 1 -> pulse shunt', pads_of(b, 'R_SHUNT', ['1']),
+             pads_of(b, 'R_PCH_CS', ['1']), need),
+        ]
+    resistors = [f'R_PCH_{i}' for i in range(1, 5)]
+    return [
+        ('PCH_DRAIN', 24.8, 'Q_PCH tab -> R_PCH pin 2', pads_of(b, 'Q_PCH', ['4', '8']),
+         sum((pads_of(b, ref, ['2']) for ref in resistors), [])),
+        ('VBAT_PROT', 24.8, 'R_SHUNT pad 1 -> R_PCH pin 1', pads_of(b, 'R_SHUNT', ['1']),
+         sum((pads_of(b, ref, ['1']) for ref in resistors), [])),
     ]
 
 
@@ -170,11 +190,11 @@ def main():
         for p in fp.Pads():
             if p.GetDrillSize().x and p.GetAttribute() == pcb.PAD_ATTRIB_PTH:
                 vias.setdefault(p.GetNetname(), []).append((mm(p.GetPosition().x), mm(p.GetPosition().y), mm(p.GetDrillSize().x) / 2 + 0.1))
-    for net, amps, label, t1, t2 in paths(b):
+    for net, amps, label, t1, t2, *pulse_width in paths(b):
         if a.only and a.only not in (net, label): continue
         if net not in cache: cache[net] = [net_copper(b, net, li) for li in range(6)]
         r = mincut(b, net, cache[net], t1, t2, W, Hh, vias.get(net, []))
-        need = ipc_width(amps)
+        need = pulse_width[0] if pulse_width else ipc_width(amps)
         if r is None:
             print(f'FAIL {net:14s} {amps:5.1f} A {label:45s} terminal has no copper'); continue
         eq, per, pts = r

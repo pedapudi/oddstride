@@ -39,82 +39,68 @@ WIDE_J_RISE = 20.0   # IPC-2221 rise allowed for copper away from pins
 
 # case, net, source, loads (A), optional 'fault'. Every terminal is REF:pins. preflight() compares this list with netlist.csv;
 # verify.py compares the totals with its own load figures.
-SCREW = .762; B2 = 9.0; IN2 = 4.532   # bank loads at 5 V, and their draw from 12 V (91 %, 11.4 V)
-JET = 6.28; JETF = 7.02; LIM5 = 4.56; PTC = 3.0                # Jetson limit, its switch's own limit, 5 V switch limit, PTC trip current (LCSC listing)
-LDOMAX = 1.1; CANV = .070; CANIO = .0003; CANI = .0035; CAN5F = .9; VALLEY = 15.87; STRAY = 3.30; SHARE = 1.65; STRAY2 = 6.6   # VALLEY: regulator current limit. STRAY: one USB-C outlet at a 3 A offer, 3.24 A by the power board (F05), rounded up, see the last cases. SHARE (half, good cables) is an estimate
-with Path(__file__).with_name('switch_ratings.csv').open(newline='') as f:
-    EXP5 = {row['ref']: float(row['five_volt_load_a']) for row in csv.DictReader(f)
-            if float(row['five_volt_load_a']) > 0}
-BANK1 = {'F_AUX_5V:1': .5, 'U_LDO_3V3_CLEAN:3': .412, 'U_USB_HUB_1:12': .1, 'U_USB_HUB_2:12': .1, 'U_SUP_CANFD_PHY:3': .07, 'D_XIAO_SUP_VBUS:2': .37,
-   **{f'D_XIAO_VBUS_{i}:2': .20 for i in (1,2,3,4)}, **{f'{r}:7': a for r,a in EXP5.items()}}
-B1 = sum(BANK1.values())
-IN1 = math.ceil(B1*5.223/(11.4*.91)*1000)/1000
+JET = 7.02; LIM5 = 4.56; PTC = 3.0; LIPO_TRIP = 1.5  # Orin eFuse, 5 V eFuses, RGB and battery PTC thresholds
+LDOMAX = 1.7; INLET_LIMIT = 17.5; RAW5_PEAK = 17.5; VALLEY = 15.87
+CANV = .070; CANIO = .0003  # TCAN1042HGV dominant supply and I/O maxima per chip
+CANCH = (1, 2, 3, 4)
+LDO_LOAD = .202 + len(CANCH)*CANIO
+
 PORTS = {'U_EFUSE_PORT_1:5': 3.0, 'U_EFUSE_PORT_2:5': 3.0}
-VIN = lambda a, b, j: {'U_BUCK_5V_BANK1:2,11': a, 'U_BUCK_5V_BANK2:2,11': b, 'XF_ORIN_1:1,2': j, 'U_EFUSE_SCREW:5': SCREW}
+BANK1 = {'F_AUX_5V:1': .2, 'U_LDO_3V3_CLEAN:3': LDO_LOAD, 'U_USB_HUB_1:12': .1, 'U_USB_HUB_2:12': .1, 'U_SUP_CANFD_PHY:3': .07, 'D_XIAO_SUP_VBUS:2': .37,
+   'U_EFUSE_PORT_1:5': PORTS['U_EFUSE_PORT_1:5'],
+   **{f'D_XIAO_VBUS_{i}:2': .20 for i in (1,2,3,4)}, **{f'U_CAN_PHY_{i}:3': CANV for i in CANCH}}
+BANK2 = {'U_EFUSE_PORT_2:5': PORTS['U_EFUSE_PORT_2:5'], 'U_EFUSE_SBC_HDR:5': 3.012}
+B1, B2 = sum(BANK1.values()), sum(BANK2.values())
+IN1, IN2 = (math.ceil(amps*5.223/(11.4*.91)*1000)/1000 for amps in (B1,B2))
+VIN = lambda a, b, j: {'U_BUCK_5V_BANK1:2,11': a, 'U_BUCK_5V_BANK2:2,11': b, 'XF_ORIN_1:1,2': j}
 PGND = '3,4,5,8,9,10,12'
 UPG = 'J_USBC_UPSTREAM_DATA:A1,B1,A12,B12'
-GND_LOADS = {'J_SCREW_LOGIC_12V:2': SCREW, 'J_USBC_DATA_15W_1:A1,B1,A12,B12': 3.0, 'J_USBC_DATA_15W_2:A1,B1,A12,B12': 3.0, 'J_SCREW_LOGIC_5V:2': .5,
+GND_LOADS = {'J_USBC_DATA_15W_1:A1,B1,A12,B12': 3.0, 'J_USBC_DATA_15W_2:A1,B1,A12,B12': 3.0, 'J_SUP_RGB_GPIO:2': .2,
    'U_USB_HUB_1:14': .1, 'U_USB_HUB_2:14': .1, 'U_SUP_CANFD_PHY:2': .07, 'U_XIAO_SUP_5:13': .37, **{f'U_XIAO_{i}:13': .15 for i in (1,2,3,4)},
-   'J_SCREW_LOGIC_3V3:2': .1, 'U_RECOVERY:8': .0004,
+   'U_USBC_UP_CC:12,21': .007, 'R_UP_VBUS_BLEED:2': .0005223, 'LED_BI_PWR_12V_5V:4': .005, 'U_LDO_3V3_CLEAN:1': .001,
+   'U_RECOVERY:8': .0004,
    **{f'R_XIAO_BOOT0_PD_{i}:2': .0004 for i in range(1,5)},
-   **{f'U_CAN_ISO_{i}:1,7': .0275 for i in range(1,5)}, **{f'J_EXP_B_{i}:1': .05 for i in range(1,5)},
-   **{f'{r}:1,8': a+(.05 if r.startswith('J_EXP_A_') else 0) for r,a in EXP5.items()},
+   **{f'U_CAN_PHY_{i}:2': CANV+CANIO for i in CANCH}, **{f'J_EXP_B_{i}:1': .05 for i in range(1,5)},
+   **{f'J_EXP_A_{i}:1,8': .05 for i in range(1,5)},
    f'U_BUCK_5V_BANK1:{PGND}': IN1-B1, f'U_BUCK_5V_BANK2:{PGND}': IN2-B2}
-CANCH = ('SUP_5', '1', '2', '3', '4')   # CAN chip supply (70 mA), its logic supply (0.3 mA), isolator bus side (3.5 mA at 10 Mbit/s, 3.4 steady): sheet maxima
 CASES = [
  ('12 V in, all loads', '+12V_LOGIC', 'J_UMBILICAL_LOGIC_XT60:1', VIN(IN1, IN2, JET)),
- ('12 V in, Jetson sensor dead', '+12V_LOGIC', 'J_UMBILICAL_LOGIC_XT60:1', VIN(IN1, IN2, JETF), 'fault'),
- ('Jetson fuse to shunt', '+12V_ORIN_IN', 'XF_ORIN_2:1,2', {'R_ORIN_SNS:1': JET}),
- ('Jetson fuse to shunt, sensor dead', '+12V_ORIN_IN', 'XF_ORIN_2:1,2', {'R_ORIN_SNS:1': JETF}, 'fault'),
- ('Jetson shunt to switch', '+12V_ORIN_SNS', 'R_ORIN_SNS:2', {'U_EFUSE_ORIN:5': JET}),
- ('Jetson shunt to switch, sensor dead', '+12V_ORIN_SNS', 'R_ORIN_SNS:2', {'U_EFUSE_ORIN:5': JETF}, 'fault'),
- ('Jetson out', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V_XT60:1': JET}),
- ('Jetson out, sensor dead', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V_XT60:1': JETF}, 'fault'),
- ('12 V terminal', '+12V_SCREW', 'U_EFUSE_SCREW:6', {'J_SCREW_LOGIC_12V:1': SCREW}),
+ ('12 V tap short', '+12V_LOGIC', 'J_UMBILICAL_LOGIC_XT60:1', {'TP_TAP_12V:1': INLET_LIMIT}, 'fault'),
+ ('Orin fuse to eFuse', '+12V_ORIN_IN', 'XF_ORIN_2:1,2', {'U_EFUSE_ORIN:5': JET}),
+ ('Orin eFuse to output', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V_XT60:1': JET}),
+ ('Orin eFuse maximum to output', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V_XT60:1': JET}, 'fault'),
+ ('Orin eFuse maximum at fuse', '+12V_ORIN_IN', 'XF_ORIN_2:1,2', {'U_EFUSE_ORIN:5': JET}, 'fault'),
  ('5 V bank 1', '+5V_SYS', 'L_BUCK5_B1:2', BANK1),
- ('5 V bank 1, terminal overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'F_AUX_5V:1': PTC}, 'fault'),
- *[(f'5 V expansion short at {r}.7', '+5V_SYS', 'L_BUCK5_B1:2', {f'{r}:7': VALLEY}, 'fault') for r in EXP5],
- ('5 V bank 2, SBC by USB', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**PORTS, 'U_EFUSE_SBC_USB:5': 3.0}),
- ('5 V bank 2, SBC by header', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**PORTS, 'U_EFUSE_SBC_HDR:5': 3.0}),
- *[(f'5 V bank 2, {k} overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**PORTS, 'U_EFUSE_SBC_USB:5': 3.0, f'U_EFUSE_{k}:5': LIM5}, 'fault') for k in ('PORT_1', 'PORT_2', 'SBC_USB')],
- ('5 V bank 2, SBC_HDR overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**PORTS, 'U_EFUSE_SBC_HDR:5': LIM5}, 'fault'),
- ('SBC header', '+5V_SBC_HDR', 'U_EFUSE_SBC_HDR:6', {'J_SBC_GPIO_5V:1,2': 3.0}),
- ('SBC header, limit', '+5V_SBC_HDR', 'U_EFUSE_SBC_HDR:6', {'J_SBC_GPIO_5V:1,2': LIM5}, 'fault'),
- ('SBC USB-C', 'USB_HOST_VBUS_RAW', 'U_EFUSE_SBC_USB:6', {'J_USBC_UPSTREAM_DATA:A4,A9,B4,B9': 3.0}),
- ('SBC USB-C, limit', 'USB_HOST_VBUS_RAW', 'U_EFUSE_SBC_USB:6', {'J_USBC_UPSTREAM_DATA:A4,A9,B4,B9': LIM5}, 'fault'),
+ ('5 V bank 1, RGB header overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'F_AUX_5V:1': PTC}, 'fault'),
+ ('5 V raw tap short', '+5V_SYS', 'L_BUCK5_B1:2', {'TP_TAP_5V:1': RAW5_PEAK}, 'fault'),
+ ('5 V bank 2, Orange Pi USB-C', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', BANK2),
+ ('5 V bank 1, PORT_1 overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'U_EFUSE_PORT_1:5': LIM5}, 'fault'),
+ ('5 V bank 2, PORT_2 overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**BANK2, 'U_EFUSE_PORT_2:5': LIM5}, 'fault'),
+ ('5 V bank 2, Orange Pi port overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**BANK2, 'U_EFUSE_SBC_HDR:5': LIM5+.012}, 'fault'),
+ ('Orange Pi USB-C', 'USB_HOST_VBUS_RAW', 'U_EFUSE_SBC_HDR:6', {'J_USBC_UPSTREAM_DATA:A4,A9,B4,B9': 3.0}),
+ ('Orange Pi USB-C, limit', 'USB_HOST_VBUS_RAW', 'U_EFUSE_SBC_HDR:6', {'J_USBC_UPSTREAM_DATA:A4,A9,B4,B9': LIM5}, 'fault'),
  *[(f'camera port {i}', f'USBC_DATA_15W_{i}_VBUS', f'U_EFUSE_PORT_{i}:6', {f'J_USBC_DATA_15W_{i}:A4,A9,B4,B9': 3.0}) for i in (1, 2)],
  *[(f'camera port {i}, limit', f'USBC_DATA_15W_{i}_VBUS', f'U_EFUSE_PORT_{i}:6', {f'J_USBC_DATA_15W_{i}:A4,A9,B4,B9': LIM5}, 'fault') for i in (1, 2)],
- ('5 V terminal', '+5V_AUX', 'F_AUX_5V:2', {'J_SCREW_LOGIC_5V:1': .3, 'J_SUP_RGB_GPIO:1': .2}),
- ('5 V terminal, trip current', '+5V_AUX', 'F_AUX_5V:2', {'J_SCREW_LOGIC_5V:1': PTC}, 'fault'),
+ ('5 V RGB header', '+5V_AUX', 'F_AUX_5V:2', {'J_SUP_RGB_GPIO:1': .2}),
  ('5 V header, trip current', '+5V_AUX', 'F_AUX_5V:2', {'J_SUP_RGB_GPIO:1': PTC}, 'fault'),
- ('backup battery in', 'LIPO_IN', 'J_LIPO_UPS_BACKUP:1', {'F_LIPO:1': .5}),
- ('backup battery in, trip current', 'LIPO_IN', 'J_LIPO_UPS_BACKUP:1', {'F_LIPO:1': PTC}, 'fault'),
- ('backup battery fused', 'LIPO_UPS_VBAT_BUS', 'F_LIPO:2', {'POGO_SUP_VBAT:1': .5}),
- ('backup battery fused, trip current', 'LIPO_UPS_VBAT_BUS', 'F_LIPO:2', {'POGO_SUP_VBAT:1': PTC}, 'fault'),
+ ('backup battery in', 'LIPO_IN', 'J_LIPO_UPS_BACKUP:1', {'F_LIPO:1': .60}),
+ ('backup battery in, trip current', 'LIPO_IN', 'J_LIPO_UPS_BACKUP:1', {'F_LIPO:1': LIPO_TRIP}, 'fault'),
+ ('backup battery fused', 'LIPO_UPS_VBAT_BUS', 'F_LIPO:2', {'POGO_SUP_VBAT:1': .60}),
+ ('backup battery fused, trip current', 'LIPO_UPS_VBAT_BUS', 'F_LIPO:2', {'POGO_SUP_VBAT:1': LIPO_TRIP}, 'fault'),
  ('bank 1 switch node', 'BUCK5_B1_SW', 'U_BUCK_5V_BANK1:6,7', {'L_BUCK5_B1:1': B1}),
  ('bank 1 switch node, limit', 'BUCK5_B1_SW', 'U_BUCK_5V_BANK1:6,7', {'L_BUCK5_B1:1': VALLEY}, 'fault'),
  ('bank 2 switch node', 'BUCK5_B2_SW', 'U_BUCK_5V_BANK2:6,7', {'L_BUCK5_B2:1': B2}),
  ('bank 2 switch node, limit', 'BUCK5_B2_SW', 'U_BUCK_5V_BANK2:6,7', {'L_BUCK5_B2:1': VALLEY}, 'fault'),
- ('3.3 V', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'J_SCREW_LOGIC_3V3:1': .1, 'Q_REC_BOOT:2':.0016, 'R_REC_BOOT_PU:1':.0004, **{f'U_CAN_ISO_{i}:3': .0275 for i in (1,2,3,4)}, **{f'J_EXP_A_{i}:2': .05 for i in (1,2,3,4)}}),
- ('3.3 V, limit into the terminal', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'J_SCREW_LOGIC_3V3:1': LDOMAX}, 'fault'),
- ('3.3 V, limit into the SBC header', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'J_SBC_GPIO_5V:6': LDOMAX}, 'fault'),
- ('CAN 5 V', '+5V_CAN_ISO_BUS', 'J_CAN5V_IN:1,3', {k: a for i in CANCH for k, a in ((f'U_CAN_PHY_{i}:3', CANV), (f'U_CAN_PHY_{i}:5', CANIO), (f'U_CAN_ISO_{i}:14', CANI))}),
- ('CAN 5 V, limit', '+5V_CAN_ISO_BUS', 'J_CAN5V_IN:1,3', {'U_CAN_PHY_4:3': CAN5F}, 'fault'),
- ('CAN 5 V, limit into chip logic pin', '+5V_CAN_ISO_BUS', 'J_CAN5V_IN:1,3', {'U_CAN_PHY_4:5': CAN5F}, 'fault'),
- ('CAN 5 V, limit into isolator', '+5V_CAN_ISO_BUS', 'J_CAN5V_IN:1,3', {'U_CAN_ISO_4:14': CAN5F}, 'fault'),
- ('CAN ground', 'CAN_ISO_GND', 'J_CAN5V_IN:2,4', {k: a for i in CANCH for k, a in ((f'U_CAN_PHY_{i}:2', CANV+CANIO), (f'U_CAN_ISO_{i}:9,16', CANI))}),
- ('CAN ground, limit', 'CAN_ISO_GND', 'J_CAN5V_IN:2,4', {'U_CAN_PHY_4:2': CAN5F}, 'fault'),
- ('CAN ground, limit from isolator', 'CAN_ISO_GND', 'J_CAN5V_IN:2,4', {'U_CAN_ISO_4:9,16': CAN5F}, 'fault'),
- ('ground, all loads, SBC by USB', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: 3.0}),
- ('ground, all loads, SBC by header', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, 'J_SBC_GPIO_5V:3,4': 3.0}),
- ('ground, Jetson sensor dead', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JETF, UPG: 3.0}, 'fault'),
- # F05: a laptop charged by the power board and plugged in here sends part of its charging current back through this ground.
- # The computer runs from the header in these cases, so the two currents add at the 12 V plug. A camera port's own load and a charging current may share one plug.
- ('ground, laptop return, good cables', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, 'J_SBC_GPIO_5V:3,4': 3.0, UPG: SHARE}),
- ('ground, laptop return, charging ground open', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, 'J_SBC_GPIO_5V:3,4': 3.0, UPG: STRAY}, 'fault'),
- ('ground, two charging grounds open', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, 'J_SBC_GPIO_5V:3,4': 3.0, UPG: STRAY2}, 'fault'),
- *[(f'ground, device on camera port {i} also charged, ground open', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, 'J_SBC_GPIO_5V:3,4': 3.0,
-   f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': 3.0+STRAY}, 'fault') for i in (1, 2)],
+ ('3.3 V', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'Q_REC_BOOT:2':.0016, 'R_REC_BOOT_PU:1':.0004, **{f'U_CAN_PHY_{i}:5': CANIO for i in CANCH}, **{f'J_EXP_A_{i}:2': .05 for i in (1,2,3,4)}}),
+ ('3.3 V, tap overload (1.7 A model)', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'TP_TAP_3V3:1': LDOMAX}, 'fault'),
+ ('ground, all loads, Orange Pi USB-C', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: 3.0}),
+ ('ground, Orange Pi at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: LIM5}, 'fault'),
+ *[(f'wire tap return {i}, 12 V short', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {f'TP_TAP_GND_{i}:1': INLET_LIMIT}, 'fault') for i in (1, 2)],
+ ('LiPo return, burst', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:2', {'U_XIAO_SUP_5:13': .60}),
+ ('LiPo return, PTC trip', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:2', {'U_XIAO_SUP_5:13': LIPO_TRIP}, 'fault'),
+ *[(f'ground, camera {i} at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2',
+   {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: 3.0, f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': LIM5}, 'fault')
+   for i in (1, 2)],
 ]
 def preflight(rows, cases=None):
     """rows: netlist.csv as dicts. Returns every terminal that is missing or sits on another net, and every case that is not well formed."""
@@ -294,7 +280,10 @@ def solve(b, case, net, src, loads, kind, g):
                 rec = (float(J[j, i]), NAMES[li], round(float(pt.x), 2), round(float(pt.y), 2), li); pin = max(pin or rec, rec); break
         w = max(3, int(5/g)); has = (q >= 0).astype(float); pad0 = np.zeros((J.shape[0]+w, J.shape[1]+w)); pads_ = lambda A: (lambda B: (B.__setitem__((slice(w//2, w//2+A.shape[0]), slice(w//2, w//2+A.shape[1])), A), B)[1])(pad0.copy())
         box = lambda A: (lambda S: S[w:, w:]-S[:-w, w:]-S[w:, :-w]+S[:-w, :-w])(np.pad(pads_(A).cumsum(0).cumsum(1), ((1, 0), (1, 0))))
-        cur = box(J*g)*g/(w*g); wid = box(has)*g*g/(w*g); m = wid > .15
+        # Prefix-sum subtraction can give a negative roundoff residual for a
+        # window whose integrated current magnitude is physically zero.
+        cur = np.maximum(box(J*g), 0)*g/(w*g)
+        wid = box(has)*g*g/(w*g); m = wid > .15
         risebox = np.where(m, (cur/((.024 if li not in (0, 5) else .048)*(np.maximum(wid, .05)*THICK[li]/.0254**2)**.725))**(1/.44), 0)
         j, i = np.unravel_index(int(risebox.argmax()), risebox.shape); rec = (float(risebox[j, i]), NAMES[li], round(float(N.x0+(i-w//2+w/2)*g), 1), round(float(N.y0+(j-w//2+w/2)*g), 1), float(cur[j, i]), float(wid[j, i]))
         wide = max(wide or rec, rec)
@@ -330,7 +319,7 @@ def main():
         print(f'removed {len(vs)-int(a.drop_vias[1])} of {len(vs)} vias on {a.drop_vias[0]}'); a.net = a.drop_vias[0]
     jobs = [(c, .2 if c[1] == 'LOGIC_GND' else a.grid) for c in CASES if not a.net or c[1] == a.net]
     global BOARD; BOARD = b
-    with mp.get_context('fork').Pool(min(len(jobs), 12)) as pool: results = pool.map(job, jobs, chunksize=1)
+    with mp.get_context('fork').Pool(min(len(jobs), 3)) as pool: results = pool.map(job, jobs, chunksize=1)
     for r in results:
         case, net = r['case'], r['net']; out.append(r); bad += bool(r['fail'])
         if 'amps' in r: print(f"{'FAIL' if r['fail'] else 'ok  '} {case:24s} {net:22s} {r['amps']:5.2f} A  drop {r['drop_mV']:6.1f} mV  heat {r['heat_mW']:6.0f} mW  rise {r['rise_C']:5.1f} C  pins {r.get('pin_neck')}  away {r.get('wide')}  via {({k: v for k, v in r['via'].items() if k != 'over'}) if 'via' in r else None}", flush=True)

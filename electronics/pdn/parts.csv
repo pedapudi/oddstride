@@ -25,7 +25,10 @@ C_HS_VIN,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,H
 R_HS_SET,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,
 R_HS_ISCP,2.2kohm 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,
 R_HS_IWRN,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,127 A nominal (D32)
-C_HS_TMR,220uF 6.3V X5R,CL32A227MQVNNNE,C400951,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,"D42: overload wait of seconds; ceramic, not tantalum (a hot leaky part would stop the timer); no substitute checked; keep it off the hot copper (F2)"
+C_HS_TMR,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,D42: four 125 C X7R capacitors in parallel on the overload timer
+C_HS_TMR_2,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,D42: four 125 C X7R capacitors in parallel on the overload timer
+C_HS_TMR_3,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,D42: four 125 C X7R capacitors in parallel on the overload timer
+C_HS_TMR_4,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,D42: four 125 C X7R capacitors in parallel on the overload timer
 C_HS_BST,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,HOTSWAP,1,Basic,
 R_HS_G1,22ohm 1%,0603WAF220JT5E,C23345,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,
 Q_HS_1,IPT015N10N5 100V 1.5mohm,IPT015N10N5,C108964,board:Infineon_PG-HSOF-8-1,HOTSWAP,1,Extended,
@@ -60,7 +63,7 @@ R_REF,2.2kohm 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic
 U_REF,LM4040A 2.5V 0.1%,LM4040AIM3X-2.5/NOPB,C111866,Package_TO_SOT_SMD:SOT-23,SEQ,1,Extended,
 R_CW_T,750kohm 1%,0603WAF7503T5E,C23240,Resistor_SMD:R_0603_1608Metric,SEQ,1,Preferred,re-arm wait 3 s or more (C2)
 C_WIN,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,SEQ,1,Basic,
-R_CW_DIS,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
+R_CW_DIS,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
 Q_ARM,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,SEQ,1,Basic,
 U_CMP_A,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SEQ,1,Extended,
 U_CMP_B,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SEQ,1,Extended,
@@ -82,12 +85,8 @@ R_VP_T1,100kohm 0.1%,RT0603BRD07100KL,C122538,Resistor_SMD:R_0603_1608Metric,SEQ
 R_VP_T2,6.8kohm 1%,0603WAF6801T5E,C23212,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
 R_VP_B,4.7kohm 0.1%,RT0603BRD074K7L,C513565,Resistor_SMD:R_0603_1608Metric,SEQ,1,Extended,
 C_VP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SEQ,1,Basic,
-Q_PCH,IPB017N10N5LF,IPB017N10N5LFATMA1,C3289286,board:TO-263-7_TabPin8,PRECHARGE,1,Extended,"linear-rated FET: its gate rises slowly, so it is half-on for a few ms"
-R_PCH_G,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,PRECHARGE,1,Basic,
-R_PCH_1,10ohm 5W wirewound,KNP5WSJR-73-10R,C3411405,board:R_AXIAL_D6.5_P21.5,PRECHARGE,1,Extended,mount 3 mm above board
-R_PCH_2,10ohm 5W wirewound,KNP5WSJR-73-10R,C3411405,board:R_AXIAL_D6.5_P21.5,PRECHARGE,1,Extended,mount 3 mm above board
-R_PCH_3,10ohm 5W wirewound,KNP5WSJR-73-10R,C3411405,board:R_AXIAL_D6.5_P21.5,PRECHARGE,1,Extended,mount 3 mm above board
-R_PCH_4,10ohm 5W wirewound,KNP5WSJR-73-10R,C3411405,board:R_AXIAL_D6.5_P21.5,PRECHARGE,1,Extended,mount 3 mm above board
+Q_PCH,IPB017N10N5LF,IPB017N10N5LFATMA1,C3289286,board:TO-263-7_TabPin8,PRECHARGE,1,Extended,IPB017N10N5LF linear FET with dedicated current limit and ramp tracking
+R_PCH_G,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,PRECHARGE,1,Basic,
 C_VBUS_BULK_1,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,MOTORBUS,1,Extended,low resistance: the brake current steps through it (B1-2)
 D_TVS_VBUS_1,5.0SMDJ60CA bidirectional,5.0SMDJ60CA,C42371726,Diode_SMD:D_SMC,MOTORBUS,1,Extended,
 C_VBUS_BULK_2,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,MOTORBUS,1,Extended,low resistance: the brake current steps through it (B1-2)
@@ -98,12 +97,12 @@ R_BLEED_2,6.8k 1W,FRC2512F6801TS,C7467344,Resistor_SMD:R_2512_6332Metric,MOTORBU
 R_CB_T1,100kohm 0.1%,RT0603BRD07100KL,C122538,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,
 R_CB_T2,8.87kohm 0.1%,PTFR0603B8K87P9,C19698904,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,
 R_CB_B,10kohm 0.1%,RT0603BRD0710KL,C95204,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,
-C_CB,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,
+C_CB,820pF 50V C0G 2%,CC0603GRNPO9BN821,C519474,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Extended,Brake sense filter increases the time constant and reduces the switching rate
 R_CR_T,100kohm 0.1%,RT0603BRD07100KL,C122538,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,
 R_CR_B,10kohm 0.1%,RT0603BRD0710KL,C95204,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,
 C_CR,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,
-R_CHOP_HYS,10Mohm 1%,0603WAF1005T5E,C7250,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,
-R_CHOP_PULLUP,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,
+R_CHOP_HYS,6.2Mohm 1%,0603 ±1% 6M2,C2906532,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,Brake comparator hysteresis
+R_CHOP_PULLUP,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,
 U_CHOP_COMP,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,CHOPPER,1,Extended,"either half pulls CHOP_N low: rail over the battery level, or over the fixed 59.5 V"
 R_VZ,22kohm 1%,1206W4F2202T5E,C25830,Resistor_SMD:R_1206_3216Metric,CHOPPER,1,Extended,
 D_VCHOP,15V 1W zener,1SMA4744A,C19077482,Diode_SMD:D_SMA,CHOPPER,1,Preferred,
@@ -111,18 +110,18 @@ Q_VCHOP,PZTA42 300V NPN,PZTA42T1G,C82085,Package_TO_SOT_SMD:SOT-223-3_TabPin2,CH
 C_VCHOP,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,CHOPPER,1,Basic,
 C_DRV_DEC1,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,
 U_CHOP_DRV,UCC27517 gate driver,UCC27517DBVR,C99395,Package_TO_SOT_SMD:SOT-23-5,CHOPPER,1,Extended,
-R_CHOP_G,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,
-Q_CHOP,IPT015N10N5 100V 1.5mohm,IPT015N10N5,C108964,board:Infineon_PG-HSOF-8-1,CHOPPER,1,Extended,
-D_BRAKE_FREEWHEEL,MBRB30100CT,MBRB30100CT,C2942719,board:TO-263-3_TabPin2,CHOPPER,1,Extended,
-R_BRAKE_SNUB,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,
+R_CHOP_G,10ohm 1% 0.25W,CRGP0603F10R,C2074090,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,10 ohm in parallel with the series pair R_CHOP_G_A and R_CHOP_G_B
+Q_CHOP,IPT025N15NM6 150V 2.5mohm,IPT025N15NM6ATMA1,C30698831,board:Infineon_PG-HSOF-8-1,CHOPPER,1,Extended,"PI/SI round 3: 150 V chopper, same TOLL land pattern"
+D_BRAKE_FREEWHEEL,MBRB30150CT 150V 30A,MBRB30150CT,C3874016,board:TO-263-3_TabPin2,CHOPPER,1,Extended,"PI/SI round 3: baocheng, 150 V common-cathode Schottky, same D2PAK land pattern"
+R_BRAKE_SNUB,10ohm 2W 5%,HoCR2512-2W-10R-5%,C5123625,Resistor_SMD:R_2512_6332Metric,CHOPPER,1,Extended,ceramic pulse-duty snubber
 C_BRAKE_SNUB,1nF 2kV X7R,1206B102K202NT,C9196,Capacitor_SMD:C_1206_3216Metric,CHOPPER,1,Basic,
 J_BRAKE_DUMP,KF950-9.5-2P brake resistor (2.2 ohm or more),KF950-9.5-2P,C475106,board:KF950-9.5-2P,CHOPPER,1,Extended,screw terminal so no battery or 12 V plug fits
 R_CHOP_LEDPU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,
 F_AUX,"20A 58V ATO blade fuse, user fitted",ATO-58V-20A,,board:FUSE_ATO_BODY,AUX,0,none,"20 A, 58 V DC automotive blade, standard ATO/ATC body, any brand. Never a 32 V blade"
-R_MSTR,33kohm 1%,0603WAF3302T5E,C4216,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
+R_MSTR,39kohm 1%,0603WAF3902T5E,C23153,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 D_MSTR,15V 1W zener,1SMA4744A,C19077482,Diode_SMD:D_SMA,AUX,1,Preferred,
-SW_ONBOARD_MASTER_PWR,Master switch SK12D07VG3 (signal only),SK12D07VG3,C431547,board:SK12D07VG3,AUX,1,Extended,throw 3 unconnected on purpose: it must not ground anything
-J_MASTER_PWR_SCREW,External master switch (signal only),KF128-2.54-2P,C474920,board:KF128-2.54-2P,AUX,1,Extended,
+SW_ONBOARD_MASTER_PWR,Master switch SK12D07VG3 (signal only),SK12D07VG3,C431547,board:SK12D07VG3,AUX,1,Extended,Pin 3 remains open. The ON throw grounds the master sense contact.
+J_MASTER_PWR_SCREW,External master switch (signal only),KF128-2.54-2P,C474920,board:KF128-2.54-2P,AUX,1,Extended,Dry contact to ground. Opening requests normal shutdown.
 R_SYS_EN_PD,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 U_BUCK_5V,LM5017,LM5017MRX/NOPB,C34355,board:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm,AUX,1,Extended,
 C_AUX_1,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,AUX,1,Extended,
@@ -139,10 +138,6 @@ R_B5_T,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,AUX,1,Basi
 R_B5_B,15kohm 1%,0603WAF1502T5E,C22809,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 C_B5_OUT1,22uF 25V X5R,CL31A226KAHNNNE,C12891,Capacitor_SMD:C_1206_3216Metric,AUX,1,Basic,
 C_B5_OUT2,22uF 25V X5R,CL31A226KAHNNNE,C12891,Capacitor_SMD:C_1206_3216Metric,AUX,1,Basic,
-U_CAN5V_SW,TPS2553 current limit,TPS2553DBVR,C55266,Package_TO_SOT_SMD:SOT-23-6,AUX,1,Extended,FAULT unconnected on purpose
-R_CAN5_SET,56kohm 1%,0603WAF5602T5E,C23206,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
-C_CAN5,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,
-C_CAN5_IN,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,
 R_INA_FILT_P,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 R_INA_FILT_N,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 C_INA_DIFF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MONITOR,1,Basic,
@@ -153,9 +148,9 @@ C_TMP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MON
 R_DONE_T,1Mohm 1%,0603WAF1004T5E,C22935,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,in series with the gate: a shorted Q_DONE_SNS cannot feed 5 V into DONE
 R_DONE_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,pull-up to the expander supply
 Q_DONE_SNS,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,MONITOR,1,Basic,inverts DONE for the expander: P2 low means motors on (C1)
-R_HS_TMR,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,"across C_HS_TMR: TPS48111 latch-off wiring, so a trip can be reset at once (F3)"
+R_HS_TMR,39kohm 1%,0603WAF3902T5E,C23153,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,D42: timer reset and retry inhibit with the four-capacitor bank
 C_IOX,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MONITOR,1,Basic,
-R_SOFT_DISARM_PD,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
+R_SOFT_DISARM_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,Precharge and motor inhibit until the supervisor drives P0 low
 Q_SOFT_DISARM,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,MONITOR,1,Basic,
 R_PDN_PRI_SDA_PU,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 R_PDN_PRI_SCL_PU,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
@@ -199,7 +194,7 @@ R_LED_M1,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,MONITOR,
 R_LED_M2,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 R_LED_MB,220kohm 1%,0603WAF2203T5E,C22961,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 Q_LED_M,MMBTA42 300V NPN,MMBTA42,C20069138,Package_TO_SOT_SMD:SOT-23,MONITOR,1,Preferred,
-U_PDN_IO_EXP,"TCA9534 I2C 8-bit, address 0x21",TCA9534PWR,C783615,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,MONITOR,1,Extended,"P0 soft disarm, P1 brake, P2 armed (inverted: low = motors on), P3 fault, P4 computer power off, P5 mode (high: not 10S)"
+U_PDN_IO_EXP,"TCA9534 I2C 8-bit, address 0x21",TCA9534PWR,C783615,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,MONITOR,1,Extended,"P0 active-high inhibit (on by default), P1 brake, P2 active-low armed, P3 fault, P4 computer power off, P5 mode, P6 active-low master-off request"
 R_PCOFF_S,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 R_PCOFF_PD,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 Q_PCOFF,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,AUX,1,Basic,
@@ -219,8 +214,8 @@ Q_MID_OFF,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,SEQ,1,Basic,
 C_HS_BST2,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,HOTSWAP,1,Basic,three FETs need 828 nC
 R_CR_T2,6.8kohm 1%,0603WAF6801T5E,C23212,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,tracking level 2 % over the battery
 U_CHOP_REF,REF5050 5.0V 0.05%,REF5050IDR,C24696,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,CHOPPER,1,Extended,fixed brake level; substitute REF5050AIDR only with the checks rerun
-C_CHOP_REF,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,1 uF; ESR under 1.5 ohm (datasheet)
-C_CHOP_REFIN,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,
+C_CHOP_REF,4.7uF 16V X5R,CL10A475KO8NNNC,C19666,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,REF5050 output bypass with 1 ohm ESR resistor
+C_CHOP_REFIN,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,CHOPPER,1,Basic,REF5050 input bypass
 Q_LED_CHOP,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,CHOPPER,1,Basic,brake light and expander input; on when the driver output is high
 F_BRAKE,"30A 58V ATO blade fuse, user fitted",ATO-58V-30A,,board:FUSE_ATO_BODY,CHOPPER,0,none,"30 A, 58 V DC automotive blade, standard ATO/ATC body, any brand. Never a 32 V blade"
 XF_BRAKE_1,30A blade fuse clip,T508,C41355742,board:FUSE_CLIP_ATO_L,CHOPPER,1,Extended,"holes 13.5 mm apart, closed backs outward. Second source Keystone 3557 C2680614"
@@ -236,8 +231,43 @@ H_MOUNT_8,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"board suppo
 P_OUT_PLUS,power link pad VBUS_MOTOR,,,board:LINK_M5_STANDOFF,LIMB,0,none,"Either link (D54, D62). Posts: an M5 x 10 mm brass hex standoff, 8 mm across flats, female at both ends, between the boards. Cable: the same standoff on each board as a terminal post, and a twisted bundle of three wires (one plus, two ground) with M5 copper ring lugs (palm 1.0 to 2.0 mm) on the post tops. Screws: M5 x 8 socket head (ISO 4762): 4.1 mm in the standoff through the board, 3.7 mm or more through a lug. Under each head one flat washer ISO 7089 (10 mm) and one conical spring washer DIN 6796 (11 mm), 2 N m. Carries the current"
 P_OUT_MINUS,power link pad PWR_GND,,,board:LINK_M5_STANDOFF,LIMB,0,none,"Either link (D54, D62). Posts: an M5 x 10 mm brass hex standoff, 8 mm across flats, female at both ends, between the boards. Cable: the same standoff on each board as a terminal post, and a twisted bundle of three wires (one plus, two ground) with M5 copper ring lugs (palm 1.0 to 2.0 mm) on the post tops. Screws: M5 x 8 socket head (ISO 4762): 4.1 mm in the standoff through the board, 3.7 mm or more through a lug. Under each head one flat washer ISO 7089 (10 mm) and one conical spring washer DIN 6796 (11 mm), 2 N m. Carries the current"
 P_OUT_MINUS_2,"power link pad PWR_GND, second (D62)",,,board:LINK_M5_STANDOFF,LIMB,0,none,"Either link (D54, D62). Posts: an M5 x 10 mm brass hex standoff, 8 mm across flats, female at both ends, between the boards. Cable: the same standoff on each board as a terminal post, and a twisted bundle of three wires (one plus, two ground) with M5 copper ring lugs (palm 1.0 to 2.0 mm) on the post tops. Screws: M5 x 8 socket head (ISO 4762): 4.1 mm in the standoff through the board, 3.7 mm or more through a lug. Under each head one flat washer ISO 7089 (10 mm) and one conical spring washer DIN 6796 (11 mm), 2 N m. Carries the current"
-J_CAN5V_OUT,"JST GH 4 pins, CAN 5 V to the logic board",BM04B-GHS-TBT(LF)(SN),C161692,Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,AUX,1,Extended,"Pins 1 and 3 CAN_5V (limited by U_CAN5V_SW), pins 2 and 4 PWR_GND. Both mounting tabs are electrically open. Four-conductor straight cable to logic J_CAN5V_IN, 0.4 m or less (D52, D65)."
 R_FUSE_BRAKE,100kohm 1% 0.25W 200V,1206W4F1003T5E,C17900,Resistor_SMD:R_1206_3216Metric,CHOPPER,1,Basic,Blown-fuse indicator (D76): rail side of the fuse to the LED anode; 0.57 mA at 58.86 V
 LED_FUSE_BRAKE,Red LED 0805,NCD0805R1,C84256,LED_SMD:LED_0805_2012Metric,CHOPPER,1,Basic,"Blown-fuse indicator (D76): lit = fuse open with a load present. Silk LIT = FUSE OPEN. 0805 by owner exception to the 1206 rule (D48, D76: Basic part)"
 D_FUSE_BRAKE,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,CHOPPER,1,Basic,"Blown-fuse indicator (D76): across the LED, reversed; holds the LED reverse voltage to one diode drop when the load side is above the rail"
 R_BRK_PD_1,100kohm 1% 0.25W 200V,1206W4F1003T5E,C17900,Resistor_SMD:R_1206_3216Metric,CHOPPER,1,Basic,"Brake-side pull-down for the F_BRAKE LED (D76): 100k from BRAKE_POS to PWR_GND, so the LED lights whenever F_BRAKE is open; 35 mW at 58.86 V with the fuse intact"
+R_CHOP_REF_ESR,1ohm 1%,0603WAF100KT5E,C22936,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,REF5050 output capacitor ESR
+C_BRAKE_HF_1,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,CHOPPER,1,Extended,Local commutation bypass on the fuse load side
+C_BRAKE_HF_2,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,CHOPPER,1,Extended,Local commutation bypass on the fuse load side
+U_PCH_LIMIT,TPS2490 latched hot-swap current limit,TPS2490DGSR,C139631,Package_SO:VSSOP-10_3x3mm_P0.5mm,PRECHARGE,1,Extended,
+R_PCH_CS,1ohm 1% 5W pulse-rated,PAC500001008FAC000,C1366639,board:PAC05_Vertical_7.62,PRECHARGE,1,Extended,"Vishay PAC05 pulse-rated element, upright with formed lower lead"
+R_PCH_SENSE,1kohm 1% 2W pulse-rated,CRGP2512F1K0,C2075482,Resistor_SMD:R_2512_6332Metric,PRECHARGE,1,Extended,
+R_PCH_PROG,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,PRECHARGE,1,Basic,TPS2490 datasheet strap for current-limit operation
+C_PCH_IN,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,PRECHARGE,1,Basic,
+C_PCH_TIMER,10uF 50V X7R,CL32B106KBJNNNE,C138687,Capacitor_SMD:C_1210_3225Metric,PRECHARGE,1,Extended,
+U_SOFT_CMP,TLV1702 rail-to-rail comparator,TLV1702AIDGKR,C2870937,board:TLV1702_DGK,SEQ,1,Extended,
+C_SOFT_BYP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SEQ,1,Basic,
+R_PCH_SCORE,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
+R_PCH_BIAS,47Mohm 5%,RC0805JR-0747ML,C137426,Resistor_SMD:R_0805_2012Metric,SEQ,1,Extended,Stalled-ramp allowance for the 10 ms Q_PCH SOA curve
+R_PCH_STALL_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
+Q_PCH_LATCH,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,SEQ,1,Basic,
+R_PCH_SENSE_TOP,39ohm 1%,0603WAF390JT5E,C23154,Resistor_SMD:R_0603_1608Metric,PRECHARGE,1,Extended,Attenuate the PAC05 drop to the TPS2490 current-sense range
+R_PCH_OUT,560ohm 1%,0603WAF5600T5E,C23204,Resistor_SMD:R_0603_1608Metric,PRECHARGE,1,Basic,Limit current to the local OUT clamp during a negative rail transient
+D_PCH_OUT,BAT46WS 100V Schottky,BAT46WS,C42394245,Diode_SMD:D_SOD-323,PRECHARGE,1,Extended,Clamp TPS2490 OUT to local ground during a motor-rail fault
+R_CHOP_G_A,10ohm 1% 0.25W,CRGP0603F10R,C2074090,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,Pulse-rated resistor in the parallel gate-drive branch
+R_CHOP_G_B,10ohm 1% 0.25W,CRGP0603F10R,C2074090,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,Pulse-rated resistor in the parallel gate-drive branch
+U_OFF_CMP,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,AUX,1,Extended,Motor cutoff then computer hold release
+C_OFF_BYP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,Local comparator supply bypass
+R_OFF_TH_HI,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Half-supply timing threshold
+R_OFF_TH_LO,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Half-supply timing threshold
+R_OFF_PULL,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Master contact open pull-up
+R_OFF_GATE,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Fail-off high-side gate return
+R_OFF_P6,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Release P6 high when the master contact closes
+Q_OFF_SENSE,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,AUX,1,Extended,Master-off pulls P6 low and stops new precharge through WIN
+R_OFF_RESET,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Limit reset surge through the switch and timing diodes
+R_OFF_MOTOR,470kohm 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Motor timing charge resistor
+R_OFF_PC,2.2Mohm 1%,0603WAF2204T5E,C22938,Resistor_SMD:R_0603_1608Metric,AUX,1,Extended,Computer timing charge resistor
+C_OFF_MOTOR,1uF 50V X7R,CL21B105KBFNNNE,C28323,Capacitor_SMD:C_0805_2012Metric,AUX,1,Basic,Motor timeout capacitor
+C_OFF_PC,22uF 10V X7R,GCM32ER71A226KE12L,C913632,Capacitor_SMD:C_1210_3225Metric,AUX,1,Extended,Computer timeout capacitor
+Q_OFF_HOLD,LBSS84LT1G P-MOSFET,LBSS84LT1G,C8492,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Connect MASTER_SRC to the held SYS_PWR_EN
+D_OFF_RESET,BAV170 dual low-leakage,"BAV170,215",C109309,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Ground both timing capacitors through the master contact
+D_OFF_OR,BAW56 dual common anode,BAW56,C181106,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Either closed master or active hold pulls down the P-MOSFET gate

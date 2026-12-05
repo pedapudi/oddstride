@@ -1,6 +1,193 @@
 # Board 1 MOTOR CORE (pdn) layout notes
 
-**Status.** The board at `tools/out/pdn/pdn.kicad_pcb` has the D65 JST GH4 CAN 5 V connector at the original anchor. KiCad 9.0.8 reports zero DRC errors, zero opens and zero schematic parity issues. The VBAT_RAW neck is 48.2 mm and VBAT_AUX is 13.8 mm in 2 oz-equivalent width. The five main-path widths match the accepted 60 A layout.
+**Status.** The fitted motor-core PCB requests orderly shutdown on master-off. Independent hardware cuts the motor within a calculated 0.464 s and releases AUX_EN after 29.5 s nominal. KiCad reports zero errors, opens and parity differences, with 22 warnings. All 15 widths pass and placement passes 62 of 70 checks. The smallest 60 A cut is 31.2 mm on PWR_GND against 28.0 mm required. Cabled bulk ripple and the computer board's raw-feed slew requirement remain open. [Shutdown timing and checks](report-4.md#d85-dual-comparator-shutdown) · [Ripple and capacitor screen](report-4.md#pisi-round-5)
+
+## Computer feed ramp trial
+
+The existing link-presence circuit reads continuity through J_LINK pins 8 and 16. Those contacts occupy the same end of the header, while the five VBAT_AUX contacts occupy the other end. The connector drawings specify one mating contact length. A partly inserted plug can close the loop before a feed contact seats. A longer debounce covers a longer interruption during insertion, with no upper bound on how long a user can pause. On withdrawal the same contacts can open in either order. Preventing a live connection requires a latch signal, sequenced pilot contacts, or a feed that stays limited until it verifies downstream precharge. The existing fitted-board procedure connects J_LINK before applying battery power. [Fitted connector drawing](https://datasheet.lcsc.com/datasheet/pdf/0cdeea283c76abe596cbc0c4acf3f98e.pdf?productCode=C22367875#page=17) · [Molex 5569 contact specifications](https://www.molex.com/en-us/products/series-chart/5569)
+
+The trial uses an asymmetric qualifier on the existing loop. It charges the enable timer when the loop closes and discharges it through a diode when the loop opens. The local 5 V regulator takes power before the new switch, so the circuit can start when the computer feed is off. The model gives 5.3–84.6 ms to qualify closure. Enable discharges in 0.12 ms after the detector changes state, excluding the detection and gate turn-off delays. The controller's power-good output holds AUX_EN low until the feed rises. Its minimum deglitch time leaves 1.52 ms beyond the calculated ramp endpoint before cable settling. This timing uses a 6 nF allowance for MOSFET capacitance and an 80 nA reset-diode leakage assumption. [TPS2490 timing and slew control](https://www.ti.com/lit/ds/symlink/tps2490.pdf) · [Calculation](../../pdn/aux_feed.py)
+
+The two 47 nF C0G capacitors in series set the gate capacitance to 23.5 nF. The 22 µA nominal charging current gives 0.936 V/ms, with a calculated 0.488–1.571 V/ms range. At 58.8 V the rise takes 37.4–120.4 ms. The current pdn2 input has 220 µF of polymer capacitance, fifteen 2.2 µF ceramics and a 100 nF bypass. Its maximum capacitance is 305.9 µF. The controlled ramp gives 0.481 A total input current and 0.415 A in the damped reservoir. One 220 mΩ damper dissipates 0.038 W at that peak. If a feed contact closes after the local ramp ends, the same modeled network can draw 198 A through the reservoir and dissipate 8.74 kW in one damper. [Fitted input and link inductance](../pdn2/NOTES.md#motor-core-feed-requirements) · [Ramp and late-contact results](../../tools/out/pdn/.work/aux-feed/ramp.log)
+
+The top-side slot between the fuse clips and J_LINK measures 5.56 mm between courtyards. The 5.66 mm BSC040N10NS5 courtyard overlaps the adjacent footprints. A trial with two smaller CSD19537Q3 switches fits the slot. The trial's gate-to-source pad clearance is 0.14 mm against 0.20 mm required, and the single-device hot-short safe operating area remains unqualified. Its partial copper gives 178 DRC errors, including 27 courtyard overlaps, and 34 opens with zero parity differences. The trial remains outside the fitted board. [MOSFET safe operating area](https://www.ti.com/lit/ds/symlink/csd19537q3.pdf#page=6) · [Trial files and DRC](../../tools/out/pdn/.work/aux-feed/) · [Trial part stock](../../tools/out/pdn/.work/aux-feed/trial-stock.csv)
+
+The fitted board and its rule files match the qualified shutdown revision byte for byte. The recheck gives zero DRC errors, opens and parity differences, with 22 warnings. All 15 width checks, 382 circuit checks, 13 cross-board checks and 305 simulations pass. Placement passes 62 of 70. The 48 existing open circuit-validation items still require evidence. [Fitted recheck](../../tools/out/pdn/.work/aux-feed/baseline/)
+
+## Dual-comparator shutdown rebuild
+
+Run from `electronics/` with the saved round-five PCB and the current motor-core circuit tables. The script routes the master-sense and hold signals, rebuilds the schematic and refills the board under the existing rules.
+
+```bash
+pdn_stage="$PWD/tools/out/pdn/.work/d85-rc/rebuild"
+mkdir -p "$pdn_stage"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_stage/"
+cp -a pdn/lib.pretty "$pdn_stage/"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+taskset -c 0 tools/.venv/bin/python layout/pdn/soft_off_rc.py tools/out/pdn/.work/pisi-round5/generic/pdn.kicad_pcb "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_stage/drc.json" "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$pdn_stage/pdn.kicad_pcb" --out "$pdn_stage/placement.svg" --json "$pdn_stage/placement.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/measure.py "$pdn_stage/pdn.kicad_pcb" --json "$pdn_stage/widths.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/finish_pdn.py thermal pdn --pcb "$pdn_stage/pdn.kicad_pcb" --spec layout/pdn/post-spec-review4.json --out "$pdn_stage/main60.json" --no-map
+taskset -c 0 tools/.venv/bin/python pdn/verify.py
+taskset -c 0 tools/.venv/bin/python pdn/cross_check.py
+taskset -c 0 timeout 550 tools/.venv/bin/python pdn/sim.py
+```
+
+## Stalled-ramp cutoff rebuild
+
+Use the saved round-four PCB as input. The script fits the 0805 bias resistor, regenerates the schematic and refills the board under the same project and rule files.
+
+```bash
+pdn_stage="$PWD/tools/out/pdn/.work/d85-off/precharge-rebuild"
+mkdir -p "$pdn_stage"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_stage/"
+cp -a pdn/lib.pretty "$pdn_stage/"
+taskset -c 0 env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools tools/.venv/bin/python layout/pdn/soft_off_precharge.py tools/out/pdn/.work/pisi-round4/pcb/pdn.kicad_pcb "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_stage/drc.json" "$pdn_stage/pdn.kicad_pcb"
+```
+
+## Brake rebuild
+
+Apply the local gate-drive and sense-filter changes to the saved fitted precharge board. The script regenerates the schematic from the motor-core circuit tables and refills the board.
+
+```bash
+pdn_stage="$PWD/tools/out/pdn/.work/pisi-round4/rebuild"
+mkdir -p "$pdn_stage"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_stage/"
+cp -a tools/out/pdn/lib.pretty "$pdn_stage/"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+taskset -c 0 tools/.venv/bin/python layout/pdn/pisi_round4.py tools/out/pdn/.work/soft-adopt/qualified/pdn.kicad_pcb "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_stage/drc.json" "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$pdn_stage/pdn.kicad_pcb" --out "$pdn_stage/placement.svg" --json "$pdn_stage/placement.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/measure.py "$pdn_stage/pdn.kicad_pcb" --json "$pdn_stage/widths.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/finish_pdn.py thermal pdn --pcb "$pdn_stage/pdn.kicad_pcb" --spec layout/pdn/post-spec-review4.json --out "$pdn_stage/main60.json" --no-map
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/pisi_brake_thermal.py "$pdn_stage/pdn.kicad_pcb" "$pdn_stage/brake-thermal.json" 9.3459 --drive-thermal "$pdn_stage/main60.json"
+taskset -c 0 tools/.venv/bin/python pdn/verify.py
+taskset -c 0 timeout 550 tools/.venv/bin/python pdn/sim.py
+```
+
+## Fitted precharge rebuild
+
+The saved board is the PI/SI round-three result. The rebuild applies the accepted precharge trial's copper changes, then routes the pulse-rated shunt, the divided sense input and the OUT clamp from the fitted circuit tables.
+
+```bash
+pdn_stage="$PWD/tools/out/pdn/.work/soft-adopt/rebuild"
+mkdir -p "$pdn_stage"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_stage/"
+cp -a tools/out/pdn/lib.pretty "$pdn_stage/"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+taskset -c 0 tools/.venv/bin/python layout/pdn/soft_adopt.py tools/out/pdn/.work/soft-adopt/base/pdn.kicad_pcb "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_stage/drc.json" "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$pdn_stage/pdn.kicad_pcb" --out "$pdn_stage/placement.svg" --json "$pdn_stage/placement.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/measure.py "$pdn_stage/pdn.kicad_pcb" --json "$pdn_stage/widths.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/finish_pdn.py thermal pdn --pcb "$pdn_stage/pdn.kicad_pcb" --spec layout/pdn/post-spec-review4.json --out "$pdn_stage/thermal.json" --no-map
+taskset -c 0 tools/.venv/bin/python pdn/verify.py
+taskset -c 0 timeout 550 tools/.venv/bin/python pdn/sim.py
+```
+
+## PI/SI round 3 rebuild
+
+Start from the saved fitted round-two PCB. The script updates the brake and overload-timer parts, routes the three added capacitors and the adjacent 5 V escape, fills the zones and generates the matching schematic.
+
+```bash
+pdn_stage="$PWD/tools/out/pdn/.work/pisi-round3/rebuild"
+mkdir -p "$pdn_stage"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_stage/"
+cp -a tools/out/pdn/lib.pretty "$pdn_stage/"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+taskset -c 0 tools/.venv/bin/python layout/pdn/pisi_round3.py tools/out/pdn/.work/pisi-round3/base/pdn.kicad_pcb "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_stage/drc.json" "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$pdn_stage/pdn.kicad_pcb" --out "$pdn_stage/placement.svg" --json "$pdn_stage/placement.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/measure.py "$pdn_stage/pdn.kicad_pcb" --json "$pdn_stage/widths.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/finish_pdn.py thermal pdn --pcb "$pdn_stage/pdn.kicad_pcb" --spec layout/pdn/post-spec-review4.json --out "$pdn_stage/main60.json" --no-map
+```
+
+## PI/SI round 2 rebuild
+
+Start from the saved D85 pre-arm interlock board and use the current motor-core circuit tables. The script updates the chopper, reference, Kelvin and buck regions, fills the zones and generates the matching schematic.
+
+```bash
+pdn_stage="$PWD/tools/out/pdn/.work/pisi-round2/rebuild"
+mkdir -p "$pdn_stage"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_stage/"
+cp -a tools/out/pdn/lib.pretty "$pdn_stage/"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+taskset -c 0 tools/.venv/bin/python layout/pdn/pisi_round2.py tools/out/pdn/.work/pisi-round2/base/pdn.kicad_pcb "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_stage/drc.json" "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$pdn_stage/pdn.kicad_pcb" --out "$pdn_stage/placement.svg" --json "$pdn_stage/placement.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/measure.py "$pdn_stage/pdn.kicad_pcb" --json "$pdn_stage/widths.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/finish_pdn.py thermal pdn --pcb "$pdn_stage/pdn.kicad_pcb" --spec layout/pdn/post-spec-review4.json --out "$pdn_stage/main60.json" --no-map
+```
+
+## D85 interlock rebuild
+
+Start from the routed PI/SI board. The circuit tables rename R_SOFT_DISARM_PD to R_SOFT_DISARM_PU and pull P0 high from +5V_PRI. The script preserves the resistor position, replaces the local supply drop, refills copper and generates the matching schematic.
+
+```bash
+pdn_stage="$PWD/tools/out/pdn/.work/soft-on-off/rebuild"
+mkdir -p "$pdn_stage"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_stage/"
+cp -a tools/out/pdn/lib.pretty "$pdn_stage/"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+taskset -c 0 tools/.venv/bin/python layout/pdn/soft_on_off.py tools/out/pdn/.work/pisi/south/pdn.kicad_pcb "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_stage/drc.json" "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$pdn_stage/pdn.kicad_pcb" --out "$pdn_stage/placement.svg" --json "$pdn_stage/placement.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python pdn/verify.py
+taskset -c 0 timeout 550 tools/.venv/bin/python pdn/sim.py
+```
+
+## PI/SI rebuild
+
+These commands describe the PI/SI revision with its circuit tables before D85. Start with the saved routed D81 PCB. The PI/SI script changes the local copper and generates the matching schematic without writing the project or rule files.
+
+```bash
+pdn_stage="$PWD/tools/out/pdn/.work/pisi-rebuild"
+mkdir -p "$pdn_stage"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_stage/"
+cp -a tools/out/pdn/lib.pretty "$pdn_stage/"
+taskset -c 0 tools/.venv/bin/python layout/pdn/pisi_copper.py tools/out/pdn/.work/d81/pdn.kicad_pcb "$pdn_stage/pdn.kicad_pcb" --contract pdn
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_stage/drc.json" "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$pdn_stage/pdn.kicad_pcb" --out "$pdn_stage/placement.svg" --json "$pdn_stage/placement.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/measure.py "$pdn_stage/pdn.kicad_pcb" --json "$pdn_stage/widths.json"
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/finish_pdn.py thermal pdn --pcb "$pdn_stage/pdn.kicad_pcb" --spec layout/pdn/post-spec-review4.json --out "$pdn_stage/post60.json" --no-map
+taskset -c 0 tools/.venv/bin/python pdn/verify.py
+```
+
+## D81 removes the CAN 5 V branch
+
+`remove_can5_d81.py` removes the dedicated CAN supply branch from the routed review-4 board. It regenerates the schematic, trims the unused copper and fills the board under the committed project rules. It retains the shared ground stitches and the positions of all 237 remaining footprints. Build the review-4 input with the commands below through `review4.py --out` if the input file is absent.
+
+```bash
+mkdir -p layout/pdn/work/d81
+taskset -c 0 tools/.venv/bin/python layout/pdn/remove_can5_d81.py --base layout/pdn/work/review4/pdn.kicad_pcb
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o layout/pdn/work/d81/final-drc.json tools/out/pdn/.work/d81/pdn.kicad_pcb
+taskset -c 0 tools/.venv/bin/python layout/pdn/remove_can5_d81.py --install
+```
+
+The D81 thermal and width results are recorded in Report 4. The canonical check files now describe the PI/SI board.
+
+## Review-4 rebuild
+
+`review4.py` starts with the committed GH4 board and applies the footprint, copper and placement changes. Run from the electronics directory. The input board and its unchanged project and rules must share a directory so KiCad fills under the correct constraints.
+
+```bash
+pdn_work=layout/pdn/work/review4
+mkdir -p "$pdn_work/base"
+git show f1f9e850d6ed16dc3d92d4f695702331675ca0cc:electronics/tools/out/pdn/pdn.kicad_pcb > "$pdn_work/base/pdn.kicad_pcb"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru} "$pdn_work/base/"
+export TMPDIR="$PWD/tools/.work" XDG_CONFIG_HOME="$PWD/tools/.work/config" XDG_CACHE_HOME="$PWD/tools/.cache"
+export XDG_DATA_HOME="$PWD/tools/.work/data" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+taskset -c 0 tools/.venv/bin/python layout/pdn/review4.py --base "$pdn_work/base/pdn.kicad_pcb" --out "$pdn_work/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review4.py --install "$pdn_work/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o tools/out/pdn/routing-drc.json tools/out/pdn/pdn.kicad_pcb
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --out "$pdn_work/placement.svg" --json layout/pdn/final-placement.json
+taskset -c 0 timeout 560 tools/.venv/bin/python layout/pdn/measure.py --json layout/pdn/final-widths.json
+taskset -c 0 timeout 560 tools/.venv/bin/python layout/pdn/finish_pdn.py thermal pdn --spec layout/pdn/post-spec-review4.json --out layout/pdn/final-main60.json --no-map
+taskset -c 0 tools/.venv/bin/python pdn/verify.py
+```
+
+The placement, rule and thermal tables below record the adopted closing trial and GH4 conversion. Earlier layout reports are in `ref/`.
 
 ## S-band placement plan
 
@@ -217,7 +404,7 @@ The final board has zero courtyard overlaps. The two failures predate the trial.
 
 ### Copper width and thermal comparison
 
-The cross-sections count 2 oz outer copper at full width and 1 oz inner copper at half width. The GH4 board has the same limiting widths as the accepted XH board. The 60 A model in `final-main60.json` applies to the accepted XH board at 45 °C ambient. Its section rises exclude transistor heat.
+The cross-sections count 2 oz outer copper at full width and 1 oz inner copper at half width. The GH4 conversion retained the XH board's limiting widths. The pre-review-4 thermal results apply to the XH board at 45 °C ambient. Its section rises exclude transistor heat.
 
 | Path | Width required (mm) | Pre-trial (mm) | Adopted trial (mm) | GH4 board (mm) | Pre-GH4 60 A rise max / mean (K) |
 |---|---:|---:|---:|---:|---:|
@@ -326,7 +513,7 @@ The final parity check reports 0 errors, 0 opens and 0 parity issues. Its 34 war
 
 ## Owner items
 
-1. The circuit verifier stops at D74 when it treats the mounting tab on a logic CAN data header as a numbered contact. The D52/D65 connector check was exercised separately.
+1. The logic CAN mounting tabs connect to local LOGIC_GND under L68. The mated CAN harness provides no ground return. The circuit verifier checks both conditions under D81. [CAN tabs and verification](report-4.md#can-tabs-and-checks)
 2. The 10 mm TVS placement rule is geometrically incompatible with the fixed pad gap and the frozen SMC footprint. Both measured gaps to the negative post are 11.95 mm.
 3. Filled, plated-over vias are required on the FET tabs and shunt current pads. The repair also places vias within the solder lands at C_B5_VCC.1, U_BUCK_5V.6, D_CLR.1, Q_PCOFF.2, U_CMP_B.6, R_CB_T1.1 and C_VP.1.
 4. The heatsink's 1.8 K/W target at 45 °C ambient and the working via-current limits need bench confirmation.

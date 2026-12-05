@@ -26,51 +26,19 @@
    "value": 7.0
   },
   {
-   "rule": "P_OUT_PLUS: no part within 7.5 mm of centre",
+   "rule": "P_OUT_PLUS: no part within 14.5 mm of centre (7.5 mm around pad)",
    "ok": true,
    "value": []
   },
   {
-   "rule": "P_OUT_PLUS: parts within 14.5 mm of centre (info)",
-   "ok": true,
-   "value": [
-    "LED_VBUS",
-    "H_MOUNT_2",
-    "H_MOUNT_7",
-    "TP_VBUS_MOTOR"
-   ]
-  },
-  {
-   "rule": "P_OUT_MINUS: no part within 7.5 mm of centre",
+   "rule": "P_OUT_MINUS: no part within 14.5 mm of centre (7.5 mm around pad)",
    "ok": true,
    "value": []
   },
   {
-   "rule": "P_OUT_MINUS: parts within 14.5 mm of centre (info)",
-   "ok": true,
-   "value": [
-    "R_PCH_1",
-    "H_MOUNT_7",
-    "H_MOUNT_8",
-    "Q_PCH"
-   ]
-  },
-  {
-   "rule": "P_OUT_MINUS_2: no part within 7.5 mm of centre",
+   "rule": "P_OUT_MINUS_2: no part within 14.5 mm of centre (7.5 mm around pad)",
    "ok": true,
    "value": []
-  },
-  {
-   "rule": "P_OUT_MINUS_2: parts within 14.5 mm of centre (info)",
-   "ok": true,
-   "value": [
-    "R_PCH_3",
-    "R_PCH_1",
-    "R_PCH_2",
-    "J_CAN5V_OUT",
-    "R_PCH_4",
-    "H_MOUNT_8"
-   ]
   },
   {
    "rule": "link pads vector PLUS->MINUS (0,+23)",
@@ -186,6 +154,122 @@
    "value": 46.51
   },
   {
+   "rule": "C_HS_TMR outside the heatsink keep-out",
+   "ok": false,
+   "value": ""
+  },
+  {
+   "rule": "R_HS_TMR outside the heatsink keep-out",
+   "ok": false,
+   "value": ""
+  },
+  {
+   "rule": "H_MOUNT_1 copper radius >= 4.6 mm",
+   "ok": true,
+   "value": [
+    4.609,
+    "BRAKE_POS"
+   ]
+  },
+  {
+   "rule": "H_MOUNT_2 copper radius >= 4.6 mm",
+   "ok": true,
+   "value": [
+    4.609,
+    "PWR_GND"
+   ]
+  },
+  {
+   "rule": "H_MOUNT_3 copper radius >= 4.6 mm",
+   "ok": true,
+   "value": [
+    4.609,
+    "PWR_GND"
+   ]
+  },
+  {
+   "rule": "H_MOUNT_4 copper radius >= 4.6 mm",
+   "ok": false,
+   "value": [
+    1.9,
+    "PWR_GND"
+   ]
+  },
+  {
+   "rule": "H_MOUNT_5 copper radius >= 4.6 mm",
+   "ok": false,
+   "value": [
+    1.9,
+    "+5V_PRI"
+   ]
+  },
+  {
+   "rule": "H_MOUNT_6 copper radius >= 4.6 mm",
+   "ok": true,
+   "value": [
+    4.609,
+    "BRAKE_POS"
+   ]
+  },
+  {
+   "rule": "H_MOUNT_7 copper radius >= 4.6 mm",
+   "ok": true,
+   "value": [
+    4.609,
+    "PWR_GND"
+   ]
+  },
+  {
+   "rule": "H_MOUNT_8 copper radius >= 4.6 mm",
+   "ok": true,
+   "value": [
+    4.609,
+    "PWR_GND"
+   ]
+  },
+  {
+   "rule": "H_HEATSINK_M3_1 insulated fastener gap >= 1.0 mm",
+   "ok": true,
+   "value": [
+    1.029,
+    "BRAKE_DRAIN"
+   ]
+  },
+  {
+   "rule": "H_HEATSINK_M3_2 copper radius >= 4.5 mm",
+   "ok": true,
+   "value": [
+    4.509,
+    "VBUS_MOTOR"
+   ]
+  },
+  {
+   "rule": "H_HEATSINK_M3_3 copper radius >= 4.5 mm",
+   "ok": true,
+   "value": [
+    4.509,
+    "VBAT_RAW"
+   ]
+  },
+  {
+   "rule": "H_HEATSINK_M3_4 insulated fastener gap >= 1.0 mm",
+   "ok": true,
+   "value": [
+    1.029,
+    "VBAT_PROT"
+   ]
+  },
+  {
+   "rule": "C_HS_TMR clear of main-path copper",
+   "ok": false,
+   "value": ""
+  },
+  {
+   "rule": "R_HS_TMR clear of main-path copper",
+   "ok": false,
+   "value": ""
+  },
+  {
    "rule": "R_HS_TMR beside C_HS_TMR (<=4 mm)",
    "ok": true,
    "value": 3.32
@@ -218,7 +302,7 @@
   {
    "rule": "precision cluster span (info)",
    "ok": true,
-   "value": 12.5
+   "value": 15.7
   },
   {
    "rule": "Q_V5_KILL near LM2903B (<=15 mm)",
@@ -233,7 +317,17 @@
   {
    "rule": "TMP1075 away from LM2903B (>=10 mm)",
    "ok": true,
-   "value": 44.33
+   "value": 45.13
+  },
+  {
+   "rule": "TMP1075 within 3 mm of hot-swap FET courtyard",
+   "ok": true,
+   "value": 2.16
+  },
+  {
+   "rule": "TMP1075 pin 4 joins top ground pour directly",
+   "ok": true,
+   "value": true
   },
   {
    "rule": "Q_DONE_SNS beside U_PDN_IO_EXP (<=8 mm)",
@@ -296,21 +390,6 @@
    "value": 0.08
   },
   {
-   "rule": "J_CAN5V_OUT at E edge (<=3 mm)",
-   "ok": true,
-   "value": 1.28
-  },
-  {
-   "rule": "J_CAN5V_OUT: 10 mm hand space at W body face",
-   "ok": true,
-   "value": []
-  },
-  {
-   "rule": "J_CAN5V_OUT: 10 mm hand space at E body face",
-   "ok": true,
-   "value": []
-  },
-  {
    "rule": "J_BRAKE_DUMP: screw within 40 mm",
    "ok": true,
    "value": 15.5
@@ -318,7 +397,7 @@
   {
    "rule": "J_LINK: screw within 40 mm",
    "ok": true,
-   "value": 35.3
+   "value": 14.8
   },
   {
    "rule": "J_BAT_MID: screw within 40 mm",
@@ -334,11 +413,6 @@
    "rule": "J_MASTER_PWR_SCREW: screw within 40 mm",
    "ok": true,
    "value": 21.0
-  },
-  {
-   "rule": "J_CAN5V_OUT: screw within 40 mm",
-   "ok": true,
-   "value": 22.6
   }
  ],
  "overlaps": []

@@ -15,7 +15,7 @@ For a clean build, run `place_breakout.py`, `gen.py`, `place.py --no-auto` and `
 ## Copper
 - F.Cu and B.Cu carry VBUS_MOTOR, PWR_GND and the six outlet pours. PWR_GND also fills In1 and In3. VBUS_MOTOR fills In2 and In4. Both plane pairs sit 0.50 mm inside the outline.
 - The filled VBUS_MOTOR areas are 1452 mm² on F.Cu, 1512 mm² on B.Cu and 4900 mm² on each inner plane. The corresponding PWR_GND areas are 2459, 2507 and 5107 mm².
-- Each positive XT30 pad joins three nominal 1.0 mm spokes on each outer layer. The clearance to the ground pad removes the fourth spoke. C_BRK_BULK pad 2 joins PWR_GND through its In1 and In3 spokes. The link pads use solid connections.
+- XT30 power pins, fuse clips and C_BRK_BULK use nominal 1.5 mm front-side reliefs where their zones reach them. They join solid on the back and serving inner planes. The link pads use solid connections. See [report-pisi.md](report-pisi.md) for the measured changes.
 - The board has 107 ground and 57 supply stitching vias with Ø0.80 mm lands and Ø0.40 mm drills. The 18 indicator tracks are 0.30 mm wide.
 - XT30 pins 3 and 4 have only their pads. Blade tip strips contain only their clip net on F.Cu, with solder mask outside the clip lands.
 
@@ -59,14 +59,14 @@ Owner decision D79: main path 60 A continuous / 100 A for 10 s on the motor boar
 | Case | Copper loss W (VBUS / GND / outlets) | Worst drop mV (VBUS / GND) | Peak rise K |
 |---|---|---|---|
 | (a) 30 A, 5 A on each of six outlets | 0.189 / 0.134 / 0.057 (total 0.379) | 8.1 / 6.1 | 3.4 (acceptance 20) |
-| (b) 30 A on J3 and J6 (15 A each, farthest) | 0.376 / 0.262 / 0.216 (total 0.854) | 13.2 / 9.5 | 8.01 at (83.5, 15.5), up from 7.34 K and below the 20 K limit |
+| (b) 30 A on J3 and J6 (15 A each, farthest) | 0.360 / 0.252 / 0.185 (total 0.797) | 12.7 / 9.1 | 7.32 at (82.5, 17.0), below the 20 K limit |
 | (c) 50 A, 8.33 A on each of six | 0.524 / 0.372 / 0.158 (total 1.054) | 13.6 / 10.2 | 9.6 |
 - The earlier case (c) gives adiabatic estimates of 2.7 K additional rise in VBUS_MOTOR and 1.5 K in PWR_GND for a 10-second, 50 A burst. The burst estimate is a copper-mass average.
 - The narrowest main copper per ampere across the six layers is 4.17 mm² for 20 A at x = 42.00 mm on VBUS_MOTOR and 6.61 mm² for 30 A at x = 28.25 mm on PWR_GND. The corresponding 2 oz copper widths are 59.6 and 94.5 mm. The cut currents assume five amperes per outlet.
-- Case (b) gives a peak via current of 1.047 A. No via exceeds its model limit. The narrowest effective section on outlet 3 is 0.2768 mm² at the XT30 positive pad relief. [Far-outlet model](post-far30.json).
+- Case (b) gives a peak via current of 1.093 A. No via exceeds its model limit. The narrowest effective section on outlet 3 is 0.4188 mm². [Far-outlet model](post-far30.json).
 - Link pads: 12 vias + the M5 hole, per pad, three pads (PLUS, MINUS, MINUS_2); ground splits over two links.
 
 ## Owner items
 1. Check plastic fuse-puller access at outlets 1 and 4 on the first board. The minimum pad-to-pad clearance is 2.89 mm between XF_X30_4_2 and R_FUSE_X30_4 pad 1. The mechanical target is 3.00 mm.
-2. Measure pin and spoke temperatures at 25.7 to 30 A on a first article. Each positive XT30 land uses three nominal 1.0 mm spokes per outer layer. Previous estimates from the IPC-2221 and 2152 fits gave 26 and 56 K at 25.7 A, and 38 and 76 K at 30 A. The estimates omit heat spreading into the plug and joint.
+2. Measure pin and spoke temperatures at 25.7 to 30 A on a first article. The front relief remains part of the current path even with the solid back join. The 15 A model omits heat spreading into the plug and joint.
 3. Assembly rule — **nylon washer, or no washer under the screw head at H_BRK_2**. The hole and positive link pad centres are 11.02 mm apart. Subtracting the 7.00 mm pad radius and 3.50 mm washer radius leaves 0.52 mm, below the 0.60 mm metal-to-live-pad clearance. The comparable H_BRK_1 link land is grounded.

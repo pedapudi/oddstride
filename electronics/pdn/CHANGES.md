@@ -2,6 +2,40 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## D85 dual-comparator shutdown (2026-12-05)
+
+Master-off now requests shutdown on expander P6 and blocks new precharge. The hardware opens the hot-swap within a calculated 0.464 s and drops AUX_EN after 29.5 s nominal. P0 and P4 can act earlier. Wired E-stop and link removal remain immediate. [Part selection, timing and board checks](../layout/pdn/report-4.md#d85-dual-comparator-shutdown)
+
+## D85 fitted precharge cutoff (2026-12-05)
+
+A 47 MΩ ramp-comparator bias resistor cuts off a stalled start within 9.91 ms of current regulation. The normal 5.32 mF start remains within 497 ms. At a 90 °C case the modeled SOA margins are 1.152× during the normal start and 1.632× into a short. [Fitted precharge cutoff](../layout/pdn/report-4.md#d85-fitted-precharge-cutoff)
+
+## PI/SI round 4 (2026-12-05)
+
+The brake uses an 820 pF C0G sense filter and 6.67 Ω equivalent gate drive. The modeled upper loss is 9.35 W and the hot-sink junction estimate is 114.7 °C. The modeled drain peak is 115.1 V. The motor-rail cans remain fitted because the ceramic bank needed for the cabled case exceeds the precharge capacitance allowance. [PI/SI round 4](../layout/pdn/report-4.md#pisi-round-4)
+
+## D85 fitted precharge (2026-12-05)
+
+The four 10 Ω pulse resistors are replaced by the TPS2490 current limit, a 1 Ω pulse-rated shunt, the ramp-tracking comparator and a local clamp on the controller's OUT pin. The original ready comparator still hands off to the main hot-swap. The hardware master-off holds remain pending. [Pulse calculations and board checks](../layout/pdn/report-4.md#soft-onoff-adopted)
+
+## PI/SI round 3 (2026-12-05)
+
+Q_CHOP and D_BRAKE_FREEWHEEL are now rated for 150 V and use the existing land patterns. The modeled peaks are 100.45 V and 99.15 V against the 120 V design limit. R_CHOP_G retains 10 Ω in a pulse-rated 250 mW part for its 108 °C site. The overload timer uses four 47 µF, 125 °C X7R capacitors and a 39 kΩ reset resistor. The original capacitor and resistor anchors are retained. The modeled overload delay is 1.55–6.18 s. Motor-rail bulk ripple remains open at 4.55 A RMS per fitted capacitor against 2.45 A. P38 records acceptance of the star-ground offset and standby drain. [Ratings, stock and board checks](../layout/pdn/report-4.md#pisi-round-3)
+
+## PI/SI round 2 (2026-12-05)
+
+R_CHOP_HYS is 6.2 MΩ and R_CHOP_PULLUP is 10 kΩ. The brake model drops from 45.3 to 34.3 kHz and the chopper supply transistor dissipates 0.53 W at the highest modeled rate. C_CHOP_REFIN is a 10 µF ceramic beside the REF5050 input. The 80 V brake transient target remains open. [Motor-core measurements](../layout/pdn/report-4.md#pisi-round-2)
+
+## D85 pre-arm interlock and soft power limits (2026-12-05)
+
+R_SOFT_DISARM_PD became R_SOFT_DISARM_PU. Pad 2 now pulls P0 to +5V_PRI instead of ground. The same 10 kΩ 0603 resistor remains in the same position. On expander power-up, Q_SOFT_DISARM holds FAULT_N low until the supervisor writes P0 low and configures it as an output. Install the supervisor's pre-arm check before commissioning the motor rail. [TCA9534 datasheet](https://www.ti.com/lit/ds/symlink/tca9534.pdf)
+
+The single-FET current ramp fails the combined charge-time and full-window short test. The resistor precharge and all fault protection stay fitted. The requested master-off holds still require independent timing and separate master sensing. Physical J_LINK removal needs a request before the contacts separate. See [the motor core results](../layout/pdn/report-4.md#soft-onoff) and [the sequence](../POWER-SEQUENCE.md).
+
+## D81 removes the dedicated CAN 5 V feed (2026-12-05)
+
+Removed U_CAN5V_SW, J_CAN5V_OUT, R_CAN5_SET, C_CAN5 and C_CAN5_IN. U_BUCK_5V still supplies the comparator and start logic, the power monitors, TMP1075, the I/O expander, indicator circuits and the resistor-fed link supply. The logic and computer power return ties to PWR_GND through pdn2's J_LINK connection.
+
 ## D65 CAN 5 V uses GH4 at both ends (2026-12-04)
 
 The owner selected vertical JST `BM04B-GHS-TBT(LF)(SN)` for `J_CAN5V_OUT` to match the logic board. The four-conductor straight cable carries CAN_5V on pins 1 and 3 and PWR_GND on pins 2 and 4. Both mounting tabs are electrically open. The board anchor is (124.00, 72.00) mm at 0°.

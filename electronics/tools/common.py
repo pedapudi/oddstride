@@ -180,7 +180,10 @@ def shape(poly):
         holes=[]
         for h in range(poly.HoleCount(i)):
             v=poly.Hole(i,h); holes.append([(mm(v.CPoint(j).x),mm(v.CPoint(j).y)) for j in range(v.PointCount())])
-        if len(exterior)>=3: polys.append(Polygon(exterior,holes))
+        if len(exterior)>=3:
+            outline = Polygon(exterior, holes)
+            # KiCad fractures plane fills with coincident bridge edges.
+            polys.append(outline if outline.is_valid else outline.buffer(0))
     return unary_union(polys) if polys else Polygon()
 
 def pad_shape(p,layer=None):
