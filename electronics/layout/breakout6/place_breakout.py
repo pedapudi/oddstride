@@ -43,7 +43,7 @@ def main():
         w = csv.writer(f); w.writerow(['ref', 'x', 'y', 'rotation', 'side'])
         for ref, x, y, r in rows: w.writerow([ref, f'{x:.3f}', f'{y:.3f}', f'{r:g}', 'top'])
     layout = {
-        'size_mm': [W, H], 'zones': [], 'bom_from_footprint': True,
+        'size_mm': [W, H], 'outline_mm': [(0, EDGE), (W, EDGE), (W, H - EDGE), (0, H - EDGE)], 'zones': [], 'bom_from_footprint': True,
         # 58.8 V between different nets: 0.6 mm on the outer layers (IPC-2221 B2, 51-100 V). Inner layers keep the class
         # values (0.2 mm, 0.5 mm for outlets; B1 asks 0.1 mm): wider plane antipads raised the 100 A copper loss by 5 %.
         'extra_rules': [

@@ -1597,3 +1597,7 @@ These were mistakes in this redesign's own work, now fixed. The boost-capacitor 
 The 12 V supply (MPQ0125V3NBC) is not on LCSC or JLC.
 
 Added for the split: C22365661 DLL-5569-16AW, 2x8 4.2 mm right-angle plug, Extended, 840 in stock, $0.5425, checked 2026-12-02.
+
+## Breakout plug-nose clearance, 2026-12-05
+
+Breakout (`breakout6`): the N and S board edges moved 1.0 mm inward, so each edge is 0.5 mm behind its XT30(2+2) mating face and no board lip lies under the plug nose. Plugs, parts and the circuit are unchanged; the board is 91.0 x 67.0 mm (was 91.0 x 69.0). 35 stitching vias within 0.3 mm of the new edges were removed.

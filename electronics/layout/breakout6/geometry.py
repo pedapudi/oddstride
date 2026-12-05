@@ -1,5 +1,6 @@
 """Six-outlet breakout (D77, fitted twice) geometry shared by the placement and copper scripts (all mm, KiCad axes: x east, y south)."""
 W, H = 91.0, 69.0
+EDGE = 1.0                        # N and S board edges sit 1.0 mm in from the y 0 / H frame: 0.5 mm behind each XT30 mating face (face at y 0.5 / H - 0.5), so no board lip lies under a plug nose
 STRIP = 20.1                      # link strip (cable only, D77): link pad x 12.6 + 7.5 mm keep-free
 NCOL = 3
 DX = -1.50                        # shift of every column-0 feature from the 163 mm board

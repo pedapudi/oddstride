@@ -51,8 +51,8 @@ row('XT30 courtyards inside the board, side by side', f'courtyard gaps {min(gaps
 face = []
 for r in plugs:
     f = fp[r]; y = mm(f.GetPosition().y); rot = f.GetOrientationDegrees() % 360
-    face.append(round(y - 11.73 if abs(rot - 180) < 1 else H - (y + 11.73), 3))
-row('XT30 mating face at the board edge, facing out', f'face {min(face)}..{max(face)} mm inside the N/S edge', max(face) <= 0.5 + 1e-6, 'courtyard reaches 0.5 mm past the face; the mated plug overhangs')
+    face.append(round((y - 11.73 if abs(rot - 180) < 1 else H - (y + 11.73)) - EDGE, 3))   # distance inside the actual edge; negative = face overhangs it
+row('XT30 mating face at the board edge, facing out', f'face {min(face)}..{max(face)} mm inside the N/S edge (negative: beyond it)', max(face) <= -0.5 + 1e-6, 'edge 0.5 mm behind the face: no board lip under the plug nose; the mated plug overhangs')
 # Screws within 25 mm of every plug (verify.py M4: courtyard-box centre to hole centre)
 holes = [(mm(fp[f'H_BRK_{i}'].GetPosition().x), mm(fp[f'H_BRK_{i}'].GetPosition().y)) for i in range(1, len(HOLES) + 1)]
 dmax = 0; worst = ''

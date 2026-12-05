@@ -251,7 +251,7 @@ def main():
         for net, g in sorted(R.items()):
             for i, p in enumerate(polys(g)): add_zone(brd, net, layer, p, f'{net} {pcb.BOARD.GetStandardLayerName(layer)} {i + 1}', GAP)
     # Inner planes.
-    plane = box(0.5, 0.5, W - 0.5, H - 0.5)
+    plane = box(0.5, EDGE + 0.5, W - 0.5, H - EDGE - 0.5)
     for layer, net in ((pcb.In1_Cu, 'PWR_GND'), (pcb.In2_Cu, 'VBUS_MOTOR'), (pcb.In3_Cu, 'PWR_GND'), (pcb.In4_Cu, 'VBUS_MOTOR')):
         add_zone(brd, net, layer, plane, f'{net} plane {pcb.BOARD.GetStandardLayerName(layer)}', 0.5)
     power_joins(brd)
@@ -275,7 +275,7 @@ def main():
         for gx, gy in grid:
                 pt = Point(gx, gy)
                 if any(abs(gx - x) < 1.6 and abs(gy - y) < 1.6 for x, y in placed): continue
-                if not ok.covers(pt) or blocked.distance(pt) < VIA[0] / 2 + 0.3: continue
+                if not (EDGE + 0.7 <= gy <= H - EDGE - 0.7) or not ok.covers(pt) or blocked.distance(pt) < VIA[0] / 2 + 0.3: continue
                 if any(pt.distance(q) < rad + VIA[0] / 2 + (0.35 if n == net else 0.7) for q, rad, n in pads): continue
                 if any(pt.distance(l) < TRACK / 2 + VIA[0] / 2 + 0.7 for l, n in tracks): continue
                 via(brd, net, (gx, gy)); placed.append((gx, gy)); count[net] = count.get(net, 0) + 1
