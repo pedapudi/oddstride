@@ -1,0 +1,3 @@
+# Follow-up 4: close the remaining pairs (coordinator, 2026-12-05)
+
+Same hard rules and the same relative-motion rule table. Good progress: mates and withdrawal now clear. Close the remaining failures: 15 moving-hardware pairs (worst FL hip CAN vs head cradle), 4 shared-anchor exterior, 4 co-moving, 7 unprotected moving runs. For each, find why the path meets that part (the anchor position, the bow length, or the exit direction) and move the anchor or exit, rather than adding sleeves, except where two runs must cross a joint together. Re-run all four checks; zero failures under the table is done. Write the report to `report-5.md` yourself if the -o write fails. Final message under 150 words.

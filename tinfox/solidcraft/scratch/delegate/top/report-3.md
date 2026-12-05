@@ -1,0 +1,5 @@
+**Moved both packs 15.8 mm aft.** The receiver pockets stop at the 3 mm wall ahead of the rear roll motors. The installed packs and receivers retain at least **32.0 mm** to moving parts through ±62° roll in stand, sit, and level tuck. The 135 mm rearward pull retains **4.35 mm** in level stand, with both 22 mm finger lanes clear. Moving the packs and receivers shifts the ledger CoM **2.23 mm aft**.
+
+The lidar platform now rises **111 mm along the tube** through a tangent transition in side and plan, using the R9/R4.5/R0.8 family. The lidar seat stays at **Z 121.29 mm**. Rearward pack occlusion begins **0.37° below horizontal**, versus 0.39° before. The lidded bay has **1.12 L** of clear volume around the neck within a tapered **197 × 202 × 66 mm** envelope. Board mounts remain illustrative.
+
+[Studio comparison](/home/sunil/git/oddstride/tinfox/solidcraft/renders/chassisD_studio.png) · [Side](/home/sunil/git/oddstride/tinfox/solidcraft/renders/chassisD_side.png) · [Open](/home/sunil/git/oddstride/tinfox/solidcraft/renders/chassisD_open.png) · [Plan](/home/sunil/git/oddstride/tinfox/solidcraft/renders/chassisD_top.png)

@@ -1,0 +1,32 @@
+# Follow-up 9: DFMA of the body (owner, 2026-12-05)
+
+Same hard rules. Owner: "Remember DFMA principles. Is the chassis design possible to manufacture easily?"
+
+The body has grown to about 18 fabricated pieces, mostly sculpted 6061 shells (pan, flanks, bay shell, crown extension, shoes, neck) against today's 12. Thin-walled sculpted CNC shells are slow and expensive to machine. Owner quotes for reference: JLCCNC frame A blocks $65.70 + $25 shipping; one frame B end frame $107.80 (two per robot). The owner has a Bambu H2D printer (PETG-CF), and JLCCNC also does sheet metal. Re-derive the body for manufacture and assembly while keeping the form you just built (owner-approved look: tube, packs over the rear roll housings, rectangular bay rising into the lidar head, full-length pan).
+
+1. **Separate structure from skin (owner, 2026-12-05: "The chassis will not be literal metal tubes, so you have to think of the structural parts in the skeleton independently of the tube shape. Milling a tube shaped chassis is likely cost prohibitive.").** Design a skeleton whose geometry follows the loads, not the exterior: the two end frames that carry the roll housings (reuse today's machined end frames or simplify them), connected by flat, cheap members: sheet-metal channels or plates, bent sheet, flat waterjet/laser plates, or standard extrusions/standoffs; whatever gives the torsion and bending stiffness between the hips (state twist at the hip torque used before, against today's 0.33–0.46°) at the lowest cost. The pack receivers, board mounts, the head/lidar mount and the harness clips attach to the skeleton. The tube, bay + head, pan and flanks are a **printed PETG-CF skin** over the skeleton (heat-set inserts, stated orientation, support-free where possible), split where print size and access require (Bambu H2D build volume about 325 × 320 × 325 mm; check it). No sculpted machined shells.
+2. **Consolidate:** target at most today's 12 fabricated body pieces and at most 48 body screws, ISO 4762 M3/M4, one or two lengths. Merge parts where a single print or machined part can do both jobs; don't merge where it would make a part unprintable, unmachinable or unserviceable.
+3. **Manufacturing rules:** no undercuts on machined parts; straight-tool access from stated setups; internal corners R ≥ 3 mm; printed parts with stated orientation, wall ≥ 2.4 mm, layers along the main load; sheet metal with standard bends if used.
+4. **Assembly and service:** write the assembly sequence (boards, harness, legs, packs, lid) with common hand tools; check access for every screw and connector.
+5. **Cost:** estimate each part's cost by process (CNC at JLCCNC-like rates from the quotes above, sheet metal, print material and time), the body total, and compare with today's body.
+6. Strength checks only where a part changed material or section: pack receivers at 3 g, the torsion member, head/lidar mount. PETG-CF 15 MPa at 2× load, stated layer direction.
+7. Keep the look: re-render `chassisD_studio.png`, `chassisD_side.png`, and add `chassisD_exploded.png` (parts coloured by process).
+Final message under 350 words: piece list with process, mass and cost; screws; assembly sequence summary; what changed.
+
+## Assembly requirements (owner: "Can it be assembled easily?")
+- Write the full build as numbered operations (part placed, screws, tool) and count them; compare with today's body. Target fewer operations than today.
+- Assembly from as few directions as possible (ideally top-down into the tube/pan, then legs from the ends); no blind screws, no part that must be held while another is fastened, positive locating features (dowels, bosses, slots) on every joint so parts self-align.
+- Each board removable on its own without removing another board or the legs; each leg module removable without opening the body (`checks/leg_swap.py` path or equivalent).
+- Every blade fuse and connector reachable with one cover off (today the trial needed the crown and trays lifted: fix it here, with board placement).
+- Harness: plugs mate after the boards are mounted, in a stated order, with hand room per plug (GH latch side ~4 mm per L47, XT30 finger room).
+- Show it in `renders/chassisD_assembly.png` (key steps as a strip).
+
+## Belly access panel and belly harness run (owner: "Consider an access panel on the belly pan eg., for the fuses, and the wiring can run along the belly.")
+- Evaluate a removable access panel in the belly pan (captive M3 screws or quarter-turn, a few fasteners, flat land, reveal-gap split line, no undercut) that exposes the blade fuse rows and the motor-lead plugs when the robot is on its back or on a stand. Place the breakouts fuse-side down toward it if that works with their heat and lead lengths. State the panel size, fasteners and what each opening exposes.
+- Run the main wiring along the belly: a raceway in the pan (or clips on its inner floor) from the breakouts to each hip exit, so the harness is laid in from below and can be inspected through the panel. Keep it clear of the panel's opening and of the legs' envelope.
+- Check the panel's effect on stiffness (if the pan carries load) and ground clearance (fasteners flush or recessed).
+
+## Reference form (owner, 2026-12-05: "This version of chassis d is a regression. The prior design was a lot closer")
+The integrated-head form pass (follow-up 7: the head shell with a 12 mm rise, lidar seat Z150.8, forward-cantilevered head) is rejected. **Start the look from the version before it**, from follow-ups 5–6 (the `RectBay*` / `WorkingHarness` stage): the straight-sided rectangular bay matched to the pack width over the front roll housings, its gently crowned lid at about Z112 with the raised lower edge from the tuck fix, the lidar on its short collar at seat Z121.29 directly behind/over the bay's front, the packs over the rear roll housings, the continuous tube and the full-length pan. Keep that silhouette and proportion. The only form refinement allowed: the lidar collar may grow from the bay's front end as a modest, tangent-blended base at the same seat height (no forward cantilever, no step up, no extra height), if it reads cleaner; otherwise keep the collar as it was.
+- **Mass:** body 3.86 kg against today's 2.75 kg. Bring it to today's or less; the structure/skin split should do most of it.
+- Open faults to fix here or in the harness pass: pdn2 link intersects the shell; front and rear knee leads over 400 mm (D78/D80: re-place breakouts or exits); roll loop to grommet 0.004 mm and RR loop overlapping the pan 2.6 mm.

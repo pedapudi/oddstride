@@ -1,0 +1,7 @@
+# Follow-up 2: bundle by segment (coordinator, 2026-12-05)
+
+Same hard rules. Hardware clearance is done (2.019 mm everywhere). The remaining 57 lead-to-lead pairs are mostly a modelling gap: you bundled only conductors with identical paths. A real harness is bundled **by segment**: every conductor that runs between the same two anchors (the same fixed run, the same roll-crossing bow, the same pitch-crossing bow) is tied into one bundle, whatever motor it feeds, because they move together. Most of your pairs are inside one segment (e.g. FLRollHipPair / FLRollKneePair / FLRollCAN all cross the FL roll joint between the same anchors; RaceFLHipPair / RaceFLKneePair share the fixed race).
+
+1. Define segments by anchor pairs. Make each segment one bundle: bundle OD from its conductors' ODs at a stated packing factor, one centre path, bend radius from the bundle (5× the largest conductor OD, or per the bundle if stiffer). Breakouts from a bundle happen only at anchors.
+2. Re-run standing, both tucks and the 698-pose sweep: bundles vs hardware ≥ 2 mm; bundle vs bundle ≥ 2 mm only between different segments; port tails vs other segments ≥ 2 mm. Fix any real crossings that remain (mostly port tails near the under-cup and roll-race junctions) by moving anchors or the tail's exit.
+3. Report: segments table (conductors, OD, bend radius, length), the minima and worst pairs, what moved. Re-render `chassisD_harness.png`. Final message under 200 words.
