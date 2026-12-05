@@ -19,14 +19,19 @@ TEXTS = [  # text, x, y, size mm, angle deg
 ]
 
 
+def can5_positive_position(footprint):
+    pin1 = next(p for p in footprint.Pads() if p.GetNumber() == '1')
+    p = pin1.GetPosition()
+    return mm(p.x) - 1.35, mm(p.y) + .95
+
+
 def main():
     c = Contract(E / 'pdn'); b = pcb.LoadBoard(str(c.pcb))
     for d in list(b.GetDrawings()):
         if d.Type() == pcb.PCB_TEXT_T and d.GetLayer() == pcb.F_SilkS: b.RemoveNative(d)
     fps = {f.GetReference(): f for f in b.GetFootprints()}
     items = list(TEXTS)
-    p1 = [p for p in fps['J_CAN5V_OUT'].Pads() if p.GetNumber() == '1'][0]
-    items.append(('+', mm(p1.GetPosition().x) - 2.2, mm(p1.GetPosition().y), 1.2, 0))
+    items.append(('+', *can5_positive_position(fps['J_CAN5V_OUT']), 1.2, 0))
     for s, x, y, h, a in items:
         t = pcb.PCB_TEXT(b); t.SetText(s); t.SetLayer(pcb.F_SilkS); t.SetPosition(vec(x, y))
         t.SetTextSize(pcb.VECTOR2I(nm(h), nm(h))); t.SetTextThickness(nm(max(0.15, h * 0.15))); t.SetTextAngleDegrees(a)

@@ -2,6 +2,10 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## D65 CAN 5 V uses GH4 at both ends (2026-12-04)
+
+The owner selected vertical JST `BM04B-GHS-TBT(LF)(SN)` for `J_CAN5V_OUT` to match the logic board. The four-conductor straight cable carries CAN_5V on pins 1 and 3 and PWR_GND on pins 2 and 4. Both mounting tabs are electrically open. The board anchor is (124.00, 72.00) mm at 0°.
+
 ## D79: 60 A continuous main path, 2+2 main transistors (2026-12-04)
 
 This section wins over everything below it. Owner: "Set the board for 60A continuous max" (E/DECISIONS.md D79). The main path is rated 60 A continuous (copper rise 20 K or less by the board thermal model) with 100 A bursts for 10 s; transistors, fuses, plugs and the trip stay at their full ratings.

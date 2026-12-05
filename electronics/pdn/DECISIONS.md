@@ -25,6 +25,7 @@
 | P26 | No CAN on board 1 (D74): the 12 breakout outlets are XT30(2+2) with pins 3 and 4 unconnected, power only. CAN chains through the motors from four XH 2 headers on the logic board, far end 240 ohm at the last motor; the XH 8 data cable and R_CAN_FAR are gone. The CAN 5 V still goes from the core to the logic board (D52) | D65, D67, D71, D74 | the logic board bus check fails with the motor lead lengths |
 | P23 | The main transistors need a heatsink, 2.0 K/W or less each | C5, F6 | heat test |
 | P27 | Main path 60 A continuous (copper rise 20 K or less, board thermal model) with 100 A bursts for 10 s; 2+2 IPT015N10N5 (Q_ID_3, Q_HS_3, R_ID_G3, R_HS_G3 removed) | owner via D79 (2026-12-04) | measured robot current exceeds 60 A sustained |
+| P28 | J_CAN5V_OUT and logic J_CAN5V_IN use vertical JST GH4 BM04B-GHS-TBT(LF)(SN). Straight four-conductor cable with CAN 5 V on pins 1 and 3, return on pins 2 and 4, and open mounting tabs | owner, 2026-12-04 (D65) | the two boards no longer share the same keyed family or pin assignment |
 
 ## Rejected
 
@@ -34,3 +35,4 @@
 - **P5:** One 10 Ohm resistor. Standby current stops the rail near 84 %.
 - **P7:** A timer. Time alone does not show resistor heat.
 - **P11:** Screw terminals (can be reversed). XT60 or XT30 (other cables use them). Two separate plugs (one could be in and one out).
+- **TVS distance accepted** (owner, 2026-12-04): D_TVS_IN_1/2 sit 9.96 mm from the P_BAT_PLUS pad and 11.95 mm from the P_BAT_MINUS pad against the 10 mm target in placement_notes.md. Both within 10 mm is geometrically impossible (posts 45 mm apart, part pad span about 10.1 mm). Accepted as laid out.

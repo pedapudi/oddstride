@@ -30,6 +30,16 @@ def xy(o):
     p = o.GetPosition(); return (mm(p.x), mm(p.y))
 
 
+def body_box(footprint):
+    """Assembly body bounds for hand-space checks, with a courtyard fallback."""
+    outlines = [item.GetBoundingBox() for item in footprint.GraphicalItems()
+                if isinstance(item, pcb.PCB_SHAPE) and item.GetLayer() == pcb.F_Fab]
+    if not outlines:
+        return box(*courtyard(footprint).bounds)
+    return box(mm(min(r.GetLeft() for r in outlines)), mm(min(r.GetTop() for r in outlines)),
+               mm(max(r.GetRight() for r in outlines)), mm(max(r.GetBottom() for r in outlines)))
+
+
 def rules(c, b):
     fps = {f.GetReference(): f for f in b.GetFootprints()}
     cy = {r: courtyard(f) for r, f in fps.items()}
@@ -114,6 +124,13 @@ def rules(c, b):
                  ('SW_ONBOARD_ARM', None), ('SW_ONBOARD_MASTER_PWR', None), ('LED_MASTER', None), ('LED_5V', None), ('J_CAN5V_OUT', None)]:
         ed = edge_of(r); side = e or min(ed, key=ed.get)
         add(f'{r} at {side} edge (<=3 mm)', ed[side] <= 3, round(ed[side], 2))
+    # The eastern grip can extend past the board edge. Check the occupied
+    # component bodies on the two sides of the installed upright plug.
+    x0, y0, x1, y1 = body_box(fps['J_CAN5V_OUT']).bounds
+    for side, strip in (('W', box(x0 - 10, y0, x0, y1)), ('E', box(x1, y0, x1 + 10, y1))):
+        blocked = sorted(r for r, fp in fps.items() if r != 'J_CAN5V_OUT' and not cy[r].is_empty
+                         and strip.intersection(body_box(fp)).area > 1e-6)
+        add(f'J_CAN5V_OUT: 10 mm hand space at {side} body face', not blocked, blocked)
     # Mounting holes: screw within 40 mm of each plug/terminal, 25 mm of none here.
     mounts = [xy(fps[f'H_MOUNT_{i}']) for i in range(1, 9)]
     for r in ['J_BRAKE_DUMP', 'J_LINK', 'J_BAT_MID', 'J_ESTOP_SCREW', 'J_MASTER_PWR_SCREW', 'J_CAN5V_OUT']:

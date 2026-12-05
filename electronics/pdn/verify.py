@@ -386,7 +386,7 @@ print('-- power board against logic board')
 LN=list(_c.DictReader(open(f'{HERE}/../logic/netlist.csv'))); _LP={x['ref']:x for x in _c.DictReader(open(f'{HERE}/../logic/parts.csv'))}
 norm=lambda s:s.replace('_OUT','').replace('_PDN','')
 _tp={n['pad']:n[[k for k in n if k not in('ref','pad','net')][0]] for n in nets if n['ref']=='U_PDN_TEMP'}; flag('P10, D47: TMP1075DGKR (VSSOP-8) pins, maker sheet: 1 SDA, 2 SCL, 3 ALERT, 4 GND, 5 A2, 6 A1, 7 A0, 8 V+; address 0x48; alert on FAULT_N',P['U_PDN_TEMP']['mpn']=='TMP1075DGKR' and P['U_PDN_TEMP']['footprint']=='board:VSSOP-8_3x3mm_P0.65mm_DGK' and ref_pads['U_PDN_TEMP']=={'1':'PDN_PRI_I2C_SDA','2':'PDN_PRI_I2C_SCL','3':'FAULT_N','4':G,'5':G,'6':G,'7':G,'8':'+5V_PRI'} and (_tp['5'],_tp['6'],_tp['7'])==('A2','A1','A0'),str(_tp))
-flag('D74: the motor CAN leaves the logic board on four JST XH headers J_CAN_BUS_1..4, each with its own bus pair (H on pin 1, L on the last pin) and nothing on the pins between; no logic-to-breakout data cable is left',all((lambda m_:m_.get('1')==f'CAN{k}_H_OUT' and m_.get(max(m_,key=int))==f'CAN{k}_L_OUT' and not [v_ for p_,v_ in m_.items() if v_ and p_ not in('1',max(m_,key=int))])({x['pad']:x['net'] for x in LN if x['ref']==f'J_CAN_BUS_{k}'}) and _LP.get(f'J_CAN_BUS_{k}',{}).get('mpn','').startswith('B') and 'XH' in _LP.get(f'J_CAN_BUS_{k}',{}).get('mpn','') for k in range(1,5)) and 'J_CAN_BRIDGE_OUT' not in _LP)
+flag('D74, logic L46 (owner 2026-12-04: JST GH): the motor CAN leaves the logic board on four JST GH headers J_CAN_BUS_1..4, each with its own bus pair (H on pin 1, L on the last pin), nothing on the pins between and no net on the mounting tabs; no logic-to-breakout data cable is left',all((lambda m_:m_.get('1')==f'CAN{k}_H_OUT' and m_.get(max(m_,key=int))==f'CAN{k}_L_OUT' and not [v_ for p_,v_ in m_.items() if v_ and p_ not in('1',max(m_,key=int))])({x['pad']:x['net'] for x in LN if x['ref']==f'J_CAN_BUS_{k}' and x['pad'].isdigit()}) and not [x for x in LN if x['ref']==f'J_CAN_BUS_{k}' and not x['pad'].isdigit() and x['net']] and _LP.get(f'J_CAN_BUS_{k}',{}).get('mpn','').startswith('B') and 'GH' in _LP.get(f'J_CAN_BUS_{k}',{}).get('mpn','') for k in range(1,5)) and 'J_CAN_BRIDGE_OUT' not in _LP)
 
 openitem('link plug: 5 A per contact (11.5 A over 5) is a guess; the maker gives 9 A for one contact. Measure temperature')
 print('-- ratings file')
@@ -551,8 +551,15 @@ flag('D49: only the motor rail and power ground cross between core and breakout,
   _cn&_bn=={'VBUS_MOTOR','PWR_GND'} and ref_pads.get('P_OUT_PLUS')==ref_pads.get('P_IN_PLUS')=={'1':'VBUS_MOTOR'} and ref_pads.get('P_OUT_MINUS')==ref_pads.get('P_IN_MINUS')==ref_pads.get('P_OUT_MINUS_2')==ref_pads.get('P_IN_MINUS_2')=={'1':'PWR_GND'}
   and _bx('VBUS_MOTOR')==sorted(['P_IN_PLUS','C_BRK_BULK']+[f'XF_{o}_1' for o in _OUT]+[f'R_FUSE_{o}' for o in _OUT]))
 _LJ=lambda r:{x['pad']:x['net'] for x in LN if x['ref']==r}
-flag('D52: the CAN 5 V goes from the core switch straight to the logic board on its own 2-pin cable; it never reaches the breakout',
-  ref_pads.get('J_CAN5V_OUT')=={'1':'CAN_5V','2':'PWR_GND'} and _cx('CAN_5V')==sorted(['J_CAN5V_OUT','U_CAN5V_SW','C_CAN5']) and 'CAN_5V' not in _bn and _LJ('J_CAN5V_IN')=={'1':'+5V_CAN_ISO_BUS','2':'CAN_ISO_GND'} and P['J_CAN5V_OUT']['lcsc']==next((x['lcsc'] for x in csv.DictReader(open(f'{HERE}/../logic/parts.csv')) if x['ref']=='J_CAN5V_IN'),None))
+gh4 = ('BM04B-GHS-TBT(LF)(SN)', 'C161692', 'Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical')
+flag('D52, D65: the core switch feeds the logic board through matching JST GH4 headers on a straight cable outside the breakout',
+     ref_pads.get('J_CAN5V_OUT') == {'1': 'CAN_5V', '2': 'PWR_GND', '3': 'CAN_5V', '4': 'PWR_GND', 'MP': ''}
+     and _LJ('J_CAN5V_IN') == {'1': '+5V_CAN_ISO_BUS', '2': 'CAN_ISO_GND',
+                               '3': '+5V_CAN_ISO_BUS', '4': 'CAN_ISO_GND', 'MP': ''}
+     and all(tuple(part.get(k) for k in ('mpn', 'lcsc', 'footprint')) == gh4
+             for part in (P.get('J_CAN5V_OUT', {}), _LP.get('J_CAN5V_IN', {})))
+     and ref_pads.get('U_CAN5V_SW', {}).get('6') == 'CAN_5V'
+     and _cx('CAN_5V') == ['C_CAN5', 'J_CAN5V_OUT', 'U_CAN5V_SW'] and 'CAN_5V' not in _bn)
 _pd2={n['net'] for n in csv.DictReader(open(f'{HERE}/../pdn2/netlist.csv'))}
 flag('D74: no CAN on the power boards: no CAN pair on the core, breakout or board 2, no data plug or far-end resistor on the breakout, and every outlet pin 3 and 4 unconnected',
   not set(_CANN)&(_cn|_bn|_pd2) and not [n_ for n_ in _cn|_bn|_pd2 if re.fullmatch(r'CAN\d_[HL](_PDN|_OUT)?',n_)] and not [r for r in _bp if r.startswith(('J_CAN','R_CAN'))]

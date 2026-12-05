@@ -1,6 +1,6 @@
 # Board 1 MOTOR CORE (pdn) layout notes
 
-**Status.** The routed baseline is restored byte for byte at `tools/out/pdn/pdn.kicad_pcb`. It has 25 open connections, zero other DRC errors, zero parity issues and a 4.0 mm VBAT_AUX neck. The archived closing trial has 14 opens and passes the two AUX branch width targets. Its main VBAT_RAW and ground return necks narrowed, so it did not replace the baseline.
+**Status.** The board at `tools/out/pdn/pdn.kicad_pcb` has the D65 JST GH4 CAN 5 V connector at the original anchor. KiCad 9.0.8 reports zero DRC errors, zero opens and zero schematic parity issues. The VBAT_RAW neck is 48.2 mm and VBAT_AUX is 13.8 mm in 2 oz-equivalent width. The five main-path widths match the accepted 60 A layout.
 
 ## S-band placement plan
 
@@ -18,34 +18,26 @@ Keep divider outputs and comparator inputs within their clusters. Carry REF25, M
 
 ## Board and rebuild
 
-The board measures 130 × 116 mm and has 2 oz outer and 1 oz inner copper on six layers. All 242 parts mount on the top side. The frozen schematic has 106 nets.
+The board measures 130 × 116 mm and has 2 oz outer and 1 oz inner copper on six layers. All 242 parts mount on the top side. The schematic has 616 contract pins and 106 nets.
 
-Restore the baseline from the electronics directory.
-
-```bash
-cp -p layout/pdn/ref-before-close/{pdn.kicad_pcb,pdn.kicad_pro,pdn.kicad_dru,positions.csv,routing-drc.json} tools/out/pdn/
-```
-
-The closing trial starts from the baseline routed copper. `prepare` updates the footprint positions, trims displaced branches, protects the AUX approach and adds scripted tracks and drops. The router input contains only DRC opens on nets of the changed parts. The router returns status 1 when any open remains. `finish` applies the scripted connections to the routed board.
+The rebuild starts from the archived trial PCB and the accepted project and design rules. Run these commands from the electronics directory. `repair_trial.py` closes the original routing gaps. `replace_can5_gh4.py` regenerates the schematic from the circuit tables, replaces the connector, patches its local copper and fills the board.
 
 ```bash
+cp -p layout/pdn/ref/closing-pass/{pdn.kicad_pcb,positions.csv} tools/out/pdn/
+cp -p layout/pdn/ref-before-close/{pdn.kicad_pro,pdn.kicad_dru} tools/out/pdn/
 cd tools
 export TMPDIR="$PWD/.work" XDG_CONFIG_HOME="$PWD/.work/config" XDG_CACHE_HOME="$PWD/.cache"
 export XDG_DATA_HOME="$PWD/.work/data" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 pdn_layout=../layout/pdn
 mkdir -p "$pdn_layout/work"
-taskset -c 0 .venv/bin/python "$pdn_layout/finish_pdn.py" prepare
-taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_layout/work/pre-route-drc.json" out/pdn/pdn.kicad_pcb
-taskset -c 0 .venv/bin/python "$pdn_layout/finish_pdn.py" router-input "$pdn_layout/work/pre-route-drc.json" "$pdn_layout/work/router-input.json"
-taskset -c 0 timeout 590 .venv/bin/python route.py ../pdn --seconds 540 --open-from "$pdn_layout/work/router-input.json"
-taskset -c 0 .venv/bin/python "$pdn_layout/finish_pdn.py" finish
-taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_layout/work/final-drc.json" out/pdn/pdn.kicad_pcb
-taskset -c 0 .venv/bin/python "$pdn_layout/review.py" --out "$pdn_layout/work/placement.svg" --json "$pdn_layout/work/placement.json"
-taskset -c 0 timeout 560 .venv/bin/python "$pdn_layout/measure.py" --json "$pdn_layout/work/widths.json"
-taskset -c 0 timeout 560 .venv/bin/python "$pdn_layout/finish_pdn.py" thermal ../pdn --spec "$pdn_layout/post-spec-main60.json" --out "$pdn_layout/work/main60.json" --no-map
+taskset -c 0 .venv/bin/python "$pdn_layout/repair_trial.py"
+taskset -c 0 .venv/bin/python "$pdn_layout/replace_can5_gh4.py"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o out/pdn/routing-drc.json out/pdn/pdn.kicad_pcb
+taskset -c 0 .venv/bin/python "$pdn_layout/review.py" --out "$pdn_layout/work/placement.svg" --json "$pdn_layout/final-placement.json"
+taskset -c 0 timeout 560 .venv/bin/python "$pdn_layout/measure.py" --json "$pdn_layout/final-widths.json"
 ```
 
-The one restricted run took 57.6 seconds. Its evaluated board and reports are in `ref/closing-pass/`. The replay recipe includes fixes to preserve the project settings and export width results as JSON. The post-fix replay has no DRC or thermal result.
+The single router run took 57.6 seconds and is captured in `ref/closing-pass/`. The rebuild uses only the archived copper and scripted edits. The original board, project, placement and scripts remain in `ref-before-close/`.
 
 ## D79 circuit change recorded before the layout trial
 
@@ -66,10 +58,9 @@ The one restricted run took 57.6 seconds. Its evaluated board and reports are in
   - `verify.py`: 291 ok, 40 OPEN, 2 FAIL, then it stops with an error (details below).
   - `cross_check.py`: 13 ok, 0 FAIL.
   - `sim.py`: 272 ok, 0 FAIL, 2 OPEN (the existing bench items).
-- The circuit check still expects three transistors per stage.
+- At the time, the circuit check expected three transistors per stage.
   - J1 "three ID/HS transistors share the path" fails twice.
   - Check C4 then stops the script with `KeyError: 'Q_ID_3'` because it reads rows for k = 1, 2, 3. The checks after C4 did not run.
-  - Per the instructions the check was not edited. See owner items.
 
 ## Layer plan and neck targets (computed before copper)
 
@@ -125,32 +116,42 @@ U_BAT_MON moved from (71.25, 74.50) to (78.98, 87.18) mm. Its fan-out joins pins
 
 The fuse-to-link approach reserves F.Cu, In3.Cu and B.Cu. The clip approach is 8.4 mm tall before clearances. The three layers give 21.0 mm of 2 oz-equivalent copper before pad clearances and turn losses. The filled board has 13.8 mm at the limiting section. Q_PCOFF moved west of the protected area and the two I²C pull-ups moved out of the pour.
 
-Removing displaced branches opened existing connections at the new footprints. After scripted fan-out there were 72 opens. The single restricted run left 24. The final trial after manual tracks has 14 unconnected items and six other DRC errors. Parity is zero. The 40 warnings comprise 35 silkscreen warnings and five dangling tracks.
+The trial left 14 open connections and six DRC errors. The scripted repair closed every listed connection and retained the adopted placement. Before the connector change, its parity check reported 40 warnings, including five dangling tracks.
 
-Five errors are copper-to-edge distances from 0.315 to 0.350 mm against a 0.500 mm project setting loaded from the router's saved board. The baseline project uses 0.300 mm and the original netclass assignments. The sixth error is one In2 thermal spoke at the master-switch shield against two required. The restricted router now retains the input project settings, and the shield fix applies to both shield pads. These fixes were made after the one routing run.
+### Six DRC errors cleared
 
-### Remaining connections on the closing trial
+Five edge errors came from the trial's project file using a 0.500 mm edge clearance. The original generated project uses 0.300 mm and retains its netclass assignments. The master-switch shield error was a physical thermal relief with only one spoke on In2.Cu against two required.
 
-| Net | Connection | Cause |
+| Type | Place (mm) | Cause and repair |
 |---|---|---|
-| +5V_PRI | F.Cu branch at (80.85, 91.85) to TP_5V_PRI.1 | The top-layer supply detour cleared the expander's DONE sense lead and left the test point branch isolated |
-| BUCK5_VCC | U_BUCK_5V.6 to C_B5_VCC.1 | The bootstrap switch-node trace crosses the top-layer approach to the capacitor |
-| CHOP_LED_SINK | R_CHOP_LEDPU.2 to Q_LED_CHOP.3 | The west exit reaches the battery-entry boundary, and the eastbound run lacks clearance through the comparator via rows |
-| FAULT_N | Main fault run to D_CLR.1 | VBAT_PROT and the arm timing branch obstruct the diode escape |
-| MID_SNS | R_MID_B.1 to the In2 midpoint run | The 5 V stubs and their drops enclose the resistor's south escape |
-| MODE14 | Q_OV_14S.2 to U_CMP_C.7 | The SC-70 pad row and ground via at (47.05, 98.25) obstruct the overvoltage-switch escape |
-| MODE14 | Q_OV_14S.2 to the branch at (53.55, 107.20) | The overvoltage-switch escape and the southbound track channel are blocked |
-| MODE14 | Q_OV_14S.2 to Q_UV_14S.1 | The overvoltage-switch escape must reach the separate UV-switch island |
-| PWR_GND | C_B5_VCC.2 to the ground plane | The top-layer island is 3.31 mm². The buck switch and DONE fan-out occupy the neighboring landing space |
-| PWR_GND | Q_PCOFF.2 to the ground plane | The top-layer island is 1.44 mm². The precharge gate and I²C escape occupy its landing space |
-| REF25 | U_CMP_B.6 to U_CMP_A.6 | The inboard DONE fan-out and outboard WIN pull-up bound the U_CMP_B exit |
-| VBUS_MOTOR | R_CB_T1.1 to the VBUS divider feed | The chopper divider faces the south ground drops and has no local VBUS via landing |
-| VPROT_DIV | C_VP.1 to the In2 divider run | The VBAT_PROT feed crosses the capacitor's top-layer exit |
-| VW_LO | R_VW_B.1 to the In2 midpoint window | The master-enable pull-down and ground drops obstruct the resistor's escape |
+| Copper edge clearance | PWR_GND via at (108.70, 0.75) | 0.350 mm to the edge. Passes the original 0.300 mm rule |
+| Copper edge clearance | VBUS_MOTOR via at (105.20, 0.75) | 0.350 mm to the edge. Passes the original 0.300 mm rule |
+| Copper edge clearance | R_AUX_EN.1 at (104.88, 115.29) | 0.315 mm to the edge. Passes the original 0.300 mm rule |
+| Copper edge clearance | LED_5V.1 at (96.21, 115.20) | 0.325 mm to the edge. Passes the original 0.300 mm rule |
+| Copper edge clearance | LED_5V.2 at (97.79, 115.20) | 0.325 mm to the edge. Passes the original 0.300 mm rule |
+| Starved thermal relief | SW_ONBOARD_MASTER_PWR.SH at (58.15, 113.20), In2.Cu | A signal lane left one spoke. Both shield pads now join the ground planes solid |
+
+### Fourteen connections closed by scripted copper
+
+| Net | Connections | Repair |
+|---|---:|---|
+| +5V_PRI | 1 | A drop from TP_5V_PRI and a short In4 join bridge the split supply |
+| BUCK5_VCC | 1 | The B.Cu DONE trace jogs below the bypass. The bypass connects to U_BUCK_5V.6 on In1 |
+| CHOP_LED_SINK | 1 | The signal crosses above the FET gates on In4, then runs south in the east In1 signal column |
+| FAULT_N | 1 | D_CLR.1 drops to In1 after the two midpoint-window tracks clear the landing |
+| MID_SNS | 1 | Local 5 V drops replace the top-side supply stubs. R_MID_B reaches the midpoint network on In4 |
+| MODE14 | 3 | The ground trace jogs around the Q_OV_14S.2 escape. The comparator, UV switch and existing distribution branch connect on In1 |
+| PWR_GND | 2 | C_B5_VCC.2 drops after the DONE jog. Q_PCOFF.2 drops after a jog in the In4 buck takeoff |
+| REF25 | 1 | A drop at U_CMP_B.6 joins the reference distribution on In1 |
+| VBUS_MOTOR | 1 | The battery-ID trace jogs on In3 so R_CB_T1.1 can reach the existing divider feed on In4 |
+| VPROT_DIV | 1 | The two window traces clear the C_VP.1 landing. In4 joins the existing divider via |
+| VW_LO | 1 | R_VW_B connects to the window network on In1 after the local 5 V drops replace the top stubs |
+
+The F.Cu FAULT_N track at x = 20.30 mm ran from y = 68.70 to 89.50 mm before angling to (20.95, 90.15). It split the top RAW pour across the battery entry. The replacement occupies the existing B.Cu signal lane beside CHOP_DRV_OUT. After refill the top layer contributes 19.0 mm to the RAW min-cut, and the combined width recovers from 30.4 to 48.2 mm.
 
 ### Placement rules
 
-The trial has zero courtyard overlaps. The two failures predate the trial. The battery pad edges are 31.00 mm apart, and the maximum separation within one TVS footprint's copper is 9.74 mm. Even the best orientation leaves a sum of at least 21.26 mm for the two TVS-to-post gaps, against 20.00 mm allowed.
+The final board has zero courtyard overlaps. The two failures predate the trial. The battery pad edges are 31.00 mm apart, and the maximum separation within one TVS footprint's copper is 9.74 mm. Even the best orientation leaves a sum of at least 21.26 mm for the two TVS-to-post gaps, against 20.00 mm allowed.
 
 | Rule | Measured result | Result |
 |---|---|---|
@@ -204,7 +205,9 @@ The trial has zero courtyard overlaps. The two failures predate the trial. The b
 | SW_ONBOARD_MASTER_PWR at S edge (<=3 mm) | 0.11 | Pass |
 | LED_MASTER at S edge (<=3 mm) | 0.28 | Pass |
 | LED_5V at S edge (<=3 mm) | 0.08 | Pass |
-| J_CAN5V_OUT at E edge (<=3 mm) | 0.56 | Pass |
+| J_CAN5V_OUT at E edge (<=3 mm) | 1.28 | Pass |
+| J_CAN5V_OUT: 10 mm hand space at W body face | Clear | Pass |
+| J_CAN5V_OUT: 10 mm hand space at E body face | Clear | Pass |
 | J_BRAKE_DUMP: screw within 40 mm | 15.5 | Pass |
 | J_LINK: screw within 40 mm | 35.3 | Pass |
 | J_BAT_MID: screw within 40 mm | 9.5 | Pass |
@@ -214,24 +217,46 @@ The trial has zero courtyard overlaps. The two failures predate the trial. The b
 
 ### Copper width and thermal comparison
 
-Outer copper counts at full width and inner copper at half width. The table lists the narrowest cross-section in equivalent millimetres of 2 oz copper. The 60 A rise excludes transistor heat and uses the same 45 °C ambient conditions as the baseline.
+The cross-sections count 2 oz outer copper at full width and 1 oz inner copper at half width. The GH4 board has the same limiting widths as the accepted XH board. The 60 A model in `final-main60.json` applies to the accepted XH board at 45 °C ambient. Its section rises exclude transistor heat.
 
-| Path | Required width | Baseline width | Trial width | Baseline rise (K) | Trial rise (K) |
+| Path | Width required (mm) | Pre-trial (mm) | Adopted trial (mm) | GH4 board (mm) | Pre-GH4 60 A rise max / mean (K) |
 |---|---:|---:|---:|---:|---:|
-| VBAT_RAW posts to Q_ID sources | 28.0 | 48.4 | 30.4 | 5.1 | 5.87 |
-| VBAT_PROT Q_ID tabs to shunt | 28.0 | 37.0 | 37.0 | 6.8 | 6.93 |
-| HS_DRAIN_NODE shunt to Q_HS tabs | 28.0 | 38.9 | 38.9 | 5.7 | 6.04 |
-| VBUS_MOTOR Q_HS sources to P_OUT_PLUS | 28.0 | 34.1 | 34.1 | 10.2 | 10.24 |
-| PWR_GND motor return to P_BAT_MINUS | 28.0 | 41.4 | 40.8 | 10.2 | 10.24 |
-| Brake feed / fuse / drain | 9.4 | 10.5 / 16.1 / 11.9 | 10.5 / 16.1 / 11.9 | | |
-| VBAT_PROT shunt to XF_AUX_1 | 10.7 | 7.5 | 10.8 | | |
-| VBAT_AUX XF_AUX_2 to J_LINK | 10.7 | 4.0 | 13.8 | | |
-| VBAT_PROT shunt to R_PCH | 8.3 | 7.5 | 10.8 | | |
-| PCH_DRAIN Q_PCH to R_PCH | 8.3 | 10.8 | 10.8 | | |
+| VBAT_RAW posts to Q_ID sources | 28.0 | 48.4 | 30.4 | 48.2 | 5.25 / 4.57 |
+| VBAT_PROT Q_ID tabs to shunt | 28.0 | 37.0 | 37.0 | 37.0 | 6.96 / 4.44 |
+| HS_DRAIN_NODE shunt to Q_HS tabs | 28.0 | 38.9 | 38.9 | 38.9 | 5.99 / 4.53 |
+| VBUS_MOTOR Q_HS sources to P_OUT_PLUS | 28.0 | 34.1 | 34.1 | 34.1 | 10.36 / 8.76 |
+| PWR_GND motor return to P_BAT_MINUS | 28.0 | 41.4 | 40.8 | 40.8 | 10.36 / 5.93 |
+| Brake feed | 9.4 | 10.5 | 10.5 | 10.5 | — |
+| Brake fuse to terminal | 9.4 | 16.1 | 16.1 | 16.1 | — |
+| Brake drain to Q_CHOP | 9.4 | 11.9 | 11.9 | 11.9 | — |
+| VBAT_PROT shunt to XF_AUX_1 | 10.7 | 7.5 | 10.8 | 10.8 | — |
+| VBAT_AUX XF_AUX_2 to J_LINK | 10.7 | 4.0 | 13.8 | 13.8 | — |
+| VBAT_PROT shunt to R_PCH | 8.3 | 7.5 | 10.8 | 10.8 | — |
+| PCH_DRAIN Q_PCH to R_PCH | 8.3 | 10.8 | 10.8 | 10.8 | — |
 
-The trial's VBAT_RAW and ground losses were 0.794 W and 2.203 W, up from 0.69 W and 2.18 W. The peak rise with transistor heat was 38.57 K against 38.6 K on the baseline. The trial met the 20 K copper-rise limit but regressed on main-path width and loss. The measured trial widths came from the console because the first JSON export could not serialize a NumPy Boolean. The export now writes a native Boolean.
+All 15 measured paths meet their width requirements. VBAT_RAW loss fell from 0.794 W on the adopted trial to 0.700 W. Return loss is 2.231 W. The modeled copper-only board peak is 10.92 K, and the peak including transistor heat is 38.51 K. The 60 A series drop is 76.36 mV. The 100 A burst figures below apply to the pre-trial board.
 
-## Restored-board heat (`post.py` board model, 45 °C ambient, h = 10 W/m²K, heatsink 1.8 K/W)
+## D65 CAN 5 V connector
+
+J_CAN5V_OUT is the vertical 1.25 mm-pitch JST GH4 `BM04B-GHS-TBT(LF)(SN)` (C161692). It occupies the original (124.00, 72.00) mm anchor at 0°. Its body is 8.25 × 4.25 mm and its courtyard is 9.45 × 6.59 mm. The nearest courtyard gap is 0.251 mm and the output-post setback is 7.744 mm against 7.50 mm required. The 10 mm grip strips at the west and east body faces are clear. The nearest screw is 22.6 mm away. The other footprints retain their positions.
+
+The 0.50 mm top copper from U_CAN5V_SW.6 reaches CAN_5V pins 1 and 3 in 5.04 and 3.02 mm, respectively. At 70 µm copper and 100 °C, the nominal track resistances are about 3.3 and 2.0 mΩ, below 40 mΩ. Pins 2 and 4 join the top ground pour directly. Both mounting tabs are electrically isolated. Four existing 0.6 mm ground stitches beside P_OUT_MINUS_2 conflicted with the west tab. The script continues the neighboring 1 mm pitch columns at x = 118.70 and 121.70 mm, placing a via at y = 71.20 and 72.20 mm in each. The refill changes the local ground fill, and all 15 width checks pass. The `+` moved beside pin 1. The existing `CAN 5V` legend retains its silkscreen overlap and solder-mask clipping warnings.
+
+The five previously flagged tracks were removed after checking their connections.
+
+| Net | Layer | Endpoints (mm) | Reason |
+|---|---|---|---|
+| +5V_PRI | In2.Cu | (74.60, 69.30) to (74.65, 69.30) | 0.05 mm free tail |
+| PC_OFF | F.Cu | (86.50, 93.05) to (86.45, 93.05) | 0.05 mm free tail |
+| PDN_PRI_I2C_SCL | In3.Cu | (73.95, 79.05) to (73.95, 82.35) | Fully duplicated by a longer segment |
+| PWR_GND | F.Cu | (89.125, 86.48) to (89.995, 86.48) | R_PCOFF_PD.2 already joins its via and the ground fill |
+| VBAT_RAW | F.Cu | (37.70, 90.10) to (37.60, 90.20) | Free tail at the existing sense tap |
+
+The final parity check reports 0 errors, 0 opens and 0 parity issues. Its 34 warnings include 21 silkscreen overlaps, 11 solder-mask clipping warnings and two surviving segments that now have free ends after the +5V_PRI and PC_OFF tails were removed. The placement review passes 57 of 59 rules, with zero courtyard overlaps and the two known 11.95 mm TVS gaps.
+
+`cross_check.py` passed 13 checks. `sim.py` passed 272 cases and left two bench items open. `verify.py` reported 197 passes, 33 open items and zero failures before the unrelated D74 CAN data check stopped on an `MP` pad. The updated D52/D65 connector check passed when evaluated separately against the PDN and logic circuit tables. The generated schematic passed its 616-pin, 106-net contract check.
+
+## Pre-trial heat qualification (`post.py` board model, 45 °C ambient, h = 10 W/m²K, heatsink 1.8 K/W)
 
 **Model inputs and method:**
 - The transistor heat uses the budget values:
@@ -240,7 +265,7 @@ The trial's VBAT_RAW and ground losses were 0.794 W and 2.203 W, up from 0.69 W 
 - The rise for each section is the maximum and mean of the model temperature over that net's zone copper.
 - Copper and transistor heat are separated by a second solve without the FET sources. The model is linear, so the difference is the transistor and heatsink part.
 
-**60 A acceptance (copper rise of 20 K or less in each main section): PASS.** The table is from the bulk-route copper. On the restored baseline the copper-only maximum / mean are: VBAT_RAW 5.1/4.5, VBAT_PROT 6.8/4.4, HS_DRAIN 5.7/4.5, VBUS 10.2/8.6, PWR_GND 10.2/5.9 K. The peak with FET heat is 38.6 K. Losses: 0.69, 0.10, 0.09, 1.42 and 2.18 W.
+**60 A acceptance (copper rise of 20 K or less in each main section): PASS.** The table is from the bulk-route copper. On the pre-trial board the copper-only maximum / mean are: VBAT_RAW 5.1/4.5, VBAT_PROT 6.8/4.4, HS_DRAIN 5.7/4.5, VBUS 10.2/8.6, PWR_GND 10.2/5.9 K. The peak with FET heat is 38.6 K. Losses: 0.69, 0.10, 0.09, 1.42 and 2.18 W.
 
 | Section | Copper loss | Copper-only rise, max / mean | With FET heat, max | 100 A copper loss | 100 A steady copper rise (bound) |
 |---|---|---|---|---|---|
@@ -301,8 +326,7 @@ The trial's VBAT_RAW and ground losses were 0.794 W and 2.203 W, up from 0.69 W 
 
 ## Owner items
 
-1. The frozen circuit check still assumes three transistors per stage. It reports two J1 failures and stops at C4 with `KeyError: 'Q_ID_3'`.
-2. The 10 mm TVS placement rule is geometrically incompatible with the fixed pad gap and the frozen SMC footprint. The measured gaps to the negative post are 11.95 mm.
-3. The accepted baseline needs 6.7 mm more 2 oz-equivalent VBAT_AUX copper and 3.2 mm more in the protected fuse feed. The trial shows that the fuse corridor and a monitor outside the protected pour can meet both branch-width targets. Main-path copper needs to retain its baseline cross-section.
-4. The FET tabs and shunt current pads use vias inside the pads, which require filled, plated-over vias.
-5. The heatsink's 1.8 K/W target at 45 °C ambient and the working via-current limits still need bench confirmation.
+1. The circuit verifier stops at D74 when it treats the mounting tab on a logic CAN data header as a numbered contact. The D52/D65 connector check was exercised separately.
+2. The 10 mm TVS placement rule is geometrically incompatible with the fixed pad gap and the frozen SMC footprint. Both measured gaps to the negative post are 11.95 mm.
+3. Filled, plated-over vias are required on the FET tabs and shunt current pads. The repair also places vias within the solder lands at C_B5_VCC.1, U_BUCK_5V.6, D_CLR.1, Q_PCOFF.2, U_CMP_B.6, R_CB_T1.1 and C_VP.1.
+4. The heatsink's 1.8 K/W target at 45 °C ambient and the working via-current limits need bench confirmation.

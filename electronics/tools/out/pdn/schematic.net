@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn.kicad_sch</source>
-    <date>2026-12-04T20:46:21-0800</date>
+    <date>2026-12-04T23:09:34-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -2508,10 +2508,10 @@
       <tstamps>51bd92e5-b606-574d-8642-73ae418da805</tstamps>
     </comp>
     <comp ref="J_CAN5V_OUT">
-      <value>JST XH 2 pins, CAN 5 V to the logic board</value>
-      <footprint>Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</footprint>
+      <value>JST GH 4 pins, CAN 5 V to the logic board</value>
+      <footprint>Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical</footprint>
       <fields>
-        <field name="Footprint">Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</field>
+        <field name="Footprint">Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -4655,14 +4655,17 @@
     <libpart lib="" part="Part_J_CAN5V_OUT">
       <fields>
         <field name="Reference">J_CAN5V_OUT</field>
-        <field name="Value">JST XH 2 pins, CAN 5 V to the logic board</field>
-        <field name="Footprint">Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical</field>
+        <field name="Value">JST GH 4 pins, CAN 5 V to the logic board</field>
+        <field name="Footprint">Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
         <pin num="1" name="CAN_5V" type="passive"/>
         <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="CAN_5V" type="passive"/>
+        <pin num="4" name="GND" type="passive"/>
+        <pin num="MP" name="mechanical" type="no_connect"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_J_ESTOP_SCREW">
@@ -7041,6 +7044,7 @@
     <net code="17" name="CAN_5V" class="Default">
       <node ref="C_CAN5" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_CAN5V_OUT" pin="1" pinfunction="CAN_5V" pintype="passive"/>
+      <node ref="J_CAN5V_OUT" pin="3" pinfunction="CAN_5V" pintype="passive"/>
       <node ref="U_CAN5V_SW" pin="6" pinfunction="OUT" pintype="passive"/>
     </net>
     <net code="18" name="CB_A" class="Default">
@@ -7434,6 +7438,7 @@
       <node ref="D_VBUS_NEG" pin="3" pinfunction="A" pintype="passive"/>
       <node ref="D_VCHOP" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="J_CAN5V_OUT" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J_CAN5V_OUT" pin="4" pinfunction="GND" pintype="passive"/>
       <node ref="J_LINK" pin="11" pinfunction="GND" pintype="passive"/>
       <node ref="J_LINK" pin="12" pinfunction="GND" pintype="passive"/>
       <node ref="J_LINK" pin="15" pinfunction="GND" pintype="passive"/>
@@ -7746,40 +7751,43 @@
     <net code="114" name="unconnected-(H_MOUNT_8-hole-Pad)" class="Default">
       <node ref="H_MOUNT_8" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="115" name="unconnected-(J_LINK-hole-Pad)" class="Default">
+    <net code="115" name="unconnected-(J_CAN5V_OUT-mechanical-PadMP)" class="Default">
+      <node ref="J_CAN5V_OUT" pin="MP" pinfunction="mechanical" pintype="no_connect"/>
+    </net>
+    <net code="116" name="unconnected-(J_LINK-hole-Pad)" class="Default">
       <node ref="J_LINK" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="116" name="unconnected-(SW_ONBOARD_MASTER_PWR-Pad3)" class="Default">
+    <net code="117" name="unconnected-(SW_ONBOARD_MASTER_PWR-Pad3)" class="Default">
       <node ref="SW_ONBOARD_MASTER_PWR" pin="3" pinfunction="3" pintype="no_connect"/>
     </net>
-    <net code="117" name="unconnected-(U_BAT_MON-ALERT-Pad3)" class="Default">
+    <net code="118" name="unconnected-(U_BAT_MON-ALERT-Pad3)" class="Default">
       <node ref="U_BAT_MON" pin="3" pinfunction="ALERT" pintype="no_connect"/>
     </net>
-    <net code="118" name="unconnected-(U_CAN5V_SW-FAULT-Pad4)" class="Default">
+    <net code="119" name="unconnected-(U_CAN5V_SW-FAULT-Pad4)" class="Default">
       <node ref="U_CAN5V_SW" pin="4" pinfunction="FAULT" pintype="no_connect"/>
     </net>
-    <net code="119" name="unconnected-(U_CHOP_REF-DNC-Pad1)" class="Default">
+    <net code="120" name="unconnected-(U_CHOP_REF-DNC-Pad1)" class="Default">
       <node ref="U_CHOP_REF" pin="1" pinfunction="DNC" pintype="no_connect"/>
     </net>
-    <net code="120" name="unconnected-(U_CHOP_REF-DNC-Pad8)" class="Default">
+    <net code="121" name="unconnected-(U_CHOP_REF-DNC-Pad8)" class="Default">
       <node ref="U_CHOP_REF" pin="8" pinfunction="DNC" pintype="no_connect"/>
     </net>
-    <net code="121" name="unconnected-(U_CHOP_REF-NC-Pad7)" class="Default">
+    <net code="122" name="unconnected-(U_CHOP_REF-NC-Pad7)" class="Default">
       <node ref="U_CHOP_REF" pin="7" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="122" name="unconnected-(U_CHOP_REF-TEMP-Pad3)" class="Default">
+    <net code="123" name="unconnected-(U_CHOP_REF-TEMP-Pad3)" class="Default">
       <node ref="U_CHOP_REF" pin="3" pinfunction="TEMP" pintype="no_connect"/>
     </net>
-    <net code="123" name="unconnected-(U_CHOP_REF-TRIM-Pad5)" class="Default">
+    <net code="124" name="unconnected-(U_CHOP_REF-TRIM-Pad5)" class="Default">
       <node ref="U_CHOP_REF" pin="5" pinfunction="TRIM" pintype="no_connect"/>
     </net>
-    <net code="124" name="unconnected-(U_HOTSWAP-FLT_T-Pad4)" class="Default">
+    <net code="125" name="unconnected-(U_HOTSWAP-FLT_T-Pad4)" class="Default">
       <node ref="U_HOTSWAP" pin="4" pinfunction="FLT_T" pintype="no_connect"/>
     </net>
-    <net code="125" name="unconnected-(U_PDN_IO_EXP-INT-Pad13)" class="Default">
+    <net code="126" name="unconnected-(U_PDN_IO_EXP-INT-Pad13)" class="Default">
       <node ref="U_PDN_IO_EXP" pin="13" pinfunction="INT" pintype="no_connect"/>
     </net>
-    <net code="126" name="unconnected-(U_REF-NC-Pad3)" class="Default">
+    <net code="127" name="unconnected-(U_REF-NC-Pad3)" class="Default">
       <node ref="U_REF" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
   </nets>
