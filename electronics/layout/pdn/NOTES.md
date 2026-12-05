@@ -1,6 +1,70 @@
 # Board 1 MOTOR CORE (pdn) layout notes
 
-**Status.** The fitted motor-core PCB requests orderly shutdown on master-off. Independent hardware cuts the motor within a calculated 0.464 s and releases AUX_EN after 29.5 s nominal. KiCad reports zero errors, opens and parity differences, with 22 warnings. All 15 widths pass and placement passes 62 of 70 checks. The smallest 60 A cut is 31.2 mm on PWR_GND against 28.0 mm required. Cabled bulk ripple and the computer board's raw-feed slew requirement remain open. [Shutdown timing and checks](report-4.md#d85-dual-comparator-shutdown) · [Ripple and capacitor screen](report-4.md#pisi-round-5)
+**Status.** The D88 distributed bank is fitted on the motor core and both six-outlet breakouts. Maximum precharge load is 5.3158 mF against 5.32 mF. The RS02 design bound is 75.85 µF effective per motor and the bench criterion is 120 µF. Both boards report zero errors, opens and parity differences under the fitted rules. All 16 widths pass. The 60 A motor and return cuts are 28.2 and 28.0 mm against 28.0 mm required. The motor and computer holds remain 0.208–0.446 s and 29.4–39.0 s. The computer board raw-feed slew requirement remains open. [Ripple model and bench criterion](report-4.md#d88-distributed-bank-and-rs02-bench-criterion)
+
+## D91 button trial
+
+The D91 trial uses a latch and one long-press ramp. The fitted D88 board still uses the two D85 shutdown timers. The protected RAW via field conflicts with the proposed front-side signal cluster. The trial has 392 DRC errors, 88 opens and zero parity differences with the power vias held at their original positions and nets. [Trial report](report-4.md#d91-power-button-trial)
+
+Reproduce the trial from `electronics/`. The stage directory holds the saved fitted PCB and the trial footprint library. This build is for review.
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+pdn_d91=tools/out/pdn/.work/d91
+taskset -c 0 python3 "$pdn_d91/stage_d91.py"
+taskset -c 0 tools/.venv/bin/python layout/pdn/button_d91.py
+taskset -c 0 tools/.venv/bin/python layout/pdn/fit_d91.py "$pdn_d91/source/pdn.kicad_pcb" "$pdn_d91/pcb/pdn.kicad_pcb" --contract "$pdn_d91/pdn"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_d91/pcb/drc-protected.json" "$pdn_d91/pcb/pdn.kicad_pcb"
+```
+
+## D88 bank rebuild
+
+Run from `electronics/`. Use the saved pre-bank layouts and the fitted circuit tables. Copy each original project and rule file before regenerating the schematic and refilling copper.
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools:layout/pdn OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+pdn_d88="$PWD/tools/out/pdn/.work/d88-fit/rebuild"
+breakout_d88="$PWD/tools/out/breakout6/.work/d88-fit/rebuild"
+mkdir -p "$pdn_d88" "$breakout_d88"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_d88/"
+cp tools/out/breakout6/{breakout6.kicad_pro,breakout6.kicad_dru,fp-lib-table} "$breakout_d88/"
+cp -a tools/out/pdn/lib.pretty "$pdn_d88/"
+cp -a tools/out/breakout6/lib.pretty "$breakout_d88/"
+taskset -c 0 tools/.venv/bin/python layout/pdn/fit_distributed_bank.py tools/out/pdn/.work/hold-ripple/pcb/pdn.kicad_pcb "$pdn_d88/pdn.kicad_pcb" --contract pdn
+taskset -c 0 tools/.venv/bin/python layout/pdn/fit_distributed_bank.py tools/out/breakout6/.work/d88-fit/source/breakout6.kicad_pcb "$breakout_d88/breakout6.kicad_pcb" --contract pdn/breakout6
+taskset -c 0 kicad-cli pcb drc --severity-all --schematic-parity --format json -o "$pdn_d88/drc.json" "$pdn_d88/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --severity-all --schematic-parity --format json -o "$breakout_d88/drc.json" "$breakout_d88/breakout6.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$pdn_d88/pdn.kicad_pcb" --out "$pdn_d88/placement.svg" --json "$pdn_d88/placement.json"
+taskset -c 0 tools/.venv/bin/python layout/breakout6/measure.py --pcb "$breakout_d88/breakout6.kicad_pcb" --out "$breakout_d88/placement.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/measure.py "$pdn_d88/pdn.kicad_pcb" --json "$pdn_d88/widths.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/finish_pdn.py thermal pdn --pcb "$pdn_d88/pdn.kicad_pcb" --spec layout/pdn/post-spec-review4.json --out "$pdn_d88/main60.json" --no-map
+taskset -c 0 timeout 550 tools/.venv/bin/python tools/post.py pdn/breakout6 --pcb "$breakout_d88/breakout6.kicad_pcb" --spec layout/breakout6/post-spec-far30.json --out "$breakout_d88/far30.json" --no-map
+taskset -c 0 tools/.venv/bin/python pdn/verify.py
+taskset -c 0 tools/.venv/bin/python pdn/cross_check.py
+taskset -c 0 timeout 550 tools/.venv/bin/python pdn/sim.py
+taskset -c 0 tools/.venv/bin/python pdn/distributed_ripple.py --mismatch --bench
+```
+
+## Hold-up tolerance rebuild
+
+Run from `electronics/`. The input is the saved dual-comparator board. Use the current motor-core circuit tables and the fitted project and rules.
+
+```bash
+pdn_stage="$PWD/tools/out/pdn/.work/hold-ripple/rebuild"
+mkdir -p "$pdn_stage"
+cp tools/out/pdn/{pdn.kicad_pro,pdn.kicad_dru,fp-lib-table} "$pdn_stage/"
+cp -a pdn/lib.pretty "$pdn_stage/"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+taskset -c 0 tools/.venv/bin/python layout/pdn/fit_hold_timing.py tools/out/pdn/.work/d85-rc/board/pdn.kicad_pcb "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_stage/drc.json" "$pdn_stage/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$pdn_stage/pdn.kicad_pcb" --out "$pdn_stage/placement.svg" --json "$pdn_stage/placement.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/measure.py "$pdn_stage/pdn.kicad_pcb" --json "$pdn_stage/widths.json"
+taskset -c 0 timeout 550 tools/.venv/bin/python layout/pdn/finish_pdn.py thermal pdn --pcb "$pdn_stage/pdn.kicad_pcb" --spec layout/pdn/post-spec-review4.json --out "$pdn_stage/main60.json" --no-map
+taskset -c 0 tools/.venv/bin/python pdn/verify.py
+taskset -c 0 tools/.venv/bin/python pdn/cross_check.py
+taskset -c 0 timeout 550 tools/.venv/bin/python pdn/sim.py
+taskset -c 0 tools/.venv/bin/python pdn/distributed_ripple.py --mismatch
+```
 
 ## Computer feed ramp trial
 

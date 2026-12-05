@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """First-order loss and output fault estimates for the 12 V supply."""
-from cmath import exp, phase
-from itertools import product
-from math import pi, degrees, sqrt
+from math import sqrt
 
 VOUT = 12.0
 TIMING_OHMS = 90_900
@@ -32,43 +30,9 @@ def limited_peak(valley, volt_seconds):
     if volt_seconds<=available:
         return valley+volt_seconds/before_knee
     return max(valley,L_KNEE_A)+(volt_seconds-available)/L_FAULT
-C_RAW_MIN = 4*330e-6*.8
+C_RAW_MIN = (330e-6+3*220e-6)*.8
+BUCK_SHUNT_OHM = .005
 
-
-def compensation_limit(resistance, capacitance, fsw=FSW):
-    """TI voltage-mode averaged loop, including half-cycle PWM delay."""
-    def parallel(*terms):
-        return 1/sum(1/x for x in terms)
-
-    def gain(f, inductance, raw_c, load_c, pwm, logic_r):
-        s = 2j*pi*f
-        raw = .047/4 + 1/(s*raw_c)
-        # The hot pass MOSFETs and shunt add 6.55 mΩ.
-        protected = .00655 + parallel(.028/3 + 1/(s*load_c), logic_r) if load_c else 1e5
-        z = parallel(raw, protected)
-        plant = 15*z/(z + s*inductance + .003)
-        amp = parallel(resistance('R_BUCK_COMP') + 1/(s*capacitance('C_BUCK_COMP_Z')),
-                       1/(s*capacitance('C_BUCK_COMP_P')))
-        divider = parallel(resistance('R_BUCK_FB_T'),
-                           resistance('R_BUCK_FF') + 1/(s*capacitance('C_BUCK_FF')))
-        return plant*amp/divider*exp(-s/(2*pwm))
-
-    margins, crossovers = [], []
-    for factors in product((1-L_TOL,1+L_TOL),(.8,1.2),(0,.8,1.2),(FSW_LO_RATIO,FSW_HI_RATIO),(.6,1.4)):
-        el,cr,co,clock,resist = factors
-        args = L_TYP*el, 1320e-6*cr, 660e-6*co, fsw*clock, resist
-        lo,hi = 2000.,fsw/3
-        if abs(gain(lo,*args)) <= 1 or abs(gain(hi,*args)) >= 1:
-            raise ValueError('The compensation crossover is outside the modeled region')
-        for _ in range(32):
-            mid=(hi+lo)/2
-            if abs(gain(mid,*args)) > 1:
-                lo=mid
-            else:
-                hi=mid
-        crossovers.append(mid)
-        margins.append(180+degrees(phase(gain(mid,*args))))
-    return (min(crossovers),max(crossovers)), min(margins)
 
 def losses(load, vin, *, slow_miller=False, fsw=FSW, winding_c=100.):
     duty = VOUT/vin
@@ -102,7 +66,7 @@ def losses(load, vin, *, slow_miller=False, fsw=FSW, winding_c=100.):
     return {
         'Q_BUCK_HS':rms_sq*duty*high_r + switching_loss + vin*(q_rr+q_oss/2)*fsw,
         'Q_BUCK_LS':rms_sq*(1-duty)*low_r + load*.8*40e-9*fsw,
-        'R_BUCK_CS':rms_sq*(1-duty)*.002,
+        'R_BUCK_CS':rms_sq*(1-duty)*BUCK_SHUNT_OHM,
         'L_BUCK':rms_sq*dcr+.65,
         'U_BUCK':vin*.0021 + GATE_BIAS_V*(gate_current+.0023),
         'U_GATE_BIAS':(VOUT-GATE_BIAS_V)*(gate_current+.0023) + VOUT*.012,

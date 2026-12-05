@@ -5,7 +5,9 @@ Datasheet numbers sit next to each check. A check that depends on an unmeasured 
 import csv, math, os, re, sys, itertools
 import pcbnew
 from collections import Counter
-from soft_off import delay_limits, held_enable
+import distributed_ripple as d88
+from hold_timing import computer_bounds, motor_bounds
+from soft_off import held_enable
 from soft_power import (ACTUATOR_IDLE_A, C_MAX, TIMER_C_F, TIMER_CURRENT_A, V_MAX,
                         failed_fet_pulse, healthy_tracking_slope, power_limits,
                         ramp_duration, regulated_current, stalled_cutoff_s, tracking_bias)
@@ -16,6 +18,7 @@ rd=lambda f:list(csv.DictReader(open(f'{HERE}/{f}')))
 BRK=f'{HERE}/breakout'; rdb=lambda f:list(csv.DictReader(open(f'{BRK}/{f}'))) if os.path.exists(f'{BRK}/{f}') else []
 CP_,CN_=rd('parts.csv'),rd('netlist.csv'); BP_,BN_=rdb('parts.csv'),rdb('netlist.csv')   # D49: board 1 is the core plus the breakout; most checks see both
 parts=CP_+BP_; nets=CN_+BN_; P={p['ref']:p for p in parts}
+D88_FITTED='L_BRAKE_FEED' in P
 NOTES=open(f'{HERE}/placement_notes.md').read()+(open(f'{BRK}/placement_notes.md').read() if os.path.exists(f'{BRK}/placement_notes.md') else '')
 bad=0; opens=[]
 def openitem(t): opens.append(t); print('OPEN '+t)
@@ -210,7 +213,8 @@ for rob,m_ in ROB.items():
 print('-- D45: fuses. One family, 58 V ATO blade, in every clip: outlets 20 or 40 A by motor, link 20 A, brake 30 A (D72). Curves and coordination are not studied')
 PT=mv('phase_current_tolerance')
 flag('F09: the upper estimate carries the motor maker current tolerance',PT>=1.1)
-FL_=[r for r in P if r.startswith('F_')]; DEF=lambda r:('VBAT_PROT','VBAT_AUX') if r=='F_AUX' else ('VBUS_MOTOR','BRAKE_POS') if r=='F_BRAKE' else ('VBUS_MOTOR','VBUS_'+r[2:])
+BRAKE_FUSE_IN = 'BRAKE_FEED' if D88_FITTED else 'VBUS_MOTOR'
+FL_=[r for r in P if r.startswith('F_')]; DEF=lambda r:('VBAT_PROT','VBAT_AUX') if r=='F_AUX' else (BRAKE_FUSE_IN,'BRAKE_POS') if r=='F_BRAKE' else ('VBUS_MOTOR','VBUS_'+r[2:])
 flag('J3: every fuse on the board is loose, in two clips that carry the nets (D31)',len(FL_)==14 and all(P[r]['populate']=='0' and r not in ref_pads and P[r]['footprint']=='board:FUSE_ATO_BODY' and P.get(f'X{r}_1',{}).get('lcsc')==P.get(f'X{r}_2',{}).get('lcsc')=='C41355742' and all(P[f'X{r}_{j}']['footprint']=='board:FUSE_CLIP_ATO_'+'LR'[j-1] and P[f'X{r}_{j}']['value'].startswith('30A') for j in(1,2)) and ref_pads.get(f'X{r}_1')=={'1':DEF(r)[0],'2':DEF(r)[0]} and ref_pads.get(f'X{r}_2')=={'1':DEF(r)[1],'2':DEF(r)[1]} for r in FL_))
 flag('J3: each outlet net touches only its own clips and plug',all(sorted(q for q,d in ref_pads.items() if f'VBUS_X30_{k}' in d.values())==sorted([f'J_LIMB_XT30_2P2_{k}',f'XF_X30_{k}_2',f'LED_FUSE_X30_{k}',f'D_FUSE_X30_{k}']) for k in range(1,13)))   # D76: its blown-fuse LED and clamp diode
 _FM=[r for r in FL_ if r.startswith(('F_X30_','F_X60_'))]; _FC=[r for r in FL_ if r not in _FM]
@@ -370,16 +374,55 @@ ck('Brake: equivalent external gate resistance (Ω)',
 flag('Brake: stable sense filter capacitance and wiring',
      abs(C('C_CB') - 820e-12) < 1e-15 and P['C_CB']['mpn']=='CC0603GRNPO9BN821'
      and set(ref_pads['C_CB'].values())=={'VBUS_SNS',G})
-BK={'VBUS_MOTOR':0,'VBAT_PROT':0}
-for r in ('C_VBUS_BULK_1','C_VBUS_BULK_2','C_VBUS_BULK_3','C_PROT_BULK'):
-    n_=ref_pads.get(r,{}).get('1'); BK[n_]=BK.get(n_,0)+(r in P and ref_pads[r].get('2')==G)
-RAT=3.5*.7     # maker sheet: 3.5 A at 100 kHz and 105 C, coefficient 0.7 from 10 to 100 kHz (PA series p2)
-RIPS={'main switch on':BK['VBUS_MOTOR']+BK['VBAT_PROT'],'main switch off (after a stop)':BK['VBUS_MOTOR']}     # one method for both: 27 A square wave, half the time, shared equally
-for n_,k_ in RIPS.items():
-    rp=27*.5/max(k_,1); print(f'   ripple, {n_}: {rp:.2f} A in each of {k_} capacitors, sheet allows {RAT:.2f} A steady; worst braking allowed {(RAT/rp)**2*100:.1f} % of the time, or {60*27*(1-math.sqrt(max(0,1-4*(RAT*k_/27)**2)))/2:.0f} W on average')
-ck('C3: worst braking with the main switch on: part of the time the sheet allows it (%)',(RAT/(27*.5/RIPS['main switch on']))**2*100,50)
-ck('C3: worst braking with the main switch off, three capacitors (%)',(RAT/(27*.5/max(1,RIPS['main switch off (after a stop)'])))**2*100,29)
-openitem('C3 ripple: the prior square-wave screen gives 4.55 A RMS per can with the main switch open. The harmonic model includes both breakouts and motor leads. Cabled configurations can still exceed the frequency-adjusted rating. Measure the assembled spectrum and capacitor temperature.')
+if D88_FITTED:
+    brake_caps = [r for r in P if r.startswith('C_BRAKE_BULK_')]
+    core_caps = [r for r in P if r.startswith('C_VBUS_BULK_')]
+    flag('D88: brake reservoirs are downstream of the brake fuse and choke',
+         len(brake_caps) == d88.BRAKE_COUNT
+         and all(ref_pads[r] == {'1': 'BRAKE_POS', '2': G} and abs(C(r) - d88.CAN_C) < 1e-12
+                 for r in brake_caps)
+         and all(ref_pads[r] == {'1': 'VBUS_MOTOR', '2': 'BRAKE_FEED'}
+                 for r in ('L_BRAKE_FEED', 'R_BRAKE_DAMP')))
+    flag('D88: core reservoirs have a common series damping resistor',
+         len(core_caps) == len(d88.CORE_CAN)
+         and all(abs(actual - expected) < 1e-12 for actual, expected in
+                 zip(sorted(C(r) for r in core_caps), sorted(d88.CORE_CAN)))
+         and all(ref_pads[r] == {'1': 'CORE_CAP_DAMPED', '2': G} for r in core_caps)
+         and ref_pads['R_CORE_DAMP'] == {'1': 'VBUS_MOTOR', '2': 'CORE_CAP_DAMPED'}
+         and R('R_CORE_DAMP') == d88.CORE_DAMP_OHM
+         and R('R_BRAKE_DAMP') == d88.DAMPING_R and abs(val('L_BRAKE_FEED') - d88.CHOKE_L) < 1e-12)
+    fitted_breakout = {p['ref']:p for p in rd('breakout6/parts.csv')}
+    breakout_reservoirs = {'C_BRK_BULK': ('VBUS_MOTOR', 220), 'C_BRK_BULK_2': ('VBUS_MOTOR', 22)}
+    breakout_reservoirs.update({f'C_OUT_{i}': (f'VBUS_X30_{i}', 22) for i in range(1, d88.OUTLET_COUNT + 1)})
+    breakout_pads = {(r['ref'], r['pad']): r['net'] for r in rd('breakout6/netlist.csv')}
+    flag('D88: each D77 breakout has through-hole trunk capacitors and one can after every fuse',
+         all(fitted_breakout.get(ref, {}).get('value', '').startswith(f'{cap}uF 100V')
+             and fitted_breakout[ref]['footprint'].startswith('Capacitor_THT:')
+             and fitted_breakout[ref]['populate'] == '1'
+             and breakout_pads.get((ref, '1')) == net and breakout_pads.get((ref, '2')) == G
+             for ref, (net, cap) in breakout_reservoirs.items()))
+    fitted_bulk = sum(C(r) for r in brake_caps + core_caps) + 2e-6 * sum(
+        int(fitted_breakout[ref]['value'].split('uF')[0]) for ref in breakout_reservoirs)
+    ck('D88: maximum motor-rail capacitance including 4 mF in the motors (F)',
+       d88.MAX_C * fitted_bulk + d88.ALLOWANCE_BOARD_BYPASS + d88.ALLOWANCE_MOTORS, None, d88.MAX_PRECHARGE)
+    screen, fraction = d88.tolerance_envelope(120e-6)
+    for group in ('core', 'breakout trunk', 'outlet'):
+        ck(f'D88: {group} can frequency-weighted load at 120 µF per motor', screen[group][0], None, 1)
+    ck('C3: hardware brake occupancy at maximum RMS capacitor heating (%)',100 * fraction,50)
+    openitem('D88: measure effective motor capacitance at rail bias, carrier spectrum and can temperature. '
+             'The design requires at least 120 µF per motor in this model and no more than 4 mF total. '
+             'The worst local brake can uses its rating at about 84% braking occupancy.')
+else:
+    RAT=3.5*.7     # PA series p2: 3.5 A at 100 kHz and 105 C, ×0.7 below 100 kHz
+    brake_bank_count = sum(ref_pads.get(r,{}).get('1') == 'VBUS_MOTOR' and ref_pads[r].get('2') == G
+                           for r in ('C_VBUS_BULK_1','C_VBUS_BULK_2','C_VBUS_BULK_3'))
+    protected = ref_pads.get('C_PROT_BULK', {}) == {'1': 'VBAT_PROT', '2': G}
+    ck('C3: worst braking with the main switch on: part of the time the sheet allows it (%)',
+       (RAT * (brake_bank_count + protected) / (27*.5))**2*100,50)
+    ck('C3: worst braking with the main switch off, three capacitors (%)',
+       (RAT * brake_bank_count / (27*.5))**2*100,29)
+    openitem('C3 ripple: the square-wave screen gives 4.55 A RMS per can with the main switch open. '
+             'Measure the assembled spectrum and capacitor temperature.')
 ck('B1-2: the sim uses the highest fixed brake level (V difference)',abs(FXH-float(re.search(r'^FIXHI=([\d.]+)',open(f'{HERE}/sim.py').read(),re.M)[1])),None,.01)
 # F02: a reversed battery pulls the raw-battery divider negative; the comparator input may be pulled down only by a limited current
 IR2=58.8/(R('R_CR_T')+R('R_CR_T2'))*1e3
@@ -433,14 +476,31 @@ flag('D85: the comparator sinks FAULT_N at the motor deadline and releases the h
      and ref_pads['R_OFF_TH_HI'] == {'1':'+5V_PRI','2':'OFF_REF'}
      and ref_pads['R_OFF_TH_LO'] == {'1':'OFF_REF','2':G}
      and R('R_OFF_TH_HI') == R('R_OFF_TH_LO') == 10e3
-     and all(ref_pads[f'R_OFF_{s}'] == {'1':'+5V_PRI','2':f'OFF_{s}_RC'}
-             and ref_pads[f'C_OFF_{s}'] == {'1':f'OFF_{s}_RC','2':G} for s in ('MOTOR','PC')))
-motor_nom, motor_min, motor_max = delay_limits(R('R_OFF_MOTOR'), C('C_OFF_MOTOR'), True)
-pc_nom, pc_min, pc_max = delay_limits(R('R_OFF_PC'), C('C_OFF_PC'), False)
-ck('D85: worst motor deadline plus the 20 ms gate-release allowance (s)',motor_max+.020,None,.5)
-ck('D85: nominal hardware AUX deadline (s)',pc_nom,28,32)
-print(f'   D85 RC timer bounds: motor {motor_min:.3f} to {motor_max:.3f} s, AUX {pc_min:.1f} to {pc_max:.1f} s')
-openitem('D85: at -40 to 85 C verify the mounted timer insulation, both hold times and the supervisor acknowledgments. J_LINK removal opens the arm loop and disconnects power and I2C at once.')
+     and ref_pads['R_OFF_MOTOR'] == {'1':'+5V_PRI','2':'OFF_MOTOR_RC'}
+     and ref_pads['C_OFF_MOTOR'] == {'1':'OFF_MOTOR_RC','2':G}
+     and 'C0G 5%' in P['C_OFF_MOTOR']['value'])
+flag('D85: on master-off P6 applies timer power, and the one-shot drives a guarded comparator',
+     P['U_OFF_PC_TMR']['mpn'] == 'TPL5110DDCR'
+     and P['Q_OFF_PC_PWR']['mpn'] == 'AO3401A'
+     and ref_pads['U_OFF_PC_TMR'] == {'1':'OFF_PC_VDD','2':G,'3':'OFF_PC_SET',
+                                    '4':G,'5':'OFF_PC_DRV','6':G}
+     and ref_pads['Q_OFF_PC_PWR'] == {'1':'OFF_REQ_N','2':'+5V_PRI','3':'OFF_PC_VDD'}
+     and ref_pads['C_OFF_PC_BYP'] == {'1':'OFF_PC_VDD','2':G}
+     and ref_pads['R_OFF_PC_DIS'] == {'1':'OFF_PC_VDD','2':G}
+     and ref_pads['R_OFF_PC_SET'] == {'1':'OFF_PC_SET','2':G}
+     and '.1%' in P['R_OFF_PC_SET']['value']
+     and ref_pads['R_OFF_PC'] == {'1':'OFF_PC_DRV','2':'OFF_PC_RC'}
+     and ref_pads['R_OFF_PC_LOW'] == {'1':'OFF_PC_RC','2':'OFF_PC_DIV'}
+     and ref_pads['R_OFF_PC_TRIM'] == {'1':'OFF_PC_DIV','2':G}
+     and ref_pads['C_OFF_PC'] == {'1':'OFF_PC_RC','2':G})
+motor_nom, motor_min, motor_max = motor_bounds(R('R_OFF_MOTOR'), C('C_OFF_MOTOR'))
+pc_nom, pc_min, pc_max = computer_bounds(R('R_OFF_PC_SET'), R('R_OFF_PC'),
+                                        R('R_OFF_PC_LOW') + R('R_OFF_PC_TRIM'), C('C_OFF_PC'))
+ck('D85: worst motor deadline including the 20 ms gate-release allowance (s)',motor_max,None,.5)
+ck('D85: shortest hardware AUX deadline (s)',pc_min,25)
+ck('D85: longest hardware AUX deadline (s)',pc_max,None,45)
+print(f'   D85 timer bounds: motor {motor_min:.3f} to {motor_max:.3f} s, AUX {pc_min:.1f} to {pc_max:.1f} s')
+openitem('D85: at -40 to 85 C verify timer insulation, POR guard, both hold times and the supervisor acknowledgments. J_LINK removal opens the arm loop and disconnects power and I2C at once.')
 power_parts = {p['ref']:p for p in rd('../pdn2/parts.csv')}
 receiver = par(float(power_parts['R_BUCK_EN_PD']['value'].split('kohm')[0])*1e3,
                float(power_parts['R_VBAT_UV_H']['value'].split('kohm')[0])*1e3) * .99
@@ -594,7 +654,7 @@ for ref in ('SW_ONBOARD_MASTER_PWR','J_MASTER_PWR_SCREW'):
        float(row['rating_a'])/float(row['i_peak_a']),2)
 # D76: blown-fuse LED across each outlet fuse and F_BRAKE: rail - 47k - LED anode; LED cathode on the load side; 1N4148W reversed across the LED
 _FZ=[(f'X30_{k}',f'VBUS_X30_{k}') for k in range(1,13)]+[('BRAKE','BRAKE_POS')]
-flag('D76: every outlet fuse and F_BRAKE has a blown-fuse LED: 100k from the rail to the LED anode, LED cathode on the load side, a 1N4148W reversed across the LED, nothing else on the middle node',all(ref_pads.get(f'R_FUSE_{o}')=={'1':'VBUS_MOTOR','2':f'FLED_{o}'} and ref_pads.get(f'LED_FUSE_{o}')=={'1':n_,'2':f'FLED_{o}'} and ref_pads.get(f'D_FUSE_{o}')=={'1':f'FLED_{o}','2':n_} and P[f'R_FUSE_{o}']['value'].startswith('100kohm') and all(P[q]['class']=='Basic' for q in(f'R_FUSE_{o}',f'LED_FUSE_{o}',f'D_FUSE_{o}')) and P[f'D_FUSE_{o}']['mpn']=='1N4148W' and sorted(q for q,d in ref_pads.items() if f'FLED_{o}' in d.values())==sorted([f'R_FUSE_{o}',f'LED_FUSE_{o}',f'D_FUSE_{o}']) for o,n_ in _FZ))
+flag('D76: every outlet fuse and F_BRAKE has a blown-fuse LED: 100k from the rail to the LED anode, LED cathode on the load side, a 1N4148W reversed across the LED, nothing else on the middle node',all(ref_pads.get(f'R_FUSE_{o}')=={'1':BRAKE_FUSE_IN if o=='BRAKE' else 'VBUS_MOTOR','2':f'FLED_{o}'} and ref_pads.get(f'LED_FUSE_{o}')=={'1':n_,'2':f'FLED_{o}'} and ref_pads.get(f'D_FUSE_{o}')=={'1':f'FLED_{o}','2':n_} and P[f'R_FUSE_{o}']['value'].startswith('100kohm') and all(P[q]['class']=='Basic' for q in(f'R_FUSE_{o}',f'LED_FUSE_{o}',f'D_FUSE_{o}')) and P[f'D_FUSE_{o}']['mpn']=='1N4148W' and sorted(q for q,d in ref_pads.items() if f'FLED_{o}' in d.values())==sorted([f'R_FUSE_{o}',f'LED_FUSE_{o}',f'D_FUSE_{o}']) for o,n_ in _FZ))
 _VZ=58.86; _VR=80.; _VFL=(1.6,2.6); _RZ=100e3   # rail at 14S full; a regenerating motor above a dead rail, guess; LED forward range (sheet 1.8 to 2.4, widened)
 ck('D76: resistor power at 58.86 V with the load side at ground (W; half of 0.25 W)',(_VZ-_VFL[0])**2/_RZ,None,.125)
 ck('D76: resistor voltage, worst (V; 200 V part, half)',_VR,None,100)
@@ -798,7 +858,10 @@ def _cab(I,w):
     A,D=_AWG[w]; R=1.724e-8/A; dT=30.
     for _ in range(60): dT=I*I*R*(1+.0039*(20+dT))/_G(D,dT)
     fe=math.sqrt(_G(D,dT)*400*A)*20; return dT,I*I*(2*_JR+_SP+_RB)*20+fe/(1+fe)*dT,_IT**2*R*(1+.0039*(20+dT))/A*TOCH/3.45e6
-_CF=sum(.8*220e-6 for r in P if r=='C_BRK_BULK'); _CS=(1/(1/_CF+1/(.8*660e-6))) if _CF else 0; _VR=TRK(42)[1]
+_CF = .8 * sum(d88.TRUNK_CAN) if D88_FITTED else sum(.8*220e-6 for r in P if r=='C_BRK_BULK')
+_core_c = .8 * sum(d88.CORE_CAN) if D88_FITTED else .8 * 660e-6
+_CS = 1 / (1 / _CF + 1 / _core_c) if _CF else 0
+_VR = TRK(42)[1]
 flag('D54: the notes give the cable length and a wire size for the agile (Tinfox, D50) and load robots',_LMAX>0 and {c_[0] for c_ in _CLS}=={'agile','load'})
 for n_,a_,w_ in _CLS:
     dT,pad,bu=_cab(a_,w_)
@@ -827,7 +890,13 @@ flag('Round 14: the harness CAN wire is a twisted pair with a twist rule',bool(r
 _RL5=2*(_LMAX*1.724e-8/_AWG[8][0]*1.25+2*(2*_JR+_SP+_RB+_CR)); _L5=_LP*_LMAX
 ck(f'D54: rail at the breakout when {_IT:.0f} A stops in 1.2 us at the cable end, far-end capacitor -20 % (V; 58, the fuse rating)',_VR+_IT*math.sqrt(_L5/_CF) if _CF else 999,None,58)
 ck('D54: ... the same with no far-end capacitor (V over 58, so C_BRK_BULK is needed beyond about 0.12 m)',_VR+_L5*_IT/1.2e-6,58)
-ck('D54: cable and the two capacitor banks: resonance Q (1.2: motor switching ripple is not built up)',(math.sqrt(_L5/_CS)/(.030+.030/3+_RL5)) if _CS else 99,None,1.2)
+_series_esr = .030 + .030 / 3
+if D88_FITTED:
+    # Equivalent series resistance of parallel branches at the cable mode.
+    _series_esr = d88.CORE_DAMP_OHM + sum(
+        d88.PART_ESR * sum((c / sum(caps))**2 for c in caps)
+        for caps in (d88.CORE_CAN, (*d88.TRUNK_CAN, *((d88.CAN_C,) * d88.OUTLET_COUNT))))
+ck('D54: cable and the two capacitor banks: resonance Q (1.2: motor switching ripple is not built up)',(math.sqrt(_L5/_CS)/(_series_esr+_RL5)) if _CS else 99,None,1.2)
 ck('D54: posts with the far-end capacitor: rail at the breakout for the same stop (V; 20 nH)',_VR+_IT*math.sqrt(20e-9/_CF) if _CF else 999,None,58)
 flag('D54: cable rules in the notes: twisted, tied near each lug, lug palm, service order',all(w_ in _BN for w_ in('one full twist per 50 mm or less','within 50 mm of each lug','palm 1.0 to 2.0 mm','## Link service (D54)','Unplug the motor data cables at the logic board before a link is loosened','Never power the robot with the data cables in and a link open')))
 openitem('D62, D74: two ground links; only if both open with the rail live and the data cables in does the motor return find the CAN wires (through the motors and the logic board CAN ground). Service rule written: one ground link at a time, data cables out first')

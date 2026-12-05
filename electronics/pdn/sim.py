@@ -6,15 +6,21 @@ delays, controlled precharge path and failed-FET pulse, motor rail capacitors, s
 What is not: the real FET die, trace inductance, heat spreading in the board, the exact controller silicon.
 Heat in a FET is worked out as power x time through the datasheet thermal curve, for ONE FET taking all of it."""
 import ctypes as C, csv, math, os, re, sys, itertools
+from hold_timing import CONVERSION_MAX_S, period
 from pisi_ratings import (BRAKE_DIODE_V, BRAKE_FET_V, BRAKE_FILTER_TOL, GATE_CHARGE_C,
                           SWITCH_CHARGE_UPPER_C, brake_edges, brake_losses, gate_parallel, timer_bounds)
 from soft_power import (ACTUATOR_IDLE_A, FAILED_FET_TRANSIENT_S, TIMER_C_F, TIMER_CURRENT_A,
                         failed_fet_pulse, healthy_tracking_slope, power_limits,
                         regulated_current, stalled_cutoff_s)
 from soft_power_round2 import START_DELAY_S
+import distributed_ripple as d88
+from distributed_brake import circuit as brake_circuit
 HERE=os.path.dirname(os.path.abspath(__file__))
 P={p['ref']:p for p in csv.DictReader(open(f'{HERE}/parts.csv'))}
 _BK=f'{HERE}/breakout/parts.csv'; CB_=660e-6+((220e-6*sum(p['ref']=='C_BRK_BULK' for p in csv.DictReader(open(_BK))) if os.path.exists(_BK) else 0.))   # core 3 x 220 uF; D54: the breakout's far-end 220 uF also charges at start
+D88_FITTED = 'L_BRAKE_FEED' in P
+if D88_FITTED:
+    CB_ = d88.BOARD_NOMINAL
 def val(r):
     m=re.match(r'([\d.]+)\s*(p|n|u|m|k|M)?',P[r]['value'].replace('ohm','')); return float(m[1])*{'p':1e-12,'n':1e-9,'u':1e-6,'m':1e-3,'k':1e3,'M':1e6,None:1}[m[2]]
 class V(C.Structure): _fields_=[('n',C.c_char_p),('t',C.c_int),('f',C.c_short),('r',C.POINTER(C.c_double)),('c',C.c_void_p),('l',C.c_int)]
@@ -134,6 +140,8 @@ board_bulk = sum(val(r) for r, p in P.items()
                  if r.startswith('C_VBUS_BULK_') and p['populate'] == '1')
 breakout_cap = float(re.match(r'([\d.]+)uF', breakout_bulk['value'])[1])*1e-6
 board_cap_max = 1.2*(board_bulk + 2*breakout_cap)
+if D88_FITTED:
+    board_cap_max = d88.BOARD_MAX
 cap_max = motor_cap + board_cap_max
 
 def pcharge(pack, load, current):
@@ -233,6 +241,8 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
     else:
         master_feed = ('R_MSTR', 'D_MSTR', 'R_SYS_EN_PD', 'R_LED_MB')
         master_contact = nm(NL['SW_ONBOARD_MASTER_PWR']['2'])
+        master_points = tuple(map(float, master.split()))
+        switched_off = next(t for t, v in zip(master_points[::2], master_points[1::2]) if v == 0)
         L.extend([f'VMASTER master 0 PWL({master})',
                   f'BMASTER {master_contact} 0 I=V({master_contact})*(V(master)>2.5?20:1e-10)',
                   'BREG reg 0 V=2.55*(1+tanh(30*(V(sys_pwr_en)-1.225)))',
@@ -250,8 +260,16 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
             L.extend([f'DRESET_M {u[0]} {u[2]} DLOW', f'DRESET_A {u[1]} {u[2]} DLOW'])
         elif r=='D_OFF_OR':
             L.extend([f'DMASTER_GATE {u[2]} {u[0]} D4', f'DTIMED_GATE {u[2]} {u[1]} D4'])
-        elif r=='Q_OFF_HOLD':
-            L.append(f'BHOLD {u[1]} {u[2]} I=V({u[1]},{u[2]})*.1*(.5-.5*tanh(20*(V({u[0]},{u[1]})+2)))')
+        elif r in ('Q_OFF_HOLD','Q_OFF_PC_PWR'):
+            L.append(f'B{r} {u[1]} {u[2]} I=V({u[1]},{u[2]})*.1*(.5-.5*tanh(20*(V({u[0]},{u[1]})+2)))')
+        elif r=='U_OFF_PC_TMR':
+            conversion_done = switched_off + CONVERSION_MAX_S
+            deadline = conversion_done + period(val('R_OFF_PC_SET')) - .050
+            # Model the datasheet's one-shot output, including the startup
+            # pulse before the external resistance conversion completes.
+            L.extend([f'VPCTMR pc_timer 0 PWL(0 1 {conversion_done:.6f} 1 '
+                      f'{conversion_done+.0001:.6f} 0 {deadline:.6f} 0 {deadline+.0001:.6f} 1)',
+                      f'BPCTMR {u[4]} 0 V=V(pc_timer)*V({u[0]})'])
         elif r in ('Q_OV_14S', 'Q_OFF_SENSE') and p['mpn'].startswith('2N7002DW'):
             for k_, (g_,d_,s_) in enumerate(((u[1],u[5],u[0]),(u[4],u[2],u[3])), 1):
                 L.append(f'B{r}{k_} {d_} {s_} I=V({d_},{s_})*0.2*(0.5+0.5*tanh(20*(V({g_},{s_})-1.8)))')
@@ -308,10 +326,11 @@ ck('D85 RC: active-low off request is high before opening (V)',at(t,p6,9.98),3.5
 ck('D85 RC: active-low off request is low after opening (V)',at(t,p6,10.01),None,.8)
 ck('D85 RC: motor stays on for the initial shutdown window (DONE V)',at(t,dn,10.10),2)
 ck('D85 RC: hardware cuts the motor within 0.5 s (DONE V)',at(t,dn,10.50),None,.8)
-ck('D85 RC: stopped software leaves computer power on through the hold (AUX_EN V)',at(t,aux,35),1.30)
-ck('D85 RC: held computer power falls without P4 (AUX_EN V)',at(t,aux,44),None,.30)
-ck('D85 RC: fallback drops AUX_EN once the timer expires (s)',
-   next((time-10 for time,value in zip(t,aux) if time>10.01 and value<.30),math.inf),25,34)
+ck('D85: startup pulse leaves the computer hold engaged (AUX_EN V)',at(t,aux,10.15),1.30)
+ck('D85: stopped software leaves computer power on through the hold (AUX_EN V)',at(t,aux,35),1.30)
+ck('D85: held computer power falls without P4 (AUX_EN V)',at(t,aux,44),None,.30)
+ck('D85: fallback drops AUX_EN once the timer expires (s)',
+   next((time-10 for time,value in zip(t,aux) if time>10.01 and value<.30),math.inf),25,45)
 
 t,dn,_,_,_=logic(58.8,arm_request,loop_closed,motor_running,fault_clear,11,
                   p0='0 0 10.10 0 10.101 5 50 5',p4='0 0 10.15 0 10.151 5 50 5',
@@ -445,6 +464,18 @@ print('-- B1-2: the brake with the capacitors own resistance, 25 A coming back, 
 ESRC={'PA100V220M12X17':.030,'VMML1652A221MV':.080}     # ohm each. 30 mohm: LCSC listing; 80 mohm: the old capacitor, assumed (no sheet). Datasheets not read
 caps=[P[r] for r in('C_VBUS_BULK_1','C_VBUS_BULK_2','C_VBUS_BULK_3','C_PROT_BULK')]
 def brk(ib,n,von=None,hys=HYST,tau=BRAKE_RC,td=1.8e-6,lr=5e-6,Rb=RB_,T=5e-3):
+    if D88_FITTED:
+        cases = []
+        for link in (.35e-6, 20e-9):
+            run(brake_circuit(ib, n == 4, von or FIX, hys, tau, td, Rb, lr, T, link_h=link))
+            t, gate = vec('time'), vec('v(gate)')
+            keep = [i for i, time in enumerate(t) if time > 2e-3]
+            rate = sum(gate[i-1] < 2.5 <= gate[i] for i in keep) / (T - 2e-3)
+            duty = sum(t[i] - t[i-1] for i in keep if gate[i] >= 2.5) / (T - 2e-3)
+            peak = max(max(vec(f'v({node})')) for node in ('core', 'm00', 'm10', 'm11'))
+            cases.append((rate, duty, peak, max(vec('v(brake)'))))
+        rate, duty, _, _ = max(cases, key=lambda case: case[0])
+        return rate, duty, max(c[2] for c in cases), max(c[3] for c in cases)
     von=von or FIX; e=ESRC[caps[0]['mpn']]/n; cel=n*220e-6*.8; cc=9.4e-6; vc=von-.3; vn=vc; f=vn; on=False; pend=None; t=ir=ton=0.; ed=0; vm=0.; dt=2e-8; t0=2e-3
     while t<T:
         iel=(vn-vc)/e; ir=max(0.,ir+dt*(((vn if on else -.6)-ir*Rb)/lr)); ibr=ir if on else 0.; vn+=dt*(ib-iel-ibr)/cc; vc+=dt*iel/cel; f+=dt*(vn-f)/tau; t+=dt
@@ -454,7 +485,7 @@ def brk(ib,n,von=None,hys=HYST,tau=BRAKE_RC,td=1.8e-6,lr=5e-6,Rb=RB_,T=5e-3):
             if t>=pend: on=want; pend=None; ed+=t>t0
         else: pend=None
         if t>t0: ton+=dt*on; vm=max(vm,vn)
-    return ed/2/(T-t0),ton/(T-t0),vm
+    return ed/2/(T-t0),ton/(T-t0),vm,vm
 pkv=0; fmax=0
 drive_voltage=14.3
 static_current=1.2e-3+.8e-3+1.0e-3  # reference, dual comparator and driver
@@ -463,22 +494,28 @@ driver_current=0
 brake_cases = []
 for n,tag in((4,'main switch on'),(3,'main switch off')):
     for ib in(5,10,13.5,20,25):
-        fz,d,v=brk(ib,n); pkv=max(pkv,v) if n==4 else pkv; pk2=0
-        f_fast, duty_fast, _ = brk(ib,n,tau=BRAKE_RC*(1-BRAKE_FILTER_TOL))
+        fz,d,v,local_peak=brk(ib,n); pkv=max(pkv,v) if n==4 else pkv
+        f_fast, duty_fast, _, _ = brk(ib,n,tau=BRAKE_RC*(1-BRAKE_FILTER_TOL))
         fmax=max(fmax,f_fast)
         brake_cases.append((f_fast,duty_fast))
         driver_current=max(driver_current,GATE_CHARGE_C*f_fast+static_current+duty_fast*drive_voltage/pullup)
-        print(f'   {tag}, {ib} A back: {fz/1e3:.1f} kHz, on {d*100:.0f} %, rail peak {v:.2f} V')
+        print(f'   {tag}, {ib} A back: {fz/1e3:.1f} kHz, on {d*100:.0f} %, rail peak {v:.2f} V'
+              + (f', at the brake {local_peak:.2f} V' if D88_FITTED else ''))
         if n==3: pkv2=max(globals().get('pkv2',0),v)
 f3=fmax; IG=driver_current; PV=(59.5-drive_voltage)*IG
 print(f'   highest brake rate {f3/1e3:.0f} kHz: chopper supply {IG*1e3:.1f} mA, heat in the supply transistor {PV:.2f} W')
-ck('B1-2: rail peak, nominal parts, all four capacitors (V; motors trip at 60)',pkv,None,60.0)
-ck('B1-2: rail peak, main switch off (three capacitors) (V; motors trip at 60)',pkv2,None,60.0)
+ck('B1-2: rail peak, nominal parts, main switch on (V; motors trip at 60)',pkv,None,60.0)
+ck('B1-2: rail peak, nominal parts, main switch off (V; motors trip at 60)',pkv2,None,60.0)
 ck('B1-2: chopper supply transistor heat (W; 1.5 W at 25 C, 1.0 W allowed)',PV,None,1.0 if P['Q_VCHOP']['mpn']=='PZTA42T1G' else .2)
 ck('B1-2: the chopper supply keeps its 15 V at 30 V rail: collector-to-emitter room at 30 V (V)',30-15-.7,10)
 ck('J2: the same, brake resistor 5 % high (V)',brk(25,4,Rb=2.31)[2],None,60.0)
-wf=[brk(25,n,von=FIXHI,tau=BRAKE_RC*(1+BRAKE_FILTER_TOL))[2] for n in(4,3)]; print(f'OPEN B1-2: accepted under D34 (the board cutoff may act slightly above 60 V), bench item: worst parts (fixed level {FIXHI:.2f} V), 25 A back: rail peak {wf[0]:.2f} V with four capacitors, {wf[1]:.2f} V with the main switch off. The motors may trip themselves at 60; the board does not reach its cutoff')
-peak_rail=max(wf)
+wf=[brk(25,n,von=FIXHI,tau=BRAKE_RC*(1+BRAKE_FILTER_TOL)) for n in(4,3)]
+print(f'OPEN B1-2: accepted under D34, bench item: worst parts (fixed level {FIXHI:.2f} V), '
+      f'25 A back: rail peak {wf[0][2]:.2f} V with the main switch on, '
+      f'{wf[1][2]:.2f} V with the main switch off. The motors may trip themselves at 60 V.')
+peak_rail = max(case[3] for case in wf)
+if D88_FITTED:
+    peak_rail = max(peak_rail, *(brk(i,n)[3] for i in (10, 13.5, 20) for n in (4, 3)))
 gate_r = gate_parallel(*(val(r) for r in ('R_CHOP_G','R_CHOP_G_A','R_CHOP_G_B')))
 vds, diode_reverse = brake_edges(peak_rail, gate_r)
 losses = [brake_losses(peak_rail, frequency, duty, gate_r)

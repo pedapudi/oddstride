@@ -434,3 +434,129 @@ The timing cluster sits west of H_MOUNT_7. The hold switch and gate diodes sit n
 KiCad parity DRC gives zero errors, opens and parity differences, with 22 warnings. The verifier passes 382 checks and retains 48 open evidence items. Cross-board verification passes 13 checks and simulation passes 305. Placement passes 62 of 70 with zero courtyard overlaps. The eight failures are the two TVS distances at 11.95 mm, four overload-timer placement checks and two mounting holes with 1.9 mm copper clearance against 4.6 mm. The generic per-feature current screen reports 2,904 findings, up from 2,882. It applies the whole-net current to each track, via and individual zone layer. [KiCad DRC](../../tools/out/pdn/routing-drc.json) · [Placement](../../tools/out/pdn/.work/d85-rc/board/placement.log) · [Circuit verification](../../tools/out/pdn/.work/d85-rc/board/verify.log) · [Cross-board verification](../../tools/out/pdn/.work/d85-rc/board/cross-check.log) · [Generic screen](../../tools/out/pdn/.work/d85-rc/board/generic-check.log)
 
 The companion power board specifies a controlled VBAT_AUX rise of at most 2.0 V/ms, then at least 1 ms before AUX_EN rises. The fitted motor core supplies fused battery voltage at J_LINK and switches AUX_EN. The feed slew remains open. [Computer power input requirements](../pdn2/NOTES.md#motor-core-feed-requirements)
+
+## Hold-up tolerance and distributed ripple
+
+### Fitted shutdown timers
+
+Master-off still asserts P6 and prevents a fresh arm. The motor comparator charges a 220 nF C0G capacitor through 2.2 MΩ to the half-supply threshold. The calculated motor cutoff is **0.208–0.446 s** over −40 to 85 °C, including the 20 ms gate-release allowance in the upper limit. The previous upper limit was 0.464 s. The new bound includes ±5% initial capacitance, ±30 ppm/K drift, resistor tolerance and drift, comparator offset and bias, reset diode leakage, and 0.25 µA maximum assembled leakage to ground. [Timing calculation](../../pdn/hold_timing.py) · [Comparator limits](https://www.ti.com/lit/ds/symlink/lm2903b.pdf) · [Reset diode leakage](https://assets.nexperia.com/documents/data-sheet/BAV170.pdf)
+
+When P6 falls, a P-channel MOSFET supplies power to the TPL5110 one-shot. A 16.9 kΩ resistor with ±0.1% tolerance and ±25 ppm/K drift gives a nominal interval of 30.55 s. The second comparator sees the DRV output through a 100 kΩ upper and 130 kΩ lower divider and the existing 22 µF capacitor. This filter rejects the startup pulse during resistance conversion. The calculated release is **29.4–39.0 s** over −40 to 85 °C, down from the original 15.3–53.3 s spread. Nominal release is 33.2 s and simulation gives 33.32 s. The bounds include a 2% allowance for characterization-only setting and aging terms. The bench check covers the startup guard, leakage, reset after master reclosure and hot and cold release. Early P0 and P4 commands, immediate E-stop and link pull retain their previous behavior. [One-shot and conversion timing](https://www.ti.com/lit/ds/symlink/tpl5110.pdf#page=9) · [Simulation](../../tools/out/pdn/.work/hold-ripple/pcb/sim.log)
+
+The circuit adds seven parts. Extended parts provide the one-shot, the high-value motor resistor, the C0G capacitance in one 1206, and the precision timing resistance in a single 0603. Stock was checked on 2026-12-05.
+
+| Reference | LCSC | Catalog | Stock |
+|---|---|---|---:|
+| C_OFF_MOTOR | [C36911385](https://jlcpcb.com/partdetail/C36911385) | Extended | 1,226 |
+| R_OFF_MOTOR | [C22938](https://jlcpcb.com/partdetail/C22938) | Extended | 136,525 |
+| U_OFF_PC_TMR | [C2651358](https://jlcpcb.com/partdetail/C2651358) | Extended | 3,278 |
+| R_OFF_PC_SET | [C2984328](https://jlcpcb.com/partdetail/C2984328) | Extended | 4,705 |
+| Q_OFF_PC_PWR | [C15127](https://jlcpcb.com/partdetail/C15127) | Basic | 1,322,820 |
+| C_OFF_PC_BYP | [C14663](https://jlcpcb.com/partdetail/C14663) | Basic | 33,671,422 |
+| R_OFF_PC_DIS | [C25804](https://jlcpcb.com/partdetail/C25804) | Basic | 49,917,211 |
+| R_OFF_PC, R_OFF_PC_LOW | [C25803](https://jlcpcb.com/partdetail/C25803) | Basic | 15,429,578 |
+| R_OFF_PC_TRIM | [C22984](https://jlcpcb.com/partdetail/C22984) | Basic | 1,941,932 |
+
+The clock sits beside the shutdown comparator. Moving VBUS_DIV to In1.Cu opens the B.Cu protected feed. The added In4.Cu branch bypasses the timer drill field. The protected feed measures 10.8 mm against 10.7 mm required, and VBAT_AUX measures 13.8 mm. All 15 widths pass. The five 60 A cuts hold at 38.8, 43.1, 45.6, 34.0 and 31.2 mm. These yield copper-rise estimates of 11.7, 9.8, 8.9, 14.5 and 16.7 K using the same width-sizing equation as the 28 mm requirement. The board thermal model gives 39.16 K rise including MOSFET loss, compared with 39.14 K before the timing changes. The 60 A path drop is 88.91 mV, up from 88.03 mV. Three ground vias still exceed 3 A, with a 3.347 A modeled peak. [Widths](../../tools/out/pdn/.work/hold-ripple/pcb/widths.log) · [60 A model](../../tools/out/pdn/.work/hold-ripple/pcb/main60.json)
+
+KiCad parity DRC reports 0 errors, 0 opens and 0 parity differences on both boards, with 22 core and six breakout warnings. Circuit verification passes 384 checks with 48 open evidence items. Cross-board verification passes 13 and simulation passes 306. Core placement stays at 62 of 70, with the same eight findings listed in the preceding section. Breakout placement stays at 25 of 27. Its fixed link lands are 4.02 mm from H_BRK_1 and H_BRK_2 against 4.60 mm required, and the outlet 4 indicator resistor is 2.89 mm from clip metal against 3.0 mm required. [Core checks](../../tools/out/pdn/.work/hold-ripple/pcb/) · [Breakout checks](../../tools/out/breakout6/.work/hold-ripple/)
+
+### D88 capacitor trial
+
+The cabled model puts twelve 0–10 A, 50% duty PWM current sources at 20 kHz behind D86 lead loops of 0.28 or 0.36 µH. With 0 µF inside each motor, the lead inductance changes motor terminal voltage and the full ideal source current reaches its outlet. Each cabled breakout link contributes 0.35 µH and 5 mΩ. The brake model draws an 11.93 A RMS fundamental at 25.83 kHz and 56% duty from the 60.15 V rail through the 2.2 Ω, 5 µH dump load. The model includes 200 harmonics for each source. It also checks the 6.67 kHz, 94% duty brake case and stacked links. [Ripple model](../../pdn/distributed_ripple.py)
+
+The trial moves capacitance from the existing bulk positions to ten local brake cans, five core cans and 17 per breakout. Each outlet gets two cans on the motor side of its fuse. Five cans at each breakout entry buffer the corresponding cable. The brake bank is on the load side of the fuse and choke, in parallel with the commutation supply. A 1.5 µH choke shunted by 220 mΩ separates the bank from the core. The modeled brake fundamental through the five core cans falls to 0.97 A RMS combined. The trial uses 49 × 22 µF, or 1,078 µF nominal. At +20%, with 15 µF for board bypasses and 4 mF allowed in the motors, the precharge load is **5.309 mF** against 5.32 mF. The screened 100 V polymer C49233038 is Extended, with 29,275 in stock. Its 2.60 A rating at 100 kHz and 105 °C becomes 1.82 A at both carrier frequencies. No Basic match was found. [Polymer datasheet and ripple multipliers](https://datasheet.lcsc.com/datasheet/pdf/8685f4e01f0a8e82f7069acefad17517.pdf?productCode=C54915538#page=2) · [Stock](https://jlcpcb.com/partdetail/C49233038)
+
+| One can, cabled, 25.83 kHz brake | Brake A RMS | Motor PWM A RMS, independent phases | Combined A RMS | Frequency-weighted rating used |
+|---|---:|---:|---:|---:|
+| Core, one +20% can among −20% cans | 0.31 | 0.72 | 0.78 | 43% |
+| Local brake, same tolerance case | 2.00 | 0.29 | 2.02 | 110% |
+| Breakout entry, same tolerance case | 0.15 | 1.71 | 1.72 | 94% |
+| Outlet, same tolerance case | 0.16 | 1.88 | 1.89 | 100% |
+
+The trial stays unfitted. At equal capacitance the local brake can carries 1.43 A RMS combined. The allowed capacitance mismatch raises that to 2.02 A. Motor phase alignment can produce a 5.35 A RMS 20 kHz fundamental at an outlet can before any brake contribution. A 1.5 µH, 35 A choke screened for the brake feed also showed zero JLCPCB stock. The zero-motor-capacitance cabled model gives 5.61 A RMS per fitted core can against 2.45 A at the dominant frequency. The model gives the load to qualify for an outlet filter and local brake bank. [Equal-can cases](../../tools/out/pdn/.work/hold-ripple/ripple.log) · [Tolerance cases](../../tools/out/pdn/.work/hold-ripple/ripple-mismatch.log) · [Choke screen](https://jlcpcb.com/partdetail/C53133010)
+
+## D88 distributed bank and RS02 bench criterion
+
+The component arrangement uses 116 µF on the core motor rail, 220 µF behind the brake fuse and 374 µF on each breakout. On each breakout, 242 µF sits at the trunk and one 22 µF can sits after each fuse. Two 47 µF cans and one 22 µF can fit the core reservoir space. One 22 µF can per outlet fits without moving the connectors or fuse clips. The fitted total is 1,084 µF nominal, up from 1,078 µF in the trial. With +20% tolerance, 15 µF for bypasses and 4 mF in the twelve motors, precharge sees at most **5.3158 mF of 5.32 mF**. C_PROT_BULK remains upstream. A 50 mΩ damper in the core-capacitor branch gives a modeled D54 cable-mode Q of 0.92. The brake reservoir receives power through a 1.5 µH choke shunted by 150 mΩ. The existing ceramics still close the commutation loop. [Network and ratings](../../pdn/distributed_ripple.py) · [Waveform calculation](../../tools/out/pdn/.work/d88-fit/pcb/motor-bound.log)
+
+The RS02 manual gives 7 A rated phase-peak current with ±10% tolerance. The screening model uses 7.7 A and assumes a 20 kHz carrier. At 50% duty, the local capacitor supplies 3.85 A RMS and moves 96.25 µC per cycle. A 1.5 V peak-to-peak budget, 5% of the 30 V system minimum, leaves 1.269 V for charging after a 0.231 V step across the assumed 30 mΩ ESR. That requires **75.85 µF effective per motor**. At 7.7 A, opening the 0.36 µH D86 lead loop in 100 ns would produce 27.7 V without a local commutation path. Limiting transfer of that lead's stored energy from 58.8 to 60 V needs 0.15 µF at rated current. The charge criterion governs. The rated current comes from the manual. Carrier frequency, voltage ripple allowance and ESR are model inputs. The vendor does not publish the actual motor capacitance. The short and long D86 loops use 0.28 and 0.36 µH. Independent PWM clocks give a root-sum-square current across the twelve motors over the heating interval. Verify the carrier phase relation and the actual spectrum on hardware. [RS02 manual, rated current](https://files.seeedstudio.com/products/RobStride/Product%20Literature/RS02/RS02User%20Manual251112.pdf#page=3) · [Inverter capacitor RMS analysis](https://www.ams-publications.ee.ethz.ch/uploads/tx_ethpublications/round_JournalIEE_2006.pdf)
+
+| Worst capacitor in each group | At 75.85 µF per motor | At 120 µF per motor |
+|---|---:|---:|
+| Core 47 µF | 0.68 A RMS, 33.6% of rating | 0.66 A RMS, 32.3% |
+| Local brake 22 µF | 1.97 A RMS, 107.6% | 1.97 A RMS, 107.4% |
+| Breakout trunk 220 µF | 2.81 A RMS, 127.1% | 2.07 A RMS, 94.5% |
+| Outlet 22 µF | 0.46 A RMS, 26.0% | 0.35 A RMS, 19.7% |
+
+The rating percentages weight each harmonic by its 105 °C current limit. The trunk's worst case combines motor PWM and a 6.67 kHz brake waveform. Its low-frequency rating is 1.05 A before summing the harmonic heating terms. The 25.83 kHz brake waveform controls the local brake rating. Equal brake cans reach 1.40 A RMS, or 76.4% of the frequency-weighted rating. One +20% can among −20% neighbors uses 107.6% during sustained braking. Weight the brake contribution by the fraction of time braking occupies the capacitor thermal averaging interval. The 105 °C dissipation limit is met at **86% braking occupancy or less** in that corner. The design retains the existing 22 µF candidate. Each can is specified for 2,000 h at 105 °C by the PA series endurance test. Installed life requires the measured can temperature and braking duty. [PA series capacitance, ripple multipliers and endurance](https://datasheet.lcsc.com/datasheet/pdf/8685f4e01f0a8e82f7069acefad17517.pdf?productCode=C54915538)
+
+**BENCH.** The model crosses the trunk rating at about **110 µF effective per motor**. Use **120 µF** as the go/no-go value with a 30 mΩ ESR model. Measure input impedance at the RS02 power pins with the motor disabled. Check the biased capacitance at operating rail voltage with suitable isolation and confirm the per-can spectrum and temperature during sustained braking and walking. Keep the twelve motors' actual aggregate capacitance within 4 mF for precharge.
+
+| Parts changed or added | LCSC | JLC catalog | Stock on 2026-12-05 |
+|---|---|---|---:|
+| Core and local brake 22 µF, breakout trunk supplement and outlet caps | [C49233038](https://jlcpcb.com/partdetail/C49233038) | Extended | 29,275 |
+| Core 47 µF | [C49233039](https://jlcpcb.com/partdetail/C49233039) | Extended | 43,044 |
+| Breakout 220 µF, retained | [C54915544](https://jlcpcb.com/partdetail/C54915544) | Extended | 2,081 |
+| Core 50 mΩ 1 W damper | [C601088](https://jlcpcb.com/partdetail/C601088) | Extended | 16,591 |
+| Brake 150 mΩ 2 W damper | [C2924565](https://jlcpcb.com/partdetail/C2924565) | Extended | 4,143 |
+| Brake 1.5 µH choke | [C357270](https://jlcpcb.com/partdetail/C357270) | Extended | 320 |
+
+The Basic parts screened lacked the ripple rating, package fit or hot current capacity. The choke is the stock-limited item. Its datasheet gives 27 A temperature-rise and 45 A saturation ratings. The modeled 25 A braking case plus 5 A RMS ripple is 25.5 A RMS. The worst modeled damper loss is 1.16 W. The fixed-brake transient checks use the new choke and both breakout links. The nominal motor rail stays at or below 60 V, and the model gives 117.2 V peak on the 150 V brake switch against the 120 V limit. The D34 tolerance case still requires the existing bench check. [Choke datasheet](https://media.digikey.com/pdf/Data%20Sheets/Tai%20Tech%20PDFs/TMPC_G.pdf) · [Simulation](../../tools/out/pdn/.work/d88-fit/pcb/sim.log)
+
+KiCad parity DRC reports **0 errors, 0 opens and 0 parity differences** on both fitted boards, with 22 core and 16 breakout warnings. The project and rule files are byte-identical to their pre-bank versions. Circuit verification passes 390 checks with 48 open evidence items. Cross-board verification passes 13 checks and simulation passes 306. The shutdown timers remain at 0.208–0.446 s and 29.4–39.0 s. [Core DRC](../../tools/out/pdn/checks-drc.json) · [Breakout DRC](../../tools/out/breakout6/checks-drc.json) · [Verification](../../tools/out/pdn/.work/d88-fit/pcb/verify.log)
+
+| 60 A core section | Before, mm 2 oz equivalent | Fitted, mm | Fitted width-based rise |
+|---|---:|---:|---:|
+| VBAT_RAW | 38.8 | 38.8 | 11.7 K |
+| VBAT_PROT | 43.1 | 43.1 | 9.8 K |
+| HS_DRAIN_NODE | 45.6 | 45.6 | 9.0 K |
+| VBUS_MOTOR | 34.0 | 28.2 | 19.8 K |
+| PWR_GND | 31.2 | 28.0 | 20.0 K |
+
+All 16 width checks pass, including 11.2 and 10.6 mm on the two sides of the brake choke against 9.4 mm required. The protected AUX feed remains 10.8 mm and VBAT_AUX remains 13.8 mm. The full-board model peaks at 39.54 K with semiconductor heat included and gives 100.59 mV drop at 60 A. Motor-supply and ground vias peak at 2.79 A and 2.54 A with zero modeled barrel overloads. Scaling the same DC split to 100 A gives 4.64 and 4.23 A for the burst. [Width report](../../tools/out/pdn/.work/d88-fit/pcb/widths.log) · [60 A model](../../tools/out/pdn/.work/d88-fit/pcb/main60.json)
+
+Core placement passes 62 of 70 and breakout placement passes 25 of 27. The eight core failures are the two TVS distances at 11.95 mm, four timer placement checks covered by the high-temperature parts, and the two existing 1.90 mm hardware clearances against 4.60 mm. The breakout's two failures are 4.02 mm at the fixed mounting-hole link lands against 4.60 mm and 2.89 mm at the outlet 4 clip against 3.00 mm. The breakout thermal model gives 3.71 K with 30 A spread evenly, 7.36 K with 15 A at each far outlet and 10.3 K with 50 A spread evenly. [Core placement](../../tools/out/pdn/.work/d88-fit/pcb/placement.log) · [Breakout placement](../../tools/out/breakout6/.work/d88-fit/pcb/placement.log) · [Far-outlet thermal model](../../tools/out/breakout6/.work/d88-fit/pcb/far30.json)
+
+## D91 power button trial
+
+D91 requires a short press to ask the supervisor to shut down and a long press to remove both feeds in hardware. The fitted AUX fuse connects battery power directly to J_LINK. Dropping AUX_EN alone leaves VBAT_AUX live, so the trial puts a high-side MOSFET before the fuse. Its TPS2490 pulls AUX_EN low until the switched feed is up. The button latch's output controls the motor hot-swap and the new AUX switch through the existing SYS_PWR_EN. [D91 button sequence](../../POWER-SEQUENCE.md#power-button-and-shutdown-d91) · [TPS2490](https://www.ti.com/lit/ds/symlink/tps2490.pdf)
+
+The trial removes the 17 references in the D85 timer and hold circuit and adds 34 references. It replaces the LM2903B at U_OFF_CMP with the TLV1702 already used in the fitted precharge circuit. The comparator filters the button, reports the press on P6, and clears the SN74HCS74 latch on a sustained press. The service switch grounds the latch's asynchronous clear. P4 grounds the same input after DONE falls. A power-up reset holds the latch off until the standby rail settles. The wired E-stop and J_LINK arm loop remain in the original circuit. [Trial contract](../../tools/out/pdn/.work/d91/stage_d91.py) · [Latch](https://www.ti.com/lit/ds/symlink/sn74hcs74.pdf) · [Comparator](https://www.ti.com/lit/ds/symlink/tlv1702.pdf)
+
+The trial uses a 16.1 MΩ charge path and two parallel 220 nF C0G capacitors. The comparator trips at 11/21 of the standby rail before the latch clears. The timing calculation gives 4.153–6.869 s for a sustained press following a settled release, with 5.256 s nominal. The bound includes 20 nA comparator input bias and a 10 nA allowance for board leakage. It assumes at least 2 GΩ insulation resistance for the pair. Verify that assumption and the release filter with the actual button at temperature. Estimated added standby draw is 364 µA in RUN with the robot off and 869 µA with the service switch OFF. These figures cover the added circuit. [Timing and standby calculation](button_d91.py)
+
+The proposed switch starts in series with a 3 mΩ current sense. At 11.6 A its nominal shunt loss is 0.40 W. The nominal controller power limit is 61 W and the nominal fault timer is 0.16 ms in limit. The X7R slew capacitor's biased capacitance and the output leakage still need bounds. Switch temperature, hot SOA, and the two new copper sections from shunt to switch and switch to fuse need qualification. [Linear MOSFET](https://www.infineon.com/assets/row/public/documents/24/49/infineon-isc035n10nm5lf2-datasheet-en.pdf)
+
+The fitted D88 board remains in use. A new parity DRC gives 0 errors, 0 opens and 0 parity differences, with 22 warnings. The 390 circuit checks, 13 cross-board checks and 306 simulations pass for that board. The proposed placement puts signal pads and escapes across the RAW via field. In one refill, 87 existing RAW vias acquired the nets of overlapping pads. The routed trial left 82 opens. In an intermediate trial the 60 A return narrowed from 28.0 to 27.6 mm. With all original power vias held at their fitted positions and nets, the trial has **392 errors, 88 opens and zero parity differences**. The errors are 150 hole clearances, 101 solder-mask bridges, 92 shorts and 49 copper clearances. The mounting-hole keep-out also blocks a direct gate escape on the AUX switch. These findings rule out adopting the trial placement. The fitted board, project and rule files are byte-identical to the starting copies. [Trial DRC](../../tools/out/pdn/.work/d91/pcb/drc-protected.json) · [Fitted DRC](../../tools/out/pdn/.work/d91/source/drc-fitted.json)
+
+The power-via-preserving trial still gives 27.6 mm of 2 oz-equivalent ground copper against the 28.0 mm minimum. Its RAW path gives 36.9 mm and the fuse-to-J_LINK AUX path gives 13.8 mm. The original protected-feed check ends at the first fuse clip, which the trial puts on a separate switched net. The replacement path needs independent width and continuity checks. The existing placement rules give 62 passes and eight failures, as on the fitted board. [Trial widths](../../tools/out/pdn/.work/d91/pcb/width-protected.log) · [Trial placement](../../tools/out/pdn/.work/d91/pcb/placement-protected.json)
+
+| Trial part or value | LCSC | JLC catalog | Stock on 2026-12-05 |
+|---|---|---|---:|
+| TLV1702 comparator at U_OFF_CMP | [C2870937](https://jlcpcb.com/partdetail/C2870937) | Extended | 1,152 |
+| TPS7A4001 standby regulator | [C55006](https://jlcpcb.com/partdetail/C55006) | Extended | 4,944 |
+| SGM803B reset detector | [C699597](https://jlcpcb.com/partdetail/C699597) | Extended | 2,821 |
+| SN74HCS74 Schmitt-input latch | [C2862638](https://jlcpcb.com/partdetail/C2862638) | Extended | 1,492 |
+| 2N7002 | [C8545](https://jlcpcb.com/partdetail/C8545) | Basic | 5,285,253 |
+| 330 kΩ | [C23137](https://jlcpcb.com/partdetail/C23137) | Basic | 600,051 |
+| 100 kΩ | [C25803](https://jlcpcb.com/partdetail/C25803) | Basic | 15,424,603 |
+| 100 nF 100 V X7R | [C28233](https://jlcpcb.com/partdetail/C28233) | Basic | 3,433,282 |
+| 22 µF 25 V X5R | [C12891](https://jlcpcb.com/partdetail/C12891) | Basic | 3,175,841 |
+| 100 nF 50 V X7R | [C14663](https://jlcpcb.com/partdetail/C14663) | Basic | 33,689,060 |
+| 10 kΩ | [C25804](https://jlcpcb.com/partdetail/C25804) | Basic | 49,923,394 |
+| 47 kΩ | [C25819](https://jlcpcb.com/partdetail/C25819) | Basic | 4,890,711 |
+| 24 kΩ | [C23352](https://jlcpcb.com/partdetail/C23352) | Basic | 658,087 |
+| 1 MΩ | [C22935](https://jlcpcb.com/partdetail/C22935) | Basic | 4,509,738 |
+| 15 MΩ | [C3016111](https://jlcpcb.com/partdetail/C3016111) | Extended | 8,624 |
+| 220 nF 50 V C0G | [C36911385](https://jlcpcb.com/partdetail/C36911385) | Extended | 1,226 |
+| 1 µF 50 V X5R | [C15849](https://jlcpcb.com/partdetail/C15849) | Basic | 14,185,124 |
+| TPS2490 AUX switch controller | [C139631](https://jlcpcb.com/partdetail/C139631) | Extended | 4,889 |
+| ISC035N10NM5LF2 linear 100 V MOSFET | [C22408528](https://jlcpcb.com/partdetail/C22408528) | Extended | 100 |
+| 3 mΩ 3 W sense shunt | [C481528](https://jlcpcb.com/partdetail/C481528) | Extended | 462 |
+| 1 kΩ | [C21190](https://jlcpcb.com/partdetail/C21190) | Basic | 31,123,541 |
+| 10 Ω | [C22859](https://jlcpcb.com/partdetail/C22859) | Basic | 4,844,134 |
+| 1 nF 50 V X7R | [C1588](https://jlcpcb.com/partdetail/C1588) | Basic | 6,991,152 |
+| SS210 100 V Schottky diode | [C14996](https://jlcpcb.com/partdetail/C14996) | Basic | 734,453 |
+
+The screened Basic catalog lacked the required standby regulator, Schmitt latch, reset detector, linear-mode switch, 15 MΩ resistor and C0G timing value. The TLV1702 lets both comparators use the same half-supply reference across temperature. Suitable dedicated power-button controllers showed low JLC stock. The industrial LTC2955 had 495 units, the industrial LTC2954 had 197, and the STM6601 variant had 69. The trial's MOSFET and sense shunt also fall short of the high-stock preference. [LTC2955](https://jlcpcb.com/partdetail/C473668) · [LTC2954](https://jlcpcb.com/partdetail/C580654) · [STM6601](https://jlcpcb.com/partdetail/C2067209)

@@ -129,7 +129,7 @@ buck_voltage = .8*(1+R('R_BUCK_FB_T')/R('R_BUCK_FB_B'))
 switch_hz = 1e10/R('R_BUCK_RT')
 ck('D81: nominal 12 V raw setpoint (V)', buck_voltage, 11.99, 12.01)
 from buck_analysis import (TIMING_OHMS, FSW_LO_RATIO, FSW_HI_RATIO, L_TYP, L_TOL,
-                           L_SATURATION_A, GATE_BIAS_V, GATE_SERIES_OHM, compensation_limit, limited_peak)
+                           L_SATURATION_A, GATE_BIAS_V, GATE_SERIES_OHM, BUCK_SHUNT_OHM, limited_peak)
 ck('Bay switching frequency stays above the controller minimum (kHz)',FSW_LO_RATIO*switch_hz/1e3,100)
 flag('Bay loss model uses the installed buck timing resistor',R('R_BUCK_RT')==TIMING_OHMS)
 flag('Coilcraft mounting tab has no net',ref_pads['L_BUCK']['3']=='')
@@ -152,16 +152,30 @@ flag('External bias only from the protected rail and cannot re-energize battery 
      and ref_pads['U_GATE_BIAS']['8']==SUP12 and ref_pads['U_GATE_BIAS']['1']=='GATE_BIAS_OUT')
 flag('Protected-side reverse switch has margin above the external rail clamp',
      P['Q_OVP']['mpn']=='BSC010N04LS' and 40>26.4)
-cross, margin = compensation_limit(R,C,switch_hz)
-ck('D84: averaged loop crossover at the high corner (kHz)',cross[1]/1e3,None,switch_hz/1e4)
-ck('D84: averaged loop minimum phase margin at room ESR (degrees)',margin,50)
-openitem('Cold loop: obtain fitted-capacitor impedance at -20 C and measure 45-degree phase margin with the LTC4368 open and closed')
+from buck_loop import phase_margins
+flag('Mixed raw bank matches the temperature-corner model',
+     P['C_RAW_1']['lcsc']=='C443153' and
+     all(P[f'C_RAW_{n}']['lcsc']=='C54915544' for n in (2,3,4)))
+ck('D81: raw bank capacitance at initial minimum tolerance (uF)',
+   1e6*.8*sum(C(f'C_RAW_{n}') for n in (1,2,3,4)),771.)
+for temperature,states in phase_margins(R,C).items():
+    condition = f'{temperature} C' if isinstance(temperature,int) else temperature
+    for switch,result in states.items():
+        ck(f'Buck phase margin at {condition} with disconnect {switch} (degrees)',
+           result['phase_margin_deg'],45.)
+        flag(f'Buck single unity crossing at {condition} with disconnect {switch}',
+             result['ambiguous_corners']==0)
+        ck(f'Buck crossover at {condition} with disconnect {switch} (kHz)',
+           result['crossover_hz'][1]/1e3,None,switch_hz/8e3)
 openitem('Mounted inductor: measure winding temperature at 42 V and 20 A on the real bay plate')
 openitem('Confirm the high-side turn-off transient after the gate-drive and hot-loop changes')
-# TD03G4020BT initial tolerance and maximum drift from 25 °C to the board ceiling.
+# RT0603B initial tolerance, drift to 125 °C and datasheet load-life change.
 flag('Bay current-limit calculation uses the specified thin-film resistor',
-     P['R_BUCK_ILIM']['lcsc']=='C666875')
-ilim_tolerance = .001 + 25e-6 * (100 - 25)
+     P['R_BUCK_ILIM']['lcsc']=='C861607')
+ilim_tolerance = .001 + 25e-6 * (125 - 25) + .005 + .05/R('R_BUCK_ILIM')
+flag('Buck loss model uses the specified shunt',R('R_BUCK_CS')==BUCK_SHUNT_OHM)
+# HoYLR initial tolerance, drift to 125 °C and load-life change of 1% + 0.05 mΩ.
+shunt_tolerance = .01+50e-6*100+.01+.05e-3/R('R_BUCK_CS')
 # LM5146-Q1 table 7.5 gives a comparator threshold of −8 to +3.5 mV.
 # The sense shunt drives ILIM negative as load current rises, so the
 # negative comparator endpoint permits the highest valley current.
@@ -171,9 +185,9 @@ fb_ratio = R('R_BUCK_FB_T') / R('R_BUCK_FB_B')
 reg_min = .792*(1 + fb_ratio*(1-fb_tolerance)/(1+fb_tolerance))
 reg_max = .808*(1 + fb_ratio*(1+fb_tolerance)/(1-fb_tolerance))
 ck('D81: worst-case minimum average current limit at 30 V (A)',
-   (R('R_BUCK_ILIM')*(1-ilim_tolerance)*90e-6-ilim_trip_max)/(R('R_BUCK_CS')*1.015)
+   (R('R_BUCK_ILIM')*(1-ilim_tolerance)*90e-6-ilim_trip_max)/(R('R_BUCK_CS')*(1+shunt_tolerance))
    + reg_min*(1-reg_min/30)/(2*L_TYP*(1+L_TOL)*switch_hz*FSW_HI_RATIO), IBR)
-valley_max=(R('R_BUCK_ILIM')*(1+ilim_tolerance)*110e-6-ilim_trip_min)/(R('R_BUCK_CS')*.985)
+valley_max=(R('R_BUCK_ILIM')*(1+ilim_tolerance)*110e-6-ilim_trip_min)/(R('R_BUCK_CS')*(1-shunt_tolerance))
 def regulated_on_volt_seconds(vin):
     return reg_max*(1-reg_max/vin)/(FSW_LO_RATIO*switch_hz)
 
@@ -181,7 +195,9 @@ ck('D1a: inductor peak at 58.8 V with regulated pulse width (A)',
    limited_peak(valley_max,regulated_on_volt_seconds(58.8)),None,L_SATURATION_A)
 ck('D81: inductor peak with the steady-duty 80 V screening assumption (A)',
    limited_peak(valley_max,regulated_on_volt_seconds(80)),None,L_SATURATION_A)
-openitem('D81: verify the first clamped PWM pulse and hot saturation during an output overload coincident with the motor-core cut-off surge')
+ck('D81 coincident 112.05 uVs first-pulse peak in the 25 C inductor model (A)',
+   limited_peak(valley_max,112.05e-6),None,L_SATURATION_A)
+openitem('Confirm the minimum hot inductance integral through the new 112.05 uVs first-pulse envelope')
 # C861097 and C23046 initial tolerance plus TCR to the 100 °C board ceiling.
 ov_top_tolerance = .001 + 25e-6 * (100 - 25)
 ov_bottom_tolerance = .01 + 100e-6 * (100 - 25)
@@ -190,7 +206,8 @@ ov_min = .4925 * (1 + ov_ratio * (1-ov_top_tolerance) / (1+ov_bottom_tolerance))
 ov_max = .5075 * (1 + ov_ratio * (1+ov_top_tolerance) / (1-ov_bottom_tolerance))
 ck('D81: minimum OV threshold above modeled regulation and ripple (V)',ov_min,12.35)
 pp_max = 12*(1-12/58.8)/(L_TYP*(1-L_TOL)*.9*switch_hz*FSW_LO_RATIO)
-raw_ripple_peak = pp_max/2*(.047/4 + 1/(8*FSW_LO_RATIO*switch_hz*4*330e-6*.8))
+# Credit only the three polymers. Use 150% of their initial 100 kHz ESR.
+raw_ripple_peak = pp_max/2*(.045/3 + 1/(8*FSW_LO_RATIO*switch_hz*3*220e-6*.8))
 ck('D84: buck feedback and raw rail ripple below OV trip (V)',reg_max+raw_ripple_peak,None,ov_min)
 # Full rated load through the two hot pass FETs and OVP shunt.
 # LP2951C line regulation is specified from nominal output plus 1 V.
@@ -461,7 +478,7 @@ def ncur(net):
     return float(s[0]['current_a'])
 NEED={'+12V_SUP':IBR,G:IBR,'+12V_LOGIC':IHI,'+12V_USBC':UL[3],'FAN1_12V':FL[0][3],'FAN2_12V':FL[1][3],'PDN_PD1_VBUS':3*1.0833*1.03,'PDN_PD1_VOUT':3*1.0833*1.03,'PDN_PD1_SW1':UL[3],'PDN_PD1_SW2':UL[3]}
 for n_,a_ in NEED.items(): ck(f'F06: declared current of {n_} against its load (A)',ncur(n_),a_*.999)
-from protection import brake_thresholds, parallel, thresholds
+from protection import PRECISION_STOP_DIVIDER_TOL, brake_thresholds, parallel, thresholds
 print('-- D84: total output-current shedding and hardware temperature cutoffs')
 flag('D84: current monitor senses across the shunt before all branch splits',
      ref_pads['U_OUT_SENSE']=={'1':G,'2':G,'3':'PROT_5V','4':'OVP_SENSE','5':SUP12,'6':'TOTAL_MONITOR'}
@@ -477,7 +494,9 @@ flag('D84: the thermostat stays powered when the buck is off and drops both enab
      and ref_pads['R_CUT_REF']=={'1':'PROT_5V','2':'CUT_REF'}
      and ref_pads['U_OTP']['8']=='PROT_5V' and ref_pads['U_OTP']['1']=='OTP_OFF'
      and ref_pads['U_OVP']['6']==ref_pads['U_BUCK']['1']==ref_pads['Q_OTP']['3']=='BUCK_EN')
-trip = thresholds(R)
+flag('D84: whole-output thermostat uses the precision divider',
+     P['R_STOP_REF']['lcsc']=='C2828650' and P['R_STOP_GND']['lcsc']=='C473256')
+trip = thresholds(R,stop_divider_tolerance=PRECISION_STOP_DIVIDER_TOL)
 ck('D84: total current trip low corner including protected gate bias (A)',trip['trip_a'][0],guaranteed+.033)
 ck('D84: total current trip high corner (A)',trip['trip_a'][1],None,IBR)
 ck('D84: hysteresis exceeds the USB-C branch limit (A)',trip['min_hysteresis_a'],UL[3])

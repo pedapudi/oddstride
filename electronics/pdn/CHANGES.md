@@ -2,6 +2,14 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## D88 distributed bank (2026-12-05)
+
+Ten 22 µF capacitors buffer the brake behind its fuse and a damped 1.5 µH choke. The core rail uses 116 µF behind a 50 mΩ damper. Each breakout uses 242 µF at the trunk and 22 µF after each fuse. Maximum precharge capacitance is 5.3158 mF. The model gives a 110 µF motor-capacitance crossover. Use 120 µF effective per RS02 and measure can ripple and temperature. [D88 model, stock and checks](../layout/pdn/report-4.md#d88-distributed-bank-and-rs02-bench-criterion)
+
+## D85 hold-up tolerance (2026-12-05)
+
+The motor cutoff uses a 220 nF C0G capacitor and a 2.2 MΩ timing resistor. A TPL5110 one-shot sets the computer hold. The LM2903B's second channel filters the one-shot's startup pulse. Calculated limits over −40 to 85 °C are 0.208–0.446 s for motor cutoff and 29.4–39.0 s for AUX_EN release. The new hardware preserves early supervisor release. [Part selection and checks](../layout/pdn/report-4.md#hold-up-tolerance-and-distributed-ripple)
+
 ## D85 dual-comparator shutdown (2026-12-05)
 
 Master-off now requests shutdown on expander P6 and blocks new precharge. The hardware opens the hot-swap within a calculated 0.464 s and drops AUX_EN after 29.5 s nominal. P0 and P4 can act earlier. Wired E-stop and link removal remain immediate. [Part selection, timing and board checks](../layout/pdn/report-4.md#d85-dual-comparator-shutdown)

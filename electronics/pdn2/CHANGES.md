@@ -71,6 +71,14 @@ The body bay uses the existing buck spreader and two additional raised faces, wi
 
 The LM5146-Q1 valley current-limit check now uses the datasheet's −8 mV and +3.5 mV comparator limits and the regulated-voltage corners. The 430 Ω resistor allowed a modeled peak above the fitted inductor's 45.9 A saturation point. Fit a 402 Ω thin-film resistor, C666875, rated 0.1% and 25 ppm/K. The calculated minimum average current limit is 20.12 A at 30 V, and the modeled peak is 45.64 A at 80 V. The footprint is the existing 0603. [LM5146-Q1 datasheet](https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf), [Assembly inventory](https://jlcpcb.com/partdetail/C666875)
 
+## Winding and cold-loop margins
+
+Three 220 µF polymers and one 330 µF liquid capacitor now populate the raw rail. The existing footprints fit both parts. The mixed bank gives 792 µF at initial minimum tolerance and cuts the maximum raw-bank charging current from 3.73 A to 2.80 A. The revised Type III compensation yields at least 52.06° of modeled phase margin at −20 °C and 85 °C, including a fivefold cold rise in liquid ESR. The 220 Ω feed-forward resistor joins the two existing fan-limit trim resistors on the Basic C22962 listing. [Phase margin and sourcing](../layout/pdn2/report-noiso.md#inductor-and-cold-loop-margins)
+
+The 5 mΩ Kelvin shunt and 976 Ω trip resistor supersede the 2 mΩ and 402 Ω pair. The new values keep the 30 V minimum average trip above 20 A and bound the modeled coincident first-pulse peak to 45.14 A at 25 °C. The D87 inductor stays in its footprint. An electrically insulated copper strap carries heat from its exposed winding to the bay plate through H_THERM_3. The model gives 106.65 °C at 42 V and 20 A, an 18.35 K margin. Qualify the strap and the hot first-pulse inductance on the first assembly. [Floor plate interface](../layout/pdn2/NOTES.md#floor-plate-interface)
+
+The whole-output thermostat uses 0.1%, 25 ppm/K parts for its 33 kΩ and 120 kΩ divider. The new tolerance bounds give 88.83–97.68 °C at the same nominal setpoint. The brake-shed edge keeps the guaranteed loads enabled in the mounted model. The post-layout copper, thermal and DRC checks pass. [Mounted results](../layout/pdn2/report-noiso.md#mounted-thermal-results)
+
 The fitted inductor and output-protection controller still fall below the 1,000-unit assembly threshold. The stock report records the candidate loss and saturation checks and the protection functions that still need a qualified circuit. [Stock report](../layout/pdn2/report-noiso.md#jlcpcb-stock-follow-up)
 
 ## Fault-current and protection-controller swap

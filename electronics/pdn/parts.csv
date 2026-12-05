@@ -87,10 +87,10 @@ R_VP_B,4.7kohm 0.1%,RT0603BRD074K7L,C513565,Resistor_SMD:R_0603_1608Metric,SEQ,1
 C_VP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SEQ,1,Basic,
 Q_PCH,IPB017N10N5LF,IPB017N10N5LFATMA1,C3289286,board:TO-263-7_TabPin8,PRECHARGE,1,Extended,IPB017N10N5LF linear FET with dedicated current limit and ramp tracking
 R_PCH_G,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,PRECHARGE,1,Basic,
-C_VBUS_BULK_1,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,MOTORBUS,1,Extended,low resistance: the brake current steps through it (B1-2)
+C_VBUS_BULK_1,47uF 100V polymer 30mohm,PA100V47M8X11,C49233039,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,MOTORBUS,1,Extended,D88 motor-core reservoir
 D_TVS_VBUS_1,5.0SMDJ60CA bidirectional,5.0SMDJ60CA,C42371726,Diode_SMD:D_SMC,MOTORBUS,1,Extended,
-C_VBUS_BULK_2,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,MOTORBUS,1,Extended,low resistance: the brake current steps through it (B1-2)
-C_VBUS_BULK_3,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,MOTORBUS,1,Extended,fourth capacitor shares the ripple current (ripple rule)
+C_VBUS_BULK_2,47uF 100V polymer 30mohm,PA100V47M8X11,C49233039,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,MOTORBUS,1,Extended,D88 motor-core reservoir
+C_VBUS_BULK_3,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,MOTORBUS,1,Extended,D88 motor-core reservoir
 D_TVS_VBUS_2,5.0SMDJ60CA bidirectional,5.0SMDJ60CA,C42371726,Diode_SMD:D_SMC,MOTORBUS,1,Extended,
 R_BLEED_1,6.8k 1W,FRC2512F6801TS,C7467344,Resistor_SMD:R_2512_6332Metric,MOTORBUS,1,Extended,
 R_BLEED_2,6.8k 1W,FRC2512F6801TS,C7467344,Resistor_SMD:R_2512_6332Metric,MOTORBUS,1,Extended,
@@ -264,10 +264,30 @@ R_OFF_GATE,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1
 R_OFF_P6,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Release P6 high when the master contact closes
 Q_OFF_SENSE,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,AUX,1,Extended,Master-off pulls P6 low and stops new precharge through WIN
 R_OFF_RESET,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Limit reset surge through the switch and timing diodes
-R_OFF_MOTOR,470kohm 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Motor timing charge resistor
-R_OFF_PC,2.2Mohm 1%,0603WAF2204T5E,C22938,Resistor_SMD:R_0603_1608Metric,AUX,1,Extended,Computer timing charge resistor
-C_OFF_MOTOR,1uF 50V X7R,CL21B105KBFNNNE,C28323,Capacitor_SMD:C_0805_2012Metric,AUX,1,Basic,Motor timeout capacitor
-C_OFF_PC,22uF 10V X7R,GCM32ER71A226KE12L,C913632,Capacitor_SMD:C_1210_3225Metric,AUX,1,Extended,Computer timeout capacitor
+R_OFF_MOTOR,2.2Mohm 1%,0603WAF2204T5E,C22938,Resistor_SMD:R_0603_1608Metric,AUX,1,Extended,Motor timing charge resistor
+R_OFF_PC,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,"One-shot startup glitch filter, upper divider resistor"
+C_OFF_MOTOR,220nF 50V C0G 5%,CGA1206C0G224J500NT,C36911385,Capacitor_SMD:C_1206_3216Metric,AUX,1,Extended,Motor timeout capacitor
+C_OFF_PC,22uF 10V X7R,GCM32ER71A226KE12L,C913632,Capacitor_SMD:C_1210_3225Metric,AUX,1,Extended,Glitch filter only; U_OFF_PC_TMR sets the hold interval
 Q_OFF_HOLD,LBSS84LT1G P-MOSFET,LBSS84LT1G,C8492,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Connect MASTER_SRC to the held SYS_PWR_EN
 D_OFF_RESET,BAV170 dual low-leakage,"BAV170,215",C109309,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Ground both timing capacitors through the master contact
 D_OFF_OR,BAW56 dual common anode,BAW56,C181106,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Either closed master or active hold pulls down the P-MOSFET gate
+U_OFF_PC_TMR,TPL5110 one-shot,TPL5110DDCR,C2651358,Package_TO_SOT_SMD:SOT-23-6,AUX,1,Extended,Independent computer hold timer
+Q_OFF_PC_PWR,AO3401A 30V,AO3401A,C15127,Package_TO_SOT_SMD:SOT-23,AUX,1,Basic,P6 powers the one-shot when the master contact opens
+C_OFF_PC_BYP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,One-shot bypass
+R_OFF_PC_DIS,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Discharge the one-shot supply on master reclosure
+R_OFF_PC_SET,16.9kohm 0.1%,AR03BTCX1692,C2984328,Resistor_SMD:R_0603_1608Metric,AUX,1,Extended,Set the hardware interval to 30.55 s nominal
+R_OFF_PC_LOW,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Lower guard divider resistance in series with R_OFF_PC_TRIM
+R_OFF_PC_TRIM,30kohm 1%,0603WAF3002T5E,C22984,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Keep the guard divider within the comparator common-mode range
+R_CORE_DAMP,0.05ohm 1W 1%,HoYH1206-1W-50mR-1%,C601088,Resistor_SMD:R_1206_3216Metric,MOTORBUS,1,Extended,D54 series damper for the core reservoir bank
+C_BRAKE_BULK_1,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+C_BRAKE_BULK_2,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+C_BRAKE_BULK_3,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+C_BRAKE_BULK_4,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+C_BRAKE_BULK_5,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+C_BRAKE_BULK_6,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+C_BRAKE_BULK_7,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+C_BRAKE_BULK_8,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+C_BRAKE_BULK_9,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+C_BRAKE_BULK_10,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
+L_BRAKE_FEED,1.5uH 27A 45A saturation,TMPC1265HP-1R5MG-D,C357270,Inductor_SMD:L_TaiTech_TMPC1265_13.5x12.5mm,CHOPPER,1,Extended,D88 upstream of the brake fuse and freewheel loop
+R_BRAKE_DAMP,0.15ohm 2W 1%,HoJLR2512-2W-150mR-1%-75ppm,C2924565,Resistor_SMD:R_2512_6332Metric,CHOPPER,1,Extended,D88 damping resistor in parallel with the brake feed choke

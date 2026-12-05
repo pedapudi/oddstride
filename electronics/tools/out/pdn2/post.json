@@ -1,6 +1,6 @@
 {
-  "board": "/home/sunil/git/oddstride/electronics/tools/out/pdn2/last-review/qualified/cad/pdn2.kicad_pcb",
-  "board_sha256": "8bb4972f37592abfbe75b418c3b5adc71bb8c750a862a7de057e9788bb50ff87",
+  "board": "tools/out/pdn2/design-margin/release/cad/pdn2.kicad_pcb",
+  "board_sha256": "c0e59d807abff78a6db8e4862bd74c74c0f2f5d90c58894abd2f05e076a3de63",
   "spec": "layout/pdn2/post-spec.json",
   "spec_sha256": "4ccbf2c7401636934f646049523097374e4ed57924f79b42742c8c23ca927b23",
   "contract_stale": null,
@@ -670,7 +670,7 @@
           }
         }
       ],
-      "seconds": 0.1
+      "seconds": 0.0
     },
     {
       "net": "BUCK_RAW",
@@ -885,7 +885,7 @@
           }
         }
       ],
-      "seconds": 0.6
+      "seconds": 0.5
     },
     {
       "net": "OVP_COMMON",
@@ -1501,7 +1501,7 @@
           }
         }
       ],
-      "seconds": 0.4
+      "seconds": 0.3
     },
     {
       "net": "GND",
@@ -1899,7 +1899,7 @@
           }
         }
       ],
-      "seconds": 449.5
+      "seconds": 392.0
     },
     {
       "net": "+12V_LOGIC",
@@ -3706,32 +3706,32 @@
   ],
   "series": [],
   "thermal": {
-    "peak_rise_c": 76.64858227440496,
-    "mean_rise_c": 40.89208884262585,
+    "peak_rise_c": 78.6514754096196,
+    "mean_rise_c": 42.72854725104061,
     "at_mm": [
       14.600000000000001,
       55.4
     ],
-    "total_heat_w": 20.171609134305466,
+    "total_heat_w": 21.328431795579306,
     "cell_mm": 0.8,
     "h_w_m2k": 10,
     "k_fr4": 0.3,
     "k_cu": 390.0,
-    "plate_temperature_c": 71.70731359877487,
-    "full_load_junction_max_c": 113.41017554601956,
+    "plate_temperature_c": 73.627295765774,
+    "full_load_junction_max_c": 115.46025607749122,
     "copper_loss_w": 2.176742486968578,
     "sources": [],
     "heatsinks": [
       {
         "type": "6061 bay plate",
-        "temperature_c": 71.70731359877487
+        "temperature_c": 73.627295765774
       }
     ],
     "ambient_c": 40.0,
-    "hot_copper_c": 116.6,
+    "hot_copper_c": 118.7,
     "resistivity_temperature_conservative": true,
     "pass": true,
-    "map_png": "/home/sunil/git/oddstride/electronics/tools/out/pdn2/last-review/qualified/post-thermal.png"
+    "map_png": "tools/out/pdn2/design-margin/release/checked/post-thermal.png"
   },
   "isolation": [],
   "loops": [
@@ -4209,7 +4209,7 @@
     }
   ],
   "pairs": [],
-  "seconds": 464.9,
+  "seconds": 406.2,
   "copper_only_thermal": {
     "cell_mm": 0.8,
     "h_w_m2k": 10.0,
@@ -4227,5 +4227,6 @@
     "mean_rise_c": 9.802,
     "limits": "Steady state, one temperature per cell through the board thickness (copper and FR4 lumped); lateral conductance = k_FR4 x dielectric thickness + k_Cu x copper thickness x local coverage of all copper per layer; convection h on both faces, no radiation, no airflow, no enclosure; parts are heat sources only (their bodies do not spread or sink heat); copper loss taken from the DC solve at the stated resistivity temperature (not iterated); still-air h=10 W/m2K is conservative for small rises.",
     "pass": true
-  }
+  },
+  "heat_model_basis_sha256": "c87941e96ea51566656539ce7568dad4e9933ff72bd40d50515a9503333fe20e"
 }

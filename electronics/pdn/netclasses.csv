@@ -2,7 +2,7 @@ class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,i
 MAIN,VBAT_RAW VBAT_PROT HS_DRAIN_NODE VBUS_MOTOR,100,0.3,0.2,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; the main path needs about 57 mm of 2 oz outer copper in total for 20 K (IPC-2221), so pours on all layers; keep 0.5 mm spacing where free; heat is not simulated"
 GNDMAIN,PWR_GND,100,0.25,0.2,0.4,0.8,plane,,,track_mm is the narrowest pad to reach; continuous plane; the return from the motors to J_BAT carries 100 A; keep 0.5 mm spacing where free
 LIMB_XT30,VBUS_X30_*,30,2.9,0.5,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; 30 A outlet class (25.7 A steady is one RS04, upper estimate with +10 %); needs about 10.7 mm of 2 oz outer copper for 20 K"
-BRAKE,BRAKE_POS BRAKE_DRAIN,27.3,0.8,0.4,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; 27.3 A braking; needs about 9.4 mm of 2 oz outer copper for 20 K
+BRAKE,BRAKE_POS BRAKE_DRAIN BRAKE_FEED,27.3,0.8,0.4,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; 27.3 A braking; needs about 9.4 mm of 2 oz outer copper for 20 K
 AUX,VBAT_AUX,30,0.6,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; behind the 20 A link fuse (D72; class kept at 30 A) (load 11.6 A); needs about 10.7 mm of 2 oz outer copper for 20 K
 PCH,PCH_DRAIN,60,0.8,0.4,0.4,0.8,pour,,,59.9 A peak with 9.51 A2s when Q_PCH shorts into an empty rail. Use at least 0.80 mm of 2 oz-equivalent copper.
 V5,+5V_PRI +5V_LINK,1,0.25,0.2,0.3,0.6,track,,,track_mm is the narrowest pad to reach; use 0.8 mm where there is room

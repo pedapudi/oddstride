@@ -5,6 +5,10 @@ State on 2026-12-04. The board has six expanded mounting-hole keep-outs, revised
 
 For a clean build, run `place_breakout.py`, `gen.py`, `place.py --no-auto` and `build_copper.py`. Run KiCad DRC with schematic parity and `measure.py` on the filled board. The copper script places all tracks and pours directly.
 
+## D88 distributed bank
+
+The fitted breakout carries 242 µF at the input and 22 µF after each outlet fuse. The 220 µF trunk can retains its anchor. The north inner branches reach outlets 1 and 2 while preserving the outer fuse-to-connector paths. An inner branch at outlet 3 runs west of H_BRK_3. The 30 A case with 15 A on each far outlet gives 7.36 K board rise. The outlet 3 section improves from 0.4188 to 0.5237 mm² and its drop falls from 8.83 to 7.22 mV. KiCad parity DRC gives 0 errors, 0 opens and 0 parity issues with 16 silk warnings. Placement remains 25 of 27. The fixed 4.02 mm link lands and 2.89 mm outlet 4 clip clearance still miss their targets. [Rebuild](../pdn/NOTES.md#d88-bank-rebuild) · [Thermal result](../../tools/out/breakout6/.work/d88-fit/pcb/far30.json) · [Ripple, part ratings and stock](../pdn/report-4.md#d88-distributed-bank-and-rs02-bench-criterion)
+
 ## Outline, holes, plugs and fuses
 
 - The 91.0 × 69.0 mm outline and all six 3.2 mm mounting holes follow [ENVELOPE.txt](ENVELOPE.txt). Every layer has a 4.60 mm keep-out from each hole centre for pours, tracks and vias. The fixed 14 mm link lands reach 4.02 mm from H_BRK_1 and H_BRK_2. See the H_BRK_2 assembly rule under Owner items.

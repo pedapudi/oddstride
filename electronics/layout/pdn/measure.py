@@ -136,13 +136,23 @@ def grow(t, d):
 def paths(b):
     q = lambda refs, nums: sum((pads_of(b, r, nums) for r in refs), [])
     QID = ['Q_ID_1', 'Q_ID_2']; QHS = ['Q_HS_1', 'Q_HS_2']
+    brake_feed = [
+        ('VBUS_MOTOR', 27.3, 'Q_HS sources -> XF_BRAKE_1 (brake feed)', q(QHS, ['2']), pads_of(b, 'XF_BRAKE_1')),
+    ]
+    if b.FindFootprintByReference('L_BRAKE_FEED'):
+        brake_feed = [
+            ('VBUS_MOTOR', 27.3, 'Q_HS sources -> brake choke pad 1', q(QHS, ['2']),
+             pads_of(b, 'L_BRAKE_FEED', ['1'])),
+            ('BRAKE_FEED', 27.3, 'Brake choke pad 2 -> XF_BRAKE_1',
+             pads_of(b, 'L_BRAKE_FEED', ['2']), pads_of(b, 'XF_BRAKE_1')),
+        ]
     return [
         ('VBAT_RAW', 60, 'P_BAT_PLUS -> Q_ID sources', pads_of(b, 'P_BAT_PLUS'), q(QID, ['2'])),
         ('VBAT_PROT', 60, 'Q_ID tabs -> R_SHUNT pad 1', q(QID, ['3']), pads_of(b, 'R_SHUNT', ['1'])),
         ('HS_DRAIN_NODE', 60, 'R_SHUNT pad 4 -> Q_HS tabs', pads_of(b, 'R_SHUNT', ['4']), q(QHS, ['3'])),
         ('VBUS_MOTOR', 60, 'Q_HS sources -> P_OUT_PLUS', q(QHS, ['2']), pads_of(b, 'P_OUT_PLUS')),
         ('PWR_GND', 60, 'P_OUT_MINUS + _2 -> P_BAT_MINUS', pads_of(b, 'P_OUT_MINUS') + pads_of(b, 'P_OUT_MINUS_2'), pads_of(b, 'P_BAT_MINUS')),
-        ('VBUS_MOTOR', 27.3, 'Q_HS sources -> XF_BRAKE_1 (brake feed)', q(QHS, ['2']), pads_of(b, 'XF_BRAKE_1')),
+        *brake_feed,
         ('BRAKE_POS', 27.3, 'XF_BRAKE_2 -> J_BRAKE_DUMP.1', pads_of(b, 'XF_BRAKE_2'), pads_of(b, 'J_BRAKE_DUMP', ['1'])),
         ('BRAKE_DRAIN', 27.3, 'J_BRAKE_DUMP.2 -> Q_CHOP tab', pads_of(b, 'J_BRAKE_DUMP', ['2']), pads_of(b, 'Q_CHOP', ['3'])),
         ('BRAKE_POS', 27.3, 'D_BRAKE_FREEWHEEL tab -> J_BRAKE_DUMP.1', pads_of(b, 'D_BRAKE_FREEWHEEL', ['2']), pads_of(b, 'J_BRAKE_DUMP', ['1'])),

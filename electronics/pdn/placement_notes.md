@@ -45,7 +45,7 @@ Numbers are the arbiter's bare-hand numbers. MIL-STD-1472F 5.9.14.7 asks for 25 
 - Screw: within 25 mm of every XT30, 30 mm of USB-C, 40 mm of other plugs. H_MOUNT holes at the corners and between plugs, out of the main-path copper. Pull forces assumed: USB-C 20 N, others 30 N.
 - Labels: beside the plug, 1.5 mm letters, not under plug or cable. No clip carries a value, see the legend. Print the plug name at each outlet.
 - E-stop, arm, master, link, battery identity and brake terminals at the edge, labelled. The battery leads bolt to P_BAT_PLUS and P_BAT_MINUS (D66); their plug and the main fuse are in the cable.
-- The master switch and J_MASTER_PWR_SCREW are dry contacts to PWR_GND. J_MASTER_PWR_SCREW pin 1 is ground and pin 2 is the master sense contact. Keep the two shutdown timing loops beside U_OFF_CMP and carry the long timer signals across the protected fuse feed on In2.Cu.
+- The master switch and J_MASTER_PWR_SCREW are dry contacts to PWR_GND. J_MASTER_PWR_SCREW pin 1 is ground and pin 2 is the master sense contact. Keep the C0G motor ramp and the computer power-on guard beside U_OFF_CMP. Keep the TPL5110 setting resistor and bypass in the same cluster. Route the master and hold signals across the fuse feed on In2.Cu and keep B.Cu clear for the protected feed.
 - Keep R_SOFT_DISARM_PU in the monitor cluster. Run pad 2 to +5V_PRI on In4.Cu using the drop just south of the resistor. Pad 1 stays on the expander's P0 and Q_SOFT_DISARM gate.
 - Exempt: setup-only jumpers and debug plugs (there are none here).
 - Service order in Tinfox (from `tinfox/design/chassis-assembly-review.md`; assumes the boards sit on the electronics deck, which is not confirmed): 1. unplug the battery. 2. Main cover: four M3 screws, disconnect its display and switch wires, lift. 3. Fuses and plugs come out from above if the cover left 20 mm. Otherwise lift the deck: four top screws.
@@ -68,3 +68,7 @@ Numbers are the arbiter's bare-hand numbers. MIL-STD-1472F 5.9.14.7 asks for 25 
 ## Overload timer bank (2026-12-05)
 
 - C_HS_TMR and R_HS_TMR retain their anchors. Route the three additional 125 °C X7R capacitors to HS_TMR on In4.Cu and return each to ground. Fill and copper-cap the new timer vias that lie in solder lands. Confirm timing and leakage with the board hot and biased. The original timer assembly's copper and heatsink placement findings remain recorded by the layout review.
+
+## D88 distributed reservoirs
+
+Keep the existing brake ceramics beside the freewheel diode and chopper. Connect the ten 22 µF brake reservoirs on the load side of F_BRAKE. Route the north capacitor rows on two inner layers and the nearest can on the west branch. Fit the 1.5 µH choke between the motor rail and the fuse input. Its 150 mΩ parallel damper bridges the same two nodes. Keep each side of that feed at 9.4 mm of 2 oz-equivalent width or more. The three core motor-rail capacitors share one 50 mΩ series damping resistor. C_PROT_BULK remains upstream of precharge. [Capacitance and thermal bench limits](../layout/pdn/report-4.md#d88-distributed-bank-and-rs02-bench-criterion)

@@ -2,6 +2,8 @@
 from itertools import product
 from math import log
 
+# 0.1% initial, 25 ppm/K from 25 to 100 °C and up to 0.2% load-life change.
+PRECISION_STOP_DIVIDER_TOL = .001 + 25e-6*75 + .002
 
 def bounds(nominal, fractional):
     return tuple(nominal * (1 + sign * fractional) for sign in (-1, 1))
@@ -15,7 +17,7 @@ def weighted_voltage(*branches):
     return sum(v / r for v, r in branches) / sum(1 / r for _, r in branches)
 
 
-def thresholds(resistance):
+def thresholds(resistance, *, stop_divider_tolerance=.0175):
     # Basic resistors are ±1% with 100 ppm/K drift from 25 to 100 °C.
     def rb(ref):
         return bounds(resistance(ref), .0175)
@@ -57,7 +59,8 @@ def thresholds(resistance):
         temperatures['usb_cool'].extend(t_cool)
         hysteresis['usb'].extend(h-c for h,c in zip(t_hot,t_cool))
     for vref, rt, rb_, rbottom, rin, rh, rp, low, supply, vo in product(
-            ref_range, rb('R_STOP_REF'), rb('R_STOP_GND'), rb('R_THERM_GND'),
+            ref_range, bounds(resistance('R_STOP_REF'),stop_divider_tolerance),
+            bounds(resistance('R_STOP_GND'),stop_divider_tolerance), rb('R_THERM_GND'),
             rb('R_STOP_IN'), rb('R_STOP_HYS'), rb('R_STOP_PU'), vol, vcc, offset):
         threshold = vref*rb_/(rt+rb_)+vo
         # The positive input sees the thermistor through R_STOP_IN. When

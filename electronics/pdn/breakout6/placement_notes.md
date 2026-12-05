@@ -41,3 +41,7 @@ Board 1 is the core (`../`) and two copies of this six-outlet breakout, front an
 - Hold the post hex with an 8 mm spanner while torquing a link or lug screw, or the post turns on its other screw.
 - Battery out before any link screw or lug is touched. Unplug the motor data cables at the logic board before a link is loosened (there are two ground links, D62; loosen and torque them one at a time), and plug them in last, after both links are torqued. Never power the robot with the data cables in and a link open: with both ground links open the motor return finds the CAN wires through the motors and the logic board CAN ground.
 - After link work, before arming: drive 10 A through each link and read the drop with separate sense leads. Posts: 1.6 mV or less a link, each of the three links on its own. Cable: 10 A x (wire ohm per metre x length + 0.34 mohm) or less a conductor (8 AWG, 0.5 m: 14 mV). Repeat after the first hot runs; the board resin creeps under the washers.
+
+## D88 distributed reservoirs
+
+Keep C_BRK_BULK and C_BRK_BULK_2 across the trunk. Fit one 22 µF through-hole reservoir downstream of each outlet fuse. Route both pins to the serving outlet and ground copper, with inner branches at the outlets where the existing top and bottom pours cannot directly reach. Keep the hole keep-outs and XT30 access. The longest branch is outlet 1, which follows the north edge on In1.Cu. The outlet 3 branch adds In3.Cu copper west of H_BRK_3.
