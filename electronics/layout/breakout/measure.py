@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Measure the breakout placement_notes rules on the built board (tools/out/breakout). Read-only; prints one line per rule."""
+import json, math, sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+TOOLS = HERE.parent.parent / 'tools'
+sys.path.insert(0, str(HERE)); sys.path.insert(0, str(TOOLS))
+from geometry import *
+from common import LAYERS, LAYER_NAMES, mm, shape, pad_shape
+import pcbnew as pcb
+from shapely.geometry import box, Point, LineString
+from shapely.ops import unary_union
+
+b = pcb.LoadBoard(str(TOOLS / 'out' / 'breakout' / 'breakout.kicad_pcb'))
+fp = {f.GetReference(): f for f in b.GetFootprints()}
+O = outlets()
+rows = []
+def row(rule, value, ok, note=''):
+    rows.append(dict(rule=rule, value=value, ok=bool(ok), note=note))
+    print(f"{'PASS' if ok else 'FAIL'}  {rule}: {value}{'  (' + note + ')' if note else ''}")
+def cy(ref):
+    """Courtyard extent from its outline vertices (BBox() adds an inflation)."""
+    c_ = fp[ref].GetCourtyard(pcb.F_CrtYd)
+    if c_.OutlineCount() == 0:
+        bb = fp[ref].GetBoundingBox(False, False); return (mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom()))
+    o = c_.Outline(0); xs = [mm(o.CPoint(i).x) for i in range(o.PointCount())]; ys = [mm(o.CPoint(i).y) for i in range(o.PointCount())]
+    return (min(xs), min(ys), max(xs), max(ys))
+def fshape(z, l):
+    """Filled zone as shapely geometry with real holes (KiCad stores fills fractured)."""
+    s_ = pcb.SHAPE_POLY_SET(z.GetFilledPolysList(l)); s_.Unfracture(); return shape(s_)
+def pads(ref, num=None): return [p for p in fp[ref].Pads() if num is None or p.GetNumber() == str(num)]
+def pxy(p): return (mm(p.GetPosition().x), mm(p.GetPosition().y))
+def fuse_box(k):
+    x, y, r = O[k]['fuse']; return box(x - 9.55, y - 2.55, x + 9.55, y + 2.55)
+
+# Plugs
+plugs = [f'J_LIMB_XT30_2P2_{k}' for k in range(1, 13)]
+xs = {e: sorted(mm(fp[r].GetPosition().x) for r in plugs if O[int(r.rsplit('_', 1)[1])]['edge'] == e) for e in 'NS'}
+pitch = sorted({round(b_ - a_, 3) for e in 'NS' for a_, b_ in zip(xs[e], xs[e][1:])})
+row('XT30 plugs: six on N, six on S, centre to centre (rule 23.5 mm)', f'{pitch} mm', pitch == [23.5])
+gaps = []
+for e in 'NS':
+    bx = sorted(cy(r) for r in plugs if O[int(r.rsplit('_', 1)[1])]['edge'] == e)
+    gaps += [round(q[0] - p[2], 3) for p, q in zip(bx, bx[1:])]
+row('XT30 courtyards inside the board, side by side', f'courtyard gaps {min(gaps)}..{max(gaps)} mm; first/last x {min(cy(r)[0] for r in plugs):.2f}/{max(cy(r)[2] for r in plugs):.2f}', min(gaps) >= -1e-6 and max(cy(r)[2] for r in plugs) <= W + 1e-6)
+face = []
+for r in plugs:
+    f = fp[r]; y = mm(f.GetPosition().y); rot = f.GetOrientationDegrees() % 360
+    face.append(round(y - 11.73 if abs(rot - 180) < 1 else H - (y + 11.73), 3))
+row('XT30 mating face at the board edge, facing out', f'face {min(face)}..{max(face)} mm inside the N/S edge', max(face) <= 0.5 + 1e-6, 'courtyard reaches 0.5 mm past the face; the mated plug overhangs')
+# Screws within 25 mm of every plug (verify.py M4: courtyard-box centre to hole centre)
+holes = [(mm(fp[f'H_BRK_{i}'].GetPosition().x), mm(fp[f'H_BRK_{i}'].GetPosition().y)) for i in range(1, 10)]
+dmax = 0; worst = ''
+for r in plugs:
+    c_ = cy(r); cc = ((c_[0] + c_[2]) / 2, (c_[1] + c_[3]) / 2); d = min(math.dist(cc, h) for h in holes)
+    if d > dmax: dmax, worst = d, r
+row('H_BRK hole within 25 mm of every plug (courtyard centre to hole)', f'worst {dmax:.1f} mm ({worst}); 9 holes', dmax <= 25)
+# Fuse clips
+cl = []
+for k in O:
+    p1 = sorted(pxy(p) for p in pads(f'XF_X30_{k}_1')); p2 = sorted(pxy(p) for p in pads(f'XF_X30_{k}_2'))
+    cl.append(round(abs(p2[0][0] - p1[0][0]), 3))
+    fx, fy, _ = O[k]['fuse']; mid = ((p1[0][0] + p2[0][0]) / 2, (p1[0][1] + p1[1][1]) / 2)
+    assert abs(mid[0] - fx) < 1e-6 and abs(mid[1] - fy) < 1e-6
+row('Clip hole rows 13.5 mm apart on one line, fuse centred', f'{sorted(set(cl))} mm', set(cl) == {13.5})
+rail_side_ok = all((pxy(pads(f'XF_X30_{k}_1')[0])[0] < pxy(pads(f'XF_X30_{k}_2')[0])[0]) == (fp[f'XF_X30_{k}_1'].GetOrientationDegrees() % 360 < 1) for k in O)
+row('L clip left, R clip right in the clip frame (closed backs outward)', 'L = _1 rail, R = _2 outlet in each pair', rail_side_ok)
+# Fuse spacing and lanes (verify.py M4 free(): 10 mm beside the tube over the clip-union length, no other tube or tall courtyard)
+TALL = ('CP_', 'XT30', 'CLIP', 'FUSE_ATO')
+def lane_free(k, sgn):
+    fx, fy, _ = O[k]['fuse']; u = unary_union([box(*cy(f'XF_X30_{k}_{j}')) for j in (1, 2)]).bounds
+    lane = box(u[0], fy + (2.55 if sgn > 0 else -12.55), u[2], fy + (12.55 if sgn > 0 else -2.55))
+    for r, f in fp.items():
+        if r in (f'XF_X30_{k}_1', f'XF_X30_{k}_2', f'F_X30_{k}') or r.startswith('F_'): continue
+        if r.startswith('XF_'):
+            kk = int(r.split('_')[2]); x_, y_, _ = O[kk]['fuse']; g = box(x_ - 9.6, y_ - 2.55, x_ + 9.6, y_ + 2.55)   # verify.py tube box
+        elif any(t in f.GetFPIDAsString() for t in TALL): g = box(*cy(r))
+        else: continue
+        if g.intersection(lane).area > 1e-6: return r
+    return True
+lanes = {k: [s for s in (1, -1) if lane_free(k, s) is True] for k in O}
+for k in O:
+    if not lanes[k]: print('   lane blocked', k, [lane_free(k, s) for s in (1, -1)])
+row('Every fuse has a 10 mm finger lane along one long side', f"{sum(bool(v) for v in lanes.values())}/12 fuses", all(lanes.values()))
+sp = sorted({round(abs(O[k + 6]['fuse'][1] - O[k]['fuse'][1]), 3) for k in range(1, 7)})
+row('Fuses face one lane in pairs (15.1 mm centre to centre, 10 mm lane between tubes)', f'N/S fuse spacing {sp} mm', sp == [15.1])
+# Blade-tip strips on F.Cu
+def fcu_copper():
+    out = {}
+    for z in b.Zones():
+        if z.GetIsRuleArea() or not z.IsOnLayer(pcb.F_Cu): continue
+        out.setdefault(z.GetNetname(), []).append(fshape(z, pcb.F_Cu))
+    for t in b.GetTracks():
+        if t.Type() == pcb.PCB_TRACE_T and t.GetLayer() == pcb.F_Cu:
+            seg = LineString([(mm(t.GetStart().x), mm(t.GetStart().y)), (mm(t.GetEnd().x), mm(t.GetEnd().y))])
+            out.setdefault(t.GetNetname(), []).append(seg.buffer(mm(t.GetWidth()) / 2))
+    return {n: unary_union(v) for n, v in out.items()}
+cu = fcu_copper()
+bad = []; own = 0
+vias = [(pxy(v), mm(v.GetWidth()) / 2) for v in b.GetTracks() if v.Type() == pcb.PCB_VIA_T]
+for k in O:
+    x, y, r = O[k]['fuse']
+    for j in (1, 2):
+        cx_ = pxy(pads(f'XF_X30_{k}_{j}')[0])[0]; sgn = 1 if cx_ > x else -1
+        strip = box(min(x + sgn * 1.5, x + sgn * 7.9), y - 0.5, max(x + sgn * 1.5, x + sgn * 7.9), y + 0.5)
+        net = pads(f'XF_X30_{k}_{j}')[0].GetNetname()
+        for n, g in cu.items():
+            a = g.intersection(strip).area
+            if n == net: own += a
+            elif a > 1e-6: bad.append((k, j, n, round(a, 3)))
+        for (vx, vy), rad in vias:
+            if Point(vx, vy).buffer(rad).intersects(strip): bad.append((k, j, 'via', (vx, vy)))
+row('Blade-tip strips (1.5..7.9 mm, 1 mm wide): F.Cu only the clip net, masked, no vias', f'{len(bad)} foreign items; own-net copper {own:.1f} mm2 over 24 strips', not bad, str(bad[:3]) if bad else 'pour, mask on, no vias or tracks')
+# D76
+ld = []
+for k in O:
+    c_ = cy(f'LED_FUSE_X30_{k}'); ld.append(round(box(*c_).distance(fuse_box(k)), 2))
+row('LED within 10 mm of its fuse outline (LED courtyard to 19.1 x 5.1 outline)', f'{min(ld)}..{max(ld)} mm', max(ld) <= 10)
+tw = sorted({round(mm(t.GetWidth()), 3) for t in b.GetTracks() if t.Type() == pcb.PCB_TRACE_T})
+tn = sorted({t.GetNetname().rsplit('_', 1)[0] for t in b.GetTracks() if t.Type() == pcb.PCB_TRACE_T})
+row('D76 parts joined by 0.3 mm tracks, not the pours (FLED nets)', f'track widths {tw}, nets {tn}; LED K and D A sit in the outlet pour, R pad 1 in VBUS_MOTOR pour', tw == [0.3] and tn == ['FLED_X30'])
+# C_BRK_BULK
+p1 = pxy(pads('C_BRK_BULK', 1)[0]); d = {r: round(math.dist(p1, LINK[r]), 2) for r in LINK}
+row('C_BRK_BULK within 30 mm of the link pads (pad 1 to pad centres)', f'PLUS {d["P_IN_PLUS"]}, MINUS {d["P_IN_MINUS"]}, MINUS_2 {d["P_IN_MINUS_2"]} mm', d['P_IN_PLUS'] <= 30 and d['P_IN_MINUS'] <= 30, 'MINUS_2 is a second ground link')
+row('C_BRK_BULK outside the 23 mm overlap strip', f'courtyard from x {cy("C_BRK_BULK")[0]:.2f}', cy('C_BRK_BULK')[0] >= STRIP - 1e-6)
+inside = sorted(r for r in fp if box(*cy(r)).intersects(box(0, 0, STRIP - 0.01, H)) and r not in LINK)
+def body_x0(r):
+    xs = [mm(g.GetBoundingBox().GetLeft()) for g in fp[r].GraphicalItems() if g.GetLayer() == pcb.F_Fab]
+    return min(xs) if xs else cy(r)[0]
+plug_in = [r for r in inside if r.startswith('J_LIMB')]
+row('Overlap strip x 0..23: only the link pads and their pours (parts by body)', f'no part body in the strip; plug bodies from x {min(body_x0(r) for r in plug_in):.2f}' if plug_in else 'none',
+    not [r for r in inside if r not in plug_in] and all(body_x0(r) >= STRIP for r in plug_in),
+    f'courtyards of {plug_in} reach x {min(cy(r)[0] for r in plug_in):.2f}: 23 + 6 x 23.5 = 164 > 163 mm' if plug_in else '')
+# Link pads
+lk = {r: tuple(round(v, 3) for v in (mm(fp[r].GetPosition().x), mm(fp[r].GetPosition().y))) for r in LINK}
+vec_ = (round(lk['P_IN_MINUS'][0] - lk['P_IN_PLUS'][0], 3), round(lk['P_IN_MINUS'][1] - lk['P_IN_PLUS'][1], 3))
+row('Link pads on one line, 23.0 mm apart, PLUS -> MINUS -> MINUS_2', f'{lk}; PLUS->MINUS {vec_}', vec_ == (0.0, -23.0) and lk['P_IN_MINUS_2'] == (11.5, 11.5))
+near = sorted(r for r in fp if r not in LINK and any(box(*cy(r)).distance(Point(*LINK[q])) < 7.5 for q in LINK))
+row('7.5 mm free round each link pad (other courtyards)', f'{near or "none"} inside 7.5 mm', not near)
+# Holes out of the 100 A copper
+hd = []
+for (hx, hy) in holes:
+    for li, l in enumerate(LAYERS):
+        for z in b.Zones():
+            if z.GetIsRuleArea() or not z.IsOnLayer(l): continue
+            g = fshape(z, l)
+            if not g.is_empty: hd.append(g.distance(Point(hx, hy)))
+row('H_BRK holes out of the 100 A copper (hole centre to nearest pour, every layer)', f'{min(hd):.2f} mm (hole radius 1.6, M3 washer radius 3.5)', min(hd) >= 3.5 - 0.01)
+# Pins 3 and 4
+pin = []
+for r in plugs:
+    for p in pads(r):
+        if p.GetNumber() in ('3', '4'):
+            pin.append(p.GetNetname().startswith('unconnected-'))
+            ps = pad_shape(p, pcb.F_Cu)
+            for li, l in enumerate(LAYERS):
+                for z in b.Zones():
+                    if z.GetIsRuleArea() or not z.IsOnLayer(l): continue
+                    g = fshape(z, l)
+                    if not g.is_empty and g.distance(ps) < (0.6 if li in (0, 5) else 0.2) - 0.005: pin.append(False)
+            pin.append(not [t for t in b.GetTracks() if t.GetNetname() == p.GetNetname()])
+row('XT30 pins 3 and 4: no net, no copper but their own pads', f'{sum(pin)}/{len(pin)} pad checks clear (pour gap >= 0.6 mm outer, 0.2 mm inner)', all(pin))
+# Exposed metal round each clip: other-net pads, holes
+md = 99; mw = ''
+exposed = [(r, p) for r in fp for p in fp[r].Pads()]
+for k in O:
+    for j in (1, 2):
+        for p in pads(f'XF_X30_{k}_{j}'):
+            ps = pad_shape(p, pcb.F_Cu)
+            for r, q in exposed:
+                if r == f'XF_X30_{k}_{j}' or q.GetNetname() == p.GetNetname(): continue
+                d_ = ps.distance(pad_shape(q, pcb.F_Cu)) if q.GetAttribute() != pcb.PAD_ATTRIB_NPTH else ps.distance(Point(*pxy(q)).buffer(mm(q.GetDrillSize().x) / 2))
+                if d_ < md: md, mw = d_, f'XF_X30_{k}_{j} to {r}.{q.GetNumber()}'
+row('Clip metal 3 mm from other metal (other-net or unconnected pads and holes, top side)', f'{md:.2f} mm ({mw})', md >= 3.0)
+# Silk inventory
+txt = [d.GetText() for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT']
+row('Silk: legend once', f"{txt.count('58 V ONLY. RS02 20 A, RS03 40 A, RS06 40 A, RS04 40 A')}x", txt.count('58 V ONLY. RS02 20 A, RS03 40 A, RS06 40 A, RS04 40 A') == 1)
+x30 = [d for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT' and d.GetText() == 'XT30']
+row('Silk: XT30 beside each outlet, 1.5 mm letters', f'{len(x30)}x, {sorted({round(mm(d.GetTextHeight()), 2) for d in x30})} mm', len(x30) == 12 and {round(mm(d.GetTextHeight()), 2) for d in x30} == {1.5})
+rects = sum(1 for d in b.GetDrawings() if d.GetClass() == 'PCB_SHAPE' and d.GetLayer() == pcb.F_SilkS and d.GetShape() == pcb.SHAPE_T_RECT)
+row('Silk: two empty tick boxes marked 20 and 40 beside each clip pair', f'{rects} boxes, {txt.count("20")}x "20", {txt.count("40")}x "40"', rects == 24 and txt.count('20') == 12 and txt.count('40') == 12)
+lit = txt.count('LIT = FUSE OPEN') + txt.count('LIT =')
+row('Silk: "LIT = FUSE OPEN" beside each LED', f'{lit} texts (one or two-line forms)', lit == 12)
+row('Silk: "POWER PINS ONLY, NO STOCK 4-WIRE LEADS" once along each outlet edge', f"{txt.count('POWER PINS ONLY,')}x (two lines each, N band of column 3, S band of column 1)", txt.count('POWER PINS ONLY,') == 2)
+sz = sorted({round(mm(d.GetTextHeight()), 2) for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT'})
+row('Silk text height >= 1.0 mm, stroke >= 0.153 mm (JLC)', f'heights {sz} mm, strokes {sorted({round(mm(d.GetTextThickness()), 3) for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT"})} mm', min(sz) >= 1.0)
+# Copper summary
+area = {}
+for z in b.Zones():
+    if z.GetIsRuleArea(): continue
+    for li, l in enumerate(LAYERS):
+        if z.IsOnLayer(l):
+            n = z.GetNetname(); n = 'VBUS_X30_k (each)' if n.startswith('VBUS_X30') else n
+            area.setdefault(n, {}).setdefault(LAYER_NAMES[li], 0.0)
+            area[n][LAYER_NAMES[li]] += fshape(z, l).area / (12 if n.startswith('VBUS_X30') else 1)
+vc = {}
+for v in b.GetTracks():
+    if v.Type() == pcb.PCB_VIA_T: vc[v.GetNetname()] = vc.get(v.GetNetname(), 0) + 1
+summary = dict(rows=rows, pour_area_mm2={n: {l: round(a) for l, a in d.items()} for n, d in area.items()}, vias=vc,
+               tracks=sum(1 for t in b.GetTracks() if t.Type() == pcb.PCB_TRACE_T))
+print(json.dumps({k: v for k, v in summary.items() if k != 'rows'}, indent=1))
+(HERE / 'rules.json').write_text(json.dumps(summary, indent=1) + '\n')

@@ -1,0 +1,42 @@
+FAIL  only the five isolators and C_Y_ISO1 cross the gap: crossing courtyards ['C_Y_ISO1', 'J_CAN5V_IN', 'U_CAN_ISO_1', 'U_CAN_ISO_2', 'U_CAN_ISO_3', 'U_CAN_ISO_4', 'U_CAN_ISO_SUP_5']; others: J_CAN5V_IN 0.32 mm2
+PASS  no copper on any layer inside the gap: 0.0000 mm2 of copper inside the gap
+PASS  J_USBC_UPSTREAM_DATA mouth at the west edge: courtyard west edge at x=0.46 mm (notes: 0.5 mm inside)
+PASS  J_USBC_DATA_15W_1 mouth at the west edge: courtyard west edge at x=0.46 mm (notes: 0.5 mm inside)
+PASS  J_USBC_DATA_15W_2 mouth at the west edge: courtyard west edge at x=0.46 mm (notes: 0.5 mm inside)
+PASS  J_UMBILICAL_LOGIC_XT60 at the north edge: courtyard north edge at y=0.10 mm
+PASS  J_ORIN_12V_XT60 at the north edge: courtyard north edge at y=0.10 mm
+PASS  oscillator 25 mm from U_BUCK_5V_BANK1: centre 42.1 mm, courtyard gap 37.5 mm
+PASS  oscillator 25 mm from U_BUCK_5V_BANK2: centre 42.1 mm, courtyard gap 36.8 mm
+PASS  oscillator 25 mm from L_BUCK5_B1: centre 33.4 mm, courtyard gap 24.0 mm
+PASS  oscillator 25 mm from L_BUCK5_B2: centre 33.7 mm, courtyard gap 22.3 mm
+FAIL  oscillator 25 mm from U_LDO_3V3_CLEAN: centre 22.8 mm, courtyard gap 15.7 mm
+FAIL  U_BUCK_5V_BANK1 10 mm from USB pairs and hub crystals: USB pair copper 1.8 mm, hub crystal 20.9 mm
+PASS  U_BUCK_5V_BANK2 10 mm from USB pairs and hub crystals: USB pair copper 21.2 mm, hub crystal 40.8 mm
+FAIL  L_BUCK5_B1 10 mm from USB pairs and hub crystals: USB pair copper 5.9 mm, hub crystal 13.6 mm
+PASS  L_BUCK5_B2 10 mm from USB pairs and hub crystals: USB pair copper 17.6 mm, hub crystal 34.5 mm
+FAIL  U_LDO_3V3_CLEAN 10 mm from USB pairs and hub crystals: USB pair copper 2.6 mm, hub crystal 33.7 mm
+PASS  Y_USB_HUB1 touches its hub: courtyard gap 0.06 mm
+PASS  Y_USB_HUB2 touches its hub: courtyard gap 0.06 mm
+PASS  5 V regulators at least 15 mm apart: 21.0 mm centre to centre
+PASS  bank 1: 100 nF input capacitor within 1.5 mm of input and ground pads: input 0.70 mm, ground 0.70 mm (pad edge to pad edge)
+PASS  bank 1: switch node on the top layer only: layers ['F.Cu'], 0 vias, copper area 75.9 mm2 incl. pads
+PASS  bank 1: thermal vias into both ground planes: 24 ground vias within 4 mm of the package
+PASS  bank 2: 100 nF input capacitor within 1.5 mm of input and ground pads: input 0.70 mm, ground 0.70 mm (pad edge to pad edge)
+PASS  bank 2: switch node on the top layer only: layers ['F.Cu'], 0 vias, copper area 63.1 mm2 incl. pads
+PASS  bank 2: thermal vias into both ground planes: 26 ground vias within 4 mm of the package
+PASS  Kelvin sense from R_ORIN_SNS pads 3/4 to U_ORIN_MON (separate nets, no copper join): ORIN_SNS_P: 3.3 mm, ORIN_SNS_N: 5.3 mm; tracks 1.68 mm apart at the closest
+PASS  seven M3 holes: 7 holes
+FAIL  H_LOGIC_HS_M3_1: copper 3 mm from the hole: 2.48 mm
+FAIL  H_LOGIC_HS_M3_5: copper 3 mm from the hole: 2.13 mm
+FAIL  H_LOGIC_HS_M3_6: copper 3 mm from the hole: 3.00 mm
+FAIL  H_LOGIC_HS_M3_3: copper 3 mm from the hole: 2.87 mm
+FAIL  H_LOGIC_HS_M3_7: copper 3 mm from the hole: 2.86 mm
+FAIL  H_LOGIC_HS_M3_4: copper 3 mm from the hole: 3.00 mm
+FAIL  H_LOGIC_HS_M3_2: copper 3 mm from the hole: 2.71 mm
+PASS  spring contacts: no via in the pad: 0 vias touching contact pads
+FAIL  U_LDO_3V3_CLEAN: 400 mm2 of copper on its tab: 26 mm2 (F.Cu + In2 pieces touching the tab or its vias)
+FAIL  U_XIAO_SUP_5: 10 mm past the antenna end free of metal and copper: region x 54.7-64.7: parts ['D_XIAO_VBUS_3', 'J_XIAO_BRK_L_2', 'J_XIAO_BRK_L_3', 'J_XIAO_BRK_R_2', 'J_XIAO_BRK_R_3', 'R_LED_CANFD1_ACT', 'R_LED_CANFD2_ACT', 'R_QWIIC_SCL_4', 'R_QWIIC_SDA_4', 'R_SYNC_2', 'R_SYNC_3', 'U_SUP_CANFD_CTRL_2'], copper 219 mm2
+FAIL  U_XIAO_1: 10 mm past the antenna end free of metal and copper: region x 56.9-66.9: parts ['D_XIAO_VBUS_1', 'J_LIMB_SWD_POGO_1', 'J_LIMB_SWD_POGO_2', 'J_XIAO_BRK_L_1', 'J_XIAO_BRK_R_1', 'TP_LOGIC_GND'], copper 220 mm2
+FAIL  U_XIAO_4: 10 mm past the antenna end free of metal and copper: region x 54.7-64.7: parts ['D_XIAO_VBUS_2', 'J_XIAO_BRK_L_1', 'J_XIAO_BRK_L_2', 'J_XIAO_BRK_R_1', 'J_XIAO_BRK_R_2', 'R_INT_CANFD_TERM_1', 'R_INT_CANFD_TERM_2', 'R_LED_SYNC_1KHZ', 'R_SYNC_1', 'R_SYNC_2'], copper 221 mm2
+FAIL  U_XIAO_2: 10 mm past the antenna end free of metal and copper: region x 56.9-66.9: parts ['D_XIAO_VBUS_2', 'J_XIAO_BRK_L_2', 'J_XIAO_BRK_R_2', 'R_QWIIC_SCL_2', 'R_SYNC_3'], copper 221 mm2
+FAIL  U_XIAO_3: 10 mm past the antenna end free of metal and copper: region x 56.9-66.9: parts ['C_LDO3V3_IN', 'C_SUP_PHY_VIO', 'D_XIAO_VBUS_3', 'J_XIAO_BRK_L_3', 'J_XIAO_BRK_R_3', 'R_QWIIC_SCL_2', 'R_QWIIC_SCL_4', 'R_QWIIC_SDA_3', 'R_SUP_CANFD2_TXD_PU', 'R_SUP_CANFD_TXD_PU', 'R_SUP_USR_BTN_PU', 'U_SUP_CANFD_CTRL_2', 'U_SUP_CANFD_PHY'], copper 219 mm2

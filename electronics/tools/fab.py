@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Export checked Gerbers, drills, JLCPCB BOM/CPL, and a one-page board summary."""
+from __future__ import annotations
+import csv, zipfile
+from common import *
+from check import check
+
+
+def fabrication(c,b):
+    folder=output(c.out/'fab'/'x').parent;gerber=folder/'gerbers';gerber.mkdir(exist_ok=True)
+    layers=','.join(LAYER_NAMES)+',F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts'
+    run(['kicad-cli','pcb','export','gerbers','--layers',layers,'--subtract-soldermask','--no-protel-ext','-o',str(gerber)+'/',c.pcb])
+    run(['kicad-cli','pcb','export','drill','--format','excellon','--excellon-units','mm','--excellon-separate-th','-o',str(gerber)+'/',c.pcb])
+    with zipfile.ZipFile(output(folder/f'{c.name}-gerbers.zip'),'w',zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(gerber.iterdir()): z.write(f,f.name)
+    offset_path=c.out/'rotation_offsets.csv'
+    if not offset_path.exists():
+        src=c.src/'rotation_offsets.csv'
+        if src.exists(): output(offset_path).write_bytes(src.read_bytes())
+        else: write_csv(offset_path,['key','offset_deg','verified','evidence'],[])
+    offsets={r['key']:r for r in rows(offset_path)}
+    groups={};cpl=[];rotation_review=[]
+    w,h=c.config['size_mm']
+    for fp in b.GetFootprints():
+        part=c.byref[fp.GetReference()]
+        if part['populate']!='1': continue
+        if not part['mpn'] or not re.fullmatch('C[0-9]+',part['lcsc']):
+            raise ValueError(f"{part['ref']}: populated part needs MPN and LCSC part number")
+        key=(part['value'],part['footprint'],part['mpn'],part['lcsc']);groups.setdefault(key,[]).append(part['ref'])
+        correction=offsets.get(part['ref'],offsets.get(part['mpn'],offsets.get(part['footprint'])))
+        delta=float(correction['offset_deg']) if correction else 0
+        if not correction or correction.get('verified')!='1': rotation_review.append(part['ref'])
+        # CPL coordinates use a bottom-left board origin with upward-positive Y.
+        x,y=mm(fp.GetPosition().x),h-mm(fp.GetPosition().y)
+        rot=fp.GetOrientationDegrees(); rot=((180-rot if fp.IsFlipped() else rot)+delta)%360
+        cpl.append([part['ref'],f'{x:.4f}mm',f'{y:.4f}mm','Bottom' if fp.IsFlipped() else 'Top',f'{rot:.3f}'])
+    write_csv(folder/f'{c.name}-bom.csv',['Comment','Designator','Footprint','LCSC Part #','Manufacturer Part #','Quantity'],[
+        [value,','.join(sorted(refs)),footprint,lcsc,mpn,len(refs)] for (value,footprint,mpn,lcsc),refs in sorted(groups.items())])
+    write_csv(folder/f'{c.name}-cpl.csv',['Designator','Mid X','Mid Y','Layer','Rotation'],sorted(cpl))
+    result=dict(parts_fitted=len(cpl),bom_lines=len(groups),rotation_review_required=rotation_review,
+                board_sha256=hashfile(c.pcb),gerber_zip_sha256=hashfile(folder/f'{c.name}-gerbers.zip'))
+    dump(folder/'manifest.json',result)
+    return folder,result
+
+
+def summary(c,checks,folder,assembly):
+    from reportlab.pdfgen import canvas
+    from reportlab.lib.pagesizes import A4
+    cv=canvas.Canvas(str(output(folder/f'{c.name}-summary.pdf')),pagesize=A4)
+    cv.setTitle(f'{c.name} board summary');cv.setAuthor('')
+    y=800
+    def line(t,size=10):
+        nonlocal y
+        cv.setFont('Helvetica',size);cv.drawString(40,y,t);y-=19
+    line(c.name+' board summary',18);y-=8
+    line(f"Board: {c.config['size_mm'][0]} x {c.config['size_mm'][1]} mm, six layers, ENIG")
+    line('Stackup request: JLC06161H-7628; 2 oz outer / 1 oz inner; 1.6 mm')
+    line('Adjusted dielectric dimensions require fabricator confirmation before ordering.')
+    line(f"Contract: {len(c.parts)} parts, {len(c.nets)} nets; fitted {assembly['parts_fitted']} parts")
+    line(f"DRC: {checks['drc_errors']} errors, {checks['drc_warnings']} warnings; unconnected {checks['unconnected']}")
+    line(f"Schematic parity issues: {checks['schematic_parity_issues']}; additional checks: {'PASS' if checks['ok'] else 'FAIL'}")
+    line('Minimum track/gap: 0.16 mm; through vias: 0.60 / 0.30 mm')
+    line('Current checks screen IPC-2221 widths; they do not qualify thermal performance.')
+    line(f"Assembly rotations needing preview review: {len(assembly['rotation_review_required'])}")
+    line('Gerber ZIP contains six copper layers, mask, paste, legend, outline and drills.')
+    line('BOM and placement files use JLCPCB column names; coordinates are in millimeters.')
+    line('CPL origin: board bottom-left. Bottom rotations: (180 - KiCad + offset) mod 360.')
+    y-=8;line('Board SHA-256:',9);line(checks['board_sha256'],8)
+    image=c.out/'top.png'
+    if image.exists(): cv.drawImage(str(image),40,85,width=510,height=350,preserveAspectRatio=True,anchor='c')
+    cv.showPage();cv.save()
+
+
+def main():
+    c=Contract(load_arg(__doc__).parse_args().board);result=check(c)
+    if not result['ok']: raise ValueError('fabrication export blocked by board checks')
+    folder,assembly=fabrication(c,c.board());summary(c,result,folder,assembly)
+    print(f'{folder.relative_to(ROOT)}: Gerbers, drills, BOM, CPL and one-page summary')
+    if assembly['rotation_review_required']: print('ROTATION REVIEW:',','.join(assembly['rotation_review_required']))
+
+if __name__=='__main__':main()

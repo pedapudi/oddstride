@@ -1,0 +1,43 @@
+# Placement notes, breakout board (motor plugs and fuses)
+
+Board 1 is two boards: the core (`../`) and this breakout (D49). This board has no small parts (D48).
+
+```pcb-layout
+{"size_mm": [163, 69]}
+```
+
+- Hand solderable (D48): through-hole parts, plus the 1206, 0805 and SOD-123 blown-fuse parts (D76), all on the top side. JLCPCB may assemble it; every fitted part has 1000 or more in stock.
+- Spokes (D48): plug, clip and capacitor pads join the pours with four spokes on every layer (in the footprints: 1.0 mm on XT30 and clips, 0.5 mm gap; 1.5 mm on C_BRK_BULK). A 60 to 80 W iron with a 3 to 5 mm chisel tip is enough; no preheater. Only the bolted link pads are solid.
+- Right-angle plugs: the mating face must sit on the board edge, facing out. The mated plug reaches about 10 mm past the edge, plus the wire bend.
+- Edges: six motor plugs on N, six on S, all XT30(2+2) (D71). The link end (W) holds P_IN_PLUS, P_IN_MINUS and P_IN_MINUS_2.
+- Overlap strip (posts only): the W end, 23 mm wide, sits under the core with a 10 mm gap. In it only the three link pads and their pours: no plug, fuse, clip, header or capacitor.
+- Put each motor fuse beside its plug. XF_X30_k_1 and XF_X30_k_2 (k = 1 to 12): clip hole rows exactly 13.5 mm apart on one line, L clip left, R clip right, closed backs outward, the fuse outline centred between them. The blade tips touch the board: under each blade (1.5 to 7.9 mm from the fuse centre, 1 mm wide) keep only that clip's own net on the top layer, covered by mask, no vias. Print one legend beside the fuses: "58 V ONLY. RS02 20 A, RS03 40 A, RS06 40 A, RS04 40 A". Fit the blade the legend gives for the motor on that outlet. Beside each clip pair print two empty tick boxes marked 20 and 40; tick the fitted rating with a paint pen when the motor is assigned (D72, Round 14). Print no other value at any clip pair. Never a 32 V blade fuse. Beside each outlet print only the plug name: XT30. Keep 3 mm to other metal; plan a cover.
+- Blown-fuse LEDs (D76): beside each clip pair, R_FUSE_X30_k (100k), LED_FUSE_X30_k and D_FUSE_X30_k on the top side, the LED within 10 mm of its fuse outline where it can be seen with the board installed, and silk "LIT = FUSE OPEN" beside each LED. R from the _1 clip (rail) side to the LED anode; LED cathode and D anode on the _2 clip (outlet) side; D cathode on the LED anode. Join them with 0.3 mm tracks, not the pours, and keep them out of the blade-tip strips. 1206, 0805 (the LED, owner exception) and SOD-123 parts, hand solderable (D48).
+- Main path: VBUS_MOTOR from P_IN_PLUS to every _1 clip, and PWR_GND from P_IN_MINUS to every plug ground pin. 100 A in total: pours on every layer.
+- Power links (D49, D54): P_IN_PLUS, P_IN_MINUS and P_IN_MINUS_2 (second ground link, D62) on one line, pad centres 23.0 mm apart, PLUS, MINUS, MINUS_2 in the same direction as P_OUT_PLUS, P_OUT_MINUS and P_OUT_MINUS_2 on the core: the same pad-to-pad vector on both layouts. Posts: an M5 x 10 brass hex standoff on the top side of each of the three pads, under the core. Cable: the same standoff on each pad as a terminal post, the lug on its top. Screw from below in both cases. Keep 7.5 mm around each pad free on both sides, and 8 mm free under the board at each pad for the screw head. The 12 vias in the pad join all layers; keep them. The link pads join the pours solid (bolted, not soldered).
+- Link screws (D54): M5 x 8 socket head (ISO 4762) at every standoff end, one flat washer ISO 7089 (10 mm) and one conical spring washer DIN 6796 (11 mm) under each head, 2 N m. Washers stay on the 14 mm pad.
+- Link cable (D54, D62), instead of the posts: a twisted bundle of three wires, one plus and two ground, each wire of the size below, one full twist per 50 mm or less (or tied together every 50 mm), 0.5 m or less lug centre to lug centre, 200 C silicone wire. Wire by robot: agile 72 A steady 8 AWG; load 100 A steady 6 AWG. Lugs: tinned copper tube, M5 hole, palm 1.0 to 2.0 mm, crimped. Tie the cable to the body within 50 mm of each lug so it never hangs on a lug. The breakout then sits on its own H_BRK holes wherever the cable reaches.
+- C_BRK_BULK: within 30 mm of the link pads, outside the overlap strip. It holds the rail at this end when a motor current stops fast (D54).
+- Print once along each outlet edge: "POWER PINS ONLY, NO STOCK 4-WIRE LEADS" (Round 14: pins 3 and 4 are open, so a stock 4-wire lead would leave its CAN pair as an open stub on the motor bus).
+- No CAN on this board (D74): pins 3 and 4 of every XT30(2+2) outlet stay unconnected, with no copper but their own pads. CAN chains through the motors from the logic board headers; the harness table is in CHANGES.md (D74).
+- Keep the H_BRK holes out of the 100 A copper. Put one within 25 mm of every plug.
+
+## Hand space (D40)
+
+- XT30: 8 mm or more between plug bodies, 23.5 mm center to center. Edge plugs are gripped from above and below: the chassis must leave 20 mm clear on each side, past the board edge.
+- Fuses: the fuse top is about 19 mm above the board. Keep 40 mm above the board free with the cover off. Keep 10 mm free beside one long side. Place them in pairs: two fuses 8.9 mm apart, then a 15.1 mm step, so every fuse has one lane. The 3.8 mm gap in a pair takes a plastic puller jaw (3 mm, guess). Pulling needs no board removal.
+- Cable room past the plug: 15 mm. Labels: beside the plug, 1.5 mm letters.
+- To take the board out: the three link screws or the three lug screws (4 mm hex key) and the H_BRK screws (2.5 mm hex key). Nothing is soldered between the boards.
+
+## Wire rule
+
+- 200 C silicone-insulated copper wire on every motor plug, by the fuse in the legend: RS02 (20 A) 14 AWG or thicker; RS03, RS06 and RS04 (40 A) 12 AWG (D71; bench: 12 AWG in the XT30(2+2) cup).
+- Motor leads (D74): power only, one fused lead per motor; harness table in CHANGES.md.
+- The motor plug takes 16 AWG or thinner by its sheet: keep the last piece short.
+
+## Link service (D54)
+
+- Motor power leads in or out only with the rail off (Round 14, D74: the motor CAN stays connected, so a live plus pin touching first charges the motor through its CAN chip).
+- Hold the post hex with an 8 mm spanner while torquing a link or lug screw, or the post turns on its other screw.
+- Battery out before any link screw or lug is touched. Unplug the motor data cables at the logic board before a link is loosened (there are two ground links, D62; loosen and torque them one at a time), and plug them in last, after both links are torqued. Never power the robot with the data cables in and a link open: with both ground links open the motor return finds the CAN wires through the motors and the logic board CAN ground.
+- After link work, before arming: drive 10 A through each link and read the drop with separate sense leads. Posts: 1.6 mV or less a link, each of the three links on its own. Cable: 10 A x (wire ohm per metre x length + 0.34 mohm) or less a conductor (8 AWG, 0.5 m: 14 mV). Repeat after the first hot runs; the board resin creeps under the washers.

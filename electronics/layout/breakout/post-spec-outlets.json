@@ -1,0 +1,63 @@
+{
+ "temperature_c": 100,
+ "ambient_c": 40,
+ "cell_mm": 0.25,
+ "plating_um": 18,
+ "via_limits_a": {
+  "0.3": 2.0,
+  "0.4": 3.0
+ },
+ "thermal": {
+  "cell_mm": 0.5,
+  "h_w_m2k": 10,
+  "k_fr4": 0.3,
+  "max_rise_c": 20
+ },
+ "dc": [
+  {
+   "net": "VBUS_X30_1",
+   "paths": [
+    {
+     "name": "outlet-1",
+     "source": [
+      "XF_X30_1_2.*"
+     ],
+     "sink": [
+      "J_LIMB_XT30_2P2_1.1"
+     ],
+     "amps": 30
+    }
+   ]
+  },
+  {
+   "net": "VBUS_X30_4",
+   "paths": [
+    {
+     "name": "outlet-4",
+     "source": [
+      "XF_X30_4_2.*"
+     ],
+     "sink": [
+      "J_LIMB_XT30_2P2_4.1"
+     ],
+     "amps": 30
+    }
+   ]
+  },
+  {
+   "net": "VBUS_X30_7",
+   "paths": [
+    {
+     "name": "outlet-7",
+     "source": [
+      "XF_X30_7_2.*"
+     ],
+     "sink": [
+      "J_LIMB_XT30_2P2_7.1"
+     ],
+     "amps": 30
+    }
+   ]
+  }
+ ]
+}

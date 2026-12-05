@@ -1,0 +1,195 @@
+{
+  "size_mm": [
+    142.0,
+    76.0
+  ],
+  "isolation": [
+    {
+      "rect_mm": [
+        34.650000000000006,
+        0,
+        37.25,
+        8.4
+      ],
+      "domains": [
+        [
+          "PWR_GND",
+          "VBAT_AUX",
+          "ISO_VINN",
+          "LINK_LOOP",
+          "+5V_LINK",
+          "PDN_PRI_*",
+          "AUX_EN"
+        ],
+        [
+          "LOGIC_*",
+          "+12V_*",
+          "PDN_ISO_*",
+          "PDN_ISOB_*",
+          "PDN_PD*",
+          "FAN*",
+          "NOCTUA_*",
+          "USB*",
+          "IMON*",
+          "CUT_REF",
+          "LED_12V_A"
+        ]
+      ],
+      "min_mm": 2.5
+    },
+    {
+      "rect_mm": [
+        34.25,
+        8.4,
+        37.650000000000006,
+        76.0
+      ],
+      "domains": [
+        [
+          "PWR_GND",
+          "VBAT_AUX",
+          "ISO_VINN",
+          "LINK_LOOP",
+          "+5V_LINK",
+          "PDN_PRI_*",
+          "AUX_EN"
+        ],
+        [
+          "LOGIC_*",
+          "+12V_*",
+          "PDN_ISO_*",
+          "PDN_ISOB_*",
+          "PDN_PD*",
+          "FAN*",
+          "NOCTUA_*",
+          "USB*",
+          "IMON*",
+          "CUT_REF",
+          "LED_12V_A"
+        ]
+      ],
+      "min_mm": 2.5
+    }
+  ],
+  "bridges": [
+    "U_PDN_I2C_ISO",
+    "U_ISO_12V"
+  ],
+  "zones": [],
+  "keepouts": [
+    {
+      "name": "H_MOUNT_1 copper keepout",
+      "rect_mm": [
+        -0.6,
+        -0.6,
+        8.6,
+        8.6
+      ]
+    },
+    {
+      "name": "H_MOUNT_2 copper keepout",
+      "rect_mm": [
+        -0.6,
+        67.4,
+        8.6,
+        76.6
+      ]
+    },
+    {
+      "name": "H_MOUNT_3 copper keepout",
+      "rect_mm": [
+        75.4,
+        -1.1,
+        84.6,
+        8.1
+      ]
+    },
+    {
+      "name": "H_MOUNT_4 copper keepout",
+      "rect_mm": [
+        110.4,
+        67.9,
+        119.6,
+        77.1
+      ]
+    },
+    {
+      "name": "H_MOUNT_5 copper keepout",
+      "rect_mm": [
+        105.4,
+        -0.6,
+        114.6,
+        8.6
+      ]
+    },
+    {
+      "name": "H_MOUNT_6 copper keepout",
+      "rect_mm": [
+        133.4,
+        42.2,
+        142.6,
+        51.4
+      ]
+    }
+  ],
+  "bom_from_footprint": true,
+  "extra_rules": [
+    "(rule \"58.8 V spacing, outer\" (layer outer) (condition \"A.Net != B.Net && (A.NetName == 'VBAT_AUX' || A.NetName == 'ISO_VINN' || B.NetName == 'VBAT_AUX' || B.NetName == 'ISO_VINN')\") (constraint clearance (min 0.6mm)))"
+  ],
+  "close": [
+    {
+      "ref": "C_PD1_HF",
+      "target": "U_PDN_PD_1",
+      "pad": "1",
+      "max_mm": 5.0
+    },
+    {
+      "ref": "C_PD1_IN1",
+      "target": "U_PDN_PD_1",
+      "pad": "1",
+      "max_mm": 5.0
+    },
+    {
+      "ref": "C_PD1_O3",
+      "target": "U_PDN_PD_1",
+      "pad": "3",
+      "max_mm": 5.0
+    },
+    {
+      "ref": "C_PD1_O2",
+      "target": "U_PDN_PD_1",
+      "pad": "3",
+      "max_mm": 5.0
+    },
+    {
+      "ref": "C_PD2_HF",
+      "target": "U_PDN_PD_2",
+      "pad": "1",
+      "max_mm": 5.0
+    },
+    {
+      "ref": "C_PD2_IN1",
+      "target": "U_PDN_PD_2",
+      "pad": "1",
+      "max_mm": 5.0
+    },
+    {
+      "ref": "C_PD2_O3",
+      "target": "U_PDN_PD_2",
+      "pad": "3",
+      "max_mm": 5.0
+    },
+    {
+      "ref": "C_PD2_O2",
+      "target": "U_PDN_PD_2",
+      "pad": "3",
+      "max_mm": 5.0
+    },
+    {
+      "ref": "C_EMC2302_DEC",
+      "target": "U_PDN_FAN_CTRL",
+      "pad": "21",
+      "max_mm": 4.5
+    }
+  ]
+}

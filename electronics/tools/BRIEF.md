@@ -1,0 +1,16 @@
+# Build the KiCad generator and direct router
+
+RULES: **Write only inside this folder (electronics/tools). Do not change or delete anything elsewhere. No commits, pushes, sudo, git state changes.** Do not delegate further. No assistant attribution anywhere. The repository is public: no personal data.
+
+Read first: ../CONTRACT.md (your input format), ../source/architecture-v8.6.md sections 3-7, ../reviews/, and /home/sunil/git/wbws-paw60/pcb/{gridroute,route,validate,fab}.py (the owner's own two-layer direct router; reuse ideas and code). The two boards (6 layers, about 95x78 and 100x76 mm, about 130 and 250 parts) are being corrected by others right now, so their contract files appear during your work. Build and test with your own fixture boards first; include one 6-layer fixture of at least 120 parts and 200 nets, with an isolation gap, pours, differential pairs, fine-pitch QFN and through-hole connectors. If ../pdn/netlist.csv and ../logic/netlist.csv become complete, try those too (write trial output in this folder).
+
+KiCad 9.0.8, system python3 with pcbnew, kicad-cli, g++ and cmake, 24 cores. Make a venv here (--system-site-packages) for pip packages. Do NOT use freerouting: it is too slow. Write the router's hot loop in C++.
+
+Deliver, with a short README.md:
+1. `gen.py <board>`: contract files to a KiCad project: .kicad_pro with net classes and design rules, schematic grouped in sheets by subsystem (symbols may be generated boxes, but every pin number and name must be present, and the schematic netlist must match netlist.csv exactly; check with kicad-cli sch export netlist), and .kicad_pcb with all footprints, nets, board outline, stackup (JLC06161H-7628 2 oz outer / 1 oz inner), layers, zones.
+2. `place.py`: places subsystems as local groups. Connectors on their edges, decoupling parts beside their pins, hot loops tight, isolation gap kept clear. Initial automatic placement plus a hand-editable file of positions (x, y, rotation, side) that always wins. Overlap and courtyard checks and a wire-length score. Render board images with kicad-cli so a person or agent can look at them.
+3. `route.py`: order is differential pairs, sensitive, power pours and planes, then the rest. Multi-layer A* with via cost, clearance classes, pad-escape for 0.4-0.5 mm pitch, length-matched pairs where asked, and rip-up-and-retry. Respects isolation gaps on every layer. Every unrouted connection is listed, never hidden. Goal: 100% routed on the fixtures in under 15 minutes.
+4. `check.py`: kicad-cli DRC with parity on, plus checks: no unconnected items, isolation distance on all layers, pour width against current, every pad net equals netlist.csv, courtyard overlaps, JLCPCB 6-layer limits (2 oz outer: confirm the minimum track and gap on JLCPCB's public capabilities page and cite it). Must fail loudly on a board you break on purpose; test that.
+5. `fab.py`: Gerbers, drills, BOM and pick-and-place files in JLCPCB form, including rotation offsets handling, and a 1-page board summary.
+
+Final message, under 400 words: what exists, fixture results (parts, nets, routed %, DRC counts, time), known limits, exact commands. Report failures plainly. Do not weaken a rule or exclude a DRC error to get a pass.

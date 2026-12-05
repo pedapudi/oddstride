@@ -1,0 +1,26 @@
+{
+  "size_mm": [
+    91.0,
+    69.0
+  ],
+  "zones": [],
+  "bom_from_footprint": true,
+  "extra_rules": [
+    "(rule \"58.8 V spacing, outer\" (layer outer) (condition \"A.Net != B.Net && A.NetName != 'unconnected-*' && B.NetName != 'unconnected-*'\") (constraint clearance (min 0.6mm)))",
+    "(rule \"open pins, outer\" (layer outer) (condition \"A.NetName == 'unconnected-*' && B.NetName != 'unconnected-*'\") (constraint clearance (min 0.6mm)))"
+  ],
+  "close": [
+    {
+      "ref": "C_BRK_BULK",
+      "target": "P_IN_PLUS",
+      "pad": "1",
+      "max_mm": 30
+    },
+    {
+      "ref": "C_BRK_BULK",
+      "target": "P_IN_MINUS",
+      "pad": "1",
+      "max_mm": 30
+    }
+  ]
+}

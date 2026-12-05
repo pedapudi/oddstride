@@ -1,0 +1,10 @@
+Breakout (Board 1 breakout) link pads. FINAL as of 17:48 on 2026-12-04 (net order revised once at 17:48, before the core had placed anything; coordinates unchanged since 17:24). Will not change again.
+Board: 163 x 69 mm, KiCad coordinates, origin at the NW corner (0,0), x east, y south (down). SE corner (163,69).
+Link edge: W (x = 0). Overlap strip x = 0 to 23 mm.
+P_IN_PLUS    centre (11.5, 57.5)   (S end)
+P_IN_MINUS   centre (11.5, 34.5)   (middle)
+P_IN_MINUS_2 centre (11.5, 11.5)   (N end)
+Line along y (N-S) at x = 11.5. Pad-to-pad vector PLUS -> MINUS = (0, -23.0) mm in KiCad coordinates (toward N, i.e. decreasing y); MINUS -> MINUS_2 = (0, -23.0).
+Core must use the same vector: P_OUT_PLUS -> P_OUT_MINUS = (0, -23.0), P_OUT_MINUS -> P_OUT_MINUS_2 = (0, -23.0), same board orientation (no rotation, no flip).
+Pads 14 mm, 7.5 mm keep-free radius around each centre.
+Reason for the 17:48 order change: C_BRK_BULK must sit within 30 mm of the link pads outside the strip; the only spot that also keeps every fuse's 10 mm lane is the SW of the plug field, so P_IN_PLUS moved to the S end.

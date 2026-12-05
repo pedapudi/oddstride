@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(direct_router LANGUAGES CXX)
+add_library(direct_router SHARED router.cpp)
+target_compile_features(direct_router PRIVATE cxx_std_17)
+target_compile_options(direct_router PRIVATE -O3 -Wall -Wextra -Wpedantic)

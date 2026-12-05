@@ -1,0 +1,10 @@
+class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,impedance_ohm,notes
+MAIN,VBAT_RAW VBAT_PROT HS_DRAIN_NODE VBUS_MOTOR,100,0.3,0.2,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; the main path needs about 57 mm of 2 oz outer copper in total for 20 K (IPC-2221), so pours on all layers; keep 0.5 mm spacing where free; heat is not simulated"
+GNDMAIN,PWR_GND,100,0.25,0.2,0.4,0.8,plane,,,track_mm is the narrowest pad to reach; continuous plane; the return from the motors to J_BAT carries 100 A; keep 0.5 mm spacing where free
+LIMB_XT30,VBUS_X30_*,30,2.9,0.5,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; 30 A outlet class (25.7 A steady is one RS04, upper estimate with +10 %); needs about 10.7 mm of 2 oz outer copper for 20 K"
+BRAKE,BRAKE_POS BRAKE_DRAIN,27.3,0.8,0.4,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; 27.3 A braking; needs about 9.4 mm of 2 oz outer copper for 20 K
+AUX,VBAT_AUX,30,0.6,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; behind the 20 A link fuse (D72; class kept at 30 A) (load 11.6 A); needs about 10.7 mm of 2 oz outer copper for 20 K
+PCH,PCH_DRAIN,24.8,0.8,0.4,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; 24.8 A for 0.25 s at most (58.8 V on four 9.5 ohm in parallel; shorted rail); pulse: 3 mm or more of 2 oz copper; 10 vias or more at each layer change
+V5,+5V_PRI +5V_LINK CAN_5V,1,0.25,0.2,0.3,0.6,track,,,track_mm is the narrowest pad to reach; use 0.8 mm where there is room
+CAN,CAN*_H_PDN CAN*_L_PDN,0.1,0.2,0.2,0.3,0.6,track,CAN,120,route each pair together
+SIG,*,0.2,0.2,0.2,0.3,0.6,track,,,everything else

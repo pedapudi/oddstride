@@ -1,0 +1,177 @@
+{
+ "rows": [
+  {
+   "rule": "XT30 plugs: three on N, three on S, centre to centre (rule 23.5 mm)",
+   "value": "[23.5] mm",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "XT30 courtyards inside the board, side by side",
+   "value": "courtyard gaps 0.01..0.01 mm; first/last x 20.16/91.00",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "XT30 mating face at the board edge, facing out",
+   "value": "face 0.5..0.5 mm inside the N/S edge",
+   "ok": true,
+   "note": "courtyard reaches 0.5 mm past the face; the mated plug overhangs"
+  },
+  {
+   "rule": "H_BRK hole within 25 mm of every plug (courtyard centre to hole)",
+   "value": "worst 18.7 mm (J_LIMB_XT30_2P2_1); 6 holes",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Clip hole rows 13.5 mm apart on one line, fuse centred",
+   "value": "[13.5] mm",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "L clip left, R clip right in the clip frame (closed backs outward)",
+   "value": "L = _1 rail, R = _2 outlet in each pair",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Every fuse has a 10 mm finger lane along one long side",
+   "value": "6/6 fuses",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Fuses face one lane in pairs (15.1 mm centre to centre, 10 mm lane between tubes)",
+   "value": "N/S fuse spacing [15.1] mm",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Blade-tip strips (1.5..7.9 mm, 1 mm wide): F.Cu only the clip net, masked, no vias",
+   "value": "0 foreign items; own-net copper 59.0 mm2 over 24 strips",
+   "ok": true,
+   "note": "pour, mask on, no vias or tracks"
+  },
+  {
+   "rule": "LED within 10 mm of its fuse outline (LED courtyard to 19.1 x 5.1 outline)",
+   "value": "1.26..7.06 mm",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "D76 parts joined by 0.3 mm tracks, not the pours (FLED nets)",
+   "value": "track widths [0.3], nets ['FLED_X30']; LED K and D A sit in the outlet pour, R pad 1 in VBUS_MOTOR pour",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "C_BRK_BULK within 30 mm of the link pads (pad 1 to pad centres)",
+   "value": "PLUS 15.84, MINUS 18.89, MINUS_2 39.0 mm",
+   "ok": true,
+   "note": "MINUS_2 is a second ground link"
+  },
+  {
+   "rule": "C_BRK_BULK outside the link strip",
+   "value": "courtyard from x 21.51",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Link strip x 0..20.1: only the link pads and their pours (parts by body)",
+   "value": "none",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Link pads on one line, 23.0 mm apart, PLUS -> MINUS -> MINUS_2",
+   "value": "{'P_IN_MINUS_2': (12.6, 11.5), 'P_IN_MINUS': (12.6, 34.5), 'P_IN_PLUS': (12.6, 57.5)}; PLUS->MINUS (0.0, -23.0)",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "7.5 mm free round each link pad (other courtyards)",
+   "value": "none inside 7.5 mm",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "H_BRK holes out of the 100 A copper (hole centre to nearest pour, every layer)",
+   "value": "3.50 mm (hole radius 1.6, M3 washer radius 3.5)",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "XT30 pins 3 and 4: no net, no copper but their own pads",
+   "value": "24/24 pad checks clear (pour gap >= 0.6 mm outer, 0.2 mm inner)",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Clip metal 3 mm from other metal (other-net or unconnected pads and holes, top side)",
+   "value": "2.89 mm (XF_X30_4_2 to R_FUSE_X30_4.1)",
+   "ok": false,
+   "note": ""
+  },
+  {
+   "rule": "Silk: legend once",
+   "value": "1x",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Silk: XT30 beside each outlet, 1.5 mm letters",
+   "value": "6x, [1.5] mm",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Silk: two empty tick boxes marked 20 and 40 beside each clip pair",
+   "value": "12 boxes, 6x \"20\", 6x \"40\"",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Silk: \"LIT = FUSE OPEN\" beside each LED",
+   "value": "6 texts (one or two-line forms)",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Silk: \"POWER PINS ONLY, NO STOCK 4-WIRE LEADS\" once along each outlet edge",
+   "value": "2x (two lines each, N band of column 1, S band of column 1)",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "rule": "Silk text height >= 1.0 mm, stroke >= 0.153 mm (JLC)",
+   "value": "heights [1.0, 1.5] mm, strokes [0.16, 0.2] mm",
+   "ok": true,
+   "note": ""
+  }
+ ],
+ "pour_area_mm2": {
+  "VBUS_X30_k (each)": {
+   "F.Cu": 183,
+   "B.Cu": 188
+  },
+  "PWR_GND": {
+   "F.Cu": 2510,
+   "B.Cu": 2563,
+   "In1.Cu": 5248,
+   "In3.Cu": 5248
+  },
+  "VBUS_MOTOR": {
+   "F.Cu": 1508,
+   "B.Cu": 1548,
+   "In2.Cu": 5040,
+   "In4.Cu": 5040
+  }
+ },
+ "vias": {
+  "PWR_GND": 111,
+  "VBUS_MOTOR": 60
+ },
+ "tracks": 16
+}

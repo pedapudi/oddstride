@@ -1,0 +1,11 @@
+class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,impedance_ohm,notes
+GNDMAIN,PWR_GND,15,0.6,0.2,0.4,0.8,plane,,,"track_mm is the narrowest pad to reach; 12 V supply return 11.6 A, up to 15 A at the link fuse; needs about 4.1 mm of 2 oz outer copper for 20 K; keep 0.5 mm spacing where free"
+AUX,VBAT_AUX ISO_VINN,30,1.75,0.4,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; behind the 20 A link fuse (D72; class kept at 30 A) (load 11.6 A); needs about 10.7 mm of 2 oz outer copper for 20 K"
+SUP12,+12V_SUP,26,0.24,0.2,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; all 12 V loads: 24.75 A; supply trips from 26 A; needs about 8.8 mm of 2 oz outer copper for 20 K"
+OUT12,+12V_LOGIC,17.5,0.24,0.2,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; logic outlet at its limiter top; needs about 5.1 mm of 2 oz outer copper for 20 K"
+USB12,+12V_USBC PDN_PD*_SW1 PDN_PD*_SW2,6,0.3,0.2,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; USB-C branch limit 5.97 A; needs about 1.2 mm of 2 oz outer copper for 20 K"
+PDOUT,PDN_PD*_VBUS PDN_PD*_VOUT,4,0.3,0.2,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; 3 A per port, 3.3 A at the limit error; needs about 0.7 mm of 2 oz outer copper for 20 K"
+FAN12,FAN*_12V,4,0.3,0.2,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; 3 A load, 3.9 A at each fan limit; needs about 0.7 mm of 2 oz outer copper for 20 K"
+LGND,LOGIC_GND,26,0.24,0.2,0.4,0.8,plane,,,"track_mm is the narrowest pad to reach; own island; no overlap with PWR_GND; 26 A only between the supply output and the plugs"
+V5,+5V_LINK,1,0.6,0.2,0.3,0.6,track,,,"track_mm is the narrowest pad to reach; use 0.8 mm where there is room"
+SIG,*,0.2,0.2,0.2,0.3,0.6,track,,,everything else

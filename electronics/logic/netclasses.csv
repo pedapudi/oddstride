@@ -1,0 +1,40 @@
+class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,impedance_ohm,notes
+GND,LOGIC_GND,15,0.3,0.16,0.3,0.6,plane,,,L2 and L5; split at the isolation gap
+ISO_GND,CAN_ISO_GND,0.5,0.3,0.16,0.3,0.6,plane,,,Only on the isolated side
+P12V,+12V_LOGIC,14,1.2,0.16,0.3,0.6,pour,,,
+P12V_ORIN,+12V_ORIN_IN +12V_ORIN_SNS +12V_ORIN_OUT,7.1,2.0,0.16,0.3,0.6,pour,,,"Jetson: 6.28 A steady, 7.02 A for under 1.3 ms"
+P12V_SCREW,+12V_SCREW,1.5,0.8,0.16,0.3,0.6,pour,,,
+P5V,+5V_SYS,5,1.0,0.16,0.3,0.6,pour,,,Five proposed 20 mA expansion loads share the upstream 12 V allocation. Fault protection pending.
+P5V_B2,+5V_USBC_BANK2,9,2.0,0.16,0.3,0.6,pour,,,
+P5V_SBC,+5V_SBC_HDR USB_HOST_VBUS_RAW,4,1.0,0.16,0.3,0.6,pour,,,
+P5V_PORT,USBC_DATA_15W_1_VBUS USBC_DATA_15W_2_VBUS,4.6,0.8,0.16,0.3,0.6,pour,,,
+P5V_AUX,+5V_AUX LIPO_IN LIPO_UPS_VBAT_BUS,1.5,0.8,0.16,0.3,0.6,pour,,,
+SW,BUCK5_B1_SW BUCK5_B2_SW,13.5,2.0,0.16,0.3,0.6,pour,,,Smallest area that carries the current; F.Cu only
+P3V3,+3V3_CLEAN,1,0.55,0.16,0.3,0.6,pour,,,
+P5V_ISO,+5V_CAN_ISO_BUS,0.9,0.4,0.16,0.3,0.6,pour,,,Four-wire GH4 inlet. Size current transitions for the upstream limit.
+PMOD,XIAO*_VBUS_5V_IN XIAO_SUP_VBUS_5V_IN XIAO*_3V3_LOCAL* XIAO_SUP_3V3_LOCAL,0.5,0.4,0.16,0.3,0.6,track,,,
+USBS,USB_UP_DP_CONN USB_UP_DN_CONN,0.05,0.2,0.16,0.3,0.6,track,,,"12 Mbit/s, or a connector stub under 9 mm: route side by side, pair rule not needed"
+USB,HUB1_UP_DP HUB1_UP_DM,0.05,0.25,0.16,0.3,0.6,track,USBUP_H,90,480 Mbit/s: route as a pair; confirm width with the fab calculator
+USB,HUB_CASCADE2_DP HUB_CASCADE2_DM,0.05,0.25,0.16,0.3,0.6,track,USBCASC,90,480 Mbit/s: route as a pair; confirm width with the fab calculator
+USBS,XIAO_SUP_USB_DP XIAO_SUP_USB_DM,0.05,0.2,0.16,0.3,0.6,track,,,"12 Mbit/s, or a connector stub under 9 mm: route side by side, pair rule not needed"
+USBS,HUB2_SUP_DP HUB2_SUP_DM,0.05,0.2,0.16,0.3,0.6,track,,,"12 Mbit/s, or a connector stub under 9 mm: route side by side, pair rule not needed"
+USBS,XIAO1_USB_DP XIAO1_USB_DM,0.05,0.2,0.16,0.3,0.6,track,,,"12 Mbit/s, or a connector stub under 9 mm: route side by side, pair rule not needed"
+USBS,XIAO2_USB_DP XIAO2_USB_DM,0.05,0.2,0.16,0.3,0.6,track,,,"12 Mbit/s, or a connector stub under 9 mm: route side by side, pair rule not needed"
+USBS,XIAO3_USB_DP XIAO3_USB_DM,0.05,0.2,0.16,0.3,0.6,track,,,"12 Mbit/s, or a connector stub under 9 mm: route side by side, pair rule not needed"
+USBS,XIAO4_USB_DP XIAO4_USB_DM,0.05,0.2,0.16,0.3,0.6,track,,,"12 Mbit/s, or a connector stub under 9 mm: route side by side, pair rule not needed"
+USBS,USBC_15W_1_DP_CONN USBC_15W_1_DN_CONN,0.05,0.2,0.16,0.3,0.6,track,,,"12 Mbit/s, or a connector stub under 9 mm: route side by side, pair rule not needed"
+USBS,USBC_15W_2_DP_CONN USBC_15W_2_DN_CONN,0.05,0.2,0.16,0.3,0.6,track,,,"12 Mbit/s, or a connector stub under 9 mm: route side by side, pair rule not needed"
+USB,USB_EXP1_DP USB_EXP1_DM,0.05,0.25,0.16,0.3,0.6,track,USBE1H,90,480 Mbit/s: route as a pair; confirm width with the fab calculator
+USB,USB_EXP2_DP USB_EXP2_DM,0.05,0.25,0.16,0.3,0.6,track,USBE2H,90,480 Mbit/s: route as a pair; confirm width with the fab calculator
+CAN,XIAO_INTERNAL_CANFD2_H XIAO_INTERNAL_CANFD2_L,0.12,0.2,0.16,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN_STAR_12_H CAN_STAR_12_L CAN_STAR_12_SPARE,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN_STAR_34_H CAN_STAR_34_L,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN1_H_RAW CAN1_L_RAW,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN2_H_RAW CAN2_L_RAW,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN3_H_RAW CAN3_L_RAW,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN4_H_RAW CAN4_L_RAW,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN1_H_OUT CAN1_L_OUT,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN2_H_OUT CAN2_L_OUT,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN3_H_OUT CAN3_L_OUT,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+CAN,CAN4_H_OUT CAN4_L_OUT,0.12,0.2,0.2,0.3,0.6,track,,,"Route side by side. Runs are short next to a 5 Mbit/s edge, and have several branches"
+Default,*,0.1,0.16,0.16,0.3,0.6,track,,,

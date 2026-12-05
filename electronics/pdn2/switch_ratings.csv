@@ -1,0 +1,26 @@
+ref,part,kind,switches,i_cont_a,i_peak_a,t_peak_s,v_max_v,rating_a,rating_v,rating_note,margin,target,heat_w,heat_note,evidence,result
+J_UMBILICAL_PDN_XT60,XT60PW-F,connector,12 V logic feed,14.55,20,60,13.2,30,500,30 A,2.06,2,0.27,both contacts,XT60PW-F sheet C428722,PASS
+Q_FAN_1,MMBTA42,signal,fan PWM line,0.005,0.005,1,5.25,0.3,300,MMBTA42,60.0,1.5,0.0,signal,fan pull-up 5 mA at 5.25 V,PASS
+Q_FAN_2,MMBTA42,signal,fan PWM line,0.005,0.005,1,5.25,0.3,300,MMBTA42,60.0,1.5,0.0,signal,fan pull-up 5 mA at 5.25 V,PASS
+Q_FAN_I_1,MMBTA42,signal,base of Q_FAN_1,0.001,0.001,1,3.6,0.3,300,MMBTA42,300.0,1.5,0.0,signal,0.8 mA from 3.6 V through 4.7k,PASS
+Q_FAN_I_2,MMBTA42,signal,base of Q_FAN_2,0.001,0.001,1,3.6,0.3,300,MMBTA42,300.0,1.5,0.0,signal,0.8 mA from 3.6 V through 4.7k,PASS
+J_PDN_NOCTUA_FAN_1,470531000,connector,fan header,3,4,1,13.2,4,250,"4 A with 22 AWG wire, 3 A with 28 AWG",1.33,2,0.18,both contacts,"Molex PS-47053-001 (search summary, not opened)",BELOW_TARGET
+J_PDN_NOCTUA_FAN_2,470531000,connector,fan header,3,4,1,13.2,4,250,"4 A with 22 AWG wire, 3 A with 28 AWG",1.33,2,0.18,both contacts,"Molex PS-47053-001 (search summary, not opened)",BELOW_TARGET
+J_LINK,DLL-5569-16AW,connector,feed to board 2: 12 V supply,11.52,15,60,58.8,25,300,"five contacts at 5 A each (maker says 9 A; 5 A per contact in a full housing is our guess, NOT VERIFIED)",2.17,2,0.4,"estimate, both poles",DLL-5569-16AW datasheet C22365661 p3 and p17,PASS
+U_USBC_EFUSE,TPS25970ARPWR,fuse,USB-C ports; limit 5.02 to 5.97 A,5.02,5.97,60,13.2,7,23,7 A continuous,1.39,1,0.4,2x2 mm; board copper,TPS2597 datasheet C5219036,PASS
+U_FAN_EFUSE_1,TPS259470ARPWR,fuse,one fan; limit 3.19 to 3.99 A,3,3.99,60,13.2,5.5,23,6 A part,1.83,1,0.4,2x2 mm; board copper,TPS25947 datasheet C3662799,PASS
+U_FAN_EFUSE_2,TPS259470ARPWR,fuse,one fan; limit 3.19 to 3.99 A,3,3.99,60,13.2,5.5,23,6 A part,1.83,1,0.4,2x2 mm; board copper,TPS25947 datasheet C3662799,PASS
+Q_FAN_T_1,BSS138,signal,fan speed signal,0.001,0.001,60,13.2,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_FAN_T_2,BSS138,signal,fan speed signal,0.001,0.001,60,13.2,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD1_SDA,BSS138,signal,USB-C control signal,0.001,0.001,60,5.5,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD1_SCL,BSS138,signal,USB-C control signal,0.001,0.001,60,5.5,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD2_SDA,BSS138,signal,USB-C control signal,0.001,0.001,60,5.5,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD2_SCL,BSS138,signal,USB-C control signal,0.001,0.001,60,5.5,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_BRICK,IPT015N10N5,fet,12 V supply input return,11.6,15,60,75,243,100,243 A at Tc 100 C; pulse 1200 A,20.95,1.5,0.34,1.7x hot resistance,C108964 datasheet p3,PASS
+U_LOGIC_EFUSE,TPS259827ONRGER,fuse,12 V feed to the logic board; limit 13.8 to 17.5 A,13.6,17.5,60,13.2,15,24,15 A continuous,1.1,1,0.83,4.5 mohm hot; board copper,TPS25982 datasheet C2155765 p5-6,PASS
+Q_USB_CC1,BSS138,signal,USB-C control signal,0.001,0.001,60,13.2,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_USB_CC2,BSS138,signal,USB-C control signal,0.001,0.001,60,13.2,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD1_CC1,2N7002DW-7-F,signal,USB-C control signal; blocks a short to 24.6 V,0.035,0.035,60,24.6,0.23,60,230 mA 60 V,6.57,1.5,0.0,signal,C83571 JLC listing,PASS
+Q_PD1_CC2,2N7002DW-7-F,signal,USB-C control signal; blocks a short to 24.6 V,0.035,0.035,60,24.6,0.23,60,230 mA 60 V,6.57,1.5,0.0,signal,C83571 JLC listing,PASS
+Q_PD2_CC1,2N7002DW-7-F,signal,USB-C control signal; blocks a short to 24.6 V,0.035,0.035,60,24.6,0.23,60,230 mA 60 V,6.57,1.5,0.0,signal,C83571 JLC listing,PASS
+Q_PD2_CC2,2N7002DW-7-F,signal,USB-C control signal; blocks a short to 24.6 V,0.035,0.035,60,24.6,0.23,60,230 mA 60 V,6.57,1.5,0.0,signal,C83571 JLC listing,PASS

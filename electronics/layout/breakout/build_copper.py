@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Add the breakout copper, rule areas, indicator tracks and silk to the placed board (after gen.py and place.py).
+
+Layers: F.Cu and B.Cu carry VBUS_MOTOR, PWR_GND and the twelve outlet pours side by side; In1.Cu and In3.Cu are
+PWR_GND planes, In2.Cu and In4.Cu VBUS_MOTOR planes. Run from electronics/tools with the tool environment.
+"""
+import math, sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+TOOLS = HERE.parent.parent / 'tools'
+sys.path.insert(0, str(HERE)); sys.path.insert(0, str(TOOLS))
+from geometry import *
+from common import Contract, LAYERS, nm, mm, vec, fill, render
+import pcbnew as pcb
+from shapely.geometry import box, Point, Polygon, MultiPolygon, LineString
+from shapely.ops import unary_union
+from shapely import affinity
+
+GAP = 0.6          # copper gap between different nets on the outer layers (58.8 V)
+HOLE_KEEP = 3.5    # copper-free radius round each H_BRK hole, every layer (M3 head 5.5 mm and washer)
+VIA = (0.8, 0.4)   # MAIN / GNDMAIN via
+TRACK = 0.3        # indicator tracks (D76)
+B = box(0, 0, W, H)
+
+
+def mirror(g, c):
+    return affinity.scale(g, -1, -1, origin=(c, H / 2))
+
+
+def regions():
+    """Return {net: geometry} for the outer layers, before the gaps are cut."""
+    R = {}
+    def add(net, g): R[net] = unary_union([R.get(net, Polygon()), g])
+    c0 = COLS[0]; xr0 = round((COLS[0] + COLS[1]) / 2, 4)
+    # W end and column 0 (both column 0 fuses rot 0; cap SW; PLUS at the S end).
+    # W end: GND round P_IN_MINUS stops 7.5 mm below its centre, so VBUS from P_IN_PLUS enters column 0 over a 7.7 mm front.
+    add('PWR_GND', unary_union([box(0, 0, xr0, 10.2), box(0, 0, c0 + 1.47, 15.6), box(0, 15.6, 20.3, 42.0),
+                                box(c0 - 1.47, 54.75, xr0, H), box(21.83, 58.8, xr0, H)]))
+    add('VBUS_MOTOR', unary_union([box(20.3, 15.6, c0, 50.3), box(c0, 23.6, xr0, 30.5),
+                                   box(0, 42.0, 20.3, 50.3), box(0, 50.3, 24.5, 58.8), box(0, 58.8, 21.83, H)]))
+    add('VBUS_X30_1', unary_union([box(c0 + 1.47, 10.2, xr0, 15.6), box(c0, 15.6, xr0, 23.6)]))
+    add('VBUS_X30_7', unary_union([box(c0, 30.5, xr0, 50.3), box(24.5, 50.3, xr0, 54.75), box(24.5, 54.75, c0 - 1.47, 58.8)]))
+    for j in range(1, 6):
+        c = COLS[j]; xl, xr = round(c - PITCH / 2, 4), round(c + PITCH / 2, 4)
+        if j == 5: xr = W
+        # N band: the indicator group's outlet pads (LED K, D A) sit in the outlet pour, R pad 1 in the VBUS pour.
+        gnd = unary_union([box(xl, 0, c + 1.47, 20.0), box(xl, 0, xr, 10.2)])
+        out = unary_union([box(c + 1.47, 10.2, xr, 31.6), box(c, 22.6, c + 1.47, 31.6), box(c - 2.6, 20.0, c + 1.47, 23.6)])
+        vb = unary_union([box(xl, 22.6, c - 2.6, H / 2), box(c - 2.6, 23.6, c, H / 2), box(c, 31.6, xr, H / 2), box(xl, 20.0, c - 2.6, 22.6)])
+        add('PWR_GND', gnd); add('PWR_GND', mirror(gnd, c).intersection(box(xl if j < 5 else c - PITCH / 2, 0, xr, H)))
+        add('VBUS_MOTOR', vb); add('VBUS_MOTOR', mirror(vb, c).intersection(box(c - PITCH / 2, 0, xr, H)))
+        add(f'VBUS_X30_{j + 1}', out); add(f'VBUS_X30_{j + 7}', mirror(out, c).intersection(box(c - PITCH / 2, 0, xr, H)))
+    # Column 0 indicator stacks in the gap x 43.4..47.25: each pad sits in its own net's pour.
+    S = box(43.4, 21.2, 47.25, 47.3)
+    for n in list(R): R[n] = R[n].difference(S)
+    add('VBUS_X30_1', box(43.4, 21.2, 47.25, 27.4)); add('VBUS_MOTOR', box(43.4, 27.4, 47.25, 41.4))
+    add('VBUS_X30_7', box(43.4, 41.4, 47.25, 47.3))
+    return R
+
+
+def cut(R):
+    """Shrink every net by GAP/2 inside the board so different nets keep GAP apart. Regions must not overlap."""
+    nets = sorted(R)
+    for i, a in enumerate(nets):
+        for b_ in nets[i + 1:]:
+            ov = R[a].intersection(R[b_]).area
+            if ov > 1e-6: raise ValueError(f'regions overlap: {a} / {b_} {ov:.3f} mm2')
+    inset = box(0.2, 0.2, W - 0.2, H - 0.2)
+    return {net: g.buffer(0.001, join_style=2).intersection(inset).buffer(-GAP / 2 - 0.001, join_style=2) for net, g in R.items()}
+
+
+def polys(g):
+    if g.is_empty: return []
+    return [g] if isinstance(g, Polygon) else [p for p in g.geoms if isinstance(p, Polygon) and p.area > 1]
+
+
+def add_zone(b, net, layer, poly, name, clearance, priority=0):
+    z = pcb.ZONE(b); z.SetLayer(layer); z.SetNet(b.FindNet(net)); z.SetZoneName(name)
+    o = z.Outline(); o.NewOutline()
+    for x, y in list(poly.exterior.coords)[:-1]: o.Append(nm(x), nm(y))
+    for hole in poly.interiors:
+        o.NewHole()
+        for x, y in list(hole.coords)[:-1]: o.Append(nm(x), nm(y))
+    z.SetLocalClearance(nm(clearance)); z.SetMinThickness(nm(0.25)); z.SetAssignedPriority(priority)
+    z.SetPadConnection(pcb.ZONE_CONNECTION_THERMAL); z.SetThermalReliefGap(nm(0.5)); z.SetThermalReliefSpokeWidth(nm(1.0))
+    z.SetIslandRemovalMode(pcb.ISLAND_REMOVAL_MODE_ALWAYS)
+    b.Add(z); return z
+
+
+def rule_area(b, name, poly, layers, tracks=True, vias=True, pour=True):
+    z = pcb.ZONE(b); z.SetIsRuleArea(True); z.SetZoneName(name)
+    ls = pcb.LSET()
+    for l in layers: ls.AddLayer(l)
+    z.SetLayerSet(ls); z.SetDoNotAllowTracks(tracks); z.SetDoNotAllowVias(vias); z.SetDoNotAllowCopperPour(pour)
+    z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    o = z.Outline(); o.NewOutline()
+    for x, y in list(poly.exterior.coords)[:-1]: o.Append(nm(x), nm(y))
+    b.Add(z); return z
+
+
+def pad_xy(b, ref, num):
+    f = b.FindFootprintByReference(ref)
+    p = [q for q in f.Pads() if q.GetNumber() == str(num)][0]
+    return (mm(p.GetPosition().x), mm(p.GetPosition().y))
+
+
+def track(b, net, pts, width=TRACK):
+    for a, d in zip(pts, pts[1:]):
+        t = pcb.PCB_TRACK(b); t.SetStart(vec(*a)); t.SetEnd(vec(*d)); t.SetLayer(pcb.F_Cu); t.SetWidth(nm(width))
+        t.SetNet(b.FindNet(net)); b.Add(t)
+
+
+def via(b, net, xy):
+    v = pcb.PCB_VIA(b); v.SetPosition(vec(*xy)); v.SetWidth(nm(VIA[0])); v.SetDrill(nm(VIA[1]))
+    v.SetLayerPair(pcb.F_Cu, pcb.B_Cu); v.SetNet(b.FindNet(net)); b.Add(v); return v
+
+
+def text(b, s, xy, size=1.0, angle=0, align='left', layer=pcb.F_SilkS, width=None):
+    """Silk text; JLC minimum 1.0 mm high, 0.153 mm stroke."""
+    t = pcb.PCB_TEXT(b); t.SetText(s); t.SetLayer(layer); t.SetPosition(vec(*xy))
+    t.SetTextSize(pcb.VECTOR2I(nm(width or size), nm(size))); t.SetTextThickness(nm(0.16 if size < 1.2 else 0.2))
+    t.SetTextAngleDegrees(angle)
+    t.SetHorizJustify({'left': pcb.GR_TEXT_H_ALIGN_LEFT, 'right': pcb.GR_TEXT_H_ALIGN_RIGHT, 'center': pcb.GR_TEXT_H_ALIGN_CENTER}[align])
+    b.Add(t); return t
+
+
+def rect(b, x0, y0, x1, y1, layer=pcb.F_SilkS):
+    s = pcb.PCB_SHAPE(b); s.SetShape(pcb.SHAPE_T_RECT); s.SetStart(vec(x0, y0)); s.SetEnd(vec(x1, y1))
+    s.SetLayer(layer); s.SetWidth(nm(0.16)); b.Add(s)
+
+
+def tickboxes(b, x, y):
+    """Two empty tick boxes marked 20 and 40, left edge at x, centre line y."""
+    for i, label in enumerate(('20', '40')):
+        x0 = x + 4.0 * i
+        rect(b, x0, y - 0.65, x0 + 1.3, y + 0.65); text(b, label, (x0 + 1.6, y), 1.0)
+
+
+def indicator_tracks(b, k, o):
+    """0.3 mm FLED_X30_k tracks joining R pad 2, LED anode and D cathode; the other pads sit in their pours."""
+    R, L, D = f'R_FUSE_X30_{k}', f'LED_FUSE_X30_{k}', f'D_FUSE_X30_{k}'
+    fled, outn = f'FLED_X30_{k}', f'VBUS_X30_{k}'
+    r1, r2 = pad_xy(b, R, 1), pad_xy(b, R, 2); lk, la = pad_xy(b, L, 1), pad_xy(b, L, 2)
+    dk, da = pad_xy(b, D, 1), pad_xy(b, D, 2)
+    if o['col'] == 0:
+        x = GAP_X + 1.5                                       # side track past the outlet pads of the stack
+        track(b, fled, [la, (x, la[1]), (x, dk[1]), dk]); track(b, fled, [dk, r2])
+        return
+    track(b, fled, [r2, la, dk])
+
+
+def main():
+    c = Contract(TOOLS / '..' / 'pdn' / 'breakout'); brd = c.board()
+    for z in list(brd.Zones()): brd.RemoveNative(z)
+    for t in list(brd.GetTracks()): brd.RemoveNative(t)
+    for d in list(brd.GetDrawings()):
+        if d.GetLayer() != pcb.Edge_Cuts: brd.RemoveNative(d)
+    O = outlets()
+    # Pad connection rules: indicator pads 0.5 mm spokes; C_BRK_BULK 1.5 mm spokes (D48).
+    for f in brd.GetFootprints():
+        ref = f.GetReference()
+        for p in f.Pads():
+            if ref.startswith(('R_FUSE', 'LED_FUSE', 'D_FUSE')):   # small spokes: hand soldering (D48), even reflow heating
+                p.SetLocalZoneConnection(pcb.ZONE_CONNECTION_THERMAL); p.SetLocalThermalSpokeWidthOverride(nm(0.5)); p.SetThermalGap(nm(0.5))
+                if ref.startswith('LED_FUSE'): p.SetLocalZoneConnection(pcb.ZONE_CONNECTION_FULL)   # boxed in by R and D: one spoke only
+            if ref == 'C_BRK_BULK':
+                p.SetLocalZoneConnection(pcb.ZONE_CONNECTION_THERMAL); p.SetLocalThermalSpokeWidthOverride(nm(1.5)); p.SetThermalGap(nm(0.5))
+    # Rule areas.
+    keep = [Point(x, y).buffer(HOLE_KEEP, 32) for x, y in HOLES]
+    for i, g in enumerate(keep, 1): rule_area(brd, f'H_BRK_{i} keep-out', g, LAYERS)
+    strips = []
+    for k, o in O.items():
+        x, y, r = o['fuse']
+        for side in (-1, 1):
+            g = box(min(x + side * 1.5, x + side * 7.9), y - 0.5, max(x + side * 1.5, x + side * 7.9), y + 0.5)
+            strips.append(g); rule_area(brd, f'F_X30_{k} blade tip', g, [pcb.F_Cu], tracks=True, vias=True, pour=False)
+    pockets = []
+    # Outer-layer pours.
+    R = cut(regions())
+    for li, layer in ((0, pcb.F_Cu), (5, pcb.B_Cu)):
+        for net, g in sorted(R.items()):
+            for i, p in enumerate(polys(g)): add_zone(brd, net, layer, p, f'{net} {pcb.BOARD.GetStandardLayerName(layer)} {i + 1}', GAP)
+    # Inner planes.
+    plane = box(0.5, 0.5, W - 0.5, H - 0.5)
+    for layer, net in ((pcb.In1_Cu, 'PWR_GND'), (pcb.In2_Cu, 'VBUS_MOTOR'), (pcb.In3_Cu, 'PWR_GND'), (pcb.In4_Cu, 'VBUS_MOTOR')):
+        add_zone(brd, net, layer, plane, f'{net} plane {pcb.BOARD.GetStandardLayerName(layer)}', 0.5)
+    # Indicator tracks.
+    for k, o in O.items(): indicator_tracks(brd, k, o)
+    # Stitching vias: outer pours to the inner planes of the same net.
+    pads = [(Point(mm(p.GetPosition().x), mm(p.GetPosition().y)), max(mm(p.GetSize().x), mm(p.GetSize().y)) / 2, p.GetNetname())
+            for f in brd.GetFootprints() for p in f.Pads()]
+    tracks = [(LineString([(mm(t.GetStart().x), mm(t.GetStart().y)), (mm(t.GetEnd().x), mm(t.GetEnd().y))]), t.GetNetname())
+              for t in brd.GetTracks() if t.Type() == pcb.PCB_TRACE_T]
+    legend = box(48.5, H / 2 - 1.2, 108.0, H / 2 + 1.2)
+    blocked = unary_union(keep + strips + pockets + [legend] + [Point(*xy).buffer(7.7) for xy in LINK.values()])
+    count = {}; placed = []
+    for net in ('PWR_GND', 'VBUS_MOTOR'):
+        ok = R[net].buffer(-(VIA[0] / 2 + 0.3))
+        # 4.5 mm grid over the board, 3 mm grid in the link end and column 0 (x < 48) where all 100 A changes layers.
+        grid = [(1.5 + 4.5 * i, 1.5 + 4.5 * j) for i in range(36) for j in range(15)]
+        grid += [(1.5 + 3.0 * i, 1.5 + 3.0 * j) for i in range(16) for j in range(23)]
+        grid += [(36.0 + 1.8 * i, 23.4 + 1.8 * j) for i in range(7) for j in range(5)]   # column 0 to 1 transfer (post.py: 3.0 A via)
+        for gx, gy in grid:
+                pt = Point(gx, gy)
+                if any(abs(gx - x) < 1.6 and abs(gy - y) < 1.6 for x, y in placed): continue
+                if not ok.covers(pt) or blocked.distance(pt) < VIA[0] / 2 + 0.3: continue
+                if any(pt.distance(q) < rad + VIA[0] / 2 + (0.35 if n == net else 0.7) for q, rad, n in pads): continue
+                if any(pt.distance(l) < TRACK / 2 + VIA[0] / 2 + 0.7 for l, n in tracks): continue
+                via(brd, net, (gx, gy)); placed.append((gx, gy)); count[net] = count.get(net, 0) + 1
+    # Silk.
+    for k, o in O.items():
+        cx = o['c']
+        if o['edge'] == 'N': text(brd, 'XT30', (cx - 9.3, 6.4), 1.5, 90, 'center')
+        else: text(brd, 'XT30', (cx + 9.3, H - 6.4), 1.5, 90, 'center')
+        if o['col'] == 0:
+            if o['edge'] == 'N':
+                text(brd, 'LIT = FUSE OPEN', (43.2, 23.7), 1.0, 0, 'right'); tickboxes(brd, 30.0, 25.6)
+            else:
+                for i, w in enumerate(('LIT =', 'FUSE', 'OPEN')): text(brd, w, (43.2, 44.2 + 1.25 * i), 1.0, 0, 'right')
+                tickboxes(brd, 30.0, 28.0)
+            continue
+        if o['edge'] == 'N':
+            text(brd, 'LIT =', (cx + 2.4, 17.9), 1.0); text(brd, 'FUSE OPEN', (cx + 2.4, 19.3), 1.0); tickboxes(brd, cx + 2.4, 21.9)
+        else:
+            tickboxes(brd, cx - 10.3, H - 21.9); text(brd, 'LIT =', (cx - 10.3, H - 19.3), 1.0); text(brd, 'FUSE OPEN', (cx - 10.3, H - 17.9), 1.0)
+    cw = COLS[WARN_N_COL]
+    text(brd, 'POWER PINS ONLY,', (cw - 13.2, 14.65), 1.0, width=0.9); text(brd, 'NO STOCK 4-WIRE LEADS', (cw - 13.2, 15.9), 1.0, width=0.9)
+    cw = COLS[WARN_S_COL]
+    text(brd, 'POWER PINS ONLY,', (cw - 2.58, 53.2), 1.0, width=0.9); text(brd, 'NO STOCK 4-WIRE LEADS', (cw - 2.58, 54.45), 1.0, width=0.9)
+    text(brd, '58 V ONLY. RS02 20 A, RS03 40 A, RS06 40 A, RS04 40 A', (49.0, H / 2), 1.2)
+    fill(brd); pcb.SaveBoard(str(c.pcb), brd)
+    print('stitching vias', count)
+    render(c)
+
+
+if __name__ == '__main__':
+    main()

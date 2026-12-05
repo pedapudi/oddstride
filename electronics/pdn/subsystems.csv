@@ -1,0 +1,12 @@
+subsystem,title,edge,neighbors,notes
+BATIN,"Battery input: fuse, clamp, ideal diode",W,HOTSWAP SEQ,all main current; wide pours
+HOTSWAP,Shunt and hot-swap FETs,W,BATIN MOTORBUS MONITOR,hottest FETs; heatsink and TMP1075 here
+SEQ,"Arm loop, precharge sequencer, undervoltage, midpoint check",C,HOTSWAP PRECHARGE,small signals; away from switching nodes
+PRECHARGE,Precharge switch and resistors,C,HOTSWAP MOTORBUS,resistors 3 mm off board
+MOTORBUS,"Motor bus bulk capacitors, clamp, bleed",C,HOTSWAP LIMB CHOPPER,
+LIMB,"Link to the breakout board: three power pads (D62); no CAN (D74)",S,MOTORBUS CAN,the breakout holds the 12 motor ports
+CHOPPER,Braking chopper,N,MOTORBUS,hot; own loop
+AUX,"5 V buck, master switch, CAN 5 V, link to board 2",E,BATIN,
+MONITOR,"Current, temperature, IO and indicators",C,HOTSWAP,TMP1075 beside the FET copper
+CAN,No CAN pair on board 1 (D74); the CAN 5 V plug J_CAN5V_OUT goes to the logic board (D52),S,LIMB,
+MOUNT,Heatsink holes,C,,

@@ -1,0 +1,447 @@
+--- a/tools/check.py
++++ b/tools/check.py
+@@ -137,8 +137,11 @@
+     for fp in b.GetFootprints():
+         for p in fp.Pads():
+             if p.GetAttribute()==pcb.PAD_ATTRIB_PTH:
+-                ring=(min(mm(p.GetSize().x),mm(p.GetSize().y))-max(mm(p.GetDrillSize().x),mm(p.GetDrillSize().y)))/2
+-                if ring<.254-1e-6: errors.append(f'{fp.GetReference()}.{p.GetNumber()}: PTH ring {ring:.3f} mm below 2oz recommendation 0.254 mm')
++                # A slot's ring is measured on each axis. A round hole inside an SMD pad of the same number is a heat via.
++                ring=min(mm(p.GetSize().x)-mm(p.GetDrillSize().x),mm(p.GetSize().y)-mm(p.GetDrillSize().y))/2
++                heat=any(s.GetAttribute()==pcb.PAD_ATTRIB_SMD and s.GetNumber()==p.GetNumber() and s.IsOnLayer(pcb.F_Cu) and pad_shape(s,pcb.F_Cu).buffer(.05).covers(pad_shape(p,pcb.F_Cu)) for s in fp.Pads())
++                least=.15 if heat else .254
++                if ring<least-1e-6: errors.append(f'{fp.GetReference()}.{p.GetNumber()}: PTH ring {ring:.3f} mm below {least} mm')
+     return errors
+ 
+ 
+--- a/tools/CMakeLists.txt
++++ b/tools/CMakeLists.txt
+@@ -3,3 +3,6 @@
+ add_library(direct_router SHARED router.cpp)
+ target_compile_features(direct_router PRIVATE cxx_std_17)
+ target_compile_options(direct_router PRIVATE -O3 -Wall -Wextra -Wpedantic)
++add_library(negotiate SHARED negotiate.cpp)
++target_compile_features(negotiate PRIVATE cxx_std_17)
++target_compile_options(negotiate PRIVATE -O3)
+--- a/tools/gen.py
++++ b/tools/gen.py
+@@ -123,9 +123,10 @@
+     dump(c.out/f'{c.name}.kicad_pro',pro)
+     dru='(version 1)\n'
+     dru+='(rule "JLC conservative 2oz minimum" (constraint track_width (min 0.16mm)) (constraint clearance (min 0.16mm)))\n'
++    neck=c.config.get('neck_mm',{})
+     for n,nc in c.classes.items():
+         dru+=f'''(rule {q('class '+n)} (condition {q("A.NetName == '"+n.replace("'","\\'")+"'")})
+-          (constraint track_width (min {nc['width']}mm)) (constraint clearance (min {nc['clearance']}mm)))\n'''
++          (constraint track_width (min {neck.get(n,nc['width'])}mm)) (constraint clearance (min {nc['clearance']}mm)))\n'''
+     for pair in c.pairs:
+         for net in pair['nets']:
+             dru+=f'''(rule {q('pair '+net)} (condition {q("A.NetName == '"+net+"'")})
+@@ -133,13 +134,14 @@
+     output(c.out/f'{c.name}.kicad_dru').write_text(dru)
+ 
+ 
+-def add_zone(board, net, layer, rectangle, nc, name):
++POUR_MIN=99
++def add_zone(board, net, layer, rectangle, nc, name, priority=0):
+     z=pcb.ZONE(board); z.SetLayer(layer); z.SetNet(board.FindNet(net)); z.SetZoneName(name)
+     x0,y0,x1,y1=rectangle; poly=z.Outline(); poly.NewOutline()
+     for x,y in [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]: poly.Append(nm(x),nm(y))
+-    z.SetLocalClearance(nm(nc['clearance'])); z.SetMinThickness(nm(max(.16,nc['width'])))
++    z.SetLocalClearance(nm(nc['clearance'])); z.SetMinThickness(nm(min(max(.16,nc['width']),POUR_MIN)))
+     z.SetPadConnection(pcb.ZONE_CONNECTION_FULL); z.SetIslandRemovalMode(pcb.ISLAND_REMOVAL_MODE_ALWAYS)
+-    board.Add(z)
++    z.SetAssignedPriority(priority); board.Add(z)
+ 
+ 
+ def pcb_board(c,root_uuid,metadata):
+@@ -159,6 +161,7 @@
+     b.SynchronizeNetsAndNetClasses(True)
+     for index,part in enumerate(c.parts):
+         fp=c.footprint(part); b.Add(fp)
++        fp.SetAttributes(fp.GetAttributes() & ~pcb.FP_EXCLUDE_FROM_BOM) # the schematic lists every part
+         fp.SetPosition(vec(5+(index%15)*6,5+(index//15)*6))
+         fp.SetPath(pcb.KIID_PATH('/'+root_uuid+'/'+metadata[part['ref']]['sheet']+'/'+metadata[part['ref']]['uuid']))
+         if part['populate']=='0': fp.SetAttributes(fp.GetAttributes() | pcb.FP_DNP)
+@@ -190,6 +193,15 @@
+         poly=z.Outline(); poly.NewOutline()
+         for x,y in list(gap.exterior.coords)[:-1]: poly.Append(nm(x),nm(y))
+         b.Add(z)
++    gap=c.config.get('pair_pour_gap_mm')
++    if gap:   # no pour beside a pre-drawn pair
++        strips=unary_union([LineString(w['pts_mm']).buffer(w['width_mm']/2+gap) for w in c.config.get('preroute',[])])
++        for i,g in enumerate(strips.geoms if hasattr(strips,'geoms') else [strips]):
++            z=pcb.ZONE(b);z.SetIsRuleArea(True);z.SetZoneName(f'Pair strip {i+1}');z.SetLayer(pcb.F_Cu)
++            z.SetDoNotAllowTracks(False);z.SetDoNotAllowVias(False);z.SetDoNotAllowPads(False);z.SetDoNotAllowFootprints(False);z.SetDoNotAllowCopperPour(True)
++            poly=z.Outline();poly.NewOutline()
++            for x,y in list(g.simplify(.01).exterior.coords)[:-1]: poly.Append(nm(x),nm(y))
++            b.Add(z)
+     for i,rule in enumerate(c.config.get('keepouts',[])):
+         z=pcb.ZONE(b);z.SetIsRuleArea(True);z.SetZoneName(rule.get('name',f'Keepout {i+1}'))
+         ls=pcb.LSET()
+@@ -198,6 +210,7 @@
+         poly=z.Outline();poly.NewOutline();x0,y0,x1,y1=rule['rect_mm']
+         for x,y in [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]:poly.Append(nm(x),nm(y))
+         b.Add(z)
++    global POUR_MIN;POUR_MIN=c.config.get('pour_min_mm',99)
+     # Explicit zone geometry wins. Otherwise allocate separate regions to each power net.
+     zones=c.config.get('zones')
+     if zones is None:
+@@ -208,7 +221,7 @@
+                 zones.append(dict(net=n,layer=LAYER_NAMES[layer],rect_mm=[.5+i*(w-1)/len(candidates),.5,.5+(i+1)*(w-1)/len(candidates)-.2,h-.5]))
+     for i,z in enumerate(zones):
+         if z['net'] not in c.classes: raise ValueError(f"unknown zone net {z['net']}")
+-        add_zone(b,z['net'],LAYERS[LAYER_NAMES.index(z['layer'])],z['rect_mm'],c.classes[z['net']],f"{z['net']} {i+1}")
++        add_zone(b,z['net'],LAYERS[LAYER_NAMES.index(z['layer'])],z['rect_mm'],c.classes[z['net']],f"{z['net']} {i+1}",z.get('priority',0))
+     pcb.SaveBoard(str(output(c.pcb)),b)
+     # KiCad's Python stackup bindings are incomplete. Insert the native stackup S-expression.
+     text=c.pcb.read_text(); start=text.index('(setup'); at=start+len('(setup')
+--- a/tools/negotiate.cpp
++++ b/tools/negotiate.cpp
+@@ -0,0 +1,112 @@
++// Negotiated-congestion router: wires may overlap at first; the price of overlapping rises until none do.
++#include <algorithm>
++#include <chrono>
++#include <cmath>
++#include <cstdint>
++#include <cstdio>
++#include <queue>
++#include <vector>
++using std::vector;
++struct Cls { double hw, cl; };
++struct Net { int id, cls, mask, plane; float bias[6]; vector<vector<int>> terms; vector<uint8_t> pm;
++    vector<vector<int>> paths; vector<int> failed; vector<vector<int>> st; vector<int> stV; bool conflict=true; double span=0; };
++struct NR {
++    int W,H,N; double g, viaR=.3, viaCl=.2; vector<Cls> cls; vector<vector<int>> stat; vector<int> statV;
++    vector<vector<uint16_t>> occ; vector<uint16_t> occV; vector<float> hist,histV; vector<Net> nets; 
++    vector<float> best; vector<int> prev; vector<uint32_t> ep,goal,mark; uint32_t epoch=0,gep=0,mep=0; long expanded=0;
++};
++static void own(int &v,int id){ if(v==0) v=id; else if(v!=id) v=-1; }
++static double segd(double px,double py,double ax,double ay,double bx,double by){double l=(bx-ax)*(bx-ax)+(by-ay)*(by-ay);double t=l>0?std::clamp(((px-ax)*(bx-ax)+(py-ay)*(by-ay))/l,0.,1.):0;return std::hypot(px-ax-t*(bx-ax),py-ay-t*(by-ay));}
++static vector<std::pair<int,int>> disc(double R,double g){ vector<std::pair<int,int>> o; int m=int(R/g)+1; for(int y=-m;y<=m;y++)for(int x=-m;x<=m;x++) if(std::hypot(x,y)*g<R) o.push_back({x,y}); return o; }
++static void unstamp(NR&r,Net&n){ for(size_t k=0;k<n.st.size();k++) for(int c:n.st[k]) r.occ[k][c]--; for(int c:n.stV) r.occV[c]--; n.st.clear(); n.stV.clear(); }
++static void stamp(NR&r,Net&n){
++    n.st.assign(r.cls.size(),{}); const double S=.004; const Cls &me=r.cls[n.cls];
++    vector<int> tr,vi; { r.mep++; for(auto&p:n.paths) for(size_t i=0;i<p.size();i++){ if(r.mark[p[i]]!=r.mep){r.mark[p[i]]=r.mep;tr.push_back(p[i]);} if(i&&p[i]/r.N!=p[i-1]/r.N) vi.push_back(p[i]%r.N);} }
++    std::sort(vi.begin(),vi.end()); vi.erase(std::unique(vi.begin(),vi.end()),vi.end());
++    for(size_t k=0;k<r.cls.size();k++){ r.mep++; auto a=disc(me.hw+r.cls[k].hw+std::max(me.cl,r.cls[k].cl)+S,r.g), b=disc(r.viaR+r.cls[k].hw+std::max({r.viaCl,me.cl,r.cls[k].cl})+S,r.g);
++        auto put=[&](int l,int x,int y){ if(x<0||y<0||x>=r.W||y>=r.H) return; int c=l*r.N+y*r.W+x; if(r.mark[c]!=r.mep){r.mark[c]=r.mep;n.st[k].push_back(c);r.occ[k][c]++;} };
++        for(int c:tr){int l=c/r.N,y=c%r.N/r.W,x=c%r.N%r.W; for(auto&d:a) put(l,x+d.first,y+d.second);}
++        for(int c:vi){int y=c/r.W,x=c%r.W; for(int l=0;l<6;l++) for(auto&d:b) put(l,x+d.first,y+d.second);} }
++    r.mep++; auto a=disc(me.hw+r.viaR+std::max(me.cl,r.viaCl)+S,r.g), b=disc(std::max(2*r.viaR+std::max(me.cl,r.viaCl),.56)+S,r.g);
++    auto put=[&](int x,int y){ if(x<0||y<0||x>=r.W||y>=r.H) return; int c=y*r.W+x; if(r.mark[c]!=r.mep){r.mark[c]=r.mep;n.stV.push_back(c);r.occV[c]++;} };
++    for(int c:tr){int y=c%r.N/r.W,x=c%r.N%r.W; for(auto&d:a) put(x+d.first,y+d.second);} for(int c:vi){int y=c/r.W,x=c%r.W; for(auto&d:b) put(x+d.first,y+d.second);}
++}
++struct QS { float f,g; int c; bool operator<(const QS&o)const{return f!=o.f?f>o.f:c>o.c;} };
++static bool route(NR&r,Net&n,float pres,double deadline_left){
++    n.paths.clear(); n.failed.clear(); vector<uint8_t> done(n.terms.size(),0); vector<int> tree; auto &st=r.stat[n.cls]; auto &oc=r.occ[n.cls];
++    auto inplane=[&](int c){ return n.plane>=0 && c/r.N==n.plane && !n.pm.empty() && n.pm[c%r.N]; };
++    auto okc=[&](int q){int o=st[q]; return (o==0||o==n.id)&&((n.mask>>(q/r.N))&1);};
++    vector<int> ownvia; size_t left=n.terms.size();
++    if(n.plane>=0){ for(size_t i=0;i<n.terms.size();i++) for(int c:n.terms[i]) if(inplane(c)){done[i]=1;left--;break;} }
++    else { if(left==0) return true; done[0]=1; left--; for(int q:n.terms[0]) if(okc(q)) tree.push_back(q); }
++    while(left){
++        r.epoch++; r.gep++; int x0=1e9,y0=1e9,x1=-1,y1=-1; std::priority_queue<QS> q;
++        size_t src=0; if(n.plane>=0){ while(done[src]) src++; for(int c:tree) r.goal[c]=r.gep; for(size_t i=0;i<n.terms.size();i++) if(done[i]) for(int c:n.terms[i]) r.goal[c]=r.gep; }
++        else for(size_t i=0;i<n.terms.size();i++) if(!done[i]) for(int c:n.terms[i]){ r.goal[c]=r.gep; int y=c%r.N/r.W,x=c%r.N%r.W; x0=std::min(x0,x);x1=std::max(x1,x);y0=std::min(y0,y);y1=std::max(y1,y);}
++        auto h=[&](int c)->float{ if(n.plane>=0) return 0; int y=c%r.N/r.W,x=c%r.N%r.W; int dx=std::max({x0-x,x-x1,0}),dy=std::max({y0-y,y-y1,0}); return std::max(dx,dy)+.414f*std::min(dx,dy); };
++        auto push=[&](int c,float g,int pv){ if(r.ep[c]!=r.epoch||g<r.best[c]-1e-5f){ r.ep[c]=r.epoch; r.best[c]=g; r.prev[c]=pv; q.push({g+h(c),g,c}); } };
++        auto ok=[&](int c){int o=st[c]; return o==0||o==n.id;};
++        if(n.plane>=0){ for(int c:n.terms[src]) if((n.mask>>(c/r.N))&1) if(ok(c)) push(c,0,-1); } else for(int c:tree) push(c,0,-1);
++        int hit=-1; const int dx[8]={1,0,-1,0,1,-1,-1,1},dy[8]={0,1,0,-1,1,1,-1,-1};
++        while(!q.empty()){ QS s=q.top(); q.pop(); if(s.g>r.best[s.c]+1e-4f) continue; r.expanded++; int c=s.c,l=c/r.N,y=c%r.N/r.W,x=c%r.N%r.W;
++            if((r.goal[c]==r.gep||inplane(c))&&r.prev[c]>=0){hit=c;break;}
++            if(r.goal[c]==r.gep&&n.plane<0){hit=c;break;}
++            if((n.mask>>l)&1) for(int d=0;d<8;d++){ int xx=x+dx[d],yy=y+dy[d]; if(xx<0||yy<0||xx>=r.W||yy>=r.H) continue; int cc=l*r.N+yy*r.W+xx; if(!ok(cc)) continue;
++                float step=(d<4?1.f:1.414f)*n.bias[l]*(1+r.hist[cc])*(1+pres*oc[cc]); push(cc,s.g+step,c); }
++            int v=y*r.W+x; int o=r.statV[v]; if(o==0||o==n.id){ bool nearv=false; for(int w:ownvia){int wy=w/r.W,wx=w%r.W; double dd=std::hypot(wx-x,wy-y)*r.g; if(dd<.56&&w!=v){nearv=true;break;}}
++                if(!nearv){ float vc=12.f*(1+r.histV[v])*(1+pres*r.occV[v]); bool mine=std::find(ownvia.begin(),ownvia.end(),v)!=ownvia.end(); if(mine) vc=0.5f;
++                    for(int ll=0;ll<6;ll++) if(ll!=l&&(((n.mask>>ll)&1)||ll==n.plane)){ int cc=ll*r.N+v; if(ll==n.plane||ok(cc)){ if(ll==n.plane&&!((n.mask>>ll)&1)&&!inplane(cc)) continue; push(cc,s.g+vc,c);} } } }
++        }
++        if(hit<0){ n.failed.push_back(n.plane>=0?int(src):-1); if(n.plane>=0){done[src]=1;left--;continue;}
++            for(size_t i=0;i<n.terms.size();i++) if(!done[i]) n.failed.push_back(int(i)); break; }
++        vector<int> path; for(int c=hit;c>=0;c=r.prev[c]) path.push_back(c); std::reverse(path.begin(),path.end());
++        for(size_t i=1;i<path.size();i++) if(path[i]/r.N!=path[i-1]/r.N) ownvia.push_back(path[i]%r.N);
++        for(int c:path) tree.push_back(c);
++        if(n.plane>=0){ done[src]=1; left--; for(int c:n.terms[src]) if(okc(c)) tree.push_back(c);} else for(size_t i=0;i<n.terms.size();i++) if(!done[i]&&std::find(n.terms[i].begin(),n.terms[i].end(),hit)!=n.terms[i].end()){ done[i]=1;left--; for(int q:n.terms[i]) if(okc(q)) tree.push_back(q); break; }
++        n.paths.push_back(path);
++    }
++    if(n.plane<0&&!n.failed.empty()&&n.failed[0]==-1) n.failed.erase(n.failed.begin());
++    return n.failed.empty();
++}
++extern "C" {
++void* nr_new(double w,double h,double g,int ncls,const double* hwcl) {
++    auto r=new NR; r->g=g; r->W=int(std::floor(w/g+1e-6))+1; r->H=int(std::floor(h/g+1e-6))+1; r->N=r->W*r->H;
++    for(int i=0;i<ncls;i++) r->cls.push_back({hwcl[2*i],hwcl[2*i+1]}); size_t T=size_t(r->N)*6;
++    r->stat.assign(ncls,vector<int>(T,0)); r->statV.assign(r->N,0); r->occ.assign(ncls,vector<uint16_t>(T,0)); r->occV.assign(r->N,0);
++    r->hist.assign(T,0); r->histV.assign(r->N,0); r->best.assign(T,0); r->prev.assign(T,-1); r->ep.assign(T,0); r->goal.assign(T,0); r->mark.assign(T,0); return r; }
++void nr_free(void* p){delete (NR*)p;}
++void nr_obst(void* p,int id,int layer,int kind,double cl,double rad,const double* xy,int n) { // 0 pad 1 wire 2 drill 3 keepout
++    auto &r=*(NR*)p; double x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(int i=0;i<n;i++){x0=std::min(x0,xy[2*i]);x1=std::max(x1,xy[2*i]);y0=std::min(y0,xy[2*i+1]);y1=std::max(y1,xy[2*i+1]);}
++    auto dist=[&](double px,double py){ if(n<=2) return segd(px,py,xy[0],xy[1],xy[2*(n-1)],xy[2*(n-1)+1])-rad; bool in=false;double d=1e9; for(int i=0,j=n-1;i<n;j=i++){double ax=xy[2*j],ay=xy[2*j+1],bx=xy[2*i],by=xy[2*i+1]; if((ay>py)!=(by>py)&&px<(bx-ax)*(py-ay)/(by-ay)+ax) in=!in; d=std::min(d,segd(px,py,ax,ay,bx,by));} return in?-d:d; };
++    double m=2.0+rad; int cx0=std::max(0,int((x0-m)/r.g)),cx1=std::min(r.W-1,int((x1+m)/r.g)+1),cy0=std::max(0,int((y0-m)/r.g)),cy1=std::min(r.H-1,int((y1+m)/r.g)+1); const double S=.012;
++    for(int y=cy0;y<=cy1;y++) for(int x=cx0;x<=cx1;x++){ double d=dist(x*r.g,y*r.g); int v=y*r.W+x,c=layer*r.N+v;
++        for(size_t k=0;k<r.cls.size();k++){ double need=kind==3?r.cls[k].hw+.02:kind==2?r.cls[k].hw+.3+S:r.cls[k].hw+std::max(cl,r.cls[k].cl)+S; if(d<need) own(r.stat[k][c],kind==3?-1:(id>0?id:-1)); }
++        if(kind==2){ if(d<.45) r.statV[v]=-1; else if(d<.61) own(r.statV[v],id>0?id:-1); }
++        else if(kind==3){ if(d<r.viaR+.02) r.statV[v]=-1; }
++        else { if(d<r.viaR+std::max(cl,r.viaCl)+S) own(r.statV[v],id>0?id:-1); if(kind==0&&d<r.viaR+.11) r.statV[v]=-1; } }
++}
++void nr_cost(void* p,int l,double x0,double y0,double x1,double y1,double cost){ auto&r=*(NR*)p; for(int y=0;y<r.H;y++)for(int x=0;x<r.W;x++) if(x*r.g>=x0&&x*r.g<=x1&&y*r.g>=y0&&y*r.g<=y1){ float&h=r.hist[l*r.N+y*r.W+x]; h=std::max(h,float(cost)); } }
++void nr_edge(void* p,double e){ auto &r=*(NR*)p; for(int y=0;y<r.H;y++)for(int x=0;x<r.W;x++){double d=std::min({x*r.g,y*r.g,(r.W-1-x)*r.g,(r.H-1-y)*r.g}); for(int l=0;l<6;l++)for(size_t k=0;k<r.cls.size();k++) if(d<e+r.cls[k].hw) r.stat[k][l*r.N+y*r.W+x]=-1; if(d<e+r.viaR) r.statV[y*r.W+x]=-1;} }
++int nr_net(void* p,int id,int cls,int mask,int plane,const double* bias){ auto &r=*(NR*)p; Net n; n.id=id;n.cls=cls;n.mask=mask;n.plane=plane; for(int i=0;i<6;i++) n.bias[i]=bias[i]; r.nets.push_back(n); return r.nets.size()-1; }
++void nr_rect(void* p,int net,double x0,double y0,double x1,double y1,int add){ auto &r=*(NR*)p; auto&m=r.nets[net].pm; if(m.empty()) m.assign(r.N,0); double e=add?.35:-.35; for(int y=0;y<r.H;y++)for(int x=0;x<r.W;x++) if(x*r.g>x0+e&&x*r.g<x1-e&&y*r.g>y0+e&&y*r.g<y1-e) m[y*r.W+x]=add; }
++void nr_term(void* p,int net,const int* xyl,int n){ auto &r=*(NR*)p; vector<int> t; for(int i=0;i<n;i++) t.push_back(xyl[3*i+2]*r.N+xyl[3*i+1]*r.W+xyl[3*i]); r.nets[net].terms.push_back(t); }
++int nr_run(void* p,int iters,double seconds){ auto &r=*(NR*)p; auto t0=std::chrono::steady_clock::now(); auto el=[&]{return std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();};
++    vector<int> order; for(size_t i=0;i<r.nets.size();i++){ auto&n=r.nets[i]; double x0=1e9,y0=1e9,x1=0,y1=0; for(auto&t:n.terms)for(int c:t){double y=c%r.N/r.W,x=c%r.N%r.W;x0=std::min(x0,x);x1=std::max(x1,x);y0=std::min(y0,y);y1=std::max(y1,y);} n.span=n.plane>=0?1e6:x1-x0+y1-y0; order.push_back(i);} 
++    std::stable_sort(order.begin(),order.end(),[&](int a,int b){return r.nets[a].span<r.nets[b].span;});
++    float pres=.5f; int bestc=1e9,conf=0,fail=0;
++    for(int it=0;it<iters;it++){
++        int routed=0; for(int i:order){ auto&n=r.nets[i]; if(it&&!n.conflict) continue; unstamp(r,n); route(r,n,pres,0); stamp(r,n); routed++; }
++        conf=fail=0; int cells=0; for(auto&n:r.nets){ n.conflict=false; fail+=n.failed.size(); bool c=false; auto&oc=r.occ[n.cls];
++            for(auto&pa:n.paths) for(size_t k=0;k<pa.size();k++){ int l=pa[k]/r.N; bool trace=((n.mask>>l)&1); if(trace&&oc[pa[k]]>1){ c=true;cells++; r.hist[pa[k]]+=.4f; } if(k&&pa[k]/r.N!=pa[k-1]/r.N){int v=pa[k]%r.N; if(r.occV[v]>1){c=true;cells++;r.histV[v]+=.4f;}} }
++            if(c){conf++;n.conflict=true;} if(!n.failed.empty()&&it<3) n.conflict=true; }
++        // stuck: let every wire near the clash move too
++        if(conf&&conf<=8&&it>20&&it%12==0){ vector<std::pair<int,int>> xy; for(auto&n:r.nets) if(n.conflict){ auto&oc=r.occ[n.cls]; for(auto&pa:n.paths) for(int c:pa) if(oc[c]>1) xy.push_back({c%r.N%r.W,c%r.N/r.W}); }
++            for(auto&n:r.nets) if(!n.conflict&&n.plane!=1){ bool near=false; for(auto&pa:n.paths){ for(int c:pa){ int x=c%r.N%r.W,y=c%r.N/r.W; for(auto&q:xy) if(std::abs(q.first-x)<30&&std::abs(q.second-y)<30){near=true;break;} if(near)break; } if(near)break; } if(near) n.conflict=true; } }
++        printf("iter %d routed %d conflict nets %d cells %d static-failed %d  %.1f s\n",it,routed,conf,cells,fail,el()); fflush(stdout);
++        if(!conf&&(it>=3||!fail)) return 0; pres=std::min(pres*1.4f,200.f); }  // the limit is a number of passes, not time, so every run stops at the same place
++    return conf; }
++int nr_conflict(void* p,int net){ return ((NR*)p)->nets[net].conflict; }
++int nr_npaths(void* p,int net){ return ((NR*)p)->nets[net].paths.size(); }
++int nr_path(void* p,int net,int k,int* out,int cap){ auto&r=*(NR*)p; auto&q=r.nets[net].paths[k]; if(int(q.size())*3>cap) return -1; for(size_t i=0;i<q.size();i++){out[3*i]=q[i]%r.N%r.W;out[3*i+1]=q[i]%r.N/r.W;out[3*i+2]=q[i]/r.N;} return q.size(); }
++int nr_failed(void* p,int net,int* out,int cap){ auto&f=((NR*)p)->nets[net].failed; int m=std::min<int>(cap,f.size()); for(int i=0;i<m;i++) out[i]=f[i]; return f.size(); }
++}
+--- a/tools/negotiate.py
++++ b/tools/negotiate.py
+@@ -0,0 +1,217 @@
++"""Negotiated routing: wires may overlap at first, and the price of an overlap rises until none are left."""
++from __future__ import annotations
++import ctypes as ct
++import json, math, time
++from shapely.geometry import Point,LineString
++from common import *
++import route as R
++
++G=.1
++
++def stitch(c,b,byn):
++    """After every wire is placed: add vias where a net has copper on the top and on its return layers, in order of distance from its pins."""
++    from shapely.strtree import STRtree
++    jobs=c.config.get('stitch',[])
++    if not jobs: return 0
++    off=[(d['net'],d['x'],d['y'],d.get('keep_mm',.8)) for d in c.config.get('via_drop',[])]   # spots so near a pin that one via there takes most of the current
++    for t in list(b.GetTracks()):
++        if t.Type()==pcb.PCB_VIA_T and any(t.GetNetname()==n_ and math.hypot(mm(t.GetPosition().x)-x_,mm(t.GetPosition().y)-y_)<.06 for n_,x_,y_,_ in off): b.RemoveNative(t)
++    pcb.ZONE_FILLER(b).Fill(b.Zones())
++    items={}; holes=[]; smd=[]
++    for li,l in enumerate(LAYERS):
++        rows=[]
++        for fp in b.GetFootprints():
++            for p in fp.Pads():
++                if p.IsOnLayer(l): rows.append((p.GetNetname(),pad_shape(p,l)))
++        for t in b.GetTracks():
++            if t.IsOnLayer(l):
++                a,e=t.GetStart(),t.GetEnd(); w=t.GetWidth(pcb.F_Cu) if t.Type()==pcb.PCB_VIA_T else t.GetWidth()
++                rows.append((t.GetNetname(),LineString([(mm(a.x),mm(a.y)),(mm(e.x)+1e-6,mm(e.y))]).buffer(mm(w)/2)))
++        rows=[r for r in rows if not r[1].is_empty]; items[li]=(rows,STRtree([r[1] for r in rows]))
++    for fp in b.GetFootprints():
++        for p in fp.Pads():
++            d=p.GetDrillSize()
++            if d.x: holes.append((mm(p.GetPosition().x),mm(p.GetPosition().y),max(mm(d.x),mm(d.y))/2))
++            elif p.IsOnLayer(pcb.F_Cu): smd.append(pad_shape(p,pcb.F_Cu))
++    holes+=[(mm(t.GetPosition().x),mm(t.GetPosition().y),mm(t.GetDrillValue())/2) for t in b.GetTracks() if t.Type()==pcb.PCB_VIA_T]
++    smdt=STRtree(smd); ruled=unary_union([shape(z.Outline()) for z in b.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]) if any(z.GetIsRuleArea() and z.GetDoNotAllowVias() for z in b.Zones()) else Polygon()
++    pre=unary_union([LineString(q['pts_mm']).buffer(q['width_mm']/2+.45) for q in c.config.get('preroute',[])]) if c.config.get('preroute') else Polygon()
++    def fill(net,l): return unary_union([shape(z.GetFilledPolysList(l)) for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname()==net and z.IsOnLayer(l)])
++    made=0; W,H=c.config['size_mm']
++    other=[(mm(t.GetPosition().x),mm(t.GetPosition().y)) for t in b.GetTracks() if t.Type()==pcb.PCB_VIA_T]   # holes in the planes: leave webs between them
++    planes={n for n in c.classes if c.classes[n]['method']=='plane'}; base={z['net'] for z in c.config.get('zones',[]) if z['layer']=='B.Cu' and not z.get('priority')}|planes
++    power_b=unary_union([fill_ for z in b.Zones() if not z.GetIsRuleArea() and z.IsOnLayer(pcb.B_Cu) and z.GetNetname() not in base for fill_ in [shape(z.GetFilledPolysList(pcb.B_Cu))]])
++    for q in jobs:
++        net=q['net']; fl={li:fill(net,l) for li,l in enumerate(LAYERS)}; top=fl[0]; back=unary_union([fl[k] for k in (1,4,5) if not fl[k].is_empty])
++        tg=unary_union([pad_shape(p,pcb.F_Cu) for p in byn.get(net,[]) if p.GetParentFootprint().GetReference()+'.'+p.GetNumber() in q['pads']])
++        if tg.is_empty or top.is_empty or back.is_empty: continue
++        x0,y0,x1,y1=tg.buffer(q['reach_mm']).bounds; cand=[]
++        for i in range(int(x0*5),int(x1*5)+1):
++            for j in range(int(y0*5),int(y1*5)+1):
++                x,y=i/5,j/5
++                if .7<x<W-.7 and .7<y<H-.7: cand.append((round(tg.distance(Point(x,y)),3),x,y))
++        n=0
++        for dist,x,y in sorted(cand):
++            if dist>q['reach_mm'] or n>=q['most']: break
++            pt=Point(x,y); disk=pt.buffer(.3)
++            if not top.covers(disk) or not back.covers(disk) or ruled.distance(pt)<.35 or pre.distance(pt)<.32: continue
++            if any(math.hypot(x-a,y-e)<.15+r+.35 for a,e,r in holes) : continue
++            if any(n_==net and math.hypot(x-a,y-e)<d_ for n_,a,e,d_ in off): continue
++            if net in planes and power_b.intersects(pt.buffer(.6)): continue
++            if net not in planes and any(math.hypot(x-a,y-e)<1.15 for a,e in other): continue
++            if any(smd[k].distance(pt)<.42 for k in smdt.query(pt.buffer(.45))): continue
++            if any(items[li][0][k][0]!=net and items[li][0][k][1].distance(pt)<.52 for li in items for k in items[li][1].query(pt.buffer(.55))): continue
++            v=pcb.PCB_VIA(b);v.SetPosition(vec(x,y));v.SetWidth(nm(.6));v.SetDrill(nm(.3));v.SetLayerPair(pcb.F_Cu,pcb.B_Cu);v.SetNet(b.FindNet(net));b.Add(v)
++            holes.append((x,y,.15)); other.append((x,y)); made+=1; n+=1
++    return made
++
++def main(c,b,sec,iters=250):
++    t0=time.monotonic();lib_path=ROOT/'build/libnegotiate.so'
++    if not json.loads((c.out/'placement.json').read_text())['ok']: raise ValueError('placement errors must be resolved before routing')
++    if not lib_path.exists() or lib_path.stat().st_mtime<(ROOT/'negotiate.cpp').stat().st_mtime:
++        run(['cmake','-S',ROOT,'-B',ROOT/'build']);run(['cmake','--build',ROOT/'build','-j','24'])
++    for t in list(b.GetTracks()): b.RemoveNative(t)
++    lib=ct.CDLL(str(lib_path)); P=ct.c_void_p; I=ct.c_int; D=ct.c_double; DP=ct.POINTER(D); IP=ct.POINTER(I)
++    for n,(a,r) in {'nr_new':([D,D,D,I,DP],P),'nr_free':([P],None),'nr_obst':([P,I,I,I,D,D,DP,I],None),'nr_edge':([P,D],None),'nr_cost':([P,I,D,D,D,D,D],None),'nr_net':([P,I,I,I,I,DP],I),'nr_rect':([P,I,D,D,D,D,I],None),'nr_term':([P,I,IP,I],None),'nr_run':([P,I,D],I),'nr_conflict':([P,I],I),'nr_npaths':([P,I],I),'nr_path':([P,I,I,IP,I],I),'nr_failed':([P,I,IP,I],I)}.items():
++        f=getattr(lib,n); f.argtypes=a; f.restype=r
++    d=lambda v:(D*len(v))(*v)
++    byn={n:[] for n in c.nets}
++    for fp in b.GetFootprints():
++        for p in fp.Pads():
++            if p.GetNetname() in byn: byn[p.GetNetname()].append(p)
++    def rank(p): return (p.GetParentFootprint().GetReference(),p.GetNumber(),p.GetPosition().x,p.GetPosition().y,p.GetLayerSet().FmtHex())
++    for n in byn: byn[n].sort(key=rank)
++    fps=sorted(b.GetFootprints(),key=lambda f:f.GetReference())
++    zones=c.config.get('zones') or []
++    planes={}   # net -> layer used as a plane
++    for z in zones:
++        li=LAYER_NAMES.index(z['layer'])
++        if c.classes[z['net']]['method']=='plane': planes.setdefault(z['net'],li) if z['net'] not in planes else None
++    for n,l in (c.config.get('plane_layer') or {}).items(): planes[n]=LAYER_NAMES.index(l)   # supply pour that no signal may cut: each pad drops to it
++    joins=c.config.get('joined',[])
++    necks=c.config.get('neck_mm',{});neck=lambda n:necks.get(n,c.classes[n]['width'])
++    prof=sorted({(neck(n)/2,c.classes[n]['clearance']) for n in c.nets})
++    eng=R.Engine(c,b); added=[]; pairres=[]
++    pre=c.config.get('preroute',[])   # copper drawn by hand in the notes: placed as given, never moved
++    for q in pre:
++        for a,e in zip(q['pts_mm'],q['pts_mm'][1:]):
++            t=pcb.PCB_TRACK(b);t.SetStart(vec(*a));t.SetEnd(vec(*e));t.SetWidth(nm(q['width_mm']));t.SetLayer(LAYERS[LAYER_NAMES.index(q['layer'])]);t.SetNet(b.FindNet(q['net']));b.Add(t);added.append(t)
++    prenets={q['net'] for q in pre}
++    pv=c.config.get('power_vias',[])  # via groups for supply current, placed before any wire
++    for q in pv:
++        v=pcb.PCB_VIA(b);v.SetPosition(vec(q['x'],q['y']));v.SetWidth(nm(q['dia']));v.SetDrill(nm(q['drill']));v.SetLayerPair(pcb.F_Cu,pcb.B_Cu);v.SetNet(b.FindNet(q['net']));b.Add(v)
++    for p in c.pairs:
++        pairres.append(dict(name=p.get('name'),ok=True,nets=p['nets'],preroute=True) if set(p['nets'])<=prenets else R.route_pair(c,b,eng,p,byn,added,t0+120))
++    print('pairs',[(p.get('name'),p['ok'],p.get('reason')) for p in pairres],flush=True)
++    donepair={n for p in pairres if p['ok'] for n in p['nets']}
++    eng.close()
++    W,H=c.config['size_mm']; h=lib.nr_new(W,H,G,len(prof),d([v for q in prof for v in q])); lib.nr_edge(h,.32)
++    code={n:b.FindNet(n).GetNetCode() for n in c.nets}
++    for fp in fps:
++        for p in sorted(fp.Pads(),key=rank):
++            nn=p.GetNetname(); nid=code.get(nn,-1); cl=c.classes.get(nn,{}).get('clearance',.16)
++            for li,l in enumerate(LAYERS):
++                if p.IsOnLayer(l):
++                    g=pad_shape(p,l)
++                    for q in ([g] if g.geom_type=='Polygon' else list(getattr(g,'geoms',[]))):
++                        if q.is_empty: continue
++                        xy=[v for xy in list(q.exterior.coords)[:-1] for v in xy]; lib.nr_obst(h,nid,li,0,cl,0,d(xy),len(xy)//2)
++            dr=p.GetDrillSize()
++            if dr.x:
++                a,e=mm(dr.x),mm(dr.y); ang=math.radians(p.GetOrientationDegrees()); ex=abs(a-e)/2
++                if e>a: ang+=math.pi/2
++                dx,dy=ex*math.cos(ang),-ex*math.sin(ang); x,y=mm(p.GetPosition().x),mm(p.GetPosition().y)
++                for li in range(6): lib.nr_obst(h,nid,li,2,.3,min(a,e)/2,d([x-dx,y-dy,x+dx,y+dy]),2)
++    for z in b.Zones():
++        if z.GetIsRuleArea():
++            for li,l in enumerate(LAYERS):
++                if z.IsOnLayer(l) and (z.GetDoNotAllowTracks() or z.GetDoNotAllowVias()):
++                    g=shape(z.Outline()); xy=[v for xy in list(g.exterior.coords)[:-1] for v in xy]; lib.nr_obst(h,-1,li,3,0,0,d(xy),len(xy)//2)
++    for q in pv:
++        for li in range(6): lib.nr_obst(h,code[q['net']],li,1,.2,q['dia']/2,d([q['x'],q['y'],q['x'],q['y']]),2); lib.nr_obst(h,code[q['net']],li,2,.3,q['drill']/2,d([q['x'],q['y'],q['x'],q['y']]),2)
++    for q in c.config.get('soft',[]): lib.nr_cost(h,LAYER_NAMES.index(q['layer']),*q['rect_mm'],q['cost'])
++    for t in b.GetTracks():
++        if t.Type()==pcb.PCB_VIA_T: continue
++        a,e=t.GetStart(),t.GetEnd(); li=LAYERS.index(t.GetLayer()); cl=c.classes[t.GetNetname()]['clearance']
++        seg=LineString([(mm(a.x),mm(a.y)),(mm(e.x),mm(e.y))]); far=c.config.get('pair_pour_gap_mm',0)
++        if t.GetNetname() in prenets and far and all(Point(mm(q.GetPosition().x),mm(q.GetPosition().y)).distance(seg)>1.3 for q in byn[t.GetNetname()]): cl=max(cl,far)
++        lib.nr_obst(h,t.GetNetCode(),li,1,cl,mm(t.GetWidth())/2,d([mm(a.x),mm(a.y),mm(e.x),mm(e.y)]),2)
++        if t.GetNetname() in prenets and li==0: lib.nr_obst(h,t.GetNetCode(),1,1,.41,mm(t.GetWidth())/2,d([mm(a.x),mm(a.y),mm(e.x),mm(e.y)]),2)   # no via may cut the ground under a pair
++    bias_sig=[1,1,1,1.3,1,2.5]
++    free_b={n for n in c.nets if not c.config.get('power_only_bottom') or any(fnmatch.fnmatchcase(n,p) for g in c.config.get('isolation',[])[:1] for p in g['domains'][1])}
++    idx={}; tn={}
++    for n in c.nets:
++        if n in donepair or len(byn[n])<2: continue
++        nc=c.classes[n]; cls=prof.index((neck(n)/2,nc['clearance'])); pl=planes.get(n,-1)
++        mask=45 if n in free_b else 13; i=lib.nr_net(h,code[n],cls,mask,pl,d([1,1,1,1,1,1] if pl>=0 else bias_sig)); idx[n]=i
++        if pl>=0:
++            mine=[z for z in zones if z['net']==n and LAYER_NAMES.index(z['layer'])==pl]
++            for z in mine: lib.nr_rect(h,i,*z['rect_mm'],1)
++            for z in zones:
++                if z['net']!=n and LAYER_NAMES.index(z['layer'])==pl and any(z.get('priority',0)>m.get('priority',0) for m in mine): lib.nr_rect(h,i,*z['rect_mm'],0)
++        groups=[]
++        for p in byn[n]:
++            sh={li:pad_shape(p,l) for li,l in enumerate(LAYERS) if p.IsOnLayer(l)}
++            hit=[gr for gr in groups if any(li in s2 and s2[li].intersects(q) for s2,_ in gr for li,q in sh.items())]
++            merged=[(sh,p)]
++            for gr in hit: merged+=gr; groups.remove(gr)
++            groups.append(merged)
++        viacells=[]
++        for q in joins:      # pads and via groups that share one drawn pour are one terminal
++            if q['net']!=n: continue
++            hit=[gr for gr in groups if any(p.GetParentFootprint().GetReference()+'.'+p.GetNumber() in q['pads'] for _,p in gr)]
++            if not hit: continue
++            one=[x for gr in hit for x in gr]; groups=[gr for gr in groups if gr not in hit]+[one]; viacells.append((one,[(round(x/G),round(y/G)) for x,y in q['vias']]))
++        tn[n]=[]
++        for gr in groups:
++            cells=set()
++            for sh,p in gr:
++                for li,poly in sh.items():
++                    if not ((mask>>li)&1) and li!=pl: continue
++                    if poly.is_empty: continue
++                    x0,y0,x1,y1=poly.bounds; inner=poly.buffer(-.02)
++                    for x in range(math.ceil(x0/G-1e-9),math.floor(x1/G+1e-9)+1):
++                        for y in range(math.ceil(y0/G-1e-9),math.floor(y1/G+1e-9)+1):
++                            if inner.covers(Point(x*G,y*G)): cells.add((x,y,li))
++                    if not any(q[2]==li for q in cells):
++                        cells.add((round((x0+x1)/2/G),round((y0+y1)/2/G),li))
++            for one,vc in viacells:
++                if gr is one: cells|={(x,y,li) for x,y in vc for li in range(6) if ((mask>>li)&1) or li==pl}
++            tn[n].append(gr); v=[w for q in sorted(cells) for w in q]; lib.nr_term(h,i,(I*len(v))(*v),len(cells))
++    print('setup',round(time.monotonic()-t0,1),'s; nets',len(idx),flush=True)
++    conf=lib.nr_run(h,iters,sec)
++    R.GRID=G; unr=[]; bad=[]
++    class Dummy:
++        def add_track(self,t): pass
++    dm=Dummy()
++    for n,i in idx.items():
++        nc=dict(c.classes[n]); nc['width']=neck(n); nc['via']=.6; nc['drill']=.3
++        buf=(I*8000)(); m=lib.nr_failed(h,i,buf,8000)
++        for k in range(min(m,8000)):
++            gr=tn[n][buf[k]]; unr.append(dict(net=n,pad=gr[0][1].GetParentFootprint().GetReference()+'.'+gr[0][1].GetNumber(),reason='no path past fixed pads'))
++        if lib.nr_conflict(h,i): bad.append(n)
++        seenv=set(); out=(I*300000)()
++        for k in range(lib.nr_npaths(h,i)):
++            q=lib.nr_path(h,i,k,out,300000); path=[(out[3*j],out[3*j+1],out[3*j+2]) for j in range(q)]
++            R.lay(b,dm,n,nc,path,added)
++    # drop duplicate vias
++    seen=set()
++    for t in list(b.GetTracks()):
++        if t.Type()==pcb.PCB_VIA_T:
++            k=(t.GetPosition().x,t.GetPosition().y)
++            if k in seen: b.RemoveNative(t)
++            seen.add(k)
++    extra=stitch(c,b,byn); print('extra vias',extra,flush=True)
++    pcb.SaveBoard(str(output(c.out/'best.kicad_pcb')),b); print('copper laid',round(time.monotonic()-t0,1),'s',flush=True)
++    b=pcb.LoadBoard(str(c.out/'best.kicad_pcb')); drc,rem=R.finish_copper(c,b)
++    pairbad=[p for p in pairres if not p['ok']]
++    unrouted=unr+[dict(net=n,reason='two wires still overlap') for n in bad]
++    result=dict(ok=not unrouted and not pairbad and not drc['unconnected_items'] and not drc['schematic_parity'] and not any(v['severity']=='error' for v in drc['violations']),
++        unrouted=unrouted,pairs=pairres,pairs_routed_as_single_wires=[p.get('name') for p in pairbad],unconnected_items=drc['unconnected_items'],dangling_vias_removed=rem,
++        drc_errors=sum(v['severity']=='error' for v in drc['violations']),drc_warnings=sum(v['severity']=='warning' for v in drc['violations']),seconds=round(time.monotonic()-t0,1),
++        parts=len(c.parts),nets=len(c.nets),grid_mm=G,board_sha256=hashfile(c.pcb),requested_connections=sum(max(0,len(p)-1) for p in byn.values()),
++        tracks=sum(t.Type()==pcb.PCB_TRACE_T for t in b.GetTracks()),vias=sum(t.Type()==pcb.PCB_VIA_T for t in b.GetTracks()))
++    dump(c.out/'routing.json',result);render(c)
++    print(json.dumps({k:result[k] for k in ['seconds','parts','nets','tracks','vias','drc_errors','ok']}|{'unconnected':len(result['unconnected_items']),'unrouted':len(unrouted),'pairs_as_single_wires':len(pairbad)}))
++    for f in unrouted: print('UNROUTED',json.dumps(f))
++    return 0 if result['ok'] else 1
+--- a/tools/route.py
++++ b/tools/route.py
+@@ -349,8 +349,10 @@
+ 
+ 
+ def main():
+-    parser=load_arg(__doc__);parser.add_argument('--seconds',type=float,default=840);parser.add_argument('--attempts',type=int,default=4);parser.add_argument('--grid',type=float,choices=[.025,.05],default=.05)
++    parser=load_arg(__doc__);parser.add_argument('--seconds',type=float,default=840);parser.add_argument('--attempts',type=int,default=4);parser.add_argument('--grid',type=float,choices=[.025,.05],default=.05);parser.add_argument('--negotiate',action='store_true',help='negotiated multi-layer routing; pairs the pair engine cannot make are routed as single wires and reported')
+     a=parser.parse_args();c=Contract(a.board);b=c.board()
++    if a.negotiate:
++        import negotiate;return negotiate.main(c,b,a.seconds)
+     global GRID
+     GRID=a.grid
+     start=time.monotonic();deadline=start+a.seconds

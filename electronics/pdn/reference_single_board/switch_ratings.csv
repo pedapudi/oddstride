@@ -1,0 +1,55 @@
+ref,part,kind,switches,i_cont_a,i_peak_a,t_peak_s,v_max_v,rating_a,rating_v,rating_note,margin,target,heat_w,heat_note,evidence,result
+SW_ONBOARD_ARM,SK12D07VG3,contact,E-stop loop signal only,0.0032,0.004,0.01,15.8,0.3,50,300 mA at 50 VDC,93.75,2,0.0,mA signal,SK12D07VG3 datasheet C431547,PASS
+SW_ONBOARD_MASTER_PWR,SK12D07VG3,contact,master enable signal only,0.002,0.002,0.01,15.8,0.3,50,300 mA at 50 VDC,150.0,2,0.0,mA signal,SK12D07VG3 datasheet C431547,PASS
+J_ESTOP_SCREW,KF128-2.54-2P,contact,E-stop loop signal only,0.0032,0.004,0.01,15.8,8,130,8 A 130 V terminal,2500.0,2,0.0,mA signal,C474920 LCSC page,PASS
+J_MASTER_PWR_SCREW,KF128-2.54-2P,contact,master enable signal only,0.002,0.002,0.01,15.8,8,130,8 A 130 V terminal,4000.0,2,0.0,mA signal,C474920 LCSC page,PASS
+Q_ID_1,IPT015N10N5,fet,main battery current; one FET assumed to carry all 60 A,60,500,1e-05,75,243,100,243 A at Tc 100 C (needs a heatsink); pulse 1200 A,4.05,1.5,2.29,heat shown for a 30 A share at 1.7x resistance,C108964 datasheet p3,PASS
+Q_ID_2,IPT015N10N5,fet,main battery current; one FET assumed to carry all 60 A,60,500,1e-05,75,243,100,243 A at Tc 100 C (needs a heatsink); pulse 1200 A,4.05,1.5,2.29,heat shown for a 30 A share at 1.7x resistance,C108964 datasheet p3,PASS
+Q_HS_1,IPT015N10N5,fet,main battery current; one FET assumed to carry all 60 A,60,500,1e-05,75,243,100,243 A at Tc 100 C (needs a heatsink); pulse 1200 A,4.05,1.5,2.29,heat shown for a 30 A share at 1.7x resistance,C108964 datasheet p3,PASS
+Q_HS_2,IPT015N10N5,fet,main battery current; one FET assumed to carry all 60 A,60,500,1e-05,75,243,100,243 A at Tc 100 C (needs a heatsink); pulse 1200 A,4.05,1.5,2.29,heat shown for a 30 A share at 1.7x resistance,C108964 datasheet p3,PASS
+Q_CHOP,IPT015N10N5,fet,brake current,20,27,1,75,243,100,243 A at Tc 100 C,12.15,1.5,1.02,copper area,C108964 datasheet p3,PASS
+Q_PCH,IPB017N10N5LFATMA1,fet,precharge pulse (current column is the pulse),24.8,24.8,0.132,58.8,190,100,190 A at Tc 100 C; half-on stress is in sim.py,7.66,1.5,1.78,pulse only,C3289286 datasheet,PASS
+F_BAT,0881100.UR,fuse,battery,60,90,60,58.8,75,75,100 A x 0.75; breaks 1500 A at 75 VDC,1.25,1,1.8,own pads,C3165840,PASS
+F_AUX,0456020.ER,fuse,"everything on 12 V plus the 5 V converter, at 30 V",10.5,15,60,58.8,15,125,20 A x 0.75; breaks 500 A at 72 VDC,1.43,1,0.25,own pads,C99552,PASS
+F_BRAKE,0456030.ER,fuse,brake resistor,20,27,30,58.8,22.5,125,30 A x 0.75,1.12,1,0.72,own pads,C187558,PASS
+F_X30_1,0451015.MRL,fuse,limb port,11.25,15,60,58.8,11.25,65,15 A x 0.75; 150 A at 65 VDC,1.0,1,0.47,own pads,C44480,PASS
+F_X30_2,0451015.MRL,fuse,limb port,11.25,15,60,58.8,11.25,65,15 A x 0.75; 150 A at 65 VDC,1.0,1,0.47,own pads,C44480,PASS
+F_X30_3,0451015.MRL,fuse,limb port,11.25,15,60,58.8,11.25,65,15 A x 0.75; 150 A at 65 VDC,1.0,1,0.47,own pads,C44480,PASS
+F_X30_4,0451015.MRL,fuse,limb port,11.25,15,60,58.8,11.25,65,15 A x 0.75; 150 A at 65 VDC,1.0,1,0.47,own pads,C44480,PASS
+F_X30_5,0451015.MRL,fuse,limb port,11.25,15,60,58.8,11.25,65,15 A x 0.75; 150 A at 65 VDC,1.0,1,0.47,own pads,C44480,PASS
+F_X30_6,0451015.MRL,fuse,limb port,11.25,15,60,58.8,11.25,65,15 A x 0.75; 150 A at 65 VDC,1.0,1,0.47,own pads,C44480,PASS
+F_X30_7,0451015.MRL,fuse,limb port,11.25,15,60,58.8,11.25,65,15 A x 0.75; 150 A at 65 VDC,1.0,1,0.47,own pads,C44480,PASS
+F_X30_8,0451015.MRL,fuse,limb port,11.25,15,60,58.8,11.25,65,15 A x 0.75; 150 A at 65 VDC,1.0,1,0.47,own pads,C44480,PASS
+F_X60_1,0456020.ER,fuse,limb port,15,20,60,58.8,15,125,20 A x 0.75,1.0,1,0.52,own pads,C99552,PASS
+F_X60_2,0456020.ER,fuse,limb port,15,20,60,58.8,15,125,20 A x 0.75,1.0,1,0.52,own pads,C99552,PASS
+F_X60_3,0456020.ER,fuse,limb port,15,20,60,58.8,15,125,20 A x 0.75,1.0,1,0.52,own pads,C99552,PASS
+F_X60_4,0456020.ER,fuse,limb port,15,20,60,58.8,15,125,20 A x 0.75,1.0,1,0.52,own pads,C99552,PASS
+J_BAT,8 AWG solder pads; battery plug is in the cable,contact,"battery cable plug (QS8, in the cable, 110 A claimed in v8.6; not a board part)",60,90,60,58.8,110,60,"110 A maker claim, voltage rating NOT VERIFIED",1.83,2,1.8,"board pads are soldered, no contact","architecture v8.6 s4.1, NOT VERIFIED",BELOW_TARGET
+J_LIMB_XT30_2P2_1,XT30PW(2+2)-M.G.B,connector,limb port,11.25,30,60,58.8,15,500,"15 A, 30 A 1 minute",1.33,2,0.3,both contacts,XT30PW(2+2)-M sheet C19268030 p2,BELOW_TARGET
+J_LIMB_XT30_2P2_2,XT30PW(2+2)-M.G.B,connector,limb port,11.25,30,60,58.8,15,500,"15 A, 30 A 1 minute",1.33,2,0.3,both contacts,XT30PW(2+2)-M sheet C19268030 p2,BELOW_TARGET
+J_LIMB_XT30_2P2_3,XT30PW(2+2)-M.G.B,connector,limb port,11.25,30,60,58.8,15,500,"15 A, 30 A 1 minute",1.33,2,0.3,both contacts,XT30PW(2+2)-M sheet C19268030 p2,BELOW_TARGET
+J_LIMB_XT30_2P2_4,XT30PW(2+2)-M.G.B,connector,limb port,11.25,30,60,58.8,15,500,"15 A, 30 A 1 minute",1.33,2,0.3,both contacts,XT30PW(2+2)-M sheet C19268030 p2,BELOW_TARGET
+J_LIMB_XT30_2P2_5,XT30PW(2+2)-M.G.B,connector,limb port,11.25,30,60,58.8,15,500,"15 A, 30 A 1 minute",1.33,2,0.3,both contacts,XT30PW(2+2)-M sheet C19268030 p2,BELOW_TARGET
+J_LIMB_XT30_2P2_6,XT30PW(2+2)-M.G.B,connector,limb port,11.25,30,60,58.8,15,500,"15 A, 30 A 1 minute",1.33,2,0.3,both contacts,XT30PW(2+2)-M sheet C19268030 p2,BELOW_TARGET
+J_LIMB_XT30_2P2_7,XT30PW(2+2)-M.G.B,connector,limb port,11.25,30,60,58.8,15,500,"15 A, 30 A 1 minute",1.33,2,0.3,both contacts,XT30PW(2+2)-M sheet C19268030 p2,BELOW_TARGET
+J_LIMB_XT30_2P2_8,XT30PW(2+2)-M.G.B,connector,limb port,11.25,30,60,58.8,15,500,"15 A, 30 A 1 minute",1.33,2,0.3,both contacts,XT30PW(2+2)-M sheet C19268030 p2,BELOW_TARGET
+J_LIMB_XT60_1,XT60PW-M,connector,limb port,15,20,60,58.8,35,80,"35 A at 85 K rise, 80 VDC",2.33,2,0.54,both contacts,XT60PW-M30 sheet C98732 p2,PASS
+J_LIMB_XT60_2,XT60PW-M,connector,limb port,15,20,60,58.8,35,80,"35 A at 85 K rise, 80 VDC",2.33,2,0.54,both contacts,XT60PW-M30 sheet C98732 p2,PASS
+J_LIMB_XT60_3,XT60PW-M,connector,limb port,15,20,60,58.8,35,80,"35 A at 85 K rise, 80 VDC",2.33,2,0.54,both contacts,XT60PW-M30 sheet C98732 p2,PASS
+J_LIMB_XT60_4,XT60PW-M,connector,limb port,15,20,60,58.8,35,80,"35 A at 85 K rise, 80 VDC",2.33,2,0.54,both contacts,XT60PW-M30 sheet C98732 p2,PASS
+J_BRAKE_DUMP,KF950-9.5-2P,connector,brake resistor,20,27,30,58.8,32,750,32 A terminal,1.6,2,0.4,estimate 1 mohm,C475106 LCSC page,BELOW_TARGET
+J_UMBILICAL_PDN_XT60,XT60PW-F,connector,12 V logic feed,15.05,20,60,13.2,30,500,30 A,1.99,2,0.23,both contacts,XT60PW-F sheet C428722,BELOW_TARGET
+U_PDN_IO_EXP,"PCA9536D,118",signal,"DONE/soft-disarm reads, not power",0.001,0.001,1,5.2,0.024,5.5,24 mA,24.0,1.5,0.0,signal,PCA9536 datasheet,PASS
+U_CAN5V_SW,TPS2553DBVR,signal,"CAN 5 V branch, limited",0.367,0.52,1,5.3,1.5,5.5,"1.5 A switch, limit 0.42 to 0.52 A",4.09,1.5,0.03,SOT-23-6,TPS2553 datasheet,PASS
+Q_UV_14S,2N7002,signal,signal only,0.0006,0.0006,1,5.6,0.115,60,2N7002 0.115 A 60 V,191.67,1.5,0.0,signal,net voltages in netlist.csv; Q_ISO_ON 15 V is the supply pin limit,PASS
+Q_ARM,2N7002,signal,signal only,0.0003,0.0003,1,5.25,0.115,60,2N7002 0.115 A 60 V,383.33,1.5,0.0,signal,net voltages in netlist.csv; Q_ISO_ON 15 V is the supply pin limit,PASS
+Q_ISO_ON,2N7002,signal,signal only,0.0002,0.0002,1,15,0.115,60,2N7002 0.115 A 60 V,575.0,1.5,0.0,signal,net voltages in netlist.csv; Q_ISO_ON 15 V is the supply pin limit,PASS
+Q_SOFT_DISARM,2N7002,signal,signal only,0.0012,0.0012,1,5.25,0.115,60,2N7002 0.115 A 60 V,95.83,1.5,0.0,signal,net voltages in netlist.csv; Q_ISO_ON 15 V is the supply pin limit,PASS
+Q_FAN_1,MMBTA42,signal,fan PWM line,0.005,0.005,1,5.25,0.3,300,MMBTA42,60.0,1.5,0.0,signal,fan pull-up 5 mA at 5.25 V,PASS
+Q_FAN_2,MMBTA42,signal,fan PWM line,0.005,0.005,1,5.25,0.3,300,MMBTA42,60.0,1.5,0.0,signal,fan pull-up 5 mA at 5.25 V,PASS
+U_USBC_EFUSE,TPS259470ARPWR,fuse,USB-C only; limit 2.45 to 3.05 A,2.45,3.05,60,13.2,5.5,23,"6 A part, limit set by R_USBC_ILM",2.24,1,0.42,2x2 mm; board copper,TPS25947 datasheet C3662799,PASS
+U_FAN_EFUSE_1,TPS259470ARPWR,fuse,one fan; limit 3.58 to 4.47 A,3,4.47,60,13.2,5.5,23,"6 A part, limit set by R_FAN_ILM",1.83,1,0.4,2x2 mm; board copper,TPS25947 datasheet C3662799,PASS
+U_FAN_EFUSE_2,TPS259470ARPWR,fuse,one fan; limit 3.58 to 4.47 A,3,4.47,60,13.2,5.5,23,"6 A part, limit set by R_FAN_ILM",1.83,1,0.4,2x2 mm; board copper,TPS25947 datasheet C3662799,PASS
+J_PDN_NOCTUA_FAN_1,470531000,connector,fan header,3,4,1,13.2,4,250,"4 A with 22 AWG wire, 3 A with 28 AWG",1.33,2,0.18,both contacts,"Molex PS-47053-001 (search summary, not opened)",BELOW_TARGET
+J_PDN_NOCTUA_FAN_2,470531000,connector,fan header,3,4,1,13.2,4,250,"4 A with 22 AWG wire, 3 A with 28 AWG",1.33,2,0.18,both contacts,"Molex PS-47053-001 (search summary, not opened)",BELOW_TARGET
+Q_VCHOP,MMBTA42,signal,chopper supply,0.005,0.015,1,73,0.3,300,300 mA 300 V,60.0,1.5,0.2,SOT-23,C20069138,PASS

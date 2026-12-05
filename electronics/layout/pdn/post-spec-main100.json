@@ -1,0 +1,161 @@
+{
+ "temperature_c": 100,
+ "ambient_c": 45,
+ "cell_mm": 0.25,
+ "plating_um": 18,
+ "via_limits_a": {
+  "0.3": 2.0,
+  "0.4": 3.0
+ },
+ "dc": [
+  {
+   "net": "VBAT_RAW",
+   "paths": [
+    {
+     "name": "raw",
+     "source": [
+      "P_BAT_PLUS.*"
+     ],
+     "sink": [
+      "Q_ID_1.2",
+      "Q_ID_2.2"
+     ],
+     "amps": 100,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  },
+  {
+   "net": "VBAT_PROT",
+   "paths": [
+    {
+     "name": "prot",
+     "source": [
+      "Q_ID_1.3",
+      "Q_ID_2.3"
+     ],
+     "sink": [
+      "R_SHUNT.1"
+     ],
+     "amps": 100,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  },
+  {
+   "net": "HS_DRAIN_NODE",
+   "paths": [
+    {
+     "name": "drain",
+     "source": [
+      "R_SHUNT.4"
+     ],
+     "sink": [
+      "Q_HS_1.3",
+      "Q_HS_2.3"
+     ],
+     "amps": 100,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  },
+  {
+   "net": "VBUS_MOTOR",
+   "paths": [
+    {
+     "name": "vbus",
+     "source": [
+      "Q_HS_1.2",
+      "Q_HS_2.2"
+     ],
+     "sink": [
+      "P_OUT_PLUS.*"
+     ],
+     "amps": 100,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  },
+  {
+   "net": "PWR_GND",
+   "paths": [
+    {
+     "name": "gnd",
+     "source": [
+      "P_OUT_MINUS.*",
+      "P_OUT_MINUS_2.*"
+     ],
+     "sink": [
+      "P_BAT_MINUS.*"
+     ],
+     "amps": 100,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  }
+ ],
+ "series": [
+  {
+   "name": "battery-to-output",
+   "amps": 100,
+   "volts": 58.8,
+   "chain": [
+    {
+     "path": "raw"
+    },
+    {
+     "path": "prot"
+    },
+    {
+     "path": "drain"
+    },
+    {
+     "path": "vbus"
+    },
+    {
+     "path": "gnd"
+    }
+   ]
+  }
+ ],
+ "thermal": {
+  "cell_mm": 0.5,
+  "h_w_m2k": 10,
+  "k_fr4": 0.3,
+  "max_rise_c": 20,
+  "sources": [
+   {
+    "ref": "Q_ID_1",
+    "w": 10.8
+   },
+   {
+    "ref": "Q_ID_2",
+    "w": 10.8
+   },
+   {
+    "ref": "Q_HS_1",
+    "w": 10.8
+   },
+   {
+    "ref": "Q_HS_2",
+    "w": 10.8
+   }
+  ],
+  "heatsinks": [
+   {
+    "rect_mm": [
+     24.5,
+     23.5,
+     85.5,
+     81.5
+    ],
+    "k_per_w": 1.8
+   }
+  ]
+ }
+}

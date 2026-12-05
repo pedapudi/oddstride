@@ -1,0 +1,156 @@
+ref,value,mpn,lcsc,footprint,subsystem,populate,class,notes
+U_PDN_I2C_ISO,CA-IS3020S,CA-IS3020S,C528661,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,ISO,1,Extended,turned round from v8.6: side B faces the primary chips
+C_PDN_ISO_VDD1,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,ISO,1,Basic,
+C_PDN_ISO_VDD2,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,ISO,1,Basic,
+U_ISO_12V,MPQ0125V3NBC isolated 12 V 25 A,MPQ0125V3NBC,,board:MPQ0125V3_QB,ISO,0,none,not on LCSC/JLC; buy from a US distributor; hand fit; on when pin 2 is low; baseplate needs a heat path
+C_ISO12_IN,330uF 100V 47mohm,LKML2502A331MF,C443153,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,ISO,1,Extended,"P12: 264 uF at -20 %, the supply needs 220; 25 mm tall; substitute ERE1KM331W25OT C383057"
+C_ISO12_OUT_1,22uF 25V X5R,CL31A226KAHNNNE,C12891,Capacitor_SMD:C_1206_3216Metric,ISO,1,Basic,
+C_ISO12_OUT_2,22uF 25V X5R,CL31A226KAHNNNE,C12891,Capacitor_SMD:C_1206_3216Metric,ISO,1,Basic,
+C_ISO12_OUT_B,220uF 35V polymer,MA35V220M8X9,C46550469,board:CP_D8_H9,ISO,1,Extended,
+C_ISO12_OUT_C,220uF 35V polymer,MA35V220M8X9,C46550469,board:CP_D8_H9,ISO,1,Extended,
+C_ISO12_OUT_D,220uF 35V polymer,MA35V220M8X9,C46550469,board:CP_D8_H9,ISO,1,Extended,
+U_FAN_EFUSE_1,TPS259470A eFuse,TPS259470ARPWR,C3662799,board:VQFN-HR-10_RPW0010A_2x2mm,FANS,1,Extended,"one per fan: a shorted fan cannot stop the other; DVDT, AUXOFF, FLT and ITIMER open on purpose"
+R_FAN_ILM_1,820ohm 1%,0603WAF8200T5E,C23253,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+C_FAN_1,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,FANS,1,Basic,
+U_FAN_EFUSE_2,TPS259470A eFuse,TPS259470ARPWR,C3662799,board:VQFN-HR-10_RPW0010A_2x2mm,FANS,1,Extended,"one per fan: a shorted fan cannot stop the other; DVDT, AUXOFF, FLT and ITIMER open on purpose"
+R_FAN_ILM_2,820ohm 1%,0603WAF8200T5E,C23253,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+C_FAN_2,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,FANS,1,Basic,
+R_FAN_EN_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_EN_B,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+U_PDN_FAN_CTRL,MAX31790 6-fan chip (2 used),MAX31790ATI+T,C570996,board:QFN-28-1EP_4x4mm_P0.4mm_MAX31790,FANS,1,Extended,"address 0x2E (ADD1 at 3.3 V, ADD0 at SDA); not inverted; starts at 100 % and 25 kHz; full speed after 30 s without I2C"
+C_EMC2302_DEC,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,FANS,1,Basic,
+R_FAN_TACH_PU_1,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_B_1,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_BPD_1,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+Q_FAN_1,MMBTA42 NPN,MMBTA42,C20069138,Package_TO_SOT_SMD:SOT-23,FANS,1,Preferred,open-collector PWM; off means full speed
+R_FAN_PU_1,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+Q_FAN_I_1,MMBTA42 NPN,MMBTA42,C20069138,Package_TO_SOT_SMD:SOT-23,FANS,1,Preferred,"turns Q_FAN_1 the right way round: pin high or chip off means full speed"
+Q_FAN_T_1,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,FANS,1,Preferred,"keeps the speed signal under the fan chip supply, on or off"
+R_FAN_PU_2,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+Q_FAN_I_2,MMBTA42 NPN,MMBTA42,C20069138,Package_TO_SOT_SMD:SOT-23,FANS,1,Preferred,"turns Q_FAN_2 the right way round: pin high or chip off means full speed"
+Q_FAN_T_2,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,FANS,1,Preferred,"keeps the speed signal under the fan chip supply, on or off"
+J_PDN_NOCTUA_FAN_1,4-pin fan header,470531000,C240840,board:FanPinHeader_1x04_P2.54mm_Vertical,FANS,1,Extended,
+R_FAN_TACH_PU_2,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_B_2,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_BPD_2,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+Q_FAN_2,MMBTA42 NPN,MMBTA42,C20069138,Package_TO_SOT_SMD:SOT-23,FANS,1,Preferred,open-collector PWM; off means full speed
+J_PDN_NOCTUA_FAN_2,4-pin fan header,470531000,C240840,board:FanPinHeader_1x04_P2.54mm_Vertical,FANS,1,Extended,
+J_PDN_TELEM_QWIIC,JST GH 4,BM04B-GHS-TBT(LF)(SN),C161692,Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,ISO,1,Extended,
+J_UMBILICAL_PDN_XT60,"XT60PW-F 12 V to logic, right angle",XT60PW-F,C428722,board:XT60PW-F,ISO,1,Extended,any brand with the same shape; the Amass part is the reference (D46)
+U_USBC_EFUSE,TPS25970A eFuse,TPS25970ARPWR,C5219036,board:VQFN-HR-10_RPW0010A_2x2mm,USBPD,1,Extended,"both USB-C ports share this limit; pin 3 may float; FLT, ITIMER open"
+R_USBC_ILM,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,with R_USBC_ILM2: 1038.3 ohm
+C_USBC_DVDT,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+R_USBC_EN_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+R_USBC_EN_B,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+U_PDN_PD_1,"MPQ4242B USB PD; settings in usb_settings.csv, written at every startup",MPQ4242BGVE-0000-AEC1-Z,C43393306,board:QFN-22_4x5_MPQ4242,USBPD,1,Extended,one chip of two; GPIO1 and GPIO2 cross-wired for power sharing
+C_PD1_IN1,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,USBPD,1,Basic,
+C_PD1_IN2,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,USBPD,1,Basic,
+C_PD1_HF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+C_PD1_VCC,2.2uF 16V X5R,CL10A225KO8NNNC,C23630,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+C_PD1_IC,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+L_PD_1,4.7uH 13.5A,SRP1265A-4R7M,C780205,board:IND_SRP1265,USBPD,1,Extended,
+R_PD1_B1,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+C_PD1_B1,220nF 50V X7R,CL10B224KB8NNNC,C64705,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Extended,
+C_PD1_B2,220nF 50V X7R,CL10B224KB8NNNC,C64705,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Extended,
+C_PD1_O1,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,USBPD,1,Basic,
+C_PD1_O2,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,USBPD,1,Basic,
+C_PD1_O3,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+C_PD1_OB,220uF 35V polymer,MA35V220M8X9,C46550469,board:CP_D8_H9,USBPD,1,Extended,
+R_PD1_CS,10mohm 0.5% 3W,MCSF2512DR010Q9,C49325911,board:R_2512_MCSF_4Pad,USBPD,1,Extended,"on the positive wire, so a second ground cable cannot bypass it (F05); pads 1 and 2 carry the current, 3 and 4 only sense"
+R_PD1_CC1,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+C_PD1_CC1,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+R_PD1_CC2,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+C_PD1_CC2,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+R_PD1_SDA,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+R_PD1_SCL,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+J_PDN_USBC_PD_1,USB-C PD + PPS port,USB4105-GF-A,C3020560,board:USB_C_Receptacle_GCT_USB4105,USBPD,1,Extended,"48 V DC, 5 A (maker specification A3, 27/02/23)"
+U_PDN_PD_2,"MPQ4242B USB PD; settings in usb_settings.csv, written at every startup",MPQ4242BGVE-0000-AEC1-Z,C43393306,board:QFN-22_4x5_MPQ4242,USBPD,1,Extended,one chip of two; GPIO1 and GPIO2 cross-wired for power sharing
+C_PD2_IN1,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,USBPD,1,Basic,
+C_PD2_IN2,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,USBPD,1,Basic,
+C_PD2_HF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+C_PD2_VCC,2.2uF 16V X5R,CL10A225KO8NNNC,C23630,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+C_PD2_IC,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+L_PD_2,4.7uH 13.5A,SRP1265A-4R7M,C780205,board:IND_SRP1265,USBPD,1,Extended,
+R_PD2_B1,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+C_PD2_B1,220nF 50V X7R,CL10B224KB8NNNC,C64705,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Extended,
+C_PD2_B2,220nF 50V X7R,CL10B224KB8NNNC,C64705,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Extended,
+C_PD2_O1,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,USBPD,1,Basic,
+C_PD2_O2,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,USBPD,1,Basic,
+C_PD2_O3,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+C_PD2_OB,220uF 35V polymer,MA35V220M8X9,C46550469,board:CP_D8_H9,USBPD,1,Extended,
+R_PD2_CS,10mohm 0.5% 3W,MCSF2512DR010Q9,C49325911,board:R_2512_MCSF_4Pad,USBPD,1,Extended,"on the positive wire, so a second ground cable cannot bypass it (F05); pads 1 and 2 carry the current, 3 and 4 only sense"
+R_PD2_CC1,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+C_PD2_CC1,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+R_PD2_CC2,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+C_PD2_CC2,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+R_PD2_SDA,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+R_PD2_SCL,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+J_PDN_USBC_PD_2,USB-C PD + PPS port,USB4105-GF-A,C3020560,board:USB_C_Receptacle_GCT_USB4105,USBPD,1,Extended,"48 V DC, 5 A (maker specification A3, 27/02/23)"
+TP_12V_LOGIC,test pad,,,TestPoint:TestPoint_Pad_D1.5mm,ISO,0,none,
+TP_LOGIC_GND,test pad,,,TestPoint:TestPoint_Pad_D1.5mm,ISO,0,none,
+J_LINK,2x8 latched link to the other power board,DLL-5569-16AW,C22365661,Connector_Molex:Molex_Mini-Fit_Jr_5569-16A2_2x08_P4.20mm_Horizontal,ISO,1,Extended,"same plug on both boards; straight cable, pin n to pin n; 16 AWG 200 C silicone (contact Molex 39-00-0077 type) on VBAT and GND pins, 24 AWG on the rest; substitute Molex 39301160"
+H_MOUNT_1,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"board mounting, unplated"
+H_MOUNT_2,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"board mounting, unplated"
+H_MOUNT_3,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"board mounting, unplated"
+H_MOUNT_4,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"board mounting, unplated"
+R_FAN_ILM_B_1,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_ILM_B_2,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+U_USB_IOX,TCA9534 I2C 8-bit,TCA9534PWR,C783615,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,USBPD,1,Extended,address 0x20; heartbeat and port 2 enable
+C_USB_IOX,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+C_USB_HB,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+D_USB_P1,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,USBPD,1,Basic,
+D_USB_P2,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,USBPD,1,Basic,
+C_USB_ALIVE,47nF 50V X7R,CL10B473KB8NNNC,C1622,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+R_USB_ALIVE,1Mohm 1%,0603WAF1004T5E,C22935,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+R_PD2_EN,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+Q_PD1_SDA,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,USBPD,1,Preferred,keeps an unpowered USB-C chip off the shared bus
+Q_PD1_SCL,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,USBPD,1,Preferred,keeps an unpowered USB-C chip off the shared bus
+R_PD1_PS,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+Q_PD2_SDA,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,USBPD,1,Preferred,keeps an unpowered USB-C chip off the shared bus
+Q_PD2_SCL,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,USBPD,1,Preferred,keeps an unpowered USB-C chip off the shared bus
+R_PD2_PS,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+Q_BRICK,IPT015N10N5 100V 1.5mohm,IPT015N10N5,C108964,board:Infineon_PG-HSOF-8-1,ISO,1,Extended,in the return wire of the 12 V supply; off means no drain from the battery
+R_BRICK_PD,1Mohm 1%,0603WAF1004T5E,C22935,Resistor_SMD:R_0603_1608Metric,ISO,1,Basic,
+U_LOGIC_EFUSE,"TPS259827O electronic fuse, 13.8 to 17.5 A, retries",TPS259827ONRGER,C2155761,board:VQFN-24_RGE0024M,ISO,1,Extended,
+R_LOGIC_ILM,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,ISO,1,Basic,
+R_LOGIC_ILM_B,1.2kohm 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,ISO,1,Basic,in parallel: 92.3 ohm
+C_LOGIC_DVDT,3.3nF 50V X7R,CL10B332KB8NNNC,C1613,Capacitor_SMD:C_0603_1608Metric,ISO,1,Basic,about 1.4 V/ms
+C_LOGIC_RTRY,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,ISO,1,Basic,retry after about 0.4 s
+D_LOGIC_OUT,SS210 100V 2A,SS210,C14996,Diode_SMD:D_SMA,ISO,1,Basic,holds the outlet above ground when the cable current is cut
+U_USB_CUT,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,USBPD,1,Extended,logic branch over 13.4 A: USB-C off
+U_CUT_REF,LM4040A 2.5V 0.1%,LM4040AIM3X-2.5/NOPB,C111866,Package_TO_SOT_SMD:SOT-23,USBPD,1,Extended,
+R_CUT_REF,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+R_IMON,750ohm 0.1%,AR03BTB7500,C724881,Resistor_SMD:R_0603_1608Metric,USBPD,1,Extended,with R_IMON2: 756.2 ohm; 13.4 A gives 2.5 V
+R_IMON_S,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,datasheet: at least 10k before a filter capacitor
+C_IMON,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,4.7 us
+C_USB_CUT,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+R_USBC_ILM2,38.3ohm 1%,FRC0603F38R3TS,C54102355,Resistor_SMD:R_0603_1608Metric,USBPD,1,Extended,substitute 0603WAF383JT5E C23035
+R_IMON2,4.3ohm 1%,FRC0603F4R30TS,C2933230,Resistor_SMD:R_0603_1608Metric,USBPD,1,Extended,
+H_MOUNT_5,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"beside the USB-C and XT60 plugs, unplated"
+H_MOUNT_6,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"beside the USB-C and XT60 plugs, unplated"
+U_PD1_AMP,INA240A1 current amplifier,INA240A1PWR,C93965,Package_SO:TSSOP-8_4.4x3mm_P0.65mm,USBPD,1,Extended,"copies the shunt signal to the chip, referred to ground"
+R_PD1_AT,187ohm 0.1%,RT0603BRD07187RL,C861173,Resistor_SMD:R_0603_1608Metric,USBPD,1,Extended,"with R_PD1_AB: 20/19.7, reads 1.5 % high on purpose"
+R_PD1_AB,10ohm 0.1%,RT0603BRD0710RL,C861082,Resistor_SMD:R_0603_1608Metric,USBPD,1,Extended,
+R_PD1_AN,10ohm 0.1%,RT0603BRD0710RL,C861082,Resistor_SMD:R_0603_1608Metric,USBPD,1,Extended,"same source resistance on both sense pins, so their unknown input current cancels"
+C_PD1_AMP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+Q_PD1_CC1,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,USBPD,1,Extended,"two transistors, sources joined: opens the CC line and blocks 24 V (F04)"
+Q_PD1_CC2,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,USBPD,1,Extended,"two transistors, sources joined: opens the CC line and blocks 24 V (F04)"
+U_PD2_AMP,INA240A1 current amplifier,INA240A1PWR,C93965,Package_SO:TSSOP-8_4.4x3mm_P0.65mm,USBPD,1,Extended,"copies the shunt signal to the chip, referred to ground"
+R_PD2_AT,187ohm 0.1%,RT0603BRD07187RL,C861173,Resistor_SMD:R_0603_1608Metric,USBPD,1,Extended,"with R_PD2_AB: 20/19.7, reads 1.5 % high on purpose"
+R_PD2_AB,10ohm 0.1%,RT0603BRD0710RL,C861082,Resistor_SMD:R_0603_1608Metric,USBPD,1,Extended,
+R_PD2_AN,10ohm 0.1%,RT0603BRD0710RL,C861082,Resistor_SMD:R_0603_1608Metric,USBPD,1,Extended,"same source resistance on both sense pins, so their unknown input current cancels"
+C_PD2_AMP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,
+Q_PD2_CC1,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,USBPD,1,Extended,"two transistors, sources joined: opens the CC line and blocks 24 V (F04)"
+Q_PD2_CC2,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,USBPD,1,Extended,"two transistors, sources joined: opens the CC line and blocks 24 V (F04)"
+Q_USB_CC1,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,USBPD,1,Preferred,heartbeat alive pulls USB_CCOFF low
+Q_USB_CC2,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,USBPD,1,Preferred,USB_CCOFF high shorts the CC gates to ground
+R_USB_CCOFF,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+R_USB_CCG,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+C_USBC_EN,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,"USB-C comes back slowly, so it cannot flutter at the cut"
+R_LED_12V,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,ISO,1,Basic,
+LED_12V,Red LED,KT-0603R,C2286,LED_SMD:LED_0603_1608Metric,ISO,1,Basic,label 12 V
+U_I2C_BUF,CA-IS3020S,CA-IS3020S,C528661,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,USBPD,1,Extended,"P02: used as an I2C buffer, same ground on both sides. Its weak side ignores the weak low of U_PDN_I2C_ISO, so the chips behind it see only clean levels from the supervisor"
+C_I2C_BUF_A,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,beside its supply pin
+C_I2C_BUF_B,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USBPD,1,Basic,beside its supply pin
+R_ISOB_SDA,4.7k 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,
+R_ISOB_SCL,4.7k 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,USBPD,1,Basic,

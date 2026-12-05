@@ -1,0 +1,1549 @@
+# Board 1 (motor power): changes
+
+**Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
+
+## D79: 60 A continuous main path, 2+2 main transistors (2026-12-04)
+
+This section wins over everything below it. Owner: "Set the board for 60A continuous max" (E/DECISIONS.md D79). The main path is rated 60 A continuous (copper rise 20 K or less by the board thermal model) with 100 A bursts for 10 s; transistors, fuses, plugs and the trip stay at their full ratings.
+
+### What changed, for the layout copy
+
+- Removed Q_ID_3 and Q_HS_3 (IPT015N10N5) and their own gate resistors R_ID_G3 (10 ohm) and R_HS_G3 (22 ohm): 4 parts, 10 netlist rows; nets ID_GATE_Q3 and HS_GATE_Q3 are gone. Nothing else served only those transistors.
+- switch_ratings.csv: Q_ID_1/2 and Q_HS_1/2 at 60 A continuous; 30 A share x1.3 uneven x1.7 hot resistance = 3.9 W each at 60 A, about 11 W each in the 100 A 10 s burst. Fault peak rows (242 A, 6.2 s) unchanged.
+- placement_notes.md: transistor lists 1 to 2; main path 60 A continuous / 100 A for 10 s.
+- Unchanged: hot-swap trip (P9), fuses, plugs, brake, precharge, TVS, bulk capacitors, shunt, heatsink envelope and holes, stackup.
+
+## D76: blown-fuse LEDs
+
+This section wins over everything below it. Owner approval: "Yes", 2026-12-04 (DECISIONS.md D76); parts from the JLC Basic catalogue (owner, 2026-12-04), so no new Extended type. The red LED is 0805: the owner's exception to the 1206 rule of D48, for this LED only (no Basic 1206 LED exists; 0805 is still hand solderable).
+
+### What changed, for the layout copy
+
+| Board | Refs and pads | Nets | Net classes | Footprints | Placement rules |
+|---|---|---|---|---|---|
+| Breakout | For k = 1 to 12: `R_FUSE_X30_k` 100k 1 % 0.25 W 200 V (1206W4F1003T5E, C17900, Basic), pad 1 VBUS_MOTOR, pad 2 FLED_X30_k. `LED_FUSE_X30_k` red (NCD0805R1, C84256, Basic), pad 1 (K) VBUS_X30_k, pad 2 (A) FLED_X30_k. `D_FUSE_X30_k` 1N4148W (C81598, Basic), pad 1 (K) FLED_X30_k, pad 2 (A) VBUS_X30_k. Group LIMB | FLED_X30_1..12 new; VBUS_MOTOR gains 12 pads, each VBUS_X30_k two | none (0.3 mm tracks, not the pours) | `Resistor_SMD:R_1206_3216Metric`, `LED_SMD:LED_0805_2012Metric`, `Diode_SMD:D_SOD-123` | LED within 10 mm of its fuse, visible with the board installed, silk "LIT = FUSE OPEN"; out of the blade-tip strips. D48 notes: 1206, 0805 (LED) and SOD-123 allowed for these |
+| Core | `R_FUSE_BRAKE`, `LED_FUSE_BRAKE`, `D_FUSE_BRAKE`: same parts, rail clip side to BRAKE_POS, group CHOPPER. `R_BRK_PD_1`: 100k (C17900), BRAKE_POS to PWR_GND | FLED_BRAKE new | none | same | beside XF_BRAKE, silk "LIT = FUSE OPEN" |
+
+Breakout 61 to 97 parts, 14 to 26 nets; core 242 to 246 parts. Part types: breakout +3, core +2 (the 1N4148W is already on the core); all Basic, so no loading fee. Parts cost: 100k $0.0047, LED $0.0134, diode $0.0123: about $0.36 a breakout and $0.035 a core.
+
+R_VZ (22k 1206, C25830, Extended) stays: at 60 V it drops 45 V and takes 92 mW of 250 mW (2.0 mA). No single Basic part meets the 1.5 target there: the Basic 0805 22k would carry 92 mW of 125 mW (power 1.36); a Basic 1206 10k 203 mW of 250 mW (1.23); a Basic 1206 100k would give the chopper supply only 0.21 mA at 36 V, below the PZTA42 base drive it needs. Two Basic 10k in series would pass but add a piece to save one $3 loading fee.
+
+### Behaviour
+
+| Case | What happens |
+|---|---|
+| Fuse intact | The fuse shorts the network (about 0.15 V at 135 % of 40 A, below the LED and diode knees): dark, no current |
+| Fuse open, motor plugged | 0.57 mA at 58.86 V, 0.28 mA at 30 V through the LED into the motor: lit, about 2.7 mcd at 0.28 mA (195 mcd at 20 mA, taken as proportional; visibility OPEN). The resistor takes 33 mW of 250 mW |
+| Fuse open, nothing plugged | No load, dark |
+| Fuse open, motor in standby | The motor draws about 18 mA at 36 V when powered, so 0.57 mA holds the outlet near 0.7 V if it looked like a resistor. A real converter below its start voltage draws little, so the outlet may creep up to the start threshold and drop again: a hiccup with no torque; a slow blink is acceptable (OPEN, bench) |
+| Load side above the rail (rail off with a motor spinning, regeneration, brake inductance) | The 1N4148W conducts at most 0.8 mA (80 V assumed): LED reverse 0.72 V against its 5 V. Back-feed into a dead rail is at most 0.8 mA, far below what an intact fuse passes, so no rail-off or E-stop check changes |
+| Precharge | At most 13 x 0.57 mA plus 0.6 mA (brake pull-down) of extra load on the rail |
+| F_BRAKE open | Lit always: `R_BRK_PD_1` (100k) pulls BRAKE_POS to PWR_GND. 0.17 mA at 36 V (about 1.6 mcd), brighter while braking. With the fuse intact it takes 35 mW at 58.86 V (13 mW at 36 V). It loads the rail, not the comparator divider, so the brake and clamp thresholds do not move, and it helps the rail-off bleed |
+
+Checks: D76 topology (100k from the rail, LED anode toward it, LED cathode on the load side, diode reversed across the LED, nothing else on the middle node, all Basic); brake pull-down; resistor power and voltage; LED current; LED reverse; diode reverse; dark with the fuse intact; standing loss; LED light at 30 V (outlet) and 36 V (brake); notes; J3, D49 rail set, D48 footprint allowance (0805 for the LED only) and the stock table updated. Mutation: 334 of 334 caught (5 new: brake pull-down missing, 4.7k, on the rail side; Extended LED; 0805 resistor).
+
+## Round 14 review fixes (board 1)
+
+This section wins over everything below it except D76. Items from the Round 14 delta review; no part, pad or net changed.
+
+| Board | Refs and pads | Nets | Net classes | Footprints | Placement rules |
+|---|---|---|---|---|---|
+| Core | none | none | AUX note: behind the 20 A link fuse (class kept at 30 A) | none | Battery posts 45.0 mm apart (was 23.0), boots on the lugs, leads tied within 50 mm, post hex held with an 8 mm spanner. Stale CAN-to-breakout and XT60 pull-force text removed |
+| Breakout | none | none | none | none | Silk "POWER PINS ONLY, NO STOCK 4-WIRE LEADS" once along each outlet edge; two empty tick boxes "20" and "40" beside each clip pair (paint-pen mark of the fitted blade); service: motor power leads only with the rail off, post hex held while torquing |
+
+- (15) Battery posts: a turned 6 AWG lug could reach the other post at 23 mm. A wider pitch needs no extra piece, so the pads are now 45 mm apart. The 6 AWG lug (TKDMR B08SKSWTZ2, Amazon Prime: 37.1 mm long, 11.7 mm ring, from the listing image, provisional) reaches 31 to 34 mm from its hole; 34 mm plus the other lug's 5.9 mm ring radius plus 3 mm clearance needs 42.9 mm, so 45 mm holds with about 2 mm to spare (OPEN: measure both lugs on arrival; the 8 AWG pick B094FQZ16N is smaller, dimensions not read). With boots on the lugs and the leads tied within 50 mm, a loose lug cannot turn far. The posts with their 7.5 mm keep-free now span about 74 mm (was 52) of the battery edge; the core layout must confirm it fits beside the other edge terminals.
+- (16) The post hex is held with an 8 mm spanner while torquing (core battery line, breakout link service).
+- (4) Outlet edge legend against stock 4-wire leads.
+- (12) The 20 / 40 tick boxes beside each clip pair. The single legend still gives the rating per motor, and no value is printed at a clip pair.
+- (10) Motor power leads go in or out only with the rail off.
+- (6, 14, 22) Stale text fixed: the D73 staged RS03 port text, the verify fuse title and link-wire comment, the D49 breakout label, the P_BAT_PLUS heat note, the core CAN-to-breakout and XT60 pull-force lines, and the subsystems CAN row. ACTUATORS.md line 201 (the RS06 port) is outside board 1 and is left for its owner.
+- Harness: the CAN chain wire is a twisted pair, 26 to 22 AWG, one full twist per 25 mm or less, untwisted 25 mm or less at each plug and Y.
+
+Checks: the battery post pitch against the lug reach; the boot, tie and hex rules; the outlet legend, tick boxes and rail-off rule; the twisted-pair rule. Mutation: 319 of 319 caught (7 new). Also pass: cross_check, board 2, logic (681 of 681), sim.py.
+
+## D74: no CAN on board 1; motor harness
+
+This section wins over everything below it except the Round 14 fixes, including the staged D73 sections. Owner approval: "1. yes B", 2026-12-04 (DECISIONS.md D74).
+
+### What changed, for the layout copy
+
+| Board | Refs and pads | Nets | Net classes | Footprints | Placement rules |
+|---|---|---|---|---|---|
+| Breakout | `J_CAN_BRIDGE_IN` (XH 8) and `R_CAN_FAR_1..4` removed. `J_LIMB_XT30_2P2_1..12` pads 3 and 4: no net (pads kept) | CAN1..4_H_PDN and CAN1..4_L_PDN removed | CAN removed from the breakout table (the core table keeps its row) | `JST_XH_B8B-XH-A` and `R_Axial_DIN0207` no longer used | CAN per outlet and data-plug lines replaced by "No CAN on this board (D74)"; removal and link-service lines name the motor data cables at the logic board |
+| Core | none (`J_CAN5V_OUT` to the logic board unchanged, D52) | none | none | none | none |
+
+Outlet plug: the XT30(2+2) shell stays rather than a plain 2-pin XT30. Both are one part type. The XT30(2+2) takes the same cable plug as the RS02 and RS06 ports, has 39,122 in stock and already-checked spokes; the 2-pin XT30PW-M (C431092) would be smaller and cheaper, but every lead's board end would then differ from its motor end.
+
+Breakout: 61 parts (was 66), 22 to 14 nets; purchased part types 3 (T508 clip, XT30(2+2), 220 uF capacitor). Size stays about 163 x 69 mm (set by six 23.5 mm plug pitches, the 23 mm overlap strip and the plug depth).
+
+### D74 harness per robot
+
+Each motor has its own fused power lead from its breakout outlet. Board-end plug: XT30(2+2) female with only the power pins wired. Wire: 200 C silicone; 14 AWG behind a 20 A blade (RS02) and 12 AWG behind 40 A (RS03, RS06, RS04). Drop per metre of lead at the steady ceiling: RS02 0.10 V, RS03 0.11 V, RS06 0.13 V, RS04 0.22 V (0.6 % of 36 V). CAN: one chain per bus from the logic board header J_CAN_BUS_k (JST XH 3: pin 1 H, pin 2 empty, pin 3 L, logic board) through three motors. Each leg chain 4 m or less, counting from the header to the last motor. 240 ohm at the last motor, as a GH1.25 plug with the resistor in its empty out port, or inside the last RS02/RS06 power-lead plug across pins 3 and 4. CAN chain wire: a twisted pair, 26 to 22 AWG, one full twist per 25 mm or less, untwisted 25 mm or less at each plug and Y. Links between motors carry CAN only; their power pins stay empty, so two fuses are never joined through a motor. Y harness: on an RS02 or RS06 that is first or middle in its chain, it joins the power lead and the CAN link into one XT30(2+2) plug. RS03 and RS04 take CAN on their own GH1.25 in and out ports, so they need no Y. Y tails and links at the motor: 50 mm or less from the join (the stub; logic sim to confirm). Motor order in each chain is our assumption, from hip to foot.
+
+| Robot | Chains (bus 1..4) | Power leads | Y harnesses | Far end | CAN links |
+|---|---|---|---|---|---|
+| Tinfox, agile quadruped | 4 x RS02 RS02 RS02 | 12 x 14 AWG | 8 (first and middle RS02 of each chain) | 4, inside the last RS02 power-lead plug | 4 header-to-Y (XH 3 to the Y), 8 XT30(2+2) CAN-only links |
+| Load quadruped | 4 x RS04 RS04 RS03 | 12 x 12 AWG | 0 | 4 GH1.25 plugs, last RS03 | 4 XH 3 to GH, 8 GH to GH |
+| Agile biped | 4 x RS03 RS06 RS06 (two chains per leg) | 12 x 12 AWG | 4 (the middle RS06) | 4, inside the last RS06 power-lead plug | 4 XH 3 to GH, 4 GH to the RS06 Y, 4 XT30(2+2) CAN-only |
+| Load biped | 2 x RS04 RS04 RS03, 2 x RS04 RS03 RS02 (two chains per leg) | 10 x 12 AWG, 2 x 14 AWG | 0 | 2 GH plugs (last RS03), 2 inside the last RS02 power-lead plug | 4 XH 3 to GH, 6 GH to GH, 2 GH to XT30(2+2) CAN-only |
+
+Bench items: whether the two ports of each motor are joined inside; the RS02 early batches with their own 240 ohm (can_status 0) must sit last in a chain or have it removed; which RS04 units have the 310 mm built-in cable (it then needs a GH T); RS04 wire colours.
+
+### Checks
+
+`verify.py`: new D74 flag (no CAN pair on core, breakout or board 2; no data plug or far-end resistor on the breakout; outlet pins 3 and 4 unconnected; notes); new D74 cross-check with the logic board (J_CAN_BUS_1..4, JST XH, each with its own H and L and no 5 V or ground, no J_CAN_BRIDGE_OUT); harness table check (this section). Replaced: Round 13 data-plug check, D67, Codex 13, the D65 data-cable and lead-length checks, Fable 10's data-cable length (Fable 12 kept). D48 again allows no resistor on the breakout. Mutation: 312 of 312 caught (17 CAN cases rewritten for D74). Also pass: cross_check, board 2, sim.py; export: breakout 61 parts, 14 nets.
+
+## D73 (staged, nothing applied): CAN as a chain down each leg
+
+Owner decision D73 (2026-12-04) replaces D65 and the data half of D71: CAN runs as a chain down each leg, a T at each motor (every RobStride has one data port, ACTUATORS.md section 7), far end at the last motor; power stays one fused lead per motor. The files still hold the D71 state (CAN on XT30(2+2) pins 3 and 4, R_CAN_FAR_k, J_CAN_BRIDGE_IN) until approval. Two placements:
+
+| | A: data headers on the breakout | B: no CAN on the breakout (headers on the logic board) |
+|---|---|---|
+| Outlets | 12 power-only XT30 2-pin (XT30PW-M30.G.Y, C431092, 124,125 at JLC) | same |
+| XH 8 bridge cable and J_CAN_BRIDGE_IN | stay: CAN passes logic board, cable, breakout, header, leg | go: the leg chains start at the logic board |
+| D67 terminators R_CAN_FAR_1..4 | go: the far end is at the last motor of each chain | go |
+| Data headers | one per bus the XIAOs can drive (count from the logic designer), used or not | none here; on the logic board |
+| CAN 5 V (D52) | core J_CAN5V_OUT to the logic board, unchanged; it never crosses the breakout | same |
+| Breakout parts (now 66) | 62 + one header per bus (66 with four buses) | 61 |
+| Purchased variants on the breakout (now 5) | 5 (clip, XT30 2-pin, capacitor, XH 8, header) | 3 (clip, XT30 2-pin, capacitor) |
+| Area | same outline, 163 x 69 (set by the plug pitch); the CAN trunk goes, the headers take its place | same outline; the CAN trunk, XH 8 and resistors go, so the W end keeps only the link pads and C_BRK_BULK |
+| Service rule (D62) | "unplug J_CAN_BRIDGE_IN before a link is loosened" stays | becomes "unplug the leg data cables at the logic board"; with both ground links open the motor return still finds the CAN wires through the motors |
+| Verdict | one more connector pair in every bus for nothing the breakout uses | recommended: fewer parts, power-only breakout, no CAN near the 100 A copper |
+
+Motor-end harness (both options; the breakout end of every power lead is an XT30 2-pin plug):
+
+| Motor | Power | Data | Pieces per motor |
+|---|---|---|---|
+| RS02, RS06 | lead from the breakout XT30 | chain in and chain out joined at a T, merged with the power pair into one XT30(2+2) plug for the motor's single port | XT30 (board end), XT30(2+2) (motor end), two chain connectors (in, out), one joint; last motor: one chain connector and the 240 ohm far end in the T |
+| RS03, RS04 | plain 2-wire lead, XT30 at both ends (the motor's own XT30) | GH1.25 2-pin T: chain in, chain out, short stub to the motor's GH1.25 | two XT30, three GH1.25 housings; last motor: the far end in the T |
+
+Bench items for either option: the RS02 early batches carry their own 240 ohm (can_status), so the far end of a chain whose last motor is such an RS02 needs no resistor, and any such RS02 earlier in a chain must be found and changed; the T stub length sets the edge rate (logic sim).
+
+### D73 corrected (staged, nothing applied): motors with two ports
+
+RS02 and RS06 have two XT30(2+2) ports (in and out), probably joined inside for power and CAN; the RS03 takes CAN on its own GH1.25 ports (D74 corrects this staged text). The RS04 also chains (owner, 2026-12-04): XT30 in and out for power, GH1.25 in and out for CAN, separately. Some RS04 units have a 310 mm built-in cable instead (check a real unit). Chains of three motors, one per bus, are assumed. Bipeds have 6 motors per leg, so each leg takes two chains. The motor orders below are our assumption: agile biped RS03-RS06-RS06; load biped RS04-RS04-RS03 and RS04-RS03-RS02. Currents are the DC values times 1.1 (D42 ceilings): steady is all three motors at rated torque and top speed; peak is all three at peak together.
+
+| Chain | Steady, A | Peak, A |
+|---|---|---|
+| Tinfox, 3 RS02 | 18.3 | 43.9 (10 s) |
+| Load quadruped, RS04 RS04 RS03 | 53.0 | 138 |
+| Agile biped, RS03 RS06 RS06 | 35.6 | 104 |
+| Load biped, RS04 RS04 RS03 / RS04 RS03 RS02 | 53.0 / 38.0 | 138 / 99 |
+
+1. Full chain (power and CAN through the motors; the maker's board gives each branch 20 A rated and 40 A peak):
+   - Tinfox only, and only just. 18.3 A is 122 % of the XT30 15 A drawing (92 % of the 20 A catalogue), and 43.9 A is above both the 30 A 1-minute figure and the maker's 40 A branch peak.
+   - A 40 A blade holds it at 99.8 % of its 110 % limit.
+   - The first motor passes 12.2 A steady and 29 A peak internally. That rating is not documented.
+   - The other robots need 99 to 138 A per chain. No XT30 or ATO carries that, so per-chain power fails D42 for them (an RS04 chain would put two or three RS04 through one XT30).
+   - D43 keeps the 12 outlets, so the breakout gains nothing. Tinfox would use 4 outlets and save 8 leads through its joints.
+2. Per-motor power, CAN chained:
+   - A motor can take a power lead and two CAN ends only through a Y, because both ports carry power. The links between motors must be CAN-only, with the power pins empty, or two fuses end up in parallel through the motors.
+   - With CAN on the chain-head outlet (the D71 breakout as it is), each 3-motor chain needs one Y, at the middle motor. The first motor takes a 4-wire lead; the last takes a 2-wire lead with the far end. R_CAN_FAR_k goes, and CAN is wired only to outlet k.
+   - With the headers on the logic board, the first motor needs a Y as well: two per chain.
+   - An RS04 needs no Y: its power lead goes into one XT30 port, the other stays empty, and CAN runs GH in and GH out. An RS04 head motor takes a 4-wire lead split into XT30 plus GH. An RS04 followed by an RS03 or RS02 needs a GH-to-XT30(2+2) CAN-only link. A built-in-cable RS04 needs a GH T.
+3. Mixed: chain power on the Tinfox legs and per-motor power elsewhere. It saves 8 Tinfox leads, but the margins in item 1 are left at 99 to 122 %.
+
+Recommended: item 2 with CAN at the chain head on the D71 breakout. That is one Y per chain and no XT60. Each motor keeps its own fused lead (D42). Bench: the motors' internal pass-through rating, whether the two ports are joined, and which RS04 units have the built-in cable.
+
+## D71 and D72: all 12 outlets XT30(2+2); link fuse 20 A
+
+This section wins over everything below it. Owner approval: "1. yes 2. 2a", 2026-12-04 (DECISIONS.md D71, D72). It applies items 1 and 2a of the staged proposal in the D67 and D68 section; F_BRAKE stays 30 A (it protects the 32 A dump terminal), so the system has three blade ratings: 20, 30 and 40 A.
+
+### What changed, for the layout copy
+
+| Board | Refs and pads | Nets | Net classes | Footprints | Placement rules |
+|---|---|---|---|---|---|
+| Breakout | `J_LIMB_XT60_1..4` become `J_LIMB_XT30_2P2_9..12` (XT30PW(2+2)-M.G.B, C19268030): pad 1 VBUS_X30_9..12, pad 2 PWR_GND, pad 3 CANk_L_PDN, pad 4 CANk_H_PDN (k = 1..4). `F_X60_k` become `F_X30_{8+k}`, `XF_X60_k_j` become `XF_X30_{8+k}_j` (same clips). `J_CAN_X60_1..4` removed | VBUS_X60_1..4 renamed VBUS_X30_9..12. Bus k now reaches XT30 k, k+4 and k+8 (still three outlets, plus J_CAN_BRIDGE_IN and R_CAN_FAR_k) | LIMB_XT60 removed (both boards' tables) | `XT60PW-M` removed from both libraries; `JST_XH_B2B-XH-A_1x02` no longer used | Size 163 x 69. Spokes: XT30 and clips only. Fuse line: clips k = 1 to 12; label XT30 only. CAN line: k, k+4, k+8. Hand space: XT30 only. Wire rule: 12 AWG behind 40 A, no 10 AWG; RS04 lead line |
+| Core | `F_AUX`: 20 A 58 V ATO blade (ATO-58V-20A), notes "20 A, ..." | none | none | none | Fuse legend "58 V ONLY. LINK 20 A, BRAKE 30 A". Wire lines: no XT60 |
+
+### Count and size
+
+- Breakout parts: 70 to 66 (the four XH 2 headers go; the four XT60 become XT30). Purchased variants on the breakout: 7 to 5 (no XT60PW-M, no B2B-XH-A). Load robots also lose four separate CAN leads: each RS04 lead is one 4-wire cable, XT30(2+2) at the board, the motor's own XT30 and GH1.25 at the far end.
+- Breakout size: about 163 x 69 mm (was 163 x 74, and 163 x 80 if the XH headers could not share the plug lanes). The XT60 courtyard is 19.6 mm deep, the XT30(2+2) 14.2 mm; the length stays six 23.5 mm plug pitches plus the 23 mm overlap strip. The three link pads still fit the 69 mm W end (about 61 mm with their 7.5 mm clearance). Estimate before layout.
+
+### What it costs
+
+- RS04 on any outlet: 21.1 A steady against the XT30 15 A drawing value (margin 0.71, OPEN, bench: plug heat at 21 A) and 53.7 A for 10 s (28,800 A²s against the 1-minute rating's 54,000). This was already the case for the RS04s on XT30 1 to 4.
+- 12 AWG must fit the XT30(2+2) solder cup (bench). 12 AWG: 53 C at 21.1 A, 156 C at 54 A behind the 40 A blade (200 C wire).
+- F_AUX 20 A: the 12 V and 5 V load at 28 V is 11.6 A (0.58 of the rating; 0.75 allowed); a 12 V supply overload draws at most 15.7 A (78 %). The 30 A AUX pour stays.
+
+### Checks
+
+Changed: J3, D46, D45 outlet set, wanted-parts set, Codex 13 (k, k+4, k+8), the bus count, Round 12 RS04 note (now from the DC values), spoke loss (XT30 pin), F06 (no XT60 class), D49 class list, G20 and D45 fuse texts (F_AUX 20 A), core legend, wire rule (no 10 AWG, no XT60). New: D71 flag (12 XT30(2+2) with CAN, no XT60 or XH 2 part or footprint, no LIMB_XT60 class); D71 RS04 steady against the XT30 copper class. Removed: the XT60 tab check (no XT60). Mutation: 312 of 312 caught (7 new D71 and D72 cases; the XT60 cases moved to outlets 9 to 12). Also pass: cross_check, board 2, sim.py, logic verify after its G8 update; export: breakout 66 parts, 22 nets.
+
+## D67 and D68: CAN far ends on the breakout, 40 A blades for RS06 and RS04, currents from the DC bus
+
+This section wins over everything below it except the D71 and D72 section. Owner approval of D67 and D68 relayed 2026-12-04. D68 replaces the D63 section below: RS06 and RS04 are no longer "open".
+
+### What changed, for the layout copy
+
+| Board | Refs and pads | Nets | Net classes | Footprints | Placement rules |
+|---|---|---|---|---|---|
+| Breakout | `R_CAN_FAR_1..4` added: 240 ohm 1 % 0.25 W metal film, MF1/4W-240Ω±1% T, C119310 (10,044 at JLC), pad 1 CANk_H_PDN, pad 2 CANk_L_PDN, group LIMB. Fuse notes: legend "58 V ONLY. RS02 20 A, RS03 40 A, RS06 40 A, RS04 40 A" | CANk_H_PDN and CANk_L_PDN each gain one pad | none | `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal` (KiCad library) | CAN per outlet: R_CAN_FAR_k sits across bus k at the trunk end, after its last outlet; every motor lead 0.4 m or less. Fuse line: new legend |
+| Core | none | none | none | none | none |
+
+Normal dissipation is about 17 mW (2 V dominant). A short of CAN H or L to the motor rail puts up to 14 W on it, and it burns open, as most transceivers would fail too. Nothing protects against that; it is a wiring fault.
+
+### Currents from the DC bus (ACTUATORS.md section 10, line-resistance table)
+
+Battery current = (shaft power + 1.5 x Irms² x R_line) / V, copper at 145 C, the highest of 36 V and 42 V at the overload-curve speed and the T-N speed, times 1.1 maker tolerance. New rows `*_rated_dc` and `*_peak_dc` in `motor_inputs.csv`; the blade checks use them instead of 0.87 x the peak phase current.
+
+| Motor | Steady (rated torque at its top speed), A | Peak, A, for | Blade (D68) | Peak / rating |
+|---|---|---|---|---|
+| RS02 | 6.1 | 14.6, 10 s | 20 A | 73 % |
+| RS03 | 10.8 | 30.9, 13 s | 40 A | 77 % |
+| RS06 | 12.4 | 36.4, 5 s | 40 A | 91 % |
+| RS04 | 21.1 | 53.7, 10 s | 40 A (owner) | 134 %: the TAC sheet promises nothing between 110 and 135 %; bench test (OPEN) |
+
+| Robot (ROBOTS.md) | Steady ceiling, A (was, phase based x 1.1) | All motors at peak at once, A (was) |
+|---|---|---|
+| Agile quadruped, 12 RS02 | 72 (80) | 176 (263) |
+| Load quadruped, 8 RS04 + 4 RS03 | 212 (255) | 553 (849) |
+| Agile biped, 4 RS03 + 8 RS06 | 142 (158) | 415 (598) |
+| Load biped, 6 RS04 + 4 RS03 + 2 RS02 | 182 (217) | 475 (722) |
+
+Both are ceilings no robot reaches (every motor at rated torque at top speed; every motor at peak together). What they set:
+- Main path (100 A steady, overload trip 242 A for 6.2 s): unchanged. The load robots' ceilings stay above 100 A, as before.
+- Battery wire (D50): its 72 A came from the phase-based RS02 upper value (6.1 A x 12, no tolerance). The DC value gives the same 72 A, so Tinfox stays at 8 AWG.
+- Link posts and cable, F_AUX, F_BRAKE, C_BRK_BULK and the core bulk: set by the 100 A path, the 242 A spike, braking and the logic load, not by motor peaks. No change.
+- Outlet copper: set by what the 40 A blade lets through (54 A for up to 30 min), not by the motor. No change.
+- XT30 contact: RS04 on XT30 now 21.1 A against 15 A (margin 0.71, was 0.58). XT60: 35 A against 21.1 A (1.66).
+
+### Proposal: simplifications (staged; items 1 and 2a applied as D71 and D72, see above)
+
+1. All 12 outlets XT30(2+2). One plug type with CAN in every plug. An RS04 lead becomes one 4-wire cable, XT30(2+2) at the board, XT30 + GH1.25 at the motor, the maker's own RS04 plugs. Per motor against the XT30 (15 A drawing, 20 A catalogue, 30 A for 1 min, 54,000 A²s):
+
+   | Motor | Steady | Peak, I²t | Lead (behind its blade at 135 %) |
+   |---|---|---|---|
+   | RS02 | 6.1 A, 41 % | 14.6 A, 2,100 A²s | 14 AWG |
+   | RS03 | 10.8 A, 72 % | 30.9 A, 12,400 A²s | 12 AWG, 156 C |
+   | RS06 | 12.4 A, 83 % | 36.4 A, 6,600 A²s | 12 AWG |
+   | RS04 | 21.1 A, 141 % (106 % of the catalogue), about 2 x the rated rise | 53.7 A, 28,800 A²s | 12 AWG: 53 C at 21.1 A, 156 C at 54 A |
+
+   Removes: 4 XT60PW-M, 4 XH 2 headers (J_CAN_X60), two part variants, the XT60 footprint and the LIMB_XT60 net class, 4 separate CAN leads per load robot, and the 10 AWG wire rule. The plug pitch stays 23.5 mm, so the outline does not shrink; 4 header sites are freed. Costs: the 4 RS04 now on XT60 gain an XT30 contact pair at the board end. That is the same case as the 4 RS04 already on XT30 today and as the XT30 the maker fits on the RS04 itself, so the worst contact is unchanged. Verdict: equal on margin, better on parts. Bench: XT30 temperature at 21 A, 12 AWG in the XT30(2+2) cup.
+2. Fuses: today 20, 30 and 40 A blades, one 150 A MRBF, one 10 A Nano2 cartridge, two 1.5 A PTCs.
+   - a. One blade for all outlets, 40 A: legend "58 V ONLY, 40 A", no wrong-blade risk, no 20 A spares. Costs: RS02 leads must be 12 AWG (14 AWG reaches 286 C at 54 A), and the RS02 keeps only short-circuit cover (40 A is 2.7 x its peak). One rating per robot already holds today, except the load biped (2 RS02). Recommended: keep 20 and 40.
+   - b. F_AUX to 20 A (10.5 A steady is 0.53 of it, 15 A peak 68 %): better cover for J_LINK (25 A). F_BRAKE to 40 A (2.2 ohm draws 27.3 A at most): a part-shorted resistor drawing 32 to 54 A could heat the 32 A dump terminal for minutes before it opens. Then the system uses two blade ratings, 20 and 40. Neither fuse can go: F_AUX alone covers the link cable to board 2, F_BRAKE alone covers the dump leads.
+   - c. F_ORIN as a 10 A ATO blade in T508 clips (logic designer): one fuse family on all boards, no Nano2 holder, cartridge or spare. Costs about 175 mm² more (238 against 63), moves the buzzer driver and C_SBCUSB_*, two clips instead of one holder, and a 10 A ATO spare instead of the cartridge.
+   - d. Smaller main fuse: no. The MRBF must ride through the board's own 242 A, 6.2 s trip on every robot; that, not motor current, sets it. A 125 A MRBF for the agile robots alone would add a variant (needs the MRBF curve).
+   - e. Fuses that duplicate other protection: none. F_ORIN covers 10 to 17.5 A (below the pdn2 U_LOGIC_EFUSE limit) and a reverse-fed battery (G15, G20); F_AUX_5V keeps a terminal short off the 5 V rail (converter limit 15.9 A); F_LIPO covers the pogo contact.
+3. Smaller outlet blades (RS02 15 A, RS03 30 A): the DC estimates allow them, but that adds a third rating and leaves 2 to 3 % margin on unmeasured numbers. Not recommended.
+4. RS04 lead 12 AWG instead of 10 AWG (with or without item 1): one gauge for RS03, RS06 and RS04.
+5. Not simplified: link posts and cable, battery wire, outlet copper and pours, bulk capacitance, board size (reasons above).
+
+### Checks
+
+`verify.py`: the blade checks use the DC rows (two ratings, 20 and 40; only the RS04 may exceed 110 %, as an OPEN; any other motor that no blade holds fails); D67 flag (each bus has its far end, across its own pair, 240 ohm, through-hole, and the placement rule); the CAN bus check now counts five refs per bus; D48 allows the four THT resistors. Mutation: 305 of 305 caught (12 new cases for D67 and D68). Also pass: cross_check, board 2 verify, logic verify (681 of 681), sim.py; the export gives the breakout 70 parts, 22 nets.
+
+## D62 to D66: second ground link, open load-robot fuses, CAN per outlet, bolted battery leads
+
+This section wins over everything below it except the D67 and D68 section. Owner approval: "yes proceed", 2026-12-04 (DECISIONS.md D62 to D66).
+
+### What changed, for the layout copy
+
+| Board | Refs and pads | Nets | Net classes | Footprints | Placement rules |
+|---|---|---|---|---|---|
+| Core | `P_OUT_MINUS_2` added (LINK_M5_STANDOFF, pad 1 PWR_GND). `J_BAT` removed; `P_BAT_PLUS` (pad 1 VBAT_RAW) and `P_BAT_MINUS` (pad 1 PWR_GND) added, LINK_M5_STANDOFF, not fitted (posts and lugs are hardware). Link notes: three wires in the cable option | PWR_GND gains one pad; VBAT_RAW and PWR_GND lose `J_BAT` | none | `BAT_PADS_100A` deleted (unused) | Link pads: three on one line, 23.0 mm apart, PLUS, MINUS, MINUS_2. Motor return: both ground pads join one pour. New battery post line: two 14 mm pads 23.0 mm apart at the battery edge, posts on top, 8 mm free under the board. Clamp still within 10 mm of the battery pads |
+| Breakout | `P_IN_MINUS_2` added (pad 1 PWR_GND, group LINK). `J_CAN_X60_1..4` added: JST XH 2, B2B-XH-A(LF)(SN), C158012 (365,627 at JLC), `Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical`, pad 1 CANk_H_PDN, pad 2 CANk_L_PDN, group LIMB. Fuse notes: new legend | CANk_H_PDN and CANk_L_PDN each gain one pad; PWR_GND one | none | none | Overlap strip holds three link pads. Link pads line with MINUS_2; the cable is a bundle of three wires. New CAN-per-outlet line: each bus one line from `J_CAN_BRIDGE_IN` past its three outlet pins, no branches, 150 mm or less. Legend "58 V ONLY. RS02 20 A, RS03 40 A, RS06 open (D63), RS04 open (D63)". Link service: one ground link at a time; drop test on each of the three links. `service.csv`: four UPRIGHT rows (label CAN) |
+
+### D62: second ground link
+
+Stacked: a third standoff joins `P_OUT_MINUS_2` and `P_IN_MINUS_2`. Cable: the bundle has three wires of the same size (one plus, two ground), each with its lugs on a post.
+
+| Case | Posts | Cable, 8 AWG at 72 A / 6 AWG at 100 A |
+|---|---|---|
+| Both ground links good: each carries half | 3.9 K at the hotter joint (50 A each) | 13.5 K / 13.6 K wire rise |
+| One ground link open: the other carries all | 15.6 K (the plus link's own figure, 20 allowed) | 47.2 K / 47.4 K (55 allowed) |
+| One ground joint loose at 1 mohm | 12 % of the current stays on it; the good link takes the rest | same |
+
+Each ground link alone already meets the full-current limits, so one loose or open link changes nothing the motors or the CAN see. The motor return reaches the CAN wires only if both open (OPEN, service rule).
+
+### D63: load-robot fuses stay open
+
+No board change. The legend keeps the ATO table and prints "open (D63)" for RS06 and RS04. The OPEN lines say a 58 V MAXI slow-blow (Littelfuse 999) holds those peaks (RS06 50 A, RS04 70 A) but has no stocked PCB clip (Keystone 3555: 0 at JLC and LCSC).
+
+### D65: CAN per outlet; one connector family on the data cable
+
+- The XT30 outlets already carry CAN on pins 3 and 4. Each XT60 outlet now gets its own JST XH 2 beside it (pin 1 H, pin 2 L), so no motor lead is spliced into a Y.
+- Bus k reaches four refs on the breakout: `J_CAN_BRIDGE_IN`, XT30 k, XT30 k+4, `J_CAN_X60_k`. It runs as one through-route with no board branches, 150 mm or less.
+- The data cable is JST XH 8 at both ends: B8B-XH-A(LF)(SN), C157972. XH is hand-crimpable and was already the breakout socket and both 5 V plugs. The logic designer changed `J_CAN_BRIDGE_OUT` from GH 10 to XH 8, same pins 1 to 8.
+- Motor leads (logic `sim_leads.py`, same limits for every robot class): with the 240 ohm far end at the trunk end on the breakout, every lead 0.4 m or less. With it at the motor end of the longest lead, that lead may be 1.5 m and the other two 0.4 m. The breakout has no terminator part yet. Proposed, not added: one 240 ohm through-hole resistor per bus after its last outlet (four parts). A check holds the limits in the notes.
+
+### D66: battery leads bolt on
+
+`J_BAT` (two soldered 7 mm holes) becomes two M5 post pads, `P_BAT_PLUS` and `P_BAT_MINUS`, with the same standoff, M5 x 8 screws and washers as the link. Battery lead: the robot's D50 wire with an M5 ring lug. Post rise: 32 K with 8 AWG at 72 A, 49 K with 6 AWG at 100 A (55 allowed; same model as the link cable). `J_BAT_MID` (middle wire and identity) is unchanged.
+
+### Board sizes (estimates, before layout)
+
+- **Core:** BLOCKS3 has 130 x 116 mm. The third link pad (about 15 x 23 mm) and the battery posts in place of the solder pads (about 15 x 38 mm instead of 11 x 25 mm) add about 650 mm2, 4 % of the board. It fits in 130 x 116 if the layout takes it up; otherwise about 130 x 121.
+- **Breakout:** 163 x 74 mm. The three link pads span 60 mm of the 74 mm W end. The four XH 2 headers (7.5 x 5.8 mm body, 10 mm free on two sides) add about 640 mm2, 5 %. Behind the XT60s it stays 163 x 74; if the headers cannot share the plug lanes, about 163 x 80.
+
+### Checks added (each fails on the old files; 12 new mutation cases, 294 of 294 caught)
+
+D62: two ground pads on each board on PWR_GND; three-wire cable in the notes; sharing, one-open and loose-joint figures. D63: legend rows "open (D63)". D65: four XH headers with the right bus and H/L pins; each bus reaches exactly four refs; branch rule in the notes; the same XH 8 part at both ends of the data cable. D66: battery posts on the M5 footprint, no `J_BAT`, no solder-pad footprint; battery post heat per robot; notes.
+
+## Round 13 review fixes and D54: the breakout on posts or on a cable
+
+This section wins over everything below it. Reviews: Codex 0 STOP / 13 BENCH, Fable 0 STOP / 16 BENCH. Items not fixed here are listed as bench items at the end.
+
+### What changed, for the layout copy
+
+| Board | Refs and pads | Nets | Net classes | Footprints | Placement rules |
+|---|---|---|---|---|---|
+| Core | `P_OUT_PLUS`, `P_OUT_MINUS`: notes only (posts or cable, M5 x 8 screws, washer sizes) | none | none | `LINK_M5_STANDOFF`: all 13 pads solid to the pours (`zone_connect 2`). `XT30PW-2P2-M`, `XT60PW-M`, `FUSE_CLIP_ATO_L/R` pads 1 and 2: four spokes (library copies kept identical to the breakout) | Link pads line rewritten: pad centres 23.0 mm apart, PLUS then MINUS in the same direction on both boards; posts on the bottom with the screw from the top; cable posts on the top with the screw from below, 8 mm free under the board. New: link screws, motor return path, "+" at `J_CAN5V_OUT` pin 1 and a straight cable |
+| Breakout | `C_BRK_BULK` added: 220 uF 100 V polymer, PA100V220M12X17, C54915544 (2,087 in stock), `Capacitor_THT:CP_Radial_D12.5mm_P5.00mm`, pad 1 VBUS_MOTOR, pad 2 PWR_GND. `F_X30_1..8`, `F_X60_1..4`: value, part and notes now "rating by motor (legend)". `P_IN_PLUS`, `P_IN_MINUS`: notes as on the core. `J_CAN_BRIDGE_IN`: group LINK to FEED | `C_BRK_BULK` on VBUS_MOTOR and PWR_GND | none | spokes as on the core: 1.0 mm on XT30 and clips, 1.5 mm on XT60, 0.5 mm gap; link pads solid | New: overlap strip (W end, 23 mm) holds only the link pads; link pads, link screws, link cable and `C_BRK_BULK` lines; `J_CAN_BRIDGE_IN` outside the strip, data cable 0.5 m or less; spokes and no preheater; removal order; wire rule by fuse; new legend; "Link service" section. `subsystems.csv`: LINK holds only the two pads; FEED (CAN header and `C_BRK_BULK`) beside it |
+| Both | `switch_ratings.csv`: the 12 motor fuse rows give the legend and the TAC sheet | | | | |
+
+`sim.py`: the start runs now charge 880 uF of rail capacitors (core 660 uF plus `C_BRK_BULK`). Brake runs keep the core 660 uF only, which gives the higher peak.
+
+### 1. Motor fuse by motor type (Fable 2, Codex 6 and 11)
+
+Littelfuse TAC (ATO, 58 V) sheet, 2012 (manualsdir copy; the Mouser link timed out): ratings 1 to 30 A and 40 A, no 35 A. Opening time: 110 % of the rating holds 360,000 s or more; 135 %: 0.75 to 1,800 s; 200 %: 0.15 to 5 s; 350 %: 0.04 to 0.5 s; 600 %: 0.02 to 0.1 s. I2t: 20 A 600, 30 A 1,070, 40 A 2,000 A2s.
+
+Only the 110 % row promises that a blade holds for as long as a peak lasts. Rule: the smallest rating with the motor's upper peak (x 1.1 maker tolerance) at 110 % or less. Peaks and times: ACTUATORS.md sections 4 and 10.
+
+| Motor | Peak, A, for s | Smallest blade that holds | Peak / rating | Steady on one clip (T508 30 A) |
+|---|---|---|---|---|
+| RS02 (Tinfox) | 21.9 for 10 | **20 A** | 109 % | 6.7 A |
+| RS03 | 40.9 for 13 | **40 A** | 102 % | 12.4 A |
+| RS06 | 54.3 for 5 | **none**: 40 A is the largest | 136 %: may open in 0.75 s | 13.6 A |
+| RS04 | 85.7 for 10 | **none** | 214 %: opens in 0.15 to 5 s | 25.7 A |
+
+Legend on the breakout: "58 V ONLY. RS02 20 A, RS03 40 A, RS06 40 A, RS04 40 A". The core keeps "58 V ONLY, 30 A" for its brake and link fuses. For RS06 and RS04 no 58 V ATO blade meets D42; the legend gives the largest one. That is an owner decision (D45 reopens on a failed bench test).
+
+Wire behind each blade, held at 135 % (the old F01 model): 14 AWG behind 20 A reaches 77 C; behind 40 A it would pass 200 C, so 12 AWG there (156 C). Wire rule: RS02 14 AWG or thicker; RS03 and RS06 12 AWG; RS04 10 AWG on XT60, 12 AWG on XT30 if it fits. Lost cover: a 40 A blade may pass 54 A for up to 30 min. The XT30 (15 A) and the outlet copper are then covered only against hard shorts (OPEN).
+
+### 2. D54: posts or a cable on the same pads
+
+The breakout keeps its nine H_BRK holes either way. Each pad takes the brass standoff. Posts: one standoff joins both boards (stacked, as before). Cable: one standoff on each board is a terminal post, and the lug sits on its top. No new pad, net or footprint.
+
+**Maximum cable length: 0.5 m, lug centre to lug centre.** Wire, 200 C silicone, twisted (one full twist per 50 mm or less):
+
+| Robot | Steady ceiling (D50) | Wire | Wire rise | Lug post rise | After 242 A for 6.2 s | Loop drop at 0.5 m |
+|---|---|---|---|---|---|---|
+| Agile (Tinfox) | 72 A | **8 AWG** (as the D50 battery wire) | 47 K | 32 K | 120 C | 0.23 V |
+| Load | 100 A | **6 AWG** | 47 K | 49 K | 100 C | 0.23 V |
+
+8 AWG on a load robot would rise 87 K, so it is not allowed there. Limits: wire and post 55 K (95 C at 40 C air, under the board's 105 C); 150 C after the longest overload (tinned lugs); drop 1 % of 36 V.
+
+**Model:** still air at 40 C, natural convection plus radiation over 0.75 of each wire's surface; small silicone diameters (6.0 and 7.5 mm), so less cooling. A lug post carries two bolted joints (50 uohm each, a guess), the spreading (20 uohm) and the brass (15.9 uohm) into 20 K/W of board copper. The warm wire adds to that through the lug. Crimp: 30 uohm.
+
+**Fast current stop at the far end (Fable 3, BLOCKS3 case):** 242 A stops in 1.2 us at the breakout (a motor's own trip or a fuse), rail at the 10S brake start (43.16 V). Loop inductance 0.6 uH/m (a tight twist measures about 0.46 by formula).
+
+| | Rail peak at the breakout |
+|---|---|
+| Cable 0.5 m, no far-end capacitor | 103.6 V: over every 58 V and 100 V part |
+| Cable 0.5 m with `C_BRK_BULK` (220 uF, -20 %) | **53.1 V** (58 allowed) |
+| Posts (20 nH) with `C_BRK_BULK` | 45.7 V |
+
+Without the capacitor the cable could be only about 0.12 m. So the numbers need it: one through-hole 220 uF polymer, the same part as the core's rail capacitors. Cable and the two capacitor banks resonate at about 25 kHz; Q 1.10 at 0.5 m (1.2 allowed), so motor switching ripple is not built up. Longer cables pass 1.2.
+
+**Braking with a loose or open link:** returned current crosses the plus link to the core clamp. The cable adds 2 to 3 mohm: 0.1 V at 27 A, nothing next to the 58.86 V of the 27 A brake case. An open link isolates the motors from the brake; see 4.
+
+### 3. Link screws and washers (Fable 1, 6)
+
+M5 x 8 socket head (ISO 4762) at every standoff end, one flat washer ISO 7089 (10 mm) and one conical spring washer DIN 6796 (11 mm) under each head, 2 N m. Engaged: 4.1 mm through a board, 3.7 to 4.7 mm through a lug of 1.0 to 2.0 mm. Strip strength (Fable's low end, 1.43 kN a mm) 2.6 times the 2 kN clamp. The tips stay 1.8 mm apart in the standoff (posts) and 1.2 mm (board plus thin lug). The 11 mm washer ends 1.35 mm inside the 14 mm pad with the hole play taken up. Without the washers the tips would meet: the notes say both are always fitted.
+
+### 4. An open or loose link with the rail live (Fable 3, 4; Codex 2)
+
+**Ground link open:** the only motor return is gone. Motor ground rises toward the rail, and the return finds the CAN wires: motor CAN chip, data cable, the logic board's PESD2CANFD24V diodes, `CAN_ISO_GND`, the 2-pin 5 V cable, core ground. All four buses are exposed. Nothing on the CAN side limits that current: `U_CAN5V_SW` limits only the 5 V feed, not the return.
+
+**Plus link open:** the motors lose power. While braking, the breakout rail is not clamped; only the motors' own 60 V trip acts. A link that closes after arming charges the motors' capacitors with no precharge.
+
+**Loose (not open):** the bus shifts only 0.1 V across a 1 mohm joint at 100 A, but that joint makes 10 W. Heat comes long before the CAN limit: a 12 V shift would need 50 mohm at 242 A. The 10 A drop test finds it (10 mV against 1.6 mV).
+
+**Service rule, written (breakout notes, "Link service"):** battery out before any link screw or lug is touched. Unplug `J_CAN_BRIDGE_IN` before a link is loosened and plug it in last. Never power the robot with the data cable in and a link open. After link work, measure each link at 10 A before arming: 1.6 mV or less a post, 10 A x (wire per metre x length + 0.34 mohm) a cable conductor (8 AWG, 0.5 m: 14 mV). Repeat after the first hot runs.
+
+**Proposed guard, not added:** a second ground link in parallel: one more pad on each board, plus one standoff and two screws (posts), or one more wire with two lugs and two posts (cable). Each ground link already takes the full current (posts: 15.6 K at 100 A; 8 AWG wire: 47 K at 72 A), so one open link changes nothing. The CAN path is exposed only if both open. Rejected: a fuse in the 5 V cable's return. It would cut the return, but the isolated side would then lift the 5 V wire about 42 V above the core's 5 V switch, which is a 5 V part.
+
+### 5. Spokes for hand soldering (Fable 9)
+
+Plug, clip and capacitor pads join the pours with four spokes on every layer: 1.0 mm on XT30 and clips, 1.5 mm on XT60, 0.5 mm gap (set in the footprints, so the layout copy keeps them). Spoke loss, the two 2 oz outer layers only: 0.08 W on an XT60 pin and 0.11 W on one clip leg at the RS04 peak (85.7 A). Only the bolted link pads are solid; they are never soldered. A 60 to 80 W iron with a 3 to 5 mm chisel tip is enough; no preheater.
+
+### 6. CAN data cable and 5 V polarity (Fable 10, 12)
+
+Data cable 0.5 m or less, the same as the power cable, so the breakout can sit anywhere the power cable reaches. It counts in each bus leg's length, measured from the logic board (logic CHANGES "Four robots"): 1.0 m stays past the breakout for a biped leg (1.5 m), but only 0.3 m for a small quadruped leg (0.8 m). If a small quadruped needs more motor wiring, its data cable must be shorter: a per-robot harness limit, not checked against any robot yet. Core `J_CAN5V_OUT`: "+" printed beside pin 1, straight cable, checked before first power. The logic side marks its own plug.
+
+### 7. Placement checks per board (Codex 12) and explicit CAN pins (Codex 13)
+
+`service_errors` now takes one board's parts: its plugs, its screws, its positions file (`positions.csv` or `breakout/positions.csv`). A self-test fails if a core screw counts for a breakout plug. Codex 13: bus k must reach XT30 outlets k and k+4 with H on pin 4 and L on pin 3, and header pins 2k-1 (H) and 2k (L). The old count check passed with the low wires of outlets 1 and 2 swapped; the new one fails.
+
+### 8. Notes (Fable 7, 8, 13, 16)
+
+The overlap strip holds only the two link pads (both notes, and the LINK group). Both boards state the same pad-to-pad vector (23.0 mm, PLUS then MINUS). Motor return pour stays off `U_REF`, the dividers and the shunt sense pair. Stale text: the Round 13 CAN section below now says the third standoff was removed by D52. BLOCKS3 (the coordinator's study) still names C717172 and 1/0 links; the logic CHANGES bullet was passed to the logic designer.
+
+### Checks added (each fails on the old files; 29 new mutation cases)
+
+Fuse rating per motor and its legend; wire size behind 40 A; one fuse text for the 12 motor fuses; screw engagement, strip, tip gap, washer size; cable option on all four pads; wire rise, post rise, overload heat and drop per robot; 8 AWG refused for load robots; far-end spike with and without `C_BRK_BULK`; resonance Q; cable and service rules; spokes and solid link pads; spoke loss; overlap group and keep-out; pad vector; return path; data cable length and "+" mark; per-board placement; explicit bus, outlet and H/L pins; D48 allows only the one through-hole capacitor.
+
+### Bench items left from the reviews
+
+- Link joints: 4-wire at 10 A, then temperature at the robot ceiling, after heat cycles and vibration (Fable 5, Codex 1). Lug post temperature with the cable.
+- Open and intermittent link on a current-limited fixture: motor voltage, core DONE, CAN common mode (Codex 2). Braking scope at the core and the farthest outlet (Codex 3), with the cable at 0.5 m.
+- Stack refit at the 10 mm gap (Codex 4); clip fit and retention on a plated coupon (Codex 5); fuse life under the motor peaks with the rating of each motor, RS06 and RS04 first (Fable 2, Codex 6).
+- CAN: pairs through mated plugs, stubs at 5 Mbit/s, two outlets on one bus (Fable 11, Codex 7); farthest PHY supply under load and plug-in (Codex 8).
+- Board 2: fan tach with real fans (Fable 14, Codex 9); fan chip land against drawing 90-0035 (Fable 15, Codex 10).
+- RS04 on XT30: contact margin 0.58 (Codex 11).
+- Supply not checked: M5 standoffs, M5 x 8 screws, washers, lugs and 6 or 8 AWG wire on Amazon Prime. `C_BRK_BULK` ripple (3.5 A part) not measured.
+
+## D52: CAN 5 V goes straight from the core to the logic board
+
+This section wins over everything below it.
+
+The owner decided: "pass 5V directly to the logic board from the power board." The CAN data cable still goes from the logic board to the breakout. The CAN 5 V no longer goes through the breakout.
+
+**Why from board 1, not board 2:** the CAN chips' 5 V side sits on motor ground. The current limit (U_CAN5V_SW) protects the core's own 5 V, which runs the start logic. The only power cable into the logic board comes from board 2: an XT60 carrying 12 V on logic ground, with no spare pins. So no existing cable can carry it.
+
+**What changed:**
+
+| Board | Change |
+|---|---|
+| Core | `J_CAN5V_OUT` added: JST XH 2 pins, through-hole (B2B-XH-A, C158012, 369,639 in stock). Pin 1 CAN_5V, pin 2 PWR_GND. `P_OUT_CAN5V` removed |
+| Breakout | `P_IN_CAN5V` and the third standoff removed. `J_CAN_BRIDGE_IN` is now JST XH 8 pins (B8B-XH-A, C157972, 42,464 in stock): only the 8 CAN wires, no 5 V, no ground. V5 net-class row removed |
+| Logic board (its designer) | adds `J_CAN5V_IN` (same 2-pin part: 1 +5V_CAN_ISO_BUS, 2 CAN_ISO_GND). Takes 5 V and ground off `J_CAN_BRIDGE_OUT` |
+| Cables | 2: CAN data (logic to breakout, 8 wires) and CAN 5 V (core to logic, 2 wires, 0.4 m or less) |
+
+**Bus ground:** it now joins motor ground at one point only, through the 5 V cable at the core. The data cable has no ground pin, so it carries no motor current.
+
+**5 V drop limits** (the logic board's check uses them): up to 40 mohm of core track out, 10 mohm back, then the 0.4 m cable.
+
+**Check:** the new D52 check fails on the old path. It fails if CAN_5V reaches the breakout, if the data plugs carry 5 V or ground, or if the 2-pin plugs don't match.
+
+## Round 13: CAN goes straight from the logic board to the breakout (5 V part replaced by D52)
+
+**Chosen: C.** One cable runs from the logic board to the breakout. The core still makes the limited CAN 5 V and passes it to the breakout on a third standoff. (Stale: D52 removed the third standoff; the 5 V now goes from the core straight to the logic board, and the breakout header is XH 8.)
+
+| | A: before | B: logic board makes its own CAN 5 V | **C: chosen** |
+|---|---|---|---|
+| Cables | 2 (logic to core, core to breakout) | 1 | **1** |
+| Board plugs | 4 (GH 10 x 2, XH 8 x 2) | 2 | **2** (logic GH 10, breakout XH 10) |
+| Other pieces | CAN 5 V switch and 3 small parts on the core | switch gone; adds an isolated module, a load resistor and a capacitor on the logic board | switch stays; adds one more standoff, its 2 screws and washers (same M5 parts) |
+| Isolation | isolators only | adds a second part across the gap (1.5 kV module) | **isolators only** |
+| Bus ground | joined to motor ground at one pin (core) | the same, at the breakout | **the same, at the breakout** |
+| CAN 5 V short | held at 0.42 to 0.52 A by the core switch; the core 5 V keeps working | the module limits itself | **same as A** |
+| 5 V quality | regulated | not regulated: over 5.5 V at the 25 mA idle load, or past its 400 mA rating if a load resistor is added. The regulated modules have 354 or fewer in stock | **regulated, as A** |
+| Bus path | 2 cables, core traces, 4 plug joints | 1 cable, 2 plug joints | **1 cable, 2 plug joints** |
+| Branches at 5 Mbit/s | unchanged on the breakout | unchanged | **unchanged** |
+
+C keeps every function and needs no new kind of part. It has the fewest cables and plugs. B saves the CAN switch, but its supply is not good enough without more parts.
+
+**Changed:**
+- Core: `J_CAN_BRIDGE_IN` and `J_CAN_BRK_OUT` removed. `P_OUT_CAN5V` added on CAN_5V.
+- Breakout: `J_CAN_BRK_IN` removed. `J_CAN_BRIDGE_IN` added: JST XH 10 pins, through-hole, B10B-XH-A, C144400, 6938 in stock. Its pins are in the logic board's order: 1 to 8 for the four pairs, 9 for CAN_5V, 10 for ground. `P_IN_CAN5V` added. The V5 net class row was copied over.
+- Logic board: same GH 10 plug and pins. The cable is now GH 10 to XH 10.
+- A new check fails on the old wiring: no CAN pair may be on the core, and each bus must go from the 10-pin plug to its two XT30 plugs.
+- Export counts: core 240 parts, 107 nets. Breakout 60 parts, 22 nets (after D52).
+
+## Round 13: core and breakout board (D48, D49)
+
+Board 1 is now two boards: the core (this folder) and the breakout (`breakout/`, 163 x 74 mm). The positions come from the BLOCKS3 study.
+
+**Power link: two M5 brass hex standoffs, not 1/0 AWG slugs.** Each is an M5 x 10 mm standoff, 8 mm across the flats, threaded at both ends. It is bolted to a 14 mm pad on each board. It carries the current and holds the boards. No soldering is needed, and the breakout comes out with two hex keys.
+
+| One link | Standoff | 1/0 slug, soldered |
+|---|---|---|
+| Resistance (guess for the joints) | 156 uohm: joints 2 x 50, board 2 x 20, brass 16 | 35 uohm |
+| Joint heat at 100 A | 15.6 K rise (20 allowed) | lower |
+| 242 A for 6.2 s, brass alone, no cooling | 31 K rise (40 allowed) | lower |
+| Hand assembly | two screws each | hard: 53 mm2 copper in a 6-layer board |
+| Breakout removable | yes | no: the boards are soldered together |
+
+Both pass the heat checks. The standoff is chosen because it can be assembled and taken apart by hand. The joint resistance is a guess: measure each link at 10 A with 4 wires (160 uohm or less). The board gap becomes 10 mm (BLOCKS3: 3.9 mm), so the layout must move one board. Standoff and screw stock: not checked.
+
+### For the layout copy: exactly what changed
+
+| What | Change |
+|---|---|
+| Moved to `breakout/` | `J_LIMB_XT30_2P2_1` to `8`, `J_LIMB_XT60_1` to `4`, `F_X30_1` to `8`, `F_X60_1` to `4`, `XF_X30_k_1/2`, `XF_X60_k_1/2` (48 refs, same pads and nets) |
+| New on the core | `P_OUT_PLUS` (VBUS_MOTOR), `P_OUT_MINUS` (PWR_GND): `board:LINK_M5_STANDOFF`, pad 1 |
+| Removed from the core | `J_CAN_BRIDGE_IN` (GH 10). No CAN pair is on the core any more. Added `J_CAN5V_OUT` (D52) |
+| New on the breakout | `P_IN_PLUS`, `P_IN_MINUS` (same footprint and nets). `J_CAN_BRIDGE_IN`: JST XH 8 pins, through-hole (B8B-XH-A, C157972): pins 1 to 8 CAN1_H, CAN1_L, CAN2_H, CAN2_L, CAN3_H, CAN3_L, CAN4_H, CAN4_L. `H_BRK_1` to `9` (M3, unplated). BLOCKS3 names: `J_BLOCK_CAN_1` to `4` become the one `J_CAN_BRIDGE_IN`; its `H_MOUNT_1` to `9` become `H_BRK_1` to `9` |
+| Nets | none added, none removed. Only VBUS_MOTOR and PWR_GND are on both boards, each through its own standoff. The 8 CAN nets are only on the breakout |
+| Net classes | `breakout/netclasses.csv`: the core rows MAIN, GNDMAIN, LIMB_XT30, LIMB_XT60, CAN, SIG, unchanged |
+| Footprints | new `LINK_M5_STANDOFF` (14 mm pad, 5.3 mm hole, 12 vias). Removed `FUSE_CLIP_122`, `FUSE_3AB_BODY`. `breakout/lib.pretty` holds exact copies |
+| Placement rules | Core: link pads over the breakout pads, bottom side free 7.5 mm around them, 10 mm board gap, edges without motor plugs. Breakout: its own `placement_notes.md` (plugs, fuses, legend, hand space, wire rule, D48) |
+| Service rules | the 24 plug and fuse rows and `J_CAN_BRIDGE_IN` moved to `breakout/service.csv` |
+| Stays on the core | brake and link fuses, bulk capacitors, clamp, everything small |
+
+Exports: see the CAN section above for the current counts. `verify.py` checks both boards together and the split itself. The logic board check G8 now also reads `breakout/netlist.csv` (fixed by the logic designer).
+
+## Round 12 review fixes (applied)
+
+This section wins over everything below it.
+
+**For the layout copy:** no part, pad, net, net class or placement rule changed. Only checks, notes in `switch_ratings.csv`, and three new footprints that no part uses yet.
+
+| Fix | Change |
+|---|---|
+| Precharge window | `verify.py` now reads the shortest window from the formula in `sim.py`: 100.44 ms in both (it was 102.51 ms in one) |
+| RS04 rating rows | All 8 XT30 rows state the RS04 case: 25.7 A steady, 85.7 A for 10 s, margin 0.58 of 15 A. It is also printed as OPEN. No limit changed |
+
+## Round 13: blade fuses (applied)
+
+Applied as listed below. The new checks fail when the old parts, service table or notes are put back.
+
+### Clip facts
+
+| Question | XFCN T508, C41355742 | Keystone 3557, C2680614 |
+|---|---|---|
+| Holes, from the maker sheet | four, 1.60 mm; legs 3.4 mm apart; 13.5 mm between clips (9.7 for MINI) | the same; 13.46 mm (9.73 for MINI) |
+| Current | 30 A (sheet) | no figure on the sheet; the shop page says 30 A |
+| Pull force | not on the sheet | not on the sheet |
+| 40 A fuse | not covered | not covered |
+| Size tolerance | 0.15 mm on two-decimal sizes, 0.25 on one-decimal | 0.15 mm |
+
+- **ATO fits, by the drawings.** Littelfuse ATOF sheet: 14.5 mm is the distance across the outside of both blades, and 4.1 mm is the gap between them. Each blade is then 5.2 mm wide and the centres are 9.3 mm apart. (5.1 mm is the thickness of the body, so "5.1 wide, 14.5 pitch" is a misreading.) The blade ends 7.25 mm from the fuse centre. The back wall of the clip starts at 7.9 mm. That leaves about 0.7 mm, or 0.2 mm with all tolerances against us.
+- **The closed back of each clip must face outward.** The other way round, the wall hits the blade. Both ways fit the holes, so check the assembly preview.
+- **MINI does not fit properly.** It reaches only 0.8 mm of the 2.2 mm contact at this spacing. It can be pushed in. Never use it.
+- **Contact zone:** scaled from the drawing, not a given dimension.
+- The blade (6.5 mm) is about as long as the clip is tall (6.3 to 6.35), so its tips touch the board.
+- The ATO 58 V fuse sheet was not found. The sizes come from the ATO 32 V sheet.
+
+### Footprints
+
+`FUSE_CLIP_ATO_L`, `FUSE_CLIP_ATO_R` and `FUSE_ATO_BODY` are drawn in `lib.pretty`. Drill 1.7 mm (maker 1.6): the leg is 1.63 mm corner to corner, and a 1.6 hole may come out at 1.52. The outline holds a 10 mm finger lane on one side. Two fuses 8.9 mm apart leave a 3.8 mm gap for a plastic puller (3 mm jaw, guess).
+
+| | Cartridge | ATO |
+|---|---|---|
+| Length x width, with its share of the lane (mm) | 38.1 x 12.6 | 19.6 x 12.0 |
+| Area (mm2) | 481 | 235 |
+| Height above the board (mm) | about 10 | about 19 |
+
+About 3,400 mm2 saved over 14 fuses. The free height needed above the board rises from 20 to 40 mm, with the cover off.
+
+### Change list
+
+| File | Change |
+|---|---|
+| `parts.csv`, 14 `F_*` | value `30A 58V ATO blade fuse, user fitted`; mpn `ATO-58V-30A`; footprint `board:FUSE_ATO_BODY`; note `30 A, 58 V DC automotive blade, standard ATO/ATC body, any brand. Never a 32 V blade` |
+| `parts.csv`, 28 `XF_*` | value `30A blade fuse clip`; mpn `T508`; `C41355742`; footprint `board:FUSE_CLIP_ATO_L` for `_1`, `_R` for `_2`; note `holes 13.5 mm apart, closed backs outward. Second source Keystone 3557 C2680614` |
+| `netlist.csv` | none (pads 1 and 2 stay on one net per clip) |
+| `netclasses.csv` | none (30 A classes stay) |
+| `service.csv`, 14 rows | pitch 16.35 to 15.1; above 20 to 40 |
+| `placement_notes.md` | 13.5 mm spacing, L and R, backs outward; only the clip's own net under the blade tips; legend `58 V ONLY, 30 A`; never a 32 V blade; 15.1 mm step; 40 mm above |
+| `switch_ratings.csv`, 14 rows | `30 A 58 V ATO blade`, 58 V, judged at 58 V; source ATOF sheet (32 V) |
+| `verify.py` | fuse type, clip code, L and R footprints, legend, pitch, 40 mm, lane sizes, 58 V against 42 V |
+| `DECISIONS.md` P16 | 30 A 58 V ATO blade in T508 or 3557; RS04 bench item stays |
+| after that | delete `FUSE_CLIP_122` and `FUSE_3AB_BODY` |
+
+### Highest motor rail while braking, against the 58 V fuse
+
+The brake starts just above the battery voltage, or at a fixed 59.15 to 59.82 V, whichever is lower.
+
+| | Two M18 packs (10S, 42 V full) | 14S pack (58.8 V full) |
+|---|---|---|
+| Brake starts, worst parts | 42.41 to 43.16 V | 59.15 to 59.82 V |
+| Highest rail, 20 A coming back (simulated) | **43.97 V** | 59.72 V |
+| Highest rail, 25 A back (simulated) | 54.61 V | 59.78 V |
+| Highest rail, 27 A back (simulated) | 58.86 V | 59.80 V |
+| Highest rail, 30 A back (simulated; the motors trip themselves at 60 V) | 65.25 V | 65.80 V |
+| Against 58 V | inside up to 25 A back; over at 27 A | over, even before braking |
+
+- 10S: one brake resistor (2.2 ohm) takes about 19 A at 43 V. With more current the rail climbs to about current x 2.2 ohm, so 58 V is reached near 26.4 A.
+- The 46.1 to 47.6 V cutoff for 10S works only before the motors start (B1-3). It does not limit the rail while braking. The old OPEN line said it did; that is corrected.
+- The table uses the simulation with the least capacitance. With 4.5 mF the 10S rail at 27 A is 48.2 V.
+- The fuse only has to break current in a fault. Breaking a fault during hard braking is not tested.
+
+### If breakout boards are chosen
+
+They must be easy to solder by hand: through-hole parts, on one side. If a small part cannot be avoided, use 1206 or larger. Small parts go on the motor board instead.
+
+Still open: the 58 V limit, as in the table above. Breaking rating against the pack's short current, clip grip, fuse life under the motor peaks, RS04 on 30 A, and a 32 V blade that also fits: bench.
+
+## Stock pass (D47) and final fuses (D45)
+
+This section wins over everything below it.
+
+### For the layout copy: exactly what changed on board 1
+
+| What | Change |
+|---|---|
+| New part and footprint, same pins 1 to 8 | `U_PDN_TEMP`: TMP1075DGKR, `board:VSSOP-8_3x3mm_P0.65mm_DGK`. Pad 9 is gone. The WSON-8 footprint is deleted |
+| New part, same footprint and nets | `U_BAT_MON`: INA237AIDGSR |
+| Text only | all 14 fuses (one part), `J_BAT`, `J_LINK`, `U_PDN_INA238` |
+| Nets | none added, none removed |
+| Net classes | `AUX` 15 to 30 A (about 10.7 mm of 2 oz) |
+| Placement rules | Heatsink envelope and its area. TMP1075 over a ground pour. One fuse legend "ALL FUSES 30 A SLOW". Link cable wire |
+
+### Stock at JLCPCB, 2026-12-03 (Global Sourcing not counted)
+
+| Part | Old stock | New part | New stock | Note |
+|---|---|---|---|---|
+| TMP1075DSGR | 363 | TMP1075DGKR C2864807 | 20492 | same chip, larger package. Senses through its legs, so it may read about 1 K low (guess) |
+| INA228AIDGSR, battery | 228 | INA237AIDGSR C2864837 | 10688 | same pins, address 0x41, 85 V. Reads within 0.36 V at 58.8 V. v8.6 had no battery reading. Its voltage register is 16 bit, 3.125 mV per step |
+| INA228AIDGSR, main | 228 | **kept** (233) | 233 | only one per set now. See below |
+
+**Why the main INA228 stays.** INA237 fits the same pads, but the current offset would be 0.25 A (v8.6: 0.01 A) and the gain error 0.3 % (v8.6: 0.1 %). Reading the offset at zero current does not fix it: it moves about 0.05 A when the battery moves 10 V. INA238 (1 in stock) and INA239 (2) are worse on stock. No other I2C monitor for 85 V with 1000 or more was found. If stock runs out, INA237 can be fitted with no layout change, with this loss.
+
+**500 to 1500 group: no swap.** DLL-5569-16AW 840: next best side-entry part 471. MBRB30100CT 850: the only same-size 30 A, 100 V part with more (C3874015, 1846) is 150 C and 180 A against 175 C and 250 A. IPB017N10N5LF 945: IPB017N10N5 (1746) is not the linear version, so it may fail in the slow switch-on.
+
+**CAN 5 V load.** The logic board changed its CAN chips. Our check now counts five channels at 73.7 mA (was 73.4). No change on this board.
+
+### Fuses (final, D45)
+
+One type in all 14 clips: 30 A slow ceramic 6.3 x 32 mm, any brand. Main fuse: 150 A MRBF, 58 V, in the adapter, for packs up to 42 V. RS04 is a bench item.
+
+**One pinched link wire behind 30 A.** Hard short: the fuse opens long before the wire is hot (18 AWG takes about 13,000 A2s, the fuse about 2,000, a guess). Partial short at the board 1 end: one wire can carry the whole 30 A, and an 18 AWG wire would pass 200 C.
+**Smallest fix, done:** 16 AWG 200 C silicone on the ten power pins (Molex 39-00-0077 type contact, 16 AWG). Same plug, no board change. About 123 C at 30 A. A fault of about 40 A that lasts would still overheat one wire (rough model 242 C): OPEN.
+
+## Round 11 and D45
+
+This section wins over everything below it. Its fuse values are replaced by the section above.
+
+### For the layout copy: exactly what changed on board 1
+
+| What | Change |
+|---|---|
+| Removed ref | `R_DONE_B` |
+| New refs | `Q_DONE_SNS` (2N7002, SOT-23), `R_DONE_PU` (10k 0603), `R_HS_TMR` (100k 0603) |
+| New footprint on old refs | the eight `XF_X60_1_1` to `XF_X60_4_2`: `FUSE_CLIP_122`, part 01220088Z, clip centres 26.59 mm. Same pads, same nets. `FUSE_CLIP_124061` is deleted |
+| New part, same footprint and nets | `U_CMP_MID`, `U_CMP_A`, `U_CMP_B`, `U_CMP_C` (LM2903BIDR); `R_CW_T` (750k) |
+| Text only (D45, D46: outlets say only XT30 or XT60; any brand with the same shape) | `F_AUX`, `J_BAT_MID`, `J_LIMB_XT30_2P2_1` to `8`, `J_LIMB_XT60_1` to `4`, `F_X30_1` to `8`, `F_X60_1` to `4`, `F_BRAKE`, `C_HS_TMR`, `U_PDN_IO_EXP` |
+| Pads | `R_DONE_T` 2 now on `DONE_G` (was `DONE_SNS`). `Q_DONE_SNS` 1 `DONE_G`, 2 `PWR_GND`, 3 `DONE_SNS`. `R_DONE_PU` 1 `+5V_PRI`, 2 `DONE_SNS`. `R_HS_TMR` 1 `HS_TMR`, 2 `PWR_GND` |
+| New net | `DONE_G`. No net removed |
+| Net classes | `LIMB_XT30` 25.8 to 30 A (10.7 mm of 2 oz). `PCH` 6.2 to 24.8 A, for 0.25 s (3 mm of 2 oz, 10 vias). `LIMB_XT60`: note only |
+| Placement rules | New: `C_HS_TMR` and `R_HS_TMR`; main transistors to heatsink 2.0 K/W; the three DONE parts beside `U_PDN_IO_EXP`; `PCH_DRAIN` pour. Changed: all 14 fuse pairs 26.59 mm; fuse legend and plug labels; shorter wire rule; battery rules |
+
+### Circuit fixes
+
+| ID | What was wrong | Fix and result |
+|---|---|---|
+| C1, F1 | The "motors on" reading was too low near 30 V and up to 5.76 V near 58.8 V | Inverter with a 10k pull-up to the expander's own supply. Gate 7.7 V at worst when on at 30 V, 15.75 V at most. Pin 0.01 V when on, full supply when off. **The bit is inverted: 0 means motors on** (`CONTRACT.md`) |
+| C1, extra part | With only the transistor and pull-up, a gate-to-drain short would put 5 V on DONE through 10k and spoil the direct E-stop path | `R_DONE_T` (1M, already there) stays, in series with the gate. Such a short then gives 0.54 V, below the 0.8 V "off" limit |
+| C2, F5, S1 | Input current of the LM393 was left out. Re-arm wait 2.79 s | LM2903B in all four places. With R_CW_T still 680k the wait was 2.9 s, so R_CW_T is 750k: 3.20 s. One capacitor minimum (-30 %), 50 nA and 5.35 V in both the check and the simulation. The start check now asks for 73.8 ms. Longest precharge window 217 ms |
+| C3 | Ripple counted four capacitors after a stop | Same sum for both states: worst braking is allowed 52.7 % of the time with the main switch on, 29.6 % with it off (253 and 131 W on average). No capacitor added |
+| C4, F8 | Precharge net rated for one resistor; old numbers | 24.8 A, four resistors counted, ratings rows corrected (242 A for 6.2 s). Switch-on current also run at half the listed capacitor resistance |
+| C5, F6 | Overload heat checked only to 177 A | Checked at 242 A. Table below |
+| F2 | Timer capacitor leak had no source | Samsung sheet: 100 Mohm x uF at 25 C, so 0.45 Mohm. No hot figure; we use a tenth (guess). Placement rule added. Substitute removed |
+| F3 | Retry time 83 min | 100k across the capacitor, the sheet's latch-off wiring. Trip stays guaranteed: 2.28 V against 1.3 V. Wait is now 1.7 to 4.8 s (25 C leak), 6.2 s (hot leak) |
+| F4 | Plug-in peak had no stated loop | Link capacitor counted. With the link in first, 2 uH and 20 mohm: 76.4 V of 85 V. Rules in `placement_notes.md`. Still OPEN |
+| F9 | Pull-ups on the supervisor wires | Logic board is now 2.2k. Our check reads it: 0.51 mA each at least, 2.1 mA at most (0.5 to 3.5) |
+| S2 | 2N7002DW pairs | **Not taken.** In either pin order, DONE sits next to a live supply pin (5 V, or AUX_EN). One short in the package could hold DONE up |
+
+### C5, F6: busiest main transistor, 242 A for the longest wait
+
+28 W. Starts at 90 C, limit 175 C. It takes 1.3 times its share; heat mass 2.1 J/K is a guess.
+
+| Heat path | Wait 4.8 s (25 C leak) | Wait 6.2 s (hot leak) |
+|---|---|---|
+| No heatsink | 166 C | **183 C, fails** |
+| Heatsink, 2.0 K/W or less each | 139 C | 144 C |
+
+So the heatsink is part of this design. No motor peak and no 100 A limit was lowered. One more pair of FETs would also pass without it (about 2 more IPT015N10N5), but is not added.
+
+### D45: fuses (owner cut the scope)
+
+| Place | Fuse (6.3 x 32 mm, ceramic) | Clip |
+|---|---|---|
+| Motor plug | RS02 20 A fast (F), RS03 30 A, RS06 40 A, RS04 50 A slow (T), any brand | 30 A |
+| Brake | 30 A fast (F) | 30 A |
+| Link to board 2 | 20 A fast (F), DC rated (ABC-20) | 30 A |
+| Battery adapter (not on this board) | 150 A main | - |
+
+The board prints one legend: "RS02 20F  RS03 30T  RS06 40T  RS04 50T". Motor clips carry no value.
+
+The largest steady motor current is 25.7 A.
+
+**Removed because the owner asked:** fuse time curves, melting (let-through) runs, fuse coordination, fuse voltage and break-current sums, pack short-current estimates, plug and clip heat at peak, the MEGA fuse checks, the smaller-fuse study, and the wire-heat-behind-fuse model. One check stays: every outlet has its clip pair, fuse reference and label, and no clip or pour is below 30 A.
+
+**Bench list, fuses and wires:**
+1. Whether the fuse of each size survives its motor's peaks, cold and warm (RS04: 85.7 A for 10 s on 50 A; RS06: 60 A for 5 s on 40 A).
+2. Heat of a 30 A clip with a 40 A or 50 A fuse, at steady current and at peak.
+3. Plug and wire heat with an RS04 on XT30, and whether 12 AWG fits the XT30 plug. Amass documents give 15 A or 20 A for the XT30(2+2), and 20 A for the motor plug; an RS04 may need up to 25.7 A.
+4. A partial short (50 to 100 A) behind a 50 A fuse.
+5. Pack short current on the link (0.9 to 2.3 kA estimated), and with the main switch working and stuck on.
+6. A 32 V glass fuse fits the clips: the printed label is the only guard.
+
+**Bench list, circuits:** trip, then re-arm at once (F3). Trip test at service (F2). Capacitor heat in both braking states (C3). First plug-in on a scope (F4). Transistor and heatsink heat at overload (C5).
+
+## Pin check, layout check and D42
+
+This section wins over everything below it. It covers the pin check (P01 to P13), the layout rules (LAY-1 to LAY-3) and D42 (no limit on the motors). P06, P10, LAY and D42 have checks that fail on the old files. P01, P04 and P09 were already fixed. P08 changes no part, so its new check passes on the old board too; it fails if the bulk capacitor is too small. P11 is a note.
+
+| ID | What was wrong | Fix |
+|---|---|---|
+| P01 | DONE reading over 5.5 V | Already fixed (R_DONE_B 680k). The check now uses the zener's real top, 13.39 V: 5.48 V |
+| P04, P09 | XT60 tab holes; brake input current | Already fixed |
+| P06 | The 314-30 fuse breaks 400 A at 125 V DC, not 1000 A at 75 V | Fuses replaced (D42 below) |
+| P08 | INA228 pins stand 85 V; the clamps allow 96.8 V | No part added. Highest voltage at plug-in: 82.3 V in our model. At the highest cut: 69.9 V. The model's battery resistance, cable and capacitor values are assumptions: OPEN |
+| P10 | TMP1075 pin names swapped (5 is A2, 7 is A0) | Names corrected; both pins are on ground |
+| P11 | Old numbers in `switch_ratings.csv` | Corrected |
+| LAY-1 to LAY-3 | Net classes asked for more room than the pads have; thin copper rings | `netclasses.csv` with real currents and widths; rings of 0.254 mm or more |
+
+### D42
+
+Fuse rows here were replaced by D45 above.
+
+### D42: wiring, same boards for all four robots
+
+One motor per outlet. The fuse follows the motor (D45 table). "x" is the number k = 1 to 4: leg k uses XT60_k, XT30_k and XT30_(k+4). The XT60 has no CAN pins, so its CAN pair branches from XT30_k.
+
+| Robot | XT60 1 to 4 | XT30 1 to 4 | XT30 5 to 8 |
+|---|---|---|---|
+| Agile quadruped | 4 RS02, 14 AWG | 4 RS02, 14 AWG | 4 RS02, 14 AWG |
+| Load quadruped | 4 RS04, 10 AWG | 4 RS04, 12 AWG | 4 RS03, 14 AWG |
+| Agile biped | 4 RS03, 14 AWG | 4 RS06, 14 AWG | 4 RS06, 14 AWG |
+| Load biped | 4 RS04, 10 AWG | 2 RS04, 12 AWG; 2 RS03, 14 AWG | 2 RS03 and 2 RS02, 14 AWG |
+
+### D42: main path
+
+100 A steady stays. The overload wait was 1.2 to 1.5 ms. C_HS_TMR is now one 220 uF ceramic, with 100k across it, so it is 1.7 to 4.8 s (3.2 s nominal), 6.2 s with a hot leak.
+
+| Battery current | What happens |
+|---|---|
+| up to 100 A | steady |
+| 100 to 112 A | never trips; heat is not designed for |
+| 112 to 142 A | may trip after 1.7 to 6.2 s (nominal level 127 A) |
+| 142 to 177 A | trips after 1.7 to 6.2 s |
+| 177 to 242 A | may trip at once (about 1 us) |
+| over 242 A | trips at once |
+
+So 150 A for 1.7 s always passes. The short-circuit trip is unchanged. The transistors allow about 7 s at 177 A (guess). A ceramic capacitor was chosen because a hot, leaky tantalum could stop the timer.
+
+More current is not added. The cost of the next step: R_HS_ISCP 3.3k for a 232 to 305 A short trip (no added part); 200 A steady needs about 6 more IPT015N10N5 ($7), a 0.1 mohm shunt and a bigger main fuse. All motors at peak together is 461 to 772 A on the load quadruped: not reachable with this pack.
+
+Parts: 248 fitted, 75 types, $84.27 (was 73 types, $76.94; the eight 40 A clips are most of it). New, live on JLC 2026-12-03: C400951 CL32A227MQVNNNE 7479 in stock $0.58 (substitute C412252, 1206); C3203963 01240061H **48 in stock**, $1.40, enough for six boards, no drop-in substitute found. User-fitted fuses: 0326030.MXP C3161240 64 in stock.
+
+Pin check, partly checked or unchecked, all OPEN: which XT30 signal hole is CAN H; J_LINK contacts assumed at 5 A (9 A for one alone); QS10-S rated current has no drawing; MEGA holder 32 V in the 2017 sheet and 70 V in the 2023 one; the bare battery pads have no maker part.
+
+## Round 10: fixes after two reviews of the frozen files
+
+This section wins over everything below it, except where the section above differs. Rows have a check or simulation that fails on the old design, except B1-7 and B1-10 (a corrected model and removed dead checks).
+
+| ID | What was wrong | Fix | Result |
+|---|---|---|---|
+| B1-1 | The precharge transistor drove the rail through resistors. Its gate reference was at the rail, so it ran half on: 170 to 218 W into a shorted rail | Same parts, new order: battery, resistors, transistor, rail | Shorted rail: heat rise 10 K (limit 40). Slowest start, 4 mF and 30 V with weak parts: 70 ms. Window is now at least 103 ms: R_CW_DIS 15k to 22k |
+| B1-2, F03 | Brake switched at 55 to 105 kHz. The supply transistor needs 0.7 W and was rated 0.35 W. Peak rail 60.0 to 61.5 V | Low-resistance 100 V polymer capacitors, a 1.5 W SOT-223 supply transistor, a tighter comparator | Nominal peak 59.72 V, 59.80 V with the main switch off. Worst parts 60.05 and 60.13 V: accepted under D34, OPEN for the bench. Brake rate 9 to 45 kHz |
+| Ripple | Three capacitors took 4.5 A each; the maker allows 2.45 A at 10 to 100 kHz (3.5 A x 0.7, PA series sheet p2) | Fourth capacitor, C_VBUS_BULK_3 | 3.38 A each at the worst moment. The sheet allows that 53 % of the time, or 253 W of braking on average. No measurement shows how long real braking lasts |
+| XT60 slots | Tab holes were round 0.8 mm; the tabs need 0.8 x 1.9 mm slots (C98732 p2) | Slots in both footprints, with a check | XT60PW-F has no board drawing, so fit a first part |
+| B1-3 | The 10S limit (46.1 V up) was too near the brake for a running motor | Q_OV_14S becomes a dual transistor. The second half, driven by DONE, shorts the 10S resistor while running | 10S rail pushed to 53 V keeps running. 60 V cutoff still acts |
+| B1-4 | DONE could put more than 5.5 V on the expander | R_DONE_B 1M to 680k | 5.41 V at worst |
+| B1-5 | Short-trip formula used 600; the sheet says 464 | Corrected | Short trip 177 to 242 A, nominal 208 |
+| B1-6, F11 | Comparator input current was left out; it lowered the brake level 43 mV | LM2903B: 50 nA and 4 mV over temperature, sheet SLCS005AH | Brake level 59.15 to 59.82 V |
+| B1-7 | Surge clamp modeled at 66.7 V | Sim uses 73.7 V and 0.22 ohm | All cases pass |
+| B1-8 | R_VZ and the bleed resistors ran hot | R_VZ to 1206, bleed to 6.8k 1 W | 0.09 W of 0.25 and 0.53 W of 1 W |
+| B1-9 | The RS04 fuse failure hid behind a check | Superseded by D42 above | No NOT MET line is left |
+| B1-10, S4 | Dead checks; stale parts list | Removed and corrected | |
+| F01 | 14 AWG wire can overheat before a 30 A fuse opens | Wire rule (below) | Accepted under ROUND10, OPEN. XT30 notes below |
+| F02 | A reversed battery pulls the brake input to -5 V | The LM2903B has a 50 mA input-current rating; the divider allows 0.55 mA | No added part. The voltage row still reads -0.3 V, so this is OPEN |
+| F09 | Upper motor currents left out +10 % | Added | Met with the D42 fuses |
+| F10 | The converter was not counted as a tall part | Counted | |
+
+**Wire rule (F01).** Use 200 C silicone wire. The smallest is 14 AWG. Use 12 AWG where the plug takes it (XT60 does). The old "14 AWG or thicker" is withdrawn. A 30 A fuse may pass 60 A for 2 minutes. Our model: 12 AWG reaches 110 to 127 C, 14 AWG 198 to 241 C.
+
+| Motor | Smallest fuse that still passes its peak |
+|---|---|
+| RS02 | 20 A, any brand (14 AWG then reaches 123 C) |
+| RS03 | 30 A slow (D42) |
+| RS06 | 30 A slow (D42) |
+| RS04 | 50 A slow (D42) |
+
+**XT30 cable plug.** XT30(2+2)-F, sheet C19268028. Page 2 lists 16, 18 and 20 AWG wire. Page 3 gives a solder cup 2.7 mm outside and no inside size. 12 AWG strands are about 2.3 mm (estimate), so the drawing does not show that 12 AWG fits. 14 AWG is not listed either. The plug body is rated 120 C.
+
+**10S adapter on a 12S pack (D1a).** Above about 46 V it refuses to start. Below that it is taken for 10S, as before, and may drain to 2.2 to 2.5 V per cell. Removing R_OV_10S instead (S1) would save two parts. It would also let a full 12S pack start on a wrong 10S adapter and run down to 26 to 30 V.
+
+**Not done:** S2 and S3 (rejected).
+
+**Heat to watch:** Q_CHOP may lose 8.8 W switching plus 1.9 W conduction while braking at 45 kHz (estimate, 10 ohm gate resistor). It needs the heatsink.
+
+New parts, live on JLC 2026-12-03:
+
+| LCSC | Part | Used for | Stock | $ |
+|---|---|---|---|---|
+| C54915544 | PA100V220M12X17 | four rail capacitors | 2087 | 0.89 |
+| C82085 | PZTA42T1G | brake supply transistor | 18243 | 0.27 |
+| C2869804 | LM2903BIDR | brake comparator | 141143 | 0.11 |
+| C83571 | 2N7002DW-7-F | 10S limit switch | 293131 | 0.10 |
+| C25830 | 1206W4F2202T5E | R_VZ | 44479 | 0.00 |
+| C7467344 | FRC2512F6801TS | bleed resistors | 37921 | 0.03 |
+
+Parts then: 248 fitted (247), 73 types, $76.94 (was $75.52). Size study not repeated. The hard-short simulation now runs 150 us, not 60, because more rail capacitance makes the current rise later; its limits are unchanged.
+
+## Round 9
+
+Decisions M1 to M4. This section wins over everything below it. Earlier text that says packs give only 60 A is withdrawn (D21).
+
+### M1. Generic fuses
+
+One value for every motor plug and the brake: **30 A fast ceramic, any brand, 6.3 x 32 mm**. The link keeps a named 20 A DC-rated fuse. The owner stocks two fuse values, as before, but motor plugs no longer differ. `0314030` is only the reference part.
+
+"Fastest plausible" is half the typical time of the faster of the two fuses whose curves were read (an assumption). "Slowest" is UL 248-14: 135 % opens within 60 min, 200 % within 2 min (from a search summary).
+
+| Motor (need) | Peak, hot / upper | 30 A: fastest plausible | 20 A: fastest plausible |
+|---|---|---|---|
+| RS02 (10 s) | 15.2 / 19.9 A | 4 h / 4 h | 4 h / 4 h |
+| RS03 (13 s) | 33.9 / 37.2 A | 25 / 25 s | 12.5 / 6.2 s **fails** |
+| RS06 (5 s) | 40.0 / 49.4 A | 25 / 10 s | 3.8 / 1.2 s **fails** |
+| RS04 (10 s) | 54.8 / 77.9 A | **4.7 / 0.9 s: fails** | fails |
+
+- RS04: superseded by D42 (50 A slow).
+- Slowest case: a 30 A fuse may pass 40 A for an hour and 60 A for 2 minutes. That is too hot for 16 AWG wire. A 20 A fuse may pass 27 A and 40 A. Use 14 AWG or thicker on every motor plug. Below about 40 A the fuse does not protect a 15 A XT30 plug (a 20 A fuse did not either, between 20 and 27 A).
+- 6 x 30 mm fuses: the clip (122 series) is sold for 6.35 mm (1/4 in) fuses only. Length: fuse caps end 15 mm from the middle, the clip spans 9.7 to 16.9 mm, so about 5 mm of cap sits in it; the fuse can slide about 1 mm. Diameter: 6.0 mm in a 6.35 mm clip is not specified. A loose clip runs hot. **Do not use them.** Heat and grip are not proven even for 6.35 mm.
+- Buy by measuring: caps 6.3 to 6.35 mm thick, 31.75 to 32 mm long. Search: "1/4 x 1-1/4 ceramic fast acting fuse 30A 250V". Avoid glass, AGC, 5 x 20, slow (T, MDA) and 6 x 30 listings. Some sellers call a 6.35 x 31.75 mm fuse "6x30", so measure. RS PRO is one (search summary).
+
+### M2. Which shorts must the fuse break
+
+Main switch working. The fuse sits after it.
+
+| Short | Current | Who stops it | Does the missing DC rating matter |
+|---|---|---|---|
+| Hard, at the plug | 177 to 242 A | main switch, about 1 us | no |
+| First 0.1 ms, from the capacitors | up to 5 kA (guess 4 mF), 7 J | runs out by itself | little: a faster generic may open |
+| Partial, 112 to 142 A and up | trip level | main switch, about 1.5 ms | no |
+| **Partial, 40 A to 112 A, 46.1 to 61.85 V DC** | 40 to 112 A | **the fuse**, seconds to an hour | **yes**: generics state 250 V AC only. Not proven |
+| Partial, under 40 A | up to 40 A | nothing on the board | the fuse does not open |
+| Main switch stuck on | 0.9 to 2.3 kA | the fuse, or the main fuse | yes: not proven |
+| Motors pushing back | not modelled | | |
+| Link short (before the main switch) | 0.9 to 2.3 kA | link fuse: ABC-20, 10 kA at 125 V DC | no, if it is the named fuse |
+
+A clip cover does not break current. It keeps fingers and sparks away from a hot or bursting fuse. Worth having; not designed.
+
+### M3. Short-circuit estimate, and RS04
+
+Old text used 60 A packs. New estimate uses cells 5.4 mohm each (bench tests of JP40, hobby testers) and guessed contacts and cable. JP40 use in these packs is itself unproven.
+
+| Case | Full-pack short |
+|---|---|
+| 10S, 5S2P packs | 913 A |
+| 10S, 5S3P packs, low resistance wiring | 1527 A |
+| 14S 2P / 3P, as guessed / low resistance wiring | 1035 / 1695 A |
+| Ceiling: 3P cells only, no wiring | **2333 A** |
+
+- Main fuse MEGA 2500 A at 70 V: **1.07 times** the ceiling, 1.5 times the low-resistance guess. Warm cells may have less resistance than 5.4 mohm, so this margin is not proven. Measure the pack.
+- The link fuse (10 kA) is 4.3 times the ceiling.
+- **RS04: is the plug or the fuse weaker?** XT60, steady: the fuse (30 A) is below the plug (35 A). XT60, seconds: the fuse opens (78 A: 1 to 3.5 s) before the plug heats much (an estimate, no plug curve). So on XT60 the fuse is weaker. XT30, steady: the plug (15 A) is weaker than the 30 A fuse. XT30, seconds: the plug takes about 30 A for 1 min (54,000 A2s), which scales to 18 s at 54.8 A and 9 s at 77.9 A, so the fuse opens first.
+- The K1 acceptance "packs give only 60 A" is withdrawn. RS04 at 78 A is still over the fuse. Same owner choice as M1.
+
+### M4. Hand space (D40)
+
+A bare hand must pull each plug and fuse with its neighbors connected and the board mounted. The numbers are the arbiter's. MIL-STD-1472F asks for 25 mm between connectors; we do not meet that. A standard number would grow board 1 to 200 x 200 mm.
+
+| | Was | Now |
+|---|---|---|
+| XT60 and XT30, gap between plug bodies | 1.0 to 2.0 mm | 8 mm (23.5 mm center to center) |
+| Fuse, one side free for a finger | 2.5 mm | 10 mm, two fuses share one lane |
+| Above and below edge plugs, above fuses | 15 mm for fuses only | 20 mm: a chassis requirement |
+| Mounting holes near plugs, board 1 / board 2 | 0 / 4 | 8 / 6 |
+
+| Size (packing study, no layout) | Without the rules | With the rules |
+|---|---|---|
+| **Board 1** | 160 x 160 mm | **165 x 160 mm** (+3 %) |
+| **Board 2** | 110 x 90 mm | **115 x 90 mm** (+5 %) |
+
+- Both sizes keep 70 % or less of the board under parts. The empty air the rules reserve is not counted as parts, because copper and low parts can use it. Counting it as full, board 1 would be 82 % and board 2 71 %. If that turns out too tight to route, the same 70 % rule with the air counted as full needs 180 x 175 and 120 x 90.
+- With a supplied pull tool instead of the finger lane, board 1 would be 170 x 165 by the stricter count.
+- The footprint outlines force the plug and fuse gaps in any layout. Screw distance, tall parts and the fuse lane are checked when `positions.csv` exists; the checker is tested on made-up layouts. Room above, cable room, label position and reach under the cover are written rules: no check measures them.
+
+### Checks
+
+`verify.py` passes with 37 OPEN; board 2 passes with 25; cross checks and both simulations pass; 126 of 126 broken copies are caught; KiCad export verified. 247 parts fitted, 69 types, $75.52: unchanged.
+
+## Round 8
+
+Decisions K1 to K5. This section wins over everything below it.
+
+### K1. One fuse per outlet
+
+14 fuses, 28 clips (was 18 and 36). Board size 170 x 170 to **160 x 160 mm** (70 % full, double rows; packing study only).
+
+| Place | Fuse | Why |
+|---|---|---|
+| XT30 with RS02 or RS03 | Bussmann ABC-20 | the 20 A Littelfuse 314 holds RS03 for 12 s; 13 s are needed |
+| XT30 with RS06, or RS04 | Littelfuse 0314030 (30 A) | |
+| XT60 | Littelfuse 0314030 | ABC-30 holds RS04's hot peak for 9.5 s; 10 s are needed |
+| Brake | Littelfuse 0314030 | 27.3 A at 60 V |
+| Link | ABC-20 | |
+
+| Motor | Hot peak held (needed) | Upper estimate held (needed) |
+|---|---|---|
+| RS02 | 4 h (10 s) | 4 h (10 s) |
+| RS03 | 36 s (13 s) | 19 s (13 s) |
+| RS06 | over 25 s (5 s) | over 25 s (5 s) |
+| RS04 | over 25 s (10 s) | **3.5 s (10 s): accepted** |
+
+- Hold times are read by eye from typical curves (25 C, cold fuse).
+- **Withdrawn (M3):** RS04 at full torque (78 A) may open its fuse. The owner chooses; see Round 9.
+- RS04 steady: 23.4 A (upper estimate) is 78 % of the 30 A rating, over the usual 75 %. The hot estimate, 19.3 A, is under it.
+- The 30 A fuse still breaks only 1000 A at 75 V DC. Not proven if the main switch is stuck on.
+- **Correction:** Round 7 said ABC or 314 in any place. That was wrong for RS03 (314) and RS04 (ABC-30).
+- A 16 AWG wire is warmer than its limit before a 30 A fuse opens at about 40 to 90 A. Use 14 AWG or thicker on 30 A places. An ABC-20 opens first.
+
+### K2. Cutoff
+
+R_OV_T2 is 10k. Cutoff 60.18 to 61.85 V (nominal 61.01). The brake starts at 59.87 V at the latest, so it always comes first, by 0.31 V or more. A 60.0 V pack starts, 62.0 V is refused (simulated).
+
+The change also moved the 10S cutoff up to 49.86 V, over the 49.4 V limit that refuses a full 12S pack. **R_OV_10S is now 1.5k**, so the 10S cutoff is 46.1 to 47.6 V (was 47.6 to 49.1). It is still 2.9 V above the brake.
+
+### K3. RS04 on XT30
+
+Printed beside each outlet: XT30 15 A steady, 30 A for 1 min; XT60 35 A steady. The firmware line is withdrawn (D42).
+
+### K4. Main fuse: changed
+
+| Fuse | Breaks | Price and stock | Holder | Result |
+|---|---|---|---|---|
+| **MEGA 70 V 150 A, Littelfuse 0998150.UX-2M8** | **2500 A at 70 V** (datasheet read) | $13.62; about 972 at DigiKey (search) | 02980900Z, about $15; about 394 in US (search) | **Pick** |
+| Class T 150 A (Blue Sea 5114 and block) | 20 kA | $112 to $176 | yes | fallback |
+| MIDI 70 V 150 A | 2500 A at 70 V | Waytek 0 in stock | no 70 V holder found | out |
+| ANL-150, ANN-150 | 2.7 kA at 80 V (ANN-150, ANL-200 pages; not read) | $23 to $186; ANN 0 in stock at Waytek | block is 32 V | out |
+| Victron MEGA 80 V | not published | $47 for 5 | | out |
+
+- 2500 A is 1.07 to 1.5 times the new estimate (M3). Measure the pack.
+- 150 A carries 143 A at 20 C and 119 A at 65 C (datasheet). The board trips at 142 A or less.
+- Holder: the maker's page gives 70 V (from a search summary; the page refused us). A dealer lists 32 V. **Confirm before buying.**
+- Two bolts, no soldering.
+
+### K5. Outlet protection study (nothing drawn)
+
+Same packing method; "size" is the first at 70 % full or less.
+
+| | (a) one fuse per outlet | (b) none, main trip and fuse only | (c) fuses in the motor cables | (d) one switch per leg |
+|---|---|---|---|---|
+| Board size | 160 x 160 (drawn) | 140 x 140 | 140 x 140 | 150 x 150 |
+| Fitted parts | 247 | 223 | 223 | about 299 |
+| Board price | $75.52 | $62.23 | $62.23 | about $94 |
+| Outside the board | 14 fuses, about $6 | 2 fuses | 12 fuses, 12 holders, $36 to $60 | 2 fuses |
+| Hand work | fit 14 fuses | fit 2 fuses | 24 crimps, 14 fuses | fit 2 fuses |
+| Hard short: what trips | fuse or main | main: **all motors stop** | fuse or main | that leg; main maybe |
+| After a short | change a fuse | toggle arm | change a fuse in the cable | toggle arm; no tools |
+| Partial short, plug rating (15 A) up to the trip | 20 A fuse: opens above 27 A within 1 h, sooner when higher. Below that, nothing. 30 A fuse: above 41 A | **nothing opens below 112 to 142 A; a 16 AWG wire can burn** | as (a) | **nothing opens below 105 to 140 A; a 16 AWG wire can burn** |
+| Open point | clip heat, 1000 A limit | fire risk | holder over 60 V DC, 30 A, not found | start sequence, selectivity |
+
+**(d) in detail.** TPS48111L (7,674 in stock, already a type here), two IPT015N10N5 (38,519), a 0.5 mohm shunt (ASR-M-3-0.5F, 126,223), a clamp diode, about 14 small parts. Nothing new except the shunt. The resistor 3.3k gives a trip of 105 to 140 A, over a heavy leg's 70 A and under the main short trip's 186 A. Turn-off in 1.2 us (datasheet). It latches off and resets when the arm signal is toggled (TPS4811 datasheet, latch reset). Heat at 70 A in one leg: 6.2 W in the transistors and 2.5 W in the shunt. Other parts: TPS16851 eFuse (64 in stock, 20 A each) and TPS48110 (140 in stock) are too scarce; LM5069-1 (3,604 in stock) is cheap but holds the transistor half-on into a short. Not simulated: the start sequence (leg switches must already be on while the motors charge) and whether the main trip opens too.
+
+**Wire.** 16 AWG, 1.31 mm2, PVC limits 70 to 160 C (the standard K = 115), heat kept in the wire: 22,700 A2s.
+
+| Current | Time to the limit, 16 AWG | 14 AWG | ABC-20 opens | 30 A fuse opens |
+|---|---|---|---|---|
+| 50 A | 9.1 s | 22.9 s | about 2.3 s | over 25 s |
+| 70 A | 4.6 s | 11.7 s | under 1 s | about 6 s |
+| 100 A | 2.3 s | 5.7 s | about 0.1 s | about 1.4 s |
+| 140 A | 1.2 s | 2.9 s | under 0.1 s | under 1 s |
+
+A trip of 105 to 140 A that opens in microseconds is far below 22,700 A2s, so a hard short is safe. The danger is the steady current below the trip.
+
+### Checks
+
+`verify.py` passes with 33 OPEN lines (board 2: 23). `cross_check.py` passes. Both `sim.py` pass. 105 of 105 broken copies caught. KiCad export verified. `logic/verify.py` 618 of 618. Board 1: 247 fitted, 69 types, $75.52.
+
+## Round 7
+
+Decisions D31 to D37. This section wins over everything below it.
+
+| Item | Result |
+|---|---|
+| J1 100 A fitted | Drawn. Main fuse is off the board |
+| J2 58.8 V pack | Drawn and simulated. The 56.4 V limit is withdrawn. One worst-case overlap is open |
+| J3 changeable fuses | Drawn with Bussmann ABC / Littelfuse 314. **The 1000 A limit of ABC-30 is not proven if the main switch is stuck on** |
+| J4 motor overload rules | Removed; list below |
+| J7 board 2 | Done; see `../pdn2/CHANGES.md` |
+
+### J1. 100 A main path
+
+| Part | Change |
+|---|---|
+| Main fuse | Removed from the board. 150 A, in the battery adapter |
+| Battery pads | 7 mm holes, 14 mm apart, for 4 or 6 AWG wire |
+| Transistors | Third one added to each stage, six in all |
+| Shunt | One 0.2 mohm, 12 W (ASR-M-5-0.2F). One part instead of two. Firmware must set the monitor to 0.2 mohm |
+| Overload trip | 127 A nominal, 112 to 142 A. The solder jumper is gone |
+| Short trip | 177 to 242 A |
+
+| At 100 A | Value |
+|---|---|
+| Heat, six transistors | 17 W (2.8 W each if even, 4.8 W if one takes 1.3 times its share) |
+| Heat, shunt | 2 W |
+| Battery plug margin (180 A claimed by the seller) | 1.80x |
+| Copper heat against 60 A | 2.8x, not simulated |
+
+Hard short, 30, 42 and 58.8 V, simulated: transistor rise 11.8 K (limit 57), shunt peak 580 A (limit 1200), `VBAT_PROT` 67.7 V (limit 80), transistor 75.6 V (limit 90).
+
+**Main fuse, user-changed, outside this board.** Proven choice: Class T 150 A, 125 V DC, breaks 20 kA (Blue Sea 5114, $51 to $76) in block 5007100 ($61 to $100). Smaller choice: MEGA 80 V, 125 or 150 A; its breaking current is not published, so it is not proven.
+
+### J2. Over-voltage
+
+| | Nominal | Range |
+|---|---|---|
+| Brake, fixed level | 59.49 V | 59.11 to 59.87 V |
+| Cutoff | 60.05 V | 59.24 to 60.87 V |
+| 10S cutoff | | 47.6 to 49.1 V |
+
+| Pack voltage | Brake starts at |
+|---|---|
+| 42.0 V | 42.35 to 43.22 V |
+| 50.4 V | 50.84 to 51.85 V |
+| 54.6 V | 55.08 to 56.16 V |
+| 56.4 V | 56.90 to 58.01 V |
+| 58.8 V | 59.11 to 59.87 V |
+
+- The brake uses the lower of two levels: one that follows the battery, and one fixed. The fixed one keeps it under 60 V for a full 58.8 V pack.
+- Simulated: 58.8 V and 59.1 V packs run; 61.0 V is refused. 25 A back at 58.8 V peaks at 59.78 V with nominal parts. 30 A back is not held.
+- **Open:** worst-case parts overlap. The cutoff may act from 59.24 V while the brake may wait until 59.87 V. R_OV_T2 = 10k would move the cutoff to about 60.2 to 61.8 V.
+- **Open:** the motors' own 60 V tolerance is not published. The surge clamps act at 66.7 V or more and protect this board only. At 10S the brake holds 19 A at 42 V.
+
+### J3. Changeable fuses (D37)
+
+No soldered fuse is left. Every fuse is a 6.3 x 32 mm (1/4 x 1-1/4 in) ceramic fuse in two clips, changed by hand.
+
+| Place | Fuse | Why |
+|---|---|---|
+| XT30, RS02 or RS03 | one ABC-20 (default) | 10 kA at 125 V DC |
+| XT30, RS06 | one ABC-30 | ABC-20 holds 49.4 A for 2.5 s; 5 s are needed |
+| XT60, RS04 | **two ABC-30 side by side** | one holds 77.9 A for 1.7 s; 10 s are needed |
+| Brake | one ABC-30 | 27.3 A at 60 V |
+| Link to board 2 | one ABC-20 | was a 505 fuse |
+
+| Motor and fuse | Hot peak held (needed) | Upper-bound peak held (needed) |
+|---|---|---|
+| RS02, ABC-20 | 4 h (10 s) | 4 h (10 s) |
+| RS03, ABC-20 | 36 s (13 s) | 19 s (13 s) |
+| RS06, ABC-30 | over 50 s (5 s) | 20 s (5 s) |
+| RS04, two ABC-30 | over 50 s (10 s) | 16 s (10 s) |
+
+Hold times are read by eye from the typical curve in the Eaton sheet (25 C, cold fuse). The maker guarantees only 100 % for 4 h. The 65/35 split between two fuses is a guess.
+
+**Breaking current**
+
+| Fault | Fault current | ABC-20 (10 kA) | ABC-30 (1000 A at 75 V DC) |
+|---|---|---|---|
+| Main switch works | trips by 254 A | fine | fine, 3.9x |
+| First 0.1 ms, from the capacitors | up to 5 kA (4 mF is a guess) | may open; inside its rating | reaches at most 53 % of its typical melting value, so it should not open |
+| Main switch stuck on | 0.9 to 2.3 kA, not verified (M3) | fine | **over its 1000 A rating; not proven** |
+
+To close the last row: measure the pack's short-circuit current. The loop needs at least 59 mohm at 58.8 V.
+
+| Short at a plug, let-through in the fuse (melting value) | Rail 0.44 mF, 30 to 58.8 V | Rail 4 mF, 30 to 58.8 V |
+|---|---|---|
+| ABC-20 (551 A2s) | 5 to 81 A2s: survives | 41 to 657: may open at 42 V and above |
+| ABC-30 (1429) | 5 to 96: survives | 43 to 759: may open at 58.8 V |
+| Two ABC-30 (3382 for the pair, assuming a 65/35 split) | 5 to 111: survives | 44 to 876: survives |
+
+**Clips.** 30 A each. RS06 and RS03 peaks put 34 to 49 A through one pair for seconds. The maker publishes no clip heat, hot or cold. Bench test.
+
+**Wrong fuse.** A 32 V glass AGC fuse fits, and can burn at 42 to 58.8 V DC. Guards: a label, spares in the box, and a parts list that names only Bussmann ABC or Littelfuse 314. Nothing blocks it. Many retail generics state only an AC rating.
+
+**Where to buy.** Search listings on 2026-12-03, not read on the sellers' own pages.
+
+| Number | Listings |
+|---|---|
+| ABC-30-R | Zoro 5 for $11.89; Platt $2.69, 47 in stock |
+| ABC-20-R | Master Electronics 790 in stock (minimum 10); Elliott Electric 5 for $59.70 |
+| 0314020.MXP, 0314030.MXP at JLC (read live) | 230 at $0.41; 124 at $0.40 |
+
+**Board size** (packing study only; 18 fuses, no main fuse; both area and spacing are counted)
+
+| Layout | First size at 70 % full or less |
+|---|---|
+| No fuses, for comparison | 140 x 130 mm |
+| Flat, separate | 180 x 170 mm |
+| Flat, double rows | **170 x 170 mm** (67 %) |
+| Flat, small parts under the fuses | 180 x 170 mm |
+| Fuses on the underside | 150 x 150 mm (68 %) |
+| Standing holder | not studied. Schurter FUA type: two parts, 16 A VDE or 30 A UL, sold by few, discontinued at RS |
+
+Smaller boards fit only at 85 to 92 % full, which I would not trust to route. The underside is the only real saving, but then the board must come off to change a fuse. **Size: 170 x 170 mm, all on top.** Why it is big: 18 fuses take about 6,100 mm2 of the 16,700 mm2 used.
+
+**One fuse per pair or leg?** No. Two RS06 need 24.8 A steady and one ABC-30 carries 22.5 A; an RS04 already needs two fuses by itself. Only the robot with 12 RS02 could share, and then the board would differ per robot.
+
+**Rejected:** 32 V blades, the 505 (dear), ANM80, ANR80 and ANX80 (one maker, hard to source). My earlier claim that no current 80 V blade exists was wrong. Littelfuse 314 40 A breaks only 400 A, and the clips are 30 A.
+
+### J4. Motor overload rules
+
+| Went | Stayed, and why |
+|---|---|
+| Solder jumper and its resistor | Main overload and short trip: protects this board |
+| 63 % cap on RS04, 30 A cap on RS03 and RS06 | Outlet fuses: wiring shorts |
+| "Software must limit braking to 25 A" | Brake, over-voltage cutoff, E-stop, precharge, current monitor |
+| Fuse derating as a motor limit | Plug margins, now on motor currents, still below 2x: XT30 1.21x, XT60 1.50x, brake terminal 1.17x |
+
+**Braking.** Nothing on this board limits the current the motors push back. The brake takes 27 A at 59.5 V. Above that the rail rises, the motors trip themselves at 60 V, and the cutoff follows.
+
+**An outlet fact, not a motor limit.** The load quadruped has 8 RS04 and 4 XT60 outlets. An RS04 on an XT30 outlet needs 23.4 A from a 15 A plug. The owner must decide where they go.
+
+### Counts and price (2026-12-03, JLC prices, one board)
+
+| | Board 1 | Board 2 |
+|---|---|---|
+| Fitted parts | 255 | 122 |
+| Types | 71 | 46 |
+| Extended, Basic, Preferred | 32, 36, 3 | 23, 21, 2 |
+| Price | $79.95, with 36 clips ($19.94), without fuses | $34.70 without the 12 V supply |
+| 18 fuses, bought apart | about $7.3 at JLC prices | |
+
+Lowest stock: board 1 INA228 233, TMP1075 363, DLL-5569 840, MBRB30100CT 850, IPB017N10N5LF 945. Board 2: MPQ4242B 100, EMC2302 198.
+
+### Checks run
+
+| Check | Result |
+|---|---|
+| `pdn/verify.py` | passes, 32 OPEN |
+| `pdn2/verify.py` | passes, 23 OPEN |
+| `cross_check.py` | passes |
+| `pdn/sim.py`, `pdn2/sim.py` | all cases pass |
+| `logic/verify.py` (read only) | 618 of 618 |
+| KiCad export of both boards | verified |
+| Broken copies, round 7 | 96 of 96 caught |
+
+## Round 6
+
+Motor currents come from `electronics/ACTUATORS.md` section 10, at 36 V. They are estimates: the maker gives no battery current, efficiency or capacitance. "Low to hot" is cold to hot windings; "upper" is the safe ceiling.
+
+| Item | Result |
+|---|---|
+| H1 to H4 outlets, fuses, main path, over-voltage | Replaced by Round 7 (J1 to J4) |
+| H5 start with unknown capacitance | Simulated. One point cannot be proven |
+| H6 battery identity | Drawn and simulated. The 12S/13S switch is gone |
+
+### Battery current per robot
+
+| Robot | All motors, rated torque, top speed (low, hot, upper) | All motors at peak torque (low, hot, upper) |
+|---|---|---|
+| Agile quad, 12 RS02 | 62, 65, 73 A | 153, 183, 239 A |
+| Load quad, 8 RS04 + 4 RS03 | 184, 194, 232 A | 461, 574, 772 A |
+| Agile biped, 4 RS03 + 8 RS06 | 127, 133, 144 A | 380, 455, 544 A |
+| Load biped, 6 RS04 + 4 RS03 + 2 RS02 | 158, 167, 197 A | 399, 495, 656 A |
+
+All motors at top speed and rated torque at once is far above normal use. Holding still at rated torque is 7 to 35 A. Walking is a guess: 20 to 57 A. Even so, no robot can run all motors flat out on a 100 A path.
+
+### H5. Start with the motor capacitance unknown
+
+```
+window: shortest 70 ms, longest 132 ms (a start wait of 14 s or more)
+standby 0 A: motor capacitance up to 7.7 mF always starts; above that the board may refuse and stay safe
+standby 0.22 A: motor capacitance up to 6.5 mF always starts; above that the board may refuse and stay safe
+standby 0.48 A: motor capacitance up to 4.0 mF always starts; above that the board may refuse and stay safe
+H5: largest motor capacitance that always starts at 0.48 A standby (F): 0.004 [0.004..]
+standby 1.0 A: motor capacitance up to 0.0 mF always starts; above that the board may refuse and stay safe
+0.1 mF: rail at 12 V after 0.3 to 0.8 ms, 24 V after 2.7 ms, ready after 8 ms
+0.4 mF: rail at 12 V after 0.5 to 1.2 ms, 24 V after 4.2 ms, ready after 13 ms
+1.0 mF: rail at 12 V after 0.8 to 2.1 ms, 24 V after 7.3 ms, ready after 23 ms
+2.0 mF: rail at 12 V after 1.4 to 3.6 ms, 24 V after 12.3 ms, ready after 38 ms
+4.0 mF: rail at 12 V after 2.5 to 6.6 ms, 24 V after 22.4 ms, ready after 70 ms
+the maker never says how slow a rise breaks the first enable, so no board change can prove it safe; software must send enable again after 1 s and check
+```
+
+- **Largest motor capacitance that always starts: 4.0 mF at 0.48 A of standby current** (the maker's highest standby figure, 12 motors). That is exactly the guess we design for, so there is **no spare**. 6.5 mF at 0.22 A. At 1.0 A it never starts. Too much capacitance means the board refuses and stays safe.
+- **Not proven:** on old motor firmware a slow rise made the first enable fail. No board change can settle it, because the maker does not say how slow is too slow. The fix is in software: enable after DONE, then send clear fault and enable again after 1 s and check the reply. Firmware with the fix: RS02 0.2.3.23, RS03 0.3.1.29, RS04 0.4.1.23, RS06 0.6.0.6.
+
+### H6. Battery identity
+
+The cable never says what battery it is. The **adapter fixed to the battery** does, with one wire (`BAT_ID`, pin 2 of `J_BAT_MID`). It must be in the same housing as the power wires.
+
+| Adapter | Middle wire | Identity wire | Board uses |
+|---|---|---|---|
+| M18 sled pair (10S) | real middle | tied to battery minus | 10S |
+| 10S, two wires, fixed harness | 47k and 82k stand-in inside the adapter | tied to battery minus | 10S |
+| 12S, 13S | none | tied to battery minus | 12S/13S |
+| 14S | none | not connected | 14S |
+
+| Fault | Result |
+|---|---|
+| Identity wire breaks while running | 10S: motors off within 1 s; 12S/13S: 14S rules, so it stops early. Both are safe |
+| Identity touches battery plus | 15 V zener holds the gate; 0.54 mA; the board reads 14S, which is safe |
+| Identity shorted to minus | 12S/13S rules on a 14S pack: stops at 2.6 V per cell or more. Harmless |
+| Power plug of one adapter, signal plug of another | the identity wire floats: 14S rules, refuses low packs |
+| 14S pack in an adapter built for 10S | below 48 V it cannot be told apart. The adapter must be fixed to its pack. **Open** |
+
+## Round 5B
+
+Sections G1, G2 and G3 were replaced by Round 6 above.
+
+Motor figures are inputs in `motor_inputs.csv`. `electronics/ACTUATORS.md` now confirms the maker's torque, speed and 60 V trip. It gives **no measured** battery current, efficiency or capacitance: the maker gives none. So the fuse choices (G1, G2) stay held, waiting for the coordinator.
+
+| Item | Result |
+|---|---|
+| G4 monitors | Done: motor rail, current, and battery voltage |
+| G5 lights | Done: 5 V and MASTER |
+| G6 computer power off by software | Done; only while the motors are off |
+| G7 wait to arm | Done: about 12 s (was about 20 s) |
+| G9 battery drain | Done: 12 V supply is disconnected when the master is off |
+| G10 new types, one side | Table below; placement is top side only |
+| G11 stale text | Removed on my boards |
+| G18 limiter at the 12 V outlet | Done on board 2 |
+| G20, G21 fuses | Replaced by Round 7, J3 |
+| G22 limiters and resets | Table below |
+
+### G4 to G7, G9
+
+- **G4:** the planned INA238 is out of stock, so INA228 (261 at JLC, $6.66, same pins) is fitted, with a better offset. Its voltage pin reads the motor rail through 2.2k, which limits the current when a short pulls the rail below ground. A second one (0x41) reads the battery so its voltage is known while the motors are off. It costs $6.66 and can be left out.
+- **G5:** 5 V light and MASTER light (battery present, master on).
+- **G6:** expander pins: P0 soft disarm, P1 brake, P2 armed, P3 fault, P4 computer power off, P5 battery mode (high: not 10S). P4 cuts the 12 V supply, but only while the motors are off. A computer on a backup cell can turn it on again. Without one, cycle the master switch. Arming the motors cancels the cut.
+- **G7:** the first-start wait is now about 12 s. With the capacitor at 0.7x, 1.0x and 1.2x the window passes the 63.4 ms needed at 10 to 12 s.
+- **G9:** the 12 V supply draws up to 100 mA even when off (Murata sheet). A transistor now opens its return when the master is off. An 8 Ah pack lasts about 73 days (board 1 drains 4.6 mA) against about 3 days before. v8.6's 5 uA is not deliverable: its LM5069 alone takes 480 uA. The LM5050 and controller figures are allowances, not measured.
+
+### G10. Types added and why
+
+Four 0603 link resistors stay: a 100 ohm Basic part already used, and they share heat. One bigger part would add a type and a size. All parts are placed on the top side; the packing study already did this.
+
+| Added type | Fault it fixes |
+|---|---|
+| INA228 | INA238 out of stock; battery voltage unreadable while disarmed |
+| TCA9534 (type on board 2) | 4-pin chip had no pins for computer power off |
+| 680k (Preferred) | wait to arm was about 20 s |
+| LM4040A 2.5 V | 0.1 % reference for the cutoff (H4) |
+| 01220088Z clip | soldered link fuse made the board unusable (D31) |
+| TPS259827O (board 2) | short on the 12 V outlet shut off 12 V |
+
+Removed types: INA237, PCA9536. Other types in the board's list (TPS48111, IPT015N10N5 and so on) each fix a fault in "What each added part is for".
+
+### G20 and G21
+
+Replaced by J3 above.
+
+### G22. What resets each limiter
+
+| Limiter | What happens | How to get back |
+|---|---|---|
+| Main switch, over-current or short | latches off | turn E-stop and the arm switch off and on |
+| Under-voltage, over-voltage, middle-wire check, 5 V lost | motors off, latched | same, after the battery is right |
+| E-stop, arm loop, link unplugged, thermostat in the loop | motors off, latched | close the loop, then disarm and arm |
+| Precharge too slow, or short | stops by itself | wait about 3 s, arm again |
+| Brake | comparator, on and off by itself | none needed |
+| CAN 5 V limiter, 5 V supply | holds current or retries by itself | none needed |
+| 12 V supply (26 to 34 A) | latches off | cycle the master switch, or the computer-off pin, if a backup cell runs the supervisor |
+| Logic outlet limiter (G18, 13.8 to 17.5 A) | off, retries every 0.4 s | by itself |
+| Fan limiters, USB-C limiter | off, auto-retry (A versions, datasheet) | by itself |
+| USB-C chips | hiccup (datasheet p24) | by itself; settings are rewritten by software |
+| Every fuse | open | change it, no soldering |
+
+### Rules that rest on a motor figure
+
+Pre-charge capacitance (4 mF), standby current, brake level, the 60 V trip, brake current and the port fuses. The 60 V trip and standby current are the maker's. The rest are guesses or estimates.
+
+## D27. The split
+
+| | Single board | Board 1 (this one) | Board 2 (`../pdn2`) |
+|---|---|---|---|
+| Fitted parts | 271 | 247 | 122 |
+| Extended types | 43 | 32 | 23 |
+| Parts price, no 12 V supply | $82.37 | $75.52, without fuses | $34.70 |
+| Size, packing study only | 170 x 160 mm | 160 x 160 mm (70 % full) | 110 x 90 mm (69 % full) |
+
+When split, both boards together had 280 fitted parts, 44 Extended, 40 Basic and 2 Preferred types. Round 5 changed board 2 only. The split adds two plugs (one type), four resistors, and the three parts of the 5 V cutoff.
+
+**Main current:** 100 A (J1).
+
+**Moved:** the capacitor C_PE_YCAP stays on board 1 (its two ends, motor ground and the heatsink holes, are here). The two test pads for 12 V and logic ground moved to board 2. The on/off signal starts here, so board 2 cannot turn itself on.
+
+**The link** is one 16-pin latched plug on each board (DLL-5569-16AW) and one straight cable. Pin n goes to pin n.
+
+| Pins | Net | Notes |
+|---|---|---|
+| 1, 2, 3, 9, 10 | VBAT_AUX | five contacts, 18 AWG, after the 20 A fuse F_AUX (in clips) on this board |
+| 4, 7, 11, 12, 15 | PWR_GND | five contacts, 18 AWG |
+| 5 | +5V_LINK | through four 100 ohm resistors, 100 ohm in all |
+| 6, 13 | SDA, SCL | 24 AWG |
+| 14 | AUX_EN | turns the 12 V supply on when high (it drives a transistor on board 2) |
+| 8, 16 | arm loop out and back | joined together on board 2 |
+
+**What a fault does**
+
+- Plug pulled: the arm loop opens, so the motors turn off; the 12 V supply also turns off. Checked in `sim.py` at 33, 42 and 58.8 V.
+- 5 V wire shorted to ground: 54 mA, 0.07 W in each resistor (limit 0.1 W). The motor-side 5 V stays up.
+- Battery wire shorted to ground: F_AUX blows. The 5 V rail then dies. **The first simulation of this found a real fault: the LM393 chips go dead and "motors on" stayed high.** Three parts (Q_V5_OK, Q_V5_KILL, R_V5_KILL) now pull it low. They add to the part count because the fault is proven.
+- No contact with a battery wire next to a signal: the checks refuse it.
+- The two ends use the same plug, so a cable swapped end for end is still correct. Do not use XT60 or XT30 here: the robot already has them on other cables.
+
+**New in the checks:** `cross_check.py` reads both boards. 23 broken copies, and the 29 older faults, are all caught; an unchanged copy passes.
+
+## Plug margins (from T6)
+
+The 12 V plug is 2.2x (13.6 A on 30 A). Below 2x: battery plug 1.80x, XT60 1.50x, fan plugs 1.33x, XT30 1.21x, brake terminal 1.17x. The fan-plug 4 A rating is from a search summary.
+
+
+## Proof: old round 3 files against the new checks
+
+Run on a copy of the round 3 files, the new `verify.py` fails. The two fan rules are among the failures, "each fan has its own limit" and "USB-C and fans do not share a limit". The unchanged copy of the current files passes and 29 broken copies are caught.
+
+
+## Checks I changed this round
+
+- **Replaced:** "USB-C must run one 45 W port" and its 15 W floor are gone. The new check is stricter in the direction that matters: the two ports may not offer more than the branch can deliver. Today's netlist before this change fails it (60 W offered per port, 120 W in total).
+- **Changed:** the "both fans faulty" sum is OPEN, not a pass. I wrote it earlier this round as a pass; the new logic numbers would fail it. "One faulty fan" is checked and passes.
+- The logic board amps are read from its file. A change there makes this check fail, so someone must look.
+
+
+## Round 2 answers (older; the sections above win)
+
+### R1. Main current
+
+(Superseded by J1: 100 A.) The board was sized for **60 A all day**. It allows 60 A for 10 s bursts too. The trip is about 72 A (67 to 76 A). Bridging solder pads `JP_LIMIT` raises it to about 88 A (82 to 92 A). **Raise it only after the heat test.** No part is swapped.
+
+Each limit by itself:
+
+| Limit | Value | Against 60 A |
+|---|---|---|
+| Pack (not a board limit) | over 100 A for tabless cells (owner, D21) | no current claim |
+| Battery plug in the cable | 110 A claimed | 1.83x; target 2x, **below target** |
+| Battery pads | soldered, no contact | not simulated |
+| Fuse 0881100.UR | 100 A x 0.75 = 75 A; about 67 A at 70 C | 1.25x, 1.12x hot |
+| Shunt | 6 W part, 1.8 W used | 3.3x |
+| Main FETs (2 + 2) | 243 A each, hot | 4x |
+| Copper and vias | not simulated | unknown |
+
+| Level | What it takes | What is lost |
+|---|---|---|
+| 30 A | 60 A fuse | half the motor power |
+| **60 A** | **this board** | plug margin is 1.83x |
+| 100 A | 125 A fuse gives 94 A (only 5 in stock, $31.90). 150 A is needed for 100 A all day; the only one found is an unchecked copy. Needs two battery plugs, since one gives 1.1x | about 2.8x the heat in FETs and fuse (about 10 W to 28 W) |
+
+100 A is not cheap, so it is not done.
+
+**The fuse is slow at small overloads.** By eye from its curve: about 10 s at 200 A, and more than 100 s near 165 A. A pack that feeds a short for 14 to 17 s may not blow it if the current is low. The main switch turns off in about 2 us; the fuse is the backup if the switch fails shorted.
+
+### R2. Board size
+
+Packing of real part outlines. It ignores routing and edge rules, so it is the **lowest** possible size, not a placed board. Tinfox's whole electronics space is 130 x 135 x 32 mm, and the logic board must share it. **This board does not fit it**, even at 130 x 135 mm.
+
+| Gap between parts | Everything | Without the 24 V supply |
+|---|---|---|
+| 1 mm | 130 x 145 mm | 130 x 135 mm |
+| 2 mm | 150 x 150 mm | 130 x 135 mm |
+
+Area of each block (mm2):
+
+- USB-C and 24 V supply: 4134
+- 12 V supply and isolation: 3266
+- Motor ports: 1943
+- Battery input: 1274
+- Precharge: 948
+- Brake: 887
+- Motor rail: 713
+- Main switch: 607
+- 5 V and master switch: 577
+- Start/stop logic: 565
+- Fans: 339
+- Monitor: 245
+- Mounting holes: 196
+- CAN plug: 114
+
+Height: see T4 (the 32 mm claim here was wrong).
+
+### R3. Start/stop block: 59 to 50 parts
+
+- 3 LM393 comparators, not a chain of single transistors. One CJ431 gives a 2.5 V reference (Basic part).
+- The remaining parts do: E-stop loop and cutoff, middle-wire check (the safety check for a weak pack), over-voltage, precharge window, rail-ready check, latch, and status.
+- One controller (TPS48111) now does the current limit, short-circuit trip and FET drive that LM5069 plus extras did.
+- A microcontroller could do this in about 25 parts. It was rejected because it puts safety in unchecked software. **Owner option.**
+
+### R4. USB-C
+
+**MPQ4242B** (C43393306): $4.22, 100 in stock. Same two 60 W ports, 24 V supply kept. Wider input range than SW3526. It needs a 4.7 uH inductor and capacitors per port, so 46 parts. Low stock: buy early. A near match, C26948529, had 270.
+
+### R5. Margins against the D3 target
+
+`verify.py` now fails a row only if a hard limit is broken. A row below target is marked `BELOW_TARGET` and listed as open. Below target: battery plug 1.83x; brake plug 1.6x; XT30 motor plugs and fan plugs 1.33x. Target is 2x for contacts, 1.5x for FETs. They need owner approval or bigger plugs.
+
+### R6. Simulations (`sim.py`, uses the real `parts.csv` and `netlist.csv`)
+
+All 126 checks pass. No SPICE run of the old LM5069 was made; its rejection rests on arithmetic.
+
+| Case | Result |
+|---|---|
+| Hard short while running, 48 combinations (30/42/58.8 V) | FET heats 10 K (worst bound 38 K, limit 57); 530 A; FET sees 69 V of 100 |
+| Short at turn-on | FET heats 12 K |
+| Precharge, 0.4 and 4 mF, 0 and 0.48 A standby | ready in 63 ms at worst, window at least 70 ms |
+| Precharge into a short | precharge FET heats 11 K; resistor gets 48 J |
+| Start, stop, E-stop, trips, weak and over-voltage batteries | correct at 33, 42, 58.8 V and at 30 V after a 36 V start |
+
+Not covered: the real FET chip, trace inductance, board heating. The short model is ours. A fresh start at 30 V is refused; the board must start at 33 V or more. **Wait about 12 s after power-on before arming** (round 5B; it was about 20 s), or the board refuses to start (safe).
+
+The simulations found two faults that the old checks missed: the board turned off at 30 V (arm resistor now 1M), and a weak signal to the switch (R_RUNB_PU now 100k).
+
+
+## Logic board comparison (CAN and isolator)
+
+- Five CAN chips need 367 mA. The limiter is now **TPS2553** with 56k: 0.42 to 0.52 A. That is 14 % above 367 mA at worst.
+- 5 V is 4.84 V at our plug (logic board asks 4.75) and 4.74 V at the far end, all five chips sending.
+- Highest limit plus 65 mA of local load is about 0.59 A, under the 0.6 A allowed. No regulator change. Cost: about $0.40.
+- `verify.py` reads `../logic`: counts CAN chips, compares cable pins 1 to 10, the telemetry plug, 12 V pin 1 and isolator sides. All agree.
+
+
+## What each added part is for
+
+| Added | Fixes |
+|---|---|
+| TPS48111, IPT015N10N5, shunt | LM5069 could not protect 60 A; its power limit was too imprecise |
+| Second LM393 half, CJ431 | over-voltage and the missing 10S/14S logic |
+| C_HS_BST 1 uF (was 470 nF) | too little charge for three FETs |
+| R_HS_G1 and G2, 22 ohm | 99 V spike on the main FETs |
+| 4 precharge resistors, linear FET (IPB017N10N5LF) | start time and half-on heat |
+| Second and third transistor per stage, 0.2 mohm shunt | 100 A (J1) |
+| U_CHOP_REF, R_CB_T2 | brake level fixed below 60 V (J2) |
+| Local copies of 8 footprints | KiCad tool rejects unnumbered pads; paste windows folded into the pad |
+
+Removed: LM5069, XT90, IRFR5410, SW3526, SY6280, SS210, BSS123 at the precharge switch.
+
+
+## Interface
+
+- CAN pin 9 is now +5 V (0.42 to 0.52 A). Pin 10 stays CAN_ISO_GND.
+- Fan chip address is 0x2E (was 0x4D). Firmware must set push-pull, inverted PWM and the watchdog.
+- Two INA228 monitors, I2C 0x40 (motor rail and main current) and 0x41 (battery). The IO chip is TCA9534 at **0x21** (was 0x41); pins are in the G6 section. Logic firmware must change.
+- Battery plug: none. Solder 4 or 6 AWG wires; the plug is in the cable (J1). The current monitor's shunt is 0.2 mohm.
+- **Logic board should change its three vertical XT60 plugs to right-angle (T11).** Its PCB is not touched here. Plug order and pin order are unchanged; this board's 12 V plug is now XT60PW-F (female), mating the same XT60 male.
+- The 12 V outlet to the logic board is limited on board 2 (G18, H9).
+- **`J_BAT_MID`:** pin 1 middle wire, pin 2 `BAT_ID` (H6). Was unconnected.
+- AUX_EN (link pin 14) high turns the 12 V supply on; it follows the master enable.
+
+
+## Battery points
+
+- **14S:** a full 58.8 V pack works (J2).
+- **Weak pack:** in the worst corner the middle-wire check stops before either pack falls below 12.5 V (2.5 V per cell, our assumption). It sees packs, not single cells.
+- **Mixed 12 and 8 Ah:** the small pack empties first and the check stops the robot early. It is safe only as far as this check goes.
+- **Pack removed or shuts off under load:** the battery diode blocks, motors feed only the rail, and the brake turns on because the battery reading falls. The clamp catches what is left. The size of that surge is not proven.
+- **Pack that never shuts off:** undervoltage and fuses are the only protection. With the master off the 12 V supply is now disconnected (G9); about 4.6 mA of drain stays. Unplug for storage of weeks.
+- **Each pack needs its own fuse in the harness.** The middle wire has a 1 kohm 1 W resistor in the adapter instead of a fuse (D45): a short gives 21 mA and 0.45 W, and the weak-pack stop stays at 12.95 V and 12.55 V against 12.5 V. The board cannot give per-pack fuses.
+- **Short-circuit current** of two packs is taken as 0.9 to 2.3 kA (M3): NOT VERIFIED. The main fuse in the adapter must break it. ABC-20 breaks 10 kA; ABC-30 breaks 1000 A at 75 V (J3).
+- **Two packs in parallel** would need one ideal diode per pack. Not built.
+
+
+## Owner decisions
+
+| # | Question | Default |
+|---|---|---|
+| 1c | Second 12 V outlet here, as the logic board wants two plugs? Today a Y cable joins them | Add |
+| 2 | 12 V supply: Murata 300 W. A live seller check is needed before buying | Murata |
+| 3 | Chassis: 160 x 160 mm board 1, right-angle plugs on the logic board, openings as listed (D26) | Yes |
+| 4 | Heat path for the supply (plate on its four M3 holes, or about 300 LFM) | Needs one |
+| 5 | Buy early: USB-C chip, 100 left | Yes |
+| 7 | Plug margins below 2x (T6) | Accept or use two plugs |
+| 12 | Outlet protection, K5 (a) to (d) | (a) is drawn |
+| 9 | More than one board for heavy robots | Measure first |
+| 10 | 1 oz inner copper; USB ESD parts not added | Yes |
+| 11 | Microcontroller for start/stop | No |
+
+
+## Cost
+
+Extended 43 (v8.6: 33), Preferred 2 (0), Basic 40 (9). Setup: about $132 (Economic) or $129 (Standard, needed for two sides). Parts $82.37 per board without the supply; about $190 with the Murata supply at $107.26.
+
+
+## Review findings
+
+Every finding was treated as a claim. **Fixed** = corrected here.
+
+| Finding | Result |
+|---|---|
+| claude C1, codex P04, neon C-01 (cutoffs 2x wrong) | Fixed |
+| claude C2, codex P01, neon C-02 and M-04 (wrong parts) | Fixed; every code re-read live |
+| claude C3, codex P02, neon C-03 (battery short) | Fixed: throw 3 is open |
+| claude C4, codex P03, neon C-11 (no fuse) | Fixed, harness fuses still needed |
+| claude C5, codex P07, neon C-07 (brake always on) | Fixed; 14S up to 58.8 V in round 7 |
+| claude C6, codex P05, neon C-06 (startup) | Fixed by precharge; FET safety now simulated, not bench-tested |
+| claude M1, codex P09, neon C-10 (master) | Fixed for motor power; battery drain remains |
+| claude M2, M6, codex P06, neon C-12 (clamp) | Fixed in part: 100 V parts, clamp both sides; surge is an estimate |
+| claude M3, neon C-09 (reversed battery) | Fixed: diode controller with protected ground; not tested |
+| claude M4, codex P08, neon C-04 (fan pins) | Fixed |
+| claude M5, neon m-02 (power returns by itself) | Fixed: latch |
+| claude M7 (battery plug fits motor port) | Fixed: battery is soldered, so it cannot fit a motor port |
+| claude M8, codex P10, neon C-08 and M-01 (24 V) | Fixed: isolated 24 V, 128 W of 150 W; 12 V overload left for owner |
+| claude M9 (5S) | Rejected: 5S is out of the range |
+| claude M10, neon M-03 (ratings) | Fixed; see `switch_ratings.csv` |
+| codex P11 (LEDs) | Fixed; red and green halves unconfirmed |
+| codex P12, neon M-07 (isolation rating) | Confirmed: 2250 VDC and 3750 Vrms. Accepted |
+| codex P13, neon M-08 (missing capacitors) | Fixed |
+| neon C-05 (isolator level) | Fixed |
+| neon M-02 (USB ground) | Fixed, except USB ESD parts: **not added**, left for owner |
+| neon M-05 (brake gate) | Fixed: about 14 V |
+| neon M-06 (LM74700) | Part removed |
+| neon m-01, m-03, m-04 | Fixed; the USB-C chip is now MPQ4242B, 60 W |
+| claude m1-m9 | Covered by the new circuit where the part still exists; **not checked one by one** |
+
+ROUND1: A1 done, A2 done except one extra series resistor on the brake divider, A4 done, A5 done as a thermostat contact in the E-stop loop (no on-time limit, because a hot resistor is the real danger), A6 done.
+
+
+## Corrections made in round 2
+
+These were mistakes in this redesign's own work, now fixed. The boost-capacitor check used a 0.8 factor that hid a real failure. One precharge limit was loosened by 5 %. A CAN allowance was cut from 50 to 20 mV. Two checks were deleted. One heat result used the wrong FET's name and too few points. A formula left out a resistor, so the 30 V limit was wrong. Short runs began at 0 A, not 60 A. Each is now checked or simulated. Nine deliberately broken copies of the board were all caught by `verify.py`.
+
+
+## Not proven
+
+1. The 33 OPEN lines printed by `verify.py`.
+2. Real FET heat, copper heat, resistor pulse (364 W for 132 ms, no published rating), and the surge. Bench test.
+3. The FET and fuse curve values were read by eye.
+4. XT30(2+2) right-angle pin positions, XT60 hole size and the XT60PW-F board layout (no maker drawing), LED colors, and the MPQ4242B, 22-pad and D8 capacitor footprints: check the first parts.
+5. Battery plug 110 A is a maker's claim.
+6. FET heat needs a heatsink; none is designed.
+7. Comparators are rated 0 to 70 C. Keep them away from hot FETs.
+8. Minimum order: UCC27517 31.
+
+## Parts, stock on 2026-12-03
+
+| LCSC | Part | Package | Class | Used | Stock | Price $ |
+|---|---|---|---|---|---|---|
+| C10168 | SMDRH105R-101MT | SMD,10.4x10.3mm | Extended | 1 | 1519 | 0.1878 |
+| C108964 | IPT015N10N5 | HSOF-8 | Extended | 7 | 38519 | 1.7568 |
+| C111866 | LM4040AIM3X-2.5/NOPB | SOT-23 | Extended | 1 | 6481 | 0.8145 |
+| C122538 | RT0603BRD07100KL | 0603 | Extended | 8 | 1174045 | 0.02 |
+| C12891 | CL31A226KAHNNNE | 1206 | Basic | 2 | 3251094 | 0.074 |
+| C13585 | CL31A106KBHNNNE | 1206 | Basic | 2 | 3199283 | 0.1062 |
+| C14663 | CC0603KRX7R9BB104 | 0603 | Basic | 16 | 33922020 | 0.0051 |
+| C14996 | SS210 | SMA(DO-214AC) | Basic | 1 | 748258 | 0.0313 |
+| C15849 | CL10A105KB8NNNC | 0603 | Basic | 7 | 14653387 | 0.0087 |
+| C1613 | CL10B332KB8NNNC | 0603 | Basic | 1 | 353432 | 0.0088 |
+| C1620 | 0603B471K500NT | 0603 | Basic | 2 | 681484 | 0.0053 |
+| C17558994 | TPS48111LQDGXRQ1 | VSSOP-19 | Extended | 1 | 7674 | 3.4037 |
+| C19077482 | 1SMA4744A | DO-214AC(SMA) | Preferred | 4 | 77797 | 0.0564 |
+| C19268030 | XT30PW(2+2)-M.G.B | - | Extended | 8 | 39489 | 0.6179 |
+| C19698904 | PTFR0603B8K87P9 | 0603 | Extended | 1 | 4931 | 0.1167 |
+| C20069138 | MMBTA42 | SOT-23 | Preferred | 2 | 247797 | 0.0287 |
+| C206903 | 01220088Z | Plugin | Extended | 28 | 4162 | 0.5539 |
+| C22365661 | DLL-5569-16AW | Push-Pull,P=4.2mm | Extended | 1 | 840 | 0.5425 |
+| C22775 | 0603WAF1000T5E | 0603 | Basic | 7 | 14152787 | 0.0016 |
+| C22807 | 0603WAF1503T5E | 0603 | Basic | 1 | 691038 | 0.0017 |
+| C22809 | 0603WAF1502T5E | 0603 | Basic | 2 | 2352574 | 0.0033 |
+| C22843 | 0603WAF1501T5E | 0603 | Basic | 2 | 2128898 | 0.0016 |
+| C22859 | 0603WAF100JT5E | 0603 | Basic | 7 | 4634431 | 0.0015 |
+| C2286 | KT-0603R | 0603 | Basic | 4 | 7844117 | 0.0077 |
+| C22935 | 0603WAF1004T5E | 0603 | Basic | 5 | 4680290 | 0.0016 |
+| C22961 | 0603WAF2203T5E | 0603 | Basic | 2 | 748060 | 0.0015 |
+| C23162 | 0603WAF4701T5E | 0603 | Basic | 5 | 16623299 | 0.0016 |
+| C23206 | 0603WAF5602T5E | 0603 | Basic | 1 | 443189 | 0.0016 |
+| C23212 | 0603WAF6801T5E | 0603 | Basic | 2 | 962311 | 0.0022 |
+| C23260 | 0603WAF9101T5E | 0603 | Basic | 2 | 381026 | 0.0031 |
+| C23345 | 0603WAF220JT5E | 0603 | Basic | 3 | 6058561 | 0.0014 |
+| C23352 | 0603WAF2402T5E | 0603 | Basic | 3 | 677055 | 0.0015 |
+| C24696 | REF5050IDR | SOIC-8 | Extended | 1 | 3189 | 2.5991 |
+| C25803 | 0603WAF1003T5E | 0603 | Basic | 6 | 15704888 | 0.002 |
+| C25804 | 0603WAF1002T5E | 0603 | Basic | 8 | 51890542 | 0.0017 |
+| C25819 | 0603WAF4702T5E | 0603 | Basic | 3 | 5010950 | 0.0036 |
+| C25822 | 0603WAF6803T5E | 0603 | Preferred | 1 | 879393 | 0.0015 |
+| C28233 | CL21B104KCFNNNE | 0805 | Basic | 5 | 3503564 | 0.0157 |
+| C2870250 | TMP1075DSGR | WSON-8-EP(2x2) | Extended | 1 | 363 | 0.5228 |
+| C2887910 | INA228AIDGSR | VSSOP-10-0.5mm | Extended | 2 | 233 | 6.6566 |
+| C2942719 | MBRB30100CT | TO-263 | Extended | 2 | 850 | 0.4278 |
+| C31850 | 0603WAF2202T5E | 0603 | Basic | 7 | 1713087 | 0.0039 |
+| C3289286 | IPB017N10N5LFATMA1 | TO-263-7 | Extended | 1 | 945 | 4.364 |
+| C33178 | 25121WJ0472T4E | 2512 | Extended | 2 | 31913 | 0.0258 |
+| C3411405 | KNP5WSJR-73-10R | Plugin,D6.5xL17.5mm | Extended | 4 | 4069 | 0.1249 |
+| C34355 | LM5017MRX/NOPB | SOIC-8-EP | Extended | 1 | 11739 | 1.7371 |
+| C381466 | FS32X475K101EGG | 1210 | Extended | 6 | 30509 | 0.1816 |
+| C4190 | 0603WAF2201T5E | 0603 | Basic | 4 | 3016146 | 0.0018 |
+| C4216 | 0603WAF3302T5E | 0603 | Basic | 1 | 2390355 | 0.0018 |
+| C42371726 | 5.0SMDJ60CA | SMC(DO-214AB) | Extended | 4 | 9008 | 0.4392 |
+| C431547 | SK12D07VG3 | 插件,8.7x4.4mm | Extended | 2 | 63329 | 0.0336 |
+| C473393 | LM5050MKX-1/NOPB | TSOT-23-6 | Extended | 1 | 35202 | 0.8096 |
+| C474920 | KF128-2.54-2P | Plugin,P=2.54mm | Extended | 3 | 8163 | 0.2311 |
+| C475106 | KF950-9.5-2P | Plugin,P=9.5mm | Extended | 1 | 1141 | 0.2188 |
+| C487184 | VMML1652A221MV | SMD,D12.5xL16.5mm | Extended | 3 | 2384 | 0.8424 |
+| C495732 | BM10B-GHS-TBT(LF)(SN) | SMD,P=1.25mm | Extended | 1 | 11577 | 0.3535 |
+| C513565 | RT0603BRD074K7L | 0603 | Extended | 3 | 183889 | 0.0261 |
+| C55266 | TPS2553DBVR | SOT-23-6 | Extended | 1 | 33323 | 0.5408 |
+| C57112 | 0603B103K500NT | 0603 | Basic | 1 | 3360714 | 0.0103 |
+| C6075495 | ASR-M-5-0.2F | 3920 | Extended | 1 | 37117 | 0.4245 |
+| C7250 | 0603WAF1005T5E | 0603 | Basic | 1 | 655643 | 0.0022 |
+| C783615 | TCA9534PWR | TSSOP-16 | Extended | 1 | 9598 | 0.6736 |
+| C7955 | LM393DR2G | SOIC-8 | Basic | 5 | 233462 | 0.0574 |
+| C81598 | 1N4148W | SOD-123 | Basic | 3 | 3762123 | 0.0123 |
+| C8545 | 2N7002 | SOT-23 | Basic | 11 | 5363449 | 0.0151 |
+| C9196 | 1206B102K202NT | 1206 | Basic | 2 | 1766298 | 0.0156 |
+| C95204 | RT0603BRD0710KL | 0603 | Extended | 4 | 1951593 | 0.0236 |
+| C98732 | XT60PW-M | - | Extended | 4 | 131597 | 0.5867 |
+| C99395 | UCC27517DBVR | SOT-23-5 | Extended | 1 | 26554 | 0.2991 |
+
+The 12 V supply (MPQ0125V3NBC) is not on LCSC or JLC.
+
+Added for the split: C22365661 DLL-5569-16AW, 2x8 4.2 mm right-angle plug, Extended, 840 in stock, $0.5425, checked 2026-12-02.
