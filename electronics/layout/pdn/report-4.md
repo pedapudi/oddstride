@@ -520,7 +520,9 @@ Core placement passes 62 of 70 and breakout placement passes 25 of 27. The eight
 
 ## D91 power button trial
 
-D91 requires a short press to ask the supervisor to shut down and a long press to remove both feeds in hardware. The fitted AUX fuse connects battery power directly to J_LINK. Dropping AUX_EN alone leaves VBAT_AUX live, so the trial puts a high-side MOSFET before the fuse. Its TPS2490 pulls AUX_EN low until the switched feed is up. The button latch's output controls the motor hot-swap and the new AUX switch through the existing SYS_PWR_EN. [D91 button sequence](../../POWER-SEQUENCE.md#power-button-and-shutdown-d91) · [TPS2490](https://www.ti.com/lit/ds/symlink/tps2490.pdf)
+**Superseded trial.** This section records the rejected design that switched raw battery power. Corrected D91 uses the existing computer-board enable. [Fitted circuit and measurements](#d91-fitted-power-button)
+
+The original trial assumed D91 required a short press to ask the supervisor to shut down and a long press to remove both feeds in hardware. The fitted AUX fuse connects battery power directly to J_LINK. Dropping AUX_EN alone leaves VBAT_AUX live, so the trial puts a high-side MOSFET before the fuse. Its TPS2490 pulls AUX_EN low until the switched feed is up. The button latch's output controls the motor hot-swap and the new AUX switch through the existing SYS_PWR_EN. [D91 button sequence](../../POWER-SEQUENCE.md#power-button-and-shutdown-d91) · [TPS2490](https://www.ti.com/lit/ds/symlink/tps2490.pdf)
 
 The trial removes the 17 references in the D85 timer and hold circuit and adds 34 references. It replaces the LM2903B at U_OFF_CMP with the TLV1702 already used in the fitted precharge circuit. The comparator filters the button, reports the press on P6, and clears the SN74HCS74 latch on a sustained press. The service switch grounds the latch's asynchronous clear. P4 grounds the same input after DONE falls. A power-up reset holds the latch off until the standby rail settles. The wired E-stop and J_LINK arm loop remain in the original circuit. [Trial contract](../../tools/out/pdn/.work/d91/stage_d91.py) · [Latch](https://www.ti.com/lit/ds/symlink/sn74hcs74.pdf) · [Comparator](https://www.ti.com/lit/ds/symlink/tlv1702.pdf)
 
@@ -560,3 +562,41 @@ The power-via-preserving trial still gives 27.6 mm of 2 oz-equivalent ground cop
 | SS210 100 V Schottky diode | [C14996](https://jlcpcb.com/partdetail/C14996) | Basic | 734,453 |
 
 The screened Basic catalog lacked the required standby regulator, Schmitt latch, reset detector, linear-mode switch, 15 MΩ resistor and C0G timing value. The TLV1702 lets both comparators use the same half-supply reference across temperature. Suitable dedicated power-button controllers showed low JLC stock. The industrial LTC2955 had 495 units, the industrial LTC2954 had 197, and the STM6601 variant had 69. The trial's MOSFET and sense shunt also fall short of the high-stock preference. [LTC2955](https://jlcpcb.com/partdetail/C473668) · [LTC2954](https://jlcpcb.com/partdetail/C580654) · [STM6601](https://jlcpcb.com/partdetail/C2067209)
+
+
+## D91 fitted power button
+
+J_MASTER_PWR_SCREW connects the button to ground. Its falling edge couples through 1 µF to the gate of Q_OFF_HOLD. The existing 15 V-clamped MASTER_SRC supplies the starting pulse. Once switched 5 V rises, one LM2903B channel holds the gate low through D_OFF_OR. The other channel breaks that feedback on a sustained press. Grounding SYS_PWR_EN with the service switch or guarded P4 also releases the latch. The motor hot-swap opens and pdn2 disables its 12 V converter. The raw link contacts stay fused-live. [Operating sequence](../../POWER-SEQUENCE.md#power-button-and-shutdown-d91) · [LM2903B input and output limits](https://www.ti.com/lit/ds/symlink/lm2903b.pdf)
+
+The contact filter uses 47 kΩ and 1 µF. P6 reads high while pressed. The supervisor must ignore the startup press and recognize a subsequent short press on release. During a continuous press, 2 MΩ charges 4.7 µF to 10/22 of the switched rail. Releasing the button closes the TS5A3167 and discharges the timing capacitor through 100 Ω. The calculated interval is **5.730 s nominal, 4.122–7.945 s over −40 to 85 °C**. The transient model cuts power at 5.576 s with the supervisor stopped. Simulated AUX_EN stays below 1 mV through continued hold and release, then rises on the next press. The motor-core standby budget is **4.592 mA at 42 V**, including the existing controller and clamp allowances. [Timing calculation](../../pdn/button_timing.py) · [Transient tests](../../pdn/sim.py)
+
+The timing bound includes ±1% resistor tolerance, ±100 ppm/°C, 4 mV comparator offset, input bias, ±150 nA switch leakage, ±10% initial capacitance, ±6% environmental capacitance variation, the input filter and 20 ms for gate release. The film insulation allowance is 40 nA at threshold and the assembly allowance is 10 nA. Rubycon gives about +520 ppm/°C for this film. Measure hot leakage, capacitance drift, contact bounce and cold start before qualifying the physical 4–8 s interval. A ±10% X7R with its full ±15% dielectric tolerance exceeds the interval even before DC bias and aging. The Extended film capacitor and low-leakage reset switch meet the timing budget. [Rubycon MU series](https://www.rubycon.co.jp/wp-content/uploads/catalog-pmlcap/MU.pdf) · [Rubycon technical notes, pp. 6–7](https://www.mouser.com/pdfDocs/rubycon-mu-appnote.pdf) · [TI switch specifications](https://www.ti.com/lit/ds/symlink/ts5a3167.pdf)
+
+The fitted design adds seven references and removes ten, taking the motor core from 292 to 289 parts. The removed parts are U_OFF_PC_TMR, Q_OFF_PC_PWR, D_OFF_RESET, C_OFF_MOTOR, C_OFF_PC, R_OFF_PC, R_OFF_PC_LOW, R_OFF_PC_TRIM, R_OFF_PC_DIS and R_OFF_PC_SET. The long-press timer replaces both shutdown deadlines. The retained comparator, dual MOSFET, latch MOSFET and steering diode already occupy their fitted footprints.
+
+| Added, revalued or reused references | Fitted part | LCSC | JLC catalog | JLC stock, 2026-12-05 |
+|---|---|---|---|---:|
+| U_BTN_RESET | TS5A3167DBVR | [C128416](https://jlcpcb.com/partdetail/C128416) | Extended | 9,051 |
+| C_BTN_TIME | 4.7uF 35V acrylic 10% | [C3778321](https://jlcpcb.com/partdetail/C3778321) | Extended | 1,454 |
+| C_BTN_EDGE, C_BTN_FILTER | 1uF 50V X5R | [C15849](https://jlcpcb.com/partdetail/C15849) | Basic | 14,183,068 |
+| R_BTN_FB, R_BTN_BIAS, R_OFF_PULL, R_OFF_GATE | 100kohm 1% | [C25803](https://jlcpcb.com/partdetail/C25803) | Basic | 15,426,490 |
+| R_BTN_DIS, R_OFF_RESET | 100ohm 1% | [C22775](https://jlcpcb.com/partdetail/C22775) | Basic | 13,782,605 |
+| R_OFF_MOTOR | 2Mohm 1% | [C22976](https://jlcpcb.com/partdetail/C22976) | Basic | 654,826 |
+| R_OFF_TH_HI | 12kohm 1% | [C22790](https://jlcpcb.com/partdetail/C22790) | Basic | 1,233,347 |
+| R_OFF_P6 | 47kohm 1% | [C25819](https://jlcpcb.com/partdetail/C25819) | Basic | 4,890,986 |
+| R_OFF_TH_LO | 10kohm 1% | [C25804](https://jlcpcb.com/partdetail/C25804) | Basic | 49,926,904 |
+| C_OFF_BYP, C_OFF_PC_BYP | 100nF 50V X7R | [C14663](https://jlcpcb.com/partdetail/C14663) | Basic | 33,685,062 |
+| U_OFF_CMP | LM2903BIDR | [C2869804](https://jlcpcb.com/partdetail/C2869804) | Extended | 191,121 |
+| D_OFF_OR | BAW56 | [C181106](https://jlcpcb.com/partdetail/C181106) | Extended | 68,207 |
+| Q_OFF_HOLD | LBSS84LT1G | [C8492](https://jlcpcb.com/partdetail/C8492) | Extended | 135,884 |
+| Q_OFF_SENSE | 2N7002DW-7-F | [C83571](https://jlcpcb.com/partdetail/C83571) | Extended | 292,471 |
+| Q_PCOFF | 2N7002 | [C8545](https://jlcpcb.com/partdetail/C8545) | Basic | 5,285,317 |
+| U_PDN_IO_EXP | TCA9534PWR | [C783615](https://jlcpcb.com/partdetail/C783615) | Extended | 9,470 |
+| SW_ONBOARD_MASTER_PWR | SK12D07VG3 | [C431547](https://jlcpcb.com/partdetail/C431547) | Extended | 62,905 |
+| J_MASTER_PWR_SCREW | KF128-2.54-2P | [C474920](https://jlcpcb.com/partdetail/C474920) | Extended | 15,916 |
+
+The reset switch and film capacitor are the two new Extended types. Their JLC listings showed 9,051 and 1,454 units, respectively. The other new references and all three resistor value changes use Basic types.
+
+The final placement-only parity check found zero errors and 25 opens before scripted routing. The timing circuit reuses the former timer's signal vias across the protected feed. The starting pulse and latch feedback terminate beside Q_OFF_HOLD at the link. All 2,193 existing power and ground vias retain their identities, nets, diameters, drills, coordinates and free-via settings. Standalone KiCad reports **0 errors, 0 opens and 0 parity differences**, with the same 22 warnings by category as the baseline. The shared check wrapper also reports an unavailable Inductor_SMD library for the existing brake choke, bringing its warning count to 23. All 16 width checks pass, including 10.8 mm to the AUX fuse, 13.8 mm from fuse to link and 28.0 mm motor return. Circuit, cross-board and simulation checks pass 390/390, 13/13 and 306/306. The placement review still passes 62/70 with no courtyard overlaps. Its eight earlier findings concern the two TVS distances, two mounting-hole radii and heatsink or main-copper proximity of each overload-timer part. [Parity DRC](../../tools/out/pdn/checks-drc.json) · [Width measurements](final-widths.json) · [Placement measurements](final-placement.json)
+
+The shared single-item current screen flags 2,982 items, down from 2,986 before D91, with no new findings. It applies each net’s full current separately to each track, via and pour. The board-specific 16-path check sums the copper crossing each bottleneck over the six layers. The reset-switch 5 V branch uses 0.55 mm inner copper against the single-track screen’s 0.513 mm. [Shared check](../../tools/out/pdn/checks.json) · [Before and after](../../tools/out/pdn/.work/d91-compact/current-screen-delta.json)

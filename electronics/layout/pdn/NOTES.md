@@ -1,20 +1,28 @@
 # Board 1 MOTOR CORE (pdn) layout notes
 
-**Status.** The D88 distributed bank is fitted on the motor core and both six-outlet breakouts. Maximum precharge load is 5.3158 mF against 5.32 mF. The RS02 design bound is 75.85 µF effective per motor and the bench criterion is 120 µF. Both boards report zero errors, opens and parity differences under the fitted rules. All 16 widths pass. The 60 A motor and return cuts are 28.2 and 28.0 mm against 28.0 mm required. The motor and computer holds remain 0.208–0.446 s and 29.4–39.0 s. The computer board raw-feed slew requirement remains open. [Ripple model and bench criterion](report-4.md#d88-distributed-bank-and-rs02-bench-criterion)
+**Status.** The motor core uses the D91 momentary button, hardware long-press cutoff and service lockout. KiCad reports zero errors, opens and parity differences. All 16 copper widths pass. The return measures 28.0 mm, the protected feed to the AUX fuse 10.8 mm and the fuse-to-link feed 13.8 mm. The D88 bank loads precharge to 5.3158 mF against 5.32 mF allowed. Its RS02 bench criterion remains 120 µF effective per motor. [Button checks and stock](report-4.md#d91-fitted-power-button) · [Ripple criterion](report-4.md#d88-distributed-bank-and-rs02-bench-criterion)
 
-## D91 button trial
+## D91 fitted rebuild
 
-The D91 trial uses a latch and one long-press ramp. The fitted D88 board still uses the two D85 shutdown timers. The protected RAW via field conflicts with the proposed front-side signal cluster. The trial has 392 DRC errors, 88 opens and zero parity differences with the power vias held at their original positions and nets. [Trial report](report-4.md#d91-power-button-trial)
-
-Reproduce the trial from `electronics/`. The stage directory holds the saved fitted PCB and the trial footprint library. This build is for review.
+Run from `electronics/`. The input PCB is the saved D88 board. The fitted circuit tables select the D91 parts. The placement pass checks the new footprints against the original vias and rule areas before adding signal tracks. The precheck directory needs copies of the fitted project, rules and footprint table. The final script refills the six layers. The placement and routing commands regenerate the schematic from the same circuit tables.
 
 ```bash
-export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-pdn_d91=tools/out/pdn/.work/d91
-taskset -c 0 python3 "$pdn_d91/stage_d91.py"
-taskset -c 0 tools/.venv/bin/python layout/pdn/button_d91.py
-taskset -c 0 tools/.venv/bin/python layout/pdn/fit_d91.py "$pdn_d91/source/pdn.kicad_pcb" "$pdn_d91/pcb/pdn.kicad_pcb" --contract "$pdn_d91/pdn"
-taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$pdn_d91/pcb/drc-protected.json" "$pdn_d91/pcb/pdn.kicad_pcb"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools:layout/pdn OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+board=tools/out/pdn
+source_board="$board/.work/d91/source/pdn.kicad_pcb"
+trial="$board/.work/d91-compact/precheck"
+mkdir -p "$trial"
+cp "$board/pdn.kicad_pro" "$board/pdn.kicad_dru" "$board/fp-lib-table" "$trial/"
+cp -R pdn/lib.pretty "$trial/"
+taskset -c 0 tools/.venv/bin/python layout/pdn/fit_button.py "$source_board" "$trial/pdn.kicad_pcb" --placement
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --schematic-parity -o "$trial/drc.json" "$trial/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python layout/pdn/fit_button.py "$source_board" "$board/pdn.kicad_pcb"
+taskset -c 0 kicad-cli pcb drc --format json --severity-all --all-track-errors --schematic-parity -o "$board/checks-drc.json" "$board/pdn.kicad_pcb"
+taskset -c 0 tools/.venv/bin/python pdn/verify.py
+taskset -c 0 tools/.venv/bin/python pdn/cross_check.py
+taskset -c 0 tools/.venv/bin/python pdn/sim.py
+taskset -c 0 tools/.venv/bin/python layout/pdn/measure.py "$board/pdn.kicad_pcb" --json layout/pdn/final-widths.json
+taskset -c 0 tools/.venv/bin/python layout/pdn/review.py --pcb "$board/pdn.kicad_pcb" --json layout/pdn/final-placement.json --out layout/pdn/placement-review.svg
 ```
 
 ## D88 bank rebuild

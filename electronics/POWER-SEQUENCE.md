@@ -1,6 +1,6 @@
 # Power sequence: soft on and soft off
 
-Decision D85 defines staged start-up and orderly shutdown. Decision D91 (owner, 2026-12-05) changes the shutdown controls to one momentary button. The table below gives the D91 behavior and records which revision is fitted. [Decisions](DECISIONS.md)
+Decision D85 defines staged start-up and orderly shutdown. Decision D91 (owner, 2026-12-05) changes the shutdown controls to one momentary button. The motor core implements the button sequence below. [Decisions](DECISIONS.md)
 
 ## Why
 
@@ -25,7 +25,7 @@ Small capacitors only set the ramp time: a soft-start capacitor on a buck conver
 
 | Step | Board | Stage | How the ramp is made | Value |
 |---|---|---|---|---|
-| 1 | Motor core | Battery protection and the computer-power feed (VBAT_AUX) | Diode FETs and a 20 A fuse feed J_LINK, with AUX_EN controlling the 12 V stage on pdn2 | VBAT_AUX is live whenever the pack is connected. AUX_EN rises at master-on. |
+| 1 | Motor core | Battery protection and the computer-power feed (VBAT_AUX) | Diode FETs and a 20 A fuse feed J_LINK, with AUX_EN controlling the 12 V stage on pdn2 | VBAT_AUX is live whenever the pack is connected. A starting button press latches AUX_EN on. |
 | 2 | Computer power | 12 V buck (LM5146) | The 100 nF soft-start capacitor limits the raw 12 V rise. | 8.0 ms nominal, 4.95–12.25 ms calculated. Up to 2.80 A charges the raw capacitors. |
 | 3 | Computer power | 12 V output switch (LTC4368) and the branch eFuses | The gate capacitor limits the main rail. The fans and logic stage wait at least 148 ms from the start of the rail rise. Each eFuse has a slew capacitor. | Maximum capacitor current is 2.15 A at the main switch, 55 mA per fan, 73 mA at the logic eFuse and 33 mA at the USB-C eFuse. The logic-board Orin eFuse charges its 1,000 µF design load at up to 2.26 A. |
 | 4 | Logic | Both 5 V bucks, three USB-C eFuses and Orin eFuse | 100 nF buck SS, 10 nF USB DVDT, 3.3 nF Orin DVDT | 10 ms and 0.109/0.122 A nominal into the fitted buck rails. Each USB port draws 2 mA into its fitted 10 µF plus 0.20 mA per µF attached. Orin draws about 1.0 A into the 1,000 µF design load. |
@@ -39,20 +39,18 @@ The motor rail charges last, and only when the robot is armed, so the computers 
 
 ## Power button and shutdown (D91)
 
-**Fitted revision.** The motor core still uses the D85 master contact. Opening it pulls expander 0x21 P6 low, blocks a new precharge and starts the two hardware timers. The motor hot-swap opens on P0 or after 0.208–0.446 s. P4 can release AUX_EN once the motor switch opens. The hardware computer hold expires after 29.4–39.0 s. The battery still feeds the attached link's fused VBAT_AUX. [Fitted shutdown circuit](layout/pdn/report-4.md#hold-up-tolerance-and-distributed-ripple)
+The external button closes J_MASTER_PWR_SCREW pin 2 to ground on pin 1. The motor-core latch drives SYS_PWR_EN, which enables the motor hot-swap controller and sends AUX_EN to the computer board. Its 12 V converter switches the computer power. Disconnect the battery before servicing J_LINK because its fused VBAT_AUX contacts stay live. [D89 and D91](DECISIONS.md)
 
-The D91 circuit is an unfitted trial. Its external momentary button closes J_MASTER_PWR_SCREW pin 2 to pin 1 (ground).
-
-| Event | D91 behavior |
+| Event | Fitted behavior |
 |---|---|
-| Press while off, service switch in RUN | The press sets the hardware latch. The raw feed switch ramps VBAT_AUX, then enables the computer supply. The motor rail waits for the separate arm sequence. |
-| Short press while running | Expander 0x21 P6 goes low for the press. The supervisor recognizes the short press on release and starts orderly shutdown. The power latch stays set during shutdown. |
-| Supervisor completes orderly shutdown | The supervisor commands zero current on the four limb buses and asserts P0 to disarm. It sheds USB-C charging via 0x20 P2 and stops its heartbeat. It requests Orange Pi shutdown over USB CDC and installed Jetson shutdown over local Wi-Fi. After the motor switch opens and the computers acknowledge, 0x21 P4 clears the latch and opens VBAT_AUX. |
-| Hold the button while running | The comparator clears the latch after a modeled 4.15–6.87 s, nominally 5.26 s. The same hardware signal disables the motor hot-swap and the VBAT_AUX switch. Release and press again to restart. |
-| Service switch OFF | The switch grounds the latch clear, shuts off both feeds and blocks button presses. Return to RUN and press the button to restart. |
-| E-stop or J_LINK removal | The hardwired arm loop opens the motor switch immediately. Removing J_LINK also breaks I²C and the physical computer feed. |
+| Press while off, service switch in RUN | The latch starts the core 5 V and computer 12 V supplies. The motor rail waits for a separate arm permit. The supervisor waits for release of the startup press before accepting a shutdown request. |
+| Short press while running | Expander 0x21 P6 reads high during the press and low on release. The supervisor recognizes the release as a shutdown request. Power stays on while software shuts down. |
+| Supervisor completes shutdown | Command zero motor current over the four limb buses, assert P0 to disarm, shed USB charging at 0x20 P2 and stop the heartbeat. Request Orange Pi shutdown over USB CDC and installed Jetson shutdown over local Wi-Fi. After acknowledgment and DONE low, assert 0x21 P4 to clear the latch. |
+| Hold the button continuously | The hardware opens the motor hot-swap and releases AUX_EN after 5.73 s nominal, calculated 4.122–7.945 s over −40 to 85 °C. With software stopped, a short press leaves power on and a long press still turns it off. Release and press again to restart. |
+| Service switch in LOCK | The switch grounds SYS_PWR_EN and overrides the latch and button. Return to RUN with the button released, then press to start. |
+| E-stop or J_LINK removal | The arm loop opens the motor hot-swap immediately. Removing the cable also disconnects computer power and I²C. |
 
-With the supervisor stopped, a short press leaves the latch set. A sustained press or the service switch clears it in hardware. The two D85 shutdown timers are absent from the trial. [D91 trial and limits](layout/pdn/report-4.md#d91-power-button-trial)
+The 42 V motor-core standby budget is 4.592 mA. The latch starts from the existing clamped MASTER_SRC node. Its comparator and reset switch use switched 5 V. Hot and cold timing, leakage and button bounce still require a bench check. [Fitted circuit, stock and test results](layout/pdn/report-4.md#d91-fitted-power-button)
 
 ## What stays immediate
 
@@ -87,6 +85,6 @@ A power MOSFET usually fails short. The sequence lets the supervisor check each 
 
 | Board | Decisions | Results |
 |---|---|---|
-| Motor core | `pdn/DECISIONS.md` | `layout/pdn/report-4.md`, sections "Soft on/off adopted", "D85 fitted precharge cutoff" and "Hold-up tolerance and distributed ripple" |
+| Motor core | `pdn/DECISIONS.md` | `layout/pdn/report-4.md`, sections "D85 fitted precharge cutoff", "D88 distributed bank and RS02 bench criterion" and "D91 fitted power button" |
 | Computer power | `pdn2/DECISIONS.md` | `layout/pdn2/report-noiso.md` |
 | Logic | `logic/DECISIONS.md` | `logic/placement_notes.md`, firmware sequence |

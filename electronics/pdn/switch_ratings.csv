@@ -1,11 +1,10 @@
 ref,part,kind,switches,i_cont_a,i_peak_a,t_peak_s,v_max_v,rating_a,rating_v,rating_note,margin,target,heat_w,heat_note,evidence,result
-Q_OFF_PC_PWR,AO3401A,signal,computer hold timer supply,0.0006,0.001,0.120,5.25,4,30,120 ms resistance conversion and 10 kohm bleed,6666.67,1.5,0.00000003,100 nF supply capacitor stores at most 1.38 uJ,AO3401A datasheet C15127,PASS
 SW_ONBOARD_ARM,SK12D07VG3,contact,E-stop loop signal only,0.0032,0.004,0.01,15.8,0.3,50,300 mA at 50 VDC,93.75,2,0.0,mA signal,SK12D07VG3 datasheet C431547,PASS
-SW_ONBOARD_MASTER_PWR,SK12D07VG3,contact,master sense and timer reset,0.00032,0.055,0.016,15.8,0.3,50,300 mA at 50 VDC,937.50,2,0.0,reset pulse bounded by 100 ohm,SK12D07VG3 datasheet C431547,PASS
+SW_ONBOARD_MASTER_PWR,SK12D07VG3,contact,Grounds SYS for service lockout,.00153,.00153,0.016,15.8,0.3,50,Full pack through 39 kohm,196.08,2,0.0,Held contact current below 1.53 mA,SK12D07VG3 datasheet C431547,PASS
 J_ESTOP_SCREW,KF128-2.54-2P,contact,E-stop loop signal only,0.0032,0.004,0.01,15.8,8,130,8 A 130 V terminal,2500.0,2,0.0,mA signal,C474920 LCSC page,PASS
-J_MASTER_PWR_SCREW,KF128-2.54-2P,contact,master sense and timer reset,0.00032,0.055,0.016,15.8,8,130,8 A 130 V terminal,25000.00,2,0.0,reset pulse bounded by 100 ohm,C474920 LCSC page,PASS
+J_MASTER_PWR_SCREW,KF128-2.54-2P,contact,Momentary button signal,0.00032,.160,0.016,15.8,8,130,15.8 V across 100 ohm bounds the starting pulse,25000.00,2,0.0,1 uF contact coupling,C474920 LCSC page,PASS
 Q_OFF_HOLD,LBSS84LT1G,signal,14 V limited enable feed,0.001,0.001,1,15.8,0.130,50,130 mA drain and 20 V gate rating,130.00,1.5,0.00001,sub-milliamp signal,LBSS84LT1G datasheet C8492,PASS
-Q_OFF_SENSE,2N7002DW-7-F,signal,P6 and WIN clamps,0.001,0.001,1,5.25,0.115,60,115 mA per transistor and 20 V gate rating,115.00,1.5,0.00001,each clamp sinks less than 1 mA,Diodes 2N7002DW datasheet C83571,PASS
+Q_OFF_SENSE,2N7002DW-7-F,signal,Button P6 level shifter,0.001,0.001,1,15.8,0.115,60,115 mA per transistor and 20 V gate rating,115.00,1.5,0.00001,each clamp sinks less than 1 mA,Diodes 2N7002DW datasheet C83571,PASS
 Q_ID_1,IPT015N10N5,fet,main battery current; 60 A continuous and 100 A for 10 s bursts (D79); one FET assumed to carry all 60 A,60,242,6.2,75,243,100,243 A at Tc 100 C (needs a heatsink); pulse 1200 A,4.05,1.5,3.9,30 A share at 1.3x uneven share and 1.7x hot resistance: 3.9 W at 60 A; about 11 W each in the 100 A 10 s burst (D79),C108964 datasheet p3,PASS
 Q_ID_2,IPT015N10N5,fet,main battery current; 60 A continuous and 100 A for 10 s bursts (D79); one FET assumed to carry all 60 A,60,242,6.2,75,243,100,243 A at Tc 100 C (needs a heatsink); pulse 1200 A,4.05,1.5,3.9,30 A share at 1.3x uneven share and 1.7x hot resistance: 3.9 W at 60 A; about 11 W each in the 100 A 10 s burst (D79),C108964 datasheet p3,PASS
 Q_HS_1,IPT015N10N5,fet,main battery current; 60 A continuous and 100 A for 10 s bursts (D79); one FET assumed to carry all 60 A,60,242,6.2,75,243,100,243 A at Tc 100 C (needs a heatsink); pulse 1200 A,4.05,1.5,3.9,30 A share at 1.3x uneven share and 1.7x hot resistance: 3.9 W at 60 A; about 11 W each in the 100 A 10 s burst (D79),C108964 datasheet p3,PASS
@@ -49,7 +48,7 @@ J_LINK,DLL-5569-16AW,connector,feed to board 2: 12 V supply,11.52,15,60,58.8,25,
 Q_V5_OK,2N7002,signal,5 V-loss cutoff,0.0006,0.0006,1,15.8,0.115,60,2N7002 0.115 A 60 V,191.67,1.5,0.0,signal,net voltages in netlist.csv,PASS
 Q_V5_KILL,2N7002,signal,5 V-loss cutoff,0.0006,0.0006,1,15.8,0.115,60,2N7002 0.115 A 60 V,191.67,1.5,0.0,signal,net voltages in netlist.csv,PASS
 Q_OV_14S,2N7002DW-7-F,signal,signal only,0.0003,0.0003,1,2.5,0.23,60,230 mA 60 V,766.67,1.5,0.0,signal,C83571 JLC listing,PASS
-Q_PCOFF,2N7002,signal,signal only,0.0002,0.0002,1,16,0.115,60,2N7002 0.115 A 60 V,575.0,1.5,0.0,signal,15 V zener +5 %,PASS
+Q_PCOFF,2N7002,signal,Software master-latch release,.00153,.00153,1,16,0.115,60,Full pack through 39 kohm,75.16,1.5,0.0,signal,15 V zener +5 %,PASS
 Q_PCOFF_BLK,2N7002,signal,signal only,0.0006,0.0006,1,5.25,0.115,60,2N7002 0.115 A 60 V,191.67,1.5,0.0,signal,expander output through 10k,PASS
 Q_LED_M,MMBTA42,signal,master LED,0.0017,0.0017,60,75,0.3,300,MMBTA42 0.3 A 300 V,176.47,1.5,0.0,signal,44k from the battery,PASS
 Q_UV_14SB,2N7002,signal,cutoff divider leg,0.0003,0.0003,1,2.6,0.115,60,2N7002 0.115 A 60 V,383.33,1.5,0.0,signal,cutoff divider leg,PASS

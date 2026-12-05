@@ -6,7 +6,7 @@ import csv, math, os, re, sys, itertools
 import pcbnew
 from collections import Counter
 import distributed_ripple as d88
-from hold_timing import computer_bounds, motor_bounds
+from button_timing import limits as button_limits
 from soft_off import held_enable
 from soft_power import (ACTUATOR_IDLE_A, C_MAX, TIMER_C_F, TIMER_CURRENT_A, V_MAX,
                         failed_fet_pulse, healthy_tracking_slope, power_limits,
@@ -451,56 +451,44 @@ flag('link in the arm loop, after the zener and before the arm switch',ref_pads[
 flag('5 V lost turns the motors off (S3): pair wired gate to 5 V, pull-up from MASTER_SRC, drain on DONE',ref_pads.get('Q_V5_OK')=={'1':'+5V_PRI','2':G,'3':'V5_KILL'} and ref_pads.get('Q_V5_KILL')=={'1':'V5_KILL','2':G,'3':'DONE'} and ref_pads.get('R_V5_KILL')=={'1':'MASTER_SRC','2':'V5_KILL'})
 # AUX_EN drives the high-side buck enable on board 2.
 flag('D85: SYS_PWR_EN feeds the 12 V supply through the held high-side switch',ref_pads.get('Q_OFF_HOLD')=={'1':'OFF_HOLD_GATE','2':'MASTER_SRC','3':'SYS_PWR_EN'} and ref_pads.get('R_AUX_EN')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and ref_pads.get('D_AUX_OFF')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and _link['14']=='AUX_EN')
-flag('G6: only these parts touch AUX_EN',sorted(q for q,d in ref_pads.items() if 'AUX_EN' in d.values())==['D_AUX_OFF','J_LINK','Q_PCOFF','R_AUX_EN'])
-flag('G6: software can cut 12 V only while the motors are off: DONE pulls the request down',ref_pads.get('Q_PCOFF')=={'1':'PC_OFF_G','2':G,'3':'AUX_EN'} and ref_pads.get('Q_PCOFF_BLK')=={'1':'DONE','2':G,'3':'PC_OFF_G'} and ref_pads.get('R_PCOFF_S')=={'1':'PC_OFF','2':'PC_OFF_G'} and ref_pads.get('R_PCOFF_PD')=={'1':'PC_OFF_G','2':G})
+flag('G6: only these parts touch AUX_EN',sorted(q for q,d in ref_pads.items() if 'AUX_EN' in d.values())==['D_AUX_OFF','J_LINK','R_AUX_EN'])
+flag('G6: software can cut 12 V only while the motors are off: DONE pulls the request down',ref_pads.get('Q_PCOFF')=={'1':'PC_OFF_G','2':G,'3':'SYS_PWR_EN'} and ref_pads.get('Q_PCOFF_BLK')=={'1':'DONE','2':G,'3':'PC_OFF_G'} and ref_pads.get('R_PCOFF_S')=={'1':'PC_OFF','2':'PC_OFF_G'} and ref_pads.get('R_PCOFF_PD')=={'1':'PC_OFF_G','2':G})
 ck('G6: blocked request, gate voltage (V; 2N7002 turns on at 1.0)',hi5*8/(R('R_PCOFF_S')*.99+8),None,.5); ck('G6: allowed request, gate voltage (V; 2N7002 fully on 2.5)',lo5*R('R_PCOFF_PD')/(R('R_PCOFF_S')+R('R_PCOFF_PD')),4)
-x_=ref_pads['U_PDN_IO_EXP']; flag('G6, D85: expander at 0x21 has reset inhibit on P0, early release on P4 and active-low off request on P6',P['U_PDN_IO_EXP']['mpn']=='TCA9534PWR' and (x_['1'],x_['2'],x_['3'])==('+5V_PRI',G,G) and (x_['4'],x_['5'],x_['6'],x_['7'],x_['9'],x_['10'])==('PDN_SOFT_DISARM_GATE','CHOP_LED_SINK','DONE_SNS','FAULT_N','PC_OFF','MODE14') and (x_['11'],x_['12'],x_['8'],x_['16'])==('OFF_REQ_N',G,G,'+5V_PRI') and ref_pads['R_SOFT_DISARM_PU']=={'1':'PDN_SOFT_DISARM_GATE','2':'+5V_PRI'})
+x_=ref_pads['U_PDN_IO_EXP']; flag('G6, D85: expander at 0x21 has reset inhibit on P0, latch clear on P4 and pressed-high button on P6',P['U_PDN_IO_EXP']['mpn']=='TCA9534PWR' and (x_['1'],x_['2'],x_['3'])==('+5V_PRI',G,G) and (x_['4'],x_['5'],x_['6'],x_['7'],x_['9'],x_['10'])==('PDN_SOFT_DISARM_GATE','CHOP_LED_SINK','DONE_SNS','FAULT_N','PC_OFF','MODE14') and (x_['11'],x_['12'],x_['8'],x_['16'])==('BUTTON_PRESSED',G,G,'+5V_PRI') and ref_pads['R_SOFT_DISARM_PU']=={'1':'PDN_SOFT_DISARM_GATE','2':'+5V_PRI'})
 flag('D85: the 10 kΩ reset pull-up asserts the hardware FAULT_N clamp',
      R('R_SOFT_DISARM_PU')==10e3 and ref_pads['Q_SOFT_DISARM']=={'1':'PDN_SOFT_DISARM_GATE','2':G,'3':'FAULT_N'})
-flag('D85: either dry master contact can reset the timers and pull the hold gate on',
-     ref_pads['SW_ONBOARD_MASTER_PWR'] == {'1':G,'2':'MASTER_CONTACT','3':'','SH':G}
-     and ref_pads['J_MASTER_PWR_SCREW'] == {'1':G,'2':'MASTER_CONTACT'}
-     and ref_pads['R_OFF_RESET'] == {'1':'MASTER_CONTACT','2':'MASTER_OFF'}
-     and ref_pads['R_OFF_PULL'] == {'1':'MASTER_SRC','2':'MASTER_OFF'}
-     and ref_pads['R_OFF_GATE'] == {'1':'MASTER_SRC','2':'OFF_HOLD_GATE'}
-     and ref_pads['D_OFF_OR'] == {'1':'MASTER_OFF','2':'OFF_AUX_HOLD_N','3':'OFF_HOLD_GATE'}
-     and ref_pads['D_OFF_RESET'] == {'1':'OFF_MOTOR_RC','2':'OFF_PC_RC','3':'MASTER_OFF'})
-flag('D85: master opening signals P6 and blocks new precharge through WIN',
-     ref_pads['R_OFF_P6'] == {'1':'+5V_PRI','2':'OFF_REQ_N'}
-     and ref_pads['Q_OFF_SENSE'] == {'1':G,'2':'MASTER_OFF','3':'WIN',
-                                   '4':G,'5':'MASTER_OFF','6':'OFF_REQ_N'})
-flag('D85: the comparator sinks FAULT_N at the motor deadline and releases the hold at the computer deadline',
-     P['U_OFF_CMP']['mpn'] == 'LM2903BIDR'
-     and ref_pads['U_OFF_CMP'] == {'1':'FAULT_N','2':'OFF_MOTOR_RC','3':'OFF_REF','4':G,
-                                  '5':'OFF_PC_RC','6':'OFF_REF','7':'OFF_AUX_HOLD_N','8':'+5V_PRI'}
-     and ref_pads['R_OFF_TH_HI'] == {'1':'+5V_PRI','2':'OFF_REF'}
-     and ref_pads['R_OFF_TH_LO'] == {'1':'OFF_REF','2':G}
-     and R('R_OFF_TH_HI') == R('R_OFF_TH_LO') == 10e3
-     and ref_pads['R_OFF_MOTOR'] == {'1':'+5V_PRI','2':'OFF_MOTOR_RC'}
-     and ref_pads['C_OFF_MOTOR'] == {'1':'OFF_MOTOR_RC','2':G}
-     and 'C0G 5%' in P['C_OFF_MOTOR']['value'])
-flag('D85: on master-off P6 applies timer power, and the one-shot drives a guarded comparator',
-     P['U_OFF_PC_TMR']['mpn'] == 'TPL5110DDCR'
-     and P['Q_OFF_PC_PWR']['mpn'] == 'AO3401A'
-     and ref_pads['U_OFF_PC_TMR'] == {'1':'OFF_PC_VDD','2':G,'3':'OFF_PC_SET',
-                                    '4':G,'5':'OFF_PC_DRV','6':G}
-     and ref_pads['Q_OFF_PC_PWR'] == {'1':'OFF_REQ_N','2':'+5V_PRI','3':'OFF_PC_VDD'}
-     and ref_pads['C_OFF_PC_BYP'] == {'1':'OFF_PC_VDD','2':G}
-     and ref_pads['R_OFF_PC_DIS'] == {'1':'OFF_PC_VDD','2':G}
-     and ref_pads['R_OFF_PC_SET'] == {'1':'OFF_PC_SET','2':G}
-     and '.1%' in P['R_OFF_PC_SET']['value']
-     and ref_pads['R_OFF_PC'] == {'1':'OFF_PC_DRV','2':'OFF_PC_RC'}
-     and ref_pads['R_OFF_PC_LOW'] == {'1':'OFF_PC_RC','2':'OFF_PC_DIV'}
-     and ref_pads['R_OFF_PC_TRIM'] == {'1':'OFF_PC_DIV','2':G}
-     and ref_pads['C_OFF_PC'] == {'1':'OFF_PC_RC','2':G})
-motor_nom, motor_min, motor_max = motor_bounds(R('R_OFF_MOTOR'), C('C_OFF_MOTOR'))
-pc_nom, pc_min, pc_max = computer_bounds(R('R_OFF_PC_SET'), R('R_OFF_PC'),
-                                        R('R_OFF_PC_LOW') + R('R_OFF_PC_TRIM'), C('C_OFF_PC'))
-ck('D85: worst motor deadline including the 20 ms gate-release allowance (s)',motor_max,None,.5)
-ck('D85: shortest hardware AUX deadline (s)',pc_min,25)
-ck('D85: longest hardware AUX deadline (s)',pc_max,None,45)
-print(f'   D85 timer bounds: motor {motor_min:.3f} to {motor_max:.3f} s, AUX {pc_min:.1f} to {pc_max:.1f} s')
-openitem('D85: at -40 to 85 C verify timer insulation, POR guard, both hold times and the supervisor acknowledgments. J_LINK removal opens the arm loop and disconnects power and I2C at once.')
+v5 = '+5V_PRI'
+def pinout(ref, *nets):
+    return ref_pads.get(ref) == {str(i):net for i,net in enumerate(nets,1)}
+flag('D91: external button starts the high-side latch only on the falling edge; service OFF grounds SYS',
+     pinout('J_MASTER_PWR_SCREW',G,'MASTER_CONTACT')
+     and ref_pads['SW_ONBOARD_MASTER_PWR']=={'1':'','2':'SYS_PWR_EN','3':G,'SH':G}
+     and pinout('R_OFF_RESET','MASTER_CONTACT','BUTTON_SENSE')
+     and pinout('C_BTN_EDGE','BUTTON_SENSE','BUTTON_EDGE')
+     and pinout('R_BTN_BIAS','MASTER_SRC','BUTTON_SENSE')
+     and pinout('R_OFF_PULL','MASTER_SRC','BUTTON_EDGE')
+     and pinout('R_OFF_GATE','MASTER_SRC','OFF_HOLD_GATE')
+     and pinout('D_OFF_OR','BUTTON_EDGE','BUTTON_HOLD_N','OFF_HOLD_GATE'))
+flag('D91: contact level shifter and release filter drive the expander input',
+     pinout('Q_OFF_SENSE',G,'BUTTON_SENSE',G,G,'BUTTON_SENSE','BUTTON_PRESSED')
+     and pinout('R_OFF_P6',v5,'BUTTON_PRESSED') and pinout('C_BTN_FILTER','BUTTON_PRESSED',G))
+flag('D91: long-press comparator clears the self-hold feedback; regulators and motor enable follow SYS',
+     P['U_OFF_CMP']['mpn']=='LM2903BIDR' and
+     pinout('U_OFF_CMP','BUTTON_FB','BUTTON_RC','OFF_REF',G,'OFF_REF','BUTTON_FB','BUTTON_HOLD_N',v5)
+     and pinout('R_BTN_FB','SYS_PWR_EN','BUTTON_FB') and pinout('R_OFF_TH_HI',v5,'OFF_REF')
+     and pinout('R_OFF_TH_LO','OFF_REF',G) and ref_pads['U_HOTSWAP']['1']==ref_pads['U_BUCK_5V']['3']=='SYS_PWR_EN')
+flag('D91: release discharges the film capacitor through the normally closed analog switch',
+     pinout('C_BTN_TIME','BUTTON_RC',G) and pinout('R_OFF_MOTOR',v5,'BUTTON_RC')
+     and pinout('U_BTN_RESET','BUTTON_DIS','BUTTON_RC',G,'BUTTON_PRESSED',v5)
+     and pinout('R_BTN_DIS','BUTTON_DIS',G) and pinout('C_OFF_PC_BYP',v5,G)
+     and P['C_BTN_TIME']['mpn']=='35MU475KC44532' and P['U_BTN_RESET']['mpn']=='TS5A3167DBVR')
+nom, earliest, latest = button_limits(R('R_OFF_MOTOR'),C('C_BTN_TIME'),R('R_OFF_TH_HI'),
+                                      R('R_OFF_TH_LO'),R('R_OFF_P6'),C('C_BTN_FILTER'))
+ck('D91: earliest forced power-off (s)',earliest,4)
+ck('D91: latest forced power-off, including press filter and gate delay (s)',latest,None,8)
+ck('D91: switch reset peak at the latest threshold (mA)',1e3*(5.25*.465+.005)/(R('R_BTN_DIS')*.9835),None,50)
+print(f'   D91 nominal press {nom:.3f} s, bounds {earliest:.3f} to {latest:.3f} s')
+openitem('D91: qualify timing, leakage, button bounce, startup and lockout with the fitted cable at −40 and 85 °C.')
 power_parts = {p['ref']:p for p in rd('../pdn2/parts.csv')}
 receiver = par(float(power_parts['R_BUCK_EN_PD']['value'].split('kohm')[0])*1e3,
                float(power_parts['R_VBAT_UV_H']['value'].split('kohm')[0])*1e3) * .99
@@ -510,10 +498,7 @@ _, receiver_load = held_enable(
     R('R_LED_MB')*.99, R('R_OFF_GATE')*.99, R('R_OFF_PULL')*.99, receiver+series)
 ck('D81, D85: board 2 LM5146 enable at 28 V (V; max rising threshold 1.236)',receiver_load*receiver/(receiver+series),1.50)
 ck('D85: P-channel gate voltage at the 15 V zener high end (V; rating 20)',15.8,None,18)
-sys_cut, _ = held_enable(28, R('R_MSTR')*1.01, R('R_SYS_EN_PD')*.99,
-                         R('R_AUX_EN')*.99, R('R_LED_MB')*.99,
-                         R('R_OFF_GATE')*.99, R('R_OFF_PULL')*.99, 0)
-ck('D85: local LM5017 enable at 28 V with P4 asserted (V; 1.25 turns on)',sys_cut,3)
+ck('D91: asserted software kill at full pack (SYS V)',58.8*8/(R('R_MSTR')*.99),None,.30)
 print('-- G4, G5: monitors and lights')
 ina=ref_pads['U_PDN_INA238']; bm=ref_pads['U_BAT_MON']
 flag('G4: the main monitor reads the motor rail, through a series resistor, and current across the shunt',P['U_PDN_INA238']['mpn']=='INA228AIDGSR' and ina['8']=='INA_VBUS' and ref_pads['R_INA_VBUS']=={'1':'VBUS_MOTOR','2':'INA_VBUS'} and ina['10']=='INA_IN_PLUS_FILT' and ina['9']=='INA_IN_MINUS_FILT')
@@ -650,7 +635,7 @@ for r,x in rows.items():
     if float(x['target'])!={'contact':2,'fet':1.5,'connector':2,'fuse':1,'signal':1.5}[x['kind']]: flag('target is the D3 target',False,r)
 for ref in ('SW_ONBOARD_MASTER_PWR','J_MASTER_PWR_SCREW'):
     row=rows[ref]
-    ck(f'D85: {ref} contact peak margin during timing capacitor reset (×)',
+    ck(f'D91: {ref} contact peak margin (×)',
        float(row['rating_a'])/float(row['i_peak_a']),2)
 # D76: blown-fuse LED across each outlet fuse and F_BRAKE: rail - 47k - LED anode; LED cathode on the load side; 1N4148W reversed across the LED
 _FZ=[(f'X30_{k}',f'VBUS_X30_{k}') for k in range(1,13)]+[('BRAKE','BRAKE_POS')]

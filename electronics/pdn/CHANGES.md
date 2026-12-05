@@ -2,6 +2,10 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## D91 power button (2026-12-05)
+
+The external momentary button starts the motor-core enable latch. A short press while running signals the supervisor on P6. A sustained press or service LOCK opens the motor hot-swap and releases AUX_EN. The 20 A fuse continues to feed J_LINK whenever the pack is attached. The new circuit removes ten timer parts and adds seven. [Button behavior](../POWER-SEQUENCE.md#power-button-and-shutdown-d91) · [Timing and stock](../layout/pdn/report-4.md#d91-fitted-power-button)
+
 ## D88 distributed bank (2026-12-05)
 
 Ten 22 µF capacitors buffer the brake behind its fuse and a damped 1.5 µH choke. The core rail uses 116 µF behind a 50 mΩ damper. Each breakout uses 242 µF at the trunk and 22 µF after each fuse. Maximum precharge capacitance is 5.3158 mF. The model gives a 110 µF motor-capacitance crossover. Use 120 µF effective per RS02 and measure can ripple and temperature. [D88 model, stock and checks](../layout/pdn/report-4.md#d88-distributed-bank-and-rs02-bench-criterion)

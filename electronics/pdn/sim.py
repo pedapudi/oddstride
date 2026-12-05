@@ -6,7 +6,6 @@ delays, controlled precharge path and failed-FET pulse, motor rail capacitors, s
 What is not: the real FET die, trace inductance, heat spreading in the board, the exact controller silicon.
 Heat in a FET is worked out as power x time through the datasheet thermal curve, for ONE FET taking all of it."""
 import ctypes as C, csv, math, os, re, sys, itertools
-from hold_timing import CONVERSION_MAX_S, period
 from pisi_ratings import (BRAKE_DIODE_V, BRAKE_FET_V, BRAKE_FILTER_TOL, GATE_CHARGE_C,
                           SWITCH_CHARGE_UPPER_C, brake_edges, brake_losses, gate_parallel, timer_bounds)
 from soft_power import (ACTUATOR_IDLE_A, FAILED_FET_TRANSIENT_S, TIMER_C_F, TIMER_CURRENT_A,
@@ -219,7 +218,7 @@ if flagged:
 print('-- start/stop logic, built from the real netlist.csv (R, C, diodes, comparators, transistors, E-stop and arm contacts)')
 NL={}
 for x in csv.DictReader(open(f'{HERE}/netlist.csv')): NL.setdefault(x['ref'],{})[x['pad']]=x['net']
-def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,sag=None,link='0 5 99 5',cells='auto',kd=1.0,vz=15,extra='',p0='0 0 99 0',p4=None,pch_timer='0 0 99 0',master=None):
+def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,sag=None,link='0 5 99 5',cells='auto',kd=1.0,vz=15,extra='',p0='0 0 99 0',p4=None,pch_timer='0 0 99 0',button=None,lock='0 0 99 0'):
     if cells=='auto': cells=int(vb>=50)   # cells=1: identity wire open (14S rules). 0: the adapter ties it to battery -
     if mid=='auto': mid=None if vb>=50 else 1.0   # above 50 V the battery is 14S: two wires
     """arm/estop/bus/fault: PWL text. bus is the motor-rail voltage; fault>0 pulls FAULT_N like an over-current trip."""
@@ -232,46 +231,42 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
         L.extend([f'VP0OUT p0_out 0 PWL({p0})', 'RP0OUT pdn_soft_disarm_gate p0_out 25'])
     if p4 is not None:
         L.append(f'VP4OUT pc_off 0 PWL({p4})')
-    aux_control = ('Q_PCOFF','Q_PCOFF_BLK','R_PCOFF_S','R_PCOFF_PD','R_AUX_EN','D_AUX_OFF') if p4 is not None or master is not None else ()
+    aux_control = ('Q_PCOFF','Q_PCOFF_BLK','R_PCOFF_S','R_PCOFF_PD','R_AUX_EN','D_AUX_OFF') if p4 is not None or button is not None else ()
     master_feed = ()
-    if master is None:
+    if button is None:
         L.extend([f'VMS master_src 0 {min(15,vb)}', f'V5 v5 0 {v5}'])
         if p4 is not None:
             L.extend(['VSYS sys_pwr_en 0 10', 'RAUXLOAD aux_en 0 1MEG'])
     else:
         master_feed = ('R_MSTR', 'D_MSTR', 'R_SYS_EN_PD', 'R_LED_MB')
-        master_contact = nm(NL['SW_ONBOARD_MASTER_PWR']['2'])
-        master_points = tuple(map(float, master.split()))
-        switched_off = next(t for t, v in zip(master_points[::2], master_points[1::2]) if v == 0)
-        L.extend([f'VMASTER master 0 PWL({master})',
-                  f'BMASTER {master_contact} 0 I=V({master_contact})*(V(master)>2.5?20:1e-10)',
+        contact = nm(NL['J_MASTER_PWR_SCREW']['2'])
+        service = nm(NL['SW_ONBOARD_MASTER_PWR']['2'])
+        L.extend([f'VBUTTON button 0 PWL({button})', f'VLOCK lock 0 PWL({lock})',
+                  f'BBUTTON {contact} 0 I=V({contact})*(10+10*tanh(8*(V(button)-2.5))+1e-10)',
+                  f'BLOCK {service} 0 I=V({service})*(10+10*tanh(9*(V(lock)-2.5))+1e-10)',
                   'BREG reg 0 V=2.55*(1+tanh(30*(V(sys_pwr_en)-1.225)))',
-                  'RREG reg v5 1', 'CREG v5 0 44u', 'DLED_BASE led_m_b 0 D4',
-                  'RAUXLOAD aux_en 0 48k', '.model DLOW D(Is=3p N=1.5 Rs=1)'])
+                  'BREGOUT reg v5 I=max(V(reg,v5),0)', 'RREGLOAD v5 0 330',
+                  'CGSH off_hold_gate master_src 60p', 'CDSH sys_pwr_en master_src 20p',
+                  'CZMASTER master_src 0 100p', 'CREG v5 0 44u', 'DLED_BASE led_m_b 0 D4', 'RAUXLOAD aux_en 0 48k'])
     for r,p in P.items():
         c=NL.get(r,{}); u=[nm(c.get(str(a),'')) for a in range(1,9)]
-        use=p['subsystem']=='SEQ' and r not in('C_CMP_MID','C_CMP_A') or r in ('R_DONE_T','R_DONE_B','R_DONE_PU','Q_DONE_SNS','R_SOFT_DISARM_PU','Q_SOFT_DISARM') or r in aux_control or r in master_feed or (master is not None and '_OFF_' in r)
+        use=p['subsystem']=='SEQ' and r not in('C_CMP_MID','C_CMP_A') or r in ('R_DONE_T','R_DONE_B','R_DONE_PU','Q_DONE_SNS','R_SOFT_DISARM_PU','Q_SOFT_DISARM') or r in aux_control or r in master_feed or (button is not None and ('_OFF_' in r or '_BTN_' in r))
         if not use or p['populate']!='1': continue
         if r[0]=='R': L.append(f'{r} {u[0]} {u[1]} {val(r)*(k if r=="R_CW_DIS" else 1)}')   # k also scales C_WIN; kd scales C_WIN alone
         elif r[0]=='C' and r!='C_CMP_MID' and r!='C_CMP_A': L.append(f'{r} {u[0]} {u[1]} {val(r)*(k*kd if r=="C_WIN" else 1)}'+(f' IC={vcw0}' if r=='C_WIN' else ''))
         elif r in('D_SET','D_CLR','D_AUX_OFF'): L.append(f'{r} {u[1]} {u[0]} D4')
         elif r in('D_LOOP','D_IDZ','D_MSTR'): L.append(f'{r} {u[1]} {u[0]} DZ')
-        elif r=='D_OFF_RESET':
-            L.extend([f'DRESET_M {u[0]} {u[2]} DLOW', f'DRESET_A {u[1]} {u[2]} DLOW'])
         elif r=='D_OFF_OR':
             L.extend([f'DMASTER_GATE {u[2]} {u[0]} D4', f'DTIMED_GATE {u[2]} {u[1]} D4'])
-        elif r in ('Q_OFF_HOLD','Q_OFF_PC_PWR'):
+        elif r=='Q_OFF_HOLD':
             L.append(f'B{r} {u[1]} {u[2]} I=V({u[1]},{u[2]})*.1*(.5-.5*tanh(20*(V({u[0]},{u[1]})+2)))')
-        elif r=='U_OFF_PC_TMR':
-            conversion_done = switched_off + CONVERSION_MAX_S
-            deadline = conversion_done + period(val('R_OFF_PC_SET')) - .050
-            # Model the datasheet's one-shot output, including the startup
-            # pulse before the external resistance conversion completes.
-            L.extend([f'VPCTMR pc_timer 0 PWL(0 1 {conversion_done:.6f} 1 '
-                      f'{conversion_done+.0001:.6f} 0 {deadline:.6f} 0 {deadline+.0001:.6f} 1)',
-                      f'BPCTMR {u[4]} 0 V=V(pc_timer)*V({u[0]})'])
+        elif r=='U_BTN_RESET':
+            # TS5A3167 NC channel connects COM to NC when its control is low.
+            L.append(f'BRESET {u[0]} {u[1]} I=V({u[0]},{u[1]})*'
+                     f'(V(v5)>1.65 && V({u[3]})<0.5*V(v5)?0.83:1e-11)')
         elif r in ('Q_OV_14S', 'Q_OFF_SENSE') and p['mpn'].startswith('2N7002DW'):
             for k_, (g_,d_,s_) in enumerate(((u[1],u[5],u[0]),(u[4],u[2],u[3])), 1):
+                if d_ == s_: continue
                 L.append(f'B{r}{k_} {d_} {s_} I=V({d_},{s_})*0.2*(0.5+0.5*tanh(20*(V({g_},{s_})-1.8)))')
         elif r[:2]=='Q_': L.append(f'B{r} {u[2]} {u[1]} I=V({u[2]},{u[1]})*0.2*(0.5+0.5*tanh(20*(V({u[0]},{u[1]})-1.8)))')   # 2N7002 as a 5 ohm switch at 1.8 V
         elif r=='U_SOFT_CMP':
@@ -304,48 +299,45 @@ t,dn,wi,_,_=logic(58.8,arm_request,'0 5 10 5','0 0 10 0','0 0 10 0',9.5,
 ck('D85: ramp-tracking fault terminates WIN (V)',at(t,wi,fault_time+.01),None,.8)
 ck('D85: VCW holds off after the tracking timer resets (V)',max(v for v,t_ in zip(wi,t) if t_>8.07),None,.8)
 
-t,dn,_,_,_=logic(58.8,arm_request,'0 5 10 5','0 0 8 0 8.03 57 10 57','0 0 10 0',9,
+# Starting with the battery attached, close the real ground contact for 200 ms.
+start_press = '0 0 .199 0 .200 5 .399 5 .400 0'
+running_rail = '0 0 8 0 8.03 57 50 57'
+closed_loop = '0 5 50 5'
+no_fault = '0 0 50 0'
+t,dn,_,_,_=logic(58.8,arm_request,closed_loop,running_rail,no_fault,9,button=start_press,
                   p0='0 0 8.4 0 8.401 5 10 5',p4='0 0 8.2 0 8.201 5 10 5')
 aux=vec('v(aux_en)')
-ck('D85: fitted P4 is blocked with DONE high (AUX_EN, V)',at(t,aux,8.3),8)
-ck('D85: fitted P0 disarms while master and link stay on (DONE, V)',at(t,dn,8.41),None,.8)
-ck('D85: P4 drops AUX_EN after DONE falls (V)',at(t,aux,8.45),None,.8)
-
-# Open the master with the supervisor frozen, then repeat with early
-# supervisor release, the wired emergency exits and an attempted new arm.
-master_open = '0 5 9.999 5 10 0 50 0'
-motor_running = '0 0 8 0 8.03 57 50 57'
-loop_closed = '0 5 50 5'
-fault_clear = '0 0 50 0'
-p4_idle = '0 0 50 0'
-t,dn,wi,_,_=logic(58.8,arm_request,loop_closed,motor_running,fault_clear,45,
-                   p4=p4_idle,master=master_open)
+ck('D91: P4 cannot interrupt an armed motor (AUX_EN V)',at(t,aux,8.3),1.30)
+ck('D91: P0 opens the hot-swap (DONE V)',at(t,dn,8.41),None,.8)
+ck('D91: P4 clears the latch after disarm (AUX_EN V)',at(t,aux,8.45),None,.3)
+presses = (start_press + ' 9.999 0 10 5 10.179 5 10.18 0'
+           ' 11.999 0 12 5 20.299 5 20.3 0 21 0 21.001 5 21.2 5 21.201 0')
+t,dn,_,_,_=logic(58.8,arm_request,closed_loop,running_rail,no_fault,22,button=presses)
+aux,sys_en,p6=[vec(f'v({n})') for n in ('aux_en','sys_pwr_en','button_pressed')]
+ck('D91: battery attached with button released (SYS V)',at(t,sys_en,.15),None,.3)
+ck('D91: starting press enables both supplies (SYS V)',at(t,sys_en,.28),3.)
+ck('D91: startup release leaves the latch set (AUX_EN V)',at(t,aux,1),1.30)
+ck('D91: supervisor sees the short press (P6 V)',at(t,p6,10.16),3.5)
+ck('D91: supervisor sees release (P6 V)',at(t,p6,10.2),None,.8)
+ck('D91: a short press alone leaves the motor armed (DONE V)',at(t,dn,11),2)
+cut=next((x for x,y in zip(t,sys_en) if x>12.05 and y<.3),math.inf)
+ck('D91: long press cuts the enable without software (s)',cut-12,4,8)
+ck('D91: continued hold leaves AUX off (V)',at(t,aux,20),None,.3)
+ck('D91: release after forced shutdown leaves SYS off (V)',at(t,sys_en,20.8),None,.3)
+ck('D91: a fresh press restarts after a forced shutdown (AUX_EN V)',at(t,aux,21.6),1.30)
+lock='0 0 9.999 0 10 5 11.599 5 11.60 0'
+second_press=start_press+' 10.4 0 10.401 5 10.8 5 10.801 0'
+t,dn,_,_,_=logic(58.8,arm_request,closed_loop,running_rail,no_fault,12,
+                 button=second_press,lock=lock)
 aux=vec('v(aux_en)')
-p6=vec('v(off_req_n)')
-ck('D85 RC: active-low off request is high before opening (V)',at(t,p6,9.98),3.5)
-ck('D85 RC: active-low off request is low after opening (V)',at(t,p6,10.01),None,.8)
-ck('D85 RC: motor stays on for the initial shutdown window (DONE V)',at(t,dn,10.10),2)
-ck('D85 RC: hardware cuts the motor within 0.5 s (DONE V)',at(t,dn,10.50),None,.8)
-ck('D85: startup pulse leaves the computer hold engaged (AUX_EN V)',at(t,aux,10.15),1.30)
-ck('D85: stopped software leaves computer power on through the hold (AUX_EN V)',at(t,aux,35),1.30)
-ck('D85: held computer power falls without P4 (AUX_EN V)',at(t,aux,44),None,.30)
-ck('D85: fallback drops AUX_EN once the timer expires (s)',
-   next((time-10 for time,value in zip(t,aux) if time>10.01 and value<.30),math.inf),25,45)
-
-t,dn,_,_,_=logic(58.8,arm_request,loop_closed,motor_running,fault_clear,11,
-                  p0='0 0 10.10 0 10.101 5 50 5',p4='0 0 10.15 0 10.151 5 50 5',
-                  master=master_open)
-ck('D85 RC: P0 opens the motor before its hardware deadline (DONE V)',at(t,dn,10.12),None,.8)
-ck('D85 RC: P4 can release AUX_EN before the fallback (V)',at(t,vec('v(aux_en)'),10.18),None,.30)
+ck('D91: service OFF blocks the button and release of lock leaves AUX off (V)',
+   max(v for x,v in zip(t,aux) if x>10.1),None,.30)
 interrupted = '0 5 10.049 5 10.05 0 50 0'
-for name, estop_state, link_state in (('E-stop',interrupted,loop_closed),
-                                      ('link loop',loop_closed,interrupted)):
-    t,dn,_,_,_=logic(58.8,arm_request,estop_state,motor_running,fault_clear,11,
-                      link=link_state,p4=p4_idle,master=master_open)
-    ck(f'D85 RC: {name} opens the motor during the hold (DONE V)',at(t,dn,10.07),None,.8)
-t,dn,wi,_,_=logic(58.8,'0 0 10.02 0 10.021 5 50 5',loop_closed,
-                   '0 0 50 0',fault_clear,11,p4=p4_idle,master=master_open)
-ck('D85 RC: master-off blocks a new arm even with P0 still low (WIN V)',at(t,wi,10.15),None,.8)
+for name, estop_state, link_state in (('E-stop',interrupted,closed_loop),
+                                      ('link loop',closed_loop,interrupted)):
+    t,dn,_,_,_=logic(58.8,arm_request,estop_state,running_rail,no_fault,10.2,
+                      link=link_state,button=start_press)
+    ck(f'D91: {name} opens the motor immediately (DONE V)',at(t,dn,10.07),None,.8)
 LV=[33,42,58.8]   # 58.8 V is a full 14S pack; it must always start (D34)
 for vb in LV:
     for off in (-.009,0,.009):

@@ -31,8 +31,8 @@ flag('no net is on both boards except through the link',not((g(NA)&g(NB))-set(la
 pads=lambda N,x:sorted(r for (r,p),v in N.items() if v==x)
 flag('every link net on board 2 has its source protected: battery through the fuse clips (F_AUX fuse fitted by hand)',NA.get(('XF_AUX_2','2'))=='VBAT_AUX' and NA.get(('XF_AUX_1','1'))=='VBAT_PROT' and not [r for (r,p),v in NA.items() if v=='VBAT_AUX' and r.startswith('J_') and r!='J_LINK'])
 flag('5 V leaves board 1 only through the resistors',not[r for (r,p),v in NA.items() if v=='+5V_PRI' and r=='J_LINK'] and pads(NA,'+5V_LINK')==['J_LINK','R_LINK5_2','R_LINK5_4','R_PDN_PRI_SCL_PU','R_PDN_PRI_SDA_PU'])
-flag('D85: AUX_EN reaches only the link receiver on the computer board',
-     pads(NA, 'AUX_EN') == ['D_AUX_OFF', 'J_LINK', 'Q_PCOFF', 'R_AUX_EN']
+flag('D91: AUX_EN reaches only the link receiver on the computer board',
+     pads(NA, 'AUX_EN') == ['D_AUX_OFF', 'J_LINK', 'R_AUX_EN']
      and pads(NB, 'AUX_EN') == ['J_LINK', 'R_BUCK_EN']
      and NB.get(('R_BUCK_EN', '1')) == 'AUX_EN'
      and NB.get(('R_BUCK_EN', '2')) == 'BUCK_EN')

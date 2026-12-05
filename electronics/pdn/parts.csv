@@ -120,8 +120,8 @@ R_CHOP_LEDPU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOP
 F_AUX,"20A 58V ATO blade fuse, user fitted",ATO-58V-20A,,board:FUSE_ATO_BODY,AUX,0,none,"20 A, 58 V DC automotive blade, standard ATO/ATC body, any brand. Never a 32 V blade"
 R_MSTR,39kohm 1%,0603WAF3902T5E,C23153,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 D_MSTR,15V 1W zener,1SMA4744A,C19077482,Diode_SMD:D_SMA,AUX,1,Preferred,
-SW_ONBOARD_MASTER_PWR,Master switch SK12D07VG3 (signal only),SK12D07VG3,C431547,board:SK12D07VG3,AUX,1,Extended,Pin 3 remains open. The ON throw grounds the master sense contact.
-J_MASTER_PWR_SCREW,External master switch (signal only),KF128-2.54-2P,C474920,board:KF128-2.54-2P,AUX,1,Extended,Dry contact to ground. Opening requests normal shutdown.
+SW_ONBOARD_MASTER_PWR,Service lockout slide switch,SK12D07VG3,C431547,board:SK12D07VG3,AUX,1,Extended,Latching service lockout. OFF grounds SYS_PWR_EN.
+J_MASTER_PWR_SCREW,External momentary power button,KF128-2.54-2P,C474920,board:KF128-2.54-2P,AUX,1,Extended,External momentary normally open power button to ground
 R_SYS_EN_PD,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 U_BUCK_5V,LM5017,LM5017MRX/NOPB,C34355,board:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm,AUX,1,Extended,
 C_AUX_1,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,AUX,1,Extended,
@@ -194,10 +194,10 @@ R_LED_M1,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,MONITOR,
 R_LED_M2,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 R_LED_MB,220kohm 1%,0603WAF2203T5E,C22961,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 Q_LED_M,MMBTA42 300V NPN,MMBTA42,C20069138,Package_TO_SOT_SMD:SOT-23,MONITOR,1,Preferred,
-U_PDN_IO_EXP,"TCA9534 I2C 8-bit, address 0x21",TCA9534PWR,C783615,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,MONITOR,1,Extended,"P0 active-high inhibit (on by default), P1 brake, P2 active-low armed, P3 fault, P4 computer power off, P5 mode, P6 active-low master-off request"
+U_PDN_IO_EXP,"TCA9534 I2C 8-bit, address 0x21",TCA9534PWR,C783615,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,MONITOR,1,Extended,"P0 active-high inhibit (on by default), P1 brake, P2 active-low armed, P3 fault, P4 computer power off, P5 mode, P6 high while the power button is pressed"
 R_PCOFF_S,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 R_PCOFF_PD,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
-Q_PCOFF,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,AUX,1,Basic,
+Q_PCOFF,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,AUX,1,Basic,P4 clears the master enable after DONE falls
 Q_PCOFF_BLK,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,AUX,1,Basic,
 R_AUX_EN,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,soft turn-on of the 12 V supply feed
 D_AUX_OFF,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,AUX,1,Basic,fast turn-off
@@ -255,29 +255,19 @@ R_PCH_OUT,560ohm 1%,0603WAF5600T5E,C23204,Resistor_SMD:R_0603_1608Metric,PRECHAR
 D_PCH_OUT,BAT46WS 100V Schottky,BAT46WS,C42394245,Diode_SMD:D_SOD-323,PRECHARGE,1,Extended,Clamp TPS2490 OUT to local ground during a motor-rail fault
 R_CHOP_G_A,10ohm 1% 0.25W,CRGP0603F10R,C2074090,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,Pulse-rated resistor in the parallel gate-drive branch
 R_CHOP_G_B,10ohm 1% 0.25W,CRGP0603F10R,C2074090,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,Pulse-rated resistor in the parallel gate-drive branch
-U_OFF_CMP,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,AUX,1,Extended,Motor cutoff then computer hold release
+U_OFF_CMP,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,AUX,1,Extended,Channel A clears the feedback node on a long press. Channel B holds the enable gate while feedback exceeds the reference.
 C_OFF_BYP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,Local comparator supply bypass
-R_OFF_TH_HI,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Half-supply timing threshold
-R_OFF_TH_LO,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Half-supply timing threshold
-R_OFF_PULL,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Master contact open pull-up
+R_OFF_TH_HI,12kohm 1%,0603WAF1202T5E,C22790,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Long-press comparator divider upper leg
+R_OFF_TH_LO,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Long-press comparator divider lower leg
+R_OFF_PULL,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Return the starting pulse to the standby source
 R_OFF_GATE,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Fail-off high-side gate return
-R_OFF_P6,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Release P6 high when the master contact closes
-Q_OFF_SENSE,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,AUX,1,Extended,Master-off pulls P6 low and stops new precharge through WIN
-R_OFF_RESET,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Limit reset surge through the switch and timing diodes
-R_OFF_MOTOR,2.2Mohm 1%,0603WAF2204T5E,C22938,Resistor_SMD:R_0603_1608Metric,AUX,1,Extended,Motor timing charge resistor
-R_OFF_PC,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,"One-shot startup glitch filter, upper divider resistor"
-C_OFF_MOTOR,220nF 50V C0G 5%,CGA1206C0G224J500NT,C36911385,Capacitor_SMD:C_1206_3216Metric,AUX,1,Extended,Motor timeout capacitor
-C_OFF_PC,22uF 10V X7R,GCM32ER71A226KE12L,C913632,Capacitor_SMD:C_1210_3225Metric,AUX,1,Extended,Glitch filter only; U_OFF_PC_TMR sets the hold interval
-Q_OFF_HOLD,LBSS84LT1G P-MOSFET,LBSS84LT1G,C8492,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Connect MASTER_SRC to the held SYS_PWR_EN
-D_OFF_RESET,BAV170 dual low-leakage,"BAV170,215",C109309,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Ground both timing capacitors through the master contact
-D_OFF_OR,BAW56 dual common anode,BAW56,C181106,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Either closed master or active hold pulls down the P-MOSFET gate
-U_OFF_PC_TMR,TPL5110 one-shot,TPL5110DDCR,C2651358,Package_TO_SOT_SMD:SOT-23-6,AUX,1,Extended,Independent computer hold timer
-Q_OFF_PC_PWR,AO3401A 30V,AO3401A,C15127,Package_TO_SOT_SMD:SOT-23,AUX,1,Basic,P6 powers the one-shot when the master contact opens
-C_OFF_PC_BYP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,One-shot bypass
-R_OFF_PC_DIS,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Discharge the one-shot supply on master reclosure
-R_OFF_PC_SET,16.9kohm 0.1%,AR03BTCX1692,C2984328,Resistor_SMD:R_0603_1608Metric,AUX,1,Extended,Set the hardware interval to 30.55 s nominal
-R_OFF_PC_LOW,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Lower guard divider resistance in series with R_OFF_PC_TRIM
-R_OFF_PC_TRIM,30kohm 1%,0603WAF3002T5E,C22984,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Keep the guard divider within the comparator common-mode range
+R_OFF_P6,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,P6 reads high during a press
+Q_OFF_SENSE,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,AUX,1,Extended,First MOSFET level shifts the button for P6. Both terminals of the spare channel return to ground.
+R_OFF_RESET,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Limit button-contact pulse current
+R_OFF_MOTOR,2Mohm 1%,0603WAF2004T5E,C22976,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Charge the long-press timing capacitor
+Q_OFF_HOLD,LBSS84LT1G P-MOSFET,LBSS84LT1G,C8492,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Self-holding master enable switch
+D_OFF_OR,BAW56 dual common anode,BAW56,C181106,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Either the starting edge or the feedback transistor pulls down the master gate
+C_OFF_PC_BYP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,Bypass for the timer reset switch
 R_CORE_DAMP,0.05ohm 1W 1%,HoYH1206-1W-50mR-1%,C601088,Resistor_SMD:R_1206_3216Metric,MOTORBUS,1,Extended,D54 series damper for the core reservoir bank
 C_BRAKE_BULK_1,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
 C_BRAKE_BULK_2,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
@@ -291,3 +281,10 @@ C_BRAKE_BULK_9,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_
 C_BRAKE_BULK_10,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
 L_BRAKE_FEED,1.5uH 27A 45A saturation,TMPC1265HP-1R5MG-D,C357270,Inductor_SMD:L_TaiTech_TMPC1265_13.5x12.5mm,CHOPPER,1,Extended,D88 upstream of the brake fuse and freewheel loop
 R_BRAKE_DAMP,0.15ohm 2W 1%,HoJLR2512-2W-150mR-1%-75ppm,C2924565,Resistor_SMD:R_2512_6332Metric,CHOPPER,1,Extended,D88 damping resistor in parallel with the brake feed choke
+R_BTN_FB,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Positive feedback from the master enable
+C_BTN_EDGE,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,Only the falling edge starts the latch
+R_BTN_BIAS,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Recharge the dry contact between presses
+C_BTN_FILTER,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,Filter the short-press request
+C_BTN_TIME,4.7uF 35V acrylic 10%,35MU475KC44532,C3778321,Capacitor_SMD:C_1812_4532Metric,AUX,1,Extended,"Long-press time, low-bias acrylic film"
+U_BTN_RESET,TS5A3167 normally closed analog switch,TS5A3167DBVR,C128416,Package_TO_SOT_SMD:SOT-23-5,AUX,1,Extended,Short the timing capacitor through 100 ohms on release
+R_BTN_DIS,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Limit timing capacitor discharge to 25 mA
