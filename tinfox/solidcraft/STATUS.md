@@ -101,3 +101,17 @@ One machined hip-carrier design now serves all four corners. Its window-section 
 ## 2026-12-05 · Motor plug withdrawal margin
 
 The revised rear-right knee power route gives 0.911 mm withdrawal clearance. All 20 plugs clear the 0.800 mm tolerance allowance, and the 698-pose harness sweep has zero rule failures. [Phase 2 report](REPORT.md#phase-2-chassis-d)
+
+## 2026-12-05 · Upper-half harness routing open
+
+Across 701 poses, the installed roll bows descend 14.57 mm below the pan at the front and 7.52 mm at the rear. A compact upper roll trial raises the roll jackets to Z +0.67 mm or higher at all four corners. Its return leaves the specified 28°–152° sector and the jackets intersect the carrier and thigh. The shared routing retains the 0.856 mm minimum withdrawal gap. [Upper harness clearance](REPORT.md#upper-harness-clearance) · [Compact fold comparison](build/chassis_d_upper_half/chassisD_harness.png)
+
+## 2026-12-05 · Upper harness and manual plug access
+
+The carrier-mounted upper route clears the −69.06 mm floor in all 701 poses. The roll bows stay between 28° and 152°. All 20 motor plug bodies meet the 0.80 mm withdrawal allowance, with 1.630 mm at the rear-left hip. Trial bay openings admit the front-right CAN puller with both covers installed. On the seated logic card, a second opening admits latch tweezers. Moving the front knee exits forward 3.95 mm lets the front CAN returns pay out through the full 6 mm stroke.
+
+The shared assembly retains the lower harness. The upper pitch bows project up to 9.79 mm beyond the robot, 51 pairs fail moving-hardware clearance, and the two front knee leads reach 417.81 and 421.80 mm against a 400 mm limit. The per-plug table records the access and cable-reach checks in standing and folded poses. The study parts have not entered the fabrication pack. [Per-corner and per-plug results](REPORT.md#carrier-mounted-upper-harness-and-plug-access) · [Harness](renders/chassisD_harness.png) · [Plug access](renders/chassisD_plug_access.png)
+
+### Upper harness qualification, follow-up 13
+
+The private upper harness clears the floor by at least 4.25 mm. Its pitch bows fit the guarded projections. The worst whole-harness protrusion is 11.14 mm. The longest modeled power conductor is 547.68 mm against the revised 550 mm D86 limit. All 20 motor plugs and all four logic latches have class A approach geometry in at least one service pose. The twelve board power plugs have 0.35 mm to the PCB against the 0.80 mm stack. The 701 configurations have 45 failing cable-to-moving-hardware pairs and 7 moving cable pairs. The knee-power reversal at the hip splitter still needs a finite-radius exit. The shared assembly remains on its previous route. [Clearance and plug tables](REPORT.md#upper-harness-and-connector-service-follow-up-13)
