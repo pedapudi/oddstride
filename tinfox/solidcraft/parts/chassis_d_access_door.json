@@ -1,0 +1,357 @@
+{
+ "meta": {
+  "bodies": [
+   "CrownWithTail"
+  ],
+  "mirror_y": false,
+  "material": "ASA",
+  "process": "FDM",
+  "dependencies": [
+   "parts/chassis_d_tools/chassis_d_tool_fltop.json",
+   "parts/chassis_d_tools/chassis_d_tool_rltop.json"
+  ],
+  "base_recipe": "parts/chassis_d_tools/crown_stock.json"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": 63.0,
+    "name": "OneCoverMasterProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -82.0,
+     -44.2
+    ],
+    "p1": [
+     67.5,
+     -0.5
+    ],
+    "radius": 3.0
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 68.0,
+    "operation": "intersect",
+    "name": "OneCoverMaster",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DoorCentreSkin",
+    "base": [
+     -66.0,
+     68.0,
+     0.0
+    ],
+    "radius": 46.85,
+    "height": 118.0,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DoorM3Clearance",
+    "base": [
+     -78.4,
+     111.50328935979066,
+     13.0
+    ],
+    "radius": 1.7,
+    "height": 7.0,
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DoorM3Clearance",
+    "base": [
+     -78.4,
+     101.43744782967984,
+     32.0
+    ],
+    "radius": 1.7,
+    "height": 7.0,
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DoorM3Clearance",
+    "base": [
+     63.8,
+     111.50328935979066,
+     13.0
+    ],
+    "radius": 1.7,
+    "height": 7.0,
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DoorM3Clearance",
+    "base": [
+     63.8,
+     101.43744782967984,
+     32.0
+    ],
+    "radius": 1.7,
+    "height": 7.0,
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "ASA",
+    "density_g_cm3": 1.05,
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "CrownWithTail"
+    ],
+    "material": "ASA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CrownWithTail"
+    ],
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "build/chassis_d_tool_fltop.sc",
+    "name": "ReleaseLinerFLTop"
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "build/chassis_d_tool_rltop.sc",
+    "name": "ReleaseLinerRLTop"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -1.25,
+    "name": "PrintLand1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     27.5,
+     106.5
+    ],
+    "p1": [
+     35.5,
+     116.0
+    ],
+    "radius": 0.55
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.55,
+    "operation": "new",
+    "name": "PrintLand1",
+    "body_name": "PrintLand1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -1.25,
+    "name": "PrintLand2Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     56.0,
+     105.0
+    ],
+    "p1": [
+     63.5,
+     116.0
+    ],
+    "radius": 0.55
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.55,
+    "operation": "new",
+    "name": "PrintLand2",
+    "body_name": "PrintLand2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -1.1,
+    "name": "PrintLand3Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -42.0,
+     114.1
+    ],
+    "p1": [
+     -33.0,
+     116.7
+    ],
+    "radius": 0.55
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.4000000000000004,
+    "operation": "new",
+    "name": "PrintLand3",
+    "body_name": "PrintLand3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -1.1,
+    "name": "PrintLand4Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -57.5,
+     114.1
+    ],
+    "p1": [
+     -51.0,
+     116.7
+    ],
+    "radius": 0.55
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.4000000000000004,
+    "operation": "new",
+    "name": "PrintLand4",
+    "body_name": "PrintLand4"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "ReleaseLinerFLTop",
+     "ReleaseLinerRLTop",
+     "PrintLand1",
+     "PrintLand2",
+     "PrintLand3",
+     "PrintLand4"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "BridgeFingerDoorRelief",
+    "corner": [
+     -82.5,
+     30.0,
+     43.8
+    ],
+    "length": 19.950000000000003,
+    "width": 48.0,
+    "height": 4.200000000000003,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  }
+ ]
+}

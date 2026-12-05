@@ -1,0 +1,2182 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Shoulder",
+    "expression": "9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "DetailRadius",
+    "expression": "4.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EdgeBreak",
+    "expression": "0.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Wall",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "RecessFloor",
+    "expression": "43.89 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LidarSeat",
+    "expression": "121.29000000000002 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": -180.1250628144669,
+    "name": "ExtendedMasterSection"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -29.799999999999997,
+      -69.06
+     ],
+     [
+      29.799999999999997,
+      -69.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     29.799999999999997,
+     -57.06
+    ],
+    "start": [
+     29.799999999999997,
+     -69.06
+    ],
+    "end": [
+     41.8,
+     -57.06
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      41.8,
+      -57.06
+     ],
+     [
+      41.8,
+      -53.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     59.8,
+     -53.06
+    ],
+    "start": [
+     41.8,
+     -53.06
+    ],
+    "end": [
+     53.531478267964644,
+     -36.18677756636272
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      53.531478267964644,
+      -36.18677756636272
+     ],
+     [
+      105.51852173203535,
+      -16.873222433637284
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     99.25,
+     0
+    ],
+    "start": [
+     105.51852173203535,
+     -16.873222433637284
+    ],
+    "end": [
+     117.25,
+     0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     68,
+     0
+    ],
+    "start": [
+     117.25,
+     0
+    ],
+    "end": [
+     68,
+     49.25
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      68,
+      49.25
+     ],
+     [
+      -68,
+      49.25
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -68,
+     0
+    ],
+    "start": [
+     -68,
+     49.25
+    ],
+    "end": [
+     -117.25,
+     0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -99.25,
+     0
+    ],
+    "start": [
+     -117.25,
+     0
+    ],
+    "end": [
+     -105.51852173203535,
+     -16.873222433637284
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -105.51852173203535,
+      -16.873222433637284
+     ],
+     [
+      -53.531478267964644,
+      -36.18677756636272
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -59.8,
+     -53.06
+    ],
+    "start": [
+     -53.531478267964644,
+     -36.18677756636272
+    ],
+    "end": [
+     -41.8,
+     -53.06
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -41.8,
+      -53.06
+     ],
+     [
+      -41.8,
+      -57.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -29.799999999999997,
+     -57.06
+    ],
+    "start": [
+     -41.8,
+     -57.06
+    ],
+    "end": [
+     -29.799999999999997,
+     -69.06
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 315.80012562893376,
+    "operation": "new",
+    "body_name": "ExtendedPan",
+    "name": "ShallowExtension"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "ExtendedPan",
+    "faces": [
+     [
+      -180.1250628144669,
+      0,
+      0
+     ],
+     [
+      135.67506281446688,
+      0,
+      0
+     ]
+    ],
+    "radius": "Shoulder",
+    "name": "ContinuousAxialShoulders"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "PartingPlane",
+    "corner": [
+     -176.1,
+     -130,
+     -80
+    ],
+    "length": 307.75,
+    "width": 260,
+    "height": 79.6,
+    "operation": "intersect",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": -130,
+    "name": "BarrelRelief-1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -92.7,
+      -5
+     ],
+     [
+      -92.7,
+      42.3
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -97.2,
+     42.3
+    ],
+    "start": [
+     -92.7,
+     42.3
+    ],
+    "end": [
+     -97.2,
+     46.8
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -97.2,
+      46.8
+     ],
+     [
+      -180.1,
+      46.8
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -180.1,
+      46.8
+     ],
+     [
+      -180.1,
+      -5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -180.1,
+      -5
+     ],
+     [
+      -92.7,
+      -5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 260,
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ],
+    "name": "UnderBarrelStep"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": -130,
+    "name": "BarrelRelief1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      92.7,
+      -5
+     ],
+     [
+      92.7,
+      42.3
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     97.2,
+     42.3
+    ],
+    "start": [
+     92.7,
+     42.3
+    ],
+    "end": [
+     97.2,
+     46.8
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      97.2,
+      46.8
+     ],
+     [
+      135.64999999999998,
+      46.8
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      135.64999999999998,
+      46.8
+     ],
+     [
+      135.64999999999998,
+      -5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      135.64999999999998,
+      -5
+     ],
+     [
+      92.7,
+      -5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 260,
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ],
+    "name": "UnderBarrelStep"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -80,
+    "name": "SkinLeftShoulderToolLower"
+   }
+  },
+  {
+   "command": "sketch.spline.control_knots",
+   "params": {
+    "points": [
+     [
+      12,
+      73.99000000000001
+     ],
+     [
+      21.166666666666664,
+      73.99000000000001
+     ],
+     [
+      30.333333333333336,
+      58.54
+     ],
+     [
+      39.5,
+      58.54
+     ]
+    ],
+    "degree": 3,
+    "knots": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.5,
+      58.54
+     ],
+     [
+      134.64999999999998,
+      58.54
+     ],
+     [
+      134.64999999999998,
+      145
+     ],
+     [
+      12,
+      145
+     ],
+     [
+      12,
+      73.99000000000001
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 10,
+    "name": "SkinLeftShoulderToolUpper"
+   }
+  },
+  {
+   "command": "sketch.spline.control_knots",
+   "params": {
+    "points": [
+     [
+      12,
+      127.99
+     ],
+     [
+      21.166666666666664,
+      127.99
+     ],
+     [
+      30.333333333333336,
+      112.53999999999999
+     ],
+     [
+      39.5,
+      112.53999999999999
+     ]
+    ],
+    "degree": 3,
+    "knots": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.5,
+      112.53999999999999
+     ],
+     [
+      134.64999999999998,
+      112.53999999999999
+     ],
+     [
+      134.64999999999998,
+      145
+     ],
+     [
+      12,
+      145
+     ],
+     [
+      12,
+      127.99
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "SkinLeftShoulderToolLower"
+     },
+     {
+      "sketch": "SkinLeftShoulderToolUpper"
+     }
+    ],
+    "operation": "new",
+    "body_name": "SkinLeftShoulderTool",
+    "name": "SkinLeftShoulderTool"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "SkinLeftShoulderTool"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -80,
+    "name": "SkinRightShoulderToolLower"
+   }
+  },
+  {
+   "command": "sketch.spline.control_knots",
+   "params": {
+    "points": [
+     [
+      12,
+      -73.99000000000001
+     ],
+     [
+      21.166666666666664,
+      -73.99000000000001
+     ],
+     [
+      30.333333333333336,
+      -58.54
+     ],
+     [
+      39.5,
+      -58.54
+     ]
+    ],
+    "degree": 3,
+    "knots": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.5,
+      -58.54
+     ],
+     [
+      134.64999999999998,
+      -58.54
+     ],
+     [
+      134.64999999999998,
+      -145
+     ],
+     [
+      12,
+      -145
+     ],
+     [
+      12,
+      -73.99000000000001
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 10,
+    "name": "SkinRightShoulderToolUpper"
+   }
+  },
+  {
+   "command": "sketch.spline.control_knots",
+   "params": {
+    "points": [
+     [
+      12,
+      -127.99
+     ],
+     [
+      21.166666666666664,
+      -127.99
+     ],
+     [
+      30.333333333333336,
+      -112.53999999999999
+     ],
+     [
+      39.5,
+      -112.53999999999999
+     ]
+    ],
+    "degree": 3,
+    "knots": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.5,
+      -112.53999999999999
+     ],
+     [
+      134.64999999999998,
+      -112.53999999999999
+     ],
+     [
+      134.64999999999998,
+      -145
+     ],
+     [
+      12,
+      -145
+     ],
+     [
+      12,
+      -127.99
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "SkinRightShoulderToolLower"
+     },
+     {
+      "sketch": "SkinRightShoulderToolUpper"
+     }
+    ],
+    "operation": "new",
+    "body_name": "SkinRightShoulderTool",
+    "name": "SkinRightShoulderTool"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "SkinRightShoulderTool"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": -173.1,
+    "name": "ClearCavityCrossSection"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -29.799999999999997,
+      -66.06
+     ],
+     [
+      29.799999999999997,
+      -66.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     29.799999999999997,
+     -57.06
+    ],
+    "start": [
+     29.799999999999997,
+     -66.06
+    ],
+    "end": [
+     38.8,
+     -57.06
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      38.8,
+      -57.06
+     ],
+     [
+      38.8,
+      -53.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     59.8,
+     -53.06
+    ],
+    "start": [
+     38.8,
+     -53.06
+    ],
+    "end": [
+     52.48672464595876,
+     -33.37457382742317
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      52.48672464595876,
+      -33.37457382742317
+     ],
+     [
+      104.47376811002945,
+      -14.061018694697738
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     99.25,
+     0
+    ],
+    "start": [
+     104.47376811002945,
+     -14.061018694697738
+    ],
+    "end": [
+     114.25,
+     0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     68,
+     0
+    ],
+    "start": [
+     114.25,
+     0
+    ],
+    "end": [
+     68,
+     46.25
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      68,
+      46.25
+     ],
+     [
+      -68,
+      46.25
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -68,
+     0
+    ],
+    "start": [
+     -68,
+     46.25
+    ],
+    "end": [
+     -114.25,
+     0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -99.25,
+     0
+    ],
+    "start": [
+     -114.25,
+     0
+    ],
+    "end": [
+     -104.47376811002945,
+     -14.061018694697738
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -104.47376811002945,
+      -14.061018694697738
+     ],
+     [
+      -52.48672464595876,
+      -33.37457382742317
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -59.8,
+     -53.06
+    ],
+    "start": [
+     -52.48672464595876,
+     -33.37457382742317
+    ],
+    "end": [
+     -38.8,
+     -53.06
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -38.8,
+      -53.06
+     ],
+     [
+      -38.8,
+      -57.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -29.799999999999997,
+     -57.06
+    ],
+    "start": [
+     -38.8,
+     -57.06
+    ],
+    "end": [
+     -29.799999999999997,
+     -66.06
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 301.75,
+    "operation": "new",
+    "body_name": "ClearCavity",
+    "name": "ClearCavity"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -80,
+    "name": "LinerLeftShoulderToolLower"
+   }
+  },
+  {
+   "command": "sketch.spline.control_knots",
+   "params": {
+    "points": [
+     [
+      12,
+      69.67355432030182
+     ],
+     [
+      21.166666666666664,
+      69.67355432030182
+     ],
+     [
+      30.333333333333336,
+      54.223554320301815
+     ],
+     [
+      39.5,
+      54.223554320301815
+     ]
+    ],
+    "degree": 3,
+    "knots": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.5,
+      54.223554320301815
+     ],
+     [
+      134.64999999999998,
+      54.223554320301815
+     ],
+     [
+      134.64999999999998,
+      145
+     ],
+     [
+      12,
+      145
+     ],
+     [
+      12,
+      69.67355432030182
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 10,
+    "name": "LinerLeftShoulderToolUpper"
+   }
+  },
+  {
+   "command": "sketch.spline.control_knots",
+   "params": {
+    "points": [
+     [
+      12,
+      123.6735543203018
+     ],
+     [
+      21.166666666666664,
+      123.6735543203018
+     ],
+     [
+      30.333333333333336,
+      108.2235543203018
+     ],
+     [
+      39.5,
+      108.2235543203018
+     ]
+    ],
+    "degree": 3,
+    "knots": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.5,
+      108.2235543203018
+     ],
+     [
+      134.64999999999998,
+      108.2235543203018
+     ],
+     [
+      134.64999999999998,
+      145
+     ],
+     [
+      12,
+      145
+     ],
+     [
+      12,
+      123.6735543203018
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "LinerLeftShoulderToolLower"
+     },
+     {
+      "sketch": "LinerLeftShoulderToolUpper"
+     }
+    ],
+    "operation": "new",
+    "body_name": "LinerLeftShoulderTool",
+    "name": "LinerLeftShoulderTool"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ClearCavity",
+    "tools": [
+     "LinerLeftShoulderTool"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -80,
+    "name": "LinerRightShoulderToolLower"
+   }
+  },
+  {
+   "command": "sketch.spline.control_knots",
+   "params": {
+    "points": [
+     [
+      12,
+      -69.67355432030182
+     ],
+     [
+      21.166666666666664,
+      -69.67355432030182
+     ],
+     [
+      30.333333333333336,
+      -54.223554320301815
+     ],
+     [
+      39.5,
+      -54.223554320301815
+     ]
+    ],
+    "degree": 3,
+    "knots": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.5,
+      -54.223554320301815
+     ],
+     [
+      134.64999999999998,
+      -54.223554320301815
+     ],
+     [
+      134.64999999999998,
+      -145
+     ],
+     [
+      12,
+      -145
+     ],
+     [
+      12,
+      -69.67355432030182
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 10,
+    "name": "LinerRightShoulderToolUpper"
+   }
+  },
+  {
+   "command": "sketch.spline.control_knots",
+   "params": {
+    "points": [
+     [
+      12,
+      -123.6735543203018
+     ],
+     [
+      21.166666666666664,
+      -123.6735543203018
+     ],
+     [
+      30.333333333333336,
+      -108.2235543203018
+     ],
+     [
+      39.5,
+      -108.2235543203018
+     ]
+    ],
+    "degree": 3,
+    "knots": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.5,
+      -108.2235543203018
+     ],
+     [
+      134.64999999999998,
+      -108.2235543203018
+     ],
+     [
+      134.64999999999998,
+      -145
+     ],
+     [
+      12,
+      -145
+     ],
+     [
+      12,
+      -123.6735543203018
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "LinerRightShoulderToolLower"
+     },
+     {
+      "sketch": "LinerRightShoulderToolUpper"
+     }
+    ],
+    "operation": "new",
+    "body_name": "LinerRightShoulderTool",
+    "name": "LinerRightShoulderTool"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ClearCavity",
+    "tools": [
+     "LinerRightShoulderTool"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "ClearCavity"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "ExtendedPan"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ExtendedPan"
+    ],
+    "color": "#586466"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanPad0",
+    "base": [
+     -104,
+     -16.5,
+     -68.06
+    ],
+    "radius": 6,
+    "height": 38.56,
+    "operation": "join",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanM30",
+    "base": [
+     -104,
+     -16.5,
+     -69.56
+    ],
+    "radius": 1.7,
+    "height": 40.56,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanToolWell0",
+    "base": [
+     -104,
+     -16.5,
+     -69.56
+    ],
+    "radius": 4.1,
+    "height": 37.56,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanPad1",
+    "base": [
+     -104,
+     16.5,
+     -68.06
+    ],
+    "radius": 6,
+    "height": 38.56,
+    "operation": "join",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanM31",
+    "base": [
+     -104,
+     16.5,
+     -69.56
+    ],
+    "radius": 1.7,
+    "height": 40.56,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanToolWell1",
+    "base": [
+     -104,
+     16.5,
+     -69.56
+    ],
+    "radius": 4.1,
+    "height": 37.56,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanPad2",
+    "base": [
+     104,
+     -16.5,
+     -68.06
+    ],
+    "radius": 6,
+    "height": 38.56,
+    "operation": "join",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanM32",
+    "base": [
+     104,
+     -16.5,
+     -69.56
+    ],
+    "radius": 1.7,
+    "height": 40.56,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanToolWell2",
+    "base": [
+     104,
+     -16.5,
+     -69.56
+    ],
+    "radius": 4.1,
+    "height": 37.56,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanPad3",
+    "base": [
+     104,
+     16.5,
+     -68.06
+    ],
+    "radius": 6,
+    "height": 38.56,
+    "operation": "join",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanM33",
+    "base": [
+     104,
+     16.5,
+     -69.56
+    ],
+    "radius": 1.7,
+    "height": 40.56,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanToolWell3",
+    "base": [
+     104,
+     16.5,
+     -69.56
+    ],
+    "radius": 4.1,
+    "height": 37.56,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -67.36,
+    "name": "OpenLoomGuide-1_-1_0Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -114,
+     -19.2
+    ],
+    "p1": [
+     -102,
+     -16.8
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9.8,
+    "operation": "new",
+    "name": "OpenLoomGuide-1_-1_0",
+    "body_name": "OpenLoomGuide-1_-1_0"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "OpenLoomGuide-1_-1_0"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -67.36,
+    "name": "OpenLoomGuide-1_-1_1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -114,
+     -33.2
+    ],
+    "p1": [
+     -102,
+     -30.8
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9.8,
+    "operation": "new",
+    "name": "OpenLoomGuide-1_-1_1",
+    "body_name": "OpenLoomGuide-1_-1_1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "OpenLoomGuide-1_-1_1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -67.36,
+    "name": "OpenLoomGuide-1_1_0Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -114,
+     16.8
+    ],
+    "p1": [
+     -102,
+     19.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9.8,
+    "operation": "new",
+    "name": "OpenLoomGuide-1_1_0",
+    "body_name": "OpenLoomGuide-1_1_0"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "OpenLoomGuide-1_1_0"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -67.36,
+    "name": "OpenLoomGuide-1_1_1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -114,
+     30.8
+    ],
+    "p1": [
+     -102,
+     33.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9.8,
+    "operation": "new",
+    "name": "OpenLoomGuide-1_1_1",
+    "body_name": "OpenLoomGuide-1_1_1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "OpenLoomGuide-1_1_1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -67.36,
+    "name": "OpenLoomGuide1_-1_0Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     102,
+     -19.2
+    ],
+    "p1": [
+     114,
+     -16.8
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9.8,
+    "operation": "new",
+    "name": "OpenLoomGuide1_-1_0",
+    "body_name": "OpenLoomGuide1_-1_0"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "OpenLoomGuide1_-1_0"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -67.36,
+    "name": "OpenLoomGuide1_-1_1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     102,
+     -33.2
+    ],
+    "p1": [
+     114,
+     -30.8
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9.8,
+    "operation": "new",
+    "name": "OpenLoomGuide1_-1_1",
+    "body_name": "OpenLoomGuide1_-1_1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "OpenLoomGuide1_-1_1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -67.36,
+    "name": "OpenLoomGuide1_1_0Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     102,
+     16.8
+    ],
+    "p1": [
+     114,
+     19.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9.8,
+    "operation": "new",
+    "name": "OpenLoomGuide1_1_0",
+    "body_name": "OpenLoomGuide1_1_0"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "OpenLoomGuide1_1_0"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -67.36,
+    "name": "OpenLoomGuide1_1_1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     102,
+     30.8
+    ],
+    "p1": [
+     114,
+     33.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9.8,
+    "operation": "new",
+    "name": "OpenLoomGuide1_1_1",
+    "body_name": "OpenLoomGuide1_1_1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ExtendedPan",
+    "tools": [
+     "OpenLoomGuide1_1_1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SplitBootBore",
+    "base": [
+     -177.1,
+     -20,
+     -57.6
+    ],
+    "radius": 8.5,
+    "height": 5,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SplitBootBore",
+    "base": [
+     -177.1,
+     20,
+     -57.6
+    ],
+    "radius": 8.5,
+    "height": 5,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SplitBootBore",
+    "base": [
+     127.64999999999998,
+     -20,
+     -57.6
+    ],
+    "radius": 8.5,
+    "height": 5,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SplitBootBore",
+    "base": [
+     127.64999999999998,
+     20,
+     -57.6
+    ],
+    "radius": 8.5,
+    "height": 5,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "PETG-CF study",
+    "density_g_cm3": 1.27,
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "ExtendedPan"
+    ],
+    "material": "PETG-CF study"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ExtendedPan"
+    ],
+    "color": "#687476"
+   }
+  }
+ ]
+}

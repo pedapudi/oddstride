@@ -1,0 +1,192 @@
+{
+ "meta": {
+  "bodies": [
+   "PrintBay"
+  ],
+  "mirror_y": false,
+  "material": "ASA",
+  "process": "FDM",
+  "base_recipe": "parts/chassis_d_tools/bay_stock.json"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "BeneathBayLid",
+    "corner": [
+     -7.049999999999983,
+     -100,
+     103.8
+    ],
+    "length": 123.04999999999998,
+    "width": 200,
+    "height": 10.200000000000003,
+    "operation": "intersect",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 103,
+    "name": "BayLidPocketProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     0,
+     -85
+    ],
+    "p1": [
+     103,
+     85
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 6.6,
+    "operation": "cut",
+    "name": "BayLidPocket",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BayLidM3",
+    "base": [
+     51,
+     0,
+     102
+    ],
+    "radius": 1.65,
+    "height": 12,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SocketLand",
+    "base": [
+     51,
+     0,
+     109
+    ],
+    "radius": 3.1,
+    "height": 5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BayLidM3",
+    "base": [
+     95,
+     0,
+     102
+    ],
+    "radius": 1.65,
+    "height": 12,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SocketLand",
+    "base": [
+     95,
+     0,
+     109
+    ],
+    "radius": 3.1,
+    "height": 5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "PETG-CF study",
+    "density_g_cm3": 1.27,
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "PrintBay"
+    ],
+    "material": "PETG-CF study"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PrintBay"
+    ],
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "ASA",
+    "density_g_cm3": 1.05,
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "PrintBay"
+    ],
+    "material": "ASA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PrintBay"
+    ],
+    "color": "#687476"
+   }
+  }
+ ]
+}

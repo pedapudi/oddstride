@@ -1,0 +1,682 @@
+{
+ "meta": {
+  "bodies": [
+   "DFCore",
+   "DFCoreP_BAT_PLUS",
+   "DFCoreP_OUT_MINUS",
+   "DFCoreF_BRAKE",
+   "DFCoreJ_BAT_MID",
+   "DFCoreP_OUT_PLUS",
+   "DFCoreP_OUT_MINUS_2",
+   "DFCoreF_AUX",
+   "DFCoreJ_ESTOP_SCREW",
+   "DFCoreP_BAT_MINUS",
+   "DFCoreJ_MASTER_PWR_SCREW",
+   "DFCoreJ_BRAKE_DUMP",
+   "DFCoreJ_LINK"
+  ],
+  "mirror_y": false,
+  "material": "Controller PCB",
+  "process": "Reference"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCore",
+    "corner": [
+     -70,
+     -58.0,
+     1
+    ],
+    "length": 130.0,
+    "width": 116.0,
+    "height": 1.6,
+    "operation": "new",
+    "body_name": "DFCore"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCore"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCore"
+    ],
+    "color": "#3c7769"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_HEATSINK_M3_3",
+    "base": [
+     -40.4,
+     -18.650000000000006,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_MOUNT_3",
+    "base": [
+     -66.5,
+     -54.5,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreP_BAT_PLUS",
+    "corner": [
+     -66.5,
+     -36.5,
+     2.6
+    ],
+    "length": 11.0,
+    "width": 11.0,
+    "height": 14.000000000000002,
+    "operation": "new",
+    "body_name": "DFCoreP_BAT_PLUS"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_BAT_PLUS"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_BAT_PLUS"
+    ],
+    "color": "#b3a17d"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_HEATSINK_M3_4",
+    "base": [
+     10.400000000000006,
+     -18.650000000000006,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreP_OUT_MINUS",
+    "corner": [
+     43.0,
+     14.5,
+     2.6
+    ],
+    "length": 11.0,
+    "width": 11.0,
+    "height": 14.000000000000002,
+    "operation": "new",
+    "body_name": "DFCoreP_OUT_MINUS"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_OUT_MINUS"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_OUT_MINUS"
+    ],
+    "color": "#b3a17d"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreF_BRAKE",
+    "corner": [
+     -23.65,
+     35.65,
+     2.6
+    ],
+    "length": 5.299999999999997,
+    "width": 19.200000000000003,
+    "height": 19.0,
+    "operation": "new",
+    "body_name": "DFCoreF_BRAKE"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreF_BRAKE"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreF_BRAKE"
+    ],
+    "color": "#c87e43"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_MOUNT_2",
+    "base": [
+     32.099999999999994,
+     32.2,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreJ_BAT_MID",
+    "corner": [
+     -60.0,
+     -57.39999999999999,
+     2.6
+    ],
+    "length": 6.0,
+    "width": 7.199999999999989,
+    "height": 10.5,
+    "operation": "new",
+    "body_name": "DFCoreJ_BAT_MID"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_BAT_MID"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_BAT_MID"
+    ],
+    "color": "#719387"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreP_OUT_PLUS",
+    "corner": [
+     43.0,
+     37.5,
+     2.6
+    ],
+    "length": 11.0,
+    "width": 11.0,
+    "height": 14.000000000000002,
+    "operation": "new",
+    "body_name": "DFCoreP_OUT_PLUS"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_OUT_PLUS"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_OUT_PLUS"
+    ],
+    "color": "#b3a17d"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_MOUNT_4",
+    "base": [
+     20.5,
+     -54.5,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_HEATSINK_M3_1",
+    "base": [
+     -40.4,
+     29.65,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_MOUNT_5",
+    "base": [
+     -26.5,
+     -54.5,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreP_OUT_MINUS_2",
+    "corner": [
+     43.0,
+     -8.5,
+     2.6
+    ],
+    "length": 11.0,
+    "width": 11.0,
+    "height": 14.000000000000002,
+    "operation": "new",
+    "body_name": "DFCoreP_OUT_MINUS_2"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_OUT_MINUS_2"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_OUT_MINUS_2"
+    ],
+    "color": "#b3a17d"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreF_AUX",
+    "corner": [
+     24.799999999999997,
+     -40.599999999999994,
+     2.6
+    ],
+    "length": 5.300000000000011,
+    "width": 19.19999999999999,
+    "height": 19.0,
+    "operation": "new",
+    "body_name": "DFCoreF_AUX"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreF_AUX"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreF_AUX"
+    ],
+    "color": "#c87e43"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreJ_ESTOP_SCREW",
+    "corner": [
+     -51.0,
+     -57.39999999999999,
+     2.6
+    ],
+    "length": 6.0,
+    "width": 7.199999999999989,
+    "height": 10.5,
+    "operation": "new",
+    "body_name": "DFCoreJ_ESTOP_SCREW"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_ESTOP_SCREW"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_ESTOP_SCREW"
+    ],
+    "color": "#719387"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_MOUNT_6",
+    "base": [
+     -33.5,
+     54.5,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_MOUNT_7",
+    "base": [
+     33.7,
+     -15.799999999999997,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_MOUNT_1",
+    "base": [
+     -66.5,
+     54.5,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreP_BAT_MINUS",
+    "corner": [
+     -66.5,
+     8.5,
+     2.6
+    ],
+    "length": 11.0,
+    "width": 11.0,
+    "height": 14.000000000000002,
+    "operation": "new",
+    "body_name": "DFCoreP_BAT_MINUS"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_BAT_MINUS"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreP_BAT_MINUS"
+    ],
+    "color": "#b3a17d"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_MOUNT_8",
+    "base": [
+     32.900000000000006,
+     8.5,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreJ_MASTER_PWR_SCREW",
+    "corner": [
+     -8.5,
+     -57.39999999999999,
+     2.6
+    ],
+    "length": 6.0,
+    "width": 7.199999999999989,
+    "height": 10.5,
+    "operation": "new",
+    "body_name": "DFCoreJ_MASTER_PWR_SCREW"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_MASTER_PWR_SCREW"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_MASTER_PWR_SCREW"
+    ],
+    "color": "#719387"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFCoreH_HEATSINK_M3_2",
+    "base": [
+     10.400000000000006,
+     29.65,
+     0.85
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFCore"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreJ_BRAKE_DUMP",
+    "corner": [
+     -66.5,
+     34.0,
+     2.6
+    ],
+    "length": 8.0,
+    "width": 11.0,
+    "height": 10.5,
+    "operation": "new",
+    "body_name": "DFCoreJ_BRAKE_DUMP"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_BRAKE_DUMP"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_BRAKE_DUMP"
+    ],
+    "color": "#719387"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFCoreJ_LINK",
+    "corner": [
+     46.39999999999999,
+     -57.099999999999994,
+     2.6
+    ],
+    "length": 12.799999999999997,
+    "width": 34.8,
+    "height": 11.0,
+    "operation": "new",
+    "body_name": "DFCoreJ_LINK"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_LINK"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFCoreJ_LINK"
+    ],
+    "color": "#e4ded0"
+   }
+  }
+ ]
+}

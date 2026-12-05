@@ -87,3 +87,17 @@ STATUS 21:07 Milestone: narrowed knee slot adopted and installed; knee-range swe
 STATUS 21:36 One-cover layout built (H 43, cover +5.5/+7 mm); gate NOT passed: fuse corners overlap cover shoulder 1.4-1.5 mm, 8 breakout holes unsupported; awaiting decisions.
 STATUS 21:42 Quote shop files first drop ready: tinfox/solidcraft/releases/quote-frames/ (README.md form sheet, DXF in mm; deck and tray follow after re-gate).
 STATUS 22:16 Integration pass done on both frames (H 63 body): 698 poses 0 collisions, min gap 1.20 mm; findings: frame A deck-to-bar screws blocked by logic board, printed stop block 18.2 MPa > 15.
+
+## 2026-12-05 · Chassis D promoted
+
+Chassis D is the default body for `./assemble.py all` and `./assemble.py --lite all`. The native shared outputs are `build/asm_D/tinfox.sc` and `build/asm_lite_D/tinfox.sc`. Its common CNC end frames, folded spine and bridge, printed enclosure and integrated harness guides are now named shared recipes. The A and B body definitions in `frames/` and their part sources are superseded for the default build and remain available through explicit frame selection.
+
+The 698-pose shared sweep has zero moving overlaps and a 1.345 mm leg-to-body minimum. Standing checks found two fixed-body clashes, and connector access with stock hip carriers remains open. [Phase 2 report](REPORT.md#phase-2-chassis-d) · [Quote pack](releases/quote-chassisD/README.md) · [Studio view](renders/chassisD_studio.png)
+
+## 2026-12-05 · Chassis D fit and harness checks closed
+
+One machined hip-carrier design now serves all four corners. Its window-section stress was 31.5 MPa at peak load, compared with 39.0 MPa for stock under the same sectional calculation. The chassis, rack and PCB fits are clear at standing. The 698-pose leg sweep has zero overlaps with a 1.345 mm leg-to-body minimum. The 701-pose harness checks and all 20 standing plug withdrawals passed. The quote includes the common carrier STEP and corrected crown, door and rack STLs. [Phase 2 report](REPORT.md#phase-2-chassis-d) · [Quote pack](releases/quote-chassisD/README.md)
+
+## 2026-12-05 · Motor plug withdrawal margin
+
+The revised rear-right knee power route gives 0.911 mm withdrawal clearance. All 20 plugs clear the 0.800 mm tolerance allowance, and the 698-pose harness sweep has zero rule failures. [Phase 2 report](REPORT.md#phase-2-chassis-d)

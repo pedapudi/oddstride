@@ -1,0 +1,402 @@
+{
+ "meta": {
+  "bodies": [
+   "BrakePackBridge"
+  ],
+  "mirror_y": false,
+  "material": "5052-H32, 3.175 mm",
+  "process": "Laser and brake"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 44.05,
+    "name": "BrakePackBridgeProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -131.65,
+      -80
+     ],
+     [
+      -82,
+      -80
+     ],
+     [
+      -82,
+      80
+     ],
+     [
+      -131.65,
+      80
+     ],
+     [
+      -131.65,
+      -80
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3.175,
+    "operation": "new",
+    "body_name": "BrakePackBridge",
+    "name": "BrakePackBridge"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": -23.5,
+    "name": "BridgeTongueProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -83,
+      -44.05
+     ],
+     [
+      -80,
+      -44.05
+     ],
+     [
+      -80,
+      5.5
+     ],
+     [
+      -61,
+      5.5
+     ],
+     [
+      -61,
+      2.325
+     ],
+     [
+      -76.825,
+      2.325
+     ],
+     [
+      -76.825,
+      -47.225
+     ],
+     [
+      -83,
+      -47.225
+     ],
+     [
+      -83,
+      -44.05
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 47,
+    "operation": "new",
+    "body_name": "BridgeTongue",
+    "name": "BridgeTongue"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "BrakePackBridge",
+    "tools": [
+     "BridgeTongue"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ReceiverM4",
+    "base": [
+     -116.5,
+     -54.2,
+     43.8
+    ],
+    "radius": 2.2,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ReceiverM4",
+    "base": [
+     -116.5,
+     54.2,
+     43.8
+    ],
+    "radius": 2.2,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ReceiverM4",
+    "base": [
+     -91.5,
+     -54.2,
+     43.8
+    ],
+    "radius": 2.2,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ReceiverM4",
+    "base": [
+     -91.5,
+     54.2,
+     43.8
+    ],
+    "radius": 2.2,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BridgeM4",
+    "base": [
+     -74,
+     -13,
+     -6.5
+    ],
+    "radius": 2.2,
+    "height": 5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BridgeM4",
+    "base": [
+     -74,
+     13,
+     -6.5
+    ],
+    "radius": 2.2,
+    "height": 5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BridgeM4",
+    "base": [
+     -64,
+     -13,
+     -6.5
+    ],
+    "radius": 2.2,
+    "height": 5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BridgeM4",
+    "base": [
+     -64,
+     13,
+     -6.5
+    ],
+    "radius": 2.2,
+    "height": 5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "BrakePackBridge"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BrakePackBridge"
+    ],
+    "color": "#c4a06e"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "RailSupport-1",
+    "corner": [
+     -82.25,
+     -77.7,
+     44.05
+    ],
+    "length": 19.4,
+    "width": 47.0,
+    "height": 3.1750000000000043,
+    "operation": "new",
+    "body_name": "RailSupport-1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "BrakePackBridge",
+    "tools": [
+     "RailSupport-1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "RailSupport+1",
+    "corner": [
+     -82.25,
+     30.700000000000003,
+     44.05
+    ],
+    "length": 19.4,
+    "width": 47.0,
+    "height": 3.1750000000000043,
+    "operation": "new",
+    "body_name": "RailSupport+1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "BrakePackBridge",
+    "tools": [
+     "RailSupport+1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "BrakePackBridge"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BrakePackBridge"
+    ],
+    "color": "#c4a06e"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "GatePinSeat",
+    "base": [
+     -129.39999999999998,
+     -54.2,
+     44.25
+    ],
+    "radius": 0.85,
+    "height": 3.4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "GatePinSeat",
+    "base": [
+     -129.39999999999998,
+     54.2,
+     44.25
+    ],
+    "radius": 0.85,
+    "height": 3.4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakePackBridge"
+    ]
+   }
+  }
+ ]
+}

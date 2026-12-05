@@ -1,0 +1,136 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Shoulder",
+    "expression": "9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "DetailRadius",
+    "expression": "4.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EdgeBreak",
+    "expression": "0.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Wall",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "RecessFloor",
+    "expression": "43.89 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LidarSeat",
+    "expression": "121.29000000000002 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BayApex",
+    "expression": "112 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CrownRadius",
+    "expression": "1400 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 98,
+    "name": "PrintBayProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -6.049999999999983,
+     -97.4
+    ],
+    "p1": [
+     115,
+     97.4
+    ],
+    "radius": "2 * Shoulder - 0 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "BayApex - 96 mm",
+    "operation": "new",
+    "name": "PrintBay",
+    "body_name": "PrintBay"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PrintBayCrownTool",
+    "base": [
+     -9.049999999999983,
+     0,
+     "BayApex - CrownRadius"
+    ],
+    "radius": "CrownRadius - 0 mm",
+    "height": 127.04999999999998,
+    "axis": "X",
+    "operation": "new",
+    "body_name": "PrintBayCrownTool"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "PrintBay",
+    "tools": [
+     "PrintBayCrownTool"
+    ],
+    "operation": "intersect"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "PrintBay",
+    "faces": [
+     [
+      54.47500000000001,
+      0,
+      112
+     ]
+    ],
+    "radius": "Shoulder - 0 mm",
+    "name": "PrintBayContinuousShoulder"
+   }
+  }
+ ]
+}

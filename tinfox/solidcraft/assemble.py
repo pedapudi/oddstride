@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Generate and build the Tinfox assemblies from the built part designs.
 
-  ./assemble.py groups          rigid groups (one design per moving link) -> build/asm/*.sc
-  ./assemble.py leg             front-left leg on the front end frame      -> build/asm/leg.sc
-  ./assemble.py tinfox          whole robot with 12 driven joints          -> build/asm/tinfox.sc
-  ./assemble.py sim             tree version with mimic joints for URDF     -> build/asm/tinfox_sim.sc
+  ./assemble.py groups          rigid groups (one design per moving link) -> build/asm_D/*.sc
+  ./assemble.py leg             front-left leg on the front end frame      -> build/asm_D/leg.sc
+  ./assemble.py tinfox          whole robot with 12 driven joints          -> build/asm_D/tinfox.sc
+  ./assemble.py sim             tree version with mimic joints for URDF     -> build/asm_D/tinfox_sim.sc
   ./assemble.py export          export/urdf/tinfox.urdf and export/mjcf/tinfox.xml
   ./assemble.py all
   ./assemble.py --frame=A all   the same robot on the frame A body (frames/A.json) -> build/asm_A/
-  TINFOX_ASM_TAG=x ./assemble.py ...   write to build/asm_x/ instead (private folder for an agent)
-  ./assemble.py --lite all      same without bearings, spacers and sleeves -> build/asm_lite/
+  ./assemble.py --frame=B all   superseded frame B body -> build/asm/
+  TINFOX_ASM_TAG=x ./assemble.py ...   write to build/asm_D_x/ (private output)
+  ./assemble.py --lite all      same without bearings, spacers and sleeves -> build/asm_lite_D/
                                 (their line-to-line fits read as contact in mesh-based motion checks)
 
 Each rigid group is a design that links its parts (and purchased parts) in place. The
@@ -26,7 +27,7 @@ LITE = "--lite" in sys.argv          # leave out bearings, spacers and sleeves (
 if LITE:
     sys.argv.remove("--lite")
 import os
-FRAME = "B"                          # body frame variant: frames/<FRAME>.json lists the body parts
+FRAME = "D"                          # body frame variant: frames/<FRAME>.json lists the body parts
 for a in list(sys.argv):
     if a.startswith("--frame="):
         FRAME = a.split("=", 1)[1].upper(); sys.argv.remove(a)
@@ -78,16 +79,18 @@ def apply(R, v):
 
 # ---------- running scripts ----------
 def run(name, commands, save, outs=(), results=False):
-    (ROOT / "assemblies").mkdir(exist_ok=True)
-    script = ROOT / ("scratch" if (LITE or TAG) else "assemblies") / f"{name}{'-lite' if LITE else ''}{'-' + FRAME if FRAME != 'B' else ''}{'-' + TAG if TAG else ''}.json"
+    generated = ASM / "recipes" if FRAME == "D" else ROOT / "scratch"
+    script_dir = generated if (LITE or TAG) else ROOT / "assemblies"
+    script_dir.mkdir(parents=True, exist_ok=True)
+    script = script_dir / f"{name}{'-lite' if LITE else ''}{'-' + FRAME if FRAME != 'B' else ''}{'-' + TAG if TAG else ''}.json"
     script.write_text(json.dumps({"commands": commands}, indent=1))
     args = [SC, "run", str(script), "--quiet", "--save", str(save)]
     for o in outs:
         args += ["--out", str(o)]
     jout = None
     if results:
-        jout = ROOT / "scratch" / f"{name}{'-' + FRAME if FRAME != 'B' else ''}{'-' + TAG if TAG else ''}-results.json"
-        jout.parent.mkdir(exist_ok=True)
+        jout = generated / f"{name}{'-' + FRAME if FRAME != 'B' else ''}{'-' + TAG if TAG else ''}-results.json"
+        jout.parent.mkdir(parents=True, exist_ok=True)
         args += ["--results", "--json-out", str(jout)]
     t = time.time()
     r = subprocess.run(["bash", "-c", f"ulimit -v {MEM_KB}; exec \"$@\"", "sc"] + args,
@@ -125,25 +128,26 @@ def insert(part, name=None, m=None, reuse=False):
 MOTOR = "rs02_envelope"   # canonical frame: axis Z, mounting/output face at z = 0 facing +Z
 
 
-def group_roll_fixed():
+def group_roll_fixed(motor=None):
     hx0, w, gap = P["hx0"], P["brg_w"], P["brg_gap"]
     Rx = rot("y", 90)            # canonical +Z -> +x
     return [insert("roll_housing"), insert("roll_retainer"),
             insert("brg_6810", "RollBrgA", mat(Rx, (hx0, 0, 0))),
             insert("brg_6810", "RollBrgB", mat(Rx, (hx0 + w + gap, 0, 0)), reuse=True),
-            insert(MOTOR, "RollMotor", mat(Rx, (P["mface"], 0, 0)))]
+            motor or insert(MOTOR, "RollMotor", mat(Rx, (P["mface"], 0, 0)))]
 
 
-def group_carrier():
-    return [insert("carrier"), insert("roll_stock"),
-            insert(MOTOR, "HipMotor", mat(rot("x", -90), (0, 0, 0)))]   # +Z -> +y, face at y = 0
+def group_carrier(motor=None):
+    carrier = "chassis_d_carrier" if FRAME == "D" else "carrier"
+    return [insert(carrier), insert("roll_stock"),
+            motor or insert(MOTOR, "HipMotor", mat(rot("x", -90), (0, 0, 0)))]   # +Z -> +y, face at y = 0
 
 
 def sfx(s):
     return "" if s > 0 else "_R"
 
 
-def group_thigh(s):
+def group_thigh(s, motor=None):
     # +Z -> +y (left) or -y (right); the motor is first clocked about its own axis (200 deg left,
     # 80 deg right: multiples of the 40 deg stator pitch) so its two connectors sit at the thigh's
     # cable ports (about 120 and 300 deg) and a short cable stub clears the carrier at self-right.
@@ -153,7 +157,7 @@ def group_thigh(s):
     plates = [insert("thigh_fork_plate" + sfx(s), "ForkPlateInner"),
               insert("thigh_fork_plate" + sfx(s), "ForkPlateOuter", mat(I3, (0, s * 39.0, 0)), reuse=True)]
     return plates + [insert("thigh_inner" + sfx(s)), ring, insert("thigh_outer" + sfx(s)), insert("knee_stock" + sfx(s)),
-            insert(MOTOR, "KneeMotor", mat(R, (0, s * P["knee_motor_face_y"], 0)))]
+            motor or insert(MOTOR, "KneeMotor", mat(R, (0, s * P["knee_motor_face_y"], 0)))]
 
 
 def group_crank(s):
@@ -178,15 +182,23 @@ def group_shin(s):
             insert("pivot_sleeve" + sfx(s), "RockerPivotSleeve", mat(I3, (0, 0, P["knee_z"])))]
 
 
+FRAME_LAYOUT = json.loads((ROOT / "frames" / f"{FRAME}.json").read_text())
+# Lite uses the standard rigid actuator envelopes. The harness check uses
+# the full vendor solids and the per-corner mounting registers below.
+INSTALLED_ACTUATORS = FRAME_LAYOUT.get("actuators") if not LITE else None
+
+
 def group_body():
     """Body parts come from frames/<FRAME>.json: [{"part": name, "name": optional, "matrix": optional 12 numbers,
     "rot_z_deg": optional, "reuse": optional}]. Shared parts (head, bay, packs) are listed in both files."""
     cmds = []
-    for e in json.loads((ROOT / "frames" / f"{FRAME}.json").read_text())["parts"]:
+    for e in FRAME_LAYOUT["parts"]:
         m = e.get("matrix")
         if m is None and e.get("rot_z_deg"):
             m = mat(rot("z", e["rot_z_deg"]))
-        cmds.append(insert(e["part"], e.get("name"), m, reuse=e.get("reuse", False)))
+        # Independent occurrence IDs keep lite-body instances selectable in fastcheck.
+        reuse = e.get("reuse", False) and (FRAME != "D" or not LITE)
+        cmds.append(insert(e["part"], e.get("name"), m, reuse=reuse))
     return cmds
 
 
@@ -198,14 +210,36 @@ GROUPS = {"roll_fixed": group_roll_fixed, "carrier_group": group_carrier,
           "body_group": group_body}
 
 
+def installed_actuator_groups():
+    """Place the vendor motor at the specified mounting register on each link."""
+    layout = INSTALLED_ACTUATORS
+    if layout is None:
+        return
+    for leg, mounts in layout["mounts"].items():
+        def motor(role):
+            return insert(layout["part"], role.title() + "Motor", mounts[role])
+
+        side = -1 if leg.endswith("R") else 1
+        yield "roll_fixed", leg, group_roll_fixed(motor("roll"))
+        yield "carrier_group", leg, group_carrier(motor("hip"))
+        yield "thigh_group" + sfx(side), leg, group_thigh(side, motor("knee"))
+
+
 def build_groups(only=None):
     ASM.mkdir(parents=True, exist_ok=True)
     for name, fn in GROUPS.items():
+        if (INSTALLED_ACTUATORS and
+                name in ("roll_fixed", "carrier_group", "thigh_group", "thigh_group_R")):
+            continue
         if only and name not in only:
             continue
         cmds = [c for c in fn() if c]
         if cmds:
             run(name, cmds, ASM / f"{name}.sc")
+    for name, leg, commands in installed_actuator_groups():
+        placed_name = f"{name}_{leg}"
+        if not only or name in only or placed_name in only:
+            run(placed_name, [c for c in commands if c], ASM / f"{placed_name}.sc")
 
 
 # ---------- top-level assemblies ----------
@@ -229,9 +263,10 @@ def leg_commands(leg, ground, loop=True):
         p = {"path": str(ASM / f"{group}.sc"), "name": name, "matrix": m}
         c.append({"command": "component.insert_design", "params": p})
 
-    ins("roll_fixed", f"{leg}_rollfixed", mat(Rroll, hip))
-    ins("carrier_group", f"{leg}_carrier", mat(Rroll, hip))
-    ins("thigh_group" + r, f"{leg}_thigh", T)
+    mount_suffix = f"_{leg}" if INSTALLED_ACTUATORS else ""
+    ins("roll_fixed" + mount_suffix, f"{leg}_rollfixed", mat(Rroll, hip))
+    ins("carrier_group" + mount_suffix, f"{leg}_carrier", mat(Rroll, hip))
+    ins("thigh_group" + r + mount_suffix, f"{leg}_thigh", T)
     ins("crank_group" + r, f"{leg}_crank", T)
     ins("rod_group" + r, f"{leg}_rod", T)
     ins("shin_group" + r, f"{leg}_shin", T)
@@ -278,7 +313,8 @@ def pose_commands(leg, pose=NOMINAL, limits=True):
 
 
 def build_leg():
-    c = [{"command": "component.insert_design", "params": {"path": str(BUILD / "end_frame.sc"), "name": "Frame"}},
+    frame_part = "chassis_d_end_frame" if FRAME == "D" else "end_frame"
+    c = [insert(frame_part, "Frame"),
          {"command": "occurrence.ground", "params": {"occurrence": "Frame:1", "grounded": True}}]
     c += leg_commands("FL", "Frame:1") + pose_commands("FL")
     c.append({"command": "joint.list", "params": {"summary": True}})

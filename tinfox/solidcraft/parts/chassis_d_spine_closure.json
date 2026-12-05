@@ -1,0 +1,526 @@
+{
+ "meta": {
+  "bodies": [
+   "BrakeClosure"
+  ],
+  "mirror_y": false,
+  "material": "5052-H32, 2.5 mm",
+  "process": "Laser and brake"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": -25,
+    "name": "BrakeClosureProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -132.45,
+      29.5
+     ],
+     [
+      132.45,
+      29.5
+     ],
+     [
+      132.45,
+      5.5
+     ],
+     [
+      129.95,
+      5.5
+     ],
+     [
+      129.95,
+      27.0
+     ],
+     [
+      -129.95,
+      27.0
+     ],
+     [
+      -129.95,
+      5.5
+     ],
+     [
+      -132.45,
+      5.5
+     ],
+     [
+      -132.45,
+      29.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 50,
+    "operation": "new",
+    "body_name": "BrakeClosure",
+    "name": "BrakeClosure"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameM4",
+    "base": [
+     -133.45,
+     -13,
+     -22.5
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameM4",
+    "base": [
+     -133.45,
+     -13,
+     -12.0
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameM4",
+    "base": [
+     -133.45,
+     13,
+     -22.5
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameM4",
+    "base": [
+     -133.45,
+     13,
+     -12.0
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameM4",
+    "base": [
+     129.45,
+     -13,
+     -22.5
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameM4",
+    "base": [
+     129.45,
+     -13,
+     -12.0
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameM4",
+    "base": [
+     129.45,
+     13,
+     -22.5
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameM4",
+    "base": [
+     129.45,
+     13,
+     -12.0
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LocatingDowel",
+    "base": [
+     -133.45,
+     -20,
+     -17.5
+    ],
+    "radius": 2.05,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LocatingDowel",
+    "base": [
+     -133.45,
+     20,
+     -17.5
+    ],
+    "radius": 2.05,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LocatingDowel",
+    "base": [
+     129.45,
+     -20,
+     -17.5
+    ],
+    "radius": 2.05,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LocatingDowel",
+    "base": [
+     129.45,
+     20,
+     -17.5
+    ],
+    "radius": 2.05,
+    "height": 4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanNutSeat",
+    "base": [
+     -104,
+     -16.5,
+     -30.0
+    ],
+    "radius": 2.1,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanNutSeat",
+    "base": [
+     -104,
+     16.5,
+     -30.0
+    ],
+    "radius": 2.1,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanNutSeat",
+    "base": [
+     104,
+     -16.5,
+     -30.0
+    ],
+    "radius": 2.1,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PanNutSeat",
+    "base": [
+     104,
+     16.5,
+     -30.0
+    ],
+    "radius": 2.1,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BreakoutM3Pem",
+    "base": [
+     -5.7,
+     -16.5,
+     -30.0
+    ],
+    "radius": 2,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BreakoutM3Pem",
+    "base": [
+     -5.7,
+     16.5,
+     -30.0
+    ],
+    "radius": 2,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BreakoutM3Pem",
+    "base": [
+     -89.3,
+     -16.5,
+     -30.0
+    ],
+    "radius": 2,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BreakoutM3Pem",
+    "base": [
+     -89.3,
+     16.5,
+     -30.0
+    ],
+    "radius": 2,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BreakoutM3Pem",
+    "base": [
+     5.7,
+     -16.5,
+     -30.0
+    ],
+    "radius": 2,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BreakoutM3Pem",
+    "base": [
+     5.7,
+     16.5,
+     -30.0
+    ],
+    "radius": 2,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BreakoutM3Pem",
+    "base": [
+     89.3,
+     -16.5,
+     -30.0
+    ],
+    "radius": 2,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BreakoutM3Pem",
+    "base": [
+     89.3,
+     16.5,
+     -30.0
+    ],
+    "radius": 2,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeClosure"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "BrakeClosure"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BrakeClosure"
+    ],
+    "color": "#c4a06e"
+   }
+  }
+ ]
+}

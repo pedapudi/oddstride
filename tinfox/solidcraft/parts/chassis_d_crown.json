@@ -1,0 +1,2152 @@
+{
+ "meta": {
+  "bodies": [
+   "CrownWithTail"
+  ],
+  "mirror_y": false,
+  "material": "ASA",
+  "process": "FDM",
+  "dependencies": [
+   "parts/chassis_d_tools/chassis_d_tool_frtop.json",
+   "parts/chassis_d_tools/chassis_d_tool_rrtop.json"
+  ],
+  "base_recipe": "parts/chassis_d_tools/crown_stock.json"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": 62.9,
+    "name": "CoverRevealProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -82.45,
+     -44.650000000000006
+    ],
+    "p1": [
+     67.95,
+     -0.3
+    ],
+    "radius": 3.45
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 68.5,
+    "operation": "cut",
+    "name": "CoverReveal",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "MetalRailLand",
+    "corner": [
+     -82.5,
+     -78.1,
+     43.8
+    ],
+    "length": 19.9,
+    "width": 47.8,
+    "height": 4.200000000000003,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "MetalRailLand",
+    "corner": [
+     -82.5,
+     30.3,
+     43.8
+    ],
+    "length": 19.9,
+    "width": 47.8,
+    "height": 4.200000000000003,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "Jamb0_0",
+    "corner": [
+     -86.5,
+     107.58455104496326,
+     9.5
+    ],
+    "length": 10.099999999999994,
+    "width": 5.618738314827397,
+    "height": 7.0,
+    "operation": "new",
+    "body_name": "Jamb0_0"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "Jamb0_0"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "JambM3Pilot",
+    "base": [
+     -78.4,
+     106.98455104496327,
+     13.0
+    ],
+    "radius": 1.25,
+    "height": 6.618738314827382,
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "Jamb0_1",
+    "corner": [
+     -86.5,
+     95.61498068736603,
+     28.5
+    ],
+    "length": 10.099999999999994,
+    "width": 7.522467142313815,
+    "height": 7.0,
+    "operation": "new",
+    "body_name": "Jamb0_1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "Jamb0_1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "JambM3Pilot",
+    "base": [
+     -78.4,
+     95.01498068736603,
+     32.0
+    ],
+    "radius": 1.25,
+    "height": 8.5224671423138,
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "Jamb1_0",
+    "corner": [
+     61.8,
+     107.58455104496326,
+     9.5
+    ],
+    "length": 10.200000000000003,
+    "width": 5.618738314827397,
+    "height": 7.0,
+    "operation": "new",
+    "body_name": "Jamb1_0"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "Jamb1_0"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "JambM3Pilot",
+    "base": [
+     63.8,
+     106.98455104496327,
+     13.0
+    ],
+    "radius": 1.25,
+    "height": 6.618738314827382,
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "Jamb1_1",
+    "corner": [
+     61.8,
+     95.61498068736603,
+     28.5
+    ],
+    "length": 10.200000000000003,
+    "width": 7.522467142313815,
+    "height": 7.0,
+    "operation": "new",
+    "body_name": "Jamb1_1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "Jamb1_1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "JambM3Pilot",
+    "base": [
+     63.8,
+     95.01498068736603,
+     32.0
+    ],
+    "radius": 1.25,
+    "height": 8.5224671423138,
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "ASA",
+    "density_g_cm3": 1.05,
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "CrownWithTail"
+    ],
+    "material": "ASA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CrownWithTail"
+    ],
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "AftLinkRiser",
+    "corner": [
+     -24.0,
+     -84.0,
+     18.0
+    ],
+    "length": 14.0,
+    "width": 14.200000000000003,
+    "height": 35.0,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "Path_PdnLinkFixed"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      13.7,
+      90.46000000000001,
+      58.25
+     ],
+     [
+      13.7,
+      97.4175,
+      58.25
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc3d",
+   "params": {
+    "start": [
+     13.7,
+     97.4175,
+     58.25
+    ],
+    "end": [
+     -0.8825000000000021,
+     112.0,
+     58.25
+    ],
+    "through": [
+     9.428884636652828,
+     107.72888463665284,
+     58.25
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -0.8825000000000021,
+      112.0,
+      58.25
+     ],
+     [
+      -2.4174999999999986,
+      112.0,
+      58.25
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc3d",
+   "params": {
+    "start": [
+     -2.4174999999999986,
+     112.0,
+     58.25
+    ],
+    "end": [
+     -17.0,
+     97.4175,
+     58.25
+    ],
+    "through": [
+     -12.728884636652829,
+     107.72888463665284,
+     58.25
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -17.0,
+      97.4175,
+      58.25
+     ],
+     [
+      -17.0,
+      -59.0,
+      58.25
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc3d",
+   "params": {
+    "start": [
+     -17.0,
+     -59.0,
+     58.25
+    ],
+    "end": [
+     -17.0,
+     -77.0,
+     40.25
+    ],
+    "through": [
+     -17.0,
+     -71.72792206135786,
+     52.97792206135786
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -17.0,
+      -77.0,
+      40.25
+     ],
+     [
+      -17.0,
+      -77.0,
+      26.099999999999994
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc3d",
+   "params": {
+    "start": [
+     -17.0,
+     -77.0,
+     26.099999999999994
+    ],
+    "end": [
+     0.9999999999999964,
+     -77.0,
+     8.1
+    ],
+    "through": [
+     -11.727922061357857,
+     -77.0,
+     13.372077938642143
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      0.9999999999999964,
+      -77.0,
+      8.1
+     ],
+     [
+      73.78249999999998,
+      -77.0,
+      8.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc3d",
+   "params": {
+    "start": [
+     73.78249999999998,
+     -77.0,
+     8.1
+    ],
+    "end": [
+     91.49999999999999,
+     -59.2825,
+     8.1
+    ],
+    "through": [
+     86.31066439567265,
+     -71.81066439567266,
+     8.1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      91.49999999999999,
+      -59.2825,
+      8.1
+     ],
+     [
+      91.49999999999999,
+      -56.99000000000001,
+      8.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc3d",
+   "params": {
+    "start": [
+     91.49999999999999,
+     -56.99000000000001,
+     8.1
+    ],
+    "end": [
+     74.20999999999998,
+     -39.7,
+     8.1
+    ],
+    "through": [
+     86.4358762467154,
+     -44.76412375328459,
+     8.1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      74.20999999999998,
+      -39.7,
+      8.1
+     ],
+     [
+      73.29999999999998,
+      -39.7,
+      8.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "Path_PdnLinkFixed",
+    "path": [
+     "w1",
+     "w2",
+     "w3",
+     "w4",
+     "w5",
+     "w6",
+     "w7",
+     "w8",
+     "w9",
+     "w10",
+     "w11",
+     "w12",
+     "w13"
+    ],
+    "diameter": 13.3,
+    "body_name": "PdnLinkFixed",
+    "name": "PdnLinkFixed"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "PdnLinkFixed"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 40.0,
+    "name": "DataExit1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     54.205,
+     35.205
+    ],
+    "p1": [
+     78.205,
+     43.605000000000004
+    ],
+    "radius": 3.2
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 11.0,
+    "operation": "cut",
+    "name": "DataExit1",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 40.0,
+    "name": "DataExit2Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     54.205,
+     10.254999999999999
+    ],
+    "p1": [
+     78.205,
+     18.654999999999998
+    ],
+    "radius": 3.2
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 11.0,
+    "operation": "cut",
+    "name": "DataExit2",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 40.0,
+    "name": "DataExit3Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     52.900000000000006,
+     -6.8950000000000005
+    ],
+    "p1": [
+     76.9,
+     1.505
+    ],
+    "radius": 3.2
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 11.0,
+    "operation": "cut",
+    "name": "DataExit3",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 40.0,
+    "name": "DataExit4Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     54.599999999999994,
+     -31.844999999999995
+    ],
+    "p1": [
+     78.6,
+     -23.444999999999997
+    ],
+    "radius": 3.2
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 11.0,
+    "operation": "cut",
+    "name": "DataExit4",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "OuterAccessSegmentRight0",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      34.60623892592502
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      60.09999999999999,
+      -31.794999999999998
+     ],
+     [
+      58.81021282954494,
+      -31.5891668442465
+     ],
+     [
+      57.667219871743875,
+      -31.006782843653944
+     ],
+     [
+      57.17127273136145,
+      -30.584823060365515
+     ],
+     [
+      56.40232292461826,
+      -29.529060573919114
+     ],
+     [
+      56.000170487216366,
+      -28.286405492985715
+     ],
+     [
+      56.000170487216366,
+      -27.003594507014277
+     ],
+     [
+      56.15098411696485,
+      -26.37013663639587
+     ],
+     [
+      56.74257947334395,
+      -25.205691202986234
+     ],
+     [
+      57.667219871743875,
+      -24.283217156346048
+     ],
+     [
+      58.81021282954494,
+      -23.700833155753493
+     ],
+     [
+      59.45079697008303,
+      -23.546093386530174
+     ],
+     [
+      81.70778079046366,
+      -23.546093386530174
+     ],
+     [
+      82.94263833446583,
+      -23.947322924618266
+     ],
+     [
+      83.99307090247089,
+      -24.710506858075824
+     ],
+     [
+      84.75625483592843,
+      -25.760939426080878
+     ],
+     [
+      85.15748437401653,
+      -26.99579697008304
+     ],
+     [
+      85.20826949392003,
+      -27.65284590957278
+     ],
+     [
+      85.00759364358186,
+      -28.919863363604122
+     ],
+     [
+      84.41599828720274,
+      -30.084308797013758
+     ],
+     [
+      83.49135788880282,
+      -31.006782843653944
+     ],
+     [
+      82.34836493100175,
+      -31.5891668442465
+     ],
+     [
+      81.70778079046366,
+      -31.743906613469818
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 107.39376107407497,
+    "operation": "new",
+    "body_name": "WireWindowSegmentRight0"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "OuterAccessSegmentRight1",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      37.099452298376946
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      77.06050119827562,
+      16.345911380416755
+     ],
+     [
+      77.31567664191248,
+      15.729863363604125
+     ],
+     [
+      77.51666075887732,
+      14.454999999999998
+     ],
+     [
+      77.31567664191248,
+      13.180136636395872
+     ],
+     [
+      77.06433783425905,
+      12.570939426080878
+     ],
+     [
+      76.71922018265587,
+      12.009524923382465
+     ],
+     [
+      75.8059695558911,
+      11.097579473343966
+     ],
+     [
+      74.65644792933237,
+      10.510833155753499
+     ],
+     [
+      74.00806625186304,
+      10.355170487216379
+     ],
+     [
+      58.39413621120571,
+      10.356093386530178
+     ],
+     [
+      57.159278667203544,
+      10.757322924618274
+     ],
+     [
+      56.10884609919849,
+      11.520506858075827
+     ],
+     [
+      55.34566216574094,
+      12.570939426080878
+     ],
+     [
+      54.943509728339045,
+      13.813594507014281
+     ],
+     [
+      54.943509728339045,
+      15.096405492985717
+     ],
+     [
+      55.09432335808753,
+      15.729863363604128
+     ],
+     [
+      55.68591871446663,
+      16.89430879701376
+     ],
+     [
+      56.11461197248413,
+      17.394823060365518
+     ],
+     [
+      57.152427860705906,
+      18.1488404393983
+     ],
+     [
+      58.40193374813695,
+      18.55482951278362
+     ],
+     [
+      74.01586378879428,
+      18.55390661346982
+     ],
+     [
+      74.65644792933237,
+      18.3991668442465
+     ],
+     [
+      75.8059695558911,
+      17.812420526656034
+     ],
+     [
+      76.30648381924286,
+      17.383727268638534
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 104.90054770162305,
+    "operation": "new",
+    "body_name": "WireWindowSegmentRight1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "OuterAccessSegmentRight2",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      8.867998768523549
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      92.79091090876976,
+      -36.01591664899738
+     ],
+     [
+      92.17486289195713,
+      -36.27109209263422
+     ],
+     [
+      90.899999528353,
+      -36.47207620959908
+     ],
+     [
+      90.24309540855448,
+      -36.41945098104916
+     ],
+     [
+      89.02306966117133,
+      -36.0230405858131
+     ],
+     [
+      87.96017646798748,
+      -35.25080347823762
+     ],
+     [
+      87.20615908895472,
+      -34.21298759001584
+     ],
+     [
+      86.95098364531786,
+      -33.59693957320321
+     ],
+     [
+      86.75030779497969,
+      -32.32992211917187
+     ],
+     [
+      86.74999952835302,
+      -30.508140103452728
+     ],
+     [
+      84.97590949065754,
+      -23.768865127891193
+     ],
+     [
+      84.84586288699194,
+      -22.476988130229085
+     ],
+     [
+      85.1213931640734,
+      -21.208153482757297
+     ],
+     [
+      85.77552949864884,
+      -20.08656356126119
+     ],
+     [
+      86.7442404686542,
+      -19.22200740183331
+     ],
+     [
+      87.93270189493916,
+      -18.699113785075404
+     ],
+     [
+      88.58136028075464,
+      -18.582774901637908
+     ],
+     [
+      89.86210593399534,
+      -18.655538886094693
+     ],
+     [
+      91.07994932383467,
+      -19.127530105189464
+     ],
+     [
+      91.62088408051261,
+      -19.50393683507877
+     ],
+     [
+      92.47505611005879,
+      -20.46101267829602
+     ],
+     [
+      93.00245323775495,
+      -21.65590618935703
+     ],
+     [
+      94.99890614182283,
+      -29.321849755439022
+     ],
+     [
+      95.049999528353,
+      -32.32207620959908
+     ],
+     [
+      94.84901541138815,
+      -33.59693957320321
+     ],
+     [
+      94.5938399677513,
+      -34.21298759001584
+     ],
+     [
+      93.83449267027719,
+      -35.256569351523254
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 133.13200123147647,
+    "operation": "new",
+    "body_name": "WireWindowSegmentRight2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "OuterAccessSegmentRight3",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      38.30059269330804
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      106.67602745732103,
+      -63.52899241634432
+     ],
+     [
+      106.84860943780428,
+      -64.17307713597872
+     ],
+     [
+      106.88147104733476,
+      -65.4632675582619
+     ],
+     [
+      106.5158033169001,
+      -66.7009905975768
+     ],
+     [
+      106.1824005326983,
+      -67.27846115919924
+     ],
+     [
+      105.29333480301962,
+      -68.2140002227573
+     ],
+     [
+      104.15956631683778,
+      -68.83063644523627
+     ],
+     [
+      103.5154815972034,
+      -69.00321842571952
+     ],
+     [
+      102.22529117492022,
+      -69.03608003524998
+     ],
+     [
+      99.63712754417712,
+      -68.57971695666161
+     ],
+     [
+      98.20580859717653,
+      -68.14498220117792
+     ],
+     [
+      96.81069517467135,
+      -67.58386677592199
+     ],
+     [
+      95.1702061537137,
+      -66.72945753467718
+     ],
+     [
+      93.01740067204179,
+      -65.22204690811131
+     ],
+     [
+      91.9039120113229,
+      -64.22314188854311
+     ],
+     [
+      90.87664747836462,
+      -63.12499819965698
+     ],
+     [
+      89.75542404604919,
+      -61.66379137403941
+     ],
+     [
+      88.43690333918696,
+      -59.38134693291051
+     ],
+     [
+      87.72607011253106,
+      -57.665243716532395
+     ],
+     [
+      87.04587030964657,
+      -55.12670349286918
+     ],
+     [
+      86.8034183335956,
+      -53.28509789864165
+     ],
+     [
+      86.80017001556938,
+      -40.07222098270016
+     ],
+     [
+      87.20615908895472,
+      -38.82271509526912
+     ],
+     [
+      87.96017646798748,
+      -37.78489920704734
+     ],
+     [
+      88.46069073133924,
+      -37.35620594902984
+     ],
+     [
+      89.02306966117133,
+      -37.01266209947186
+     ],
+     [
+      90.25079649843606,
+      -36.614719862216056
+     ],
+     [
+      90.90784543792579,
+      -36.56393474231257
+     ],
+     [
+      92.17486289195713,
+      -36.76461059265074
+     ],
+     [
+      93.34547460497055,
+      -37.361067051907334
+     ],
+     [
+      94.25255895213155,
+      -38.268151399068344
+     ],
+     [
+      94.60096390456702,
+      -38.836696608504205
+     ],
+     [
+      94.99737429980308,
+      -40.05672235588736
+     ],
+     [
+      95.049999528353,
+      -40.71362647568588
+     ],
+     [
+      95.08761504886195,
+      -52.74203652594323
+     ],
+     [
+      95.58743504395197,
+      -54.9965788280962
+     ],
+     [
+      96.65374257149173,
+      -57.04493653035491
+     ],
+     [
+      98.2138705356356,
+      -58.74751744038101
+     ],
+     [
+      99.47697635006693,
+      -59.63195365320233
+     ],
+     [
+      100.87447348561261,
+      -60.283617269756945
+     ],
+     [
+      102.36389969897698,
+      -60.6827078208137
+     ],
+     [
+      103.94563855315472,
+      -60.94248196084568
+     ],
+     [
+      105.11756075587151,
+      -61.501460177767314
+     ],
+     [
+      106.05939123484207,
+      -62.39522393016249
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 103.69940730669197,
+    "operation": "new",
+    "body_name": "WireWindowSegmentRight3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "OuterAccessSegmentLeft4",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      37.099452298376946
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      55.30555911286656,
+      -6.056782843653946
+     ],
+     [
+      54.79851618075715,
+      -5.623727268638536
+     ],
+     [
+      54.03737486490866,
+      -4.571929867181672
+     ],
+     [
+      53.63943262765285,
+      -3.3442030299169576
+     ],
+     [
+      53.640964469672596,
+      -2.0380958802014737
+     ],
+     [
+      54.04066216574095,
+      -0.8109394260808809
+     ],
+     [
+      54.803846099198495,
+      0.23949314192417145
+     ],
+     [
+      55.85427866720355,
+      1.0026770753817256
+     ],
+     [
+      57.08913621120572,
+      1.4039066134698206
+     ],
+     [
+      72.71086378879428,
+      1.403906613469821
+     ],
+     [
+      73.94572133279645,
+      1.0026770753817267
+     ],
+     [
+      74.99615390080152,
+      0.23949314192417087
+     ],
+     [
+      75.75933783425906,
+      -0.8109394260808804
+     ],
+     [
+      76.16056737234716,
+      -2.0457969700830434
+     ],
+     [
+      76.21135249225065,
+      -2.702845909572784
+     ],
+     [
+      76.01067664191248,
+      -3.9698633636041274
+     ],
+     [
+      75.41908128553337,
+      -5.134308797013764
+     ],
+     [
+      74.49444088713345,
+      -6.056782843653947
+     ],
+     [
+      73.35144792933238,
+      -6.639166844246501
+     ],
+     [
+      72.71086378879428,
+      -6.793906613469821
+     ],
+     [
+      57.73049333154989,
+      -6.844691733373313
+     ],
+     [
+      56.455918714466634,
+      -6.6418845426248865
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 104.90054770162305,
+    "operation": "new",
+    "body_name": "WireWindowSegmentLeft4"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "OuterAccessSegmentLeft5",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      37.099452298376946
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      56.610559112866554,
+      36.04321715634605
+     ],
+     [
+      56.10351618075714,
+      36.47627273136146
+     ],
+     [
+      55.34237486490865,
+      37.52807013281833
+     ],
+     [
+      54.944432627652844,
+      38.75579697008305
+     ],
+     [
+      54.94596446967259,
+      40.06190411979853
+     ],
+     [
+      55.34566216574094,
+      41.28906057391912
+     ],
+     [
+      56.10884609919849,
+      42.33949314192418
+     ],
+     [
+      57.159278667203544,
+      43.10267707538173
+     ],
+     [
+      58.39413621120571,
+      43.50390661346982
+     ],
+     [
+      74.01586378879428,
+      43.50390661346982
+     ],
+     [
+      75.25072133279645,
+      43.10267707538173
+     ],
+     [
+      76.30115390080151,
+      42.33949314192418
+     ],
+     [
+      77.06433783425905,
+      41.28906057391912
+     ],
+     [
+      77.46556737234715,
+      40.054203029916955
+     ],
+     [
+      77.51635249225065,
+      39.397154090427215
+     ],
+     [
+      77.31567664191248,
+      38.130136636395875
+     ],
+     [
+      76.72408128553336,
+      36.965691202986235
+     ],
+     [
+      75.79944088713344,
+      36.04321715634605
+     ],
+     [
+      74.65644792933237,
+      35.460833155753505
+     ],
+     [
+      74.01586378879428,
+      35.30609338653018
+     ],
+     [
+      59.03549333154988,
+      35.25530826662669
+     ],
+     [
+      57.76091871446663,
+      35.458115457375115
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 104.90054770162305,
+    "operation": "new",
+    "body_name": "WireWindowSegmentLeft5"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "OuterAccessSegmentLeft6",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      34.35183315531653
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      80.97155887584915,
+      67.38947349832041
+     ],
+     [
+      79.80711344243952,
+      67.98106885469952
+     ],
+     [
+      78.88900171279724,
+      68.89918058434179
+     ],
+     [
+      78.2995376968284,
+      70.05606885469953
+     ],
+     [
+      78.09673050607996,
+      71.34633529092834
+     ],
+     [
+      78.30225539520677,
+      72.6282765518106
+     ],
+     [
+      78.88463939579933,
+      73.77126950961167
+     ],
+     [
+      79.30659917908775,
+      74.2672166499941
+     ],
+     [
+      80.36236166553417,
+      75.03616645673728
+     ],
+     [
+      81.59721920953633,
+      75.43739599482538
+     ],
+     [
+      103.37970260543466,
+      75.43739599482538
+     ],
+     [
+      104.61456014943683,
+      75.03616645673728
+     ],
+     [
+      105.66499271744189,
+      74.27298252327974
+     ],
+     [
+      106.42817665089943,
+      73.22254995527467
+     ],
+     [
+      106.82940618898753,
+      71.9876924112725
+     ],
+     [
+      106.88019130889103,
+      71.33064347178278
+     ],
+     [
+      106.67951545855286,
+      70.06362601775143
+     ],
+     [
+      106.08792010217375,
+      68.89918058434179
+     ],
+     [
+      105.16327970377382,
+      67.9767065377016
+     ],
+     [
+      104.02028674597275,
+      67.39432253710905
+     ],
+     [
+      103.37970260543466,
+      67.23958276788574
+     ],
+     [
+      82.24642223945328,
+      67.18848938135557
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 107.64816684468347,
+    "operation": "new",
+    "body_name": "WireWindowSegmentLeft6"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "WireWindowSegmentRight0",
+     "WireWindowSegmentRight1",
+     "WireWindowSegmentRight2",
+     "WireWindowSegmentRight3",
+     "WireWindowSegmentLeft4",
+     "WireWindowSegmentLeft5",
+     "WireWindowSegmentLeft6"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "RightRaisedCrownEdgeProfile",
+    "plane": {
+     "origin": [
+      0.0,
+      -105.5,
+      0.0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     66.5,
+     -9.0
+    ],
+    "p1": [
+     109.0,
+     17.2
+    ],
+    "radius": 3.2
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "body_name": "RightRaisedCrownEdge",
+    "distance": 20.0,
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "LeftRaisedCrownEdgeProfile",
+    "plane": {
+     "origin": [
+      0.0,
+      105.5,
+      0.0
+     ],
+     "x_dir": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_dir": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     66.5,
+     -17.2
+    ],
+    "p1": [
+     109.0,
+     9.0
+    ],
+    "radius": 3.2
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "body_name": "LeftRaisedCrownEdge",
+    "distance": 20.0,
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "RightRaisedCrownEdge",
+     "LeftRaisedCrownEdge"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DoorJambSupport",
+    "corner": [
+     62.3,
+     109.4,
+     15.8
+    ],
+    "length": 9.200000000000003,
+    "width": 3.1999999999999886,
+    "height": 6.199999999999999,
+    "operation": "new",
+    "body_name": "DoorJambSupport"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "CrownWithTail (1)",
+     "DoorJambSupport"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.remove",
+   "params": {
+    "bodies": [
+     "CrownWithTail (2)"
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "build/chassis_d_tool_frtop.sc",
+    "name": "ReleaseLinerFRTop"
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "build/chassis_d_tool_rrtop.sc",
+    "name": "ReleaseLinerRRTop"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -1.25,
+    "name": "PrintLand1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     27.5,
+     -116.0
+    ],
+    "p1": [
+     35.5,
+     -106.5
+    ],
+    "radius": 0.55
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.55,
+    "operation": "new",
+    "name": "PrintLand1",
+    "body_name": "PrintLand1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -1.25,
+    "name": "PrintLand2Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     56.0,
+     -116.0
+    ],
+    "p1": [
+     63.5,
+     -105.0
+    ],
+    "radius": 0.55
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.55,
+    "operation": "new",
+    "name": "PrintLand2",
+    "body_name": "PrintLand2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -1.1,
+    "name": "PrintLand3Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -42.0,
+     -116.7
+    ],
+    "p1": [
+     -33.0,
+     -114.1
+    ],
+    "radius": 0.55
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.4000000000000004,
+    "operation": "new",
+    "name": "PrintLand3",
+    "body_name": "PrintLand3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -1.1,
+    "name": "PrintLand4Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -57.5,
+     -116.7
+    ],
+    "p1": [
+     -51.0,
+     -114.1
+    ],
+    "radius": 0.55
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.4000000000000004,
+    "operation": "new",
+    "name": "PrintLand4",
+    "body_name": "PrintLand4"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "ReleaseLinerFRTop",
+     "ReleaseLinerRRTop",
+     "PrintLand1",
+     "PrintLand2",
+     "PrintLand3",
+     "PrintLand4"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "JambFacingClearance",
+    "corner": [
+     -82.2,
+     95.0,
+     8.0
+    ],
+    "length": 149.9,
+    "width": 31.0,
+    "height": 28.5,
+    "operation": "new",
+    "body_name": "JambFacingClearance"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DoorInsideRadiusMinusClearance",
+    "base": [
+     -82.4,
+     68,
+     0
+    ],
+    "radius": 45.95,
+    "height": 150.4,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "JambFacingClearance"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "name": "FitDoorJambToInnerSkin",
+    "target": "CrownWithTail",
+    "tools": [
+     "JambFacingClearance"
+    ],
+    "operation": "cut"
+   }
+  }
+ ]
+}

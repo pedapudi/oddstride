@@ -1,0 +1,383 @@
+{
+ "meta": {
+  "bodies": [
+   "TwinPackReceiver"
+  ],
+  "mirror_y": false,
+  "material": "PETG-CF",
+  "process": "FDM"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 47.225,
+    "name": "TwinPackReceiverProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -127.85,
+     -77.7
+    ],
+    "p1": [
+     -82,
+     77.7
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.4,
+    "operation": "new",
+    "name": "TwinPackReceiver",
+    "body_name": "TwinPackReceiver"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 47.375,
+    "name": "PackRail0Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -127.85,
+     -77.7
+    ],
+    "p1": [
+     -62.84999999999998,
+     -30.700000000000003
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4.514999999999999,
+    "operation": "new",
+    "name": "PackRail0",
+    "body_name": "PackRail0"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "TwinPackReceiver",
+    "tools": [
+     "PackRail0"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 49.69,
+    "name": "RailChannel0_0Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -128.85,
+     -73.2
+    ],
+    "p1": [
+     -68.34999999999998,
+     -68.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3,
+    "operation": "cut",
+    "name": "RailChannel0_0",
+    "targets": [
+     "TwinPackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 49.69,
+    "name": "RailChannel0_1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -128.85,
+     -40.2
+    ],
+    "p1": [
+     -68.34999999999998,
+     -35.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3,
+    "operation": "cut",
+    "name": "RailChannel0_1",
+    "targets": [
+     "TwinPackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ReceiverM4",
+    "base": [
+     -116.5,
+     -54.2,
+     46.725
+    ],
+    "radius": 2.25,
+    "height": 6,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "TwinPackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ReceiverM4",
+    "base": [
+     -91.5,
+     -54.2,
+     46.725
+    ],
+    "radius": 2.25,
+    "height": 6,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "TwinPackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 47.375,
+    "name": "PackRail1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -127.85,
+     30.700000000000003
+    ],
+    "p1": [
+     -62.84999999999998,
+     77.7
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4.514999999999999,
+    "operation": "new",
+    "name": "PackRail1",
+    "body_name": "PackRail1"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "TwinPackReceiver",
+    "tools": [
+     "PackRail1"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 49.69,
+    "name": "RailChannel1_0Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -128.85,
+     35.2
+    ],
+    "p1": [
+     -68.34999999999998,
+     40.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3,
+    "operation": "cut",
+    "name": "RailChannel1_0",
+    "targets": [
+     "TwinPackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 49.69,
+    "name": "RailChannel1_1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -128.85,
+     68.2
+    ],
+    "p1": [
+     -68.34999999999998,
+     73.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 3,
+    "operation": "cut",
+    "name": "RailChannel1_1",
+    "targets": [
+     "TwinPackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ReceiverM4",
+    "base": [
+     -116.5,
+     54.2,
+     46.725
+    ],
+    "radius": 2.25,
+    "height": 6,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "TwinPackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ReceiverM4",
+    "base": [
+     -91.5,
+     54.2,
+     46.725
+    ],
+    "radius": 2.25,
+    "height": 6,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "TwinPackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "PETG-CF study",
+    "density_g_cm3": 1.27,
+    "color": "#445053"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "TwinPackReceiver"
+    ],
+    "material": "PETG-CF study"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "TwinPackReceiver"
+    ],
+    "color": "#445053"
+   }
+  }
+ ]
+}

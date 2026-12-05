@@ -1,0 +1,942 @@
+{
+ "meta": {
+  "bodies": [
+   "DFLogic",
+   "DFLogicJ_USBC_DATA_15W_2",
+   "DFLogicJ_LIPO_UPS_BACKUP",
+   "DFLogicF_ORIN",
+   "DFLogicJ_EXP_A_4",
+   "DFLogicJ_EXP_B_1",
+   "DFLogicJ_EXP_B_3",
+   "DFLogicJ_EXP_B_2",
+   "DFLogicJ_UMBILICAL_LOGIC_XT60",
+   "DFLogicJ_CAN_BUS_2",
+   "DFLogicJ_EXP_SUP",
+   "DFLogicJ_CAN_BUS_1",
+   "DFLogicJ_EXP_A_1",
+   "DFLogicJ_ORIN_12V_XT60",
+   "DFLogicJ_CAN_BUS_3",
+   "DFLogicJ_USBC_DATA_15W_1",
+   "DFLogicJ_EXP_B_4",
+   "DFLogicJ_LOGIC_OLED_I2C",
+   "DFLogicJ_EXP_A_3",
+   "DFLogicJ_QWIIC_SUP_PDN",
+   "DFLogicJ_EXP_A_2",
+   "DFLogicJ_USBC_UPSTREAM_DATA",
+   "DFLogicJ_CAN_BUS_4"
+  ],
+  "mirror_y": false,
+  "material": "Logic PCB",
+  "process": "Reference"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogic",
+    "corner": [
+     -53,
+     -56.0,
+     23.5
+    ],
+    "length": 110.0,
+    "width": 112.0,
+    "height": 1.6000000000000014,
+    "operation": "new",
+    "body_name": "DFLogic"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogic"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogic"
+    ],
+    "color": "#497e9a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFLogicH_LOGIC_HS_M3_3",
+    "base": [
+     -25.5,
+     11.399999999999999,
+     23.35
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFLogic"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_USBC_DATA_15W_2",
+    "corner": [
+     -51.9,
+     -2.5,
+     25.1
+    ],
+    "length": 7.0,
+    "width": 9.0,
+    "height": 4.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_USBC_DATA_15W_2"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_USBC_DATA_15W_2"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_USBC_DATA_15W_2"
+    ],
+    "color": "#b6bfc1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFLogicH_LOGIC_HS_M3_5",
+    "base": [
+     49.8,
+     49.2,
+     23.35
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFLogic"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_LIPO_UPS_BACKUP",
+    "corner": [
+     -32.15,
+     -55.400000000000006,
+     25.1
+    ],
+    "length": 4.299999999999997,
+    "width": 6.0,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_LIPO_UPS_BACKUP"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_LIPO_UPS_BACKUP"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_LIPO_UPS_BACKUP"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicF_ORIN",
+    "corner": [
+     -36.6,
+     28.700000000000003,
+     25.1
+    ],
+    "length": 19.200000000000003,
+    "width": 5.299999999999997,
+    "height": 19.0,
+    "operation": "new",
+    "body_name": "DFLogicF_ORIN"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicF_ORIN"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicF_ORIN"
+    ],
+    "color": "#c87e43"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFLogicH_LOGIC_HS_M3_7",
+    "base": [
+     -30.8,
+     -6.799999999999997,
+     23.35
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFLogic"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_EXP_A_4",
+    "corner": [
+     -48.0,
+     29.85,
+     25.1
+    ],
+    "length": 6.0,
+    "width": 4.299999999999997,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_EXP_A_4"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_A_4"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_A_4"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_EXP_B_1",
+    "corner": [
+     -7.600000000000001,
+     36.5,
+     25.1
+    ],
+    "length": 6.0,
+    "width": 4.299999999999997,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_EXP_B_1"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_B_1"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_B_1"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_EXP_B_3",
+    "corner": [
+     29.25,
+     -39.099999999999994,
+     25.1
+    ],
+    "length": 4.300000000000011,
+    "width": 6.0,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_EXP_B_3"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_B_3"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_B_3"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_EXP_B_2",
+    "corner": [
+     7.550000000000004,
+     -9.599999999999994,
+     25.1
+    ],
+    "length": 4.300000000000004,
+    "width": 5.999999999999993,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_EXP_B_2"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_B_2"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_B_2"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFLogicH_LOGIC_HS_M3_6",
+    "base": [
+     -32.0,
+     51.5,
+     23.35
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFLogic"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_UMBILICAL_LOGIC_XT60",
+    "corner": [
+     -52.4,
+     40.4,
+     25.1
+    ],
+    "length": 16.0,
+    "width": 15.0,
+    "height": 13.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_UMBILICAL_LOGIC_XT60"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_UMBILICAL_LOGIC_XT60"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_UMBILICAL_LOGIC_XT60"
+    ],
+    "color": "#d1a456"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFLogicH_LOGIC_HS_M3_4",
+    "base": [
+     16.0,
+     -20.0,
+     23.35
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFLogic"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_CAN_BUS_2",
+    "corner": [
+     51.05499999999999,
+     11.454999999999998,
+     25.1
+    ],
+    "length": 4.300000000000011,
+    "width": 6.0,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_CAN_BUS_2"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_CAN_BUS_2"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_CAN_BUS_2"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_EXP_SUP",
+    "corner": [
+     0.45000000000000284,
+     -38.0,
+     25.1
+    ],
+    "length": 4.299999999999997,
+    "width": 6.0,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_EXP_SUP"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_SUP"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_SUP"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_CAN_BUS_1",
+    "corner": [
+     51.05499999999999,
+     36.405,
+     25.1
+    ],
+    "length": 4.300000000000011,
+    "width": 6.0,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_CAN_BUS_1"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_CAN_BUS_1"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_CAN_BUS_1"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFLogicH_LOGIC_HS_M3_1",
+    "base": [
+     -48.8,
+     -51.8,
+     23.35
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFLogic"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_EXP_A_1",
+    "corner": [
+     -7.0,
+     48.05,
+     25.1
+    ],
+    "length": 6.0,
+    "width": 4.300000000000004,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_EXP_A_1"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_A_1"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_A_1"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_ORIN_12V_XT60",
+    "corner": [
+     -27.6,
+     40.6,
+     25.1
+    ],
+    "length": 16.0,
+    "width": 15.0,
+    "height": 13.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_ORIN_12V_XT60"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_ORIN_12V_XT60"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_ORIN_12V_XT60"
+    ],
+    "color": "#d1a456"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_CAN_BUS_3",
+    "corner": [
+     49.75,
+     -5.695,
+     25.1
+    ],
+    "length": 4.300000000000011,
+    "width": 6.0,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_CAN_BUS_3"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_CAN_BUS_3"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_CAN_BUS_3"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_USBC_DATA_15W_1",
+    "corner": [
+     -51.9,
+     -20.5,
+     25.1
+    ],
+    "length": 7.0,
+    "width": 9.0,
+    "height": 4.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_USBC_DATA_15W_1"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_USBC_DATA_15W_1"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_USBC_DATA_15W_1"
+    ],
+    "color": "#b6bfc1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_EXP_B_4",
+    "corner": [
+     -10.5,
+     -18.150000000000006,
+     25.1
+    ],
+    "length": 6.0,
+    "width": 4.300000000000011,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_EXP_B_4"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_B_4"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_B_4"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_LOGIC_OLED_I2C",
+    "corner": [
+     7.0,
+     -53.85000000000001,
+     25.1
+    ],
+    "length": 6.0,
+    "width": 4.300000000000011,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_LOGIC_OLED_I2C"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_LOGIC_OLED_I2C"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_LOGIC_OLED_I2C"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_EXP_A_3",
+    "corner": [
+     14.599999999999994,
+     -43.05000000000001,
+     25.1
+    ],
+    "length": 6.0,
+    "width": 4.300000000000011,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_EXP_A_3"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_A_3"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_A_3"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DFLogicH_LOGIC_HS_M3_2",
+    "base": [
+     52.8,
+     -51.8,
+     23.35
+    ],
+    "radius": 1.6,
+    "height": 2.0,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "DFLogic"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_QWIIC_SUP_PDN",
+    "corner": [
+     24.5,
+     -54.150000000000006,
+     25.1
+    ],
+    "length": 6.0,
+    "width": 4.300000000000011,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_QWIIC_SUP_PDN"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_QWIIC_SUP_PDN"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_QWIIC_SUP_PDN"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_EXP_A_2",
+    "corner": [
+     7.75,
+     8.25,
+     25.1
+    ],
+    "length": 4.299999999999997,
+    "width": 6.0,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_EXP_A_2"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_A_2"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_EXP_A_2"
+    ],
+    "color": "#e4ded0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_USBC_UPSTREAM_DATA",
+    "corner": [
+     -51.9,
+     15.5,
+     25.1
+    ],
+    "length": 7.0,
+    "width": 9.0,
+    "height": 4.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_USBC_UPSTREAM_DATA"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_USBC_UPSTREAM_DATA"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_USBC_UPSTREAM_DATA"
+    ],
+    "color": "#b6bfc1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DFLogicJ_CAN_BUS_4",
+    "corner": [
+     51.44999999999999,
+     -30.644999999999996,
+     25.1
+    ],
+    "length": 4.300000000000011,
+    "width": 6.0,
+    "height": 5.0,
+    "operation": "new",
+    "body_name": "DFLogicJ_CAN_BUS_4"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_CAN_BUS_4"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "DFLogicJ_CAN_BUS_4"
+    ],
+    "color": "#e4ded0"
+   }
+  }
+ ]
+}

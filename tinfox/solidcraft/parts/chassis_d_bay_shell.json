@@ -1,0 +1,416 @@
+{
+ "meta": {
+  "bodies": [
+   "PrintBay"
+  ],
+  "mirror_y": false,
+  "material": "ASA",
+  "process": "FDM",
+  "base_recipe": "parts/chassis_d_tools/bay_stock.json"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "BayLidBreak",
+    "corner": [
+     -7.049999999999983,
+     -100,
+     97
+    ],
+    "length": 123.04999999999998,
+    "width": 200,
+    "height": 6,
+    "operation": "intersect",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 47.225,
+    "name": "PDNWellStockProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     0,
+     -77
+    ],
+    "p1": [
+     37,
+     77
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 56.0,
+    "operation": "new",
+    "name": "PDNWellStock",
+    "body_name": "PDNWellStock"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "PrintBay",
+    "tools": [
+     "PDNWellStock"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 47.225,
+    "name": "LowerBayShoulderSkinProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     31,
+     -73
+    ],
+    "p1": [
+     80.5,
+     73
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 56.0,
+    "operation": "new",
+    "name": "LowerBayShoulderSkin",
+    "body_name": "LowerBayShoulderSkin"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "PrintBay",
+    "tools": [
+     "LowerBayShoulderSkin"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 100.4,
+    "name": "OpenShallowBayProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -3.649999999999983,
+     -94.8
+    ],
+    "p1": [
+     112.6,
+     94.8
+    ],
+    "radius": 15.6
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 5,
+    "operation": "cut",
+    "name": "OpenShallowBay",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 46.225,
+    "name": "PDNTransverseWellProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     2.4,
+     -74.6
+    ],
+    "p1": [
+     34.6,
+     74.6
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 58,
+    "operation": "cut",
+    "name": "PDNTransverseWell",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 46.225,
+    "name": "ShoulderHollowProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     31,
+     -70.6
+    ],
+    "p1": [
+     78.1,
+     70.6
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 51.775,
+    "operation": "cut",
+    "name": "ShoulderHollow",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "PDNEdgeBumper",
+    "corner": [
+     4.7,
+     71.9,
+     61
+    ],
+    "length": 3.499999999999999,
+    "width": 3.299999999999997,
+    "height": 27,
+    "operation": "new",
+    "body_name": "PDNEdgeBumper"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "PrintBay",
+    "tools": [
+     "PDNEdgeBumper"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     51,
+     0,
+     100.2
+    ],
+    "radius": 4.5,
+    "height": 2.8,
+    "operation": "join",
+    "targets": [
+     "PrintBay"
+    ],
+    "name": "BayLidInsert"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BayLidPilot",
+    "base": [
+     51,
+     0,
+     100
+    ],
+    "radius": 2,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     95,
+     0,
+     100.2
+    ],
+    "radius": 4.5,
+    "height": 2.8,
+    "operation": "join",
+    "targets": [
+     "PrintBay"
+    ],
+    "name": "BayLidInsert"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BayLidPilot",
+    "base": [
+     95,
+     0,
+     100
+    ],
+    "radius": 2,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "PETG-CF study",
+    "density_g_cm3": 1.27,
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "PrintBay"
+    ],
+    "material": "PETG-CF study"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PrintBay"
+    ],
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "ActualMateAccess",
+    "corner": [
+     5.5,
+     68.0,
+     38.5
+    ],
+    "length": 16.4,
+    "width": 43.0,
+    "height": 65.6,
+    "operation": "cut",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "ASA",
+    "density_g_cm3": 1.05,
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "PrintBay"
+    ],
+    "material": "ASA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PrintBay"
+    ],
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "InternalLinkChannel",
+    "corner": [
+     44.3,
+     -47.0,
+     51.55
+    ],
+    "length": 13.400000000000006,
+    "width": 161.0,
+    "height": 13.400000000000006,
+    "operation": "cut",
+    "targets": [
+     "PrintBay"
+    ]
+   }
+  }
+ ]
+}

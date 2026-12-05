@@ -1,0 +1,233 @@
+{
+ "meta": {
+  "bodies": [
+   "RailCatch-1",
+   "PivotPin-1",
+   "RailCatch+1",
+   "PivotPin+1"
+  ],
+  "mirror_y": false,
+  "material": "301 stainless gates and stainless pins",
+  "process": "Cut gates and cut pin stock"
+ },
+ "commands": [
+  {
+   "command": "material.create",
+   "params": {
+    "name": "301 stainless",
+    "density_g_cm3": 7.9,
+    "color": "#a3aaac"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 48.3,
+    "name": "RailCatch-1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -130.54999999999998,
+     -74.2
+    ],
+    "p1": [
+     -128.2,
+     -34.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.8,
+    "operation": "new",
+    "name": "RailCatch-1",
+    "body_name": "RailCatch-1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "GatePivot",
+    "base": [
+     -129.39999999999998,
+     -54.2,
+     48.0
+    ],
+    "radius": 0.85,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "RailCatch-1"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RailCatch-1"
+    ],
+    "material": "301 stainless"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RailCatch-1"
+    ],
+    "color": "#a3aaac"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PivotPin-1",
+    "base": [
+     -129.39999999999998,
+     -54.2,
+     44.8
+    ],
+    "radius": 0.84,
+    "height": 6.3,
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "PivotPin-1"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "PivotPin-1"
+    ],
+    "material": "301 stainless"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PivotPin-1"
+    ],
+    "color": "#a3aaac"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 48.3,
+    "name": "RailCatch+1Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -130.54999999999998,
+     34.2
+    ],
+    "p1": [
+     -128.2,
+     74.2
+    ],
+    "radius": 0.8
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 2.8,
+    "operation": "new",
+    "name": "RailCatch+1",
+    "body_name": "RailCatch+1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "GatePivot",
+    "base": [
+     -129.39999999999998,
+     54.2,
+     48.0
+    ],
+    "radius": 0.85,
+    "height": 3.5,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "RailCatch+1"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RailCatch+1"
+    ],
+    "material": "301 stainless"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RailCatch+1"
+    ],
+    "color": "#a3aaac"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PivotPin+1",
+    "base": [
+     -129.39999999999998,
+     54.2,
+     44.8
+    ],
+    "radius": 0.84,
+    "height": 6.3,
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "PivotPin+1"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "PivotPin+1"
+    ],
+    "material": "301 stainless"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PivotPin+1"
+    ],
+    "color": "#a3aaac"
+   }
+  }
+ ]
+}

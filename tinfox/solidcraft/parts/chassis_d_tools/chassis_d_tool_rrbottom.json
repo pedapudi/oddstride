@@ -1,0 +1,137 @@
+{
+ "meta": {
+  "bodies": [
+   "ReleaseLinerRRBottom"
+  ],
+  "mirror_y": false,
+  "material": "Build tool only",
+  "process": "Boolean",
+  "base_recipe": "parts/chassis_d_tools/pan_stock.json"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -49.65,
+    "name": "SealProfileProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -91.15,
+     -125.0
+    ],
+    "p1": [
+     -25.05,
+     -33.15
+    ],
+    "radius": 1.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9.799999999999997,
+    "operation": "intersect",
+    "name": "SealProfile",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "BootLip",
+    "corner": [
+     -42.05,
+     -125.5,
+     -44.099999999999994
+    ],
+    "length": 15.599999999999998,
+    "width": 92.85,
+    "height": 8.599999999999994,
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "BootLip",
+    "corner": [
+     -65.55,
+     -125.5,
+     -44.099999999999994
+    ],
+    "length": 15.599999999999994,
+    "width": 92.85,
+    "height": 8.599999999999994,
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "BootLip",
+    "corner": [
+     -89.05,
+     -125.5,
+     -44.099999999999994
+    ],
+    "length": 15.599999999999994,
+    "width": 92.85,
+    "height": 8.599999999999994,
+    "operation": "cut",
+    "targets": [
+     "ExtendedPan"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "TPU seal",
+    "density_g_cm3": 1.2,
+    "color": "#303a3b"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "ExtendedPan"
+    ],
+    "material": "TPU seal"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ExtendedPan"
+    ],
+    "color": "#303a3b"
+   }
+  },
+  {
+   "command": "body.rename",
+   "params": {
+    "body": "ExtendedPan",
+    "name": "ReleaseLinerRRBottom"
+   }
+  }
+ ]
+}

@@ -1,0 +1,968 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Shoulder",
+    "expression": "9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "DetailRadius",
+    "expression": "4.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EdgeBreak",
+    "expression": "0.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Wall",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "RecessFloor",
+    "expression": "43.89 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LidarSeat",
+    "expression": "121.29000000000002 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": -135.67506281446688,
+    "name": "ContinuousRollSection"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -32.1,
+      -69.06
+     ],
+     [
+      32.1,
+      -69.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     32.1,
+     -57.06
+    ],
+    "start": [
+     32.1,
+     -69.06
+    ],
+    "end": [
+     44.1,
+     -57.06
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      44.1,
+      -57.06
+     ],
+     [
+      44.1,
+      -53.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     62.1,
+     -53.06
+    ],
+    "start": [
+     44.1,
+     -53.06
+    ],
+    "end": [
+     55.579927217606105,
+     -36.28237648198392
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      55.579927217606105,
+      -36.28237648198392
+     ],
+     [
+      105.7700727823939,
+      -16.77762351801608
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     99.25,
+     0
+    ],
+    "start": [
+     105.7700727823939,
+     -16.77762351801608
+    ],
+    "end": [
+     117.25,
+     0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     68,
+     0
+    ],
+    "start": [
+     117.25,
+     0
+    ],
+    "end": [
+     68,
+     49.25
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      68,
+      49.25
+     ],
+     [
+      -68,
+      49.25
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -68,
+     0
+    ],
+    "start": [
+     -68,
+     49.25
+    ],
+    "end": [
+     -117.25,
+     0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -99.25,
+     0
+    ],
+    "start": [
+     -117.25,
+     0
+    ],
+    "end": [
+     -105.7700727823939,
+     -16.77762351801608
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -105.7700727823939,
+      -16.77762351801608
+     ],
+     [
+      -55.579927217606105,
+      -36.28237648198392
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -62.1,
+     -53.06
+    ],
+    "start": [
+     -55.579927217606105,
+     -36.28237648198392
+    ],
+    "end": [
+     -44.1,
+     -53.06
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -44.1,
+      -53.06
+     ],
+     [
+      -44.1,
+      -57.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -32.1,
+     -57.06
+    ],
+    "start": [
+     -44.1,
+     -57.06
+    ],
+    "end": [
+     -32.1,
+     -69.06
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 236.90012562893378,
+    "operation": "new",
+    "body_name": "CrownWithTail",
+    "name": "ContinuousBlank"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "CrownWithTail",
+    "faces": [
+     [
+      -135.67506281446688,
+      0,
+      0
+     ],
+     [
+      101.22506281446691,
+      0,
+      0
+     ]
+    ],
+    "radius": "Shoulder",
+    "name": "AxialShoulders"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "PartingAndEndFaces",
+    "corner": [
+     -131.64999999999998,
+     -130,
+     0.4
+    ],
+    "length": 228.84999999999997,
+    "width": 260,
+    "height": 46.825,
+    "operation": "intersect",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": -130,
+    "name": "MotorCrownRelief"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -137.67506281446688,
+      -44.5
+     ],
+     [
+      -97.2,
+      -44.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -97.2,
+     -40.0
+    ],
+    "start": [
+     -97.2,
+     -44.5
+    ],
+    "end": [
+     -92.7,
+     -40.0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -92.7,
+      -40.0
+     ],
+     [
+      -92.7,
+      15
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -92.7,
+      15
+     ],
+     [
+      -137.67506281446688,
+      15
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -137.67506281446688,
+      15
+     ],
+     [
+      -137.67506281446688,
+      -44.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 260,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ],
+    "name": "RollMotorClearance"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": -89.7,
+    "name": "InnerRollSection"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -32.1,
+      -66.06
+     ],
+     [
+      32.1,
+      -66.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     32.1,
+     -57.06
+    ],
+    "start": [
+     32.1,
+     -66.06
+    ],
+    "end": [
+     41.1,
+     -57.06
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      41.1,
+      -57.06
+     ],
+     [
+      41.1,
+      -53.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     62.1,
+     -53.06
+    ],
+    "start": [
+     41.1,
+     -53.06
+    ],
+    "end": [
+     54.49324842054046,
+     -33.48610589564791
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      54.49324842054046,
+      -33.48610589564791
+     ],
+     [
+      104.68339398532825,
+      -13.981352931680068
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     99.25,
+     0
+    ],
+    "start": [
+     104.68339398532825,
+     -13.981352931680068
+    ],
+    "end": [
+     114.25,
+     0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     68,
+     0
+    ],
+    "start": [
+     114.25,
+     0
+    ],
+    "end": [
+     68,
+     46.25
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      68,
+      46.25
+     ],
+     [
+      -68,
+      46.25
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -68,
+     0
+    ],
+    "start": [
+     -68,
+     46.25
+    ],
+    "end": [
+     -114.25,
+     0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -99.25,
+     0
+    ],
+    "start": [
+     -114.25,
+     0
+    ],
+    "end": [
+     -104.68339398532825,
+     -13.981352931680068
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -104.68339398532825,
+      -13.981352931680068
+     ],
+     [
+      -54.49324842054046,
+      -33.48610589564791
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -62.1,
+     -53.06
+    ],
+    "start": [
+     -54.49324842054046,
+     -33.48610589564791
+    ],
+    "end": [
+     -41.1,
+     -53.06
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -41.1,
+      -53.06
+     ],
+     [
+      -41.1,
+      -57.06
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -32.1,
+     -57.06
+    ],
+    "start": [
+     -41.1,
+     -57.06
+    ],
+    "end": [
+     -32.1,
+     -66.06
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 183.9,
+    "operation": "new",
+    "body_name": "CrownTool",
+    "name": "CavityTool"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "RoofThickness",
+    "corner": [
+     -110,
+     -130,
+     -10
+    ],
+    "length": 211,
+    "width": 260,
+    "height": 54.050000000000004,
+    "operation": "intersect",
+    "targets": [
+     "CrownTool"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "CrownWithTail",
+    "tools": [
+     "CrownTool"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 43.225,
+    "name": "LeadPort-54.2Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -61.34999999999998,
+     -62.2
+    ],
+    "p1": [
+     -47.34999999999998,
+     -46.2
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 6,
+    "operation": "cut",
+    "name": "LeadPort-54.2",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 43.225,
+    "name": "LeadPort54.2Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -61.34999999999998,
+     46.2
+    ],
+    "p1": [
+     -47.34999999999998,
+     62.2
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 6,
+    "operation": "cut",
+    "name": "LeadPort54.2",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "CrownWithTail"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CrownWithTail"
+    ],
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "VerticalPackBridgeClearance",
+    "corner": [
+     -135,
+     -80.8,
+     -0.1
+    ],
+    "length": 60,
+    "width": 161.6,
+    "height": 60.1,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "ThinTheUnloadedRoof",
+    "corner": [
+     -74,
+     -65,
+     43.95
+    ],
+    "length": 170,
+    "width": 130,
+    "height": 0.875,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 42.225,
+    "name": "PDNRiserPassageProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     0,
+     -77
+    ],
+    "p1": [
+     46,
+     77
+    ],
+    "radius": 4.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 9,
+    "operation": "cut",
+    "name": "PDNRiserPassage",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "PETG-CF study",
+    "density_g_cm3": 1.27,
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "CrownWithTail"
+    ],
+    "material": "PETG-CF study"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CrownWithTail"
+    ],
+    "color": "#687476"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "ActualMateAccess",
+    "corner": [
+     5.5,
+     68.0,
+     38.5
+    ],
+    "length": 16.4,
+    "width": 43.0,
+    "height": 65.6,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "OuterLinkWall",
+    "corner": [
+     7.1,
+     67.9,
+     43.8
+    ],
+    "length": 13.200000000000001,
+    "width": 42.099999999999994,
+    "height": 21.200000000000003,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "DescendingLinkRiser",
+    "corner": [
+     84.79999999999998,
+     -46.4,
+     5.0
+    ],
+    "length": 13.400000000000006,
+    "width": 18.4,
+    "height": 45.8,
+    "operation": "cut",
+    "targets": [
+     "CrownWithTail"
+    ]
+   }
+  }
+ ]
+}

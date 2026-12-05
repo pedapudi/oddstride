@@ -1,0 +1,417 @@
+{
+ "meta": {
+  "bodies": [
+   "BrakeHat"
+  ],
+  "mirror_y": false,
+  "material": "5052-H32, 2.5 mm",
+  "process": "Laser and brake"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": -129.95,
+    "name": "ConstantBrakeSection"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -5.5
+     ],
+     [
+      19.5,
+      -5.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     19.5,
+     -11.0
+    ],
+    "start": [
+     19.5,
+     -5.5
+    ],
+    "end": [
+     25,
+     -11.0
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      25,
+      -11.0
+     ],
+     [
+      25,
+      -27.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      25,
+      -27.0
+     ],
+     [
+      22.5,
+      -27.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      22.5,
+      -27.0
+     ],
+     [
+      22.5,
+      -11.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     19.5,
+     -11.0
+    ],
+    "start": [
+     22.5,
+     -11.0
+    ],
+    "end": [
+     19.5,
+     -8.0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      19.5,
+      -8.0
+     ],
+     [
+      0,
+      -8.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -8.0
+     ],
+     [
+      -19.5,
+      -8.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -19.5,
+     -11.0
+    ],
+    "start": [
+     -19.5,
+     -8.0
+    ],
+    "end": [
+     -22.5,
+     -11.0
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -22.5,
+      -11.0
+     ],
+     [
+      -22.5,
+      -27.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -22.5,
+      -27.0
+     ],
+     [
+      -25,
+      -27.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -25,
+      -27.0
+     ],
+     [
+      -25,
+      -11.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -19.5,
+     -11.0
+    ],
+    "start": [
+     -25,
+     -11.0
+    ],
+    "end": [
+     -19.5,
+     -5.5
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -19.5,
+      -5.5
+     ],
+     [
+      0,
+      -5.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 259.9,
+    "operation": "new",
+    "body_name": "BrakeHat",
+    "name": "BrakeHat"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BridgeM4Pem",
+    "base": [
+     -74,
+     -13,
+     -8.5
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeHat"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BridgeM4Pem",
+    "base": [
+     -74,
+     13,
+     -8.5
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeHat"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BridgeM4Pem",
+    "base": [
+     -64,
+     -13,
+     -8.5
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeHat"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BridgeM4Pem",
+    "base": [
+     -64,
+     13,
+     -8.5
+    ],
+    "radius": 2.25,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeHat"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "RackM3Pem",
+    "base": [
+     -52,
+     -14,
+     -8.5
+    ],
+    "radius": 1.7,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeHat"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "RackM3Pem",
+    "base": [
+     -52,
+     14,
+     -8.5
+    ],
+    "radius": 1.7,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeHat"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "RackM3Pem",
+    "base": [
+     58,
+     -14,
+     -8.5
+    ],
+    "radius": 1.7,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeHat"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "RackM3Pem",
+    "base": [
+     58,
+     14,
+     -8.5
+    ],
+    "radius": 1.7,
+    "height": 4,
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "BrakeHat"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "BrakeHat"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BrakeHat"
+    ],
+    "color": "#c4a06e"
+   }
+  }
+ ]
+}
