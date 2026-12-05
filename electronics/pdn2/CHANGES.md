@@ -6,6 +6,7 @@
 - Motor ground and logic ground meet only in the supply and the isolator. The gap (2.5 mm or more) is on this board.
 - Size, packing study only: **115 x 90 mm** (110 x 90 without the hand-space rules, D40). The wider plug outlines cost 5 mm. Six mounting holes.
 - Six unplated M3 holes; the heatsink holes are on board 1.
+- 2026-12-04 (L4) — Trimmed the hole-side corners of USB4105 lands A1, A12, B1 and B12 by up to 0.025 mm. Both receptacles measure 0.200095 mm at all four affected land edges.
 
 ## Round 12 review fixes
 

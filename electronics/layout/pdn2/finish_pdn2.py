@@ -16,7 +16,8 @@ Reapplying the finishing pass preserves the resulting copper geometry.
   3. PDN_ISOB_I2C_SDA: via-in-pad in Q_PD2_SDA pad 3, In2 W along y 28.3 (between the inductors) to x 90.5,
      a 1.4 mm B.Cu hop across the ISOB SCL trunk, into the SDA trunk.
   4. LOGIC_GND F.Cu islands: filled via-in-pad in each ground pad that an island serves.
-  5. +12V_SUP via banks at three e-fuses and wider VIN and OUT copper at both USB-C stages.
+  5. Two-ended e-fuse feeds and wider VIN and OUT copper at both USB-C stages.
+  6. Stage ground vias, assembly markings and fiducials. Remove three dangling tracks.
 usage: finish_pdn2.py [--power-only] [--check]
 --power-only applies item 5 to a board that already has the signal finishing pass.
 --check leaves the board on disk untouched."""
@@ -72,6 +73,10 @@ def vip(ref, num, p, net):
 
 GND, SUP = 'LOGIC_GND', '+12V_SUP'
 
+def pad(ref, num):
+    return next(p for p in FP[ref].Pads() if p.GetNumber() == str(num))
+
+
 def union_pour(zone, copper):
     polygon = pcb.SHAPE_POLY_SET()
     polygon.NewOutline()
@@ -92,11 +97,11 @@ def existing_pour(net, layer, anchor):
 
 
 def power_via_bank(ref, centres, overlap_y, mouth_y, inner_feed=None):
-    pad = next(p for p in FP[ref].Pads() if p.GetNumber() == '5' and p.GetNetname() == SUP)
-    x, _ = xy(pad.GetPosition())
-    half_width = mm(pad.GetSize().x) / 2
+    landing_pad = pad(ref, 5)
+    x, _ = xy(landing_pad.GetPosition())
+    half_width = mm(landing_pad.GetSize().x) / 2
     # The mouth starts beyond the adjacent fuse pads. A common F.Cu landing
-    # fans out from the input pin across all three 0.8/0.4 mm barrels.
+    # fans out from the input pin to the south via pair.
     rings = [Point(p).buffer(0.42, 8) for p in centres]
     mouth = LineString([(x - half_width, mouth_y), (x + half_width, mouth_y)])
     stem = box(x - half_width, overlap_y, x + half_width, mouth_y)
@@ -113,8 +118,10 @@ def power_via_bank(ref, centres, overlap_y, mouth_y, inner_feed=None):
         top.SetPadConnection(pcb.ZONE_CONNECTION_FULL)
         top.SetIslandRemovalMode(pcb.ISLAND_REMOVAL_MODE_ALWAYS)
         top.SetAssignedPriority(30)
-        union_pour(top, landing)
         b.Add(top)
+    else:
+        top.Outline().RemoveAllContours()
+    union_pour(top, landing)
     if inner_feed is not None:
         # Widen the toe of the existing 0.8 mm In3 finger to cover the bank.
         inner = existing_pour(SUP, pcb.In3_Cu, centres[0])
@@ -127,12 +134,47 @@ def power_via_bank(ref, centres, overlap_y, mouth_y, inner_feed=None):
 
 
 def finish_power():
-    # At the USB fuse all three barrels land in the existing In3 and B pours.
-    power_via_bank('U_USBC_EFUSE', [(112.2, 49.25), (113.3, 49.25), (112.75, 50.2)], 48.13, 48.65)
+    # Keep the two south input barrels. The third input barrel feeds the north
+    # end through B.Cu. Move the neighbouring output barrel north by 0.30 mm
+    # to clear the new input barrel and keep access to the In3 output pour.
+    usb = '+12V_USBC'
+    rm_via(SUP, (113.3, 49.25))
+    rm_via(usb, (113, 44.3))
+    via(usb, (113, 44.0), d=0.8, drill=0.4)
+    power_via_bank('U_USBC_EFUSE', [(112.2, 49.25), (112.75, 50.2)], 48.13, 48.65)
+    via(SUP, (112.75, 44.98))
+    track(SUP, 'F.Cu', [(112.75, 45.98), (112.75, 44.98)], 0.30)
+    track(SUP, 'B.Cu', [(112.75, 44.98), (112.75, 49.10)], 0.60)
+
+    # The open south-east corner takes an output via and a B.Cu path to the
+    # existing north bank. Keep the terminal trace centred until past pad 7.
+    usb_south = (113.65, 48.85)
+    via(usb, usb_south)
+    track(usb, 'F.Cu', [(113.25, 48.20), (113.25, 48.50), (113.60, 48.85), usb_south], 0.30)
+    track(usb, 'B.Cu', [usb_south, (113.65, 44.65), (114.0, 44.30)], 0.50)
     for fan, x in ((1, 43.4), (2, 63.4)):
-        centres = [(x, 11.5), (x - 0.9, 11.55), (x + 0.9, 11.3)]
+        rm_via(SUP, (x + 0.9, 11.3))
+        centres = [(x, 11.5), (x - 0.9, 11.55)]
         power_via_bank(f'U_FAN_EFUSE_{fan}', centres, 10.43, 10.82,
                        box(x - 0.4, 10.2, x + 0.4, 11.1))
+        input_north = (x, 7.25 if fan == 1 else 7.10)
+        via(SUP, input_north, d=0.8, drill=0.4)
+        track(SUP, 'F.Cu', [(x, 8.25), input_north], 0.30)
+        out = f'FAN{fan}_12V'
+        north = (44.90, 6.60) if fan == 1 else (65.15, 7.35)
+        south = (x + 0.90, 11.15)
+        via(out, north)
+        via(out, south)
+        track(out, 'F.Cu', [(x + 0.5, 10.50), (x + 0.5, 10.75), south], 0.30)
+        # In2 crosses under the fan 1 enable track on B.Cu. Fan 2 uses B.Cu
+        # to clear the PWM diagonal on In2.
+        track(out, 'In2.Cu' if fan == 1 else 'B.Cu',
+              [south, (south[0], north[1] + north[0] - south[0]), north], 0.50)
+        if fan == 2:
+            # The original offset zone meets beside the north input via.
+            # Bridge above its 0.60 mm clearance radius on the output side.
+            fan_pour = existing_pour(out, pcb.F_Cu, north)
+            union_pour(fan_pour, box(63.5, 6.05, 65.4, 7.25))
 
     # The old offset steps meet across only 0.05 mm in Y. The 0.40 mm
     # bridges overlap both sides and exceed the 0.30 mm VIN/OUT class width.
@@ -141,6 +183,123 @@ def finish_power():
         vin = existing_pour('+12V_USBC', pcb.F_Cu, (109.25, 19.675 + dy))
         union_pour(out, box(109.05, 16.10 + dy, 109.70, 16.50 + dy))
         union_pour(vin, box(109.05, 19.50 + dy, 109.70, 19.90 + dy))
+
+
+def finish_stage_ground():
+    # The In2 power-share trace used to cross 0.4 mm north of the PGND row.
+    # A 0.6 mm via and 0.2 mm trace need 0.60 mm centreline spacing.
+    old = [(110.95, 18.2), (110.35, 17.6), (106.6, 17.6), (106.0, 17.0)]
+    for start, end in zip(old, old[1:]):
+        rm_track('PDN_PD2_PS', 'In2.Cu', start, end)
+    track('PDN_PD2_PS', 'In2.Cu',
+          [(110.95, 18.2), (110.95, 17.9), (110.35, 17.3), (106.3, 17.3), (106.0, 17.0)])
+    for stage in (1, 2):
+        ref = f'U_PDN_PD_{stage}'
+        x, y = xy(pad(ref, 2).GetPosition())
+        # Pad 2 is the exposed power ground land. A 2.10 x 0.40 mm land
+        # fits two 0.30 mm drills, fully inside at 1.00 mm pitch.
+        for offset in (-0.5, 0.5):
+            vip(ref, 2, (x + offset, y), GND)
+        via(GND, (x + 1.5, y))
+        via(GND, (105.0, y + 4.15))  # adjacent to the AGND escape
+        hf = f'C_PD{stage}_HF'
+        vip(hf, 2, xy(pad(hf, 2).GetPosition()), GND)
+        o3_x, o3_y = xy(pad(f'C_PD{stage}_O3', 2).GetPosition())
+        o3_via = (o3_x, o3_y + 0.775)
+        track(GND, 'F.Cu', [(o3_x, o3_y + 0.30), o3_via], 0.24)
+        via(GND, o3_via)
+
+
+def circle(layer, position, radius):
+    item = pcb.PCB_SHAPE(b)
+    item.SetShape(pcb.SHAPE_T_CIRCLE)
+    item.SetStart(vec(*position))
+    item.SetEnd(vec(position[0] + radius, position[1]))
+    item.SetWidth(0)
+    item.SetFilled(True)
+    item.SetLayer(layer)
+    b.Add(item)
+
+
+def board_text(label, position, height=1.5, angle=0, width=None):
+    item = pcb.PCB_TEXT(b)
+    item.SetText(label)
+    item.SetPosition(vec(*position))
+    item.SetTextSize(vec(width or height, height))
+    item.SetTextThickness(nm(0.20 if height == 1.5 else 0.16))
+    item.SetTextAngleDegrees(angle)
+    item.SetLayer(pcb.F_SilkS)
+    b.Add(item)
+
+
+def finish_markings():
+    labels = {
+        'I2C 3.3V': ((44.1, 22.15), 90),
+        'FAN2 3A': ((73.8, 7.0), 90),
+        'USB-C1 3A': ((135.0, 6.4), 0),
+        'USB-C2 3A': ((135.0, 26.0), 0),
+        '12 V TO LOGIC': ((132.3, 51.4), 0),
+        '17.5 A MAX': ((132.3, 53.8), 0),
+    }
+    caps = {
+        'C_ISO12_OUT_B': (0, -3.75), 'C_ISO12_OUT_C': (0, -3.75),
+        'C_ISO12_OUT_D': (1.6, 3.25), 'C_PD1_OB': (0.36, 2.60), 'C_PD2_OB': (0.36, 2.60),
+    }
+    fiducials = ((12.0, 5.0), (95.0, 5.0), (120.5, 70.1))
+    dots = []
+    for stage in (1, 2):
+        vin = pad(f'U_PDN_PD_{stage}', 1)
+        if vin.GetNetname() != '+12V_USBC':
+            raise ValueError(f'Unexpected VIN pin at USB-C stage {stage}')
+        x, y = xy(vin.GetPosition())
+        dots.append((x + 1.41, y - 0.30))
+    for item in list(b.GetDrawings()):
+        if item.GetClass() == 'PCB_TEXT' and item.GetLayer() == pcb.F_SilkS:
+            replace = item.GetText() in (*labels, '+', '12 V')
+        elif item.GetClass() == 'PCB_SHAPE' and item.GetShape() == pcb.SHAPE_T_CIRCLE and item.IsFilled():
+            positions = dots if item.GetLayer() == pcb.F_SilkS else fiducials
+            replace = item.GetLayer() in (pcb.F_Cu, pcb.F_Mask, pcb.F_SilkS) and any(
+                same(xy(item.GetStart()), position) for position in positions)
+        else:
+            replace = False
+        if replace:
+            b.Remove(item)
+            GRAVE.append(item)
+    for label, (position, angle) in labels.items():
+        board_text(label, position, angle=angle, width=1.30 if label == 'I2C 3.3V' else None)
+    board_text('12 V', (120.6, 67.4))
+
+    # Pad 1 is positive on the MA-series caps and lies opposite the marked
+    # negative terminal. VIN is pin 1 in the MPQ4242B top view.
+    for ref, (dx, dy) in caps.items():
+        positive, negative = pad(ref, 1), pad(ref, 2)
+        if negative.GetNetname() != GND or positive.GetNetname() == GND:
+            raise ValueError(f'Unexpected capacitor polarity at {ref}')
+        x, y = xy(positive.GetPosition())
+        board_text('+', (x + dx, y + dy), 1.0)
+    for position in dots:
+        circle(pcb.F_SilkS, position, 0.20)
+    # The generated BOM and position checks require all footprints in parts.csv.
+    # Copper and mask graphics keep the optical marks outside that contract.
+    for index, position in enumerate(fiducials, 1):
+        circle(pcb.F_Cu, position, 0.5)
+        circle(pcb.F_Mask, position, 1.0)
+        name = f'Fiducial {index} clearance'
+        if not any(zone.GetZoneName() == name for zone in b.Zones()):
+            keepout = pcb.ZONE(b)
+            keepout.SetLayer(pcb.F_Cu)
+            keepout.SetIsRuleArea(True)
+            keepout.SetZoneName(name)
+            keepout.SetDoNotAllowCopperPour(True)
+            keepout.SetDoNotAllowVias(True)
+            keepout.SetDoNotAllowTracks(True)
+            keepout.SetDoNotAllowPads(False)
+            keepout.SetDoNotAllowFootprints(False)
+            outline = keepout.Outline()
+            outline.NewOutline()
+            for x, y in list(Point(position).buffer(1.25, 32).exterior.coords)[:-1]:
+                outline.Append(nm(x), nm(y))
+            b.Add(keepout)
 
 
 if A.power_only:
@@ -241,6 +400,16 @@ vip('D_LOGIC_OUT', '2', (120.45, 54.65), GND); vip('D_LOGIC_OUT', '2', (121.55, 
 
 # ---------------------------------------------------------------- 5. power via banks and stage necks
 finish_power()
+
+# ---------------------------------------------------------------- 6. stage ground and assembly markings
+finish_stage_ground()
+finish_markings()
+for net, start, end in (
+    ('AUX_EN', (14.1, 65.8), (13.0, 65.8)),
+    ('FAN2_DRV', (62.7, 18.75), (62.7, 19.05)),
+    ('USB_CCG', (121.41, 20.4), (119.95, 20.4)),
+):
+    rm_track(net, 'F.Cu', start, end)
 
 # ---------------------------------------------------------------- clearance check of the new copper
 def geo(item, layer):
