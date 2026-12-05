@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Generate and build the Tinfox assemblies from the built part designs.
+
+  ./assemble.py groups          rigid groups (one design per moving link) -> build/asm/*.sc
+  ./assemble.py leg             front-left leg on the front end frame      -> build/asm/leg.sc
+  ./assemble.py tinfox          whole robot with 12 driven joints          -> build/asm/tinfox.sc
+  ./assemble.py sim             tree version with mimic joints for URDF     -> build/asm/tinfox_sim.sc
+  ./assemble.py export          export/urdf/tinfox.urdf and export/mjcf/tinfox.xml
+  ./assemble.py all
+  ./assemble.py --frame=A all   the same robot on the frame A body (frames/A.json) -> build/asm_A/
+  TINFOX_ASM_TAG=x ./assemble.py ...   write to build/asm_x/ instead (private folder for an agent)
+  ./assemble.py --lite all      same without bearings, spacers and sleeves -> build/asm_lite/
+                                (their line-to-line fits read as contact in mesh-based motion checks)
+
+Each rigid group is a design that links its parts (and purchased parts) in place. The
+top-level assemblies link each group once per leg and add the joints. The command
+scripts that are run are also written to assemblies/*.json so they can be read, diffed
+and replayed with `bin/sc run`.
+"""
+import json, math, pathlib, re, subprocess, sys, time
+
+ROOT = pathlib.Path(__file__).resolve().parent
+SC = str(ROOT / "bin" / "sc")
+BUILD = ROOT / "build"
+LITE = "--lite" in sys.argv          # leave out bearings, spacers and sleeves (line-to-line fits) for motion checks
+if LITE:
+    sys.argv.remove("--lite")
+import os
+FRAME = "B"                          # body frame variant: frames/<FRAME>.json lists the body parts
+for a in list(sys.argv):
+    if a.startswith("--frame="):
+        FRAME = a.split("=", 1)[1].upper(); sys.argv.remove(a)
+TAG = os.environ.get("TINFOX_ASM_TAG", "")   # private output folder for an agent: build/asm_<tag>...
+ASM = BUILD / ("asm" + ("_lite" if LITE else "") + ("" if FRAME == "B" else f"_{FRAME}") + (f"_{TAG}" if TAG else ""))
+FIT_HARDWARE = ("brg_6810", "brg_6201", "roll_stock", "knee_stock", "pivot_sleeve")
+MEM_KB = 20_000_000
+
+
+# ---------- parameters (evaluated here only to place parts and joints) ----------
+def load_params():
+    raw = json.loads((ROOT / "params.json").read_text())
+    env = {"cos": lambda a: math.cos(a), "sin": lambda a: math.sin(a)}
+    for k, v in raw.items():
+        if k.startswith("_"):
+            continue
+        e = re.sub(r"(\d+(?:\.\d+)?)\s*deg\b", lambda m: repr(math.radians(float(m.group(1)))), v)
+        e = re.sub(r"(\d+(?:\.\d+)?)\s*mm\b", r"\1", e)
+        env[k] = eval(e, {"__builtins__": {}}, env)
+    return env
+
+
+P = load_params()
+
+
+# ---------- small rigid-transform helpers (row-major 3x4) ----------
+def rot(axis, deg):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    c, s = round(c, 12), round(s, 12)
+    return {"x": [[1, 0, 0], [0, c, -s], [0, s, c]],
+            "y": [[c, 0, s], [0, 1, 0], [-s, 0, c]],
+            "z": [[c, -s, 0], [s, c, 0], [0, 0, 1]]}[axis]
+
+
+I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+
+
+def mat(R=I3, t=(0, 0, 0)):
+    return [R[0][0], R[0][1], R[0][2], t[0], R[1][0], R[1][1], R[1][2], t[1], R[2][0], R[2][1], R[2][2], t[2]]
+
+
+def mul(A, B):
+    return [[round(sum(A[i][k] * B[k][j] for k in range(3)), 12) for j in range(3)] for i in range(3)]
+
+
+def apply(R, v):
+    return [sum(R[i][j] * v[j] for j in range(3)) for i in range(3)]
+
+
+# ---------- running scripts ----------
+def run(name, commands, save, outs=(), results=False):
+    (ROOT / "assemblies").mkdir(exist_ok=True)
+    script = ROOT / ("scratch" if (LITE or TAG) else "assemblies") / f"{name}{'-lite' if LITE else ''}{'-' + FRAME if FRAME != 'B' else ''}{'-' + TAG if TAG else ''}.json"
+    script.write_text(json.dumps({"commands": commands}, indent=1))
+    args = [SC, "run", str(script), "--quiet", "--save", str(save)]
+    for o in outs:
+        args += ["--out", str(o)]
+    jout = None
+    if results:
+        jout = ROOT / "scratch" / f"{name}{'-' + FRAME if FRAME != 'B' else ''}{'-' + TAG if TAG else ''}-results.json"
+        jout.parent.mkdir(exist_ok=True)
+        args += ["--results", "--json-out", str(jout)]
+    t = time.time()
+    r = subprocess.run(["bash", "-c", f"ulimit -v {MEM_KB}; exec \"$@\"", "sc"] + args,
+                       text=True, capture_output=True, cwd=ROOT)
+    dt = time.time() - t
+    print(f"{name}: {'ok' if r.returncode == 0 else 'FAILED'} in {dt:.1f} s")
+    if r.returncode != 0:
+        print(r.stderr.strip()[-3000:])
+        sys.exit(1)
+    return json.loads(jout.read_text()) if jout else None
+
+
+def insert(part, name=None, m=None, reuse=False):
+    if LITE and part.replace("_R", "") in FIT_HARDWARE:
+        return None
+    path = BUILD / f"{part}_rt.sc"          # STEP round-trip copy, when build.py made one (see build.py)
+    if not path.exists():
+        path = BUILD / f"{part}.sc"
+    if not path.exists():
+        path = ROOT / "purchased" / f"{part}.sc"
+    if not path.exists():
+        # a missing part must stop the build: a silently incomplete robot makes every check look clear
+        sys.exit(f"assemble.py: part `{part}` has no build (looked in build/ and purchased/); run ./build.py first")
+    p = {"path": str(path)}
+    if name:
+        p["name"] = name
+    if m is not None:
+        p["matrix"] = m
+    if reuse:
+        p["reuse"] = True
+    return {"command": "component.insert_design", "params": p}
+
+
+# ---------- rigid groups ----------
+MOTOR = "rs02_envelope"   # canonical frame: axis Z, mounting/output face at z = 0 facing +Z
+
+
+def group_roll_fixed():
+    hx0, w, gap = P["hx0"], P["brg_w"], P["brg_gap"]
+    Rx = rot("y", 90)            # canonical +Z -> +x
+    return [insert("roll_housing"), insert("roll_retainer"),
+            insert("brg_6810", "RollBrgA", mat(Rx, (hx0, 0, 0))),
+            insert("brg_6810", "RollBrgB", mat(Rx, (hx0 + w + gap, 0, 0)), reuse=True),
+            insert(MOTOR, "RollMotor", mat(Rx, (P["mface"], 0, 0)))]
+
+
+def group_carrier():
+    return [insert("carrier"), insert("roll_stock"),
+            insert(MOTOR, "HipMotor", mat(rot("x", -90), (0, 0, 0)))]   # +Z -> +y, face at y = 0
+
+
+def sfx(s):
+    return "" if s > 0 else "_R"
+
+
+def group_thigh(s):
+    # +Z -> +y (left) or -y (right); the motor is first clocked about its own axis (200 deg left,
+    # 80 deg right: multiples of the 40 deg stator pitch) so its two connectors sit at the thigh's
+    # cable ports (about 120 and 300 deg) and a short cable stub clears the carrier at self-right.
+    R = mul(rot("x", -90), rot("z", 200)) if s > 0 else mul(rot("x", 90), rot("z", 80))
+    ring = insert("knee_stator_ring") if s > 0 else insert("knee_stator_ring", None, mat(rot("x", 180)))
+    # two identical 6061 fork plates per leg (one part): inner as built, outer 39 mm further outboard
+    plates = [insert("thigh_fork_plate" + sfx(s), "ForkPlateInner"),
+              insert("thigh_fork_plate" + sfx(s), "ForkPlateOuter", mat(I3, (0, s * 39.0, 0)), reuse=True)]
+    return plates + [insert("thigh_inner" + sfx(s)), ring, insert("thigh_outer" + sfx(s)), insert("knee_stock" + sfx(s)),
+            insert(MOTOR, "KneeMotor", mat(R, (0, s * P["knee_motor_face_y"], 0)))]
+
+
+def group_crank(s):
+    return [insert("input_crank" + sfx(s)), insert("pivot_sleeve" + sfx(s), "CrankPivotSleeve")]
+
+
+def group_rod(s):
+    # the pushrod is symmetric about its own mid-plane: the right-hand one is the left one turned about X
+    return [insert("pushrod")] if s > 0 else [insert("pushrod", None, mat(rot("z", 0), (0, -2 * P["rod_y"], 0)))]
+
+
+def group_shin(s):
+    R = rot("x", -90)            # ring axis Z -> y, z 0..w -> y 0..w
+    w = 10.0                     # 6201-2RS, 12 x 32 x 10 (owner decision; 6001 superseded at the knee)
+    ya, yb = P["shin_y0"], P["shin_y1"] - w      # 54.6 and 77.4 on the left
+    if s < 0:
+        ya, yb = -(ya + w), -(yb + w)
+    return [insert("shin_spine" + sfx(s)),      # 6061 plate inside the printed halves (hybrid limb)
+            insert("shin_inner" + sfx(s)), insert("shin_outer" + sfx(s)), insert("foot" + sfx(s)),
+            insert("brg_6201", "KneeBrgA", mat(R, (0, ya, P["knee_z"]))),
+            insert("brg_6201", "KneeBrgB", mat(R, (0, yb, P["knee_z"])), reuse=True),
+            insert("pivot_sleeve" + sfx(s), "RockerPivotSleeve", mat(I3, (0, 0, P["knee_z"])))]
+
+
+def group_body():
+    """Body parts come from frames/<FRAME>.json: [{"part": name, "name": optional, "matrix": optional 12 numbers,
+    "rot_z_deg": optional, "reuse": optional}]. Shared parts (head, bay, packs) are listed in both files."""
+    cmds = []
+    for e in json.loads((ROOT / "frames" / f"{FRAME}.json").read_text())["parts"]:
+        m = e.get("matrix")
+        if m is None and e.get("rot_z_deg"):
+            m = mat(rot("z", e["rot_z_deg"]))
+        cmds.append(insert(e["part"], e.get("name"), m, reuse=e.get("reuse", False)))
+    return cmds
+
+
+GROUPS = {"roll_fixed": group_roll_fixed, "carrier_group": group_carrier,
+          "thigh_group": lambda: group_thigh(1), "thigh_group_R": lambda: group_thigh(-1),
+          "crank_group": lambda: group_crank(1), "crank_group_R": lambda: group_crank(-1),
+          "rod_group": lambda: group_rod(1), "rod_group_R": lambda: group_rod(-1),
+          "shin_group": lambda: group_shin(1), "shin_group_R": lambda: group_shin(-1),
+          "body_group": group_body}
+
+
+def build_groups(only=None):
+    ASM.mkdir(parents=True, exist_ok=True)
+    for name, fn in GROUPS.items():
+        if only and name not in only:
+            continue
+        cmds = [c for c in fn() if c]
+        if cmds:
+            run(name, cmds, ASM / f"{name}.sc")
+
+
+# ---------- top-level assemblies ----------
+LEGS = {  # name: (sign of X, sign of Y, roll-group rotation, hip limits)
+    "FL": (1, 1, I3, (-90, 200)),
+    "FR": (1, -1, rot("x", 180), (-90, 200)),
+    "RL": (-1, 1, rot("y", 180), (-30, 260)),
+    "RR": (-1, -1, rot("z", 180), (-30, 260)),
+}
+NOMINAL = (0, 30, -60)
+
+
+def leg_commands(leg, ground, loop=True):
+    sx, sy, Rroll, hip_lim = LEGS[leg]
+    hip = (sx * P["hip_px"], sy * P["roll_y"], 0.0)
+    T = mat(I3, hip)
+    r = "" if sy > 0 else "_R"
+    c = []
+
+    def ins(group, name, m):
+        p = {"path": str(ASM / f"{group}.sc"), "name": name, "matrix": m}
+        c.append({"command": "component.insert_design", "params": p})
+
+    ins("roll_fixed", f"{leg}_rollfixed", mat(Rroll, hip))
+    ins("carrier_group", f"{leg}_carrier", mat(Rroll, hip))
+    ins("thigh_group" + r, f"{leg}_thigh", T)
+    ins("crank_group" + r, f"{leg}_crank", T)
+    ins("rod_group" + r, f"{leg}_rod", T)
+    ins("shin_group" + r, f"{leg}_shin", T)
+
+    def w(local):   # leg-frame point of this side -> body frame
+        return [hip[0] + local[0], hip[1] + sy * local[1], hip[2] + local[2]]
+
+    def rev(name, a, b, pt, z, limits=None):
+        p = {"type": "revolute", "name": name, "flip": True,
+             "a": {"occurrence": a, "point": pt, "z": z}, "b": {"occurrence": b, "point": pt, "z": z}}
+        if limits:
+            p["limits"] = [list(limits)]
+        c.append({"command": "joint.create", "params": p})
+
+    c.append({"command": "joint.rigid_group", "params": {"occurrences": [ground, f"{leg}_rollfixed:1"]}})
+    X, Y = [1, 0, 0], [0, 1, 0]
+    px, pz, ry, kz = P["crank_px"], P["crank_pz"], P["rod_y"], P["knee_z"]
+    # Roll stops: the cup's two mirrored lugs land on the frame's stop bar at +62 (outward) and -62
+    # (inward) on every leg. (Fusion v79 stops at -11 / +51; widened after the roll-range study.)
+    roll_lim = (-62, 62)
+    rev(f"{leg}_roll", f"{leg}_rollfixed", f"{leg}_carrier", [hip[0] + sx * (P["hx0"] + 10), hip[1], 0], X, roll_lim)
+    rev(f"{leg}_hip", f"{leg}_carrier", f"{leg}_thigh", w([0, 0, 0]), Y, hip_lim)
+    rev(f"{leg}_knee", f"{leg}_thigh", f"{leg}_shin", w([0, P["shin_split_y"], kz]), Y)
+    rev(f"{leg}_crank", f"{leg}_thigh", f"{leg}_crank", w([0, P["knee_motor_face_y"], 0]), Y)
+    rev(f"{leg}_crankpin", f"{leg}_crank", f"{leg}_rod", w([px, ry, pz]), Y)
+    if loop:
+        rev(f"{leg}_rodpin", f"{leg}_rod", f"{leg}_shin", w([px, ry, kz + pz]), Y)   # closes the loop
+    else:
+        # tree version for URDF: the parallelogram is written as two motion links (mimic joints)
+        c.append({"command": "joint.motion_link", "params": {"a": f"{leg}_knee", "b": f"{leg}_crank", "ratio": 1}})
+        c.append({"command": "joint.motion_link", "params": {"a": f"{leg}_knee", "b": f"{leg}_crankpin", "ratio": -1}})
+    for j in ("roll", "hip", "knee"):   # RS02: 17 N m peak, about 410 rpm no-load
+        c.append({"command": "joint.dynamics", "params": {"joint": f"{leg}_{j}", "effort": 17, "velocity": 43}})
+    return c
+
+
+def pose_commands(leg, pose=NOMINAL, limits=True):
+    c = [{"command": "joint.drive", "params": {"joint": f"{leg}_knee", "value": pose[2]}}]
+    if limits:
+        c.append({"command": "joint.limits", "params": {"joint": f"{leg}_knee", "min": -156, "max": -48}})
+    c.append({"command": "joint.drive", "params": {"joint": f"{leg}_hip", "value": pose[1]}})
+    c.append({"command": "joint.drive", "params": {"joint": f"{leg}_roll", "value": pose[0]}})
+    return c
+
+
+def build_leg():
+    c = [{"command": "component.insert_design", "params": {"path": str(BUILD / "end_frame.sc"), "name": "Frame"}},
+         {"command": "occurrence.ground", "params": {"occurrence": "Frame:1", "grounded": True}}]
+    c += leg_commands("FL", "Frame:1") + pose_commands("FL")
+    c.append({"command": "joint.list", "params": {"summary": True}})
+    return run("leg", c, ASM / "leg.sc", results=True)
+
+
+def build_tinfox():
+    c = [{"command": "component.insert_design", "params": {"path": str(ASM / "body_group.sc"), "name": "Body"}},
+         {"command": "occurrence.ground", "params": {"occurrence": "Body:1", "grounded": True}}]
+    for leg in LEGS:
+        c += leg_commands(leg, "Body:1")
+    for leg in LEGS:
+        c += pose_commands(leg)
+    c.append({"command": "joint.list", "params": {"summary": True}})
+    return run("tinfox", c, ASM / "tinfox.sc", results=True)
+
+
+def build_tinfox_sim():
+    """Tree-structured robot for URDF (Isaac Sim): no loop-closing joint, mimic links instead."""
+    c = [{"command": "component.insert_design", "params": {"path": str(ASM / "body_group.sc"), "name": "Body"}},
+         {"command": "occurrence.ground", "params": {"occurrence": "Body:1", "grounded": True}}]
+    for leg in LEGS:
+        c += leg_commands(leg, "Body:1", loop=False)
+    for leg in LEGS:
+        c += pose_commands(leg)
+    return run("tinfox_sim", c, ASM / "tinfox_sim.sc", results=True)
+
+
+def export_sim():
+    """URDF (tree + mimic) from tinfox_sim.sc, MJCF (loops kept as equality constraints) from tinfox.sc."""
+    ex = ROOT / "export"
+    (ex / "urdf").mkdir(parents=True, exist_ok=True)
+    (ex / "mjcf").mkdir(parents=True, exist_ok=True)
+    for src, cmd, params in (
+        ("tinfox_sim", "file.export_urdf", {"path": str(ex / "urdf" / "tinfox.urdf"), "mimic": True, "chord": 0.3}),
+        ("tinfox", "file.export_mjcf", {"path": str(ex / "mjcf" / "tinfox.xml")})):
+        t = time.time()
+        r = subprocess.run([SC, "exec", "--in", str(ASM / f"{src}.sc"), cmd, json.dumps(params)],
+                           text=True, capture_output=True, cwd=ROOT)
+        print(cmd, "ok" if r.returncode == 0 else "FAILED", f"{time.time()-t:.1f} s")
+        if r.returncode != 0:
+            print((r.stdout + r.stderr)[-1500:])
+    # file.export_mjcf has no mesh tolerance option (0.55.0) and writes meshes MuJoCo refuses
+    # (more than 200000 faces). The URDF export writes the same meshes, with the same names and
+    # frames, at the chord asked for, so use those for the MJCF as well.
+    import shutil
+    for stl in (ex / "urdf").glob("*.stl"):
+        shutil.copy(stl, ex / "mjcf" / stl.name)
+
+
+if __name__ == "__main__":
+    what = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if what in ("groups", "all"):
+        build_groups(sys.argv[2:] or None)
+    if what in ("leg", "all"):
+        build_leg()
+    if what in ("tinfox", "all"):
+        build_tinfox()
+    if what in ("sim", "all"):
+        build_tinfox_sim()
+    if what in ("export",):
+        export_sim()

@@ -1,0 +1,64 @@
+{
+ "meta": {
+  "bodies": [
+   "Brg6001"
+  ],
+  "mirror_y": false,
+  "material": "SUPERSEDED at the knee by 6201-2RS (record only). purchased bearing envelope (sealed ring; no balls modeled)",
+  "setups": "purchased"
+ },
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "knee_brg_od",
+    "height": "knee_brg_w",
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Brg6001",
+    "name": "Outer"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "knee_brg_id",
+    "height": "(knee_brg_w) + 2 mm",
+    "base": [
+     0,
+     0,
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Brg6001"
+    ],
+    "name": "Bore"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Brg6001"
+    ],
+    "material": "Steel"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Brg6001"
+    ],
+    "color": "#b8bcc0"
+   }
+  }
+ ]
+}

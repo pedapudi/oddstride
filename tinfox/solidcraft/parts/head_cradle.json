@@ -1,0 +1,1059 @@
+{
+ "meta": {
+  "bodies": [
+   "HeadCradle"
+  ],
+  "mirror_y": false,
+  "material": "PETG-CF (modelled as PLA), printed; ivory #e9e2d0",
+  "process": "FDM, printed inverted: lidar seat face (Z 100) on the bed, the cone narrows away from the bed (12.6 deg, no support), the 4 mm bore floor needs tree supports inside the bore (pulled out through the open seat bore); other tree supports only under the arm's upper surface between the pedestal and the drop (X 205..262), which is the visible face that needs sanding. CNC variant from a 160 x 96 x 140 block.",
+  "setups": "+Z: seat face, bore R33 to the foot top, root counterbores 8.5 x 4.4 and 4.5 drills (through the bore), lidar 3.4 drills, arm and cone upper surfaces with a ball end mill. -Z: lidar head pockets 6.5 (open downward; the front pair rise through the arm root), foot underside, cone underside and arm underside with a ball end mill. +Y / -Y: arm flanks, R5.5 arm blend and cone sides with a ball end mill. -X: leg-back counterbores 8.5 to 12 mm from the land, 4.5 drills, cable port 14. +X: fascia land face. Mould: split on Y = 0, core pulls +Z (bore), -Z (lidar pockets), -X (leg screws, cable port).",
+  "notes": [
+   "Root: two M4 x 16 ISO 4762 from +Z through the seat bore and 8.5 holes in the 4 mm bore floor into the frame pad at (160, +-28); foot disc R37 trimmed to the pad X 146..175.5; the floor ties the foot into the full cone wall.",
+   "Lidar: 4 x M3 x 10 ISO 4762 from below on r41 at 45 deg; 2.5 mm key along the screw axis (front pair: 61 mm clear line under the arm root; rear pair: through the open groove).",
+   "Fascia: 2 x M4 x 20 ISO 4762 from the leg back (Y 0, Z +-28, key along -X from behind the leg) into M4 heat-set inserts in the fascia bosses.",
+   "Arm: loft of 4 rounded-rectangle sections along a tangent line-arc-line centerline; R5.5 blend into the cone (R6 is the limit next to the cone bottom edge, R8 refused); leg end R3.",
+   "Hip-bolt key lines (Y +-15, Z +-25) pass the cradle (>= 2.2 mm) and run through 5 mm ports in the fascia."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_lx",
+    "expression": "165 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_lz",
+    "expression": "100 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_fx",
+    "expression": "hip_px + 52.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_sz",
+    "expression": "28 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_foot_x0",
+    "expression": "146 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_foot_t",
+    "expression": "9.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ring_ro",
+    "expression": "48 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ring_ri",
+    "expression": "33 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_lh_r",
+    "expression": "41 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_pb",
+    "expression": "pad_z1 + hd_foot_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_pr0",
+    "expression": "37 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ptz",
+    "expression": "96 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ptr",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_root_x",
+    "expression": "160 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_root_y",
+    "expression": "28 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_cb_d",
+    "expression": "8.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_cb_depth",
+    "expression": "4.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ax0",
+    "expression": "hd_lx + 20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_az",
+    "expression": "76.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_aa",
+    "expression": "12 deg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_r2",
+    "expression": "34 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_vx",
+    "expression": "hd_fx - 6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_lb",
+    "expression": "-37 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_blend",
+    "expression": "5.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_endr",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_seat",
+    "expression": "12 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_m3seat",
+    "expression": "95 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_cable_y",
+    "expression": "16 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_cable_z",
+    "expression": "66 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_floor_t",
+    "expression": "4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ex",
+    "expression": "hd_vx - hd_r2*(1 - sin(hd_aa))"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ez",
+    "expression": "hd_az - (hd_ex - hd_ax0)*tan(hd_aa)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_s1x",
+    "expression": "hd_ax0 + 40 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_s2z",
+    "expression": "18 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_aw0",
+    "expression": "34 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ah0",
+    "expression": "21 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ar0",
+    "expression": "18 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_aw1",
+    "expression": "18 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ah1",
+    "expression": "12.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ar1",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_aw2",
+    "expression": "11 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ah2",
+    "expression": "8.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ar2",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_aw3",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ah3",
+    "expression": "8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_ar3",
+    "expression": "5.5 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "hd_pr0",
+    "height": "hd_foot_t",
+    "base": [
+     "hd_lx",
+     0,
+     "pad_z1"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "HeadCradle",
+    "name": "RootFoot"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "hd_lx - hd_pr0 - 1 mm",
+     "-hd_pr0 - 1 mm",
+     "pad_z1 - 1 mm"
+    ],
+    "length": "hd_foot_x0 - hd_lx + hd_pr0 + 1 mm",
+    "width": "2*hd_pr0 + 2 mm",
+    "height": "hd_pb - pad_z1 + 1 mm",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "FootTrimRear"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "pad_x1",
+     "-hd_pr0 - 1 mm",
+     "pad_z1 - 1 mm"
+    ],
+    "length": "hd_pr0",
+    "width": "2*hd_pr0 + 2 mm",
+    "height": "hd_pb - pad_z1 + 1 mm",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "FootTrimFront"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "PedestalProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "hd_lx",
+      "-hd_pb"
+     ],
+     [
+      "hd_lx + hd_pr0",
+      "-hd_pb"
+     ],
+     [
+      "hd_lx + hd_ring_ro",
+      "-hd_ptz"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l2.end",
+     [
+      "hd_lx + hd_ring_ro",
+      "-(hd_lz - hd_ptr)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "hd_lx + hd_ring_ro - hd_ptr",
+     "-(hd_lz - hd_ptr)"
+    ],
+    "start": "l3.end",
+    "end": [
+     "hd_lx + hd_ring_ro - hd_ptr",
+     "-hd_lz"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "hd_lx",
+      "-hd_lz"
+     ],
+     "l1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "PedestalProfile",
+    "axis": {
+     "origin": [
+      "hd_lx",
+      0,
+      0
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "operation": "join",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "Pedestal"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      146,
+      0,
+      52
+     ],
+     [
+      175.5,
+      0,
+      52
+     ]
+    ],
+    "radius": "3 mm",
+    "body": "HeadCradle",
+    "name": "FootCornerR3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "ArmPath"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "hd_ax0",
+      "-hd_az"
+     ],
+     [
+      "hd_ex",
+      "-hd_ez"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "hd_vx - hd_r2",
+     "-(hd_ez - hd_r2*cos(hd_aa))"
+    ],
+    "start": "l1.end",
+    "end": [
+     "hd_vx",
+     "-(hd_ez - hd_r2*cos(hd_aa))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "hd_vx",
+      "-hd_lb"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "hd_ax0",
+      0,
+      "hd_az"
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0.207912,
+      0,
+      0.978148
+     ]
+    },
+    "name": "ArmS0"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-hd_aw0",
+     "-hd_ah0"
+    ],
+    "p1": [
+     "hd_aw0",
+     "hd_ah0"
+    ],
+    "radius": "hd_ar0"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "hd_s1x",
+      0,
+      "hd_az - (hd_s1x - hd_ax0)*tan(hd_aa)"
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0.207912,
+      0,
+      0.978148
+     ]
+    },
+    "name": "ArmS1"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-hd_aw1",
+     "-hd_ah1"
+    ],
+    "p1": [
+     "hd_aw1",
+     "hd_ah1"
+    ],
+    "radius": "hd_ar1"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "hd_s2z",
+    "name": "ArmS2"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "hd_vx - hd_ah2",
+     "-hd_aw2"
+    ],
+    "p1": [
+     "hd_vx + hd_ah2",
+     "hd_aw2"
+    ],
+    "radius": "hd_ar2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "hd_lb",
+    "name": "ArmS3"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "hd_vx - hd_ah3",
+     "-hd_aw3"
+    ],
+    "p1": [
+     "hd_vx + hd_ah3",
+     "hd_aw3"
+    ],
+    "radius": "hd_ar3"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "ArmS0"
+     },
+     {
+      "sketch": "ArmS1"
+     },
+     {
+      "sketch": "ArmS2"
+     },
+     {
+      "sketch": "ArmS3"
+     }
+    ],
+    "centerline": {
+     "sketch": "ArmPath",
+     "curves": [
+      "l1",
+      "a1",
+      "l2"
+     ]
+    },
+    "operation": "join",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "Arm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "hd_ring_ri",
+    "height": "hd_lz - pad_z1 - hd_foot_t + 1 mm",
+    "base": [
+     "hd_lx",
+     0,
+     "pad_z1 + hd_foot_t"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "SeatBore"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "hd_ring_ri + 0.5 mm",
+    "height": "hd_floor_t",
+    "base": [
+     "hd_lx",
+     0,
+     "pad_z1 + hd_foot_t - 0.01 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "BoreFloor"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      132,
+      0,
+      56
+     ]
+    ],
+    "radius": "3 mm",
+    "body": "HeadCradle",
+    "name": "FloorCornerR3"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      210.7,
+      0,
+      86.8
+     ]
+    ],
+    "radius": "hd_blend",
+    "body": "HeadCradle",
+    "name": "ArmBlend"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      268.4,
+      10,
+      -37
+     ]
+    ],
+    "radius": "hd_endr",
+    "body": "HeadCradle",
+    "name": "LegEndRound"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "hd_fx",
+     "-40 mm",
+     "hd_lb - 10 mm"
+    ],
+    "length": "30 mm",
+    "width": "80 mm",
+    "height": "hd_az + 20 mm - hd_lb",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "FasciaLand"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "hd_foot_t + 2 mm",
+    "base": [
+     "hd_root_x",
+     "hd_root_y",
+     "pad_z1 - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "RootHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "hd_cb_d",
+    "height": "hd_cb_depth + hd_floor_t + 1 mm",
+    "base": [
+     "hd_root_x",
+     "hd_root_y",
+     "pad_z1 + hd_foot_t - hd_cb_depth"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "RootCbore"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "RootHole",
+     "RootCbore"
+    ],
+    "dir1": [
+     0,
+     -1,
+     0
+    ],
+    "count1": 2,
+    "spacing1": "2*hd_root_y",
+    "name": "RootHoles"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "hd_lz - hd_m3seat + 1 mm",
+    "base": [
+     "hd_lx + hd_lh_r*cos(45 deg)",
+     "hd_lh_r*sin(45 deg)",
+     "hd_m3seat"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "LidarHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "6.5 mm",
+    "height": "hd_m3seat - pad_z1",
+    "base": [
+     "hd_lx + hd_lh_r*cos(45 deg)",
+     "hd_lh_r*sin(45 deg)",
+     "pad_z1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "LidarPocket"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "LidarHole",
+     "LidarPocket"
+    ],
+    "axis": {
+     "origin": [
+      "hd_lx",
+      0,
+      0
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "count": 4,
+    "name": "LidarHoles"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "40 mm",
+    "base": [
+     "hd_fx - 39 mm",
+     0,
+     "hd_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "FasciaHoleT"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "hd_cb_d",
+    "height": "28 mm",
+    "base": [
+     "hd_fx - hd_seat - 28 mm",
+     0,
+     "hd_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "FasciaCboreT"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "40 mm",
+    "base": [
+     "hd_fx - 39 mm",
+     0,
+     "-hd_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "FasciaHoleB"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "hd_cb_d",
+    "height": "28 mm",
+    "base": [
+     "hd_fx - hd_seat - 28 mm",
+     0,
+     "-hd_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "FasciaCboreB"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "14 mm",
+    "height": "25 mm",
+    "base": [
+     "hd_lx - hd_ring_ro - 5 mm",
+     "hd_cable_y",
+     "hd_cable_z"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "HeadCradle"
+    ],
+    "name": "CablePort"
+   }
+  },
+  {
+   "command": "browser.visibility",
+   "params": {
+    "visible": false,
+    "items": [
+     "PedestalProfile",
+     "ArmPath",
+     "ArmS0",
+     "ArmS1",
+     "ArmS2",
+     "ArmS3"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "HeadCradle"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "HeadCradle"
+    ],
+    "color": "#e9e2d0"
+   }
+  }
+ ]
+}

@@ -1,0 +1,329 @@
+{
+ "meta": {
+  "bodies": [
+   "Floor"
+  ],
+  "mirror_y": false,
+  "material": "6061-T6 sheet 0.125 in (3.175 mm)",
+  "process": "laser or waterjet cut, 2D profile from sheet; also the pack tray",
+  "setups": "Laser/waterjet: one 2D profile normal to Z (outline with R5 tongue roots, 8 x 4.5 holes). No machining setups."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_tongue_half_y",
+    "expression": "24 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_tongue_x",
+    "expression": "frame_face_x"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_r",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_hole_d",
+    "expression": "m4_clear"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_hole_x0",
+    "expression": "118 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_hole_x1",
+    "expression": "139 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fl_hole_y",
+    "expression": "14 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "floor_z - sheet_t",
+    "name": "FloorProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-fl_tongue_x",
+      "fl_tongue_half_y"
+     ],
+     [
+      "-fl_tongue_x",
+      "-fl_tongue_half_y"
+     ],
+     [
+      "-floor_half_x - fl_r",
+      "-fl_tongue_half_y"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-floor_half_x - fl_r",
+     "-fl_tongue_half_y - fl_r"
+    ],
+    "start": "l2.end",
+    "end": [
+     "-floor_half_x",
+     "-fl_tongue_half_y - fl_r"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "-floor_half_x",
+      "-plate_half_y"
+     ],
+     [
+      "floor_half_x",
+      "-plate_half_y"
+     ],
+     [
+      "floor_half_x",
+      "-fl_tongue_half_y - fl_r"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "floor_half_x + fl_r",
+     "-fl_tongue_half_y - fl_r"
+    ],
+    "start": "l5.end",
+    "end": [
+     "floor_half_x + fl_r",
+     "-fl_tongue_half_y"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "fl_tongue_x",
+      "-fl_tongue_half_y"
+     ],
+     [
+      "fl_tongue_x",
+      "fl_tongue_half_y"
+     ],
+     [
+      "floor_half_x + fl_r",
+      "fl_tongue_half_y"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "floor_half_x + fl_r",
+     "fl_tongue_half_y + fl_r"
+    ],
+    "start": "l8.end",
+    "end": [
+     "floor_half_x",
+     "fl_tongue_half_y + fl_r"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "floor_half_x",
+      "plate_half_y"
+     ],
+     [
+      "-floor_half_x",
+      "plate_half_y"
+     ],
+     [
+      "-floor_half_x",
+      "fl_tongue_half_y + fl_r"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-floor_half_x - fl_r",
+     "fl_tongue_half_y + fl_r"
+    ],
+    "start": "l11.end",
+    "end": [
+     "-floor_half_x - fl_r",
+     "fl_tongue_half_y"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a4.end",
+     "l1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fl_hole_x0",
+     "fl_hole_y"
+    ],
+    "diameter": "fl_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fl_hole_x0",
+     "-fl_hole_y"
+    ],
+    "diameter": "fl_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fl_hole_x1",
+     "fl_hole_y"
+    ],
+    "diameter": "fl_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fl_hole_x1",
+     "-fl_hole_y"
+    ],
+    "diameter": "fl_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-fl_hole_x0",
+     "fl_hole_y"
+    ],
+    "diameter": "fl_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-fl_hole_x0",
+     "-fl_hole_y"
+    ],
+    "diameter": "fl_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-fl_hole_x1",
+     "fl_hole_y"
+    ],
+    "diameter": "fl_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-fl_hole_x1",
+     "-fl_hole_y"
+    ],
+    "diameter": "fl_hole_d"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "sheet_t",
+    "operation": "new",
+    "body_name": "Floor",
+    "name": "FloorSheet"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Floor"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Floor"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

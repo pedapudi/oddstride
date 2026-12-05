@@ -1,0 +1,29 @@
+
+z -45: A 1469 mm2, centroid (-5.0, 70.8), Ixx 477088 mm4 (side bending), Iyy 926751 mm4 (sagittal); closed cell A_m 2899 mm2, mean wall 7.08 mm, J 1137811 mm4
+   S  sustained stand 1g on 4 feet      Mx    0.0 My    3.1 T    0.0 N m | sigma   0.3 (ax 0.2, side 0.0, sag 0.2) tau  0.0 | VM   0.3/15, sqrt3 tau  0.0/15 -> PASS (0.02); 6061-T6 margin 794.7; q 0.0 N/mm
+   2xOP 2 x (3g trot 250 N, mu 0.6 side 150 N) Mx   59.8 My   33.3 T   40.0 N m | sigma   7.0 (ax 1.7, side 3.2, sag 2.2) tau  1.0 | VM   7.2/15, sqrt3 tau  1.7/15 -> PASS (0.48); 6061-T6 margin 38.3; q 6.9 N/mm
+   A  abuse 2 x (250 N + 300 N side) (info) Mx  119.5 My   33.3 T   80.0 N m | sigma  10.1 (ax 1.7, side 6.3, sag 2.2) tau  1.9 | VM  10.7/15, sqrt3 tau  3.4/15 -> PASS (0.71); 6061-T6 margin 25.8; q 13.8 N/mm
+
+z -80: A 648 mm2, centroid (-15.6, 71.1), Ixx 174457 mm4 (side bending), Iyy 231156 mm4 (sagittal); closed cell A_m 1970 mm2, mean wall 3.65 mm, J 316330 mm4
+   S  sustained stand 1g on 4 feet      Mx   -0.0 My   -0.0 T   -0.0 N m | sigma   0.8 (ax 0.3, side 0.0, sag 0.4) tau  0.0 | VM   0.8/15, sqrt3 tau  0.0/15 -> PASS (0.05); 6061-T6 margin 355.3; q 0.0 N/mm
+   2xOP 2 x (3g trot 250 N, mu 0.6 side 150 N) Mx   49.2 My   -1.9 T   43.1 N m | sigma  15.8 (ax 3.8, side 7.0, sag 4.9) tau  3.0 | VM  16.6/15, sqrt3 tau  5.2/15 -> FAIL (1.11); 6061-T6 margin 16.6; q 10.9 N/mm
+   A  abuse 2 x (250 N + 300 N side) (info) Mx   98.4 My   -1.9 T   86.3 N m | sigma  22.8 (ax 3.8, side 14.1, sag 4.9) tau  6.0 | VM  25.1/15, sqrt3 tau 10.4/15 -> FAIL (1.67); 6061-T6 margin 11.0; q 21.9 N/mm
+
+z -95: A 584 mm2, centroid (-17.6, 71.2), Ixx 149460 mm4 (side bending), Iyy 145035 mm4 (sagittal); closed cell A_m 1615 mm2, mean wall 3.59 mm, J 227788 mm4
+   S  sustained stand 1g on 4 feet      Mx   -0.0 My   -0.8 T   -0.0 N m | sigma   1.0 (ax 0.4, side 0.0, sag 0.6) tau  0.0 | VM   1.0/15, sqrt3 tau  0.0/15 -> PASS (0.06); 6061-T6 margin 288.1; q 0.0 N/mm
+   2xOP 2 x (3g trot 250 N, mu 0.6 side 150 N) Mx   44.6 My  -10.8 T   43.7 N m | sigma  18.3 (ax 4.3, side 7.4, sag 6.6) tau  3.8 | VM  19.4/15, sqrt3 tau  6.5/15 -> FAIL (1.29); 6061-T6 margin 14.2; q 13.5 N/mm
+   A  abuse 2 x (250 N + 300 N side) (info) Mx   89.3 My  -10.8 T   87.5 N m | sigma  25.7 (ax 4.3, side 14.9, sag 6.6) tau  7.5 | VM  28.9/15, sqrt3 tau 13.1/15 -> FAIL (1.92); 6061-T6 margin 9.6; q 27.1 N/mm
+
+z -110: A 310 mm2, centroid (-23.9, 70.6), Ixx 105692 mm4 (side bending), Iyy 43085 mm4 (sagittal); open fork, cheek spacing 33.5 mm, cheek in-plane I 19142 mm4, J (open) 955 mm4
+   S  sustained stand 1g on 4 feet      Mx    0.0 My   -2.5 T    0.0 N m | sigma   2.3 (ax 0.7, side 0.0, sag 1.6, lat 0.0) tau  0.0 | VM   2.3/15, sqrt3 tau  0.0/15 -> PASS (0.16); 6061-T6 margin 118.2; cheek lateral 0 N, 0.0 MPa
+   2xOP 2 x (3g trot 250 N, mu 0.6 side 150 N) Mx   40.4 My  -30.0 T   45.7 N m | sigma  82.2 (ax 8.1, side 9.7, sag 18.9, lat 45.5) tau 15.4 | VM  86.4/15, sqrt3 tau 26.7/15 -> FAIL (5.76); 6061-T6 margin 3.2; cheek lateral 1363 N, 45.5 MPa
+   A  abuse 2 x (250 N + 300 N side) (info) Mx   80.6 My  -30.0 T   91.3 N m | sigma 137.3 (ax 8.1, side 19.3, sag 18.9, lat 91.0) tau 30.7 | VM 147.2/15, sqrt3 tau 53.2/15 -> FAIL (9.82); 6061-T6 margin 1.9; cheek lateral 2723 N, 91.0 MPa
+
+FORK WITH 6061 PLATES (2 x 5 mm, spacing 39 mm, ties at z -68 and -170):
+z    -68: plate x -33.1..6.1 (w 39.2, hole 4.5) A 173 mm2 I 24996 mm4 | S   2.1 MPa (6061 x133.6, print  0.1) 2xOP  76.4 MPa (6061 x 3.6, print  5.0) A 130.2 MPa (6061 x 2.1, print  8.5)
+z    -90: plate x -32.3..-6.2 (w 26.1) A 130 mm2 I 7399 mm4 | S   3.7 MPa (6061 x74.8, print  0.2) 2xOP 111.7 MPa (6061 x 2.5, print  7.3) A 182.2 MPa (6061 x 1.5, print 11.9)
+z   -110: plate x -29.2..-7.7 (w 21.5) A 107 mm2 I 4124 mm4 | S   5.9 MPa (6061 x46.6, print  0.4) 2xOP 107.7 MPa (6061 x 2.6, print  7.0) A 150.5 MPa (6061 x 1.8, print  9.8)
+z   -125: plate x -25.9..-5.7 (w 20.2) A 101 mm2 I 3458 mm4 | S   7.7 MPa (6061 x36.1, print  0.5) 2xOP 119.7 MPa (6061 x 2.3, print  7.8) A 155.5 MPa (6061 x 1.8, print 10.1)
+z   -140: plate x -22.1..0.7 (w 22.9) A 114 mm2 I 4980 mm4 | S   7.4 MPa (6061 x37.5, print  0.5) 2xOP 144.5 MPa (6061 x 1.9, print  9.4) A 206.7 MPa (6061 x 1.3, print 13.5)
+z   -155: plate x -15.9..8.4 (w 24.2) A 121 mm2 I 5922 mm4 | S   8.0 MPa (6061 x34.4, print  0.5) 2xOP 172.5 MPa (6061 x 1.6, print 11.3) A 255.2 MPa (6061 x 1.1, print 16.6)
+z   -170: plate x -15.0..14.7 (w 29.7, hole 8.4) A 107 mm2 I 10670 mm4 | S   6.5 MPa (6061 x42.6, print  0.4) 2xOP 150.5 MPa (6061 x 1.8, print  9.8) A 229.1 MPa (6061 x 1.2, print 14.9)

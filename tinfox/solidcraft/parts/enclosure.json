@@ -1,0 +1,2500 @@
+{
+ "meta": {
+  "bodies": [
+   "Enclosure",
+   "CoverAccent"
+  ],
+  "mirror_y": false,
+  "material": "PETG-CF, modelled as PLA; ivory #e9e2d0. CoverAccent: PETG, orange #c4622d",
+  "process": "FDM print roof-up: seat rim on the bed, open side down. The base band, the brow (2.2 mm ledge over the band, bridged), the 1.5 deg leaning wall, the elliptical shoulder (20 across x 44 tall) and the crowned roof (apex 113) build over tree supports standing on the bed inside the cover; every support contact is on hidden inner faces and comes out through the open bottom, so the crowned skin, panel line and vent field carry no support marks. A crowned roof cannot print roof-down without supports. 254.7 x 194 x 60.6 fits a 256 or 325 class bed. CoverAccent prints cap-down.",
+  "setups": "CNC/moulded variant, every feature straight from one of: -Z (open bottom: cavity, inner shoulder and crown with a ball end mill along Z, columns, ribs and band thickening left standing, rear seat step 4.6 high, gate notches' upper edges; also the base band face and the brow underside, which face down); +Z (crown, shoulder and wall above the brow with a ball end mill: every outer face above the brow is visible from +Z because the walls lean 1.5 deg inward; panel line 0.8 x 0.4 with an engraving cutter following the skin; display recess and window, accent recess and \u00d86 hole, 14 vent slots 2.2 wide (\u00d82 cutter), 4 key wells \u00d89 to the seats and \u00d84.5 holes); +X and -X (gate notches R4, end mill <= \u00d88); +Y (label deboss 0.4 deep in the band, engraving cutter along -Y). inspect.machinability: 0 undercuts, machinable in these setups. A two-part mould splits at the brow edge: the upper cavity pulls +Z, the core with the band ring pulls -Z.",
+  "notes": [
+   "Four M4 x 10 ISO 4762 from +Z down \u00d89 wells to seats at Z 57.425, into M4-tapped deck holes at (en_cf_x, +-en_cf_y) = (77.4, +-78.4) and (en_cr_x, +-en_cr_y) = (-80, +-80); straight 3 mm hex key along -Z with the cover on.",
+   "Rear seat steps up 4.6 mm over X <= -134.95, |Y| <= 76 so the wall clears the deck-to-frame M4 heads at X -138.95, |Y| 56 and 72; the |Y| 88 heads sit outside the R48 rear corners.",
+   "Crown apex Z 113 at X 32 (raised from 111 with the owner's allowance). Inner roof >= 106.6 over the core board keep-out (X -17..80.5, |Y| <= 65, top 105.6); measured clearances to board_stack: logic keep-out 1.05, core keep-out 1.34, core PCB 2.44 mm.",
+   "The form is modelled Z-compressed by en_k and stretched with solid.scale; inspect.clearance cannot measure exact distances to the stretched faces (\"exact face query unavailable\"), so checks run on the STEP round-trip of the part (build/step/enclosure.step loaded with bin/sc run)."
+  ],
+  "assembly_from_step": true
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_x0",
+    "expression": "-145 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_x1",
+    "expression": "112.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_hy",
+    "expression": "97 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_z0",
+    "expression": "deck_z + sheet_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_top",
+    "expression": "113 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_rf",
+    "expression": "48 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_rr",
+    "expression": "48 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_cry",
+    "expression": "820 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_crx",
+    "expression": "2200 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_cx",
+    "expression": "32 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_tw",
+    "expression": "130 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_sr",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_k",
+    "expression": "2.2",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_ht",
+    "expression": "(en_top - en_z0) / en_k"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_lean",
+    "expression": "1.5 deg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_leanc",
+    "expression": "atan(en_k * tan(en_lean))"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_wall",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_col_r",
+    "expression": "7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_well_d",
+    "expression": "9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_seat",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_rib_w",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_cf_x",
+    "expression": "77.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_cf_y",
+    "expression": "78.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_cf_d",
+    "expression": "sqrt((en_cf_x - (en_x1 - en_rf))^2 + (en_cf_y - (en_hy - en_rf))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_cr_x",
+    "expression": "-80 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_cr_y",
+    "expression": "80 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_gf_hy",
+    "expression": "44 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_gf_h",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_gr_hy",
+    "expression": "30 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_gr_h",
+    "expression": "15.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_gate_r",
+    "expression": "4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_hd_x",
+    "expression": "-(frame_face_x - frame_t/2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_st_hy",
+    "expression": "72 mm + 4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_st_h",
+    "expression": "4.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_disp_x",
+    "expression": "52 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_disp_lx",
+    "expression": "40 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_disp_ly",
+    "expression": "25 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_disp_r",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_disp_rw",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_disp_rd",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_acc_x",
+    "expression": "14 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_acc_y",
+    "expression": "0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_acc_d",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_acc_h",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_vx",
+    "expression": "-90 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_vl",
+    "expression": "56 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_vw",
+    "expression": "2.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_vp",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_vn",
+    "expression": "14",
+    "unit": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_bb_h",
+    "expression": "12 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_bb_d",
+    "expression": "2.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_bb_t",
+    "expression": "3.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_pl_in",
+    "expression": "23 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_pl_w",
+    "expression": "0.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_pl_d",
+    "expression": "0.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_lb_x",
+    "expression": "-20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_lb_z",
+    "expression": "en_z0 + 3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_lb_h",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "en_lb_d",
+    "expression": "0.4 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0",
+    "name": "CoverOutline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "en_x0 + en_rr",
+      "-en_hy"
+     ],
+     [
+      "en_x1 - en_rf",
+      "-en_hy"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "en_x1 - en_rf",
+     "-en_hy + en_rf"
+    ],
+    "start": "l1.end",
+    "end": [
+     "en_x1",
+     "-en_hy + en_rf"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "en_x1",
+      "en_hy - en_rf"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "en_x1 - en_rf",
+     "en_hy - en_rf"
+    ],
+    "start": "l2.end",
+    "end": [
+     "en_x1 - en_rf",
+     "en_hy"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "en_x0 + en_rr",
+      "en_hy"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "en_x0 + en_rr",
+     "en_hy - en_rr"
+    ],
+    "start": "l3.end",
+    "end": [
+     "en_x0",
+     "en_hy - en_rr"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "en_x0",
+      "-en_hy + en_rr"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "en_x0 + en_rr",
+     "-en_hy + en_rr"
+    ],
+    "start": "l4.end",
+    "end": "l1.start",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_ht + 2 mm",
+    "taper": "-en_leanc",
+    "operation": "new",
+    "body_name": "Enclosure",
+    "name": "CoverBlock"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "en_cx",
+    "name": "CrownArc"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     0,
+     "(en_z0 + en_ht) - en_k*en_cry"
+    ],
+    "start": [
+     "-en_tw",
+     "(en_z0 + en_ht) - en_k*en_cry + sqrt((en_k*en_cry)^2 - en_tw^2)"
+    ],
+    "end": [
+     "en_tw",
+     "(en_z0 + en_ht) - en_k*en_cry + sqrt((en_k*en_cry)^2 - en_tw^2)"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "en_tw",
+      "0 mm"
+     ],
+     [
+      "-en_tw",
+      "0 mm"
+     ],
+     "a1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "CrownArc",
+    "axis": {
+     "origin": [
+      "en_cx",
+      0,
+      "(en_z0 + en_ht) - en_k*en_crx"
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "angle": "20 deg",
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "CrownTool",
+    "name": "CrownTorus"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Enclosure",
+    "tools": [
+     "CrownTool"
+    ],
+    "operation": "intersect",
+    "name": "Crown"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      32.0,
+      95.55799024804506,
+      77.42645683603314
+     ]
+    ],
+    "radius": "en_sr",
+    "body": "Enclosure",
+    "name": "ShoulderRound"
+   }
+  },
+  {
+   "command": "solid.scale",
+   "params": {
+    "bodies": [
+     "Enclosure"
+    ],
+    "factors": [
+     1,
+     1,
+     "en_k"
+    ],
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "name": "Stretch"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Enclosure"
+    ],
+    "translate": [
+     0,
+     0,
+     "-(en_k - 1) * en_z0"
+    ],
+    "name": "StretchDrop"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Enclosure"
+    ],
+    "copy": true,
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "body_names": [
+     "CoverSkinTool"
+    ],
+    "name": "SkinCopy"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Enclosure"
+    ],
+    "copy": true,
+    "translate": [
+     0,
+     0,
+     0
+    ],
+    "body_names": [
+     "PanelSkin"
+    ],
+    "name": "PanelSkinCopy"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Enclosure"
+    ],
+    "copy": true,
+    "translate": [
+     0,
+     0,
+     "-en_pl_d"
+    ],
+    "body_names": [
+     "PanelSkinDown"
+    ],
+    "name": "PanelSkinDrop"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      0,
+      0,
+      52.425
+     ]
+    ],
+    "thickness": "en_wall",
+    "body": "Enclosure",
+    "name": "CoverShell"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0",
+    "name": "BandInOuter"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(en_x0 + (en_wall - 0.6 mm)) + (en_rr - (en_wall - 0.6 mm))",
+      "-(en_hy - (en_wall - 0.6 mm))"
+     ],
+     [
+      "(en_x1 - (en_wall - 0.6 mm)) - (en_rf - (en_wall - 0.6 mm))",
+      "-(en_hy - (en_wall - 0.6 mm))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - (en_wall - 0.6 mm)) - (en_rf - (en_wall - 0.6 mm))",
+     "-(en_hy - (en_wall - 0.6 mm)) + (en_rf - (en_wall - 0.6 mm))"
+    ],
+    "start": "l1.end",
+    "end": [
+     "(en_x1 - (en_wall - 0.6 mm))",
+     "-(en_hy - (en_wall - 0.6 mm)) + (en_rf - (en_wall - 0.6 mm))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "(en_x1 - (en_wall - 0.6 mm))",
+      "(en_hy - (en_wall - 0.6 mm)) - (en_rf - (en_wall - 0.6 mm))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - (en_wall - 0.6 mm)) - (en_rf - (en_wall - 0.6 mm))",
+     "(en_hy - (en_wall - 0.6 mm)) - (en_rf - (en_wall - 0.6 mm))"
+    ],
+    "start": "l2.end",
+    "end": [
+     "(en_x1 - (en_wall - 0.6 mm)) - (en_rf - (en_wall - 0.6 mm))",
+     "(en_hy - (en_wall - 0.6 mm))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "(en_x0 + (en_wall - 0.6 mm)) + (en_rr - (en_wall - 0.6 mm))",
+      "(en_hy - (en_wall - 0.6 mm))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + (en_wall - 0.6 mm)) + (en_rr - (en_wall - 0.6 mm))",
+     "(en_hy - (en_wall - 0.6 mm)) - (en_rr - (en_wall - 0.6 mm))"
+    ],
+    "start": "l3.end",
+    "end": [
+     "(en_x0 + (en_wall - 0.6 mm))",
+     "(en_hy - (en_wall - 0.6 mm)) - (en_rr - (en_wall - 0.6 mm))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "(en_x0 + (en_wall - 0.6 mm))",
+      "-(en_hy - (en_wall - 0.6 mm)) + (en_rr - (en_wall - 0.6 mm))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + (en_wall - 0.6 mm)) + (en_rr - (en_wall - 0.6 mm))",
+     "-(en_hy - (en_wall - 0.6 mm)) + (en_rr - (en_wall - 0.6 mm))"
+    ],
+    "start": "l4.end",
+    "end": "l1.start",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_bb_h + en_bb_d",
+    "operation": "new",
+    "body_name": "BandRing",
+    "name": "BandRingOuter"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0",
+    "name": "BandInInner"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(en_x0 + (en_bb_d + en_bb_t)) + (en_rr - (en_bb_d + en_bb_t))",
+      "-(en_hy - (en_bb_d + en_bb_t))"
+     ],
+     [
+      "(en_x1 - (en_bb_d + en_bb_t)) - (en_rf - (en_bb_d + en_bb_t))",
+      "-(en_hy - (en_bb_d + en_bb_t))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - (en_bb_d + en_bb_t)) - (en_rf - (en_bb_d + en_bb_t))",
+     "-(en_hy - (en_bb_d + en_bb_t)) + (en_rf - (en_bb_d + en_bb_t))"
+    ],
+    "start": "l1.end",
+    "end": [
+     "(en_x1 - (en_bb_d + en_bb_t))",
+     "-(en_hy - (en_bb_d + en_bb_t)) + (en_rf - (en_bb_d + en_bb_t))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "(en_x1 - (en_bb_d + en_bb_t))",
+      "(en_hy - (en_bb_d + en_bb_t)) - (en_rf - (en_bb_d + en_bb_t))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - (en_bb_d + en_bb_t)) - (en_rf - (en_bb_d + en_bb_t))",
+     "(en_hy - (en_bb_d + en_bb_t)) - (en_rf - (en_bb_d + en_bb_t))"
+    ],
+    "start": "l2.end",
+    "end": [
+     "(en_x1 - (en_bb_d + en_bb_t)) - (en_rf - (en_bb_d + en_bb_t))",
+     "(en_hy - (en_bb_d + en_bb_t))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "(en_x0 + (en_bb_d + en_bb_t)) + (en_rr - (en_bb_d + en_bb_t))",
+      "(en_hy - (en_bb_d + en_bb_t))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + (en_bb_d + en_bb_t)) + (en_rr - (en_bb_d + en_bb_t))",
+     "(en_hy - (en_bb_d + en_bb_t)) - (en_rr - (en_bb_d + en_bb_t))"
+    ],
+    "start": "l3.end",
+    "end": [
+     "(en_x0 + (en_bb_d + en_bb_t))",
+     "(en_hy - (en_bb_d + en_bb_t)) - (en_rr - (en_bb_d + en_bb_t))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "(en_x0 + (en_bb_d + en_bb_t))",
+      "-(en_hy - (en_bb_d + en_bb_t)) + (en_rr - (en_bb_d + en_bb_t))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + (en_bb_d + en_bb_t)) + (en_rr - (en_bb_d + en_bb_t))",
+     "-(en_hy - (en_bb_d + en_bb_t)) + (en_rr - (en_bb_d + en_bb_t))"
+    ],
+    "start": "l4.end",
+    "end": "l1.start",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_bb_h + en_bb_d",
+    "operation": "cut",
+    "targets": [
+     "BandRing"
+    ],
+    "name": "BandRingInner"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Enclosure",
+    "tools": [
+     "BandRing"
+    ],
+    "operation": "join",
+    "name": "BandThicken"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ColFL",
+    "operation": "new",
+    "targets": [],
+    "body_name": "Posts",
+    "radius": "en_col_r",
+    "height": "en_top - en_z0 + 2 mm",
+    "base": [
+     "en_cf_x",
+     "en_cf_y",
+     "en_z0"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0",
+    "name": "RibFLSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(en_x1 - en_rf + en_cf_d*((en_cf_x - (en_x1 - en_rf))/en_cf_d) + -1*en_rib_w/2*(-((en_cf_y - (en_hy - en_rf))/en_cf_d)))",
+      "(en_hy - en_rf + en_cf_d*((en_cf_y - (en_hy - en_rf))/en_cf_d) + -1*en_rib_w/2*(((en_cf_x - (en_x1 - en_rf))/en_cf_d)))"
+     ],
+     [
+      "(en_x1 - en_rf + (en_rf + 2 mm)*((en_cf_x - (en_x1 - en_rf))/en_cf_d) + -1*en_rib_w/2*(-((en_cf_y - (en_hy - en_rf))/en_cf_d)))",
+      "(en_hy - en_rf + (en_rf + 2 mm)*((en_cf_y - (en_hy - en_rf))/en_cf_d) + -1*en_rib_w/2*(((en_cf_x - (en_x1 - en_rf))/en_cf_d)))"
+     ],
+     [
+      "(en_x1 - en_rf + (en_rf + 2 mm)*((en_cf_x - (en_x1 - en_rf))/en_cf_d) + 1*en_rib_w/2*(-((en_cf_y - (en_hy - en_rf))/en_cf_d)))",
+      "(en_hy - en_rf + (en_rf + 2 mm)*((en_cf_y - (en_hy - en_rf))/en_cf_d) + 1*en_rib_w/2*(((en_cf_x - (en_x1 - en_rf))/en_cf_d)))"
+     ],
+     [
+      "(en_x1 - en_rf + en_cf_d*((en_cf_x - (en_x1 - en_rf))/en_cf_d) + 1*en_rib_w/2*(-((en_cf_y - (en_hy - en_rf))/en_cf_d)))",
+      "(en_hy - en_rf + en_cf_d*((en_cf_y - (en_hy - en_rf))/en_cf_d) + 1*en_rib_w/2*(((en_cf_x - (en_x1 - en_rf))/en_cf_d)))"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_top - en_z0 + 2 mm",
+    "operation": "join",
+    "targets": [
+     "Posts"
+    ],
+    "name": "RibFL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ColFR",
+    "operation": "join",
+    "targets": [
+     "Posts"
+    ],
+    "radius": "en_col_r",
+    "height": "en_top - en_z0 + 2 mm",
+    "base": [
+     "en_cf_x",
+     "-en_cf_y",
+     "en_z0"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0",
+    "name": "RibFRSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(en_x1 - en_rf + en_cf_d*((en_cf_x - (en_x1 - en_rf))/en_cf_d) + -1*en_rib_w/2*(-((en_cf_y - (en_hy - en_rf))/en_cf_d)))",
+      "-(en_hy - en_rf + en_cf_d*((en_cf_y - (en_hy - en_rf))/en_cf_d) + -1*en_rib_w/2*(((en_cf_x - (en_x1 - en_rf))/en_cf_d)))"
+     ],
+     [
+      "(en_x1 - en_rf + (en_rf + 2 mm)*((en_cf_x - (en_x1 - en_rf))/en_cf_d) + -1*en_rib_w/2*(-((en_cf_y - (en_hy - en_rf))/en_cf_d)))",
+      "-(en_hy - en_rf + (en_rf + 2 mm)*((en_cf_y - (en_hy - en_rf))/en_cf_d) + -1*en_rib_w/2*(((en_cf_x - (en_x1 - en_rf))/en_cf_d)))"
+     ],
+     [
+      "(en_x1 - en_rf + (en_rf + 2 mm)*((en_cf_x - (en_x1 - en_rf))/en_cf_d) + 1*en_rib_w/2*(-((en_cf_y - (en_hy - en_rf))/en_cf_d)))",
+      "-(en_hy - en_rf + (en_rf + 2 mm)*((en_cf_y - (en_hy - en_rf))/en_cf_d) + 1*en_rib_w/2*(((en_cf_x - (en_x1 - en_rf))/en_cf_d)))"
+     ],
+     [
+      "(en_x1 - en_rf + en_cf_d*((en_cf_x - (en_x1 - en_rf))/en_cf_d) + 1*en_rib_w/2*(-((en_cf_y - (en_hy - en_rf))/en_cf_d)))",
+      "-(en_hy - en_rf + en_cf_d*((en_cf_y - (en_hy - en_rf))/en_cf_d) + 1*en_rib_w/2*(((en_cf_x - (en_x1 - en_rf))/en_cf_d)))"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_top - en_z0 + 2 mm",
+    "operation": "join",
+    "targets": [
+     "Posts"
+    ],
+    "name": "RibFR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ColRL",
+    "operation": "join",
+    "targets": [
+     "Posts"
+    ],
+    "radius": "en_col_r",
+    "height": "en_top - en_z0 + 2 mm",
+    "base": [
+     "en_cr_x",
+     "en_cr_y",
+     "en_z0"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0",
+    "name": "RibRLSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "en_cr_x - en_rib_w/2",
+      "(en_cr_y)"
+     ],
+     [
+      "en_cr_x - en_rib_w/2",
+      "(en_hy + 2 mm)"
+     ],
+     [
+      "en_cr_x + en_rib_w/2",
+      "(en_hy + 2 mm)"
+     ],
+     [
+      "en_cr_x + en_rib_w/2",
+      "(en_cr_y)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_top - en_z0 + 2 mm",
+    "operation": "join",
+    "targets": [
+     "Posts"
+    ],
+    "name": "RibRL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ColRR",
+    "operation": "join",
+    "targets": [
+     "Posts"
+    ],
+    "radius": "en_col_r",
+    "height": "en_top - en_z0 + 2 mm",
+    "base": [
+     "en_cr_x",
+     "-en_cr_y",
+     "en_z0"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0",
+    "name": "RibRRSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "en_cr_x - en_rib_w/2",
+      "-(en_cr_y)"
+     ],
+     [
+      "en_cr_x - en_rib_w/2",
+      "-(en_hy + 2 mm)"
+     ],
+     [
+      "en_cr_x + en_rib_w/2",
+      "-(en_hy + 2 mm)"
+     ],
+     [
+      "en_cr_x + en_rib_w/2",
+      "-(en_cr_y)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_top - en_z0 + 2 mm",
+    "operation": "join",
+    "targets": [
+     "Posts"
+    ],
+    "name": "RibRR"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Posts",
+    "tools": [
+     "CoverSkinTool"
+    ],
+    "operation": "intersect",
+    "name": "TrimToSkin"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Enclosure",
+    "tools": [
+     "Posts"
+    ],
+    "operation": "join",
+    "name": "JoinPosts"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0 - 1 mm",
+    "name": "BandBoxSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     "en_x0 - 10 mm",
+     "-en_hy - 10 mm"
+    ],
+    "p1": [
+     "en_x1 + 10 mm",
+     "en_hy + 10 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_bb_h + 1 mm",
+    "operation": "new",
+    "body_name": "BandCut",
+    "name": "BandBox"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0 - 1 mm",
+    "name": "BandFace"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(en_x0 + en_bb_d) + (en_rr - en_bb_d)",
+      "-(en_hy - en_bb_d)"
+     ],
+     [
+      "(en_x1 - en_bb_d) - (en_rf - en_bb_d)",
+      "-(en_hy - en_bb_d)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - en_bb_d) - (en_rf - en_bb_d)",
+     "-(en_hy - en_bb_d) + (en_rf - en_bb_d)"
+    ],
+    "start": "l1.end",
+    "end": [
+     "(en_x1 - en_bb_d)",
+     "-(en_hy - en_bb_d) + (en_rf - en_bb_d)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "(en_x1 - en_bb_d)",
+      "(en_hy - en_bb_d) - (en_rf - en_bb_d)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - en_bb_d) - (en_rf - en_bb_d)",
+     "(en_hy - en_bb_d) - (en_rf - en_bb_d)"
+    ],
+    "start": "l2.end",
+    "end": [
+     "(en_x1 - en_bb_d) - (en_rf - en_bb_d)",
+     "(en_hy - en_bb_d)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "(en_x0 + en_bb_d) + (en_rr - en_bb_d)",
+      "(en_hy - en_bb_d)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + en_bb_d) + (en_rr - en_bb_d)",
+     "(en_hy - en_bb_d) - (en_rr - en_bb_d)"
+    ],
+    "start": "l3.end",
+    "end": [
+     "(en_x0 + en_bb_d)",
+     "(en_hy - en_bb_d) - (en_rr - en_bb_d)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "(en_x0 + en_bb_d)",
+      "-(en_hy - en_bb_d) + (en_rr - en_bb_d)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + en_bb_d) + (en_rr - en_bb_d)",
+     "-(en_hy - en_bb_d) + (en_rr - en_bb_d)"
+    ],
+    "start": "l4.end",
+    "end": "l1.start",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_bb_h + 1 mm",
+    "taper": "-en_lean",
+    "operation": "cut",
+    "targets": [
+     "BandCut"
+    ],
+    "name": "BandKeep"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Enclosure",
+    "tools": [
+     "BandCut"
+    ],
+    "operation": "cut",
+    "name": "BaseBand"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "WellFL",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "en_well_d",
+    "height": "en_top - en_z0 - en_seat + 2 mm",
+    "base": [
+     "en_cf_x",
+     "en_cf_y",
+     "en_z0 + en_seat"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HoleFL",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "m4_clear",
+    "height": "en_seat + 2 mm",
+    "base": [
+     "en_cf_x",
+     "en_cf_y",
+     "en_z0 - 1 mm"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "WellFR",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "en_well_d",
+    "height": "en_top - en_z0 - en_seat + 2 mm",
+    "base": [
+     "en_cf_x",
+     "-en_cf_y",
+     "en_z0 + en_seat"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HoleFR",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "m4_clear",
+    "height": "en_seat + 2 mm",
+    "base": [
+     "en_cf_x",
+     "-en_cf_y",
+     "en_z0 - 1 mm"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "WellRL",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "en_well_d",
+    "height": "en_top - en_z0 - en_seat + 2 mm",
+    "base": [
+     "en_cr_x",
+     "en_cr_y",
+     "en_z0 + en_seat"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HoleRL",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "m4_clear",
+    "height": "en_seat + 2 mm",
+    "base": [
+     "en_cr_x",
+     "en_cr_y",
+     "en_z0 - 1 mm"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "WellRR",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "en_well_d",
+    "height": "en_top - en_z0 - en_seat + 2 mm",
+    "base": [
+     "en_cr_x",
+     "-en_cr_y",
+     "en_z0 + en_seat"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HoleRR",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "m4_clear",
+    "height": "en_seat + 2 mm",
+    "base": [
+     "en_cr_x",
+     "-en_cr_y",
+     "en_z0 - 1 mm"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "en_x1 - 12 mm",
+    "name": "FrontGateSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-en_gf_hy",
+     "en_z0 - 5 mm"
+    ],
+    "p1": [
+     "en_gf_hy",
+     "en_z0 + en_gf_h"
+    ],
+    "radius": "en_gate_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "20 mm",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "name": "FrontGate"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "en_x0 - 8 mm",
+    "name": "RearGateSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-en_gr_hy",
+     "en_z0 - 5 mm"
+    ],
+    "p1": [
+     "en_gr_hy",
+     "en_z0 + en_gr_h"
+    ],
+    "radius": "en_gate_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "20 mm",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "name": "RearGate"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0 - 1 mm",
+    "name": "HeadStepSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_x0 - 3 mm",
+     "-en_st_hy"
+    ],
+    "p1": [
+     "en_hd_x + 4 mm",
+     "en_st_hy"
+    ],
+    "radius": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_st_h + 1 mm",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "name": "HeadStep"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_top - en_disp_rd",
+    "name": "DisplayRecessSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_disp_x - en_disp_lx/2 - en_disp_rw",
+     "-en_disp_ly/2 - en_disp_rw"
+    ],
+    "p1": [
+     "en_disp_x + en_disp_lx/2 + en_disp_rw",
+     "en_disp_ly/2 + en_disp_rw"
+    ],
+    "radius": "en_disp_r + en_disp_rw"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "6 mm",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "name": "DisplayRecess"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_top - 10 mm",
+    "name": "DisplaySketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_disp_x - en_disp_lx/2",
+     "-en_disp_ly/2"
+    ],
+    "p1": [
+     "en_disp_x + en_disp_lx/2",
+     "en_disp_ly/2"
+    ],
+    "radius": "en_disp_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "12 mm",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "name": "DisplayWindow"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "AccentRecess",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "en_acc_d",
+    "height": "en_acc_h + 2 mm",
+    "base": [
+     "en_acc_x",
+     "en_acc_y",
+     "en_top - en_acc_h"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "AccentHole",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "diameter": "6 mm",
+    "height": "en_wall + 4 mm",
+    "base": [
+     "en_acc_x",
+     "en_acc_y",
+     "en_top - en_wall - 2 mm"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_top - 30 mm",
+    "name": "VentSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(0 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(0 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(1 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(1 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(2 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(2 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(3 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(3 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(4 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(4 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(5 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(5 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(6 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(6 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(7 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(7 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(8 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(8 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(9 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(9 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(10 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(10 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(11 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(11 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(12 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(12 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "en_vx - en_vl/2",
+     "(13 - (en_vn - 1)/2) * en_vp - en_vw/2"
+    ],
+    "p1": [
+     "en_vx + en_vl/2",
+     "(13 - (en_vn - 1)/2) * en_vp + en_vw/2"
+    ],
+    "radius": "en_vw/2 - 0.05 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "35 mm",
+    "operation": "cut",
+    "targets": [
+     "Enclosure"
+    ],
+    "name": "VentField"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0 + 20 mm",
+    "name": "PanelOuter"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(en_x0 + en_pl_in) + (en_rr - en_pl_in)",
+      "-(en_hy - en_pl_in)"
+     ],
+     [
+      "(en_x1 - en_pl_in) - (en_rf - en_pl_in)",
+      "-(en_hy - en_pl_in)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - en_pl_in) - (en_rf - en_pl_in)",
+     "-(en_hy - en_pl_in) + (en_rf - en_pl_in)"
+    ],
+    "start": "l1.end",
+    "end": [
+     "(en_x1 - en_pl_in)",
+     "-(en_hy - en_pl_in) + (en_rf - en_pl_in)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "(en_x1 - en_pl_in)",
+      "(en_hy - en_pl_in) - (en_rf - en_pl_in)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - en_pl_in) - (en_rf - en_pl_in)",
+     "(en_hy - en_pl_in) - (en_rf - en_pl_in)"
+    ],
+    "start": "l2.end",
+    "end": [
+     "(en_x1 - en_pl_in) - (en_rf - en_pl_in)",
+     "(en_hy - en_pl_in)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "(en_x0 + en_pl_in) + (en_rr - en_pl_in)",
+      "(en_hy - en_pl_in)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + en_pl_in) + (en_rr - en_pl_in)",
+     "(en_hy - en_pl_in) - (en_rr - en_pl_in)"
+    ],
+    "start": "l3.end",
+    "end": [
+     "(en_x0 + en_pl_in)",
+     "(en_hy - en_pl_in) - (en_rr - en_pl_in)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "(en_x0 + en_pl_in)",
+      "-(en_hy - en_pl_in) + (en_rr - en_pl_in)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + en_pl_in) + (en_rr - en_pl_in)",
+     "-(en_hy - en_pl_in) + (en_rr - en_pl_in)"
+    ],
+    "start": "l4.end",
+    "end": "l1.start",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_top - en_z0",
+    "operation": "new",
+    "body_name": "PanelRing",
+    "name": "PanelRingOuter"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "en_z0 + 20 mm",
+    "name": "PanelInner"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(en_x0 + (en_pl_in + en_pl_w)) + (en_rr - (en_pl_in + en_pl_w))",
+      "-(en_hy - (en_pl_in + en_pl_w))"
+     ],
+     [
+      "(en_x1 - (en_pl_in + en_pl_w)) - (en_rf - (en_pl_in + en_pl_w))",
+      "-(en_hy - (en_pl_in + en_pl_w))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - (en_pl_in + en_pl_w)) - (en_rf - (en_pl_in + en_pl_w))",
+     "-(en_hy - (en_pl_in + en_pl_w)) + (en_rf - (en_pl_in + en_pl_w))"
+    ],
+    "start": "l1.end",
+    "end": [
+     "(en_x1 - (en_pl_in + en_pl_w))",
+     "-(en_hy - (en_pl_in + en_pl_w)) + (en_rf - (en_pl_in + en_pl_w))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "(en_x1 - (en_pl_in + en_pl_w))",
+      "(en_hy - (en_pl_in + en_pl_w)) - (en_rf - (en_pl_in + en_pl_w))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x1 - (en_pl_in + en_pl_w)) - (en_rf - (en_pl_in + en_pl_w))",
+     "(en_hy - (en_pl_in + en_pl_w)) - (en_rf - (en_pl_in + en_pl_w))"
+    ],
+    "start": "l2.end",
+    "end": [
+     "(en_x1 - (en_pl_in + en_pl_w)) - (en_rf - (en_pl_in + en_pl_w))",
+     "(en_hy - (en_pl_in + en_pl_w))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "(en_x0 + (en_pl_in + en_pl_w)) + (en_rr - (en_pl_in + en_pl_w))",
+      "(en_hy - (en_pl_in + en_pl_w))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + (en_pl_in + en_pl_w)) + (en_rr - (en_pl_in + en_pl_w))",
+     "(en_hy - (en_pl_in + en_pl_w)) - (en_rr - (en_pl_in + en_pl_w))"
+    ],
+    "start": "l3.end",
+    "end": [
+     "(en_x0 + (en_pl_in + en_pl_w))",
+     "(en_hy - (en_pl_in + en_pl_w)) - (en_rr - (en_pl_in + en_pl_w))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "(en_x0 + (en_pl_in + en_pl_w))",
+      "-(en_hy - (en_pl_in + en_pl_w)) + (en_rr - (en_pl_in + en_pl_w))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(en_x0 + (en_pl_in + en_pl_w)) + (en_rr - (en_pl_in + en_pl_w))",
+     "-(en_hy - (en_pl_in + en_pl_w)) + (en_rr - (en_pl_in + en_pl_w))"
+    ],
+    "start": "l4.end",
+    "end": "l1.start",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "en_top - en_z0",
+    "operation": "cut",
+    "targets": [
+     "PanelRing"
+    ],
+    "name": "PanelRingInner"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "PanelRing",
+    "tools": [
+     "PanelSkin"
+    ],
+    "operation": "intersect",
+    "name": "PanelOnSkin"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "PanelRing",
+    "tools": [
+     "PanelSkinDown"
+    ],
+    "operation": "cut",
+    "name": "PanelDepth"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Enclosure",
+    "tools": [
+     "PanelRing"
+    ],
+    "operation": "cut",
+    "name": "PanelLine"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "en_hy",
+      0
+     ],
+     "x_dir": [
+      -1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "LabelSketch"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "TINFOX",
+    "at": [
+     "-en_lb_x",
+     "en_lb_z"
+    ],
+    "height": "en_lb_h",
+    "align": "center",
+    "letter_spacing": "1.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.emboss",
+   "params": {
+    "sketch": "LabelSketch",
+    "depth": "en_lb_d",
+    "mode": "deboss",
+    "targets": [
+     "Enclosure"
+    ],
+    "face": [
+     -20,
+     94.64288447058487,
+     58.425
+    ],
+    "name": "Label"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "AccentCap",
+    "operation": "new",
+    "body_name": "CoverAccent",
+    "diameter": "en_acc_d - 0.6 mm",
+    "height": "en_acc_h - 0.4 mm",
+    "base": [
+     "en_acc_x",
+     "en_acc_y",
+     "en_top - en_acc_h + 0.2 mm"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "AccentStem",
+    "operation": "join",
+    "targets": [
+     "CoverAccent"
+    ],
+    "diameter": "5.4 mm",
+    "height": "en_wall - en_acc_h + 0.7 mm",
+    "base": [
+     "en_acc_x",
+     "en_acc_y",
+     "en_top - en_wall - 0.5 mm"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Enclosure",
+     "CoverAccent"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Enclosure"
+    ],
+    "color": "#e9e2d0"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CoverAccent"
+    ],
+    "color": "#c4622d"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Enclosure",
+    "point": [
+     0,
+     95.5,
+     52.425
+    ]
+   }
+  }
+ ]
+}

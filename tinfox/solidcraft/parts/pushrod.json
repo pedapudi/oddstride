@@ -1,0 +1,158 @@
+{
+ "meta": {
+  "bodies": [
+   "Pushrod"
+  ],
+  "mirror_y": false,
+  "material": "6061-T6 6.35 plate, waterjet/CNC; print PETG-CF first",
+  "process": "2.5D",
+  "setups": "One setup from +Y or -Y: 2 x 8 mm bores, then the outline (inside corners are the eye/stem tangent points, no inside corners below R-large). Part is symmetric about y = rod_y."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pr_hw",
+    "expression": "4.75 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pr_er",
+    "expression": "rod_eye_d/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "pr_h",
+    "expression": "sqrt(pr_er*pr_er - pr_hw*pr_hw)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "rod_y - rod_t/2",
+    "name": "RodSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "crank_px+pr_hw",
+      "-crank_pz+pr_h"
+     ],
+     [
+      "crank_px+pr_hw",
+      "-crank_pz + thigh_len-pr_h"
+     ]
+    ],
+    "id": "l1"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "crank_px+pr_hw",
+     "-crank_pz + thigh_len-pr_h"
+    ],
+    "end": [
+     "crank_px-pr_hw",
+     "-crank_pz + thigh_len-pr_h"
+    ],
+    "through": [
+     "crank_px",
+     "-crank_pz + thigh_len+pr_er"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "crank_px-pr_hw",
+      "-crank_pz + thigh_len-pr_h"
+     ],
+     [
+      "crank_px-pr_hw",
+      "-crank_pz+pr_h"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "crank_px-pr_hw",
+     "-crank_pz+pr_h"
+    ],
+    "end": [
+     "crank_px+pr_hw",
+     "-crank_pz+pr_h"
+    ],
+    "through": [
+     "crank_px",
+     "-crank_pz-pr_er"
+    ]
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "crank_px",
+     "-crank_pz"
+    ],
+    "diameter": "8 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "crank_px",
+     "-crank_pz + thigh_len"
+    ],
+    "diameter": "8 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "rod_t",
+    "operation": "new",
+    "body_name": "Pushrod",
+    "name": "RodPlate"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Pushrod"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Pushrod"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

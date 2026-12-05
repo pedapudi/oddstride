@@ -1,0 +1,150 @@
+Tinfox SolidCraft integration, 2026-12-04 Pacific time
+
+Frame mass from rebuilt SolidCraft solids
+
+Frame | Part                  | Qty | g each | g total
+B     | floor                 |  1  | 368.97 |  368.97
+B     | deck                  |  1  | 467.53 |  467.53
+B     | end_frame             |  2  | 337.01 |  674.03
+B     | Frame total           |  4  |        | 1510.53
+A     | a_floor               |  1  | 513.70 |  513.70
+A     | a_deck                |  1  | 453.64 |  453.64
+A     | a_end_wall_front      |  1  | 185.52 |  185.52
+A     | a_end_wall_rear       |  1  | 174.81 |  174.81
+A     | a_stop_block          |  2  |  49.47 |   98.93
+A     | a_rear_block          |  1  |  32.09 |   32.09
+A     | Frame total           |  7  |        | 1458.69
+Both  | upper_tray plate      |  1  | 255.23 |  255.23
+Both  | upper_tray spacers    | 18  |        |   25.96
+
+The common tray assembly is 281.18 g from the unrounded CAD masses. The frame totals use the CAD aluminum material and exclude fasteners, sleeves and the tray. The native part evaluation JSON files are in this directory.
+
+Frame | Screws | Count basis
+B     |     28 | 8 floor, 12 deck, 8 hip-to-end-frame
+A     |     24 | 4 floor, 4 stop-block, 2 front deck, 4 rear deck-to-bar, 2 bar-to-wall, 8 hip-to-wall
+
+The scope is frame joints and hip attachment, with common body equipment excluded. Quantities follow frames/A.json and frames/B.json through assemble.py. Hole sources are the floor, deck and end-frame part lists for B, and the corresponding A part lists and scratch/frame_a/gen_parts.py for A. The 24 A screws comprise 10 M4×12, 6 M4×16 and 8 M4×30, as recorded in scratch/phase2-notes.txt:32.
+
+Frame | One-robot cost estimate, USD
+B     | 350–750
+A     | 150–300 with printed stops, 230–475 with CNC stops
+
+These are prior estimates based on typical service rates at quantity one. The 6061 stop pair was estimated at USD 80–180. Source is scratch/phase2-notes.txt:33.
+
+Frame A stop block at 590 N
+
+Section    | Contact lever, mm       | Nominal bending stress, MPa
+Bar root   | 17.684 transverse       | 11.49
+Web root   | 19.75 axial, face center| 14.16
+Web root   | 25.45 axial, face edge  | 18.24
+
+The R45 face at 10° reaches Y = 68 − 45 cos(10°) = 23.684 mm. The bar at Y = 6 is 11.4 mm thick in X and 21.865 mm tall. Its section modulus is 11.4 × 21.865² / 6 = 908.31 mm³. Using the full 590 N transverse gives σ = 590(23.684 − 6)/908.31 = 11.49 MPa for bar bending.
+
+The web starts at the foot's front face, X = 145.45 + 6 = 151.45 mm. Its width is 12 mm and its height tapers from 23.980 mm at center to 21.865 mm at Y = ±6. Integrating the section gives I_y = (tan³(10°)/3)(68⁴ − 62⁴) = 12070.09 mm⁴ and I_z = 4 tan(10°)(68 × 6³/3 − 6⁴/4) = 3224.67 mm⁴. At the corner, σ = 590e[cos(10°)(21.865/2)/I_y + sin(10°)6/I_z]. The axial lever e is 19.75 mm at the contact face center or 25.45 mm at its X = 176.9 mm edge. Geometry source is parts/a_stop_block.json with params.json and the stop lug in parts/carrier.json.
+
+Printing on the foot’s −X face places layers in YZ, with the tensile bending stress along X across layers. The edge-load case exceeds the specified 15 MPa PETG-CF allowable by 22%. A 6061-T6 block is the metal alternative. The hand calculation screens nominal bending. The eccentric load also applies about 13.0 N·m of twist to the web, and fastener, contact, fatigue and stress-concentration checks remain unverified. B uses an integral 6061 stop. Its prior web estimate was 43 MPa at 735 N, recorded in scratch/phase2-notes.txt:21.
+
+Integration checks
+
+Build wall time 94.96 s. Lite assemblies B 40.26 s and A 40.38 s. Integration scripts B 2m 53.54s and A 10m 09.33s. Supplemental checks 2m 21.51s. Total elapsed 20m 04s.
+The unchanged B and A scripts ran once each on cores 0–3. Their logs are B.log and A.log.
+Checker checks/fastcheck.py, python-fcl 0.7.0.11, SolidCraft 0.55.0, 0.05 mm mesh chord.
+Checker SHA-256 f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321
+The checker uses sampled mesh penetration and labels a mesh intersection as an overlap at the 0.1 mm depth threshold. A gap near 0.1 mm is comparable to the mesh distance uncertainty.
+Service paths sample rigid-body translations every 0.5 mm. The path minimum is the smallest positive sampled gap, with contacts reported independently.
+The access test casts a straight 80 mm cylinder from 0.3 mm outside the reconstructed entry. The script's cylinder is Ø3.5 mm. Its --dia flag selects the hole diameter.
+
+Frame | Native lite assembly SHA-256 | Mesh bodies | Triangles
+B | af18eb4e104e78d8087474e8a27378a5f6c0b5f57d67bb312b7d953eaffb03be | 141 | 2287372
+A | 98c19d10e1c3aea4feee70c6bc90c85775448954cebc30f1f3ff0a04a92ee2c8 | 144 | 2303286
+
+Check | B | A
+Static | 4 expected tray-bolt overlaps, 152 mesh touches | 4 expected tray-bolt overlaps, 155 mesh touches
+698-pose sweep | 0/698 poses, collisions and minimum gap unavailable | 0/698 poses, collisions and minimum gap unavailable
+Leg FL | 0 overlaps, 1 touches, 0.5 mm gap | 0 overlaps, 1 touches, 0.5 mm gap
+Leg FR | 0 overlaps, 1 touches, 0.5 mm gap | 0 overlaps, 1 touches, 0.5 mm gap
+Leg RL | 0 overlaps, 1 touches, 0.5 mm gap | 0 overlaps, 1 touches, 0.5 mm gap
+Leg RR | 0 overlaps, 1 touches, 0.5 mm gap | 0 overlaps, 1 touches, 0.5 mm gap
+Pack R | 0 overlaps, 2 touches, 0.1399 mm gap | 0 overlaps, 2 touches, 0.1399 mm gap
+Pack L | 0 overlaps, 2 touches, 0.1399 mm gap | 0 overlaps, 2 touches, 0.1399 mm gap
+Cover lift | 0 overlaps, 1 touches, 0.5 mm gap | 0 overlaps, 1 touches, 0.5 mm gap
+Door +Y | 0 overlaps, 0 touches, 0.3 mm gap | 0 overlaps, 0 touches, 0.3 mm gap
+Panel −Y | 0 overlaps, 0 touches, 0.3 mm gap | 0 overlaps, 0 touches, 0.3 mm gap
+Hip tool | 0/8 blocked | 0/8 blocked
+Deck tool | 5/20 blocked | 11/14 blocked
+Cover tool | 0/4 blocked | 0/4 blocked
+
+The only static mesh intersections classified as overlaps were Deck ↔ TrayBolt_T1–T4. B depths were 0.202, 0.200, 0.202 and 0.200 mm. A depths were 0.206 mm each.
+The removal test placed the moving leg at 0° roll, 0° hip and 0° knee without clipping and held the other legs at the saved pose. The cover stayed installed for the 1.5 mm axial pull and 225 mm outward/down removal paths. Both frames cleared all four legs. No leg-to-cover pair fell within the 5 mm reporting margin.
+The packs were translated +Y with the +Y door excluded. The cover and accent moved +Z together. The door and panel moved 40 mm in opposite Y directions.
+
+Positive minimum gaps. Offsets are relative to the start of each path.
+Frame | Path | Pair | Gap, mm | Offset, mm
+B | Leg FL | RollHousing ↔ EndFrame | 0.5 | (0.5,0,0)
+B | Leg FR | RollHousing (2) ↔ EndFrame | 0.5 | (0.5,0,0)
+B | Leg RL | RollHousing (3) ↔ EndFrame (EndFrameFront:2) | 0.5 | (-0.5,0,0)
+B | Leg RR | RollHousing (4) ↔ EndFrame (EndFrameFront:2) | 0.5 | (-0.5,0,0)
+B | Pack R | M18Pack ↔ PackReceiver | 0.1399 | (0,0.5,0)
+B | Pack L | M18Pack (PackRight:2) ↔ PackReceiver | 0.1399 | (0,0.5,0)
+B | Cover lift | Enclosure ↔ Deck | 0.5 | (0,0,0.5)
+B | Cover lift | Enclosure ↔ HeadCradle | 0.5 | (0,0,44)
+B | Door +Y | SideDoor ↔ Floor | 0.3 | (0,6,0)
+B | Panel −Y | SideDoor (DoorPlusY:2) ↔ Floor | 0.3 | (0,-6,0)
+A | Leg FL | RollHousing ↔ Floor | 0.5 | (0.5,0,0)
+A | Leg FR | RollHousing (2) ↔ Floor | 0.5 | (0.5,0,0)
+A | Leg RL | RollHousing (3) ↔ Floor | 0.5 | (-0.5,0,0)
+A | Leg RR | RollHousing (4) ↔ Floor | 0.5 | (-0.5,0,0)
+A | Pack R | M18Pack ↔ PackReceiver | 0.1399 | (0,0.5,0)
+A | Pack L | M18Pack (PackRight:2) ↔ PackReceiver | 0.1399 | (0,0.5,0)
+A | Cover lift | Enclosure ↔ Deck | 0.5 | (0,0,0.5)
+A | Cover lift | Enclosure ↔ HeadCradle | 0.5 | (0,0,44)
+A | Door +Y | SideDoor ↔ Floor | 0.3 | (0,6,0)
+A | Panel −Y | SideDoor (DoorPlusY:2) ↔ Floor | 0.3 | (0,-6,0)
+
+The packs contact the floor during the slide. Start contacts are pack-to-receiver, housing-to-frame and enclosure-to-deck.
+
+Straight access findings. Every blocker is listed with its sampled depth in mm.
+Frame | Script check | Axis entry, mm / direction | Tool cylinder ↔ solid blockers
+B | deck | (-74,-32,52.425) along (-0,-0,1) | BoardLogic 0.81, BoardLogicParts 1.67, BoardBreakR 0.81, BoardBreakRParts 1.59, UpperTray 1.67
+B | deck | (-51,36,52.425) along (-0,-0,1) | BoardLogic 0.81, BoardLogicParts 1.67, BoardCompPower 0.81, BoardCompPowerParts 1.54, UpperTray 1.55
+B | deck | (0,-32,52.425) along (-0,-0,1) | BoardCore 0.81, BoardCoreParts 1.73, BoardCompPower 0.81, BoardCompPowerParts 1.59, UpperTray 1.67
+B | deck | (51,36,52.425) along (-0,-0,1) | BoardCore 0.81, BoardCoreParts 1.64, BoardBreakF 0.12, BoardBreakFParts 0.13, UpperTray 0.11
+B | deck | (74,-32,52.425) along (-0,-0,1) | BoardCore 0.81, BoardCoreParts 1.73, BoardBreakF 0.81, BoardBreakFParts 1.59, UpperTray 1.67
+A | deck | (-128.75,-28,52.425) along (-0,-0,1) | BoardLogic 0.81, BoardLogicParts 1.67, BoardBreakR 0.81, BoardBreakRParts 1.59, UpperTray 1.67
+A | deck | (-128.75,28,52.425) along (-0,-0,1) | BoardLogic 0.81, BoardLogicParts 1.67, BoardBreakR 0.81, BoardBreakRParts 1.59, UpperTray 1.67
+A | deck | (-120.875,-28,52.425) along (-0,-0,1) | BoardLogic 0.81, BoardLogicParts 1.67, BoardBreakR 0.81, BoardBreakRParts 1.59, UpperTray 1.67
+A | deck | (-120.875,28,52.425) along (-0,-0,1) | BoardLogic 0.81, BoardLogicParts 1.67, BoardBreakR 0.81, BoardBreakRParts 1.59, UpperTray 1.67
+A | deck | (-74,-32,52.425) along (-0,-0,1) | BoardLogic 0.81, BoardLogicParts 1.67, BoardBreakR 0.81, BoardBreakRParts 1.59, UpperTray 1.67
+A | deck | (-51,36,52.425) along (-0,-0,1) | BoardLogic 0.81, BoardLogicParts 1.67, BoardCompPower 0.81, BoardCompPowerParts 1.54, UpperTray 1.55
+A | deck | (0,-32,52.425) along (-0,-0,1) | BoardCore 0.81, BoardCoreParts 1.73, BoardCompPower 0.81, BoardCompPowerParts 1.59, UpperTray 1.67
+A | deck | (51,36,52.425) along (-0,-0,1) | BoardCore 0.81, BoardCoreParts 1.64, BoardBreakF 0.12, BoardBreakFParts 0.13, UpperTray 0.11
+A | deck | (74,-32,52.425) along (-0,-0,1) | BoardCore 0.81, BoardCoreParts 1.73, BoardBreakF 0.81, BoardBreakFParts 1.59, UpperTray 1.67
+A | deck | (132.75,-64.5,62.3) along (1,-0,-0) | EndWall 0.04
+A | deck | (132.75,64.5,62.3) along (1,-0,-0) | EndWall 0.04
+
+Frame A rear deck-to-bar M4×12 screws. The axes are +Z from Z = 52.425 mm. Ø4.5 mm tool.
+Both configurations exclude the cover. The tray-out configuration also removes the tray, its three attached boards and keep-outs, spacers, bolts and sleeves. Both lower boards remain.
+X,Y (mm) | Installed blockers (depth in mm) | Tray-out blockers (depth in mm)
+(-128.75,-28) | BoardLogic 0.81, BoardLogicParts 2.13, BoardBreakR 0.81, BoardBreakRParts 2.08, UpperTray 2.01 | BoardLogic 0.81, BoardLogicParts 2.13
+(-128.75,28) | BoardLogic 0.81, BoardLogicParts 2.13, BoardBreakR 0.81, BoardBreakRParts 2.08, UpperTray 2.01 | BoardLogic 0.81, BoardLogicParts 2.13
+(-120.875,-28) | BoardLogic 0.81, BoardLogicParts 2.13, BoardBreakR 0.81, BoardBreakRParts 2.08, UpperTray 1.86 | BoardLogic 0.81, BoardLogicParts 2.13
+(-120.875,28) | BoardLogic 0.81, BoardLogicParts 2.13, BoardBreakR 0.81, BoardBreakRParts 2.08, UpperTray 1.86 | BoardLogic 0.81, BoardLogicParts 2.13
+
+Native saved-pose confirmation
+
+Frame | Selected | Returned | Exact zero gap | Exact overlap | Exact positive gap
+B | 149 | 149 | 148 | 0 | 1
+A | 153 | 152 | 150 | 0 | 2
+B HeadCradle ↔ SensorBezel: exact 0.1 mm, mesh 0.1 mm.
+A pair unresolved by native compare: EndWall (2) ↔ Floor.
+A HeadCradle ↔ SensorBezel: exact 0.1 mm, mesh 0.1 mm.
+A Deck ↔ EndWall (2): exact 0.1 mm, mesh 0.1 mm.
+
+Each selected body pair was sent once per frame to SolidCraft inspect.clearance through fastcheck compare. Tray bolts were excluded. The full pair lists are in native-B.json and native-A.json.
+The access blockers involve a synthetic tool cylinder and are reported by the access checker. At A’s two front tabs the inferred +X tool direction runs into the tapped end wall. The native hole export reports Ø4.5 mm in the tab and Ø3.4 mm in EndWall at those axes. The screws are inserted from the inboard side, with approach toward the tabs from lower X (tool extends in −X). That service direction was not checked in the fixed script.
+
+Coverage gaps
+
+The two sweeps stopped before any poses were evaluated. The unmodified checker reads joint_range.json from the protected sibling fusion_native directory. The file guard also withheld the sibling kit checks.py provenance hash. No pose data was substituted.
+The script includes tray bodies in static checks and as path and access obstacles. Its selectors omit the separate tray lift and tray fastener tool paths. The earlier tray lift is recorded in scratch/phase2-notes.txt:106. It was not repeated.
+Separate cover-off removal trials, unsampled motion, harness and omitted lite hardware were outside the executed checks. The Ø4.5 mm trials evaluated the matching Deck holes. The rear-screw table reports the four requested axes.

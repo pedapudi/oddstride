@@ -1,0 +1,1114 @@
+{
+ "meta": {
+  "bodies": [
+   "Floor"
+  ],
+  "mirror_y": false,
+  "material": "5052-H32 aluminium sheet 0.125 in (3.175 mm), inside bend radius 1t, K 0.42 assumed",
+  "process": "laser cut flat blank (DXF build/dxf/a_floor.dxf), 4 press-brake bends along Y (2 hip flanges up, 2 cradle returns out), 4 PEM S-M4-2 pressed from the top of the returns",
+  "setups": "Laser: one 2D profile (outline with 84 mm tongues, 8 sleeve sockets 8.06 (ream if the cut hole exceeds 8.12), 8 clearance holes 4.5, 4 PEM holes 5.4). Brake, in order: (1) the two top bends (return out), (2) the two bottom bends (hip flange up), each a full-width bend with nothing beyond the bend line. No machining.",
+  "notes": [
+   "Frame A v4 floor. Stack at each hip from the leg inward: housing ear | flange (8.06 sockets: the shared 8 x 17.15 sleeve from the ear enters 1.15, as in frame B's 1.15 counterbore, so a 1.5 mm outward pull frees the leg) | end wall (M4 taps).",
+   "Flange-to-wall joint: two M4 x 12 at Y +-36, Z -38.5 into wall taps (heads on the flange, below the housing ears), plus the two stop-block M4 x 16 at Y 0, Z +-22 that clamp the flange on their way into the wall.",
+   "No roll-stop tabs: the returns end at pad_x1 and the wing corners stay 50.3 mm from the roll axes (lug sweep r <= 47.5, frame-free radius 49)."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_ri",
+    "expression": "sheet_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_fxi",
+    "expression": "frame_face_x - sheet_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_cx",
+    "expression": "fa_fxi - fa_ri"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_cz",
+    "expression": "floor_z + fa_ri"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_bw",
+    "expression": "42 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_hw",
+    "expression": "25 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_fr",
+    "expression": "44 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_za",
+    "expression": "-sqrt(fa_fr^2 - (roll_y - fa_bw)^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_zb",
+    "expression": "-sqrt(fa_fr^2 - (roll_y - fa_hw)^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_tr",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_ret_z0",
+    "expression": "pad_z1 - sheet_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_tcx",
+    "expression": "frame_face_x + fa_ri"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_tcz",
+    "expression": "fa_ret_z0 - fa_ri"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_ret_x1",
+    "expression": "pad_x1"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_wing_x0",
+    "expression": "152 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_wing_hy",
+    "expression": "37 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_root_x",
+    "expression": "160 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_root_y",
+    "expression": "28 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_sleeve_d",
+    "expression": "8.06 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_hy",
+    "expression": "ear_y + roll_y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_clear",
+    "expression": "4.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_fy",
+    "expression": "36 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_fz",
+    "expression": "-38.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fa_sbz",
+    "expression": "22 mm"
+   }
+  },
+  {
+   "command": "sheet.manage_rules",
+   "params": {
+    "name": "AL5052_125",
+    "thickness": "sheet_t",
+    "k_factor": 0.42,
+    "bend_radius": "sheet_t",
+    "relief_width": "2 mm",
+    "relief_depth": "1.6 mm",
+    "active": true
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "floor_z - sheet_t",
+    "name": "BaseSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-floor_half_x",
+      "-plate_half_y"
+     ],
+     [
+      "floor_half_x",
+      "-plate_half_y"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l1.end",
+     [
+      "floor_half_x",
+      "(-fa_bw) - (fa_tr)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(floor_half_x) + (fa_tr)",
+     "(-fa_bw) - (fa_tr)"
+    ],
+    "start": "l2.end",
+    "end": [
+     "(floor_half_x) + (fa_tr)",
+     "-fa_bw"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "fa_cx",
+      "-fa_bw"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l3.end",
+     [
+      "fa_cx",
+      "fa_bw"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l4.end",
+     [
+      "(floor_half_x) + (fa_tr)",
+      "fa_bw"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(floor_half_x) + (fa_tr)",
+     "(fa_bw) + (fa_tr)"
+    ],
+    "start": "l5.end",
+    "end": [
+     "floor_half_x",
+     "(fa_bw) + (fa_tr)"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "floor_half_x",
+      "plate_half_y"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l6.end",
+     [
+      "-floor_half_x",
+      "plate_half_y"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l7.end",
+     [
+      "-(floor_half_x)",
+      "(-(-fa_bw)) + (fa_tr)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(-(floor_half_x)) - (fa_tr)",
+     "(-(-fa_bw)) + (fa_tr)"
+    ],
+    "start": "l8.end",
+    "end": [
+     "(-(floor_half_x)) - (fa_tr)",
+     "-(-fa_bw)"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "-(fa_cx)",
+      "-(-fa_bw)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l9.end",
+     [
+      "-(fa_cx)",
+      "-(fa_bw)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l10.end",
+     [
+      "(-(floor_half_x)) - (fa_tr)",
+      "-(fa_bw)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(-(floor_half_x)) - (fa_tr)",
+     "(-(fa_bw)) - (fa_tr)"
+    ],
+    "start": "l11.end",
+    "end": [
+     "-(floor_half_x)",
+     "(-(fa_bw)) - (fa_tr)"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a4.end",
+     "l1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "sheet_t",
+    "operation": "new",
+    "body_name": "Floor",
+    "name": "Base"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-fa_bw",
+    "name": "BendBotSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "fa_cx",
+      "-((fa_cz) - (fa_ri + sheet_t))"
+     ],
+     [
+      "fa_cx",
+      "-((fa_cz) - (fa_ri))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "fa_cx",
+     "-(fa_cz)"
+    ],
+    "start": "l1.end",
+    "end": [
+     "(fa_cx) + (fa_ri)",
+     "-(fa_cz)"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "(fa_cx) + (fa_ri + sheet_t)",
+      "-(fa_cz)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "fa_cx",
+     "-(fa_cz)"
+    ],
+    "start": "l2.end",
+    "end": "l1.start",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "2*fa_bw",
+    "operation": "join",
+    "name": "BendBot"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "fa_fxi",
+    "name": "FlangeSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-fa_bw",
+      "fa_cz"
+     ],
+     [
+      "fa_bw",
+      "fa_cz"
+     ],
+     [
+      "fa_bw",
+      "fa_za"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "roll_y",
+     "0 mm"
+    ],
+    "start": "l2.end",
+    "end": [
+     "fa_hw",
+     "fa_zb"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "fa_hw",
+      "fa_tcz"
+     ],
+     [
+      "-fa_hw",
+      "fa_tcz"
+     ],
+     [
+      "-fa_hw",
+      "fa_zb"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-roll_y",
+     "0 mm"
+    ],
+    "start": "l5.end",
+    "end": [
+     "-fa_bw",
+     "fa_za"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     "l1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fa_hy",
+     "ear_z"
+    ],
+    "diameter": "fa_sleeve_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fa_hy",
+     "-ear_z"
+    ],
+    "diameter": "fa_sleeve_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-fa_hy",
+     "ear_z"
+    ],
+    "diameter": "fa_sleeve_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-fa_hy",
+     "-ear_z"
+    ],
+    "diameter": "fa_sleeve_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fa_fy",
+     "fa_fz"
+    ],
+    "diameter": "fa_clear"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-fa_fy",
+     "fa_fz"
+    ],
+    "diameter": "fa_clear"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "fa_sbz"
+    ],
+    "diameter": "fa_clear"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "-fa_sbz"
+    ],
+    "diameter": "fa_clear"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "sheet_t",
+    "operation": "join",
+    "name": "HipFlange"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-fa_hw",
+    "name": "BendTopSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(fa_tcx) - (fa_ri + sheet_t)",
+      "-(fa_tcz)"
+     ],
+     [
+      "(fa_tcx) - (fa_ri)",
+      "-(fa_tcz)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "fa_tcx",
+     "-(fa_tcz)"
+    ],
+    "start": "l1.end",
+    "end": [
+     "fa_tcx",
+     "-((fa_tcz) + (fa_ri))"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "fa_tcx",
+      "-((fa_tcz) + (fa_ri + sheet_t))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "fa_tcx",
+     "-(fa_tcz)"
+    ],
+    "start": "l2.end",
+    "end": "l1.start",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "2*fa_hw",
+    "operation": "join",
+    "name": "BendTop"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "fa_ret_z0",
+    "name": "ReturnSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "fa_tcx",
+      "-fa_hw"
+     ],
+     [
+      "(fa_wing_x0) - (2 mm)",
+      "-(fa_hw)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(fa_wing_x0) - (2 mm)",
+     "(-(fa_hw)) - (2 mm)"
+    ],
+    "start": "l1.end",
+    "end": [
+     "fa_wing_x0",
+     "(-(fa_hw)) - (2 mm)"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "fa_wing_x0",
+      "(-(fa_wing_hy)) + (2 mm)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(fa_wing_x0) + (2 mm)",
+     "(-(fa_wing_hy)) + (2 mm)"
+    ],
+    "start": "l2.end",
+    "end": [
+     "(fa_wing_x0) + (2 mm)",
+     "-(fa_wing_hy)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "(fa_ret_x1) - (3 mm)",
+      "-(fa_wing_hy)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(fa_ret_x1) - (3 mm)",
+     "(-(fa_wing_hy)) + (3 mm)"
+    ],
+    "start": "l3.end",
+    "end": [
+     "fa_ret_x1",
+     "(-(fa_wing_hy)) + (3 mm)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "fa_ret_x1",
+      "(fa_wing_hy) - (3 mm)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(fa_ret_x1) - (3 mm)",
+     "(fa_wing_hy) - (3 mm)"
+    ],
+    "start": "l4.end",
+    "end": [
+     "(fa_ret_x1) - (3 mm)",
+     "fa_wing_hy"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a4.end",
+     [
+      "(fa_wing_x0) + (2 mm)",
+      "fa_wing_hy"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(fa_wing_x0) + (2 mm)",
+     "(fa_wing_hy) - (2 mm)"
+    ],
+    "start": "l5.end",
+    "end": [
+     "fa_wing_x0",
+     "(fa_wing_hy) - (2 mm)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a5.end",
+     [
+      "fa_wing_x0",
+      "(fa_hw) + (2 mm)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(fa_wing_x0) - (2 mm)",
+     "(fa_hw) + (2 mm)"
+    ],
+    "start": "l6.end",
+    "end": [
+     "(fa_wing_x0) - (2 mm)",
+     "fa_hw"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a6.end",
+     [
+      "fa_tcx",
+      "fa_hw"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l7.end",
+     "l1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "sheet_t",
+    "operation": "join",
+    "name": "Return"
+   }
+  },
+  {
+   "command": "solid.mirror",
+   "params": {
+    "features": [
+     "BendBot",
+     "HipFlange",
+     "BendTop",
+     "Return"
+    ],
+    "plane": "YZ",
+    "combine": true,
+    "name": "RearEnd"
+   }
+  },
+  {
+   "command": "sheet.convert",
+   "params": {
+    "body": "Floor",
+    "face": [
+     0,
+     0,
+     -46.0
+    ],
+    "faces": [
+     [
+      141.3451,
+      0,
+      -45.0701
+     ],
+     [
+      142.275,
+      0,
+      0
+     ],
+     [
+      144.1349,
+      0,
+      40.9401
+     ],
+     [
+      165.0,
+      0,
+      42.8
+     ],
+     [
+      -141.3451,
+      0,
+      -45.0701
+     ],
+     [
+      -142.275,
+      0,
+      0
+     ],
+     [
+      -144.1349,
+      0,
+      40.9401
+     ],
+     [
+      -165.0,
+      0,
+      42.8
+     ]
+    ],
+    "rule": "AL5052_125",
+    "name": "FloorSheet"
+   }
+  },
+  {
+   "command": "sheet.hardware",
+   "params": {
+    "kind": "nut",
+    "thread": "M4",
+    "position": [
+     160.0,
+     28.0,
+     42.8
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "name": "PemRootFL"
+   }
+  },
+  {
+   "command": "sheet.hardware",
+   "params": {
+    "kind": "nut",
+    "thread": "M4",
+    "position": [
+     160.0,
+     -28.0,
+     42.8
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "name": "PemRootFR"
+   }
+  },
+  {
+   "command": "sheet.hardware",
+   "params": {
+    "kind": "nut",
+    "thread": "M4",
+    "position": [
+     -160.0,
+     28.0,
+     42.8
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "name": "PemRootRL"
+   }
+  },
+  {
+   "command": "sheet.hardware",
+   "params": {
+    "kind": "nut",
+    "thread": "M4",
+    "position": [
+     -160.0,
+     -28.0,
+     42.8
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "name": "PemRootRR"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Floor"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Floor"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

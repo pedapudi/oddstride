@@ -1,0 +1,255 @@
+{
+ "meta": {
+  "bodies": [
+   "BlockKeeper"
+  ],
+  "mirror_y": false,
+  "material": "PETG-CF print (PLA stand-in in the model)",
+  "process": "FDM, printed on its top face (Z 49.25 on the bed); tongues grow away from the bed.",
+  "setups": "+Z: plate outline and 3 x 4.5 holes. -Z: tongue faces (open, straight end mill)."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_c",
+    "expression": "51 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_hx",
+    "expression": "80 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_y0",
+    "expression": "-41 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_y1",
+    "expression": "-22.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_z0",
+    "expression": "41 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_fl_top",
+    "expression": "floor_z + 79.5 mm + 1 mm - 3.2 mm + 6.13 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_fl_y0",
+    "expression": "-23.95 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_fl_t",
+    "expression": "3.35 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_cable_y",
+    "expression": "-36.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_cable_z",
+    "expression": "30.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_sx",
+    "expression": "74 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "kp_sy",
+    "expression": "-32 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "kp_z0",
+    "name": "KeeperSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-kp_hx",
+     "kp_y0"
+    ],
+    "p1": [
+     "kp_hx",
+     "kp_y1"
+    ],
+    "radius": "3.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "deck_z - kp_z0",
+    "operation": "new",
+    "body_name": "BlockKeeper",
+    "name": "KeeperPlate"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(kp_c + 16.5 mm) - (kp_c - 16.5 mm)",
+    "width": "(kp_fl_y0 - 0.2 mm) - (kp_fl_y0 - kp_fl_t + 0.2 mm)",
+    "height": "(kp_z0) - (kp_fl_top + 0.1 mm)",
+    "center": [
+     "((kp_c - 16.5 mm) + (kp_c + 16.5 mm))/2",
+     "((kp_fl_y0 - kp_fl_t + 0.2 mm) + (kp_fl_y0 - 0.2 mm))/2",
+     "((kp_fl_top + 0.1 mm) + (kp_z0))/2"
+    ],
+    "operation": "join",
+    "name": "FlangeTongueR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(kp_c + 13.75 mm) - (kp_c - 13.75 mm)",
+    "width": "(kp_cable_y - 0.2 mm) - (kp_y0)",
+    "height": "(kp_z0) - (kp_cable_z)",
+    "center": [
+     "((kp_c - 13.75 mm) + (kp_c + 13.75 mm))/2",
+     "((kp_y0) + (kp_cable_y - 0.2 mm))/2",
+     "((kp_cable_z) + (kp_z0))/2"
+    ],
+    "operation": "join",
+    "name": "CableTongueR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-kp_c) + 16.5 mm) - ((-kp_c) - 16.5 mm)",
+    "width": "(kp_fl_y0 - 0.2 mm) - (kp_fl_y0 - kp_fl_t + 0.2 mm)",
+    "height": "(kp_z0) - (kp_fl_top + 0.1 mm)",
+    "center": [
+     "(((-kp_c) - 16.5 mm) + ((-kp_c) + 16.5 mm))/2",
+     "((kp_fl_y0 - kp_fl_t + 0.2 mm) + (kp_fl_y0 - 0.2 mm))/2",
+     "((kp_fl_top + 0.1 mm) + (kp_z0))/2"
+    ],
+    "operation": "join",
+    "name": "FlangeTongueL"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-kp_c) + 13.75 mm) - ((-kp_c) - 13.75 mm)",
+    "width": "(kp_cable_y - 0.2 mm) - (kp_y0)",
+    "height": "(kp_z0) - (kp_cable_z)",
+    "center": [
+     "(((-kp_c) - 13.75 mm) + ((-kp_c) + 13.75 mm))/2",
+     "((kp_y0) + (kp_cable_y - 0.2 mm))/2",
+     "((kp_cable_z) + (kp_z0))/2"
+    ],
+    "operation": "join",
+    "name": "CableTongueL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "deck_z - kp_z0 + 2 mm",
+    "base": [
+     "0 mm",
+     "kp_sy",
+     "kp_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "HoleC"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "deck_z - kp_z0 + 2 mm",
+    "base": [
+     "kp_sx",
+     "kp_sy",
+     "kp_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "HoleR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "deck_z - kp_z0 + 2 mm",
+    "base": [
+     "-kp_sx",
+     "kp_sy",
+     "kp_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "HoleL"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "BlockKeeper"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BlockKeeper"
+    ],
+    "color": "#1e211f"
+   }
+  }
+ ]
+}

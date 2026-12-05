@@ -1,0 +1,249 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": null,
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite/tinfox.sc",
+ "assembly_sha256": "af18eb4e104e78d8087474e8a27378a5f6c0b5f57d67bb312b7d953eaffb03be",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/af18eb4e104e78d8-chord0.05",
+ "bodies": 141,
+ "triangles": 2287372,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 8.95,
+   "stl": 24.52,
+   "holes": 18.83,
+   "convert": 2.27,
+   "total": 54.57
+  },
+  "load_and_bvh": 4.06,
+  "check": 0.51
+ },
+ "utc": "2026-12-05T06:00:41Z",
+ "check": "removal-RL",
+ "leg_pose_kit": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "path": "+1.5 mm along -1X, then 225.0 mm along [0.0, 0.9439, -0.3304]",
+ "moving": [
+  "RL_carrier:1",
+  "RL_crank:1",
+  "RL_rod:1",
+  "RL_rollfixed:1",
+  "RL_shin:1",
+  "RL_thigh:1"
+ ],
+ "moving_bodies": 17,
+ "obstacles": 124,
+ "skipped": [],
+ "steps": 455,
+ "margin_mm": 5.0,
+ "overlapping_pairs": 0,
+ "touching_pairs": 1,
+ "min_clear_mm": 0.5,
+ "pairs": [
+  {
+   "moving": "RollHousing (3)",
+   "obstacle": "EndFrame (EndFrameFront:2)",
+   "min_clear_mm": 0.5,
+   "at": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -145.95,
+     12.959,
+     -32.718
+    ],
+    [
+     -145.45,
+     12.959,
+     -32.718
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    1
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "RollRetainer (3)",
+   "obstacle": "EndFrame (EndFrameFront:2)",
+   "min_clear_mm": 1.457,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -166.75,
+     24.543,
+     -1.939
+    ],
+    [
+     -166.75,
+     23.088,
+     -2.003
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS02 (7)",
+   "obstacle": "SideDoor",
+   "min_clear_mm": 1.5,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -98.0,
+     100.0,
+     -16.42
+    ],
+    [
+     -96.5,
+     100.0,
+     -16.42
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Carrier (3)",
+   "obstacle": "EndFrame (EndFrameFront:2)",
+   "min_clear_mm": 2.7753,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -179.667,
+     23.22,
+     -0.032
+    ],
+    [
+     -176.9,
+     23.002,
+     -0.042
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS02 (7)",
+   "obstacle": "Floor",
+   "min_clear_mm": 3.5,
+   "at": [
+    -1.5,
+    28.724,
+    -10.053
+   ],
+   "points": [
+    [
+     -99.5,
+     97.582,
+     -46.0
+    ],
+    [
+     -96.0,
+     97.582,
+     -46.0
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS02 (7)",
+   "obstacle": "EndFrame (EndFrameFront:2)",
+   "min_clear_mm": 3.5035,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -143.4,
+     29.331,
+     -6.729
+    ],
+    [
+     -143.372,
+     25.883,
+     -7.348
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS02 (7)",
+   "obstacle": "M18Pack (PackRight:2)",
+   "min_clear_mm": 3.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -98.0,
+     37.519,
+     -12.081
+    ],
+    [
+     -94.2,
+     37.519,
+     -12.081
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  }
+ ],
+ "secs": 0.51
+}

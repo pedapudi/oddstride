@@ -1,0 +1,25 @@
+# SolidCraft: keep sources, shared part documents and small records; build output stays local.
+# Empty sandbox mount points created by delegated agents
+/.git/
+/.aws/
+/.codex/
+/.agents/
+# Build output: keep only the shared top-level part documents
+/build/*
+!/build/*.sc
+/build/*_wip.sc
+/build/*_snap.sc
+*.bak
+# Scratch: keep generators and notes only
+/scratch/**/*
+!/scratch/**/
+!/scratch/**/*.py
+!/scratch/**/*.txt
+!/scratch/**/*.md
+# Heavy or third-party payloads
+/isaac/home/
+/purchased/*.stp
+*.stp
+*.usd
+*.bin
+*.pyc

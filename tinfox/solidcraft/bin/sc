@@ -1,0 +1,7 @@
+#!/bin/sh
+# Single entry point for the SolidCraft CLI. Every script and agent calls this
+# wrapper; nothing else names the binary's location.
+# To switch builds (for example to a source build in ~/git/solidcraft/target/release),
+# set SOLIDCRAFT_CLI in the environment or change the default on the next line.
+: "${SOLIDCRAFT_CLI:=$HOME/git/solidcraft/.release/solidcraft-cli-0.55.0-linux-x86_64/solidcraft-cli}"
+exec "$SOLIDCRAFT_CLI" "$@"

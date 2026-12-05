@@ -1,0 +1,229 @@
+{
+ "files": 1248,
+ "overall": {
+  "count": 1248,
+  "median_s": 5.69,
+  "mean_s": 41.75,
+  "p90_s": 126.8,
+  "max_s": 1003.34
+ },
+ "by_category": {
+  "authoring_other_readonly": {
+   "count": 170,
+   "median_s": 1.18,
+   "mean_s": 9.9,
+   "p90_s": 16.13,
+   "max_s": 275.62
+  },
+  "authoring_other_write": {
+   "count": 233,
+   "median_s": 29.83,
+   "mean_s": 71.4,
+   "p90_s": 200.37,
+   "max_s": 764.9
+  },
+  "build_native_geometry": {
+   "count": 216,
+   "median_s": 7.41,
+   "mean_s": 71.77,
+   "p90_s": 220.25,
+   "max_s": 1003.34
+  },
+  "feature_or_parameter_edit": {
+   "count": 175,
+   "median_s": 12.49,
+   "mean_s": 47.16,
+   "p90_s": 174.75,
+   "max_s": 523.43
+  },
+  "mass_properties": {
+   "count": 3,
+   "median_s": 0.91,
+   "mean_s": 23.53,
+   "p90_s": 69.6,
+   "max_s": 69.6
+  },
+  "mesh_step_export": {
+   "count": 75,
+   "median_s": 2.09,
+   "mean_s": 26.6,
+   "p90_s": 63.68,
+   "max_s": 502.37
+  },
+  "removal_pose_motion_sweep": {
+   "count": 57,
+   "median_s": 10.94,
+   "mean_s": 68.83,
+   "p90_s": 178.86,
+   "max_s": 703.3
+  },
+  "save_version": {
+   "count": 104,
+   "median_s": 1.17,
+   "mean_s": 14.16,
+   "p90_s": 35.57,
+   "max_s": 423.63
+  },
+  "state_read_inventory": {
+   "count": 132,
+   "median_s": 0.56,
+   "mean_s": 7.73,
+   "p90_s": 7.29,
+   "max_s": 641.84
+  },
+  "state_read_inventory_nonreadonly_flag": {
+   "count": 52,
+   "median_s": 9.92,
+   "mean_s": 26.56,
+   "p90_s": 61.31,
+   "max_s": 254.52
+  },
+  "static_interference": {
+   "count": 31,
+   "median_s": 4.06,
+   "mean_s": 5.46,
+   "p90_s": 17.0,
+   "max_s": 26.1
+  }
+ },
+ "edits_by_document_from_tag": {
+  "chassis": {
+   "count": 11,
+   "median_s": 32.59,
+   "mean_s": 60.04,
+   "p90_s": 178.46,
+   "max_s": 208.59
+  },
+  "head": {
+   "count": 11,
+   "median_s": 9.24,
+   "mean_s": 33.48,
+   "p90_s": 48.61,
+   "max_s": 228.11
+  },
+  "leg": {
+   "count": 32,
+   "median_s": 18.26,
+   "mean_s": 73.33,
+   "p90_s": 226.63,
+   "max_s": 523.43
+  },
+  "unknown": {
+   "count": 96,
+   "median_s": 17.41,
+   "mean_s": 49.32,
+   "p90_s": 158.17,
+   "max_s": 494.19
+  }
+ },
+ "readonly_flag_true": {
+  "count": 520,
+  "median_s": 1.15,
+  "mean_s": 9.8,
+  "p90_s": 14.17,
+  "max_s": 641.84
+ },
+ "readonly_flag_false": {
+  "count": 675,
+  "median_s": 19.47,
+  "mean_s": 67.63,
+  "p90_s": 206.33,
+  "max_s": 1003.34
+ },
+ "failed_calls": {
+  "count": 53
+ },
+ "slowest": [
+  {
+   "file": "dfma-rear-loaded-cup-native-timing.json",
+   "seconds": 1003.3,
+   "category": "build_native_geometry",
+   "success": true,
+   "read_only": false,
+   "what": "native build of rear loaded cup (write, authoring script)"
+  },
+  {
+   "file": "rounded-shin-finished-native-timing.json",
+   "seconds": 919.6,
+   "category": "build_native_geometry",
+   "success": true,
+   "read_only": false,
+   "what": "native build of finished rounded shin (write)"
+  },
+  {
+   "file": "dfma-shared-roll-cap-native-timing.json",
+   "seconds": 818.6,
+   "category": "build_native_geometry",
+   "success": false,
+   "read_only": false,
+   "what": "native build of shared roll cap (write; success=false)"
+  },
+  {
+   "file": "dfma-thigh-master-finished-timing.json",
+   "seconds": 764.9,
+   "category": "authoring_other_write",
+   "success": true,
+   "read_only": false,
+   "what": "thigh master finishing (write)"
+  },
+  {
+   "file": "current-native-pose-frames-timing.json",
+   "seconds": 703.3,
+   "category": "removal_pose_motion_sweep",
+   "success": true,
+   "read_only": false,
+   "what": "native pose-frame generation (write)"
+  },
+  {
+   "file": "dfma-rear-cup-timeout-reconcile-timing.json",
+   "seconds": 641.8,
+   "category": "state_read_inventory",
+   "success": true,
+   "read_only": true,
+   "what": "read-only reconcile after a timed-out rear-cup build"
+  },
+  {
+   "file": "current-body-cover-native-build-timing.json",
+   "seconds": 591.8,
+   "category": "build_native_geometry",
+   "success": true,
+   "read_only": false,
+   "what": "native body cover build (write)"
+  },
+  {
+   "file": "dependency-cleanup-delete-old-assemblies-timing.json",
+   "seconds": 566.1,
+   "category": "authoring_other_write",
+   "success": true,
+   "read_only": false,
+   "what": "dependency cleanup, deleting old assemblies (write)"
+  },
+  {
+   "file": "dfma-thigh-shared-split-timing.json",
+   "seconds": 542.8,
+   "category": "authoring_other_write",
+   "success": true,
+   "read_only": false,
+   "what": "thigh shared split (write)"
+  },
+  {
+   "file": "dfma-thigh-primary-timing.json",
+   "seconds": 523.4,
+   "category": "feature_or_parameter_edit",
+   "success": true,
+   "read_only": false,
+   "what": "thigh primary feature build (write)"
+  }
+ ],
+ "notes": [
+  "elapsed_seconds is the wall time of one remote script execution as recorded by the runner (started_utc plus elapsed_seconds, state, success, read_only, script_sha256, pid). It includes whatever the script did in Fusion, including recompute and any saves inside the script. It probably excludes client-side network overhead, but the data does not say so.",
+  "Calls are whole scripts, often batching several steps (build, edit, check). They are not single-feature timings. The *-rpc.json files hold only the JSON-RPC reply, not the script or timings.",
+  "Categories come from keyword rules on the tag (file name), not from script content. 654 timing files have no archived script. Treat categories as approximate. 'authoring_other_*' and 'build_native_geometry' hold untagged authoring scripts, split by the read_only flag.",
+  "Single parameter or feature edits were never timed in isolation. 'feature_or_parameter_edit' is the nearest match and includes multi-feature scripts. The by-document split (leg 32, chassis 11, head 11, unknown 96 calls) is guessed from tags only.",
+  "Mass properties (3 files) and static interference (31 files) are few and mostly small or batched. The 69.6 s mass call is likely a whole-assembly run. Do not treat them as per-solid cost.",
+  "Pose, removal and motion sweeps were mostly batched sweeps run locally or as multi-pose scripts. Times scale with the number of poses.",
+  "53 calls (4.2%) have success=false, including the 818.6 s call. The data has no retry marker; timeout and reconcile files (e.g. dfma-rear-cup-timeout-reconcile) show that some long calls timed out and were re-run or reconciled. Failed and retried calls are left in all statistics.",
+  "read_only is missing in 53 files and script_archive in 221. Distributions are heavy-tailed (mean 41.7 s vs median 5.7 s), so use medians. Times come from a Personal-plan Fusion session with cloud-hosted documents, one machine, and mixed document sizes. They are not controlled benchmarks.",
+  "The timing file count is 1247 or 1248 depending on when it was counted (files appeared during the run); rpc files total 1280."
+ ]
+}

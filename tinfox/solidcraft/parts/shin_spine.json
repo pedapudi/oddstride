@@ -1,0 +1,1060 @@
+{
+ "meta": {
+  "bodies": [
+   "ShinSpine"
+  ],
+  "mirror_y": true,
+  "material": "6061-T6 plate 0.500 in (12.7 mm), laser or waterjet cut, deburred (6063-T52 not recommended: 133 MPa peak vs 145 yield)",
+  "process": "2D profile from flat stock (hub ring R21.5, flush with the shin hub rim between the thigh cheeks, outline in scratch/knee_brg/spine_outline.json) (DXF build/dxf/shin_spine.dxf); no machining beyond deburring; one per leg, same part left and right (flat, symmetric about its mid-plane: the right-hand build is the same plate).",
+  "setups": "Single 2D cut normal to Y: outline (convex corners R3, concave R2), \u00d817 hub bore, 2 x \u00d88.2 clamp-sleeve holes, \u00d84.5 foot cross-pin hole, rod-fan and horn-gap notches. Hub bore and holes cut in the same pass, position tolerance \u00b10.1 (none is a bearing seat: the \u00d817 bore clears the \u00d815 knee spacer by 1 mm radially; the 6201 inner-ring faces sit 0.05 mm off the plate face).",
+  "placement": "Shin rigid group, as built (y 64.65 .. 77.35, centred on the split plane y 71); right leg: shin_spine_R as built. Trapped between the shin halves in 6.4 mm pockets milled/printed from each split face (outline +0.15); dowelled by the two M4 clamp sleeves (\u00d88 through \u00d88.2) and the foot M4 cross pin (\u00d84.5); the upper clamp nylock bears on the plate face. The 9.6 x 12.7 tang is the core of the \u00d816 foot stub (corners at r 7.96, flush inside the foot socket)."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_t",
+    "expression": "12.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_y0",
+    "expression": "shin_split_y - sp_t/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_bore_d",
+    "expression": "17 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_cl_d",
+    "expression": "8.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_pin_d",
+    "expression": "m4_clear"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_bow",
+    "expression": "3.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_cl_z1",
+    "expression": "knee_z - 37 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_cl_z2",
+    "expression": "knee_z - 105 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_pin_z",
+    "expression": "foot_z + 12 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_cut_cl",
+    "expression": "0.15 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sp_y0",
+    "name": "SpineSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-17.3086 mm",
+      "-(knee_z - 16.0452 mm)"
+     ],
+     [
+      "-17.8480 mm",
+      "-(knee_z - 12.1603 mm)"
+     ],
+     [
+      "-17.9931 mm",
+      "-(knee_z - 11.7879 mm)"
+     ],
+     [
+      "-18.6111 mm",
+      "-(knee_z - 10.7645 mm)"
+     ],
+     [
+      "-19.0750 mm",
+      "-(knee_z - 9.9192 mm)"
+     ],
+     [
+      "-19.5571 mm",
+      "-(knee_z - 8.9312 mm)"
+     ],
+     [
+      "-19.9379 mm",
+      "-(knee_z - 8.0453 mm)"
+     ],
+     [
+      "-20.2699 mm",
+      "-(knee_z - 7.1680 mm)"
+     ],
+     [
+      "-20.5632 mm",
+      "-(knee_z - 6.2770 mm)"
+     ],
+     [
+      "-20.8175 mm",
+      "-(knee_z - 5.3741 mm)"
+     ],
+     [
+      "-21.0650 mm",
+      "-(knee_z - 4.3029 mm)"
+     ],
+     [
+      "-21.2367 mm",
+      "-(knee_z - 3.3541 mm)"
+     ],
+     [
+      "-21.3804 mm",
+      "-(knee_z - 2.2641 mm)"
+     ],
+     [
+      "-21.4604 mm",
+      "-(knee_z - 1.3032 mm)"
+     ],
+     [
+      "-21.4990 mm",
+      "-(knee_z - 0.2044 mm)"
+     ],
+     [
+      "-21.4865 mm",
+      "-(knee_z + 0.7597 mm)"
+     ],
+     [
+      "-21.4196 mm",
+      "-(knee_z + 1.8571 mm)"
+     ],
+     [
+      "-21.3148 mm",
+      "-(knee_z + 2.8156 mm)"
+     ],
+     [
+      "-21.1430 mm",
+      "-(knee_z + 3.9015 mm)"
+     ],
+     [
+      "-20.9468 mm",
+      "-(knee_z + 4.8456 mm)"
+     ],
+     [
+      "-20.6645 mm",
+      "-(knee_z + 5.9352 mm)"
+     ],
+     [
+      "-20.3340 mm",
+      "-(knee_z + 6.9838 mm)"
+     ],
+     [
+      "-20.0005 mm",
+      "-(knee_z + 7.8885 mm)"
+     ],
+     [
+      "-19.5711 mm",
+      "-(knee_z + 8.9006 mm)"
+     ],
+     [
+      "-19.1523 mm",
+      "-(knee_z + 9.7691 mm)"
+     ],
+     [
+      "-18.6279 mm",
+      "-(knee_z + 10.7354 mm)"
+     ],
+     [
+      "-18.1278 mm",
+      "-(knee_z + 11.5598 mm)"
+     ],
+     [
+      "-17.5132 mm",
+      "-(knee_z + 12.4714 mm)"
+     ],
+     [
+      "-16.9364 mm",
+      "-(knee_z + 13.2441 mm)"
+     ],
+     [
+      "-16.2201 mm",
+      "-(knee_z + 14.1123 mm)"
+     ],
+     [
+      "-15.4774 mm",
+      "-(knee_z + 14.9230 mm)"
+     ],
+     [
+      "-14.7928 mm",
+      "-(knee_z + 15.6020 mm)"
+     ],
+     [
+      "-13.9560 mm",
+      "-(knee_z + 16.3548 mm)"
+     ],
+     [
+      "-13.1017 mm",
+      "-(knee_z + 17.0468 mm)"
+     ],
+     [
+      "-12.3242 mm",
+      "-(knee_z + 17.6171 mm)"
+     ],
+     [
+      "-11.4075 mm",
+      "-(knee_z + 18.2241 mm)"
+     ],
+     [
+      "-10.5789 mm",
+      "-(knee_z + 18.7172 mm)"
+     ],
+     [
+      "-9.5848 mm",
+      "-(knee_z + 19.2452 mm)"
+     ],
+     [
+      "-8.5885 mm",
+      "-(knee_z + 19.7100 mm)"
+     ],
+     [
+      "-7.6961 mm",
+      "-(knee_z + 20.0753 mm)"
+     ],
+     [
+      "-6.6349 mm",
+      "-(knee_z + 20.4506 mm)"
+     ],
+     [
+      "-5.5808 mm",
+      "-(knee_z + 20.7630 mm)"
+     ],
+     [
+      "-4.6443 mm",
+      "-(knee_z + 20.9923 mm)"
+     ],
+     [
+      "-3.5651 mm",
+      "-(knee_z + 21.2023 mm)"
+     ],
+     [
+      "-2.6109 mm",
+      "-(knee_z + 21.3408 mm)"
+     ],
+     [
+      "-1.4904 mm",
+      "-(knee_z + 21.4482 mm)"
+     ],
+     [
+      "-0.3920 mm",
+      "-(knee_z + 21.4964 mm)"
+     ],
+     [
+      "0.5722 mm",
+      "-(knee_z + 21.4923 mm)"
+     ],
+     [
+      "1.6962 mm",
+      "-(knee_z + 21.4329 mm)"
+     ],
+     [
+      "2.7897 mm",
+      "-(knee_z + 21.3182 mm)"
+     ],
+     [
+      "3.7427 mm",
+      "-(knee_z + 21.1717 mm)"
+     ],
+     [
+      "4.8201 mm",
+      "-(knee_z + 20.9527 mm)"
+     ],
+     [
+      "5.7547 mm",
+      "-(knee_z + 20.7155 mm)"
+     ],
+     [
+      "6.8309 mm",
+      "-(knee_z + 20.3859 mm)"
+     ],
+     [
+      "7.8641 mm",
+      "-(knee_z + 20.0101 mm)"
+     ],
+     [
+      "8.7534 mm",
+      "-(knee_z + 19.6374 mm)"
+     ],
+     [
+      "9.7691 mm",
+      "-(knee_z + 19.1523 mm)"
+     ],
+     [
+      "10.7354 mm",
+      "-(knee_z + 18.6279 mm)"
+     ],
+     [
+      "11.5598 mm",
+      "-(knee_z + 18.1278 mm)"
+     ],
+     [
+      "12.4714 mm",
+      "-(knee_z + 17.5132 mm)"
+     ],
+     [
+      "13.2441 mm",
+      "-(knee_z + 16.9364 mm)"
+     ],
+     [
+      "14.1123 mm",
+      "-(knee_z + 16.2201 mm)"
+     ],
+     [
+      "14.9230 mm",
+      "-(knee_z + 15.4774 mm)"
+     ],
+     [
+      "15.6020 mm",
+      "-(knee_z + 14.7928 mm)"
+     ],
+     [
+      "16.3548 mm",
+      "-(knee_z + 13.9560 mm)"
+     ],
+     [
+      "17.0468 mm",
+      "-(knee_z + 13.1017 mm)"
+     ],
+     [
+      "17.6171 mm",
+      "-(knee_z + 12.3242 mm)"
+     ],
+     [
+      "18.6111 mm",
+      "-(knee_z + 10.7645 mm)"
+     ],
+     [
+      "19.4096 mm",
+      "-(knee_z + 9.2475 mm)"
+     ],
+     [
+      "20.1325 mm",
+      "-(knee_z + 7.5452 mm)"
+     ],
+     [
+      "20.6697 mm",
+      "-(knee_z + 5.9172 mm)"
+     ],
+     [
+      "21.1017 mm",
+      "-(knee_z + 4.1189 mm)"
+     ],
+     [
+      "21.3628 mm",
+      "-(knee_z + 2.4245 mm)"
+     ],
+     [
+      "21.4872 mm",
+      "-(knee_z + 0.7410 mm)"
+     ],
+     [
+      "21.4713 mm",
+      "-(knee_z - 1.1084 mm)"
+     ],
+     [
+      "21.4001 mm",
+      "-(knee_z - 2.0700 mm)"
+     ],
+     [
+      "21.2894 mm",
+      "-(knee_z - 3.0015 mm)"
+     ],
+     [
+      "21.1382 mm",
+      "-(knee_z - 3.9273 mm)"
+     ],
+     [
+      "20.9468 mm",
+      "-(knee_z - 4.8456 mm)"
+     ],
+     [
+      "20.7155 mm",
+      "-(knee_z - 5.7547 mm)"
+     ],
+     [
+      "20.3942 mm",
+      "-(knee_z - 6.8061 mm)"
+     ],
+     [
+      "20.0686 mm",
+      "-(knee_z - 7.7137 mm)"
+     ],
+     [
+      "19.7130 mm",
+      "-(knee_z - 8.5817 mm)"
+     ],
+     [
+      "18.9789 mm",
+      "-(knee_z - 10.1019 mm)"
+     ],
+     [
+      "18.1278 mm",
+      "-(knee_z - 11.5598 mm)"
+     ],
+     [
+      "17.4980 mm",
+      "-(knee_z - 12.4927 mm)"
+     ],
+     [
+      "16.8365 mm",
+      "-(knee_z - 13.3709 mm)"
+     ],
+     [
+      "16.2201 mm",
+      "-(knee_z - 14.1123 mm)"
+     ],
+     [
+      "15.2932 mm",
+      "-(knee_z - 15.1479 mm)"
+     ],
+     [
+      "15.0594 mm",
+      "-(knee_z - 15.5871 mm)"
+     ],
+     [
+      "14.9413 mm",
+      "-(knee_z - 16.0705 mm)"
+     ],
+     [
+      "14.9462 mm",
+      "-(knee_z - 16.5681 mm)"
+     ],
+     [
+      "15.0387 mm",
+      "-(knee_z - 16.9556 mm)"
+     ],
+     [
+      "16.8163 mm",
+      "-((knee_z - 19.5 mm) + 0.01999 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "16.9566 mm",
+      "-((knee_z - 19.5 mm) + 0.02587 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "16.9908 mm",
+      "-((knee_z - 19.5 mm) + 0.03193 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "16.2330 mm",
+      "-((knee_z - 19.5 mm) + 0.09085 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "15.8313 mm",
+      "-((knee_z - 19.5 mm) + 0.13350 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "14.6739 mm",
+      "-((knee_z - 19.5 mm) + 0.30478 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "14.4448 mm",
+      "-((knee_z - 19.5 mm) + 0.34743 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "14.2613 mm",
+      "-((knee_z - 19.5 mm) + 0.39035 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "13.6732 mm",
+      "-((knee_z - 19.5 mm) + 0.58273 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "13.4285 mm",
+      "-((knee_z - 19.5 mm) + 0.64716 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "13.1141 mm",
+      "-((knee_z - 19.5 mm) + 0.71111 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "12.2694 mm",
+      "-((knee_z - 19.5 mm) + 0.86083 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "11.9746 mm",
+      "-((knee_z - 19.5 mm) + 0.90401 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "11.7804 mm",
+      "-((knee_z - 19.5 mm) + 0.92479 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "11.5330 mm",
+      "-((knee_z - 19.5 mm) + 0.94592 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "11.2176 mm",
+      "-((knee_z - 19.5 mm) + 0.96723 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "10.9513 mm",
+      "-((knee_z - 19.5 mm) + 0.98149 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "10.7033 mm",
+      "-((knee_z - 19.5 mm) + 0.98838 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "10.5255 mm",
+      "-((knee_z - 19.5 mm) + 0.99155 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "10.2490 mm",
+      "-((knee_z - 19.5 mm) + 0.99526 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "7.4911 mm",
+      "-(foot_z + 32.7009 mm)"
+     ],
+     [
+      "6.9915 mm",
+      "-(foot_z + 32.3617 mm)"
+     ],
+     [
+      "6.6250 mm",
+      "-(foot_z + 32.1942 mm)"
+     ],
+     [
+      "5.9347 mm",
+      "-(foot_z + 31.9588 mm)"
+     ],
+     [
+      "5.6807 mm",
+      "-(foot_z + 31.8131 mm)"
+     ],
+     [
+      "5.4507 mm",
+      "-(foot_z + 31.6319 mm)"
+     ],
+     [
+      "5.1898 mm",
+      "-(foot_z + 31.3419 mm)"
+     ],
+     [
+      "5.0338 mm",
+      "-(foot_z + 31.0941 mm)"
+     ],
+     [
+      "4.9158 mm",
+      "-(foot_z + 30.8262 mm)"
+     ],
+     [
+      "4.8380 mm",
+      "-(foot_z + 30.5439 mm)"
+     ],
+     [
+      "4.8000 mm",
+      "-(foot_z + 30.1557 mm)"
+     ],
+     [
+      "4.7874 mm",
+      "-(foot_z - 1.0696 mm)"
+     ],
+     [
+      "4.7035 mm",
+      "-(foot_z - 1.5526 mm)"
+     ],
+     [
+      "4.5219 mm",
+      "-(foot_z - 2.0602 mm)"
+     ],
+     [
+      "4.2803 mm",
+      "-(foot_z - 2.4868 mm)"
+     ],
+     [
+      "4.0059 mm",
+      "-(foot_z - 2.8325 mm)"
+     ],
+     [
+      "3.6064 mm",
+      "-(foot_z - 3.1945 mm)"
+     ],
+     [
+      "3.1923 mm",
+      "-(foot_z - 3.4568 mm)"
+     ],
+     [
+      "2.6942 mm",
+      "-(foot_z - 3.6631 mm)"
+     ],
+     [
+      "2.2158 mm",
+      "-(foot_z - 3.7705 mm)"
+     ],
+     [
+      "1.7877 mm",
+      "-(foot_z - 3.8000 mm)"
+     ],
+     [
+      "-1.9227 mm",
+      "-(foot_z - 3.7970 mm)"
+     ],
+     [
+      "-2.3611 mm",
+      "-(foot_z - 3.7466 mm)"
+     ],
+     [
+      "-2.8336 mm",
+      "-(foot_z - 3.6158 mm)"
+     ],
+     [
+      "-3.2355 mm",
+      "-(foot_z - 3.4337 mm)"
+     ],
+     [
+      "-3.5670 mm",
+      "-(foot_z - 3.2238 mm)"
+     ],
+     [
+      "-3.9035 mm",
+      "-(foot_z - 2.9382 mm)"
+     ],
+     [
+      "-4.1341 mm",
+      "-(foot_z - 2.6838 mm)"
+     ],
+     [
+      "-4.3601 mm",
+      "-(foot_z - 2.3630 mm)"
+     ],
+     [
+      "-4.5617 mm",
+      "-(foot_z - 1.9705 mm)"
+     ],
+     [
+      "-4.7035 mm",
+      "-(foot_z - 1.5526 mm)"
+     ],
+     [
+      "-4.7705 mm",
+      "-(foot_z - 1.2158 mm)"
+     ],
+     [
+      "-4.8000 mm",
+      "-(foot_z - 0.7877 mm)"
+     ],
+     [
+      "-4.8093 mm",
+      "-(foot_z + 30.6184 mm)"
+     ],
+     [
+      "-4.8579 mm",
+      "-(foot_z + 30.9034 mm)"
+     ],
+     [
+      "-4.9470 mm",
+      "-(foot_z + 31.1784 mm)"
+     ],
+     [
+      "-5.0748 mm",
+      "-(foot_z + 31.4377 mm)"
+     ],
+     [
+      "-5.3008 mm",
+      "-(foot_z + 31.7496 mm)"
+     ],
+     [
+      "-5.6603 mm",
+      "-(foot_z + 32.0693 mm)"
+     ],
+     [
+      "-6.2684 mm",
+      "-(foot_z + 32.3947 mm)"
+     ],
+     [
+      "-6.6312 mm",
+      "-(foot_z + 32.6384 mm)"
+     ],
+     [
+      "-6.9546 mm",
+      "-(foot_z + 32.9323 mm)"
+     ],
+     [
+      "-7.2320 mm",
+      "-(foot_z + 33.2701 mm)"
+     ],
+     [
+      "-7.4573 mm",
+      "-(foot_z + 33.6446 mm)"
+     ],
+     [
+      "-7.6100 mm",
+      "-(foot_z + 34.0019 mm)"
+     ],
+     [
+      "-7.7249 mm",
+      "-(foot_z + 34.4235 mm)"
+     ],
+     [
+      "-7.7774 mm",
+      "-(foot_z + 34.8574 mm)"
+     ],
+     [
+      "-7.7655 mm",
+      "-((knee_z - 19.5 mm) + 0.98903 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.5408 mm",
+      "-((knee_z - 19.5 mm) + 0.96782 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.3794 mm",
+      "-((knee_z - 19.5 mm) + 0.94644 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.2142 mm",
+      "-((knee_z - 19.5 mm) + 0.90380 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.1823 mm",
+      "-((knee_z - 19.5 mm) + 0.86114 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.1776 mm",
+      "-((knee_z - 19.5 mm) + 0.71139 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.2646 mm",
+      "-((knee_z - 19.5 mm) + 0.66870 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.4377 mm",
+      "-((knee_z - 19.5 mm) + 0.62561 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.6867 mm",
+      "-((knee_z - 19.5 mm) + 0.58263 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-8.3336 mm",
+      "-((knee_z - 19.5 mm) + 0.49737 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-8.7366 mm",
+      "-((knee_z - 19.5 mm) + 0.45476 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-8.9714 mm",
+      "-((knee_z - 19.5 mm) + 0.43336 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-9.5077 mm",
+      "-((knee_z - 19.5 mm) + 0.39053 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-11.5807 mm",
+      "-((knee_z - 19.5 mm) + 0.24067 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-12.5449 mm",
+      "-((knee_z - 19.5 mm) + 0.17651 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-13.3277 mm",
+      "-((knee_z - 19.5 mm) + 0.13363 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-13.7795 mm",
+      "-((knee_z - 19.5 mm) + 0.11235 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-14.2693 mm",
+      "-((knee_z - 19.5 mm) + 0.09123 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-14.8266 mm",
+      "-((knee_z - 19.5 mm) + 0.06948 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-15.9828 mm",
+      "-((knee_z - 19.5 mm) + 0.02707 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-16.5347 mm",
+      "-((knee_z - 19.5 mm) + 0.00458 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-16.9652 mm",
+      "-(knee_z - 17.9537 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SpineSketch",
+    "distance": "sp_t",
+    "operation": "new",
+    "body_name": "ShinSpine",
+    "name": "ShinSpinePlate"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sp_bore_d",
+    "height": "sp_t + 2 mm",
+    "base": [
+     "0 mm",
+     "sp_y0 - 1 mm",
+     "knee_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "ShinSpine"
+    ],
+    "name": "ShinSpineBore"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sp_cl_d",
+    "height": "sp_t + 2 mm",
+    "base": [
+     "sp_bow * 0.8333",
+     "sp_y0 - 1 mm",
+     "sp_cl_z1"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "ShinSpine"
+    ],
+    "name": "ShinSpineClamp1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sp_cl_d",
+    "height": "sp_t + 2 mm",
+    "base": [
+     "sp_bow * 0.3392",
+     "sp_y0 - 1 mm",
+     "sp_cl_z2"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "ShinSpine"
+    ],
+    "name": "ShinSpineClamp2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sp_pin_d",
+    "height": "sp_t + 2 mm",
+    "base": [
+     "0 mm",
+     "sp_y0 - 1 mm",
+     "sp_pin_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "ShinSpine"
+    ],
+    "name": "ShinSpinePin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sp_y0 - 1 mm",
+    "name": "ShinSpineFanSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "crank_px + 0.0000 mm",
+      "-(knee_z + crank_pz + 0.0000 mm)"
+     ],
+     [
+      "crank_px - 5.4704 mm",
+      "-(knee_z + crank_pz - 2.2102 mm)"
+     ],
+     [
+      "crank_px + 17.0060 mm",
+      "-(knee_z + crank_pz - 57.8412 mm)"
+     ],
+     [
+      "crank_px + 35.7033 mm",
+      "-(knee_z + crank_pz - 49.1414 mm)"
+     ],
+     [
+      "crank_px + 46.5312 mm",
+      "-(knee_z + crank_pz - 39.0443 mm)"
+     ],
+     [
+      "crank_px + 54.5947 mm",
+      "-(knee_z + crank_pz - 26.6276 mm)"
+     ],
+     [
+      "crank_px + 59.4148 mm",
+      "-(knee_z + crank_pz - 12.6290 mm)"
+     ],
+     [
+      "crank_px + 60.7051 mm",
+      "-(knee_z + crank_pz + 2.1199 mm)"
+     ],
+     [
+      "crank_px + 58.3891 mm",
+      "-(knee_z + crank_pz + 16.7428 mm)"
+     ],
+     [
+      "crank_px + 52.6042 mm",
+      "-(knee_z + crank_pz + 30.3711 mm)"
+     ],
+     [
+      "crank_px + 39.0619 mm",
+      "-(knee_z + crank_pz + 45.9236 mm)"
+     ],
+     [
+      "crank_px - 4.0985 mm",
+      "-(knee_z + crank_pz + 4.2441 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "ShinSpineFanSketch",
+    "distance": "sp_t + 2 mm",
+    "operation": "cut",
+    "targets": [
+     "ShinSpine"
+    ],
+    "name": "ShinSpineFan"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sp_y0 - 1 mm",
+    "name": "ShinSpineHornSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "crank_px + (-9.65 mm)*cos(crank_phase) + (-25.15 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (-9.65 mm)*sin(crank_phase) - (-25.15 mm)*cos(crank_phase))"
+     ],
+     [
+      "crank_px + (-9.65 mm)*cos(crank_phase) + (25.15 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (-9.65 mm)*sin(crank_phase) - (25.15 mm)*cos(crank_phase))"
+     ],
+     [
+      "crank_px + (25 mm)*cos(crank_phase) + (25.15 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (25 mm)*sin(crank_phase) - (25.15 mm)*cos(crank_phase))"
+     ],
+     [
+      "crank_px + (25 mm)*cos(crank_phase) + (-25.15 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (25 mm)*sin(crank_phase) - (-25.15 mm)*cos(crank_phase))"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "ShinSpineHornSketch",
+    "distance": "sp_t + 2 mm",
+    "operation": "cut",
+    "targets": [
+     "ShinSpine"
+    ],
+    "name": "ShinSpineHorn"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "ShinSpine"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ShinSpine"
+    ],
+    "color": "#b8bcc2"
+   }
+  }
+ ]
+}

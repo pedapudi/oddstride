@@ -1,0 +1,3324 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": "fdf72f1e3012db5a90fb305aafa571a1e288b33be2a071913f1c53ca78a37777",
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_hb/tinfox_harness.sc",
+ "assembly_sha256": "74f6e89d367a51db012e273bb06ec533ea7c93993bad53929e4dbef4ec438049",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/74f6e89d367a51db-chord0.05",
+ "bodies": 148,
+ "triangles": 2583034,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 8.83,
+   "stl": 41.71,
+   "holes": 29.67,
+   "convert": 2.52,
+   "total": 82.74
+  },
+  "load_and_bvh": 4.61,
+  "check": 98.97
+ },
+ "utc": "2026-12-05T02:26:58Z",
+ "check": "static",
+ "pose": "saved",
+ "joint_values_sc": {},
+ "clamped": {},
+ "loop_closure_mm": 0.0,
+ "aabb_pairs": 623,
+ "near_mm": 1.0,
+ "overlaps": {
+  "other": [
+   {
+    "a": "Harness_RL_GateRun",
+    "b": "Harness_RL_RollLoop",
+    "mm": 0.0,
+    "relation": "other",
+    "overlap_mm3": 134.617,
+    "depth_mm": 2.225,
+    "grid_mm": 0.029,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_GateRun",
+    "b": "Harness_RR_RollLoop",
+    "mm": 0.0,
+    "relation": "other",
+    "overlap_mm3": 134.613,
+    "depth_mm": 2.225,
+    "grid_mm": 0.029,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_GateRun",
+    "b": "Harness_FR_RollLoop",
+    "mm": 0.0,
+    "relation": "other",
+    "overlap_mm3": 134.043,
+    "depth_mm": 2.225,
+    "grid_mm": 0.029,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_GateRun",
+    "b": "Harness_FL_RollLoop",
+    "mm": 0.0,
+    "relation": "other",
+    "overlap_mm3": 134.035,
+    "depth_mm": 2.225,
+    "grid_mm": 0.029,
+    "kind": "overlap"
+   }
+  ],
+  "adjacent": [],
+  "same occurrence": [
+   {
+    "a": "KeepoutBreakoutTop",
+    "b": "BayBracket",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 15940.133,
+    "depth_mm": 1.986,
+    "grid_mm": 0.167,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutTop",
+    "b": "SideDoor (DoorPlusY:2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 10310.167,
+    "depth_mm": 1.557,
+    "grid_mm": 0.12,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_Battery_Pack2",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 10189.865,
+    "depth_mm": 4.221,
+    "grid_mm": 0.243,
+    "kind": "overlap"
+   },
+   {
+    "a": "Floor",
+    "b": "BoardBreakoutParts",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 9787.053,
+    "depth_mm": 1.566,
+    "grid_mm": 0.079,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_Battery_Pack1",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 5865.992,
+    "depth_mm": 5.001,
+    "grid_mm": 0.157,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutBot",
+    "b": "Harness_FL_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 4572.615,
+    "depth_mm": 5.45,
+    "grid_mm": 0.123,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutBot",
+    "b": "Harness_RL_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 4570.114,
+    "depth_mm": 5.319,
+    "grid_mm": 0.123,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_Battery_Pack1",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 4355.44,
+    "depth_mm": 4.225,
+    "grid_mm": 0.272,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutTop",
+    "b": "Harness_FR_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 4133.324,
+    "depth_mm": 5.622,
+    "grid_mm": 0.122,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutTop",
+    "b": "Harness_RR_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 4132.801,
+    "depth_mm": 5.606,
+    "grid_mm": 0.122,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Rear",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 3733.819,
+    "depth_mm": 2.714,
+    "grid_mm": 0.1,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Logic",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 3639.821,
+    "depth_mm": 4.08,
+    "grid_mm": 0.353,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Logic",
+    "b": "Harness_Battery_Pack1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 2536.895,
+    "depth_mm": 3.455,
+    "grid_mm": 0.258,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Logic",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1973.756,
+    "depth_mm": 2.604,
+    "grid_mm": 0.207,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_Trunk",
+    "b": "Harness_Battery_Pack1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1861.766,
+    "depth_mm": 5.153,
+    "grid_mm": 0.127,
+    "kind": "overlap"
+   },
+   {
+    "a": "BayBracket",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1771.765,
+    "depth_mm": 3.972,
+    "grid_mm": 0.228,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_Trunk",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1212.938,
+    "depth_mm": 5.289,
+    "grid_mm": 0.154,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_Trunk",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1137.725,
+    "depth_mm": 4.72,
+    "grid_mm": 0.2,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_Trunk",
+    "b": "Harness_RR_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1104.959,
+    "depth_mm": 4.97,
+    "grid_mm": 0.143,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_Trunk",
+    "b": "Harness_FR_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1104.84,
+    "depth_mm": 4.679,
+    "grid_mm": 0.143,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_Trunk",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1082.925,
+    "depth_mm": 4.56,
+    "grid_mm": 0.211,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_Trunk",
+    "b": "Harness_RL_RollFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 996.026,
+    "depth_mm": 3.361,
+    "grid_mm": 0.077,
+    "kind": "overlap"
+   },
+   {
+    "a": "Floor",
+    "b": "Harness_FL_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 989.981,
+    "depth_mm": 1.341,
+    "grid_mm": 0.124,
+    "kind": "overlap"
+   },
+   {
+    "a": "Floor",
+    "b": "Harness_RL_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 987.312,
+    "depth_mm": 1.345,
+    "grid_mm": 0.124,
+    "kind": "overlap"
+   },
+   {
+    "a": "Floor",
+    "b": "BoardBreakout",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 825.604,
+    "depth_mm": 0.796,
+    "grid_mm": 0.035,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_KneeRunCarrier",
+    "b": "Carrier (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 779.729,
+    "depth_mm": 1.388,
+    "grid_mm": 0.211,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_KneeRunCarrier",
+    "b": "Carrier (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 779.342,
+    "depth_mm": 1.373,
+    "grid_mm": 0.211,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutBot",
+    "b": "SideDoor (DoorPlusY:2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 705.681,
+    "depth_mm": 1.076,
+    "grid_mm": 0.05,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_Trunk",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 577.763,
+    "depth_mm": 2.711,
+    "grid_mm": 0.117,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_Trunk",
+    "b": "Harness_FR_RollFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 544.258,
+    "depth_mm": 3.625,
+    "grid_mm": 0.077,
+    "kind": "overlap"
+   },
+   {
+    "a": "Deck",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 515.512,
+    "depth_mm": 1.572,
+    "grid_mm": 0.141,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Rear",
+    "b": "Harness_Battery_Pack1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 498.416,
+    "depth_mm": 2.569,
+    "grid_mm": 0.05,
+    "kind": "overlap"
+   },
+   {
+    "a": "Deck",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 497.138,
+    "depth_mm": 1.577,
+    "grid_mm": 0.11,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_KneeRunCarrier",
+    "b": "Harness_FR_PitchLoopCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 487.536,
+    "depth_mm": 2.688,
+    "grid_mm": 0.1,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_KneeRunCarrier",
+    "b": "Harness_RL_PitchLoopCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 487.372,
+    "depth_mm": 2.997,
+    "grid_mm": 0.1,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_Trunk",
+    "b": "Harness_CAN_Rear",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 465.147,
+    "depth_mm": 2.76,
+    "grid_mm": 0.122,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Rear",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 461.312,
+    "depth_mm": 2.851,
+    "grid_mm": 0.129,
+    "kind": "overlap"
+   },
+   {
+    "a": "BlockKeeper",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 442.276,
+    "depth_mm": 2.045,
+    "grid_mm": 0.134,
+    "kind": "overlap"
+   },
+   {
+    "a": "BayBracket",
+    "b": "Harness_RR_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 420.671,
+    "depth_mm": 1.969,
+    "grid_mm": 0.187,
+    "kind": "overlap"
+   },
+   {
+    "a": "BayBracket",
+    "b": "Harness_FR_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 420.619,
+    "depth_mm": 1.969,
+    "grid_mm": 0.187,
+    "kind": "overlap"
+   },
+   {
+    "a": "Deck",
+    "b": "Harness_Battery_Pack1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 418.627,
+    "depth_mm": 1.556,
+    "grid_mm": 0.093,
+    "kind": "overlap"
+   },
+   {
+    "a": "BlockKeeper",
+    "b": "Harness_Battery_Pack1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 412.017,
+    "depth_mm": 2.026,
+    "grid_mm": 0.085,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutTop",
+    "b": "Harness_Battery_Pack1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 352.433,
+    "depth_mm": 1.63,
+    "grid_mm": 0.052,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_Trunk",
+    "b": "Harness_FR_RollFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 313.001,
+    "depth_mm": 2.955,
+    "grid_mm": 0.061,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_Trunk",
+    "b": "Harness_CAN_Rear",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 310.198,
+    "depth_mm": 2.922,
+    "grid_mm": 0.112,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutTop",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 308.768,
+    "depth_mm": 1.708,
+    "grid_mm": 0.088,
+    "kind": "overlap"
+   },
+   {
+    "a": "Deck",
+    "b": "Harness_CAN_Logic",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 247.845,
+    "depth_mm": 1.533,
+    "grid_mm": 0.123,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_Trunk",
+    "b": "Harness_CAN_Front",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 217.773,
+    "depth_mm": 1.681,
+    "grid_mm": 0.076,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_Trunk",
+    "b": "Harness_RR_RollFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 167.248,
+    "depth_mm": 2.12,
+    "grid_mm": 0.104,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_Trunk",
+    "b": "Harness_FL_RollFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 161.858,
+    "depth_mm": 2.12,
+    "grid_mm": 0.053,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_GateRun",
+    "b": "Harness_RR_RollLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 154.701,
+    "depth_mm": 1.972,
+    "grid_mm": 0.04,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_GateRun",
+    "b": "Harness_FL_RollLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 154.655,
+    "depth_mm": 1.974,
+    "grid_mm": 0.04,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_PitchLoopThigh",
+    "b": "ThighInner (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 147.761,
+    "depth_mm": 1.2,
+    "grid_mm": 0.189,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_PitchLoopThigh",
+    "b": "ThighInner (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 145.401,
+    "depth_mm": 1.246,
+    "grid_mm": 0.198,
+    "kind": "overlap"
+   },
+   {
+    "a": "BoardLogicParts",
+    "b": "Harness_CAN_Logic",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 141.797,
+    "depth_mm": 1.264,
+    "grid_mm": 0.051,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_RollLoop",
+    "b": "Harness_FR_KneeRunCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 141.212,
+    "depth_mm": 2.192,
+    "grid_mm": 0.05,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_RollLoop",
+    "b": "Harness_RL_KneeRunCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 141.209,
+    "depth_mm": 2.273,
+    "grid_mm": 0.05,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_RollLoop",
+    "b": "Harness_FL_KneeRunCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 124.485,
+    "depth_mm": 1.984,
+    "grid_mm": 0.051,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_RollLoop",
+    "b": "Harness_RR_KneeRunCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 124.478,
+    "depth_mm": 1.992,
+    "grid_mm": 0.051,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_Trunk",
+    "b": "Harness_CAN_Front",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 114.085,
+    "depth_mm": 2.202,
+    "grid_mm": 0.044,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_Trunk",
+    "b": "Harness_CAN_Rear",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 113.142,
+    "depth_mm": 2.02,
+    "grid_mm": 0.068,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_RollFeed",
+    "b": "Harness_RR_GateRun",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 108.855,
+    "depth_mm": 1.957,
+    "grid_mm": 0.028,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_RollFeed",
+    "b": "Harness_FL_GateRun",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 108.842,
+    "depth_mm": 1.958,
+    "grid_mm": 0.028,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_HipFeed",
+    "b": "Harness_FR_KneeRunCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 79.098,
+    "depth_mm": 1.887,
+    "grid_mm": 0.047,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_HipFeed",
+    "b": "Harness_RL_KneeRunCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 79.046,
+    "depth_mm": 1.884,
+    "grid_mm": 0.047,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_Trunk",
+    "b": "Harness_FL_RollLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 71.307,
+    "depth_mm": 1.696,
+    "grid_mm": 0.063,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_HipFeed",
+    "b": "Harness_FL_KneeRunCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 61.311,
+    "depth_mm": 1.657,
+    "grid_mm": 0.038,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_HipFeed",
+    "b": "Harness_RR_KneeRunCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 61.311,
+    "depth_mm": 1.656,
+    "grid_mm": 0.038,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_Trunk",
+    "b": "Harness_RR_RollLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 61.047,
+    "depth_mm": 1.703,
+    "grid_mm": 0.094,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_RollLoop",
+    "b": "Harness_RL_HipFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 57.704,
+    "depth_mm": 1.415,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_RollLoop",
+    "b": "Harness_FR_HipFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 57.691,
+    "depth_mm": 1.416,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Logic",
+    "b": "Harness_CAN_Rear",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 55.476,
+    "depth_mm": 1.4,
+    "grid_mm": 0.05,
+    "kind": "overlap"
+   },
+   {
+    "a": "BoardCoreHeatsink",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 53.006,
+    "depth_mm": 1.054,
+    "grid_mm": 0.163,
+    "kind": "overlap"
+   },
+   {
+    "a": "Floor",
+    "b": "Harness_RL_RollFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 51.692,
+    "depth_mm": 1.374,
+    "grid_mm": 0.044,
+    "kind": "overlap"
+   },
+   {
+    "a": "Floor",
+    "b": "Harness_FR_RollFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 51.215,
+    "depth_mm": 1.356,
+    "grid_mm": 0.044,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_KneeLinkStub",
+    "b": "Harness_RL_PitchLoopCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 47.864,
+    "depth_mm": 1.96,
+    "grid_mm": 0.027,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_KneeLinkStub",
+    "b": "Harness_FL_PitchLoopCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 47.863,
+    "depth_mm": 1.959,
+    "grid_mm": 0.027,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_KneeLinkStub",
+    "b": "Harness_FR_PitchLoopCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 47.854,
+    "depth_mm": 1.96,
+    "grid_mm": 0.027,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_KneeLinkStub",
+    "b": "Harness_RR_PitchLoopCarrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 47.847,
+    "depth_mm": 1.96,
+    "grid_mm": 0.027,
+    "kind": "overlap"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Harness_Battery_Pack1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 44.028,
+    "depth_mm": 0.769,
+    "grid_mm": 0.074,
+    "kind": "overlap"
+   },
+   {
+    "a": "Floor",
+    "b": "Harness_RR_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 41.816,
+    "depth_mm": 0.897,
+    "grid_mm": 0.089,
+    "kind": "overlap"
+   },
+   {
+    "a": "Floor",
+    "b": "Harness_FR_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 40.882,
+    "depth_mm": 0.904,
+    "grid_mm": 0.089,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_KneeRunCarrier",
+    "b": "Harness_FR_KneeLinkStub",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 40.613,
+    "depth_mm": 1.453,
+    "grid_mm": 0.041,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_KneeRunCarrier",
+    "b": "Harness_RL_KneeLinkStub",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 40.593,
+    "depth_mm": 1.453,
+    "grid_mm": 0.041,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Front",
+    "b": "Harness_CAN_Rear",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 38.194,
+    "depth_mm": 1.541,
+    "grid_mm": 0.042,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_PitchLoopThigh",
+    "b": "ThighInner (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 38.098,
+    "depth_mm": 0.843,
+    "grid_mm": 0.181,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_PitchLoopThigh",
+    "b": "ThighInner",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 37.552,
+    "depth_mm": 0.831,
+    "grid_mm": 0.174,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_RollFeed",
+    "b": "Harness_FR_GateRun",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 35.066,
+    "depth_mm": 1.059,
+    "grid_mm": 0.026,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_RollFeed",
+    "b": "Harness_RL_GateRun",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 34.994,
+    "depth_mm": 1.058,
+    "grid_mm": 0.026,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_KneeLinkStub",
+    "b": "Carrier (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 33.734,
+    "depth_mm": 1.35,
+    "grid_mm": 0.041,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_KneeLinkStub",
+    "b": "Carrier (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 33.709,
+    "depth_mm": 1.35,
+    "grid_mm": 0.041,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_KneeLinkStub",
+    "b": "Carrier",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 33.708,
+    "depth_mm": 1.35,
+    "grid_mm": 0.041,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_KneeLinkStub",
+    "b": "Carrier (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 33.684,
+    "depth_mm": 1.35,
+    "grid_mm": 0.041,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_RollLoop",
+    "b": "Harness_FL_HipFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 27.633,
+    "depth_mm": 0.91,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_RollLoop",
+    "b": "Harness_RR_HipFeed",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 27.633,
+    "depth_mm": 0.91,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Harness_CAN_Logic",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 15.287,
+    "depth_mm": 0.798,
+    "grid_mm": 0.028,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_Trunk",
+    "b": "Harness_RL_GateRun",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 14.026,
+    "depth_mm": 0.395,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_Trunk",
+    "b": "Harness_FL_GateRun",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 13.992,
+    "depth_mm": 0.398,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_Trunk",
+    "b": "Harness_RR_GateRun",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 13.713,
+    "depth_mm": 0.382,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_Trunk",
+    "b": "Harness_FR_GateRun",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 13.697,
+    "depth_mm": 0.382,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutTop",
+    "b": "Standoff_C1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 12.323,
+    "depth_mm": 1.209,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutTop",
+    "b": "Standoff_C2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 12.323,
+    "depth_mm": 1.209,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Front",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 10.15,
+    "depth_mm": 0.762,
+    "grid_mm": 0.04,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_CAN_Front",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 8.902,
+    "depth_mm": 0.678,
+    "grid_mm": 0.034,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_KneeRunCarrier",
+    "b": "RS02 (8)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 7.169,
+    "depth_mm": 0.226,
+    "grid_mm": 0.189,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_KneeRunCarrier",
+    "b": "RS02 (5)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 7.02,
+    "depth_mm": 0.221,
+    "grid_mm": 0.189,
+    "kind": "overlap"
+   },
+   {
+    "a": "KeepoutBreakoutTop",
+    "b": "Standoff_L2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 4.877,
+    "depth_mm": 0.525,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RL_GateRun",
+    "b": "Harness_RL_RollLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 4.494,
+    "depth_mm": 0.571,
+    "grid_mm": 0.033,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FR_GateRun",
+    "b": "Harness_FR_RollLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 4.491,
+    "depth_mm": 0.572,
+    "grid_mm": 0.033,
+    "kind": "overlap"
+   },
+   {
+    "a": "BoardCoreParts",
+    "b": "Harness_Battery_Pack1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 4.16,
+    "depth_mm": 0.391,
+    "grid_mm": 0.063,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_FL_RollFeed",
+    "b": "Harness_FL_RollLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 3.886,
+    "depth_mm": 0.487,
+    "grid_mm": 0.049,
+    "kind": "overlap"
+   },
+   {
+    "a": "Harness_RR_RollFeed",
+    "b": "Harness_RR_RollLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 3.884,
+    "depth_mm": 0.487,
+    "grid_mm": 0.049,
+    "kind": "overlap"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Harness_CAN_Logic",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 2.921,
+    "depth_mm": 0.277,
+    "grid_mm": 0.095,
+    "kind": "overlap"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1.265,
+    "depth_mm": 0.206,
+    "grid_mm": 0.041,
+    "kind": "overlap"
+   },
+   {
+    "a": "Standoff_C2",
+    "b": "Harness_FR_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.188,
+    "depth_mm": 0.115,
+    "grid_mm": 0.025,
+    "kind": "overlap"
+   },
+   {
+    "a": "BayBracket",
+    "b": "Harness_RL_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.102,
+    "depth_mm": 0.144,
+    "grid_mm": 0.086,
+    "kind": "overlap"
+   }
+  ],
+  "same rigid set": []
+ },
+ "touching": {
+  "other": [],
+  "adjacent": [
+   {
+    "a": "RS02 (2)",
+    "b": "ThighInner",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (3)",
+    "b": "InputCrank",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (5)",
+    "b": "ThighInner (2)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (6)",
+    "b": "InputCrank (2)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (8)",
+    "b": "ThighInner (3)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (9)",
+    "b": "InputCrank (3)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (11)",
+    "b": "ThighInner (4)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (12)",
+    "b": "InputCrank (4)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   }
+  ],
+  "same occurrence": [
+   {
+    "a": "Deck",
+    "b": "Standoff_L5",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.149,
+    "depth_mm": 0.018,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L3",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.148,
+    "depth_mm": 0.019,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L7",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.148,
+    "depth_mm": 0.019,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.147,
+    "depth_mm": 0.019,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.146,
+    "depth_mm": 0.019,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L4",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.146,
+    "depth_mm": 0.019,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L6",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.146,
+    "depth_mm": 0.019,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.142,
+    "depth_mm": 0.02,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C3",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.142,
+    "depth_mm": 0.017,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C5",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.142,
+    "depth_mm": 0.017,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C6",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.142,
+    "depth_mm": 0.02,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C7",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.142,
+    "depth_mm": 0.018,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C8",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.142,
+    "depth_mm": 0.018,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.137,
+    "depth_mm": 0.017,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C4",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.137,
+    "depth_mm": 0.017,
+    "grid_mm": 0.068,
+    "kind": "touch"
+   },
+   {
+    "a": "BayBracket",
+    "b": "Harness_FL_Trunk",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.125,
+    "depth_mm": 0.065,
+    "grid_mm": 0.347,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "Deck",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "Floor",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "HeadCradle",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.182,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "Deck",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "Floor",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "PackReceiver",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "BlockKeeper",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Enclosure",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "BayBracket",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "M18Pack",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "M18Pack (PackRight:2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "HeadCradle",
+    "b": "SensorFascia",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "HeadCradle",
+    "b": "LidarPuck",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "PackReceiver",
+    "b": "BlockKeeper",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.57,
+    "kind": "touch"
+   },
+   {
+    "a": "PackReceiver",
+    "b": "M18Pack",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.23,
+    "kind": "touch"
+   },
+   {
+    "a": "PackReceiver",
+    "b": "M18Pack (PackRight:2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.23,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "BoardCoreParts",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "BoardCoreHeatsink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C3",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C4",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C5",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C6",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C7",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C8",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "BoardLogicParts",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L3",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L4",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L5",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L6",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L7",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCompPower",
+    "b": "BoardCompPowerParts",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardBreakout",
+    "b": "BoardBreakoutParts",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardBreakout",
+    "b": "KeepoutBreakoutTop",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardBreakout",
+    "b": "KeepoutBreakoutBot",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardBreakoutParts",
+    "b": "KeepoutBreakoutTop",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardBreakoutParts",
+    "b": "KeepoutBreakoutBot",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Harness_CAN_Logic",
+    "b": "Harness_CAN_Front",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing",
+    "b": "RollRetainer",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing",
+    "b": "RS02",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.433,
+    "kind": "touch"
+   },
+   {
+    "a": "Carrier",
+    "b": "RS02 (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner",
+    "b": "ThighOuter",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.563,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing",
+    "b": "RS02 (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner",
+    "b": "ShinOuter",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner",
+    "b": "Foot",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.42,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter",
+    "b": "Foot",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.42,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (2)",
+    "b": "RollRetainer (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (2)",
+    "b": "RS02 (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.433,
+    "kind": "touch"
+   },
+   {
+    "a": "Carrier (2)",
+    "b": "RS02 (5)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "ThighOuter (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.563,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (2)",
+    "b": "RS02 (6)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (2)",
+    "b": "ShinOuter (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (2)",
+    "b": "Foot (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.42,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter (2)",
+    "b": "Foot (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.42,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (3)",
+    "b": "RollRetainer (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (3)",
+    "b": "RS02 (7)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.433,
+    "kind": "touch"
+   },
+   {
+    "a": "Carrier (3)",
+    "b": "RS02 (8)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "ThighOuter (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.563,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (3)",
+    "b": "RS02 (9)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (3)",
+    "b": "ShinOuter (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (3)",
+    "b": "Foot (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.42,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter (3)",
+    "b": "Foot (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.42,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (4)",
+    "b": "RollRetainer (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (4)",
+    "b": "RS02 (10)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.433,
+    "kind": "touch"
+   },
+   {
+    "a": "Carrier (4)",
+    "b": "RS02 (11)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "ThighOuter (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.563,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (4)",
+    "b": "RS02 (12)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (4)",
+    "b": "ShinOuter (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (4)",
+    "b": "Foot (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.42,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter (4)",
+    "b": "Foot (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.42,
+    "kind": "touch"
+   }
+  ],
+  "same rigid set": [
+   {
+    "a": "EndFrame",
+    "b": "RollHousing",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.89,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "RollHousing (2)",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.89,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "RollHousing (3)",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.89,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "RollHousing (4)",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.89,
+    "kind": "touch"
+   }
+  ]
+ },
+ "near": {
+  "other": [
+   {
+    "a": "SensorFascia",
+    "b": "Harness_FR_PitchLoopThigh",
+    "mm": 0.0335,
+    "relation": "other",
+    "points": [
+     [
+      274.4,
+      -97.0,
+      -0.367
+     ],
+     [
+      274.371,
+      -96.983,
+      -0.367
+     ]
+    ]
+   },
+   {
+    "a": "SensorFascia",
+    "b": "Harness_FL_PitchLoopThigh",
+    "mm": 0.1782,
+    "relation": "other",
+    "points": [
+     [
+      274.4,
+      97.0,
+      -3.134
+     ],
+     [
+      274.25,
+      96.904,
+      -3.134
+     ]
+    ]
+   }
+  ],
+  "adjacent": [
+   {
+    "a": "ThighInner",
+    "b": "ShinInner",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      123.044,
+      122.0,
+      -155.224
+     ],
+     [
+      123.044,
+      122.6,
+      -155.224
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter",
+    "b": "ShinOuter",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      122.484,
+      156.0,
+      -153.961
+     ],
+     [
+      122.484,
+      155.4,
+      -153.961
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "ShinInner (2)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      123.359,
+      -122.0,
+      -153.977
+     ],
+     [
+      123.359,
+      -122.6,
+      -153.977
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter (2)",
+    "b": "ShinOuter (2)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      122.113,
+      -156.0,
+      -153.334
+     ],
+     [
+      122.113,
+      -155.4,
+      -153.334
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "ShinInner (3)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -320.756,
+      122.0,
+      -155.224
+     ],
+     [
+      -320.756,
+      122.6,
+      -155.224
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter (3)",
+    "b": "ShinOuter (3)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -320.926,
+      156.0,
+      -152.888
+     ],
+     [
+      -320.926,
+      155.4,
+      -152.888
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "ShinInner (4)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -320.441,
+      -122.0,
+      -153.977
+     ],
+     [
+      -320.441,
+      -122.6,
+      -153.977
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter (4)",
+    "b": "ShinOuter (4)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -321.687,
+      -156.0,
+      -153.334
+     ],
+     [
+      -321.687,
+      -155.4,
+      -153.334
+     ]
+    ]
+   },
+   {
+    "a": "Carrier",
+    "b": "ThighInner",
+    "mm": 0.8,
+    "relation": "adjacent",
+    "points": [
+     [
+      186.238,
+      74.0,
+      -23.852
+     ],
+     [
+      186.238,
+      74.8,
+      -23.852
+     ]
+    ]
+   },
+   {
+    "a": "Carrier (2)",
+    "b": "ThighInner (2)",
+    "mm": 0.8,
+    "relation": "adjacent",
+    "points": [
+     [
+      187.418,
+      -74.0,
+      -27.332
+     ],
+     [
+      187.418,
+      -74.8,
+      -27.332
+     ]
+    ]
+   },
+   {
+    "a": "Carrier (3)",
+    "b": "ThighInner (3)",
+    "mm": 0.8,
+    "relation": "adjacent",
+    "points": [
+     [
+      -253.866,
+      74.0,
+      -23.107
+     ],
+     [
+      -253.866,
+      74.8,
+      -23.107
+     ]
+    ]
+   },
+   {
+    "a": "Carrier (4)",
+    "b": "ThighInner (4)",
+    "mm": 0.8,
+    "relation": "adjacent",
+    "points": [
+     [
+      -259.078,
+      -74.0,
+      -23.521
+     ],
+     [
+      -259.078,
+      -74.8,
+      -23.521
+     ]
+    ]
+   },
+   {
+    "a": "RollRetainer",
+    "b": "Carrier",
+    "mm": 0.9801,
+    "relation": "adjacent",
+    "points": [
+     [
+      166.75,
+      60.589,
+      42.864
+     ],
+     [
+      166.758,
+      60.421,
+      43.83
+     ]
+    ]
+   },
+   {
+    "a": "RollRetainer (2)",
+    "b": "Carrier (2)",
+    "mm": 0.9801,
+    "relation": "adjacent",
+    "points": [
+     [
+      166.75,
+      -60.589,
+      -42.864
+     ],
+     [
+      166.758,
+      -60.421,
+      -43.83
+     ]
+    ]
+   },
+   {
+    "a": "RollRetainer (3)",
+    "b": "Carrier (3)",
+    "mm": 0.9801,
+    "relation": "adjacent",
+    "points": [
+     [
+      -166.75,
+      60.589,
+      -42.864
+     ],
+     [
+      -166.758,
+      60.421,
+      -43.83
+     ]
+    ]
+   },
+   {
+    "a": "RollRetainer (4)",
+    "b": "Carrier (4)",
+    "mm": 0.9801,
+    "relation": "adjacent",
+    "points": [
+     [
+      -166.75,
+      -60.589,
+      42.864
+     ],
+     [
+      -166.758,
+      -60.421,
+      43.83
+     ]
+    ]
+   },
+   {
+    "a": "RollHousing",
+    "b": "Carrier",
+    "mm": 0.9851,
+    "relation": "adjacent",
+    "points": [
+     [
+      166.15,
+      60.589,
+      42.864
+     ],
+     [
+      166.158,
+      60.42,
+      43.835
+     ]
+    ]
+   },
+   {
+    "a": "RollHousing (2)",
+    "b": "Carrier (2)",
+    "mm": 0.9851,
+    "relation": "adjacent",
+    "points": [
+     [
+      166.15,
+      -60.589,
+      -42.864
+     ],
+     [
+      166.158,
+      -60.42,
+      -43.835
+     ]
+    ]
+   },
+   {
+    "a": "RollHousing (3)",
+    "b": "Carrier (3)",
+    "mm": 0.9851,
+    "relation": "adjacent",
+    "points": [
+     [
+      -166.15,
+      60.589,
+      -42.864
+     ],
+     [
+      -166.158,
+      60.42,
+      -43.835
+     ]
+    ]
+   },
+   {
+    "a": "RollHousing (4)",
+    "b": "Carrier (4)",
+    "mm": 0.9851,
+    "relation": "adjacent",
+    "points": [
+     [
+      -166.15,
+      -60.589,
+      42.864
+     ],
+     [
+      -166.158,
+      -60.42,
+      43.835
+     ]
+    ]
+   }
+  ],
+  "same occurrence": [
+   {
+    "a": "BoardCoreParts",
+    "b": "Harness_CAN_Logic",
+    "mm": 0.025,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -17.0,
+      40.37,
+      84.025
+     ],
+     [
+      -17.0,
+      40.37,
+      84.0
+     ]
+    ]
+   },
+   {
+    "a": "HeadCradle",
+    "b": "SensorBezel",
+    "mm": 0.1,
+    "relation": "same occurrence",
+    "points": [
+     [
+      274.4,
+      -8.0,
+      -16.53
+     ],
+     [
+      274.5,
+      -8.0,
+      -16.53
+     ]
+    ]
+   },
+   {
+    "a": "SensorBezel",
+    "b": "CamCentre",
+    "mm": 0.1524,
+    "relation": "same occurrence",
+    "points": [
+     [
+      282.748,
+      -2.019,
+      -3.628
+     ],
+     [
+      282.748,
+      -1.947,
+      -3.494
+     ]
+    ]
+   },
+   {
+    "a": "SensorBezel",
+    "b": "CamR",
+    "mm": 0.1614,
+    "relation": "same occurrence",
+    "points": [
+     [
+      285.72,
+      -60.778,
+      -11.134
+     ],
+     [
+      285.72,
+      -60.77,
+      -10.973
+     ]
+    ]
+   },
+   {
+    "a": "SensorFascia",
+    "b": "SensorBezel",
+    "mm": 0.1624,
+    "relation": "same occurrence",
+    "points": [
+     [
+      285.151,
+      -86.458,
+      -5.13
+     ],
+     [
+      284.99,
+      -86.435,
+      -5.118
+     ]
+    ]
+   },
+   {
+    "a": "SensorBezel",
+    "b": "CamL",
+    "mm": 0.1647,
+    "relation": "same occurrence",
+    "points": [
+     [
+      284.022,
+      65.958,
+      9.442
+     ],
+     [
+      284.022,
+      65.871,
+      9.302
+     ]
+    ]
+   },
+   {
+    "a": "Enclosure",
+    "b": "CoverAccent",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      9.7,
+      -1.879,
+      111.4
+     ],
+     [
+      9.7,
+      -1.879,
+      111.6
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner",
+    "b": "KneeStatorRing",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      187.275,
+      125.4,
+      -27.15
+     ],
+     [
+      187.175,
+      125.4,
+      -26.977
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "KneeStatorRing (2)",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      187.275,
+      -125.4,
+      -27.15
+     ],
+     [
+      187.175,
+      -125.4,
+      -26.977
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "KneeStatorRing (3)",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -256.525,
+      125.4,
+      -27.15
+     ],
+     [
+      -256.625,
+      125.4,
+      -26.977
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "KneeStatorRing (4)",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -256.525,
+      -125.4,
+      -27.15
+     ],
+     [
+      -256.625,
+      -125.4,
+      -26.977
+     ]
+    ]
+   },
+   {
+    "a": "BoardBreakout",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.2154,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -81.5,
+      -70.4,
+      -8.192
+     ],
+     [
+      -81.698,
+      -70.316,
+      -8.192
+     ]
+    ]
+   },
+   {
+    "a": "PackReceiver",
+    "b": "Harness_Battery_Pack1",
+    "mm": 0.2201,
+    "relation": "same occurrence",
+    "points": [
+     [
+      81.704,
+      -41.0,
+      49.25
+     ],
+     [
+      81.704,
+      -41.22,
+      49.258
+     ]
+    ]
+   },
+   {
+    "a": "Deck",
+    "b": "KeepoutBreakoutTop",
+    "mm": 0.25,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -72.0,
+      -77.616,
+      49.25
+     ],
+     [
+      -72.0,
+      -77.616,
+      49.0
+     ]
+    ]
+   },
+   {
+    "a": "PackReceiver",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.2896,
+    "relation": "same occurrence",
+    "points": [
+     [
+      82.0,
+      -41.0,
+      49.25
+     ],
+     [
+      82.223,
+      -41.144,
+      49.366
+     ]
+    ]
+   },
+   {
+    "a": "Floor",
+    "b": "SideDoor",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -70.0,
+      97.5,
+      -49.175
+     ],
+     [
+      -70.0,
+      97.5,
+      -49.475
+     ]
+    ]
+   },
+   {
+    "a": "Floor",
+    "b": "SideDoor (DoorPlusY:2)",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -65.962,
+      -100.0,
+      -49.175
+     ],
+     [
+      -65.962,
+      -100.0,
+      -49.475
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner",
+    "b": "RS02 (3)",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      192.406,
+      79.7,
+      -20.642
+     ],
+     [
+      192.406,
+      80.0,
+      -20.642
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "RS02 (6)",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      193.471,
+      -79.7,
+      -22.067
+     ],
+     [
+      193.471,
+      -80.0,
+      -22.067
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "RS02 (9)",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -251.394,
+      79.7,
+      -20.642
+     ],
+     [
+      -251.394,
+      80.0,
+      -20.642
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "RS02 (12)",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -250.494,
+      -79.7,
+      -21.872
+     ],
+     [
+      -250.494,
+      -80.0,
+      -21.872
+     ]
+    ]
+   },
+   {
+    "a": "Deck",
+    "b": "SideDoor",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -96.5,
+      100.0,
+      49.25
+     ],
+     [
+      -96.5,
+      100.0,
+      48.75
+     ]
+    ]
+   },
+   {
+    "a": "Deck",
+    "b": "SideDoor (DoorPlusY:2)",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -96.5,
+      -99.033,
+      49.25
+     ],
+     [
+      -96.5,
+      -99.033,
+      48.75
+     ]
+    ]
+   },
+   {
+    "a": "PackReceiver",
+    "b": "SideDoor",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -3.383,
+      96.1,
+      -12.33
+     ],
+     [
+      -3.383,
+      96.6,
+      -12.33
+     ]
+    ]
+   },
+   {
+    "a": "KneeStatorRing",
+    "b": "ThighOuter",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      214.775,
+      129.4,
+      -35.46
+     ],
+     [
+      214.775,
+      129.9,
+      -35.46
+     ]
+    ]
+   },
+   {
+    "a": "KneeStatorRing (2)",
+    "b": "ThighOuter (2)",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      215.711,
+      -129.4,
+      -40.12
+     ],
+     [
+      215.711,
+      -129.9,
+      -40.12
+     ]
+    ]
+   },
+   {
+    "a": "KneeStatorRing (3)",
+    "b": "ThighOuter (3)",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -229.018,
+      129.4,
+      -37.363
+     ],
+     [
+      -229.018,
+      129.9,
+      -37.363
+     ]
+    ]
+   },
+   {
+    "a": "KneeStatorRing (4)",
+    "b": "ThighOuter (4)",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -228.089,
+      -129.4,
+      -40.12
+     ],
+     [
+      -228.089,
+      -129.9,
+      -40.12
+     ]
+    ]
+   },
+   {
+    "a": "Harness_FL_HipFeed",
+    "b": "Carrier",
+    "mm": 0.6005,
+    "relation": "same occurrence",
+    "points": [
+     [
+      191.656,
+      32.999,
+      30.336
+     ],
+     [
+      191.656,
+      33.6,
+      30.336
+     ]
+    ]
+   },
+   {
+    "a": "Harness_RR_HipFeed",
+    "b": "Carrier (4)",
+    "mm": 0.6005,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -191.656,
+      -32.999,
+      30.336
+     ],
+     [
+      -191.656,
+      -33.6,
+      30.336
+     ]
+    ]
+   },
+   {
+    "a": "Harness_FR_HipFeed",
+    "b": "Carrier (2)",
+    "mm": 0.603,
+    "relation": "same occurrence",
+    "points": [
+     [
+      192.09,
+      -32.997,
+      -29.59
+     ],
+     [
+      192.09,
+      -33.6,
+      -29.59
+     ]
+    ]
+   },
+   {
+    "a": "Harness_RL_HipFeed",
+    "b": "Carrier (3)",
+    "mm": 0.603,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -192.09,
+      32.997,
+      -29.59
+     ],
+     [
+      -192.09,
+      33.6,
+      -29.59
+     ]
+    ]
+   },
+   {
+    "a": "BoardCore",
+    "b": "Harness_Battery_Pack2",
+    "mm": 0.641,
+    "relation": "same occurrence",
+    "points": [
+     [
+      10.285,
+      47.756,
+      82.425
+     ],
+     [
+      10.285,
+      47.756,
+      81.784
+     ]
+    ]
+   },
+   {
+    "a": "BoardBreakoutParts",
+    "b": "Harness_BreakoutLink",
+    "mm": 0.7515,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -81.5,
+      -72.0,
+      -8.815
+     ],
+     [
+      -82.218,
+      -71.779,
+      -8.815
+     ]
+    ]
+   },
+   {
+    "a": "Floor",
+    "b": "KeepoutBreakoutBot",
+    "mm": 0.825,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -72.0,
+      -52.0,
+      -49.175
+     ],
+     [
+      -72.0,
+      -52.0,
+      -50.0
+     ]
+    ]
+   }
+  ],
+  "same rigid set": [
+   {
+    "a": "Harness_BreakoutLink",
+    "b": "RS02 (10)",
+    "mm": 1.0,
+    "relation": "same rigid set",
+    "points": [
+     [
+      -97.0,
+      -77.0,
+      -10.0
+     ],
+     [
+      -98.0,
+      -77.0,
+      -10.0
+     ]
+    ]
+   }
+  ]
+ }
+}

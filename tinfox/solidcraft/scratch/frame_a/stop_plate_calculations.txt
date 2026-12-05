@@ -1,0 +1,140 @@
+Frame A roll stop plate trial
+
+Status: the YZ plate passes the nominal fit checks. The mounting joint fails
+the conservative slip check. The installed frame still uses a_stop_block.
+
+Geometry and manufacturing
+
+The upper carrier lug lands at 108° + 62° = 170° about the front-left roll
+axis. The mirrored lug lands at 190°. The original R45 arc about each roll
+axis joins radial contact faces at ±10° to the inboard horizontal. Their
+normals lie in YZ. A square-cut profile must extrude parallel to both sets
+of contact faces, along X. Neither set can use a broad face of the plate
+while the other set uses a square-cut edge, because their normals are not
+orthogonal. The smallest slab running along X that contains the four points
+at contact radius 46 mm has thickness 2 × 46 sin(10°) = 15.976 mm. The flange
+at X = 145.45 mm is 20.05 mm behind the start of the original lug contact.
+
+For an M4 edge tap centered in 12.7 mm stock, each side has 12.7 / 2 − 4 / 2
+= 4.35 mm of remaining wall. Six millimeters per side requires stock at
+least 16 mm thick. The trial keeps the existing normal-to-wall M4 taps and
+puts two 4.5 mm clearance bores through the broad face of the stop, along
+X, at Y = 0 and Z = ±22 mm. The minimum bore-to-edge ligament is 6.75 mm.
+
+The front profile is 47.367 mm in Y by 62.000 mm in Z and lies at X =
+164.2–176.9 mm. The rear part turns 180° about Z. The 1.3 mm of material
+behind the contact start has the same R45 relief around the housing.
+The contact span shared with the lug remains X = 165.5–176.9 mm. R3 blends
+join the center mounting lands to the flats. The cut profile and drilled
+bores use setup normal to the plate, with no secondary contour machining.
+CAD volume is 20,348.84 mm³ and mass is 54.94 g per plate at 2.70 g/cm³.
+The scratch DXF uses CUT and INSUNITS 4, and reopens at its physical size.
+
+Load case and plate stress at 590 N
+
+Use 241 MPa for the 0.2% tensile yield of the 6061-T6 plate and mating wall,
+and 139.1 MPa as shear yield based on the von Mises criterion. Values below
+are static hand calculations for a single lug loaded at the outer end of
+the stop face. They leave fatigue, contact shock, fit tolerance and the
+condition of the cut edge unverified.
+Material basis: https://www.zycon.com/Literature/223752/60330/Acc-U-Plate.pdf#page=3
+
+Force acts in the plane of the plate. At the front-left upper stop the lug
+pushes in −Y and −Z. The other loads reflect through the part axes. Force
+magnitudes are F_y = 590 sin(10°) = 102.45 N and F_z = 590 cos(10°) = 581.04 N.
+The worst contact point for bending is Y = 23.684 and Z = 7.814 mm. Use the
+front face to bound the through-thickness eccentricity e_x at 6.35 mm.
+
+For a section at coordinate y, t = 12.7 mm and h = 2(68 − y) tan(10°).
+The root section is at y = 9 mm and the contact web is at y = 20 mm.
+The rectangular section moduli are S_x = th²/6 and S_z = ht²/6 in mm³.
+Bending moments in N·mm are bounded by M_x = (23.684 − y)F_z + 7.814 F_y
+and M_z = e_x F_y. Torsion about the section axis is T_y = e_x F_z.
+Use the maximum normal stress σ = M_x/S_x + M_z/S_z + F_y/(th), and the
+conservative shear sum τ = 1.5 F_z/(th) + T_y/(0.208 ht²). The 0.208
+coefficient is the square-section lower bound for the rectangular torsion
+factor when h ≥ t. Multiply the resulting von Mises stress by 2 as a
+screening allowance for local geometry. No measured stress concentration
+factor is available.
+
+Section        h, mm   M_x, N·mm   σ, MPa   τ, MPa   2√(σ²+3τ²), MPa   Yield ratio
+Root           20.807  9332        11.74    8.58     37.88              6.36
+Contact web    16.927  2941         6.76   10.55     38.97              6.18
+
+The outer lug fillet of 0.5 mm leaves a flat out to radius
+√(47.5² − 2 × 47.5 × 0.5) = 46.997 mm. The plate starts at radius 45 mm,
+so the nominal projected patch is (46.997 − 45) × 11.4 = 22.77 mm².
+Contact bearing stress is 590 / 22.77 = 25.91 MPa, giving a nominal yield
+ratio of 9.30. Half the patch would carry 51.82 MPa with a ratio of 4.65.
+
+Screw and spacer stack
+
+Each plate needs two Ø12 × 18.75 mm spacer envelopes and two M4 × 45 ISO
+4762 screws. The proposed stack has 12.7 mm of plate, 18.75 mm of spacer,
+and 3.175 mm of floor flange. An M4 × 45 screw therefore reaches 10.375 mm
+from the wall face into a 9.525 mm through tap, leaving 0.85 mm of tip
+protrusion. Use 8.825 mm effective engagement after allowing one 0.7 mm
+pitch for the combined entrance and exit. Spacers are geometry envelopes.
+Availability, production grip tolerances and preload remain unverified.
+
+The torsion about X at the pair of screws is 23.684F_z − 7.814F_y =
+12,960 N·mm. The larger screw-group shear is V = √[(F_y/2 + 12960/44)²
++ (F_z/2)²] = 452 N for the 44 mm center spacing. Bending about Y at the
+flange produces external axial tension N = 31.45F_z/44 = 415 N in one
+screw. Bending about Z adds 31.45F_y = 3222 N·mm, which loads the spacer
+faces unevenly. For two Ø12 mm spacer lands around 4.5 mm bores, the
+additional edge pressure is (3222/2) × 6 / [π(12⁴ − 4.5⁴)/64] = 9.69 MPa.
+
+For a screening preload of 3.0 kN, bolt tensile stress is
+(3000 + 415) / 8.779 = 389 MPa. The shear stress bound is 452 / [π(3.0)²/4]
+= 64 MPa using a 3.0 mm thread-root diameter. The combined equivalent
+stress of 404 MPa gives a 2.72 yield ratio with 1100 MPa class 12.9 steel.
+This check omits bolt bending after slip and does not qualify the joint.
+
+For the M4 × 0.7 wall tap use 3.838 mm minimum screw major diameter, 3.663
+mm maximum mating pitch diameter and engagement L = 8.825 mm. The internal
+thread shear area is π × 3.838 × L × [0.5 + 0.57735(3.838 − 3.663)/0.7] =
+68.56 mm². Thread shear at 3.0 kN preload and 415 N external axial load is
+49.8 MPa, giving a 2.79 shear-yield ratio. The 2× criterion caps preload at
+68.56 × 139.1 / 2 − 415 = 4.35 kN.
+Thread formula: https://nvlpubs.nist.gov/nistpubs/Legacy/hb/nbshandbook28-1969p1.pdf#page=260
+Thread dimensions: https://www.bossard.com/ch-en/-/media/bossard-group/website/documents/technical-resources/en/f-079-en.pdf#page=2
+
+With dry steel on aluminum at μ = 0.10, the joint needs at least 452/0.10
++ 415 = 4.93 kN of preload per screw. That is above the 4.35 kN cap even
+before accounting for preload variation. Friction data or a positive shear
+connection is needed to qualify a spacer design.
+Friction basis: https://www.tbksoft.com/fileadmin/dokumente/tbk/etc/HTMLHandbuch/en/HTMLHandbuchch26.html
+
+Nominal fit and access
+
+The private lite assembly uses the unchanged Frame A geometry and includes
+four spacer envelopes. The check uses the existing fastcheck kernels at
+0.05 mm mesh chord. Distances near 0.1 mm are within mesh uncertainty.
+Front/rear plate gaps are 21.925/21.925 mm to the end walls,
+8.625/8.625 mm to the floor, 47.819/26.165 mm to the deck, and
+1.436/1.436 mm to the roll housings. The plate seats against its spacers.
+The FL and RR carriers touch at ±62° with no sampled penetration. The
+smallest positive roll-sweep gap is 0.393 mm at ±61.5° on the 0.5° grid.
+The unchanged FL removal path clears with a 0.500 mm overall minimum and
+0.664 mm to the trial plate. Native socket reach clears all four straight
+Ø3.5 × 80 mm key paths from the outboard X faces at the nominal pose.
+Changing roll_y to 68.5 mm in the saved part rebuilds cleanly.
+
+Quantity and price basis
+
+Frame A has seven fabricated pieces and 24 joint screws. The trial keeps
+seven fabricated pieces and 24 screws, and adds four spacers. Four M4 × 45
+replace four M4 × 16. The modeled stop is one plate per end.
+
+Unverified USD totals, with no shipping or spacer hardware. Budget $50–65
+for two or $50–80 for four blanks, including cutting, two clearance bores
+per part and deburring. The 1/2 in waterjet basis is about $0.55 per inch of
+cut and a $65 line minimum. The outer profile is 7.91 in long. Local laser
+pricing depends on the shop minimum and contact-edge quality. Two taps per
+piece, if applicable to a revised design, add $8 per batch plus $1.50 per
+tap, or $14 for two pieces and $20 for four. With this allowance the totals
+are $64–79 for two and $70–100 for four. The current CNC estimate is
+$80–180 per pair, or $160–360 for four at the same pair rate.
+Cutting basis: https://quotedpart.com/guides/cost-guides/waterjet-cutting-cost
+Tapping basis: https://www.rmfg.com/tapping

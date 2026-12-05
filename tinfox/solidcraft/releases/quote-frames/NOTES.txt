@@ -1,0 +1,111 @@
+QUOTE PACKAGE: Tinfox frame A (bent sheet + flat plate walls) and frame B (flat plate + CNC end frames)
+Quote only. All DXF are 1:1, millimetres ($INSUNITS 4), one part per file, exported by the CAD's native
+sheet-metal flat pattern (sheet.export_dxf) from the part scripts in parts/*.json, rebuilt privately (the shared build was not used).
+Source parts: a_floor, a_deck, a_end_wall_front, a_end_wall_rear, a_rear_block, a_stop_block (frame A); floor, deck, end_frame (frame B).
+
+GENERAL
+- DXF layers: CUT = outer profile and every hole/slot (joined loops, lines and arcs, circles for holes);
+  BEND_UP and BEND_DOWN = bend lines (dashed, not to be cut); HARDWARE = text labels next to press-in hardware holes
+  (annotation only, do not cut; only a_floor.dxf has them).
+- "up" / "down" is as seen in the DXF: the viewed face is the model +Z face of the floor and deck (top face of the formed part's
+  floor/deck), and the model inward face of the end walls. Up = the free end rotates toward the viewer.
+- Material and thickness are the generator's records: 5052-H32 sheet 0.125 in (3.175 mm) for A floor and A deck; 6061-T6 plate 0.375 in
+  (9.525 mm) for A end walls; 6061-T6 sheet 0.125 in (3.175 mm) for B floor and B deck; 6061-T6 plate for B end frames; 6061-T6 bar for A rear bar.
+  The finish/temper of the A stop block is "6061-T6 (PETG-CF print acceptable for first prototype)" in the part record.
+  Surface finish, tolerances and anodize are UNRECORDED.
+- The deck hole pattern (B deck and A deck) may still change after the body gate. Re-export before ordering; the board-standoff taps,
+  cover taps, lead slots and pack/bay holes are the likely changes. Bent geometry and outline are not expected to change.
+- Where a hole is smaller than the sheet or plate thickness (all M3/M4 tap-drill holes, 2.5 and 3.3/3.4 mm), a laser or waterjet will
+  not hold the size well: ask for those holes to be drilled (and tapped) in a second operation; the DXF circle marks the location
+  and the tap-drill size.
+- Tap drill sizes used: M3 x 0.5 -> 2.5 mm; M4 x 0.7 -> 3.3 mm (deck, rear bar, B end frame) and 3.4 mm in the A end walls (as recorded in
+  the part scripts; both are inside the normal 75-80 % thread range for 6061/5052). The tap is cut by the vendor; no thread is modelled.
+- 4.5 mm holes are M4 clearance (m4_clear). 8.06 mm holes are hip sleeve sockets, not threaded: ream if the cut hole exceeds 8.12 mm
+  (the 8 mm sleeve enters 1.15 mm).
+
+BEND MODEL (A floor and A deck; B parts and the end walls have no bends)
+- Material 5052-H32, thickness T = 3.175 mm, inside radius R = 1T = 3.175 mm, 90 degree bends, K-factor 0.42.
+- K = 0.42 is the project's recorded ASSUMPTION (rule AL5052_125 in the part scripts), not a measured value or a published figure for a
+  specific press brake. Ask the shop to substitute their own bend table; the developed lengths below change by about 0.25 mm per 0.05 of K.
+- Bend allowance BA = (pi/2)(R + K T) = 1.5708 (3.175 + 0.42 x 3.175) = 7.082 mm per bend.
+  Outside setback OSSB = tan(45 deg)(R + T) = 6.350 mm; bend deduction BD = 2 OSSB - BA = 5.618 mm.
+- Each flat pattern in the DXF equals the sum of straight lengths plus BA at each bend, derived from the part's own geometry (independent
+  hand check):
+  A floor half length = plate tangent 139.100 + BA 7.082 + flange straight 79.275 + BA 7.082 + return straight 26.875 = 259.414; total 518.828 (DXF width).
+    (flange 79.275 = from bottom bend tangent Z -42.825 to top bend tangent Z 36.450; return 26.875 = 175.5 - 148.625.)
+  A deck length = 145.450 + 126.400 (to bend tangent) + BA 7.082 + tab straight 10.500 = 289.432 (DXF width: -145.450 to +143.982).
+- Bend sequence for A floor (from the part's process note): top bends (returns out) first, then bottom bends (flanges up); each is a full-width
+  bend with nothing beyond the bend line.
+
+PER-FILE NOTES
+(Flat coordinates: origin in DXF = model position for floors/decks, flat X = model X, flat Y = model Y. For end walls flat X = model Y, flat Y = - model Z; walls are symmetric about the flat Y axis, so flipping the part over does not matter.)
+
+A/a_floor.dxf  (5052-H32 3.175, qty 1 per robot)  flat 518.828 x 200.000
+  Bends (all 90 degrees, inside R 3.175, K 0.42, BA 7.082, line at the centre of the bend zone):
+    B1  UP    line X = +142.641, Y -42 .. +42 (length 84)   hip flange, bottom bend, +X end
+    B2  DOWN  line X = +228.998, Y -25 .. +25 (length 50)   cradle return, top bend, +X end
+    B3  UP    line X = -142.641, Y +42 .. -42 (length 84)   hip flange, -X end
+    B4  DOWN  line X = -228.998, Y +25 .. -25 (length 50)   cradle return, -X end
+  Order: B2 and B4 first, then B1 and B3. Flange height after forming: 79.275 straight + radii; return ends at X +/-175.5 formed.
+  Holes (20 circles, layer CUT):
+    8 x 4.500   clearance: 4 at (+/-150.507, +/-36.0) flange-to-wall M4 x 12; 4 at (+/-167.007 and +/-211.007, 0) stop-block M4 x 16
+    8 x 8.060   hip sleeve sockets at (+/-164.007 and +/-214.007, +/-15.0): NOT tapped (ream if over 8.12)
+    4 x 5.400   PEM press-in holes at (+/-243.914, +/-28.0): PEM S-M4-2 self-clinching nut (thread M4 x 0.7), pressed from the viewed
+                (top) face, which is the cradle seat face after forming. 5.4 mm is the hole size in the CAD's hardware table for an M4 nut
+                of this type; the shop to confirm against their PEM catalog sheet for S-M4-2 in 3.175 mm 5052 and the minimum edge/bend distance
+                (hole edge to bend tangent here: 8.67 mm). Do not tap these holes.
+  PEM count 4. Tap count 0.
+
+A/a_deck.dxf  (5052-H32 3.175, qty 1)  flat 289.432 x 200.000
+  Bends: B1 UP 90, line X = +129.941, Y +58.5 .. +70.5 (length 12); B2 UP 90, line X = +129.941, Y -70.5 .. -58.5 (length 12).
+  Inside R 3.175, K 0.42, BA 7.082; front edge is the bend line (cut back to the tangent X 126.4); two tabs, with relief cuts.
+  Holes (43 circles + 4 slots, layer CUT):
+    25 x 2.500  M3 x 0.5 taps (board standoffs and upper-tier post studs): drill 2.5, tap M3 (vendor)
+     4 x 3.300  M4 x 0.7 taps (cover screws) at (77.4, +/-78.4) and (-80, +/-80): drill 3.3, tap M4
+    14 x 4.500  clearance: 6 pack receiver, 2 bay bracket at (+/-92, -75) area, 4 rear-bar screws at (-128.8 and -120.9, +/-28), 2 front tab holes at (140.2, +/-64.5) in the bent tabs
+     4 slots 14 x 18 R4: lead slots
+  PEM count 0. Tap count 29 (25 M3 + 4 M4). The 4 rear-bar holes are 4.5 mm clearance; the screws thread into the bar, not the deck.
+
+A/a_end_wall_front.dxf and a_end_wall_rear.dxf  (6061-T6 plate 9.525, qty 1 each; flat, no bends)
+  front 194.000 x 109.100, rear 194.000 x 91.750 (rear is the same design without the deck teeth; it is installed turned 180 deg about Z).
+  Cut profile: R3 inside corners, motor windows R42.8 open outboard as leg-path slots, gates.
+  Holes, 10 circles each, all 3.4 mm, tapped M4 x 0.7 through the full 9.525 mm (about 13.6 threads) by the vendor, all normal to the face:
+    4 hip bolts M4 x 30 at flat (+/-15, +/-25)
+    2 floor-flange screws M4 x 12 at (+/-36, +38.5)
+    2 stop-block screws M4 x 16 at (0, +/-22)
+    front: 2 deck-tooth taps at (+/-64.5, -62.3) (tooth top flat Y -66.5)
+    rear: 2 rear-bar taps at (+/-20, -42.9)
+  PEM 0. Tap count 10 each. Ask for drill + tap, not laser-cut 3.4 holes (hole diameter is 0.36 of the thickness).
+
+B/b_floor.dxf  (6061-T6 3.175, qty 1)  290.900 x 200.000, flat, no bends. 8 x 4.500 clearance holes at (+/-118 and +/-139, +/-14). PEM 0, taps 0.
+  R5 tongue roots. The floor doubles as the pack tray.
+
+B/b_deck.dxf  (6061-T6 3.175, qty 1)  290.900 x 200.000, flat, no bends. Holes (49 circles + 4 slots):
+  25 x 2.500 (M3 x 0.5 taps), 4 x 3.300 (M4 x 0.7 taps), 20 x 4.500 clearance (12 end-frame screws, 6 pack receiver, 2 bay bracket), 4 slots 14 x 18 R4.
+  PEM 0. Tap count 29. Pattern may still change after the body gate.
+  (Frame B part records give the material as 6061-T6 sheet; the thickness is the shared sheet_t, 3.175 mm.)
+
+STEP FILES (AP242, 1:1 mm, one solid each, native part coordinates in the robot frame)
+B/end_frame.step     B end frame, front part; the rear is the same part turned 180 deg about Z (qty 2 per robot). 6061-T6 from 2.75 in plate (about 194 x 95.25 x 70, X 112 .. 176.9).
+A/a_rear_block.step  A rear bar, 6061-T6 bar 1/2 x 5/8 in cut to 66 mm (bar as modelled: 15.875 x 66 x 12.7).
+A/a_stop_block.step  A stop block (CNC option), qty 2 per robot (front and rear, same part turned 180 deg); stock 31.5 x 50 x 57. 6061-T6.
+
+CNC SETUPS AND TAPS (from the part scripts; every feature checked for straight-tool access with the CAD's machinability check at minimum inside radius 3 mm)
+  B end_frame: -X: plate back face, outline, windows, slots and gates through X (end mill 6 mm or smaller for R3), two lead reliefs 2.5 deep.
+    +X: front face, 4 sleeve counterbores 8.06 x 1.15 and 4 hip M4 tap drills through (3.3), roll-stop bar profile (two R45 arcs and four 10 deg stop faces), two R49 pad reliefs.
+    +Z: 6 deck taps 3.3 x 9 deep, 2 cradle-root taps 3.3 through the pad. -Z: pad underside, web sides and bar back face, 4 floor taps 3.3 x 9.
+    M4 taps: 16 (4 hip, 2 root, 6 deck, 4 floor). The two floor taps in the 8 mm foot break through the foot (recorded).
+    FLAG: with the four documented setups (+/-X, +/-Z) the check reports one sharp inside corner (radius 0) at each side of the roll-stop web,
+    where the web side face (Y = +/-6) meets the plate front face (X = 145.45): a straight edge 21.9 mm long along Z, centred on Z = 0.
+    A round cutter leaves its own radius there; the model has no fillet. Ask the shop to leave a cutter radius (3 mm or less) in that corner;
+    nothing in the leg sweep is known to touch it, but this needs the owner's confirmation. With all six directions enabled the check reports nothing.
+    No undercut or shadowed face is reported in any setup set.
+  A a_stop_block: +X (front face, bow-tie outline, down to X 165.5, foot front), +Z and -Z (web sides |Y| <= 6, R3 web-to-bar corners, foot top and bottom), -X (foot back face). 2 x 4.5 clearance through the foot along X. No taps. All reachable; no flags.
+  A a_rear_block: +Z: 4 M4 taps through (3.3). +X (inboard face): 2 x 4.5 through along X with 8 x 7 counterbores. Ends as sawn. All reachable; no flags.
+
+OWNER QUOTES, dated 2026-12-04 (entered by the owner; not estimates, not verified here)
+  SendCutSend, CNC from STEP, frame A blocks: USD 200-350 EACH (a_rear_block.step, a_stop_block.step).
+  JLCCNC, frame A STEP files (a_rear_block.step + a_stop_block.step): USD 65.70 + USD 25 shipping.
+  JLCCNC, frame B B/end_frame.step: USD 107.80 for ONE end frame (owner confirmed); 2 per robot = USD 215.60 + USD 30 shipping = USD 245.60.
+  Consequence: frame A keeps the CNC stop block and rear block (JLCCNC); no laser-cut conversion of these parts. STEP files stay in place.
+  Earlier in-house estimates (stop block pair USD 80-180 CNC; frame B total USD 350-750) are superseded by these quotes where they overlap.

@@ -1,0 +1,359 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    defaultPrim = "tinfox"
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+over "tinfox" (
+    prepend apiSchemas = ["IsaacRobotAPI"]
+)
+{
+    prepend rel isaac:physics:robotJoints = [
+        </tinfox/Physics/Rigid_Group_2_5>,
+        </tinfox/Physics/Rigid_Group_2_29>,
+        </tinfox/Physics/Rigid_Group_2_53>,
+        </tinfox/Physics/Rigid_Group_2_77>,
+        </tinfox/Physics/FL_roll>,
+        </tinfox/Physics/FL_hip>,
+        </tinfox/Physics/FL_knee>,
+        </tinfox/Physics/FL_crank>,
+        </tinfox/Physics/FL_crankpin>,
+        </tinfox/Physics/FR_roll>,
+        </tinfox/Physics/FR_hip>,
+        </tinfox/Physics/FR_knee>,
+        </tinfox/Physics/FR_crank>,
+        </tinfox/Physics/FR_crankpin>,
+        </tinfox/Physics/RL_roll>,
+        </tinfox/Physics/RL_hip>,
+        </tinfox/Physics/RL_knee>,
+        </tinfox/Physics/RL_crank>,
+        </tinfox/Physics/RL_crankpin>,
+        </tinfox/Physics/RR_roll>,
+        </tinfox/Physics/RR_hip>,
+        </tinfox/Physics/RR_knee>,
+        </tinfox/Physics/RR_crank>,
+        </tinfox/Physics/RR_crankpin>,
+    ]
+    prepend rel isaac:physics:robotLinks = [
+        </tinfox/Geometry/base_link/Body>,
+        </tinfox/Geometry/base_link/Body/FL_rollfixed>,
+        </tinfox/Geometry/base_link/Body/FL_rollfixed/FL_carrier>,
+        </tinfox/Geometry/base_link/Body/FL_rollfixed/FL_carrier/FL_thigh>,
+        </tinfox/Geometry/base_link/Body/FL_rollfixed/FL_carrier/FL_thigh/FL_shin>,
+        </tinfox/Geometry/base_link/Body/FL_rollfixed/FL_carrier/FL_thigh/FL_crank_2>,
+        </tinfox/Geometry/base_link/Body/FL_rollfixed/FL_carrier/FL_thigh/FL_crank_2/FL_rod>,
+        </tinfox/Geometry/base_link/Body/FR_rollfixed>,
+        </tinfox/Geometry/base_link/Body/FR_rollfixed/FR_carrier>,
+        </tinfox/Geometry/base_link/Body/FR_rollfixed/FR_carrier/FR_thigh>,
+        </tinfox/Geometry/base_link/Body/FR_rollfixed/FR_carrier/FR_thigh/FR_shin>,
+        </tinfox/Geometry/base_link/Body/FR_rollfixed/FR_carrier/FR_thigh/FR_crank_2>,
+        </tinfox/Geometry/base_link/Body/FR_rollfixed/FR_carrier/FR_thigh/FR_crank_2/FR_rod>,
+        </tinfox/Geometry/base_link/Body/RL_rollfixed>,
+        </tinfox/Geometry/base_link/Body/RL_rollfixed/RL_carrier>,
+        </tinfox/Geometry/base_link/Body/RL_rollfixed/RL_carrier/RL_thigh>,
+        </tinfox/Geometry/base_link/Body/RL_rollfixed/RL_carrier/RL_thigh/RL_shin>,
+        </tinfox/Geometry/base_link/Body/RL_rollfixed/RL_carrier/RL_thigh/RL_crank_2>,
+        </tinfox/Geometry/base_link/Body/RL_rollfixed/RL_carrier/RL_thigh/RL_crank_2/RL_rod>,
+        </tinfox/Geometry/base_link/Body/RR_rollfixed>,
+        </tinfox/Geometry/base_link/Body/RR_rollfixed/RR_carrier>,
+        </tinfox/Geometry/base_link/Body/RR_rollfixed/RR_carrier/RR_thigh>,
+        </tinfox/Geometry/base_link/Body/RR_rollfixed/RR_carrier/RR_thigh/RR_shin>,
+        </tinfox/Geometry/base_link/Body/RR_rollfixed/RR_carrier/RR_thigh/RR_crank_2>,
+        </tinfox/Geometry/base_link/Body/RR_rollfixed/RR_carrier/RR_thigh/RR_crank_2/RR_rod>,
+    ]
+    token isaac:robotType = "Default"
+
+    over "Geometry"
+    {
+        over "base_link"
+        {
+            over "Body" (
+                prepend apiSchemas = ["IsaacLinkAPI"]
+            )
+            {
+                over "FL_rollfixed" (
+                    prepend apiSchemas = ["IsaacLinkAPI"]
+                )
+                {
+                    over "FL_carrier" (
+                        prepend apiSchemas = ["IsaacLinkAPI"]
+                    )
+                    {
+                        over "FL_thigh" (
+                            prepend apiSchemas = ["IsaacLinkAPI"]
+                        )
+                        {
+                            over "FL_shin" (
+                                prepend apiSchemas = ["IsaacLinkAPI"]
+                            )
+                            {
+                            }
+
+                            over "FL_crank_2" (
+                                prepend apiSchemas = ["IsaacLinkAPI"]
+                            )
+                            {
+                                over "FL_rod" (
+                                    prepend apiSchemas = ["IsaacLinkAPI"]
+                                )
+                                {
+                                }
+                            }
+                        }
+                    }
+                }
+
+                over "FR_rollfixed" (
+                    prepend apiSchemas = ["IsaacLinkAPI"]
+                )
+                {
+                    over "FR_carrier" (
+                        prepend apiSchemas = ["IsaacLinkAPI"]
+                    )
+                    {
+                        over "FR_thigh" (
+                            prepend apiSchemas = ["IsaacLinkAPI"]
+                        )
+                        {
+                            over "FR_shin" (
+                                prepend apiSchemas = ["IsaacLinkAPI"]
+                            )
+                            {
+                            }
+
+                            over "FR_crank_2" (
+                                prepend apiSchemas = ["IsaacLinkAPI"]
+                            )
+                            {
+                                over "FR_rod" (
+                                    prepend apiSchemas = ["IsaacLinkAPI"]
+                                )
+                                {
+                                }
+                            }
+                        }
+                    }
+                }
+
+                over "RL_rollfixed" (
+                    prepend apiSchemas = ["IsaacLinkAPI"]
+                )
+                {
+                    over "RL_carrier" (
+                        prepend apiSchemas = ["IsaacLinkAPI"]
+                    )
+                    {
+                        over "RL_thigh" (
+                            prepend apiSchemas = ["IsaacLinkAPI"]
+                        )
+                        {
+                            over "RL_shin" (
+                                prepend apiSchemas = ["IsaacLinkAPI"]
+                            )
+                            {
+                            }
+
+                            over "RL_crank_2" (
+                                prepend apiSchemas = ["IsaacLinkAPI"]
+                            )
+                            {
+                                over "RL_rod" (
+                                    prepend apiSchemas = ["IsaacLinkAPI"]
+                                )
+                                {
+                                }
+                            }
+                        }
+                    }
+                }
+
+                over "RR_rollfixed" (
+                    prepend apiSchemas = ["IsaacLinkAPI"]
+                )
+                {
+                    over "RR_carrier" (
+                        prepend apiSchemas = ["IsaacLinkAPI"]
+                    )
+                    {
+                        over "RR_thigh" (
+                            prepend apiSchemas = ["IsaacLinkAPI"]
+                        )
+                        {
+                            over "RR_shin" (
+                                prepend apiSchemas = ["IsaacLinkAPI"]
+                            )
+                            {
+                            }
+
+                            over "RR_crank_2" (
+                                prepend apiSchemas = ["IsaacLinkAPI"]
+                            )
+                            {
+                                over "RR_rod" (
+                                    prepend apiSchemas = ["IsaacLinkAPI"]
+                                )
+                                {
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    over "Physics"
+    {
+        over "Rigid_Group_2_5" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "Rigid_Group_2_29" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "Rigid_Group_2_53" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "Rigid_Group_2_77" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FL_roll" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FR_roll" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RL_roll" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RR_roll" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FL_hip" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FR_hip" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RL_hip" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RR_hip" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FL_knee" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FL_crank" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FR_knee" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FR_crank" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RL_knee" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RL_crank" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RR_knee" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RR_crank" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FL_crankpin" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "FR_crankpin" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RL_crankpin" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+
+        over "RR_crankpin" (
+            prepend apiSchemas = ["IsaacJointAPI"]
+        )
+        {
+        }
+    }
+}
+

@@ -1,0 +1,490 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": null,
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite/tinfox.sc",
+ "assembly_sha256": "af18eb4e104e78d8087474e8a27378a5f6c0b5f57d67bb312b7d953eaffb03be",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/af18eb4e104e78d8-chord0.05",
+ "bodies": 141,
+ "triangles": 2287372,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 8.95,
+   "stl": 24.52,
+   "holes": 18.83,
+   "convert": 2.27,
+   "total": 54.57
+  },
+  "load_and_bvh": 4.07,
+  "check": 26.5
+ },
+ "utc": "2026-12-05T06:01:27Z",
+ "check": "path",
+ "pose": "saved",
+ "moved": "0,0,0;0,0,120",
+ "moving": [
+  "Body:1"
+ ],
+ "moving_bodies": 2,
+ "obstacles": 139,
+ "skipped": [],
+ "steps": 241,
+ "margin_mm": 5.0,
+ "overlapping_pairs": 0,
+ "touching_pairs": 1,
+ "min_clear_mm": 0.5,
+ "pairs": [
+  {
+   "moving": "Enclosure",
+   "obstacle": "Deck",
+   "min_clear_mm": 0.5,
+   "at": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "points": [
+    [
+     -136.058,
+     -81.647,
+     52.925
+    ],
+    [
+     -136.058,
+     -81.647,
+     52.425
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    1
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "HeadCradle",
+   "min_clear_mm": 0.5,
+   "at": [
+    0.0,
+    0.0,
+    44.0
+   ],
+   "points": [
+    [
+     116.5,
+     0.0,
+     159.425
+    ],
+    [
+     117.0,
+     0.0,
+     159.425
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "BoardBreakF",
+   "min_clear_mm": 0.6924,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     113.192,
+     20.307,
+     127.143
+    ],
+    [
+     112.5,
+     20.307,
+     127.125
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "UpperTray",
+   "min_clear_mm": 0.8913,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     113.391,
+     0.0,
+     119.548
+    ],
+    [
+     112.5,
+     0.0,
+     119.525
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "BoardBreakR",
+   "min_clear_mm": 0.9,
+   "at": [
+    0.0,
+    0.0,
+    70.0
+   ],
+   "points": [
+    [
+     -146.4,
+     -34.5,
+     127.125
+    ],
+    [
+     -145.5,
+     -34.5,
+     127.125
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "TraySpacers (3)",
+   "min_clear_mm": 1.4357,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     113.234,
+     16.602,
+     125.563
+    ],
+    [
+     111.798,
+     16.602,
+     125.525
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "TraySpacers (4)",
+   "min_clear_mm": 1.4357,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     113.234,
+     -16.398,
+     125.563
+    ],
+    [
+     111.798,
+     -16.398,
+     125.525
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "BoardBreakFParts",
+   "min_clear_mm": 1.5304,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     111.705,
+     22.506,
+     146.404
+    ],
+    [
+     110.2,
+     22.5,
+     146.125
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "BoardBreakRParts",
+   "min_clear_mm": 2.9867,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -146.078,
+     -22.517,
+     146.924
+    ],
+    [
+     -143.2,
+     -22.5,
+     146.125
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "EndFrame (EndFrameFront:2)",
+   "min_clear_mm": 3.175,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -132.484,
+     -81.34,
+     52.425
+    ],
+    [
+     -132.484,
+     -81.34,
+     49.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "PackReceiver",
+   "min_clear_mm": 3.175,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -5.0,
+     92.812,
+     52.425
+    ],
+    [
+     -5.0,
+     92.812,
+     49.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "BayBracket",
+   "min_clear_mm": 3.3089,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     96.609,
+     -80.706,
+     52.425
+    ],
+    [
+     96.0,
+     -80.0,
+     49.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "LidarPuck",
+   "min_clear_mm": 3.5016,
+   "at": [
+    0.0,
+    0.0,
+    96.0
+   ],
+   "points": [
+    [
+     116.5,
+     -0.378,
+     168.497
+    ],
+    [
+     120.002,
+     -0.378,
+     168.497
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "TraySpacers (9)",
+   "min_clear_mm": 3.9349,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -148.732,
+     -16.602,
+     125.628
+    ],
+    [
+     -144.798,
+     -16.602,
+     125.525
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "TraySpacers (10)",
+   "min_clear_mm": 3.9349,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -148.732,
+     16.398,
+     125.628
+    ],
+    [
+     -144.798,
+     16.398,
+     125.525
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "SideDoor",
+   "min_clear_mm": 4.2967,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -96.5,
+     94.774,
+     52.425
+    ],
+    [
+     -96.5,
+     97.0,
+     48.75
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Enclosure",
+   "obstacle": "SideDoor (DoorPlusY:2)",
+   "min_clear_mm": 4.2967,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -96.5,
+     -94.774,
+     52.425
+    ],
+    [
+     -96.5,
+     -97.0,
+     48.75
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  }
+ ],
+ "secs": 26.5
+}

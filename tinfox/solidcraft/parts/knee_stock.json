@@ -1,0 +1,109 @@
+{
+ "meta": {
+  "bodies": [
+   "KneeAxleSleeve",
+   "KneeSpacer"
+  ],
+  "mirror_y": true,
+  "material": "6061 or steel tube, cut to length (Aluminum assigned)",
+  "process": "saw + face (cut stock)",
+  "setups": "Cut-to-length tube stock; no machining beyond sawing and facing. Lengths: axle sleeve 34 (y 54..88), spacer 12.8 (y 64.6..77.4, between the 6201 inner rings), pivot sleeves 18.6 (y 63.7..82.3)."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ks_y0",
+    "expression": "knee_motor_face_y + 6.3 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "12 mm",
+    "height": "cheek_out_y0 - cheek_in_y1",
+    "base": [
+     0,
+     "cheek_in_y1",
+     "knee_z"
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "KneeAxleSleeve",
+    "name": "KneeAxleSleeve_OD"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8.2 mm",
+    "height": "(cheek_out_y0 - cheek_in_y1) + 2 mm",
+    "base": [
+     0,
+     "(cheek_in_y1) - 1 mm",
+     "knee_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "KneeAxleSleeve"
+    ],
+    "name": "KneeAxleSleeve_ID"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "15 mm",
+    "height": "shin_y1 - shin_y0 - 20 mm",
+    "base": [
+     0,
+     "shin_y0 + 10 mm",
+     "knee_z"
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "KneeSpacer",
+    "name": "KneeSpacer_OD"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "12.2 mm",
+    "height": "(shin_y1 - shin_y0 - 20 mm) + 2 mm",
+    "base": [
+     0,
+     "(shin_y0 + 10 mm) - 1 mm",
+     "knee_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "KneeSpacer"
+    ],
+    "name": "KneeSpacer_ID"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "KneeAxleSleeve",
+     "KneeSpacer"
+    ],
+    "color": "#b8bcc0"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "KneeAxleSleeve",
+     "KneeSpacer"
+    ],
+    "material": "Aluminum"
+   }
+  }
+ ]
+}

@@ -1,0 +1,997 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    defaultPrim = "tinfox"
+    doc = """Generated from Composed Stage of root layer /home/sunil/git/oddstride/tinfox/solidcraft/isaac/usd/tinfox/.asset-transformer-umhtu2xt/payloads/base.usd
+"""
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    subLayers = [
+        @./robot.usda@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "tinfox" (
+    prepend apiSchemas = ["GeomModelAPI"]
+    assetInfo = {
+        string name = "tinfox"
+    }
+    kind = "component"
+)
+{
+    float3[] extentsHint = [(-0.2694, -0.164, -0.34), (0.282, 0.164, 0.148), (3.4028235e38, 3.4028235e38, 3.4028235e38), (-3.4028235e38, -3.4028235e38, -3.4028235e38), (3.4028235e38, 3.4028235e38, 3.4028235e38), (-3.4028235e38, -3.4028235e38, -3.4028235e38), (-0.2694, -0.164, -0.34), (0.282, 0.164, 0.148)]
+
+    def Scope "Materials"
+    {
+    }
+
+    def Scope "Geometry"
+    {
+        def Xform "base_link"
+        {
+            def Xform "Body"
+            {
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Xform "tn__tinfoxBody_aF" (
+                    displayName = "tinfox-Body"
+                    instanceable = true
+                    prepend references = @./instances.usda@</Instances/tn__tinfoxBody_aF>
+                    uiHints = {
+                        string displayName = "tinfox-Body"
+                    }
+                )
+                {
+                    quatd xformOp:orient = (1, 0, 0, 0)
+                    double3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Xform "FL_rollfixed"
+                {
+                    quatf xformOp:orient = (1, 0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0.22190000000000001, 0.068, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                    def Xform "tn__tinfoxFL_rollfixed_tQ" (
+                        displayName = "tinfox-FL_rollfixed"
+                        instanceable = true
+                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rollfixed_tQ>
+                        uiHints = {
+                            string displayName = "tinfox-FL_rollfixed"
+                        }
+                    )
+                    {
+                        quatd xformOp:orient = (1, 0, 0, 0)
+                        double3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+
+                    def Xform "FL_carrier"
+                    {
+                        quatf xformOp:orient = (-1.6081226e-16, 0.70710677, 4.666512e-17, 0.70710677)
+                        float3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (-0.06645000000000002, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                        def Xform "tn__tinfoxFL_carrier_wN" (
+                            displayName = "tinfox-FL_carrier"
+                            instanceable = true
+                            prepend references = @./instances.usda@</Instances/tn__tinfoxFL_carrier_wN>
+                            uiHints = {
+                                string displayName = "tinfox-FL_carrier"
+                            }
+                        )
+                        {
+                            quatd xformOp:orient = (0, 0.7071067691, 0, 0.7071067691)
+                            double3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, 0.06645)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        def Xform "FL_thigh"
+                        {
+                            quatf xformOp:orient = (6.123234e-17, -8.591743e-17, -0.70710677, 0.70710677)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, 0.06645000000000002)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                            def Xform "tn__tinfoxFL_thigh_zK" (
+                                displayName = "tinfox-FL_thigh"
+                                instanceable = true
+                                prepend references = @./instances.usda@</Instances/tn__tinfoxFL_thigh_zK>
+                                uiHints = {
+                                    string displayName = "tinfox-FL_thigh"
+                                }
+                            )
+                            {
+                                quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                double3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                            }
+
+                            def Xform "FL_shin"
+                            {
+                                quatf xformOp:orient = (1, 0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0.17, -2.842170943040401e-17, 0.07100000000000001)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                def Xform "tn__tinfoxFL_shin_lJ" (
+                                    displayName = "tinfox-FL_shin"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFL_shin_lJ>
+                                    uiHints = {
+                                        string displayName = "tinfox-FL_shin"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.17, 1.421085472e-17, -0.071)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+
+                                def Xform "tn__tinfoxFL_shin_1_iM" (
+                                    displayName = "tinfox-FL_shin"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFL_shin_lJ_1>
+                                    uiHints = {
+                                        string displayName = "tinfox-FL_shin"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.17, 1.421085472e-17, -0.071)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+                            }
+
+                            def Xform "FL_crank_2"
+                            {
+                                quatf xformOp:orient = (1, 0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0.05740000000000001)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                def Xform "tn__tinfoxFL_crank_zK" (
+                                    displayName = "tinfox-FL_crank"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFL_crank_zK>
+                                    uiHints = {
+                                        string displayName = "tinfox-FL_crank"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (0, 0, -0.0574)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+
+                                def Xform "FL_rod"
+                                {
+                                    quatf xformOp:orient = (1, 0, 0, 0)
+                                    float3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.02738813282054656, -0.0058215273428972696, 0.015599999999999994)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                    def Xform "tn__tinfoxFL_rod_XI" (
+                                        displayName = "tinfox-FL_rod"
+                                        instanceable = true
+                                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rod_XI>
+                                        uiHints = {
+                                            string displayName = "tinfox-FL_rod"
+                                        }
+                                    )
+                                    {
+                                        quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                        double3 xformOp:scale = (1, 1, 1)
+                                        double3 xformOp:translate = (0.02738813282, 0.005821527343, -0.073)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                    }
+
+                                    def Xform "tn__tinfoxFL_rod_1_zK" (
+                                        displayName = "tinfox-FL_rod"
+                                        instanceable = true
+                                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rod_XI_1>
+                                        uiHints = {
+                                            string displayName = "tinfox-FL_rod"
+                                        }
+                                    )
+                                    {
+                                        quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                        double3 xformOp:scale = (1, 1, 1)
+                                        double3 xformOp:translate = (0.02738813282, 0.005821527343, -0.073)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                    }
+                                }
+
+                                def Xform "tn__tinfoxFL_crank_1_wN" (
+                                    displayName = "tinfox-FL_crank"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFL_crank_zK_1>
+                                    uiHints = {
+                                        string displayName = "tinfox-FL_crank"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (0, 0, -0.0574)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+                            }
+
+                            def Xform "tn__tinfoxFL_thigh_1_wN" (
+                                displayName = "tinfox-FL_thigh"
+                                instanceable = true
+                                prepend references = @./instances.usda@</Instances/tn__tinfoxFL_thigh_zK_1>
+                                uiHints = {
+                                    string displayName = "tinfox-FL_thigh"
+                                }
+                            )
+                            {
+                                quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                double3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                            }
+                        }
+
+                        def Xform "tn__tinfoxFL_carrier_1_tQ" (
+                            displayName = "tinfox-FL_carrier"
+                            instanceable = true
+                            prepend references = @./instances.usda@</Instances/tn__tinfoxFL_carrier_wN_1>
+                            uiHints = {
+                                string displayName = "tinfox-FL_carrier"
+                            }
+                        )
+                        {
+                            quatd xformOp:orient = (0, 0.7071067691, 0, 0.7071067691)
+                            double3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, 0.06645)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+                    }
+
+                    def Xform "tn__tinfoxFL_rollfixed_1_qT" (
+                        displayName = "tinfox-FL_rollfixed"
+                        instanceable = true
+                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rollfixed_tQ_1>
+                        uiHints = {
+                            string displayName = "tinfox-FL_rollfixed"
+                        }
+                    )
+                    {
+                        quatd xformOp:orient = (1, 0, 0, 0)
+                        double3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "FR_rollfixed"
+                {
+                    quatf xformOp:orient = (6.123234e-17, 1, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0.22190000000000001, -0.068, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                    def Xform "tn__tinfoxFR_rollfixed_tQ" (
+                        displayName = "tinfox-FR_rollfixed"
+                        instanceable = true
+                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rollfixed_tQ_2>
+                        uiHints = {
+                            string displayName = "tinfox-FR_rollfixed"
+                        }
+                    )
+                    {
+                        quatd xformOp:orient = (1, 0, 0, 0)
+                        double3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+
+                    def Xform "FR_carrier"
+                    {
+                        quatf xformOp:orient = (-1.6081226e-16, 0.70710677, 4.666512e-17, 0.70710677)
+                        float3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (-0.06645000000000002, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                        def Xform "tn__tinfoxFR_carrier_wN" (
+                            displayName = "tinfox-FR_carrier"
+                            instanceable = true
+                            prepend references = @./instances.usda@</Instances/tn__tinfoxFL_carrier_wN_2>
+                            uiHints = {
+                                string displayName = "tinfox-FR_carrier"
+                            }
+                        )
+                        {
+                            quatd xformOp:orient = (0, 0.7071067691, 0, 0.7071067691)
+                            double3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, 0.06645)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        def Xform "FR_thigh"
+                        {
+                            quatf xformOp:orient = (-0.70710677, 0.70710677, 0, 0)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, 0.06645000000000002)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                            def Xform "tn__tinfoxFR_thigh_zK" (
+                                displayName = "tinfox-FR_thigh"
+                                instanceable = true
+                                prepend references = @./instances.usda@</Instances/tn__tinfoxFR_thigh_zK>
+                                uiHints = {
+                                    string displayName = "tinfox-FR_thigh"
+                                }
+                            )
+                            {
+                                quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                double3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                            }
+
+                            def Xform "FR_shin"
+                            {
+                                quatf xformOp:orient = (1, 0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0.17, -2.842170943040401e-17, -0.07100000000000001)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                def Xform "tn__tinfoxFR_shin_lJ" (
+                                    displayName = "tinfox-FR_shin"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFR_shin_lJ>
+                                    uiHints = {
+                                        string displayName = "tinfox-FR_shin"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.17, 1.421085472e-17, 0.071)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+
+                                def Xform "tn__tinfoxFR_shin_1_iM" (
+                                    displayName = "tinfox-FR_shin"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFR_shin_lJ_1>
+                                    uiHints = {
+                                        string displayName = "tinfox-FR_shin"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.17, 1.421085472e-17, 0.071)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+                            }
+
+                            def Xform "FR_crank_2"
+                            {
+                                quatf xformOp:orient = (1, 0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, -0.05740000000000001)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                def Xform "tn__tinfoxFR_crank_zK" (
+                                    displayName = "tinfox-FR_crank"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFR_crank_zK>
+                                    uiHints = {
+                                        string displayName = "tinfox-FR_crank"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (0, 0, 0.0574)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+
+                                def Xform "FR_rod"
+                                {
+                                    quatf xformOp:orient = (1, 0, 0, 0)
+                                    float3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.02738813282054656, -0.0058215273428972696, -0.015599999999999994)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                    def Xform "tn__tinfoxFR_rod_XI" (
+                                        displayName = "tinfox-FR_rod"
+                                        instanceable = true
+                                        prepend references = @./instances.usda@</Instances/tn__tinfoxFR_rod_XI>
+                                        uiHints = {
+                                            string displayName = "tinfox-FR_rod"
+                                        }
+                                    )
+                                    {
+                                        quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                        double3 xformOp:scale = (1, 1, 1)
+                                        double3 xformOp:translate = (0.02738813282, 0.005821527343, 0.073)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                    }
+
+                                    def Xform "tn__tinfoxFR_rod_1_zK" (
+                                        displayName = "tinfox-FR_rod"
+                                        instanceable = true
+                                        prepend references = @./instances.usda@</Instances/tn__tinfoxFR_rod_XI_1>
+                                        uiHints = {
+                                            string displayName = "tinfox-FR_rod"
+                                        }
+                                    )
+                                    {
+                                        quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                        double3 xformOp:scale = (1, 1, 1)
+                                        double3 xformOp:translate = (0.02738813282, 0.005821527343, 0.073)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                    }
+                                }
+
+                                def Xform "tn__tinfoxFR_crank_1_wN" (
+                                    displayName = "tinfox-FR_crank"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFR_crank_zK_1>
+                                    uiHints = {
+                                        string displayName = "tinfox-FR_crank"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (0, 0, 0.0574)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+                            }
+
+                            def Xform "tn__tinfoxFR_thigh_1_wN" (
+                                displayName = "tinfox-FR_thigh"
+                                instanceable = true
+                                prepend references = @./instances.usda@</Instances/tn__tinfoxFR_thigh_zK_1>
+                                uiHints = {
+                                    string displayName = "tinfox-FR_thigh"
+                                }
+                            )
+                            {
+                                quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                double3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                            }
+                        }
+
+                        def Xform "tn__tinfoxFR_carrier_1_tQ" (
+                            displayName = "tinfox-FR_carrier"
+                            instanceable = true
+                            prepend references = @./instances.usda@</Instances/tn__tinfoxFL_carrier_wN_1>
+                            uiHints = {
+                                string displayName = "tinfox-FR_carrier"
+                            }
+                        )
+                        {
+                            quatd xformOp:orient = (0, 0.7071067691, 0, 0.7071067691)
+                            double3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, 0.06645)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+                    }
+
+                    def Xform "tn__tinfoxFR_rollfixed_1_qT" (
+                        displayName = "tinfox-FR_rollfixed"
+                        instanceable = true
+                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rollfixed_tQ_1>
+                        uiHints = {
+                            string displayName = "tinfox-FR_rollfixed"
+                        }
+                    )
+                    {
+                        quatd xformOp:orient = (1, 0, 0, 0)
+                        double3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "RL_rollfixed"
+                {
+                    quatf xformOp:orient = (6.123234e-17, 6.123234e-17, 1, 6.123234e-17)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (-0.22190000000000001, 0.068, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                    def Xform "tn__tinfoxRL_rollfixed_tQ" (
+                        displayName = "tinfox-RL_rollfixed"
+                        instanceable = true
+                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rollfixed_tQ_3>
+                        uiHints = {
+                            string displayName = "tinfox-RL_rollfixed"
+                        }
+                    )
+                    {
+                        quatd xformOp:orient = (1, 0, 0, 0)
+                        double3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+
+                    def Xform "RL_carrier"
+                    {
+                        quatf xformOp:orient = (6.123234e-17, -0.70710677, -8.591743e-17, 0.70710677)
+                        float3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (-0.06645000000000002, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                        def Xform "tn__tinfoxRL_carrier_wN" (
+                            displayName = "tinfox-RL_carrier"
+                            instanceable = true
+                            prepend references = @./instances.usda@</Instances/tn__tinfoxFL_carrier_wN_3>
+                            uiHints = {
+                                string displayName = "tinfox-RL_carrier"
+                            }
+                        )
+                        {
+                            quatd xformOp:orient = (0, 0.7071067691, 0, -0.7071067691)
+                            double3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, -0.06645)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        def Xform "RL_thigh"
+                        {
+                            quatf xformOp:orient = (0.70710677, 0.70710677, 0, 0)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, -0.06645000000000002)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                            def Xform "tn__tinfoxRL_thigh_zK" (
+                                displayName = "tinfox-RL_thigh"
+                                instanceable = true
+                                prepend references = @./instances.usda@</Instances/tn__tinfoxFL_thigh_zK_2>
+                                uiHints = {
+                                    string displayName = "tinfox-RL_thigh"
+                                }
+                            )
+                            {
+                                quatd xformOp:orient = (0.5, 0.5, 0.5, 0.5)
+                                double3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                            }
+
+                            def Xform "RL_shin"
+                            {
+                                quatf xformOp:orient = (6.123234e-17, 0, 0, 1)
+                                float3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (-0.17, -2.842170943040401e-17, 0.07100000000000001)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                def Xform "tn__tinfoxRL_shin_lJ" (
+                                    displayName = "tinfox-RL_shin"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFL_shin_lJ_2>
+                                    uiHints = {
+                                        string displayName = "tinfox-RL_shin"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.17, -5.684341886e-17, -0.071)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+
+                                def Xform "tn__tinfoxRL_shin_1_iM" (
+                                    displayName = "tinfox-RL_shin"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFL_shin_lJ_1>
+                                    uiHints = {
+                                        string displayName = "tinfox-RL_shin"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.17, -5.684341886e-17, -0.071)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+                            }
+
+                            def Xform "RL_crank_2"
+                            {
+                                quatf xformOp:orient = (6.123234e-17, 0, 0, 1)
+                                float3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0.05740000000000001)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                def Xform "tn__tinfoxRL_crank_zK" (
+                                    displayName = "tinfox-RL_crank"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFL_crank_zK_2>
+                                    uiHints = {
+                                        string displayName = "tinfox-RL_crank"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (0, 0, -0.0574)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+
+                                def Xform "RL_rod"
+                                {
+                                    quatf xformOp:orient = (1, 0, 0, 0)
+                                    float3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.027388132820546546, -0.0058215273428972696, 0.015599999999999994)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                    def Xform "tn__tinfoxRL_rod_XI" (
+                                        displayName = "tinfox-RL_rod"
+                                        instanceable = true
+                                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rod_XI_2>
+                                        uiHints = {
+                                            string displayName = "tinfox-RL_rod"
+                                        }
+                                    )
+                                    {
+                                        quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                        double3 xformOp:scale = (1, 1, 1)
+                                        double3 xformOp:translate = (0.02738813282, 0.005821527343, -0.073)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                    }
+
+                                    def Xform "tn__tinfoxRL_rod_1_zK" (
+                                        displayName = "tinfox-RL_rod"
+                                        instanceable = true
+                                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rod_XI_1>
+                                        uiHints = {
+                                            string displayName = "tinfox-RL_rod"
+                                        }
+                                    )
+                                    {
+                                        quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                        double3 xformOp:scale = (1, 1, 1)
+                                        double3 xformOp:translate = (0.02738813282, 0.005821527343, -0.073)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                    }
+                                }
+
+                                def Xform "tn__tinfoxRL_crank_1_wN" (
+                                    displayName = "tinfox-RL_crank"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFL_crank_zK_1>
+                                    uiHints = {
+                                        string displayName = "tinfox-RL_crank"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (0, 0, -0.0574)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+                            }
+
+                            def Xform "tn__tinfoxRL_thigh_1_wN" (
+                                displayName = "tinfox-RL_thigh"
+                                instanceable = true
+                                prepend references = @./instances.usda@</Instances/tn__tinfoxFL_thigh_zK_1>
+                                uiHints = {
+                                    string displayName = "tinfox-RL_thigh"
+                                }
+                            )
+                            {
+                                quatd xformOp:orient = (0.5, 0.5, 0.5, 0.5)
+                                double3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                            }
+                        }
+
+                        def Xform "tn__tinfoxRL_carrier_1_tQ" (
+                            displayName = "tinfox-RL_carrier"
+                            instanceable = true
+                            prepend references = @./instances.usda@</Instances/tn__tinfoxFL_carrier_wN_1>
+                            uiHints = {
+                                string displayName = "tinfox-RL_carrier"
+                            }
+                        )
+                        {
+                            quatd xformOp:orient = (0, 0.7071067691, 0, -0.7071067691)
+                            double3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, -0.06645)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+                    }
+
+                    def Xform "tn__tinfoxRL_rollfixed_1_qT" (
+                        displayName = "tinfox-RL_rollfixed"
+                        instanceable = true
+                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rollfixed_tQ_1>
+                        uiHints = {
+                            string displayName = "tinfox-RL_rollfixed"
+                        }
+                    )
+                    {
+                        quatd xformOp:orient = (1, 0, 0, 0)
+                        double3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "RR_rollfixed"
+                {
+                    quatf xformOp:orient = (6.123234e-17, 0, 0, 1)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (-0.22190000000000001, -0.068, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                    def Xform "tn__tinfoxRR_rollfixed_tQ" (
+                        displayName = "tinfox-RR_rollfixed"
+                        instanceable = true
+                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rollfixed_tQ_4>
+                        uiHints = {
+                            string displayName = "tinfox-RR_rollfixed"
+                        }
+                    )
+                    {
+                        quatd xformOp:orient = (1, 0, 0, 0)
+                        double3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+
+                    def Xform "RR_carrier"
+                    {
+                        quatf xformOp:orient = (6.123234e-17, -0.70710677, -8.591743e-17, 0.70710677)
+                        float3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (-0.06645000000000002, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                        def Xform "tn__tinfoxRR_carrier_wN" (
+                            displayName = "tinfox-RR_carrier"
+                            instanceable = true
+                            prepend references = @./instances.usda@</Instances/tn__tinfoxFL_carrier_wN_4>
+                            uiHints = {
+                                string displayName = "tinfox-RR_carrier"
+                            }
+                        )
+                        {
+                            quatd xformOp:orient = (0, 0.7071067691, 0, -0.7071067691)
+                            double3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, -0.06645)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+
+                        def Xform "RR_thigh"
+                        {
+                            quatf xformOp:orient = (6.123234e-17, 6.6291273e-17, 0.70710677, 0.70710677)
+                            float3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, -0.06645000000000002)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                            def Xform "tn__tinfoxRR_thigh_zK" (
+                                displayName = "tinfox-RR_thigh"
+                                instanceable = true
+                                prepend references = @./instances.usda@</Instances/tn__tinfoxFR_thigh_zK_2>
+                                uiHints = {
+                                    string displayName = "tinfox-RR_thigh"
+                                }
+                            )
+                            {
+                                quatd xformOp:orient = (0.5, 0.5, 0.5, 0.5)
+                                double3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                            }
+
+                            def Xform "RR_shin"
+                            {
+                                quatf xformOp:orient = (6.123234e-17, 0, 0, 1)
+                                float3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (-0.17, -2.842170943040401e-17, -0.07100000000000001)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                def Xform "tn__tinfoxRR_shin_lJ" (
+                                    displayName = "tinfox-RR_shin"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFR_shin_lJ_2>
+                                    uiHints = {
+                                        string displayName = "tinfox-RR_shin"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.17, -5.684341886e-17, 0.071)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+
+                                def Xform "tn__tinfoxRR_shin_1_iM" (
+                                    displayName = "tinfox-RR_shin"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFR_shin_lJ_1>
+                                    uiHints = {
+                                        string displayName = "tinfox-RR_shin"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.17, -5.684341886e-17, 0.071)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+                            }
+
+                            def Xform "RR_crank_2"
+                            {
+                                quatf xformOp:orient = (6.123234e-17, 0, 0, 1)
+                                float3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, -0.05740000000000001)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                def Xform "tn__tinfoxRR_crank_zK" (
+                                    displayName = "tinfox-RR_crank"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFR_crank_zK_2>
+                                    uiHints = {
+                                        string displayName = "tinfox-RR_crank"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (0, 0, 0.0574)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+
+                                def Xform "RR_rod"
+                                {
+                                    quatf xformOp:orient = (1, 0, 0, 0)
+                                    float3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (-0.027388132820546546, -0.0058215273428972696, -0.015599999999999994)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                                    def Xform "tn__tinfoxRR_rod_XI" (
+                                        displayName = "tinfox-RR_rod"
+                                        instanceable = true
+                                        prepend references = @./instances.usda@</Instances/tn__tinfoxFR_rod_XI_2>
+                                        uiHints = {
+                                            string displayName = "tinfox-RR_rod"
+                                        }
+                                    )
+                                    {
+                                        quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                        double3 xformOp:scale = (1, 1, 1)
+                                        double3 xformOp:translate = (0.02738813282, 0.005821527343, 0.073)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                    }
+
+                                    def Xform "tn__tinfoxRR_rod_1_zK" (
+                                        displayName = "tinfox-RR_rod"
+                                        instanceable = true
+                                        prepend references = @./instances.usda@</Instances/tn__tinfoxFR_rod_XI_1>
+                                        uiHints = {
+                                            string displayName = "tinfox-RR_rod"
+                                        }
+                                    )
+                                    {
+                                        quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                        double3 xformOp:scale = (1, 1, 1)
+                                        double3 xformOp:translate = (0.02738813282, 0.005821527343, 0.073)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                    }
+                                }
+
+                                def Xform "tn__tinfoxRR_crank_1_wN" (
+                                    displayName = "tinfox-RR_crank"
+                                    instanceable = true
+                                    prepend references = @./instances.usda@</Instances/tn__tinfoxFR_crank_zK_1>
+                                    uiHints = {
+                                        string displayName = "tinfox-RR_crank"
+                                    }
+                                )
+                                {
+                                    quatd xformOp:orient = (0.5, 0.5, -0.5, -0.5)
+                                    double3 xformOp:scale = (1, 1, 1)
+                                    double3 xformOp:translate = (0, 0, 0.0574)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                                }
+                            }
+
+                            def Xform "tn__tinfoxRR_thigh_1_wN" (
+                                displayName = "tinfox-RR_thigh"
+                                instanceable = true
+                                prepend references = @./instances.usda@</Instances/tn__tinfoxFR_thigh_zK_1>
+                                uiHints = {
+                                    string displayName = "tinfox-RR_thigh"
+                                }
+                            )
+                            {
+                                quatd xformOp:orient = (0.5, 0.5, 0.5, 0.5)
+                                double3 xformOp:scale = (1, 1, 1)
+                                double3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                            }
+                        }
+
+                        def Xform "tn__tinfoxRR_carrier_1_tQ" (
+                            displayName = "tinfox-RR_carrier"
+                            instanceable = true
+                            prepend references = @./instances.usda@</Instances/tn__tinfoxFL_carrier_wN_1>
+                            uiHints = {
+                                string displayName = "tinfox-RR_carrier"
+                            }
+                        )
+                        {
+                            quatd xformOp:orient = (0, 0.7071067691, 0, -0.7071067691)
+                            double3 xformOp:scale = (1, 1, 1)
+                            double3 xformOp:translate = (0, 0, -0.06645)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                        }
+                    }
+
+                    def Xform "tn__tinfoxRR_rollfixed_1_qT" (
+                        displayName = "tinfox-RR_rollfixed"
+                        instanceable = true
+                        prepend references = @./instances.usda@</Instances/tn__tinfoxFL_rollfixed_tQ_1>
+                        uiHints = {
+                            string displayName = "tinfox-RR_rollfixed"
+                        }
+                    )
+                    {
+                        quatd xformOp:orient = (1, 0, 0, 0)
+                        double3 xformOp:scale = (1, 1, 1)
+                        double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                    }
+                }
+
+                def Xform "tn__tinfoxBody_1_XI" (
+                    displayName = "tinfox-Body"
+                    instanceable = true
+                    prepend references = @./instances.usda@</Instances/tn__tinfoxBody_aF_1>
+                    uiHints = {
+                        string displayName = "tinfox-Body"
+                    }
+                )
+                {
+                    quatd xformOp:orient = (1, 0, 0, 0)
+                    double3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+        }
+    }
+
+    def Scope "Physics"
+    {
+    }
+
+    def Scope "VisualMaterials"
+    {
+    }
+}
+

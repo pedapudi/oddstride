@@ -1,0 +1,258 @@
+{
+ "meta": {
+  "bodies": [
+   "KneeStatorRing"
+  ],
+  "mirror_y": false,
+  "material": "6061 aluminium sheet 4 mm",
+  "process": "laser or waterjet cut from 4 mm sheet; flat, no machining",
+  "setups": "Sheet profile only (cut normal to the sheet, Y). Three radial lugs at 0/120/240 deg key the ring into the cradle collar notches (knee reaction torque). Six M3 holes: 20, 60, 300, 340 deg (long screws through the outer shell bosses) and 100, 260 deg (M3 x 8 through the ring only). No mirrored copy: symmetric about z = 0, the right leg uses it turned about X."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_head_r",
+    "expression": "44 mm",
+    "comment": "thigh head radius about the motor axis (= cradle OD)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_gap",
+    "expression": "0.3 mm",
+    "comment": "axial float: motor back above the cradle floor, ring above the rim, spine top below the plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_rim_y",
+    "expression": "knee_motor_face_y - th_gap",
+    "comment": "cradle rim top, 0.3 below the stator ring"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_collar_y1",
+    "expression": "knee_motor_face_y + stator_ring_t - th_gap",
+    "comment": "top of the inner collar and rear wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_collar_ri",
+    "expression": "th_head_r - 3 mm",
+    "comment": "collar inner radius (3 mm wall)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_ring_r",
+    "expression": "th_collar_ri - 0.4 mm",
+    "comment": "stator ring OD radius between the lugs"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_lug_ro",
+    "expression": "th_head_r - 0.2 mm",
+    "comment": "ring lug outer radius (0.2 inside the cradle OD)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_lug_w",
+    "expression": "12 mm",
+    "comment": "ring lug width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_notch_w",
+    "expression": "th_lug_w + 0.4 mm",
+    "comment": "collar notch width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_reveal",
+    "expression": "0.8 mm",
+    "comment": "reveal between the inner collar and the outer skirt"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "height": "stator_ring_t",
+    "base": [
+     0,
+     "knee_motor_face_y",
+     0
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "name": "Ring",
+    "radius": "th_ring_r",
+    "body_name": "KneeStatorRing"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "th_lug_ro - th_ring_r + 1 mm",
+    "width": "stator_ring_t",
+    "height": "th_lug_w",
+    "center": [
+     "(th_lug_ro + th_ring_r - 1 mm)/2",
+     "knee_motor_face_y + stator_ring_t/2",
+     "0 mm"
+    ],
+    "operation": "join",
+    "name": "Lug"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Lug"
+    ],
+    "axis": "Y",
+    "count": 3,
+    "name": "Lugs"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "height": "stator_ring_t + 2 mm",
+    "base": [
+     0,
+     "knee_motor_face_y - 1 mm",
+     0
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "RingBore",
+    "diameter": "58 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "height": "stator_ring_t + 2 mm",
+    "base": [
+     "stator_bc_r * cos(20 deg)",
+     "knee_motor_face_y - 1 mm",
+     "stator_bc_r * sin(20 deg)"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "RingHole20",
+    "diameter": "m3_clear"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "height": "stator_ring_t + 2 mm",
+    "base": [
+     "stator_bc_r * cos(60 deg)",
+     "knee_motor_face_y - 1 mm",
+     "stator_bc_r * sin(60 deg)"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "RingHole60",
+    "diameter": "m3_clear"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "height": "stator_ring_t + 2 mm",
+    "base": [
+     "stator_bc_r * cos(100 deg)",
+     "knee_motor_face_y - 1 mm",
+     "stator_bc_r * sin(100 deg)"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "RingHole100",
+    "diameter": "m3_clear"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "height": "stator_ring_t + 2 mm",
+    "base": [
+     "stator_bc_r * cos(260 deg)",
+     "knee_motor_face_y - 1 mm",
+     "stator_bc_r * sin(260 deg)"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "RingHole260",
+    "diameter": "m3_clear"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "height": "stator_ring_t + 2 mm",
+    "base": [
+     "stator_bc_r * cos(300 deg)",
+     "knee_motor_face_y - 1 mm",
+     "stator_bc_r * sin(300 deg)"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "RingHole300",
+    "diameter": "m3_clear"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "height": "stator_ring_t + 2 mm",
+    "base": [
+     "stator_bc_r * cos(340 deg)",
+     "knee_motor_face_y - 1 mm",
+     "stator_bc_r * sin(340 deg)"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "RingHole340",
+    "diameter": "m3_clear"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "KneeStatorRing"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "KneeStatorRing"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

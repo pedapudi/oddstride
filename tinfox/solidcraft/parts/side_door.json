@@ -1,0 +1,453 @@
+{
+ "meta": {
+  "bodies": [
+   "SideDoor"
+  ],
+  "mirror_y": false,
+  "material": "PETG-CF print (PLA stand-in in the model)",
+  "process": "FDM, printed on its outer face (Y 104 on the bed); hooks, rim and bosses grow away from it. Same part used twice: +Y battery door, and -Y service panel turned 180 deg about Z.",
+  "setups": "+Y (outer face): outline, finger recess (R4 ends), 2 counterbores 8.5 x 4.4. -Y (inner face): panel step, rim, bosses, hook tongues (side faces from -Y, open), 2 x 4.5 through holes."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_hx",
+    "expression": "96.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_y_out",
+    "expression": "104 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_y_in",
+    "expression": "100 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_y_skin",
+    "expression": "101 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_z_bot",
+    "expression": "floor_z - sheet_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_z_top",
+    "expression": "deck_z + sheet_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_z_lo",
+    "expression": "floor_z + 0.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_z_hi",
+    "expression": "deck_z - 0.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_rim_y",
+    "expression": "97 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_rim_z",
+    "expression": "sd_z_hi - 3.25 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_hook_x",
+    "expression": "60 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_hook_hw",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_hook_y",
+    "expression": "94 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_hook_t",
+    "expression": "2.725 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_s_z1",
+    "expression": "32 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_s_z2",
+    "expression": "-8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_boss_d",
+    "expression": "11 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_boss_y",
+    "expression": "96.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_cb_d",
+    "expression": "8.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_cb_h",
+    "expression": "4.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_rec_hw",
+    "expression": "22 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_rec_z",
+    "expression": "44 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_rec_w",
+    "expression": "8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sd_rec_d",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-sd_hx",
+    "name": "DoorSection"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "closed": true,
+    "points": [
+     [
+      "sd_y_out",
+      "sd_z_bot"
+     ],
+     [
+      "sd_y_out",
+      "sd_z_top"
+     ],
+     [
+      "sd_y_skin",
+      "sd_z_top"
+     ],
+     [
+      "sd_y_skin",
+      "sd_z_hi"
+     ],
+     [
+      "sd_rim_y",
+      "sd_z_hi"
+     ],
+     [
+      "sd_rim_y",
+      "sd_rim_z"
+     ],
+     [
+      "sd_y_in",
+      "sd_rim_z"
+     ],
+     [
+      "sd_y_in",
+      "sd_z_lo"
+     ],
+     [
+      "sd_y_skin",
+      "sd_z_lo"
+     ],
+     [
+      "sd_y_skin",
+      "sd_z_bot"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "2*sd_hx",
+    "operation": "new",
+    "body_name": "SideDoor",
+    "name": "Panel"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(sd_hook_x + sd_hook_hw) - (sd_hook_x - sd_hook_hw)",
+    "width": "(sd_y_out) - (sd_y_skin)",
+    "height": "(sd_z_bot) - (sd_z_bot - sd_hook_t - 0.3 mm)",
+    "center": [
+     "((sd_hook_x - sd_hook_hw) + (sd_hook_x + sd_hook_hw))/2",
+     "((sd_y_skin) + (sd_y_out))/2",
+     "((sd_z_bot - sd_hook_t - 0.3 mm) + (sd_z_bot))/2"
+    ],
+    "operation": "join",
+    "name": "HookLegR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(sd_hook_x + sd_hook_hw) - (sd_hook_x - sd_hook_hw)",
+    "width": "(sd_y_skin) - (sd_hook_y)",
+    "height": "(sd_z_bot - 0.3 mm) - (sd_z_bot - sd_hook_t - 0.3 mm)",
+    "center": [
+     "((sd_hook_x - sd_hook_hw) + (sd_hook_x + sd_hook_hw))/2",
+     "((sd_hook_y) + (sd_y_skin))/2",
+     "((sd_z_bot - sd_hook_t - 0.3 mm) + (sd_z_bot - 0.3 mm))/2"
+    ],
+    "operation": "join",
+    "name": "HookTongueR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-sd_hook_x) + sd_hook_hw) - ((-sd_hook_x) - sd_hook_hw)",
+    "width": "(sd_y_out) - (sd_y_skin)",
+    "height": "(sd_z_bot) - (sd_z_bot - sd_hook_t - 0.3 mm)",
+    "center": [
+     "(((-sd_hook_x) - sd_hook_hw) + ((-sd_hook_x) + sd_hook_hw))/2",
+     "((sd_y_skin) + (sd_y_out))/2",
+     "((sd_z_bot - sd_hook_t - 0.3 mm) + (sd_z_bot))/2"
+    ],
+    "operation": "join",
+    "name": "HookLegL"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-sd_hook_x) + sd_hook_hw) - ((-sd_hook_x) - sd_hook_hw)",
+    "width": "(sd_y_skin) - (sd_hook_y)",
+    "height": "(sd_z_bot - 0.3 mm) - (sd_z_bot - sd_hook_t - 0.3 mm)",
+    "center": [
+     "(((-sd_hook_x) - sd_hook_hw) + ((-sd_hook_x) + sd_hook_hw))/2",
+     "((sd_hook_y) + (sd_y_skin))/2",
+     "((sd_z_bot - sd_hook_t - 0.3 mm) + (sd_z_bot - 0.3 mm))/2"
+    ],
+    "operation": "join",
+    "name": "HookTongueL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sd_boss_d",
+    "height": "sd_y_in - sd_boss_y + 0.5 mm",
+    "base": [
+     "0 mm",
+     "sd_boss_y",
+     "sd_s_z1"
+    ],
+    "axis": "Y",
+    "operation": "join",
+    "name": "BossTop"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sd_boss_d",
+    "height": "sd_y_in - sd_boss_y + 0.5 mm",
+    "base": [
+     "0 mm",
+     "sd_boss_y",
+     "sd_s_z2"
+    ],
+    "axis": "Y",
+    "operation": "join",
+    "name": "BossBot"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "sd_y_out - sd_boss_y + 2 mm",
+    "base": [
+     "0 mm",
+     "sd_boss_y - 1 mm",
+     "sd_s_z1"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ScrewTopHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sd_cb_d",
+    "height": "sd_cb_h + 1 mm",
+    "base": [
+     "0 mm",
+     "sd_y_out - sd_cb_h",
+     "sd_s_z1"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ScrewTopCbore"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "sd_y_out - sd_boss_y + 2 mm",
+    "base": [
+     "0 mm",
+     "sd_boss_y - 1 mm",
+     "sd_s_z2"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ScrewBotHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sd_cb_d",
+    "height": "sd_cb_h + 1 mm",
+    "base": [
+     "0 mm",
+     "sd_y_out - sd_cb_h",
+     "sd_s_z2"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ScrewBotCbore"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sd_y_out",
+    "name": "RecessSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-sd_rec_hw",
+     "-(sd_rec_z + sd_rec_w/2)"
+    ],
+    "p1": [
+     "sd_rec_hw",
+     "-(sd_rec_z - sd_rec_w/2)"
+    ],
+    "radius": "sd_rec_w/2 - 0.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "sd_rec_d",
+    "direction": "negative",
+    "operation": "cut",
+    "name": "FingerRecess"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "SideDoor"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "SideDoor"
+    ],
+    "color": "#e9e2d0"
+   }
+  }
+ ]
+}

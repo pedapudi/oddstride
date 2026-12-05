@@ -1,0 +1,551 @@
+{
+ "results": [
+  {
+   "bodies": [
+    "EndFrame",
+    "EndFrame (EndFrameFront:2)",
+    "Deck",
+    "Floor",
+    "HeadCradle",
+    "SensorFascia",
+    "SensorBezel",
+    "CamL",
+    "CamR",
+    "CamCentre",
+    "LidarPuck",
+    "PackReceiver",
+    "BlockKeeper",
+    "Enclosure",
+    "BoardCore",
+    "BoardCoreParts",
+    "BoardCoreHeatsink",
+    "BoardLogic",
+    "BoardLogicParts",
+    "BoardBreakout",
+    "BoardBreakoutParts",
+    "BoardCompPower",
+    "BoardCompPowerParts",
+    "Standoff_C1",
+    "Standoff_C2",
+    "Standoff_C3",
+    "Standoff_C4",
+    "Standoff_C5",
+    "Standoff_C6",
+    "Standoff_C7",
+    "Standoff_C8",
+    "Standoff_L1",
+    "Standoff_L2",
+    "Standoff_L3",
+    "Standoff_L4",
+    "Standoff_L5",
+    "Standoff_L6",
+    "Standoff_L7",
+    "BayBracket",
+    "SideDoor",
+    "SideDoor (DoorPlusY:2)",
+    "M18Pack",
+    "M18Pack (PackRight:2)"
+   ],
+   "component": 1,
+   "created_bodies": [
+    "EndFrame",
+    "EndFrame (EndFrameFront:2)",
+    "Deck",
+    "Floor",
+    "HeadCradle",
+    "SensorFascia",
+    "SensorBezel",
+    "CamL",
+    "CamR",
+    "CamCentre",
+    "LidarPuck",
+    "PackReceiver",
+    "BlockKeeper",
+    "Enclosure",
+    "BoardCore",
+    "BoardCoreParts",
+    "BoardCoreHeatsink",
+    "BoardLogic",
+    "BoardLogicParts",
+    "BoardBreakout",
+    "BoardBreakoutParts",
+    "BoardCompPower",
+    "BoardCompPowerParts",
+    "Standoff_C1",
+    "Standoff_C2",
+    "Standoff_C3",
+    "Standoff_C4",
+    "Standoff_C5",
+    "Standoff_C6",
+    "Standoff_C7",
+    "Standoff_C8",
+    "Standoff_L1",
+    "Standoff_L2",
+    "Standoff_L3",
+    "Standoff_L4",
+    "Standoff_L5",
+    "Standoff_L6",
+    "Standoff_L7",
+    "BayBracket",
+    "SideDoor",
+    "SideDoor (DoorPlusY:2)",
+    "M18Pack",
+    "M18Pack (PackRight:2)"
+   ],
+   "feature": 3,
+   "name": "Body",
+   "occurrence": 2,
+   "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/body_group.sc",
+   "warnings": []
+  },
+  {
+   "bodies": [
+    "RollHousing",
+    "RollRetainer",
+    "RS02",
+    "Carrier",
+    "RS02 (2)",
+    "ThighInner",
+    "KneeStatorRing",
+    "ThighOuter",
+    "RS02 (3)",
+    "InputCrank",
+    "Pushrod",
+    "ShinInner",
+    "ShinOuter",
+    "Foot"
+   ],
+   "component": 4,
+   "created_bodies": [
+    "RollHousing",
+    "RollRetainer",
+    "RS02",
+    "Carrier",
+    "RS02 (2)",
+    "ThighInner",
+    "KneeStatorRing",
+    "ThighOuter",
+    "RS02 (3)",
+    "InputCrank",
+    "Pushrod",
+    "ShinInner",
+    "ShinOuter",
+    "Foot"
+   ],
+   "feature": 6,
+   "name": "LegModule",
+   "occurrence": 5,
+   "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm_lite/leg_module.sc",
+   "warnings": []
+  },
+  {
+   "boolean_ms": 1517.687,
+   "budget_exceeded": false,
+   "budget_s": 240.0,
+   "checked": 57,
+   "count": 1,
+   "interferences": [
+    {
+     "a": "ThighOuter",
+     "a_part": {
+      "component": "LegModule",
+      "path": [
+       "LegModule:1"
+      ],
+      "path_ids": [
+       5
+      ]
+     },
+     "area_mm2": 439.3657685467554,
+     "b": "InputCrank",
+     "b_part": {
+      "component": "LegModule",
+      "path": [
+       "LegModule:1"
+      ],
+      "path_ids": [
+       5
+      ]
+     },
+     "bbox": {
+      "max": [
+       240.5699960505859,
+       150.30000000000004,
+       33.87281429069471
+      ],
+      "min": [
+       235.14999999999998,
+       131.7,
+       26.609927238131974
+      ]
+     },
+     "center": [
+      237.79701770444666,
+      140.72659124953398,
+      30.048456028018673
+     ],
+     "volume_mm3": 351.37423325455825
+    }
+   ],
+   "ms": 348.55,
+   "pairs_candidate": 133,
+   "pairs_cleared": 63,
+   "pairs_excluded": 0,
+   "pairs_intersected": 70,
+   "pairs_not_checked": 0,
+   "skipped_pairs": 0,
+   "slowest": [
+    {
+     "a": "ThighOuter",
+     "b": "InputCrank",
+     "boolean_ms": 35.496,
+     "ms": 139.907,
+     "tessellate_ms": 0.0
+    },
+    {
+     "a": "ThighInner",
+     "b": "RS02 (3)",
+     "boolean_ms": 124.912,
+     "ms": 124.916,
+     "tessellate_ms": 0.0
+    },
+    {
+     "a": "Carrier",
+     "b": "RS02 (2)",
+     "boolean_ms": 124.872,
+     "ms": 124.876,
+     "tessellate_ms": 0.0
+    },
+    {
+     "a": "PackReceiver",
+     "b": "BlockKeeper",
+     "boolean_ms": 90.531,
+     "ms": 90.551,
+     "tessellate_ms": 0.0
+    },
+    {
+     "a": "Deck",
+     "b": "Enclosure",
+     "boolean_ms": 80.053,
+     "ms": 80.056,
+     "tessellate_ms": 0.0
+    },
+    {
+     "a": "Deck",
+     "b": "PackReceiver",
+     "boolean_ms": 63.809,
+     "ms": 63.813,
+     "tessellate_ms": 0.0
+    },
+    {
+     "a": "RS02 (2)",
+     "b": "ThighInner",
+     "boolean_ms": 53.946,
+     "ms": 53.95,
+     "tessellate_ms": 0.0
+    },
+    {
+     "a": "ShinInner",
+     "b": "Foot",
+     "boolean_ms": 53.514,
+     "ms": 53.516,
+     "tessellate_ms": 0.0
+    }
+   ],
+   "tessellate_ms": 0.0,
+   "threads": 24,
+   "truncated": false,
+   "unchecked": []
+  },
+  {
+   "elapsed_ms": 695.255098,
+   "measurements": 40,
+   "pairs": [
+    {
+     "a": "RollHousing",
+     "at": 0.0,
+     "b": "EndFrame",
+     "first_contact": null,
+     "min_clearance": 0.0,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RollRetainer",
+     "at": 1.5,
+     "b": "EndFrame",
+     "first_contact": null,
+     "min_clearance": 0.5412448145433619,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RS02",
+     "at": 0.0,
+     "b": "EndFrame",
+     "first_contact": null,
+     "min_clearance": 3.5499999999999745,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "Carrier",
+     "at": 0.0,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 9.599999999999994,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RollHousing",
+     "at": 0.0,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 9.799999999999997,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RollRetainer",
+     "at": 1.5,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 10.440059880205961,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RS02 (2)",
+     "at": 1.5,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 12.80238078368676,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "Carrier",
+     "at": 0.0,
+     "b": "EndFrame",
+     "first_contact": null,
+     "min_clearance": 13.523560390504318,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RS02",
+     "at": 1.5,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 14.232631499614932,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "ThighInner",
+     "at": 0.0,
+     "b": "EndFrame",
+     "first_contact": null,
+     "min_clearance": 36.59080056019024,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    }
+   ],
+   "pairs_culled": 592,
+   "pairs_tested": 10,
+   "steps": 4
+  },
+  {
+   "occurrence": 5,
+   "pending": false,
+   "transform": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     223.4,
+     68.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "elapsed_ms": 8797.186547000001,
+   "measurements": 1092,
+   "pairs": [
+    {
+     "a": "RollHousing",
+     "at": 0.0,
+     "b": "EndFrame",
+     "first_contact": 0.0,
+     "min_clearance": 0.5412448145433619,
+     "overlap_intervals": [
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RollRetainer",
+     "at": 0.0,
+     "b": "EndFrame",
+     "first_contact": 0.0,
+     "min_clearance": 0.5412448145433619,
+     "overlap_intervals": [
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RS02",
+     "at": 32.5,
+     "b": "Floor",
+     "first_contact": null,
+     "min_clearance": 3.4999999999999716,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RS02",
+     "at": 0.0,
+     "b": "EndFrame",
+     "first_contact": null,
+     "min_clearance": 3.5499999999999745,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RollHousing",
+     "at": 22.5,
+     "b": "Floor",
+     "first_contact": null,
+     "min_clearance": 6.612089902412385,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "Carrier",
+     "at": 0.0,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 9.599999999999994,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RollHousing",
+     "at": 0.0,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 9.799999999999999,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RollRetainer",
+     "at": 0.0,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 10.440059880205961,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RS02 (2)",
+     "at": 0.0,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 12.80238078368676,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "RS02",
+     "at": 0.0,
+     "b": "HeadCradle",
+     "first_contact": null,
+     "min_clearance": 14.232631499614932,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "Carrier",
+     "at": 0.0,
+     "b": "EndFrame",
+     "first_contact": null,
+     "min_clearance": 14.543193461339687,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    },
+    {
+     "a": "ThighInner",
+     "at": 0.0,
+     "b": "EndFrame",
+     "first_contact": null,
+     "min_clearance": 37.05770123740832,
+     "overlap_intervals": [],
+     "unchecked_steps": 0
+    }
+   ],
+   "pairs_culled": 590,
+   "pairs_tested": 12,
+   "steps": 91
+  }
+ ],
+ "timings": [
+  {
+   "command": "component.insert_design",
+   "index": 0,
+   "ms": 72.445
+  },
+  {
+   "command": "component.insert_design",
+   "index": 1,
+   "ms": 45.956
+  },
+  {
+   "command": "inspect.interference",
+   "index": 2,
+   "ms": 348.66
+  },
+  {
+   "command": "inspect.sweep_clearance",
+   "index": 3,
+   "ms": 695.316
+  },
+  {
+   "command": "occurrence.move",
+   "index": 4,
+   "ms": 0.143
+  },
+  {
+   "command": "inspect.sweep_clearance",
+   "index": 5,
+   "ms": 8797.244
+  }
+ ],
+ "total_ms": 9959.806,
+ "solidcraft_version": "solidcraft-cli 0.55.0"
+}

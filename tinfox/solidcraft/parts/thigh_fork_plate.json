@@ -1,0 +1,303 @@
+{
+ "meta": {
+  "bodies": [
+   "ThighForkPlate"
+  ],
+  "mirror_y": true,
+  "material": "6061-T6 plate 5 mm (laser or waterjet cut, deburred)",
+  "process": "2D profile cut from flat stock; no machining beyond deburring; two per leg (inner and outer cheek).",
+  "setups": "Single 2D cut (straight through the 5 mm sheet); holes \u00d88.4 (M8 knee bolt) and \u00d84.5 (M4 clamp) cut in the same pass.",
+  "placement": "inner plate as built (y 49 .. 54, +Y face = inner cheek face y 54); outer plate = same part translated +39 mm in y (y 88 .. 93, -Y face = outer cheek face y 88). Captured in the thigh halves' plate pockets; clamped plate - \u00d88 x 34 tube - plate by the M4 x 45 clamp at (0, -68) and plate - \u00d812 x 34 axle sleeve - plate by the M8 knee bolt."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_pl_t",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_pl_in0",
+    "expression": "cheek_in_y1 - th_pl_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_cl_x",
+    "expression": "0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_cl_z",
+    "expression": "knee_z * 0.4000"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "th_pl_in0",
+    "name": "PlateSketch"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      "-33.1500 mm",
+      "-(knee_z * 0.5101)"
+     ],
+     [
+      "-32.9700 mm",
+      "-(knee_z * 0.3455)"
+     ],
+     [
+      "-31.6600 mm",
+      "-(knee_z * 0.3325)"
+     ],
+     [
+      "-29.9900 mm",
+      "-(knee_z * 0.3295)"
+     ],
+     [
+      "9.2300 mm",
+      "-(knee_z * 0.3294)"
+     ],
+     [
+      "10.6300 mm",
+      "-(knee_z * 0.3315)"
+     ],
+     [
+      "11.7100 mm",
+      "-(knee_z * 0.3372)"
+     ],
+     [
+      "12.2300 mm",
+      "-(knee_z * 0.3469)"
+     ],
+     [
+      "11.7400 mm",
+      "-(knee_z * 0.3567)"
+     ],
+     [
+      "-0.0200 mm",
+      "-(knee_z * 0.4488)"
+     ],
+     [
+      "-2.6500 mm",
+      "-(knee_z * 0.4739)"
+     ],
+     [
+      "-4.9500 mm",
+      "-(knee_z * 0.5031)"
+     ],
+     [
+      "-6.8400 mm",
+      "-(knee_z * 0.5452)"
+     ],
+     [
+      "-7.6900 mm",
+      "-(knee_z * 0.6283)"
+     ],
+     [
+      "-7.6600 mm",
+      "-(knee_z * 0.6838)"
+     ],
+     [
+      "-6.9500 mm",
+      "-(knee_z * 0.7216)"
+     ],
+     [
+      "-4.9800 mm",
+      "-(knee_z * 0.7675)"
+     ],
+     [
+      "-1.5800 mm",
+      "-(knee_z * 0.8191)"
+     ],
+     [
+      "4.7200 mm",
+      "-(knee_z * 0.8845)"
+     ],
+     [
+      "6.3200 mm",
+      "-(knee_z * 0.8930)"
+     ],
+     [
+      "11.7800 mm",
+      "-(knee_z * 0.9124)"
+     ],
+     [
+      "15.1100 mm",
+      "-(knee_z * 0.9323)"
+     ],
+     [
+      "17.1500 mm",
+      "-(knee_z * 0.9524)"
+     ],
+     [
+      "18.5700 mm",
+      "-(knee_z * 0.9770)"
+     ],
+     [
+      "18.8100 mm",
+      "-(knee_z * 1.0148)"
+     ],
+     [
+      "18.0500 mm",
+      "-(knee_z * 1.0346)"
+     ],
+     [
+      "16.7200 mm",
+      "-(knee_z * 1.0527)"
+     ],
+     [
+      "12.7200 mm",
+      "-(knee_z * 1.0828)"
+     ],
+     [
+      "9.9800 mm",
+      "-(knee_z * 1.0949)"
+     ],
+     [
+      "6.8900 mm",
+      "-(knee_z * 1.1040)"
+     ],
+     [
+      "3.5500 mm",
+      "-(knee_z * 1.1096)"
+     ],
+     [
+      "-0.4800 mm",
+      "-(knee_z * 1.1116)"
+     ],
+     [
+      "-3.9600 mm",
+      "-(knee_z * 1.1092)"
+     ],
+     [
+      "-7.9800 mm",
+      "-(knee_z * 1.1012)"
+     ],
+     [
+      "-11.5000 mm",
+      "-(knee_z * 1.0888)"
+     ],
+     [
+      "-13.9400 mm",
+      "-(knee_z * 1.0757)"
+     ],
+     [
+      "-16.1700 mm",
+      "-(knee_z * 1.0585)"
+     ],
+     [
+      "-17.6600 mm",
+      "-(knee_z * 1.0408)"
+     ],
+     [
+      "-18.7900 mm",
+      "-(knee_z * 1.0154)"
+     ],
+     [
+      "-18.9000 mm",
+      "-(knee_z * 0.9906)"
+     ],
+     [
+      "-17.9800 mm",
+      "-(knee_z * 0.9644)"
+     ],
+     [
+      "-15.9200 mm",
+      "-(knee_z * 0.9333)"
+     ],
+     [
+      "-15.8800 mm",
+      "-(knee_z * 0.9119)"
+     ],
+     [
+      "-25.1800 mm",
+      "-(knee_z * 0.7722)"
+     ],
+     [
+      "-28.5500 mm",
+      "-(knee_z * 0.7122)"
+     ],
+     [
+      "-30.5100 mm",
+      "-(knee_z * 0.6456)"
+     ]
+    ],
+    "periodic": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "th_pl_t",
+    "operation": "new",
+    "body_name": "ThighForkPlate",
+    "name": "Plate"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8.4 mm",
+    "base": [
+     "0 mm",
+     "th_pl_in0 - 1 mm",
+     "knee_z"
+    ],
+    "height": "th_pl_t + 2 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "KneeHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "4.5 mm",
+    "base": [
+     "th_cl_x",
+     "th_pl_in0 - 1 mm",
+     "th_cl_z"
+    ],
+    "height": "th_pl_t + 2 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ClampHole"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "ThighForkPlate"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ThighForkPlate"
+    ],
+    "color": "#b8bcc2"
+   }
+  }
+ ]
+}

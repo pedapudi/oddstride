@@ -1,0 +1,1640 @@
+{
+ "commands": [
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/body_group.sc",
+    "name": "Body"
+   }
+  },
+  {
+   "command": "occurrence.ground",
+   "params": {
+    "occurrence": "Body:1",
+    "grounded": true
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/roll_fixed.sc",
+    "name": "FL_rollfixed",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/carrier_group.sc",
+    "name": "FL_carrier",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/thigh_group.sc",
+    "name": "FL_thigh",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/crank_group.sc",
+    "name": "FL_crank",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/rod_group.sc",
+    "name": "FL_rod",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/shin_group.sc",
+    "name": "FL_shin",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "joint.rigid_group",
+   "params": {
+    "occurrences": [
+     "Body:1",
+     "FL_rollfixed:1"
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FL_roll",
+    "flip": true,
+    "a": {
+     "occurrence": "FL_rollfixed",
+     "point": [
+      155.45,
+      68,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FL_carrier",
+     "point": [
+      155.45,
+      68,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "limits": [
+     [
+      -62,
+      62
+     ]
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FL_hip",
+    "flip": true,
+    "a": {
+     "occurrence": "FL_carrier",
+     "point": [
+      221.9,
+      68,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FL_thigh",
+     "point": [
+      221.9,
+      68,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "limits": [
+     [
+      -90,
+      200
+     ]
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FL_knee",
+    "flip": true,
+    "a": {
+     "occurrence": "FL_thigh",
+     "point": [
+      221.9,
+      139,
+      -170.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FL_shin",
+     "point": [
+      221.9,
+      139,
+      -170.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FL_crank",
+    "flip": true,
+    "a": {
+     "occurrence": "FL_thigh",
+     "point": [
+      221.9,
+      125.4,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FL_crank",
+     "point": [
+      221.9,
+      125.4,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FL_crankpin",
+    "flip": true,
+    "a": {
+     "occurrence": "FL_crank",
+     "point": [
+      227.72152734289728,
+      141,
+      27.388132820546556
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FL_rod",
+     "point": [
+      227.72152734289728,
+      141,
+      27.388132820546556
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FL_rodpin",
+    "flip": true,
+    "a": {
+     "occurrence": "FL_rod",
+     "point": [
+      227.72152734289728,
+      141,
+      -142.61186717945344
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FL_shin",
+     "point": [
+      227.72152734289728,
+      141,
+      -142.61186717945344
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "FL_roll",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "FL_hip",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "FL_knee",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/roll_fixed.sc",
+    "name": "FR_rollfixed",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     -1.0,
+     -0.0,
+     -68,
+     0,
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/carrier_group.sc",
+    "name": "FR_carrier",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     -1.0,
+     -0.0,
+     -68,
+     0,
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/thigh_group_R.sc",
+    "name": "FR_thigh",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/crank_group_R.sc",
+    "name": "FR_crank",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/rod_group_R.sc",
+    "name": "FR_rod",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/shin_group_R.sc",
+    "name": "FR_shin",
+    "matrix": [
+     1,
+     0,
+     0,
+     221.9,
+     0,
+     1,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "joint.rigid_group",
+   "params": {
+    "occurrences": [
+     "Body:1",
+     "FR_rollfixed:1"
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FR_roll",
+    "flip": true,
+    "a": {
+     "occurrence": "FR_rollfixed",
+     "point": [
+      155.45,
+      -68,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FR_carrier",
+     "point": [
+      155.45,
+      -68,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "limits": [
+     [
+      -62,
+      62
+     ]
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FR_hip",
+    "flip": true,
+    "a": {
+     "occurrence": "FR_carrier",
+     "point": [
+      221.9,
+      -68,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FR_thigh",
+     "point": [
+      221.9,
+      -68,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "limits": [
+     [
+      -90,
+      200
+     ]
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FR_knee",
+    "flip": true,
+    "a": {
+     "occurrence": "FR_thigh",
+     "point": [
+      221.9,
+      -139,
+      -170.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FR_shin",
+     "point": [
+      221.9,
+      -139,
+      -170.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FR_crank",
+    "flip": true,
+    "a": {
+     "occurrence": "FR_thigh",
+     "point": [
+      221.9,
+      -125.4,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FR_crank",
+     "point": [
+      221.9,
+      -125.4,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FR_crankpin",
+    "flip": true,
+    "a": {
+     "occurrence": "FR_crank",
+     "point": [
+      227.72152734289728,
+      -141,
+      27.388132820546556
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FR_rod",
+     "point": [
+      227.72152734289728,
+      -141,
+      27.388132820546556
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "FR_rodpin",
+    "flip": true,
+    "a": {
+     "occurrence": "FR_rod",
+     "point": [
+      227.72152734289728,
+      -141,
+      -142.61186717945344
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "FR_shin",
+     "point": [
+      227.72152734289728,
+      -141,
+      -142.61186717945344
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "FR_roll",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "FR_hip",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "FR_knee",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/roll_fixed.sc",
+    "name": "RL_rollfixed",
+    "matrix": [
+     -1.0,
+     0,
+     0.0,
+     -221.9,
+     0,
+     1,
+     0,
+     68,
+     -0.0,
+     0,
+     -1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/carrier_group.sc",
+    "name": "RL_carrier",
+    "matrix": [
+     -1.0,
+     0,
+     0.0,
+     -221.9,
+     0,
+     1,
+     0,
+     68,
+     -0.0,
+     0,
+     -1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/thigh_group.sc",
+    "name": "RL_thigh",
+    "matrix": [
+     1,
+     0,
+     0,
+     -221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/crank_group.sc",
+    "name": "RL_crank",
+    "matrix": [
+     1,
+     0,
+     0,
+     -221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/rod_group.sc",
+    "name": "RL_rod",
+    "matrix": [
+     1,
+     0,
+     0,
+     -221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/shin_group.sc",
+    "name": "RL_shin",
+    "matrix": [
+     1,
+     0,
+     0,
+     -221.9,
+     0,
+     1,
+     0,
+     68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "joint.rigid_group",
+   "params": {
+    "occurrences": [
+     "Body:1",
+     "RL_rollfixed:1"
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RL_roll",
+    "flip": true,
+    "a": {
+     "occurrence": "RL_rollfixed",
+     "point": [
+      -155.45,
+      68,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RL_carrier",
+     "point": [
+      -155.45,
+      68,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "limits": [
+     [
+      -62,
+      62
+     ]
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RL_hip",
+    "flip": true,
+    "a": {
+     "occurrence": "RL_carrier",
+     "point": [
+      -221.9,
+      68,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RL_thigh",
+     "point": [
+      -221.9,
+      68,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "limits": [
+     [
+      -30,
+      260
+     ]
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RL_knee",
+    "flip": true,
+    "a": {
+     "occurrence": "RL_thigh",
+     "point": [
+      -221.9,
+      139,
+      -170.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RL_shin",
+     "point": [
+      -221.9,
+      139,
+      -170.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RL_crank",
+    "flip": true,
+    "a": {
+     "occurrence": "RL_thigh",
+     "point": [
+      -221.9,
+      125.4,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RL_crank",
+     "point": [
+      -221.9,
+      125.4,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RL_crankpin",
+    "flip": true,
+    "a": {
+     "occurrence": "RL_crank",
+     "point": [
+      -216.07847265710274,
+      141,
+      27.388132820546556
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RL_rod",
+     "point": [
+      -216.07847265710274,
+      141,
+      27.388132820546556
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RL_rodpin",
+    "flip": true,
+    "a": {
+     "occurrence": "RL_rod",
+     "point": [
+      -216.07847265710274,
+      141,
+      -142.61186717945344
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RL_shin",
+     "point": [
+      -216.07847265710274,
+      141,
+      -142.61186717945344
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "RL_roll",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "RL_hip",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "RL_knee",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/roll_fixed.sc",
+    "name": "RR_rollfixed",
+    "matrix": [
+     -1.0,
+     -0.0,
+     0,
+     -221.9,
+     0.0,
+     -1.0,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/carrier_group.sc",
+    "name": "RR_carrier",
+    "matrix": [
+     -1.0,
+     -0.0,
+     0,
+     -221.9,
+     0.0,
+     -1.0,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/thigh_group_R.sc",
+    "name": "RR_thigh",
+    "matrix": [
+     1,
+     0,
+     0,
+     -221.9,
+     0,
+     1,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/crank_group_R.sc",
+    "name": "RR_crank",
+    "matrix": [
+     1,
+     0,
+     0,
+     -221.9,
+     0,
+     1,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/rod_group_R.sc",
+    "name": "RR_rod",
+    "matrix": [
+     1,
+     0,
+     0,
+     -221.9,
+     0,
+     1,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm/shin_group_R.sc",
+    "name": "RR_shin",
+    "matrix": [
+     1,
+     0,
+     0,
+     -221.9,
+     0,
+     1,
+     0,
+     -68,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "joint.rigid_group",
+   "params": {
+    "occurrences": [
+     "Body:1",
+     "RR_rollfixed:1"
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RR_roll",
+    "flip": true,
+    "a": {
+     "occurrence": "RR_rollfixed",
+     "point": [
+      -155.45,
+      -68,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RR_carrier",
+     "point": [
+      -155.45,
+      -68,
+      0
+     ],
+     "z": [
+      1,
+      0,
+      0
+     ]
+    },
+    "limits": [
+     [
+      -62,
+      62
+     ]
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RR_hip",
+    "flip": true,
+    "a": {
+     "occurrence": "RR_carrier",
+     "point": [
+      -221.9,
+      -68,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RR_thigh",
+     "point": [
+      -221.9,
+      -68,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "limits": [
+     [
+      -30,
+      260
+     ]
+    ]
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RR_knee",
+    "flip": true,
+    "a": {
+     "occurrence": "RR_thigh",
+     "point": [
+      -221.9,
+      -139,
+      -170.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RR_shin",
+     "point": [
+      -221.9,
+      -139,
+      -170.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RR_crank",
+    "flip": true,
+    "a": {
+     "occurrence": "RR_thigh",
+     "point": [
+      -221.9,
+      -125.4,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RR_crank",
+     "point": [
+      -221.9,
+      -125.4,
+      0.0
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RR_crankpin",
+    "flip": true,
+    "a": {
+     "occurrence": "RR_crank",
+     "point": [
+      -216.07847265710274,
+      -141,
+      27.388132820546556
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RR_rod",
+     "point": [
+      -216.07847265710274,
+      -141,
+      27.388132820546556
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.create",
+   "params": {
+    "type": "revolute",
+    "name": "RR_rodpin",
+    "flip": true,
+    "a": {
+     "occurrence": "RR_rod",
+     "point": [
+      -216.07847265710274,
+      -141,
+      -142.61186717945344
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    },
+    "b": {
+     "occurrence": "RR_shin",
+     "point": [
+      -216.07847265710274,
+      -141,
+      -142.61186717945344
+     ],
+     "z": [
+      0,
+      1,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "RR_roll",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "RR_hip",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "joint.dynamics",
+   "params": {
+    "joint": "RR_knee",
+    "effort": 17,
+    "velocity": 43
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "FL_knee",
+    "value": -60
+   }
+  },
+  {
+   "command": "joint.limits",
+   "params": {
+    "joint": "FL_knee",
+    "min": -156,
+    "max": -48
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "FL_hip",
+    "value": 30
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "FL_roll",
+    "value": 0
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "FR_knee",
+    "value": -60
+   }
+  },
+  {
+   "command": "joint.limits",
+   "params": {
+    "joint": "FR_knee",
+    "min": -156,
+    "max": -48
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "FR_hip",
+    "value": 30
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "FR_roll",
+    "value": 0
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "RL_knee",
+    "value": -60
+   }
+  },
+  {
+   "command": "joint.limits",
+   "params": {
+    "joint": "RL_knee",
+    "min": -156,
+    "max": -48
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "RL_hip",
+    "value": 30
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "RL_roll",
+    "value": 0
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "RR_knee",
+    "value": -60
+   }
+  },
+  {
+   "command": "joint.limits",
+   "params": {
+    "joint": "RR_knee",
+    "min": -156,
+    "max": -48
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "RR_hip",
+    "value": 30
+   }
+  },
+  {
+   "command": "joint.drive",
+   "params": {
+    "joint": "RR_roll",
+    "value": 0
+   }
+  },
+  {
+   "command": "joint.list",
+   "params": {
+    "summary": true
+   }
+  }
+ ]
+}

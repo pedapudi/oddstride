@@ -1,0 +1,546 @@
+{
+ "meta": {
+  "bodies": [
+   "BayBracket"
+  ],
+  "mirror_y": false,
+  "material": "PETG-CF, modelled as PLA; dark #1e211f",
+  "process": "FDM print lying on its flat +Y face (Y -58.4: web and column backs are coplanar), 192 x 94.25 footprint, 21.6 tall; bosses, windows and M3 insert holes vertical, layers in the web plane; 6 x M3 and 2 x M4 brass heat-set inserts",
+  "setups": "Print: +Y face on the bed. CNC variant: -Y face (6 bosses \u00d88 x 3, 6 x \u00d84 through holes, R3 windows with an end mill <= \u00d86 along Y), +Z (2 x \u00d85.6 x 10 insert holes), profile from +Z.",
+  "notes": [
+   "Hangs from the deck underside: two M4 x 10 ISO 4762 from above through \u00d84.5 deck holes at (+-92, -75) into M4 heat-set inserts in the end columns.",
+   "Computer power board on the -Y face: 6 x M3 x 6 ISO 4762 into M3 heat-set inserts (hole positions assumed)."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_y0",
+    "expression": "-62.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_t",
+    "expression": "4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_boss",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_boss_d",
+    "expression": "8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_z0",
+    "expression": "floor_z + 2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_z1",
+    "expression": "deck_z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_col_x0",
+    "expression": "88 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_col_x1",
+    "expression": "96 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_col_y0",
+    "expression": "-80 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_scr_y",
+    "expression": "-75 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_ins3",
+    "expression": "4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_ins4",
+    "expression": "5.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_ins4_h",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_p_x0",
+    "expression": "-62.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_p_z0",
+    "expression": "-45 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_p_lx",
+    "expression": "115 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_win_z",
+    "expression": "36 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bb_win_r",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "Web",
+    "body_name": "BayBracket",
+    "operation": "new",
+    "corner": [
+     "-bb_col_x0",
+     "bb_y0",
+     "bb_z0"
+    ],
+    "length": "2*bb_col_x0",
+    "width": "bb_t",
+    "height": "bb_z1 - bb_z0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "ColumnP",
+    "operation": "join",
+    "targets": [
+     "BayBracket"
+    ],
+    "corner": [
+     "bb_col_x0",
+     "bb_col_y0",
+     "bb_z0"
+    ],
+    "length": "bb_col_x1 - bb_col_x0",
+    "width": "bb_y0 + bb_t - bb_col_y0",
+    "height": "bb_z1 - bb_z0"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "ColumnN",
+    "operation": "join",
+    "targets": [
+     "BayBracket"
+    ],
+    "corner": [
+     "-bb_col_x1",
+     "bb_col_y0",
+     "bb_z0"
+    ],
+    "length": "bb_col_x1 - bb_col_x0",
+    "width": "bb_y0 + bb_t - bb_col_y0",
+    "height": "bb_z1 - bb_z0"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "bb_y0 + bb_t/2",
+    "name": "WindowWSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-bb_col_x0 + 3 mm",
+     "-bb_win_z"
+    ],
+    "p1": [
+     "bb_p_x0 - 3 mm",
+     "bb_win_z"
+    ],
+    "radius": "bb_win_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "bb_t + 2 mm",
+    "direction": "symmetric",
+    "operation": "cut",
+    "name": "WindowW"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "bb_y0 + bb_t/2",
+    "name": "WindowESketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "bb_p_x0 + bb_p_lx + 3 mm",
+     "-bb_win_z"
+    ],
+    "p1": [
+     "bb_col_x0 - 3 mm",
+     "bb_win_z"
+    ],
+    "radius": "bb_win_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "bb_t + 2 mm",
+    "direction": "symmetric",
+    "operation": "cut",
+    "name": "WindowE"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Boss1",
+    "operation": "join",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_boss_d",
+    "height": "bb_boss",
+    "base": [
+     "bb_p_x0 + 4 mm",
+     "bb_y0 - bb_boss",
+     "bb_p_z0 + 4 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Ins1",
+    "operation": "cut",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_ins3",
+    "height": "bb_boss + bb_t + 2 mm",
+    "base": [
+     "bb_p_x0 + 4 mm",
+     "bb_y0 - bb_boss - 1 mm",
+     "bb_p_z0 + 4 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Boss2",
+    "operation": "join",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_boss_d",
+    "height": "bb_boss",
+    "base": [
+     "bb_p_x0 + 111 mm",
+     "bb_y0 - bb_boss",
+     "bb_p_z0 + 4 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Ins2",
+    "operation": "cut",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_ins3",
+    "height": "bb_boss + bb_t + 2 mm",
+    "base": [
+     "bb_p_x0 + 111 mm",
+     "bb_y0 - bb_boss - 1 mm",
+     "bb_p_z0 + 4 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Boss3",
+    "operation": "join",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_boss_d",
+    "height": "bb_boss",
+    "base": [
+     "bb_p_x0 + 4 mm",
+     "bb_y0 - bb_boss",
+     "bb_p_z0 + 86 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Ins3",
+    "operation": "cut",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_ins3",
+    "height": "bb_boss + bb_t + 2 mm",
+    "base": [
+     "bb_p_x0 + 4 mm",
+     "bb_y0 - bb_boss - 1 mm",
+     "bb_p_z0 + 86 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Boss4",
+    "operation": "join",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_boss_d",
+    "height": "bb_boss",
+    "base": [
+     "bb_p_x0 + 111 mm",
+     "bb_y0 - bb_boss",
+     "bb_p_z0 + 86 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Ins4",
+    "operation": "cut",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_ins3",
+    "height": "bb_boss + bb_t + 2 mm",
+    "base": [
+     "bb_p_x0 + 111 mm",
+     "bb_y0 - bb_boss - 1 mm",
+     "bb_p_z0 + 86 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Boss5",
+    "operation": "join",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_boss_d",
+    "height": "bb_boss",
+    "base": [
+     "bb_p_x0 + 104 mm",
+     "bb_y0 - bb_boss",
+     "bb_p_z0 + 30 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Ins5",
+    "operation": "cut",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_ins3",
+    "height": "bb_boss + bb_t + 2 mm",
+    "base": [
+     "bb_p_x0 + 104 mm",
+     "bb_y0 - bb_boss - 1 mm",
+     "bb_p_z0 + 30 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Boss6",
+    "operation": "join",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_boss_d",
+    "height": "bb_boss",
+    "base": [
+     "bb_p_x0 + 104 mm",
+     "bb_y0 - bb_boss",
+     "bb_p_z0 + 60 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Ins6",
+    "operation": "cut",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_ins3",
+    "height": "bb_boss + bb_t + 2 mm",
+    "base": [
+     "bb_p_x0 + 104 mm",
+     "bb_y0 - bb_boss - 1 mm",
+     "bb_p_z0 + 60 mm"
+    ],
+    "axis": "Y"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "InsTopP",
+    "operation": "cut",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_ins4",
+    "height": "bb_ins4_h + 1 mm",
+    "base": [
+     "(bb_col_x0 + bb_col_x1)/2",
+     "bb_scr_y",
+     "bb_z1 - bb_ins4_h"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "InsTopN",
+    "operation": "cut",
+    "targets": [
+     "BayBracket"
+    ],
+    "diameter": "bb_ins4",
+    "height": "bb_ins4_h + 1 mm",
+    "base": [
+     "-(bb_col_x0 + bb_col_x1)/2",
+     "bb_scr_y",
+     "bb_z1 - bb_ins4_h"
+    ],
+    "axis": "Z"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "BayBracket"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BayBracket"
+    ],
+    "color": "#1e211f"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "BayBracket",
+    "point": [
+     0,
+     -58.4,
+     0
+    ]
+   }
+  }
+ ]
+}

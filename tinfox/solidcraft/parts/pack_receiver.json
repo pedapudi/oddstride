@@ -1,0 +1,1873 @@
+{
+ "meta": {
+  "bodies": [
+   "PackReceiver"
+  ],
+  "mirror_y": false,
+  "material": "PETG-CF print (PLA stand-in in the model)",
+  "process": "FDM, printed upside down on the deck face (Z 49.25 on the bed): slots, lips, latch landings, cradles and fin grow away from the bed; lips overhang 4.25 mm, lightening and keeper pockets open at the bed. 4 walls, 30 % gyroid. 8 x M4 heat-set inserts after printing.",
+  "setups": "-Z: rail walls, lip faces, latch landings (lip-free below), nose windows, cradles, under-pockets and fin outline (end mill <= 6, R3 corners). +Y (accepted): T-slot under-lip faces along Y from the open +Y end (end mill <= 3 for the R1.5 roof and lip corners). +Z: lightening pockets, 2 board-stud recesses 7 x 4 (under deck taps C7 (-13, 0) and L4 (-64, -20)), keeper recess, flange slots (3 mm end mill; lengthen to +-17.6 for full-radius ends on a CNC variant), tab pockets, lead exits, 6 insert holes. +Y: 2 door insert holes in the fin end.",
+  "notes": [
+   "Board-stud recesses 7 x 4 deep, open at the deck face, under the M3 studs of core standoff C7 (-13, 0) and logic standoff L4 (-64, -20) (parts/board_stack.json); the other 13 studs land off the receiver."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_c",
+    "expression": "51 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_stop",
+    "expression": "-20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_head_top",
+    "expression": "floor_z + 79.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_roof",
+    "expression": "rc_head_top + 1 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_lip_top",
+    "expression": "rc_roof - 9.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_lip_bot",
+    "expression": "rc_roof - 12.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_slot_hw",
+    "expression": "23.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_lip_hw",
+    "expression": "19.25 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_wall_hw",
+    "expression": "31 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fr",
+    "expression": "1.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_pr",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_lip_len",
+    "expression": "44.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_latch",
+    "expression": "57.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_pocket_hw",
+    "expression": "28.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_cam",
+    "expression": "1.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_wall_len",
+    "expression": "rc_latch + rc_cam"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_roof_len",
+    "expression": "63.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_xo",
+    "expression": "rc_c + rc_wall_hw"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_yb",
+    "expression": "-41 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_blade_drop",
+    "expression": "3.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fl_top",
+    "expression": "rc_roof - rc_blade_drop + 6.13 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fl_bot",
+    "expression": "rc_fl_top - 28 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fl_y0",
+    "expression": "rc_stop - 3.95 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fl_t",
+    "expression": "3.35 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fl_hw",
+    "expression": "16.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_cr_w",
+    "expression": "2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_nose_hw",
+    "expression": "13.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_nose_top",
+    "expression": "rc_fl_top - 3.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_tab_hw",
+    "expression": "13.95 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_tab_floor",
+    "expression": "rc_fl_top - 17.1 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_saddle_y",
+    "expression": "rc_stop - 16.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_saddle_top",
+    "expression": "rc_tab_floor + 3.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_kp_hx",
+    "expression": "80.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_kp_y1",
+    "expression": "rc_fl_y0 + 1.65 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_kp_z",
+    "expression": "41 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_ins_d",
+    "expression": "5.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_ins_h",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_ks_y",
+    "expression": "-32 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_ks_x",
+    "expression": "74 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_rs_y",
+    "expression": "rc_stop + 56 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fin_hw",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fin_y0",
+    "expression": "24 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fin_y1",
+    "expression": "96.1 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fin_z0",
+    "expression": "-14 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_fs_y",
+    "expression": "85 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_ds_z1",
+    "expression": "32 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_ds_z2",
+    "expression": "-8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_lt_z",
+    "expression": "rc_roof + 4 mm"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(rc_xo) - (-rc_xo)",
+    "width": "(rc_stop + rc_roof_len) - (rc_yb)",
+    "height": "(deck_z) - (rc_roof)",
+    "center": [
+     "((-rc_xo) + (rc_xo))/2",
+     "((rc_yb) + (rc_stop + rc_roof_len))/2",
+     "((rc_roof) + (deck_z))/2"
+    ],
+    "operation": "new",
+    "name": "Plate",
+    "body_name": "PackReceiver"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(rc_xo) - (-rc_xo)",
+    "width": "(rc_stop) - (rc_yb)",
+    "height": "(rc_roof) - (rc_lip_bot)",
+    "center": [
+     "((-rc_xo) + (rc_xo))/2",
+     "((rc_yb) + (rc_stop))/2",
+     "((rc_lip_bot) + (rc_roof))/2"
+    ],
+    "operation": "join",
+    "name": "BlockZone"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "rc_stop",
+    "name": "WallSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rc_c + (rc_slot_hw)",
+      "-rc_lip_bot"
+     ],
+     [
+      "rc_c + (rc_wall_hw)",
+      "-rc_lip_bot"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l1.end",
+     [
+      "rc_c + (rc_wall_hw)",
+      "-rc_roof"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l2.end",
+     [
+      "rc_c + (rc_slot_hw - rc_fr)",
+      "-rc_roof"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "rc_c + (rc_slot_hw - rc_fr)",
+     "rc_fr - rc_roof"
+    ],
+    "start": "l3.end",
+    "end": [
+     "rc_c + (rc_slot_hw)",
+     "rc_fr - rc_roof"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     "l1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rc_c - (rc_slot_hw)",
+      "-rc_lip_bot"
+     ],
+     [
+      "rc_c - (rc_wall_hw)",
+      "-rc_lip_bot"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l5.end",
+     [
+      "rc_c - (rc_wall_hw)",
+      "-rc_roof"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l6.end",
+     [
+      "rc_c - (rc_slot_hw - rc_fr)",
+      "-rc_roof"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "rc_c - (rc_slot_hw - rc_fr)",
+     "rc_fr - rc_roof"
+    ],
+    "start": "l7.end",
+    "end": [
+     "rc_c - (rc_slot_hw)",
+     "rc_fr - rc_roof"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     "l5.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-rc_c) + (rc_slot_hw)",
+      "-rc_lip_bot"
+     ],
+     [
+      "(-rc_c) + (rc_wall_hw)",
+      "-rc_lip_bot"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l9.end",
+     [
+      "(-rc_c) + (rc_wall_hw)",
+      "-rc_roof"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l10.end",
+     [
+      "(-rc_c) + (rc_slot_hw - rc_fr)",
+      "-rc_roof"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(-rc_c) + (rc_slot_hw - rc_fr)",
+     "rc_fr - rc_roof"
+    ],
+    "start": "l11.end",
+    "end": [
+     "(-rc_c) + (rc_slot_hw)",
+     "rc_fr - rc_roof"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     "l9.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-rc_c) - (rc_slot_hw)",
+      "-rc_lip_bot"
+     ],
+     [
+      "(-rc_c) - (rc_wall_hw)",
+      "-rc_lip_bot"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l13.end",
+     [
+      "(-rc_c) - (rc_wall_hw)",
+      "-rc_roof"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l14.end",
+     [
+      "(-rc_c) - (rc_slot_hw - rc_fr)",
+      "-rc_roof"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(-rc_c) - (rc_slot_hw - rc_fr)",
+     "rc_fr - rc_roof"
+    ],
+    "start": "l15.end",
+    "end": [
+     "(-rc_c) - (rc_slot_hw)",
+     "rc_fr - rc_roof"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a4.end",
+     "l13.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "rc_wall_len",
+    "operation": "join",
+    "name": "Walls"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "rc_stop",
+    "name": "LipSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rc_c + (rc_lip_hw)",
+      "-rc_lip_bot"
+     ],
+     [
+      "rc_c + (rc_slot_hw)",
+      "-rc_lip_bot"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l1.end",
+     [
+      "rc_c + (rc_slot_hw)",
+      "-(rc_lip_top + rc_fr)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "rc_c + (rc_slot_hw - rc_fr)",
+     "-(rc_lip_top + rc_fr)"
+    ],
+    "start": "l2.end",
+    "end": [
+     "rc_c + (rc_slot_hw - rc_fr)",
+     "-rc_lip_top"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "rc_c + (rc_lip_hw)",
+      "-rc_lip_top"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l3.end",
+     "l1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rc_c - (rc_lip_hw)",
+      "-rc_lip_bot"
+     ],
+     [
+      "rc_c - (rc_slot_hw)",
+      "-rc_lip_bot"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l5.end",
+     [
+      "rc_c - (rc_slot_hw)",
+      "-(rc_lip_top + rc_fr)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "rc_c - (rc_slot_hw - rc_fr)",
+     "-(rc_lip_top + rc_fr)"
+    ],
+    "start": "l6.end",
+    "end": [
+     "rc_c - (rc_slot_hw - rc_fr)",
+     "-rc_lip_top"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "rc_c - (rc_lip_hw)",
+      "-rc_lip_top"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l7.end",
+     "l5.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-rc_c) + (rc_lip_hw)",
+      "-rc_lip_bot"
+     ],
+     [
+      "(-rc_c) + (rc_slot_hw)",
+      "-rc_lip_bot"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l9.end",
+     [
+      "(-rc_c) + (rc_slot_hw)",
+      "-(rc_lip_top + rc_fr)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(-rc_c) + (rc_slot_hw - rc_fr)",
+     "-(rc_lip_top + rc_fr)"
+    ],
+    "start": "l10.end",
+    "end": [
+     "(-rc_c) + (rc_slot_hw - rc_fr)",
+     "-rc_lip_top"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "(-rc_c) + (rc_lip_hw)",
+      "-rc_lip_top"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l11.end",
+     "l9.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-rc_c) - (rc_lip_hw)",
+      "-rc_lip_bot"
+     ],
+     [
+      "(-rc_c) - (rc_slot_hw)",
+      "-rc_lip_bot"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l13.end",
+     [
+      "(-rc_c) - (rc_slot_hw)",
+      "-(rc_lip_top + rc_fr)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(-rc_c) - (rc_slot_hw - rc_fr)",
+     "-(rc_lip_top + rc_fr)"
+    ],
+    "start": "l14.end",
+    "end": [
+     "(-rc_c) - (rc_slot_hw - rc_fr)",
+     "-rc_lip_top"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a4.end",
+     [
+      "(-rc_c) - (rc_lip_hw)",
+      "-rc_lip_top"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l15.end",
+     "l13.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "rc_lip_len",
+    "operation": "join",
+    "name": "Lips"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "rc_lip_bot - 0.5 mm",
+    "name": "LatchSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rc_c + (rc_slot_hw - rc_fr - 0.1 mm)",
+      "rc_stop + rc_lip_len"
+     ],
+     [
+      "rc_c + (rc_pocket_hw - rc_pr)",
+      "rc_stop + rc_lip_len"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "rc_c + (rc_pocket_hw - rc_pr)",
+     "rc_stop + rc_lip_len + rc_pr"
+    ],
+    "start": "l1.end",
+    "end": [
+     "rc_c + (rc_pocket_hw)",
+     "rc_stop + rc_lip_len + rc_pr"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "rc_c + (rc_pocket_hw)",
+      "rc_stop + rc_latch"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l2.end",
+     [
+      "rc_c + (rc_pocket_hw - rc_cam)",
+      "rc_stop + rc_latch + rc_cam"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l3.end",
+     [
+      "rc_c + (rc_pocket_hw - rc_cam)",
+      "rc_stop + rc_latch + rc_cam + 0.5 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l4.end",
+     [
+      "rc_c + (rc_slot_hw - rc_fr - 0.1 mm)",
+      "rc_stop + rc_latch + rc_cam + 0.5 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l5.end",
+     "l1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rc_c - (rc_slot_hw - rc_fr - 0.1 mm)",
+      "rc_stop + rc_lip_len"
+     ],
+     [
+      "rc_c - (rc_pocket_hw - rc_pr)",
+      "rc_stop + rc_lip_len"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "rc_c - (rc_pocket_hw - rc_pr)",
+     "rc_stop + rc_lip_len + rc_pr"
+    ],
+    "start": "l7.end",
+    "end": [
+     "rc_c - (rc_pocket_hw)",
+     "rc_stop + rc_lip_len + rc_pr"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "rc_c - (rc_pocket_hw)",
+      "rc_stop + rc_latch"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l8.end",
+     [
+      "rc_c - (rc_pocket_hw - rc_cam)",
+      "rc_stop + rc_latch + rc_cam"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l9.end",
+     [
+      "rc_c - (rc_pocket_hw - rc_cam)",
+      "rc_stop + rc_latch + rc_cam + 0.5 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l10.end",
+     [
+      "rc_c - (rc_slot_hw - rc_fr - 0.1 mm)",
+      "rc_stop + rc_latch + rc_cam + 0.5 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l11.end",
+     "l7.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-rc_c) + (rc_slot_hw - rc_fr - 0.1 mm)",
+      "rc_stop + rc_lip_len"
+     ],
+     [
+      "(-rc_c) + (rc_pocket_hw - rc_pr)",
+      "rc_stop + rc_lip_len"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(-rc_c) + (rc_pocket_hw - rc_pr)",
+     "rc_stop + rc_lip_len + rc_pr"
+    ],
+    "start": "l13.end",
+    "end": [
+     "(-rc_c) + (rc_pocket_hw)",
+     "rc_stop + rc_lip_len + rc_pr"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "(-rc_c) + (rc_pocket_hw)",
+      "rc_stop + rc_latch"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l14.end",
+     [
+      "(-rc_c) + (rc_pocket_hw - rc_cam)",
+      "rc_stop + rc_latch + rc_cam"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l15.end",
+     [
+      "(-rc_c) + (rc_pocket_hw - rc_cam)",
+      "rc_stop + rc_latch + rc_cam + 0.5 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l16.end",
+     [
+      "(-rc_c) + (rc_slot_hw - rc_fr - 0.1 mm)",
+      "rc_stop + rc_latch + rc_cam + 0.5 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l17.end",
+     "l13.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(-rc_c) - (rc_slot_hw - rc_fr - 0.1 mm)",
+      "rc_stop + rc_lip_len"
+     ],
+     [
+      "(-rc_c) - (rc_pocket_hw - rc_pr)",
+      "rc_stop + rc_lip_len"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(-rc_c) - (rc_pocket_hw - rc_pr)",
+     "rc_stop + rc_lip_len + rc_pr"
+    ],
+    "start": "l19.end",
+    "end": [
+     "(-rc_c) - (rc_pocket_hw)",
+     "rc_stop + rc_lip_len + rc_pr"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a4.end",
+     [
+      "(-rc_c) - (rc_pocket_hw)",
+      "rc_stop + rc_latch"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l20.end",
+     [
+      "(-rc_c) - (rc_pocket_hw - rc_cam)",
+      "rc_stop + rc_latch + rc_cam"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l21.end",
+     [
+      "(-rc_c) - (rc_pocket_hw - rc_cam)",
+      "rc_stop + rc_latch + rc_cam + 0.5 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l22.end",
+     [
+      "(-rc_c) - (rc_slot_hw - rc_fr - 0.1 mm)",
+      "rc_stop + rc_latch + rc_cam + 0.5 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "l23.end",
+     "l19.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "rc_roof - rc_lip_bot + 0.5 mm",
+    "operation": "cut",
+    "name": "LatchLandings"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(rc_c + (rc_nose_hw)) - (rc_c - (rc_nose_hw))",
+    "width": "(rc_stop + 0.5 mm) - (rc_fl_y0 - 0.5 mm)",
+    "height": "(rc_nose_top) - (rc_lip_bot - 1 mm)",
+    "center": [
+     "((rc_c - (rc_nose_hw)) + (rc_c + (rc_nose_hw)))/2",
+     "((rc_fl_y0 - 0.5 mm) + (rc_stop + 0.5 mm))/2",
+     "((rc_lip_bot - 1 mm) + (rc_nose_top))/2"
+    ],
+    "operation": "cut",
+    "name": "NoseWindowR",
+    "targets": [
+     "PackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(rc_c + (rc_fl_hw + rc_cr_w)) - (rc_c - (rc_fl_hw + rc_cr_w))",
+    "width": "(rc_fl_y0) - (rc_fl_y0 - rc_fl_t - rc_cr_w)",
+    "height": "(rc_lip_bot) - (rc_fl_bot - 0.2 mm - rc_cr_w)",
+    "center": [
+     "((rc_c - (rc_fl_hw + rc_cr_w)) + (rc_c + (rc_fl_hw + rc_cr_w)))/2",
+     "((rc_fl_y0 - rc_fl_t - rc_cr_w) + (rc_fl_y0))/2",
+     "((rc_fl_bot - 0.2 mm - rc_cr_w) + (rc_lip_bot))/2"
+    ],
+    "operation": "join",
+    "name": "CradleR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(rc_c + (rc_tab_hw + 2 mm)) - (rc_c - (rc_tab_hw + 2 mm))",
+    "width": "(rc_saddle_y) - (rc_yb)",
+    "height": "(rc_lip_bot) - (rc_saddle_top - 7.5 mm)",
+    "center": [
+     "((rc_c - (rc_tab_hw + 2 mm)) + (rc_c + (rc_tab_hw + 2 mm)))/2",
+     "((rc_yb) + (rc_saddle_y))/2",
+     "((rc_saddle_top - 7.5 mm) + (rc_lip_bot))/2"
+    ],
+    "operation": "join",
+    "name": "SaddleR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(rc_c + (rc_fl_hw)) - (rc_c - (rc_fl_hw))",
+    "width": "(rc_fl_y0) - (rc_fl_y0 - rc_fl_t)",
+    "height": "(deck_z + 1 mm) - (rc_fl_bot - 0.2 mm)",
+    "center": [
+     "((rc_c - (rc_fl_hw)) + (rc_c + (rc_fl_hw)))/2",
+     "((rc_fl_y0 - rc_fl_t) + (rc_fl_y0))/2",
+     "((rc_fl_bot - 0.2 mm) + (deck_z + 1 mm))/2"
+    ],
+    "operation": "cut",
+    "name": "FlangeSlotR",
+    "targets": [
+     "PackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(rc_c + (rc_tab_hw)) - (rc_c - (rc_tab_hw))",
+    "width": "(rc_fl_y0 - rc_fl_t) - (rc_saddle_y)",
+    "height": "(deck_z + 1 mm) - (rc_tab_floor)",
+    "center": [
+     "((rc_c - (rc_tab_hw)) + (rc_c + (rc_tab_hw)))/2",
+     "((rc_saddle_y) + (rc_fl_y0 - rc_fl_t))/2",
+     "((rc_tab_floor) + (deck_z + 1 mm))/2"
+    ],
+    "operation": "cut",
+    "name": "TabPocketR",
+    "targets": [
+     "PackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(rc_c + (rc_tab_hw)) - (rc_c - (rc_tab_hw))",
+    "width": "(rc_saddle_y) - (rc_yb - 1 mm)",
+    "height": "(deck_z + 1 mm) - (rc_saddle_top)",
+    "center": [
+     "((rc_c - (rc_tab_hw)) + (rc_c + (rc_tab_hw)))/2",
+     "((rc_yb - 1 mm) + (rc_saddle_y))/2",
+     "((rc_saddle_top) + (deck_z + 1 mm))/2"
+    ],
+    "operation": "cut",
+    "name": "LeadExitR",
+    "targets": [
+     "PackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-rc_c) + (rc_nose_hw)) - ((-rc_c) - (rc_nose_hw))",
+    "width": "(rc_stop + 0.5 mm) - (rc_fl_y0 - 0.5 mm)",
+    "height": "(rc_nose_top) - (rc_lip_bot - 1 mm)",
+    "center": [
+     "(((-rc_c) - (rc_nose_hw)) + ((-rc_c) + (rc_nose_hw)))/2",
+     "((rc_fl_y0 - 0.5 mm) + (rc_stop + 0.5 mm))/2",
+     "((rc_lip_bot - 1 mm) + (rc_nose_top))/2"
+    ],
+    "operation": "cut",
+    "name": "NoseWindowL",
+    "targets": [
+     "PackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-rc_c) + (rc_fl_hw + rc_cr_w)) - ((-rc_c) - (rc_fl_hw + rc_cr_w))",
+    "width": "(rc_fl_y0) - (rc_fl_y0 - rc_fl_t - rc_cr_w)",
+    "height": "(rc_lip_bot) - (rc_fl_bot - 0.2 mm - rc_cr_w)",
+    "center": [
+     "(((-rc_c) - (rc_fl_hw + rc_cr_w)) + ((-rc_c) + (rc_fl_hw + rc_cr_w)))/2",
+     "((rc_fl_y0 - rc_fl_t - rc_cr_w) + (rc_fl_y0))/2",
+     "((rc_fl_bot - 0.2 mm - rc_cr_w) + (rc_lip_bot))/2"
+    ],
+    "operation": "join",
+    "name": "CradleL"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-rc_c) + (rc_tab_hw + 2 mm)) - ((-rc_c) - (rc_tab_hw + 2 mm))",
+    "width": "(rc_saddle_y) - (rc_yb)",
+    "height": "(rc_lip_bot) - (rc_saddle_top - 7.5 mm)",
+    "center": [
+     "(((-rc_c) - (rc_tab_hw + 2 mm)) + ((-rc_c) + (rc_tab_hw + 2 mm)))/2",
+     "((rc_yb) + (rc_saddle_y))/2",
+     "((rc_saddle_top - 7.5 mm) + (rc_lip_bot))/2"
+    ],
+    "operation": "join",
+    "name": "SaddleL"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-rc_c) + (rc_fl_hw)) - ((-rc_c) - (rc_fl_hw))",
+    "width": "(rc_fl_y0) - (rc_fl_y0 - rc_fl_t)",
+    "height": "(deck_z + 1 mm) - (rc_fl_bot - 0.2 mm)",
+    "center": [
+     "(((-rc_c) - (rc_fl_hw)) + ((-rc_c) + (rc_fl_hw)))/2",
+     "((rc_fl_y0 - rc_fl_t) + (rc_fl_y0))/2",
+     "((rc_fl_bot - 0.2 mm) + (deck_z + 1 mm))/2"
+    ],
+    "operation": "cut",
+    "name": "FlangeSlotL",
+    "targets": [
+     "PackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-rc_c) + (rc_tab_hw)) - ((-rc_c) - (rc_tab_hw))",
+    "width": "(rc_fl_y0 - rc_fl_t) - (rc_saddle_y)",
+    "height": "(deck_z + 1 mm) - (rc_tab_floor)",
+    "center": [
+     "(((-rc_c) - (rc_tab_hw)) + ((-rc_c) + (rc_tab_hw)))/2",
+     "((rc_saddle_y) + (rc_fl_y0 - rc_fl_t))/2",
+     "((rc_tab_floor) + (deck_z + 1 mm))/2"
+    ],
+    "operation": "cut",
+    "name": "TabPocketL",
+    "targets": [
+     "PackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((-rc_c) + (rc_tab_hw)) - ((-rc_c) - (rc_tab_hw))",
+    "width": "(rc_saddle_y) - (rc_yb - 1 mm)",
+    "height": "(deck_z + 1 mm) - (rc_saddle_top)",
+    "center": [
+     "(((-rc_c) - (rc_tab_hw)) + ((-rc_c) + (rc_tab_hw)))/2",
+     "((rc_yb - 1 mm) + (rc_saddle_y))/2",
+     "((rc_saddle_top) + (deck_z + 1 mm))/2"
+    ],
+    "operation": "cut",
+    "name": "LeadExitL",
+    "targets": [
+     "PackReceiver"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "rc_kp_z",
+    "name": "KeeperRecessSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-rc_kp_hx",
+     "rc_yb - 6 mm"
+    ],
+    "p1": [
+     "rc_kp_hx",
+     "rc_kp_y1"
+    ],
+    "radius": "rc_pr"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "deck_z - rc_kp_z + 1 mm",
+    "operation": "cut",
+    "name": "KeeperRecess"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "rc_lt_z",
+    "name": "LighteningSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "rc_c - 19.5 mm",
+     "rc_stop + 4 mm"
+    ],
+    "p1": [
+     "rc_c + 19.5 mm",
+     "rc_stop + 50 mm"
+    ],
+    "radius": "5 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-rc_c - 19.5 mm",
+     "rc_stop + 4 mm"
+    ],
+    "p1": [
+     "-rc_c + 19.5 mm",
+     "rc_stop + 50 mm"
+    ],
+    "radius": "5 mm"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-13 mm",
+     "rc_stop + 4 mm"
+    ],
+    "p1": [
+     "13 mm",
+     "rc_stop + 50 mm"
+    ],
+    "radius": "5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "deck_z - rc_lt_z + 1 mm",
+    "operation": "cut",
+    "name": "Lightening"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-rc_fin_hw",
+    "name": "FinSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "closed": true,
+    "points": [
+     [
+      "rc_fin_y0",
+      "deck_z"
+     ],
+     [
+      "rc_fin_y1",
+      "deck_z"
+     ],
+     [
+      "rc_fin_y1",
+      "rc_fin_z0"
+     ],
+     [
+      "rc_fin_y1 - 20 mm",
+      "rc_fin_z0"
+     ],
+     [
+      "rc_fin_y0",
+      "rc_roof - 4.5 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "2*rc_fin_hw",
+    "operation": "join",
+    "name": "Fin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "rc_lip_bot - 1 mm",
+    "name": "UnderPocketSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "6 mm",
+     "rc_yb + 2 mm"
+    ],
+    "p1": [
+     "rc_c - rc_fl_hw - rc_cr_w - 2 mm",
+     "rc_fl_y0"
+    ],
+    "radius": "rc_pr"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-(rc_c - rc_fl_hw - rc_cr_w - 2 mm)",
+     "rc_yb + 2 mm"
+    ],
+    "p1": [
+     "-6 mm",
+     "rc_fl_y0"
+    ],
+    "radius": "rc_pr"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "rc_kp_z - 4 mm - rc_lip_bot + 1 mm",
+    "operation": "cut",
+    "name": "UnderPockets"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_ins_d",
+    "height": "rc_ins_h + 1 mm",
+    "base": [
+     "0 mm",
+     "rc_ks_y",
+     "rc_kp_z - rc_ins_h"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "InsKeeperC"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_ins_d",
+    "height": "rc_ins_h + 1 mm",
+    "base": [
+     "rc_ks_x",
+     "rc_ks_y",
+     "rc_kp_z - rc_ins_h"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "InsKeeperR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_ins_d",
+    "height": "rc_ins_h + 1 mm",
+    "base": [
+     "-rc_ks_x",
+     "rc_ks_y",
+     "rc_kp_z - rc_ins_h"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "InsKeeperL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_ins_d",
+    "height": "rc_ins_h + 1 mm",
+    "base": [
+     "rc_c",
+     "rc_rs_y",
+     "deck_z - rc_ins_h"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "InsRearR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_ins_d",
+    "height": "rc_ins_h + 1 mm",
+    "base": [
+     "-rc_c",
+     "rc_rs_y",
+     "deck_z - rc_ins_h"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "InsRearL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_ins_d",
+    "height": "rc_ins_h + 1 mm",
+    "base": [
+     "0 mm",
+     "rc_fs_y",
+     "deck_z - rc_ins_h"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "InsFinTop"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_ins_d",
+    "height": "rc_ins_h + 1 mm",
+    "base": [
+     "0 mm",
+     "rc_fin_y1 - rc_ins_h",
+     "rc_ds_z1"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "InsDoorTop"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_ins_d",
+    "height": "rc_ins_h + 1 mm",
+    "base": [
+     "0 mm",
+     "rc_fin_y1 - rc_ins_h",
+     "rc_ds_z2"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "InsDoorBot"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_stud_r_d",
+    "expression": "7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rc_stud_r_h",
+    "expression": "4 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_stud_r_d",
+    "height": "rc_stud_r_h + 1 mm",
+    "base": [
+     "-13 mm",
+     "0 mm",
+     "deck_z - rc_stud_r_h"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "StudRecessC7"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rc_stud_r_d",
+    "height": "rc_stud_r_h + 1 mm",
+    "base": [
+     "-64 mm",
+     "-20 mm",
+     "deck_z - rc_stud_r_h"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "StudRecessL4"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "PackReceiver"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PackReceiver"
+    ],
+    "color": "#1e211f"
+   }
+  }
+ ]
+}

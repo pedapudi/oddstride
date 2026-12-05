@@ -1,0 +1,65 @@
+{
+ "meta": {
+  "bodies": [
+   "Brg6201"
+  ],
+  "mirror_y": false,
+  "material": "purchased 6201-2RS envelope, 12 x 32 x 10 (sealed ring; no balls modeled), C0 3.05 kN; the knee bearing (8 per robot plus 2 spare)",
+  "setups": "purchased",
+  "purchase": "6201-2RS, 12 x 32 x 10 sealed deep-groove bearing. 8 per robot (2 per knee). In hand: 20 (covers robots 1 and 2 plus 4 spare). Still to buy: 12 for robots 3 and 4."
+ },
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "32 mm",
+    "height": "10 mm",
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "Brg6201",
+    "name": "Outer"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "12 mm",
+    "height": "(10 mm) + 2 mm",
+    "base": [
+     0,
+     0,
+     "-1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Brg6201"
+    ],
+    "name": "Bore"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Brg6201"
+    ],
+    "material": "Steel"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Brg6201"
+    ],
+    "color": "#b8bcc0"
+   }
+  }
+ ]
+}

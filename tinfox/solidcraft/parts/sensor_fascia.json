@@ -1,0 +1,880 @@
+{
+ "meta": {
+  "bodies": [
+   "SensorFascia",
+   "SensorBezel",
+   "CamL",
+   "CamR",
+   "CamCentre"
+  ],
+  "mirror_y": false,
+  "material": "PETG-CF (modelled as PLA): fascia ivory #e9e2d0, bezel dark #12201f; cameras are stand-ins",
+  "process": "Fascia: FDM with the back rim (X = hd_fx) on the bed, tree supports inside the crown (hidden face, removed through the open back); 2 x M4 heat-set inserts. Bezel: printed on its back with the rib up, supports under the curved plate, or machined.",
+  "setups": "Fascia: -X: cavity (ball end mill, R1 inner corners), bosses, insert holes 5.6 x 10. +X: crowned front (torus, ball end mill), R4 perimeter round, window profile through. Bezel: +X crowned face, -X back face and rib, camera holes along X.",
+  "notes": [
+   "Crown: torus, vertical R = (fs_hh^2 + fs_cv^2)/(2 fs_cv) = 66.25 (10 mm crown), horizontal R = 629 (8 mm crown); back plane flat at hd_fx = hip_px + 52.5.",
+   "Wall 3 mm (inner cavity is the exact torus offset); perimeter round R4 outside, R1 inside.",
+   "Bezel: 3 mm plate 0.2 mm behind the front wall, seen through the window with an even 3 mm deep reveal; its rib stops 0.1 mm off the leg land (foam pad or adhesive)."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_lx",
+    "expression": "165 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_lz",
+    "expression": "100 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_fx",
+    "expression": "hip_px + 52.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "hd_sz",
+    "expression": "28 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_hw",
+    "expression": "100 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_hh",
+    "expression": "35 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_er",
+    "expression": "24 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_tc",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_cv",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_ch",
+    "expression": "8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_t",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_pr",
+    "expression": "4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_a",
+    "expression": "(fs_hh^2 + fs_cv^2)/(2*fs_cv)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_rh",
+    "expression": "(fs_hw^2 + fs_ch^2)/(2*fs_ch)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_ax",
+    "expression": "hd_fx + fs_tc - fs_rh"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_tx",
+    "expression": "hd_fx + fs_tc - fs_a"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_boss_d",
+    "expression": "12 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_ins_d",
+    "expression": "5.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "fs_ins_h",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bz_hw",
+    "expression": "89 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bz_hh",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bz_r",
+    "expression": "8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bz_t",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bz_gap",
+    "expression": "0.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wn_hw",
+    "expression": "84 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wn_hh",
+    "expression": "16 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wn_r",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cam_y",
+    "expression": "60 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cam_d",
+    "expression": "22 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "hd_fx",
+    "name": "FsOutline"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-(fs_hw - 0 mm)",
+     "-(fs_hh - 0 mm)"
+    ],
+    "p1": [
+     "fs_hw - 0 mm",
+     "fs_hh - 0 mm"
+    ],
+    "radius": "fs_er - 0 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "fs_tc + 6 mm",
+    "operation": "new",
+    "body_name": "SensorFascia",
+    "name": "FsBlock"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "FsCrown"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fs_tx",
+     "0 mm"
+    ],
+    "radius": "fs_a"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "FsCrown",
+    "axis": {
+     "origin": [
+      "fs_ax",
+      0,
+      0
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "angle": "40 deg",
+    "direction": "symmetric",
+    "operation": "intersect",
+    "targets": [
+     "SensorFascia"
+    ],
+    "name": "FsCrownCut"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      284.4,
+      0,
+      35
+     ]
+    ],
+    "radius": "fs_pr",
+    "body": "SensorFascia",
+    "name": "FsPerimeterRound"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "hd_fx - 1 mm",
+    "name": "CvOutline"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-(fs_hw - fs_t)",
+     "-(fs_hh - fs_t)"
+    ],
+    "p1": [
+     "fs_hw - fs_t",
+     "fs_hh - fs_t"
+    ],
+    "radius": "fs_er - fs_t"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "fs_tc + 6 mm",
+    "operation": "new",
+    "body_name": "FsCavity",
+    "name": "CvBlock"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "CvCrown"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fs_tx",
+     "0 mm"
+    ],
+    "radius": "fs_a - fs_t"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "CvCrown",
+    "axis": {
+     "origin": [
+      "fs_ax",
+      0,
+      0
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "angle": "40 deg",
+    "direction": "symmetric",
+    "operation": "intersect",
+    "targets": [
+     "FsCavity"
+    ],
+    "name": "CvCrownCut"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      281.28,
+      0,
+      32
+     ]
+    ],
+    "radius": "fs_pr - fs_t",
+    "body": "FsCavity",
+    "name": "CvRound"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "fs_boss_d",
+    "height": "fs_tc + 8 mm",
+    "base": [
+     "hd_fx - 2 mm",
+     0,
+     "hd_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "FsCavity"
+    ],
+    "name": "BossT"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "fs_boss_d",
+    "height": "fs_tc + 8 mm",
+    "base": [
+     "hd_fx - 2 mm",
+     0,
+     "-hd_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "FsCavity"
+    ],
+    "name": "BossB"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "SensorFascia",
+    "tools": [
+     "FsCavity"
+    ],
+    "operation": "cut",
+    "name": "Hollow"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "fs_ins_d",
+    "height": "fs_ins_h + 1 mm",
+    "base": [
+     "hd_fx - 1 mm",
+     0,
+     "hd_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "SensorFascia"
+    ],
+    "name": "InsertT"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "fs_ins_d",
+    "height": "fs_ins_h + 1 mm",
+    "base": [
+     "hd_fx - 1 mm",
+     0,
+     "-hd_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "SensorFascia"
+    ],
+    "name": "InsertB"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "hd_fx + 2 mm",
+    "name": "WindowSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-wn_hw",
+     "-wn_hh"
+    ],
+    "p1": [
+     "wn_hw",
+     "wn_hh"
+    ],
+    "radius": "wn_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "fs_tc + 6 mm",
+    "operation": "cut",
+    "targets": [
+     "SensorFascia"
+    ],
+    "name": "Window"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "5 mm",
+    "height": "fs_tc + 6 mm",
+    "base": [
+     "hd_fx - 1 mm",
+     "15 mm",
+     "25 mm"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "SensorFascia"
+    ],
+    "name": "KeyPort"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "KeyPort"
+    ],
+    "dir1": [
+     0,
+     -1,
+     0
+    ],
+    "count1": 2,
+    "spacing1": "30 mm",
+    "dir2": [
+     0,
+     0,
+     -1
+    ],
+    "count2": 2,
+    "spacing2": "50 mm",
+    "name": "KeyPorts"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "hd_fx + bz_gap",
+    "name": "BezelSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-bz_hw",
+     "-bz_hh"
+    ],
+    "p1": [
+     "bz_hw",
+     "bz_hh"
+    ],
+    "radius": "bz_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "fs_tc + 6 mm",
+    "operation": "new",
+    "body_name": "SensorBezel",
+    "name": "BezelBlock"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "BezelFront"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fs_tx",
+     "0 mm"
+    ],
+    "radius": "fs_a - fs_t - bz_gap"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "BezelFront",
+    "axis": {
+     "origin": [
+      "fs_ax",
+      0,
+      0
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "angle": "40 deg",
+    "direction": "symmetric",
+    "operation": "intersect",
+    "targets": [
+     "SensorBezel"
+    ],
+    "name": "BezelCrown"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "BezelBack"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "fs_tx",
+     "0 mm"
+    ],
+    "radius": "fs_a - fs_t - bz_gap - bz_t"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "BezelBack",
+    "axis": {
+     "origin": [
+      "fs_ax",
+      0,
+      0
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "angle": "40 deg",
+    "direction": "symmetric",
+    "operation": "cut",
+    "targets": [
+     "SensorBezel"
+    ],
+    "name": "BezelBackCut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     "hd_fx + 0.1 mm",
+     "-8 mm",
+     "-bz_hh + 2 mm"
+    ],
+    "length": "fs_tc - fs_t - bz_t - 2 mm",
+    "width": "16 mm",
+    "height": "2*bz_hh - 4 mm",
+    "operation": "join",
+    "targets": [
+     "SensorBezel"
+    ],
+    "name": "BezelRib"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cam_d + 0.4 mm",
+    "height": "fs_tc + 8 mm",
+    "base": [
+     "hd_fx - 1 mm",
+     "cam_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "SensorBezel"
+    ],
+    "name": "CamHoleL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cam_d + 0.4 mm",
+    "height": "fs_tc + 8 mm",
+    "base": [
+     "hd_fx - 1 mm",
+     "-cam_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "SensorBezel"
+    ],
+    "name": "CamHoleR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8.4 mm",
+    "height": "fs_tc + 8 mm",
+    "base": [
+     "hd_fx - 1 mm",
+     "0 mm",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "SensorBezel"
+    ],
+    "name": "CentreHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cam_d",
+    "height": "fs_ax + sqrt((fs_rh - fs_t - bz_gap)^2 - (cam_y)^2) - 2.3 mm - hd_fx - 2 mm",
+    "base": [
+     "hd_fx + 2 mm",
+     "cam_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "CamL",
+    "name": "CamLBarrel"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "cam_d",
+    "height": "fs_ax + sqrt((fs_rh - fs_t - bz_gap)^2 - (-cam_y)^2) - 2.3 mm - hd_fx - 2 mm",
+    "base": [
+     "hd_fx + 2 mm",
+     "-cam_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "CamR",
+    "name": "CamRBarrel"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8 mm",
+    "height": "fs_ax + sqrt((fs_rh - fs_t - bz_gap)^2 - (0 mm)^2) - 2.3 mm - hd_fx - 2 mm",
+    "base": [
+     "hd_fx + 2 mm",
+     "0 mm",
+     0
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "CamCentre",
+    "name": "CamCentreBarrel"
+   }
+  },
+  {
+   "command": "browser.visibility",
+   "params": {
+    "visible": false,
+    "items": [
+     "FsOutline",
+     "FsCrown",
+     "CvOutline",
+     "CvCrown",
+     "WindowSketch",
+     "BezelSketch",
+     "BezelFront",
+     "BezelBack"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "SensorFascia",
+     "SensorBezel"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "SensorFascia"
+    ],
+    "color": "#e9e2d0"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "SensorBezel"
+    ],
+    "color": "#12201f"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CamL",
+     "CamR",
+     "CamCentre"
+    ],
+    "color": "#111111"
+   }
+  }
+ ]
+}

@@ -1,0 +1,393 @@
+{
+ "meta": {
+  "bodies": [
+   "StopBlock"
+  ],
+  "mirror_y": false,
+  "material": "6061-T6 (PETG-CF print acceptable for the first prototype, with M4 washers under the heads)",
+  "process": "3-axis CNC from 31.5 x 50 x 57 bar stock, 3 setups; or FDM printed on the foot's -X face",
+  "setups": "+X: bar front face and the bow-tie outline (two R45 arcs about the roll axes, four flat stop faces at +-10 deg) down to X sb_x0, foot front face. +Z and -Z: web sides |Y| <= 6 and the R3 web-to-bar corners (end mill <= 6 mm), foot top/bottom. -X: foot back face flat. Two 4.5 clearance holes through the foot along X.",
+  "notes": [
+   "Frame B's roll-stop bar (parts/end_frame.json ef_stop_*): X 165.5..176.9, ends R45 about each roll axis, faces through the roll axis at 10 deg above and below the inboard horizontal; the upper lug lands at +62 (outward), the lower at -62 (inward). Keep the faces flat and free of features.",
+   "Foot |Y| <= 6 sits on the floor flange between the two housing ears; two M4 x 16 at Z +-22 clamp foot and flange to the wall taps.",
+   "Front part; the rear is the same part turned 180 deg about Z."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_b",
+    "expression": "10 deg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_r",
+    "expression": "45 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_x0",
+    "expression": "165.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_x1",
+    "expression": "176.9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_web_hy",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_rc",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_ye",
+    "expression": "roll_y - sb_r*cos(sb_b)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_ze",
+    "expression": "sb_r*sin(sb_b)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_zc",
+    "expression": "roll_y*tan(sb_b)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_ft",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_fz",
+    "expression": "28 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_sz",
+    "expression": "22 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sb_clear",
+    "expression": "4.5 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "frame_face_x",
+    "name": "StopBarProfile"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "sb_ye",
+     "sb_ze"
+    ],
+    "end": [
+     "sb_ye",
+     "-sb_ze"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "sb_ye",
+      "-sb_ze"
+     ],
+     [
+      "0 mm",
+      "-sb_zc"
+     ],
+     [
+      "-sb_ye",
+      "-sb_ze"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "-sb_ye",
+     "-sb_ze"
+    ],
+    "end": [
+     "-sb_ye",
+     "sb_ze"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-sb_ye",
+      "sb_ze"
+     ],
+     [
+      "0 mm",
+      "sb_zc"
+     ],
+     [
+      "sb_ye",
+      "sb_ze"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopBarProfile",
+    "distance": "sb_x1 - frame_face_x",
+    "operation": "new",
+    "body_name": "StopBlock",
+    "name": "BarBlank"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-sb_zc - 2 mm",
+    "name": "StopBarPlan"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "frame_face_x - 2 mm",
+      "-sb_web_hy"
+     ],
+     [
+      "sb_x0 - sb_rc",
+      "-sb_web_hy"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "sb_x0 - sb_rc",
+     "-sb_web_hy - sb_rc"
+    ],
+    "start": [
+     "sb_x0 - sb_rc",
+     "-sb_web_hy"
+    ],
+    "end": [
+     "sb_x0",
+     "-sb_web_hy - sb_rc"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "sb_x0",
+      "-sb_web_hy - sb_rc"
+     ],
+     [
+      "sb_x0",
+      "-roll_y"
+     ],
+     [
+      "sb_x1 + 2 mm",
+      "-roll_y"
+     ],
+     [
+      "sb_x1 + 2 mm",
+      "roll_y"
+     ],
+     [
+      "sb_x0",
+      "roll_y"
+     ],
+     [
+      "sb_x0",
+      "sb_web_hy + sb_rc"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "sb_x0 - sb_rc",
+     "sb_web_hy + sb_rc"
+    ],
+    "start": [
+     "sb_x0",
+     "sb_web_hy + sb_rc"
+    ],
+    "end": [
+     "sb_x0 - sb_rc",
+     "sb_web_hy"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "sb_x0 - sb_rc",
+      "sb_web_hy"
+     ],
+     [
+      "frame_face_x - 2 mm",
+      "sb_web_hy"
+     ],
+     [
+      "frame_face_x - 2 mm",
+      "-sb_web_hy"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopBarPlan",
+    "distance": "2*sb_zc + 4 mm",
+    "operation": "intersect",
+    "targets": [
+     "StopBlock"
+    ],
+    "name": "PlanTrim"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "sb_ft",
+    "width": "2*sb_web_hy",
+    "height": "2*sb_fz",
+    "center": [
+     "frame_face_x + sb_ft/2",
+     0,
+     0
+    ],
+    "operation": "join",
+    "name": "Foot"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sb_clear",
+    "height": "sb_ft + 2 mm",
+    "base": [
+     "frame_face_x - 1 mm",
+     0,
+     "sb_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "ScrewHole0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sb_clear",
+    "height": "sb_ft + 2 mm",
+    "base": [
+     "frame_face_x - 1 mm",
+     0,
+     "-sb_sz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "ScrewHole1"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "StopBlock"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "StopBlock"
+    ],
+    "color": "#8d8e8b"
+   }
+  }
+ ]
+}

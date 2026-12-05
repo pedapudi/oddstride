@@ -1,0 +1,184 @@
+{
+ "meta": {
+  "bodies": [
+   "RollOuterSpacer",
+   "RollInnerSpacer",
+   "RollClampWasher"
+  ],
+  "mirror_y": false,
+  "material": "Spacers 6061 tube, washer steel plate (2.05 ground or shimmed)",
+  "process": "Lathe cut-off and face (spacers); laser/waterjet + drill (washer)",
+  "setups": "Spacers: lathe, face both ends to length. Washer: flat, one setup, \u00d88 + 6 x \u00d84.5 through."
+ },
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "brg_od/2",
+    "height": "brg_gap",
+    "base": [
+     "hx0 + brg_w",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "RollOuterSpacer",
+    "name": "OuterSpacerOD"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "30.5 mm",
+    "height": "brg_gap + 2 mm",
+    "base": [
+     "hx0 + brg_w - 1 mm",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "RollOuterSpacer"
+    ],
+    "name": "OuterSpacerID"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "27 mm",
+    "height": "brg_gap",
+    "base": [
+     "hx0 + brg_w",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "RollInnerSpacer",
+    "name": "InnerSpacerOD"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "brg_id/2",
+    "height": "brg_gap + 2 mm",
+    "base": [
+     "hx0 + brg_w - 1 mm",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "RollInnerSpacer"
+    ],
+    "name": "InnerSpacerID"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "28 mm",
+    "height": "hx0 - mface",
+    "base": [
+     "mface",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "new",
+    "body_name": "RollClampWasher",
+    "name": "WasherDisc"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8 mm",
+    "height": "hx0 - mface + 2 mm",
+    "base": [
+     "mface - 1 mm",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "RollClampWasher"
+    ],
+    "name": "WasherCentre"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "hx0 - mface + 2 mm",
+    "base": [
+     "mface - 1 mm",
+     "output_bc_r",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "RollClampWasher"
+    ],
+    "name": "WasherHole"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "WasherHole"
+    ],
+    "axis": "X",
+    "count": 6,
+    "name": "WasherHoles"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RollOuterSpacer",
+     "RollInnerSpacer"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RollClampWasher"
+    ],
+    "material": "Steel"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RollOuterSpacer",
+     "RollInnerSpacer"
+    ],
+    "color": "#9a9b98"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RollClampWasher"
+    ],
+    "color": "#b8bcc0"
+   }
+  }
+ ]
+}

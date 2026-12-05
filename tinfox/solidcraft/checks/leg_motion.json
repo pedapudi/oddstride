@@ -1,0 +1,179 @@
+{
+ "commands": [
+  {
+   "command": "motion.study",
+   "params": {
+    "name": "KneeSweep",
+    "steps": 54,
+    "keys": [
+     {
+      "joint": "FL_hip",
+      "points": [
+       [
+        0,
+        30
+       ],
+       [
+        54,
+        30
+       ]
+      ]
+     },
+     {
+      "joint": "FL_knee",
+      "points": [
+       [
+        0,
+        -48
+       ],
+       [
+        54,
+        -156
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "motion.interference",
+   "params": {
+    "study": "KneeSweep",
+    "budget_s": 400
+   }
+  },
+  {
+   "command": "motion.study",
+   "params": {
+    "name": "HipSweep",
+    "steps": 58,
+    "keys": [
+     {
+      "joint": "FL_knee",
+      "points": [
+       [
+        0,
+        -130
+       ],
+       [
+        58,
+        -130
+       ]
+      ]
+     },
+     {
+      "joint": "FL_hip",
+      "points": [
+       [
+        0,
+        -90
+       ],
+       [
+        58,
+        200
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "motion.interference",
+   "params": {
+    "study": "HipSweep",
+    "budget_s": 400
+   }
+  },
+  {
+   "command": "motion.study",
+   "params": {
+    "name": "RollSweep",
+    "steps": 40,
+    "keys": [
+     {
+      "joint": "FL_hip",
+      "points": [
+       [
+        0,
+        30
+       ],
+       [
+        40,
+        30
+       ]
+      ]
+     },
+     {
+      "joint": "FL_knee",
+      "points": [
+       [
+        0,
+        -60
+       ],
+       [
+        40,
+        -60
+       ]
+      ]
+     },
+     {
+      "joint": "FL_roll",
+      "points": [
+       [
+        0,
+        -60
+       ],
+       [
+        40,
+        60
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "motion.interference",
+   "params": {
+    "study": "RollSweep",
+    "budget_s": 400
+   }
+  },
+  {
+   "command": "joint.sweep",
+   "params": {
+    "joint": "FL_roll",
+    "from": 0,
+    "to": 60,
+    "step": 2,
+    "occurrences": [
+     "FL_thigh",
+     "FL_shin",
+     "FL_carrier"
+    ],
+    "against": [
+     "Frame"
+    ],
+    "report_gaps": true
+   }
+  },
+  {
+   "command": "joint.sweep",
+   "params": {
+    "joint": "FL_roll",
+    "from": 0,
+    "to": -60,
+    "step": 2,
+    "occurrences": [
+     "FL_thigh",
+     "FL_shin",
+     "FL_carrier"
+    ],
+    "against": [
+     "Frame"
+    ],
+    "report_gaps": true
+   }
+  }
+ ]
+}

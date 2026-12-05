@@ -1,0 +1,801 @@
+{
+ "meta": {
+  "bodies": [
+   "Foot"
+  ],
+  "mirror_y": true,
+  "material": "TPU 95A, printed or cast (ABS Plastic stand-in)",
+  "process": "FDM/TPU print standing on the flat ankle face (sole up); sole a stance-horizontal R60 sphere, tilted 30 deg to the ankle plane",
+  "setups": "Mould split or print only (elastomer). Straight access: socket from +Z, cross hole, head counterbore (D8.5, seat at y 80.3) from +Y, nyloc hex pocket (7 AF, seat at y 61.7) from -Y. Sole: the R22 contact sphere below the tangent latitude, centred at (0, shin_split_y, foot_z).",
+  "generator": "scratch/leg_layout/leg_layout.py"
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_cb_d",
+    "expression": "8.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_hex_cr",
+    "expression": "1 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_top_z",
+    "expression": "foot_z + 30 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_top_r",
+    "expression": "14.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_sock_d",
+    "expression": "16.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_sock_z0",
+    "expression": "foot_z - 4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_pin_z",
+    "expression": "foot_z + 12 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_seat_out",
+    "expression": "shin_split_y + fork_seat_span/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_seat_in",
+    "expression": "shin_split_y - fork_seat_span/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_hex_h",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_stance",
+    "expression": "30 deg",
+    "comment": "shin angle at mid-stance (sole flat to the ground there)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_sole_R",
+    "expression": "60 mm",
+    "comment": "sole rolling radius over the trot contact range"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_low",
+    "expression": "22 mm",
+    "comment": "lowest sole point below the foot centre at stance"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ft_r1",
+    "expression": "5 mm",
+    "comment": "R1 rim round"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "foot_z + 30 mm",
+    "name": "PadSec0"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "12.0000 mm",
+      "shin_split_y + -8.0000 mm"
+     ],
+     [
+      "12.0000 mm",
+      "shin_split_y + 8.0000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "12.0000 mm",
+     "shin_split_y + 8.0000 mm"
+    ],
+    "through": [
+     "10.5355 mm",
+     "shin_split_y + 11.5355 mm"
+    ],
+    "end": [
+     "7.0000 mm",
+     "shin_split_y + 13.0000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "7.0000 mm",
+      "shin_split_y + 13.0000 mm"
+     ],
+     [
+      "-7.0000 mm",
+      "shin_split_y + 13.0000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-7.0000 mm",
+     "shin_split_y + 13.0000 mm"
+    ],
+    "through": [
+     "-10.5355 mm",
+     "shin_split_y + 11.5355 mm"
+    ],
+    "end": [
+     "-12.0000 mm",
+     "shin_split_y + 8.0000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-12.0000 mm",
+      "shin_split_y + 8.0000 mm"
+     ],
+     [
+      "-12.0000 mm",
+      "shin_split_y + -8.0000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-12.0000 mm",
+     "shin_split_y + -8.0000 mm"
+    ],
+    "through": [
+     "-10.5355 mm",
+     "shin_split_y + -11.5355 mm"
+    ],
+    "end": [
+     "-7.0000 mm",
+     "shin_split_y + -13.0000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-7.0000 mm",
+      "shin_split_y + -13.0000 mm"
+     ],
+     [
+      "7.0000 mm",
+      "shin_split_y + -13.0000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "7.0000 mm",
+     "shin_split_y + -13.0000 mm"
+    ],
+    "through": [
+     "10.5355 mm",
+     "shin_split_y + -11.5355 mm"
+    ],
+    "end": [
+     "12.0000 mm",
+     "shin_split_y + -8.0000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "((26 mm) - ft_low)*sin(ft_stance)",
+      "shin_split_y",
+      "foot_z + ((26 mm) - ft_low)*cos(ft_stance)"
+     ],
+     "x_dir": [
+      0.866025404,
+      0,
+      -0.5
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "PadSec1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "10.5000 mm",
+      "-4.0000 mm"
+     ],
+     [
+      "10.5000 mm",
+      "4.0000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "10.5000 mm",
+     "4.0000 mm"
+    ],
+    "through": [
+     "7.2782 mm",
+     "11.7782 mm"
+    ],
+    "end": [
+     "-0.5000 mm",
+     "15.0000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-0.5000 mm",
+      "15.0000 mm"
+     ],
+     [
+      "-16.0000 mm",
+      "15.0000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-16.0000 mm",
+     "15.0000 mm"
+    ],
+    "through": [
+     "-23.7782 mm",
+     "11.7782 mm"
+    ],
+    "end": [
+     "-27.0000 mm",
+     "4.0000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-27.0000 mm",
+      "4.0000 mm"
+     ],
+     [
+      "-27.0000 mm",
+      "-4.0000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-27.0000 mm",
+     "-4.0000 mm"
+    ],
+    "through": [
+     "-23.7782 mm",
+     "-11.7782 mm"
+    ],
+    "end": [
+     "-16.0000 mm",
+     "-15.0000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-16.0000 mm",
+      "-15.0000 mm"
+     ],
+     [
+      "-0.5000 mm",
+      "-15.0000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-0.5000 mm",
+     "-15.0000 mm"
+    ],
+    "through": [
+     "7.2782 mm",
+     "-11.7782 mm"
+    ],
+    "end": [
+     "10.5000 mm",
+     "-4.0000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      "((18 mm) - ft_low)*sin(ft_stance)",
+      "shin_split_y",
+      "foot_z + ((18 mm) - ft_low)*cos(ft_stance)"
+     ],
+     "x_dir": [
+      0.866025404,
+      0,
+      -0.5
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "PadSec2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "17.0000 mm",
+      "-4.5000 mm"
+     ],
+     [
+      "17.0000 mm",
+      "4.5000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "17.0000 mm",
+     "4.5000 mm"
+    ],
+    "through": [
+     "13.1924 mm",
+     "13.6924 mm"
+    ],
+    "end": [
+     "4.0000 mm",
+     "17.5000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "4.0000 mm",
+      "17.5000 mm"
+     ],
+     [
+      "-16.5000 mm",
+      "17.5000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-16.5000 mm",
+     "17.5000 mm"
+    ],
+    "through": [
+     "-25.6924 mm",
+     "13.6924 mm"
+    ],
+    "end": [
+     "-29.5000 mm",
+     "4.5000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-29.5000 mm",
+      "4.5000 mm"
+     ],
+     [
+      "-29.5000 mm",
+      "-4.5000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "-29.5000 mm",
+     "-4.5000 mm"
+    ],
+    "through": [
+     "-25.6924 mm",
+     "-13.6924 mm"
+    ],
+    "end": [
+     "-16.5000 mm",
+     "-17.5000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-16.5000 mm",
+      "-17.5000 mm"
+     ],
+     [
+      "4.0000 mm",
+      "-17.5000 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "4.0000 mm",
+     "-17.5000 mm"
+    ],
+    "through": [
+     "13.1924 mm",
+     "-13.6924 mm"
+    ],
+    "end": [
+     "17.0000 mm",
+     "-4.5000 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "PadSec0"
+     },
+     {
+      "sketch": "PadSec1"
+     },
+     {
+      "sketch": "PadSec2"
+     }
+    ],
+    "leave": [
+     {
+      "angle": 0,
+      "strength": 0.6
+     },
+     null
+    ],
+    "operation": "new",
+    "body_name": "Foot",
+    "name": "PadLoft"
+   }
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PadSec2",
+    "distance": "24 mm",
+    "direction": "negative",
+    "operation": "join",
+    "targets": [
+     "Foot"
+    ],
+    "name": "PadSkirt"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": "ft_sole_R",
+    "center": [
+     "(ft_sole_R - ft_low)*sin(ft_stance)",
+     "shin_split_y",
+     "foot_z + (ft_sole_R - ft_low)*cos(ft_stance)"
+    ],
+    "operation": "intersect",
+    "targets": [
+     "Foot"
+    ],
+    "name": "SoleCap"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -8.4081,
+      53.5,
+      -335.5147
+     ],
+     [
+      4.9793,
+      68.4839,
+      -343.3756
+     ],
+     [
+      -14.8036,
+      88.5,
+      -331.4706
+     ],
+     [
+      -32.6474,
+      73.2332,
+      -315.5469
+     ],
+     [
+      -32.1512,
+      63.2933,
+      -315.491
+     ],
+     [
+      4.8139,
+      63.3457,
+      -342.8852
+     ],
+     [
+      4.5288,
+      79.8746,
+      -342.6395
+     ],
+     [
+      -32.1512,
+      78.7069,
+      -315.491
+     ]
+    ],
+    "radius": "ft_r1",
+    "tangent_chain": false,
+    "name": "SoleRim"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "ft_sock_d",
+    "height": "ft_top_z - ft_sock_z0 + 1 mm",
+    "base": [
+     "0 mm",
+     "shin_split_y",
+     "ft_sock_z0"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "StubSocket"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "2*foot_r + 2 mm",
+    "base": [
+     "0 mm",
+     "shin_split_y - foot_r - 1 mm",
+     "ft_pin_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CrossHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sh_cb_d",
+    "height": "foot_r",
+    "base": [
+     "0 mm",
+     "ft_seat_out",
+     "ft_pin_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "HeadCbore"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "ft_seat_in",
+    "name": "NutHexSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "0 mm + 3.5000 mm",
+      "-(ft_pin_z + 2.0207 mm)"
+     ],
+     [
+      "0 mm + 0.0000 mm",
+      "-(ft_pin_z + 4.0415 mm)"
+     ],
+     [
+      "0 mm - 3.5000 mm",
+      "-(ft_pin_z + 2.0207 mm)"
+     ],
+     [
+      "0 mm - 3.5000 mm",
+      "-(ft_pin_z - 2.0207 mm)"
+     ],
+     [
+      "0 mm - 0.0000 mm",
+      "-(ft_pin_z - 4.0415 mm)"
+     ],
+     [
+      "0 mm + 3.5000 mm",
+      "-(ft_pin_z - 2.0207 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "l1.end",
+     "l2.end",
+     "l3.end",
+     "l4.end",
+     "l5.end",
+     "l6.end"
+    ],
+    "radius": "sh_hex_cr"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "foot_r",
+    "direction": "negative",
+    "operation": "cut",
+    "name": "NutHex"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Foot"
+    ],
+    "material": "ABS Plastic"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Foot"
+    ],
+    "color": "#111111"
+   }
+  }
+ ]
+}

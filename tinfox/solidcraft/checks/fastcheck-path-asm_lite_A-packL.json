@@ -1,0 +1,229 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": null,
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_A/tinfox.sc",
+ "assembly_sha256": "98c19d10e1c3aea4feee70c6bc90c85775448954cebc30f1f3ff0a04a92ee2c8",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/98c19d10e1c3aea4-chord0.05",
+ "bodies": 144,
+ "triangles": 2303286,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 11.24,
+   "stl": 38.42,
+   "holes": 18.96,
+   "convert": 2.28,
+   "total": 70.9
+  },
+  "load_and_bvh": 41.82,
+  "check": 17.1
+ },
+ "utc": "2026-12-05T06:07:33Z",
+ "check": "path",
+ "pose": "saved",
+ "moved": "0,0,0;0,220,0",
+ "moving": [
+  "Body:1"
+ ],
+ "moving_bodies": 1,
+ "obstacles": 142,
+ "skipped": [
+  "SideDoor"
+ ],
+ "steps": 441,
+ "margin_mm": 5.0,
+ "overlapping_pairs": 0,
+ "touching_pairs": 2,
+ "min_clear_mm": 0.1399,
+ "pairs": [
+  {
+   "moving": "M18Pack (PackRight:2)",
+   "obstacle": "PackReceiver",
+   "min_clear_mm": 0.1399,
+   "at": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "points": [
+    [
+     -74.25,
+     -18.786,
+     33.5
+    ],
+    [
+     -74.387,
+     -18.786,
+     33.529
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    1
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "M18Pack (PackRight:2)",
+   "obstacle": "Floor",
+   "min_clear_mm": 0.3,
+   "at": [
+    0.0,
+    136.5,
+    0.0
+   ],
+   "points": [
+    [
+     -94.2,
+     100.3,
+     -46.0
+    ],
+    [
+     -94.2,
+     100.0,
+     -46.0
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     136.0,
+     0.0
+    ],
+    273
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "M18Pack (PackRight:2)",
+   "obstacle": "Standoff_C4",
+   "min_clear_mm": 3.525,
+   "at": [
+    0.0,
+    17.5,
+    0.0
+   ],
+   "points": [
+    [
+     -12.877,
+     62.0,
+     42.9
+    ],
+    [
+     -12.877,
+     62.0,
+     46.425
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "M18Pack (PackRight:2)",
+   "obstacle": "Standoff_L5",
+   "min_clear_mm": 3.525,
+   "at": [
+    0.0,
+    5.0,
+    0.0
+   ],
+   "points": [
+    [
+     -30.268,
+     49.5,
+     42.9
+    ],
+    [
+     -30.268,
+     49.5,
+     46.425
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "M18Pack (PackRight:2)",
+   "obstacle": "RS02 (7)",
+   "min_clear_mm": 3.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -94.2,
+     37.519,
+     -12.081
+    ],
+    [
+     -98.0,
+     37.519,
+     -12.081
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "M18Pack (PackRight:2)",
+   "obstacle": "RS02 (10)",
+   "min_clear_mm": 3.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -94.2,
+     -36.2,
+     -16.871
+    ],
+    [
+     -98.0,
+     -36.2,
+     -16.871
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  }
+ ],
+ "secs": 17.07
+}

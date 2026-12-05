@@ -1,0 +1,7 @@
+Follow-up 2 on the same task. Hard rules of the first brief still apply, except the write list is now: scratch/cover_opts/ plus exactly two files renders/v3_studio.png and renders/v3_open.png. No shared builds, no new checks, no design changes. Keep it quick: if a render step fails twice, keep the best honest image and say what is missing.
+
+The owner wants to SEE V3 before deciding. From the existing private V3 build:
+(a) renders/v3_studio.png: the whole robot (legs on, standing pose, frame B) in a three-quarter studio view with the cover on, beside today's robot (original body, H 0) from the same camera, same scale, labelled "today" and "V3, H 39.2".
+(b) renders/v3_open.png: the same camera, V3 with the cover removed, showing the board stack: computer power board (use the revised 76 x 142 board from scratch/elec_layout/install/board_stack.json, read-only) over the logic board, and the two breakouts turned inward at their V3 positions. Label the boards.
+The stepped tray is not built: show the boards on simple placeholder supports (plain posts or a plain plate) and print on the image "placeholder supports: stepped tray not designed yet". Normal appearance scheme. Whole-robot assembly: build a private assembly in scratch/cover_opts/ by reusing the built parts in build/ read-only (see assemble.py and TINFOX_ASM_TAG for how a private tag is made; do not overwrite shared assemblies).
+Report under 100 words: the two paths, what is placeholder, anything that failed.

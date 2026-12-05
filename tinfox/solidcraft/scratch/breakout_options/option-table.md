@@ -1,0 +1,37 @@
+**Option set for the 163 x 69 breakout board.**
+
+Tags: [P] = taken from the previous report, [M] = measured from a file, [E] = my estimate. Full working is in `scratch/breakout_options/notes.md`.
+
+**Lead lengths.** Each motor lead = body trunk T (depends on the option) + a leg-side part that is the same for every option. I derived the leg-side parts from `runs.json` [M] by subtracting the trunk from each total.
+
+| Lead | FL | FR | RL | RR |
+|---|---|---|---|---|
+| Roll | 97 | 66 | 49 | 114 |
+| Hip | 225 | 151 | 134 | 242 |
+| Knee | 405 | 590 | 520 | 476 |
+
+- **Knee leads:** all four exceed D67's 0.4 m (the full wording is "motor leads 0.4 m or less") for any breakout position, even with T = 0.
+- **Previous layout:** its six leads over 0.4 m were FL hip 426, RR hip 420 and the four knees (606, 768, 721, 654) [P].
+- **Relaxation that would pass all of them:** CHANGES.md:259 already allows 1.5 m on the longest lead when the 240 ohm terminator sits at the motor end, which D74 now does. So D67 could be restated as "0.4 m for roll and hip leads, 1.5 m for knee leads".
+- **T estimates** are Manhattan paths from the plug row to the end-frame bottom gate, plus 45 mm for plug room and slack, ±40 [E].
+
+| Option and placement | Body change | Added pieces and screws | Cables: link vs 0.5 m (D54), leads vs 0.4 m (D67) | Rule met or missed | Frame A vs B | Other costs |
+|---|---|---|---|---|---|---|
+| **(a)** Swap with the computer power board. Breakout upright at X ±81.5, Z -50..19, Y -72. Fuses face the -Y door. Door off to reach them. | Bay floor 34 mm deeper (24 mm with R13 bends) [P]. Door +34. Bracket +34 with windows. Cover rear step +37. Deck slot. Keeper notches [P]. | New bracket plus the carrier window, clamp boss and larger thigh port from the previous list [P]. Screw counts not stated. | Link 283 [P], passes. T 178–201 [P]. Six leads over 0.4 m (listed above). | 34 mm variant meets D40 and D41 (D41 line quoted in notes). The 24 mm variant misses D41 R18 by 5 mm. The computer power board over the logic board leaves 20 mm over the logic parts (94 to 114). That is exactly the Jetson-fuse minimum, and it blocks screwdriver access to the logic screw terminals. Board cooling unchecked [P]. | Same on both frames. Frame A's bent floor needs the same 34 mm pocket, and its end-wall gate also needs opening [P]. | Rear cover is 37 mm taller, so lidar rear view is unverified. Pack withdrawal (+Y) is unaffected. Leg swap is by unplugging through the door. |
+| **(b)** Posts as drawn (three pads, D62). The breakout sits 10 mm below the core edge, with PCB Z 70.8..72.4. | Fit needs +14 mm of length (256 vs 242 [P]). | Three M5 posts, no cable. | Link 0. T ≈ 250 [E], through a deck slot. Hips FL 475, RR 492 and FR 401 exceed. | **Misses** the fit by 14 mm. Under-plug clearance is 70.8 − 52.4 = 18.4 vs 20, a miss of 1.6 mm. Fuse tops at 91.4 fit under the cover. | Same. | Plugs beside the core are hand-gripped from above, so the cover must come off. |
+| **(b′)** Breakout over the core. | Post 41.5 mm. Cover crown to ≥149.1, a rise of +39 at the crown, +42 at \|Y\| 65 and +48 at \|Y\| 81. Over X -70..105 and \|Y\| ≤ 62 [E]. | The 10 mm standoffs become 41.5 mm. | T ≈ 290–320 [E]. Nine of 12 leads exceed 0.4 m: 4 knees, 4 hips and RR roll. | Stack: core top 105.5 + 20 under-plug = PCB bottom 125.5, which also clears the core's own 40 mm (84.0 + 40 = 124.0). Core fuse clearance is kept, with 41.5 mm above the core board. Cover would need the roof raise. | Same on both frames. | The lidar's rear view is blocked by the tall roof. Cooling for the core is worse. |
+| **(c1)** Upright on the -Y door side, as the previous report did. | Needs 119 mm of height, bay is 95.25, so 23.75 short (33.75 with R18 bends) [P]. The computer power board must also move (21 mm overlap) [P]. | n/a | Same as (a). | **Misses** by 23.75 mm. The plug zone is 25 mm per side (10 plug + 15 cable room). Fitting 95.25 would leave 13.1 mm per side, which is 3 mm of cable room after the plug. | Same. | Same as (a). |
+| **(c2)** On the bay's end walls (X ±96). | None can host it. | n/a | n/a | **No wall exists** at X ±96: only the floor edge, the keeper and the receiver. Behind it is a pocket 36.45 deep, 57.4 wide and 95.25 tall. The board does not fit any orientation: 163 vs 95.25 along Z, plus 69 vs 57.4 across. | Frame A's end walls are at 132.45..145.45, 3/8 in. | n/a |
+| **(c3)** On the +Y pack door side. | None remains. | n/a | n/a | Packs fill \|X\| ≤ 94.6, Y > -38, up to the door. Only a 15.6 mm gap between them and 6.35 mm above remain [facts]. | n/a | n/a |
+| **(d)** Under the floor in a belly pocket, board upside down, X ±81.5, plugs at Y ≈ ±34. | Pocket about 45 mm [P] (19 fuse + 1.6 PCB + clearance). A flush pan needs the whole belly lowered 45 mm. | Pocket, pan, floor hole for the link. | Link ≈ 340–400 [E] (vertical 154 plus lateral). T ≈ 130–170 [E], the best of all. Only knees plus maybe FL/RR hip. | D58 "smooth belly pan (no box)" is missed. Hand space is met with the pan off. | Same pocket. Frame A's bent floor edge is untested. | Robot must be flipped or tilted to service. Leg clearance to a lower belly is unverified. Between the packs (15.6 mm) and above them (6.35 mm) is dead. |
+| **(e1)** Behind the rear cover. | The 34.45 mm between the rear roll motors and the end frame, \|Y\| < 28.7, is too small. Beyond X -145.45 only 32.4 mm remains before the hip cups. | n/a | Link ≈ 420 [E], tight. Rear T ≈ 135. Front legs T ≈ 415, so all front roll and hip leads exceed. | Space missed by ≥130 mm. | Same. | Hip cups at X -221.9, thighs at \|Y\| > 74 and roll ±62 sweep the area [unverified]. |
+| **(e2)** Under the head cradle. | Cradle pad X 146..175.5, Z ≥ 34: 32 mm deep. | n/a | Link ≈ 270 [E]. | Same shortfall as e1. Roll sweep blocks it. | Same. | Blocks the head's service path. |
+| **(e3)** Pod on the cover roof. Roof Z 113 crown, PCB ≥ 133. Fuses and plugs open to air. | Cover opening and pad. | Standoffs, cover penetration. | Link ≈ 200 [E]. T ≈ 370–450 [E]. All hips exceed and the front roll leads exceed. | Hand space met (20 mm under, nothing above). | Same. | Lidar blind sector ≈ 45° rear (119 mm wide at 143 mm) [E]. Leads leave through the cover opening. Rear-face shelf at deck level conflicts with rear thighs (hip range 13–152°, unverified). |
+| **(e4)** Hanging under the roof. | No fit. | n/a | Link ≈ 100. | Free height is 15.8 mm over the logic board and 4.3 over the core, vs ≥ 60.6 needed (1.6 PCB + 19 fuse + 40 access). | n/a | n/a |
+
+**Ranking, smallest total change first**
+1. **(e3) roof pod.** Needs only a cover opening, but 4 knee, 4 hip and 4 front roll leads run long. Relax D67 as above and accept the rear lidar sector.
+2. **(a) swap.** A cluster of body changes (floor 34 mm, door 34 mm, cover +37 mm) but meets D40 and D41. To avoid the floor and door, give up the 24 mm variant's R18 bend. To avoid the cover, accept a blocked screwdriver on the logic board.
+3. **(d) belly pocket.** One floor change of 45 mm with the best leads, but it breaks D58. The only fix is to treat the pocket as part of the pan.
+4. **(b)/(c1).** (b): relax under-plug to 18.4 mm and no 14 mm relaxation exists. (c1): needs 119 vs 95.25. Relax cable room to 3 mm (not credible) or add a deck slot for the top row.
+5. **(c2), (c3), (e1), (e2), (e4).** No relaxation makes them fit.

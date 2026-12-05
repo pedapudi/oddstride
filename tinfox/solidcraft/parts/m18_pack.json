@@ -1,0 +1,136 @@
+{
+ "meta": {
+  "bodies": [
+   "M18Pack"
+  ],
+  "mirror_y": false,
+  "material": "purchased: Milwaukee M18 8.0 Ah pack, envelope stand-in with T-head rail (dimensions from electronics/M18-DIMENSIONS.md; front recess assumed)",
+  "process": "purchased",
+  "setups": "none"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 86.4,
+    "width": 134.6,
+    "height": 66.8,
+    "center": [
+     0.0,
+     67.3,
+     33.4
+    ],
+    "operation": "new",
+    "name": "Body",
+    "body_name": "M18Pack"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 38.0,
+    "width": 64.5,
+    "height": 5.5,
+    "center": [
+     0.0,
+     86.14999999999999,
+     69.55
+    ],
+    "operation": "join",
+    "name": "Neck"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 46.5,
+    "width": 64.5,
+    "height": 7.200000000000003,
+    "center": [
+     0.0,
+     86.14999999999999,
+     75.9
+    ],
+    "operation": "join",
+    "name": "Head"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 86.4,
+    "width": 53.89999999999999,
+    "height": 22.10000000000001,
+    "center": [
+     0.0,
+     26.949999999999996,
+     77.85
+    ],
+    "operation": "join",
+    "name": "Hump"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 28.0,
+    "width": 13.099999999999994,
+    "height": 28.5,
+    "center": [
+     0.0,
+     111.94999999999999,
+     66.25
+    ],
+    "operation": "cut",
+    "name": "NoseNotch",
+    "targets": [
+     "M18Pack"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 39.0,
+    "width": 17.200000000000003,
+    "height": 15.799999999999997,
+    "center": [
+     0.0,
+     127.0,
+     59.9
+    ],
+    "operation": "cut",
+    "name": "FrontRecess",
+    "targets": [
+     "M18Pack"
+    ]
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "M18 pack 1.08 kg",
+    "density_g_cm3": 1.0,
+    "color": "#7a1414"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "M18Pack"
+    ],
+    "material": "M18 pack 1.08 kg"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "M18Pack"
+    ],
+    "color": "#7a1414"
+   }
+  }
+ ]
+}

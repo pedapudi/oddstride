@@ -1,0 +1,250 @@
+{
+ "meta": {
+  "bodies": [
+   "RearBlock"
+  ],
+  "mirror_y": false,
+  "material": "6061-T6 rectangular bar 1/2 x 5/8 in (or 1/2 x 3/4 in faced to 15.9), cut to 66",
+  "process": "saw to length, drill and tap on a manual mill or drill press; 2 setups",
+  "setups": "Top face (+Z): 4 M4 taps through (tap drill 3.3). Inboard face (+X): 2 x 4.5 through along X with 8 x 7 counterbores. Ends as sawn and deburred.",
+  "notes": [
+   "Rear deck joint. The bar sits on the rear wall's inner face (X -132.75..-116.875, |Y| <= 33, Z 36.55..49.25) under the deck.",
+   "Two M4 x 16 from the inboard face through the bar into the wall taps (Y +-20, Z 42.9); four M4 x 12 down through the deck into the bar taps (X -128.75 and -120.875, Y +-28).",
+   "Assembly: screw the bar to the rear wall before the deck goes on (the key is straight along X inside the open body), then lay the deck on and screw down from above. Deck removal later needs the logic board off (its underside is 20 above the screw heads).",
+   "Why a bar and not the deck edge: the cover's rear wall fills X < -133.5 above the deck outside |Y| 30, so the rear wall cannot carry teeth, and the logic board's standoff at deck (-128.8, -51.8) needs flat deck within 4 mm of the wall, so the rear deck edge cannot be bent. The four deck screws in two rows hold the deck's end moment by friction (64 N m capacity against about 41 N m)."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_wx",
+    "expression": "frame_face_x - sheet_t - 9.525 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_dx",
+    "expression": "15.875 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_h",
+    "expression": "12.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_hy",
+    "expression": "33 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_tx0",
+    "expression": "128.75 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_tx1",
+    "expression": "120.875 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_ty",
+    "expression": "28 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_wy",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_wz",
+    "expression": "42.9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_cb",
+    "expression": "7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rb_clear",
+    "expression": "4.5 mm"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "rb_dx",
+    "width": "2*rb_hy",
+    "height": "rb_h",
+    "center": [
+     "-(rb_wx - rb_dx/2)",
+     0,
+     "deck_z - rb_h/2"
+    ],
+    "operation": "new",
+    "body_name": "RearBlock",
+    "name": "Bar"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.3 mm",
+    "height": "rb_h + 2 mm",
+    "base": [
+     "-rb_tx0",
+     "rb_ty",
+     "deck_z - rb_h - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "DeckTap0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.3 mm",
+    "height": "rb_h + 2 mm",
+    "base": [
+     "-rb_tx0",
+     "-rb_ty",
+     "deck_z - rb_h - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "DeckTap1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.3 mm",
+    "height": "rb_h + 2 mm",
+    "base": [
+     "-rb_tx1",
+     "rb_ty",
+     "deck_z - rb_h - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "DeckTap2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.3 mm",
+    "height": "rb_h + 2 mm",
+    "base": [
+     "-rb_tx1",
+     "-rb_ty",
+     "deck_z - rb_h - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "DeckTap3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rb_clear",
+    "height": "rb_dx + 2 mm",
+    "base": [
+     "-(rb_wx + 1 mm)",
+     "rb_wy",
+     "rb_wz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "WallHole0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8 mm",
+    "height": "rb_cb + 1 mm",
+    "base": [
+     "-(rb_wx - rb_dx + rb_cb)",
+     "rb_wy",
+     "rb_wz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "WallCbore0"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "rb_clear",
+    "height": "rb_dx + 2 mm",
+    "base": [
+     "-(rb_wx + 1 mm)",
+     "-rb_wy",
+     "rb_wz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "WallHole1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8 mm",
+    "height": "rb_cb + 1 mm",
+    "base": [
+     "-(rb_wx - rb_dx + rb_cb)",
+     "-rb_wy",
+     "rb_wz"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "WallCbore1"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RearBlock"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RearBlock"
+    ],
+    "color": "#8d8e8b"
+   }
+  }
+ ]
+}

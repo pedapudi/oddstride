@@ -1,0 +1,596 @@
+{
+ "meta": {
+  "bodies": [
+   "Deck"
+  ],
+  "mirror_y": false,
+  "material": "6061-T6 sheet 0.125 in (3.175 mm)",
+  "process": "laser or waterjet cut, 2D profile from sheet",
+  "setups": "Laser/waterjet: one 2D profile normal to Z (outline X +-145.45, Y +-100, R5 notch corners, 12 x 4.5 frame holes). No machining setups. Plus 6 x 4.5 holes for the pack receiver screws, 2 x 4.5 (bay bracket), 15 x 2.5 (M3 tap, board standoffs) and 4 x 3.3 (M4 tap, cover screws); tapping is a second operation.",
+  "notes": [
+   "Outline Y -100..100 (the +Y edge moved from 97 to 100): both door/panel skins sit 1 mm outside the deck edge and their top rims run 3 mm under it (0.5 mm below), so the door top has an inward stop (deck edge) and a lift stop (deck underside).",
+   "Board standoff taps (M3, 2.5 drill): core (-13,-55) (41,-55) (95,-55) (-13,61) (41,61) (95,61) (-13,0) (95,0); logic (-128.8,-51.8) (-27.2,-51.8) (-105.5,12) (-64,-20) (-31,48.5) (-112,51.5) (-113.5,-5.5). Generated with parts/board_stack.json.",
+   "Cover screws: 4 x M4 taps (3.3) at (77.4, +-78.4) and (-80, +-80), for the cover's vertical key wells (ISO 4762 M4 x 10 from seats at Z 57.425). The rear pair is moved from (-120.9, +-78) because the +Y one sat in the logic board's XT60 zone (and 13 mm clear of the bay-bracket screw head at (-92, -75)); the old taps (104, +-87) and (-128, +-87) are gone."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dk_y0",
+    "expression": "-plate_half_y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dk_y1",
+    "expression": "plate_half_y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dk_notch_x",
+    "expression": "120 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dk_notch_half_y",
+    "expression": "44 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dk_r",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dk_hole_d",
+    "expression": "m4_clear"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dk_tap_x",
+    "expression": "frame_face_x - frame_t/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dk_tap_y0",
+    "expression": "56 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "dk_tap_dy",
+    "expression": "16 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "deck_z",
+    "name": "DeckProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-deck_half_x",
+      "dk_y1"
+     ],
+     [
+      "-deck_half_x",
+      "dk_y0"
+     ],
+     [
+      "deck_half_x",
+      "dk_y0"
+     ],
+     [
+      "deck_half_x",
+      "-dk_notch_half_y"
+     ],
+     [
+      "dk_notch_x + dk_r",
+      "-dk_notch_half_y"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "dk_notch_x + dk_r",
+     "dk_r - dk_notch_half_y"
+    ],
+    "start": "l4.end",
+    "end": [
+     "dk_notch_x",
+     "dk_r - dk_notch_half_y"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "dk_notch_x",
+      "dk_notch_half_y - dk_r"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "dk_notch_x + dk_r",
+     "dk_notch_half_y - dk_r"
+    ],
+    "start": "l5.end",
+    "end": [
+     "dk_notch_x + dk_r",
+     "dk_notch_half_y"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "deck_half_x",
+      "dk_notch_half_y"
+     ],
+     [
+      "deck_half_x",
+      "dk_y1"
+     ],
+     "l1.start"
+    ]
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "dk_tap_x",
+     "(dk_tap_y0 + 0*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "dk_tap_x",
+     "(dk_tap_y0 + 1*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "dk_tap_x",
+     "(dk_tap_y0 + 2*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "dk_tap_x",
+     "-(dk_tap_y0 + 0*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "dk_tap_x",
+     "-(dk_tap_y0 + 1*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "dk_tap_x",
+     "-(dk_tap_y0 + 2*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-dk_tap_x",
+     "(dk_tap_y0 + 0*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-dk_tap_x",
+     "(dk_tap_y0 + 1*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-dk_tap_x",
+     "(dk_tap_y0 + 2*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-dk_tap_x",
+     "-(dk_tap_y0 + 0*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-dk_tap_x",
+     "-(dk_tap_y0 + 1*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "-dk_tap_x",
+     "-(dk_tap_y0 + 2*dk_tap_dy)"
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     -32
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     74,
+     -32
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -74,
+     -32
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     51,
+     36
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -51,
+     36
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     85
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     92,
+     -75
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -92,
+     -75
+    ],
+    "diameter": "dk_hole_d"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -13,
+     -55
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     41,
+     -55
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     95,
+     -55
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -13,
+     61
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     41,
+     61
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     95,
+     61
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -13,
+     0
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     95,
+     0
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -128.8,
+     -51.8
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -27.2,
+     -51.8
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -105.5,
+     12
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -64,
+     -20
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -31,
+     48.5
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -112,
+     51.5
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -113.5,
+     -5.5
+    ],
+    "diameter": "2.5 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     77.4,
+     78.4
+    ],
+    "diameter": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     77.4,
+     -78.4
+    ],
+    "diameter": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -80,
+     80
+    ],
+    "diameter": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -80,
+     -80
+    ],
+    "diameter": "3.3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "sheet_t",
+    "operation": "new",
+    "body_name": "Deck",
+    "name": "DeckSheet"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Deck"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Deck"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

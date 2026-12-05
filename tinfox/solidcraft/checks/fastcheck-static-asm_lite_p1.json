@@ -1,0 +1,1653 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "0c679530e05d36e4299bdb6d8c4e1f253cc088cad45591ab7c8292de427e44f8",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": "fdf72f1e3012db5a90fb305aafa571a1e288b33be2a071913f1c53ca78a37777",
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_p1/tinfox.sc",
+ "assembly_sha256": "121e50c226b7856374b178ee121d20421b0467b1227d14001f7a764530671838",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/121e50c226b78563-chord0.05",
+ "bodies": 97,
+ "triangles": 1287694,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 0.97,
+   "stl": 6.89,
+   "holes": 3.13,
+   "convert": 1.18,
+   "total": 12.17
+  },
+  "load_and_bvh": 2.25,
+  "check": 0.43
+ },
+ "utc": "2026-12-05T00:46:31Z",
+ "check": "static",
+ "pose": "saved",
+ "joint_values_sc": {},
+ "clamped": {},
+ "loop_closure_mm": 0.0,
+ "aabb_pairs": 248,
+ "near_mm": 1.0,
+ "overlaps": {
+  "other": [],
+  "adjacent": [],
+  "same occurrence": [],
+  "same rigid set": []
+ },
+ "touching": {
+  "other": [],
+  "adjacent": [
+   {
+    "a": "RS02 (2)",
+    "b": "ThighInner",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (3)",
+    "b": "InputCrank",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (5)",
+    "b": "ThighInner (2)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (6)",
+    "b": "InputCrank (2)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (8)",
+    "b": "ThighInner (3)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (9)",
+    "b": "InputCrank (3)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (11)",
+    "b": "ThighInner (4)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS02 (12)",
+    "b": "InputCrank (4)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   }
+  ],
+  "same occurrence": [
+   {
+    "a": "EndFrame",
+    "b": "Deck",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "Floor",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "HeadCradle",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.164,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "Deck",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "Floor",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "PackReceiver",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "BlockKeeper",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Enclosure",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "BoardCoreHeatsink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C3",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C4",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C5",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C6",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C7",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_C8",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L3",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L4",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L5",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L6",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Standoff_L7",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "BayBracket",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "M18Pack",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "M18Pack (PackRight:2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "HeadCradle",
+    "b": "SensorFascia",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "HeadCradle",
+    "b": "SensorBezel",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "HeadCradle",
+    "b": "LidarPuck",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "SensorFascia",
+    "b": "SensorBezel",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.491,
+    "kind": "touch"
+   },
+   {
+    "a": "PackReceiver",
+    "b": "BlockKeeper",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.57,
+    "kind": "touch"
+   },
+   {
+    "a": "PackReceiver",
+    "b": "M18Pack",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.23,
+    "kind": "touch"
+   },
+   {
+    "a": "PackReceiver",
+    "b": "M18Pack (PackRight:2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.23,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "BoardCoreParts",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "BoardCoreHeatsink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C3",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C4",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C5",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C6",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C7",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCore",
+    "b": "Standoff_C8",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "BoardLogicParts",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L1",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L3",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L4",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L5",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L6",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardLogic",
+    "b": "Standoff_L7",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCompPower",
+    "b": "BoardCompPowerParts",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "BoardCompPower",
+    "b": "BayBracket",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.381,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing",
+    "b": "RollRetainer",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing",
+    "b": "RS02",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.433,
+    "kind": "touch"
+   },
+   {
+    "a": "Carrier",
+    "b": "RS02 (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner",
+    "b": "KneeStatorRing",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.469,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner",
+    "b": "ThighOuter",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.398,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner",
+    "b": "RS02 (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing",
+    "b": "ThighOuter",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing",
+    "b": "RS02 (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner",
+    "b": "ShinOuter",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner",
+    "b": "Foot",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.425,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter",
+    "b": "Foot",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.425,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (2)",
+    "b": "RollRetainer (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (2)",
+    "b": "RS02 (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.433,
+    "kind": "touch"
+   },
+   {
+    "a": "Carrier (2)",
+    "b": "RS02 (5)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "KneeStatorRing (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.469,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "ThighOuter (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.398,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "RS02 (6)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (2)",
+    "b": "ThighOuter (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (2)",
+    "b": "RS02 (6)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (2)",
+    "b": "ShinOuter (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (2)",
+    "b": "Foot (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.425,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter (2)",
+    "b": "Foot (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.425,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (3)",
+    "b": "RollRetainer (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (3)",
+    "b": "RS02 (7)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.433,
+    "kind": "touch"
+   },
+   {
+    "a": "Carrier (3)",
+    "b": "RS02 (8)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "KneeStatorRing (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.469,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "ThighOuter (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.398,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "RS02 (9)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (3)",
+    "b": "ThighOuter (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (3)",
+    "b": "RS02 (9)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (3)",
+    "b": "ShinOuter (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (3)",
+    "b": "Foot (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.425,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter (3)",
+    "b": "Foot (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.425,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (4)",
+    "b": "RollRetainer (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (4)",
+    "b": "RS02 (10)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.433,
+    "kind": "touch"
+   },
+   {
+    "a": "Carrier (4)",
+    "b": "RS02 (11)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "KneeStatorRing (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.469,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "ThighOuter (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.398,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "RS02 (12)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.977,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (4)",
+    "b": "ThighOuter (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (4)",
+    "b": "RS02 (12)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (4)",
+    "b": "ShinOuter (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (4)",
+    "b": "Foot (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.425,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter (4)",
+    "b": "Foot (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.425,
+    "kind": "touch"
+   }
+  ],
+  "same rigid set": [
+   {
+    "a": "EndFrame",
+    "b": "RollHousing",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.89,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "RollHousing (2)",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.89,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "RollHousing (3)",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.89,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "RollHousing (4)",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.89,
+    "kind": "touch"
+   }
+  ]
+ },
+ "near": {
+  "other": [],
+  "adjacent": [
+   {
+    "a": "ThighInner",
+    "b": "ShinInner",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      127.295,
+      122.0,
+      -160.008
+     ],
+     [
+      127.295,
+      122.6,
+      -160.008
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter",
+    "b": "ShinOuter",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      138.092,
+      156.0,
+      -163.177
+     ],
+     [
+      138.092,
+      155.4,
+      -163.177
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "ShinInner (2)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      126.987,
+      -122.0,
+      -159.766
+     ],
+     [
+      126.987,
+      -122.6,
+      -159.766
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter (2)",
+    "b": "ShinOuter (2)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      129.003,
+      -156.0,
+      -161.127
+     ],
+     [
+      129.003,
+      -155.4,
+      -161.127
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "ShinInner (3)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -316.505,
+      122.0,
+      -160.008
+     ],
+     [
+      -316.505,
+      122.6,
+      -160.008
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter (3)",
+    "b": "ShinOuter (3)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -305.708,
+      156.0,
+      -163.177
+     ],
+     [
+      -305.708,
+      155.4,
+      -163.177
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "ShinInner (4)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -316.813,
+      -122.0,
+      -159.766
+     ],
+     [
+      -316.813,
+      -122.6,
+      -159.766
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter (4)",
+    "b": "ShinOuter (4)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -317.068,
+      -156.0,
+      -159.567
+     ],
+     [
+      -317.068,
+      -155.4,
+      -159.567
+     ]
+    ]
+   },
+   {
+    "a": "Carrier",
+    "b": "ThighInner",
+    "mm": 0.8,
+    "relation": "adjacent",
+    "points": [
+     [
+      188.8,
+      74.0,
+      -28.981
+     ],
+     [
+      188.8,
+      74.8,
+      -28.981
+     ]
+    ]
+   },
+   {
+    "a": "Carrier (2)",
+    "b": "ThighInner (2)",
+    "mm": 0.8,
+    "relation": "adjacent",
+    "points": [
+     [
+      190.058,
+      -74.0,
+      -30.366
+     ],
+     [
+      190.058,
+      -74.8,
+      -30.366
+     ]
+    ]
+   },
+   {
+    "a": "Carrier (3)",
+    "b": "ThighInner (3)",
+    "mm": 0.8,
+    "relation": "adjacent",
+    "points": [
+     [
+      -246.913,
+      74.0,
+      -36.194
+     ],
+     [
+      -246.913,
+      74.8,
+      -36.194
+     ]
+    ]
+   },
+   {
+    "a": "Carrier (4)",
+    "b": "ThighInner (4)",
+    "mm": 0.8,
+    "relation": "adjacent",
+    "points": [
+     [
+      -257.249,
+      -74.0,
+      -26.179
+     ],
+     [
+      -257.249,
+      -74.8,
+      -26.179
+     ]
+    ]
+   }
+  ],
+  "same occurrence": [
+   {
+    "a": "SensorBezel",
+    "b": "CamL",
+    "mm": 0.1536,
+    "relation": "same occurrence",
+    "points": [
+     [
+      273.742,
+      59.927,
+      -11.153
+     ],
+     [
+      273.742,
+      59.927,
+      -11.0
+     ]
+    ]
+   },
+   {
+    "a": "SensorBezel",
+    "b": "CamR",
+    "mm": 0.1536,
+    "relation": "same occurrence",
+    "points": [
+     [
+      273.366,
+      -48.887,
+      0.946
+     ],
+     [
+      273.367,
+      -49.04,
+      0.934
+     ]
+    ]
+   },
+   {
+    "a": "SensorBezel",
+    "b": "CamCentre",
+    "mm": 0.1629,
+    "relation": "same occurrence",
+    "points": [
+     [
+      272.833,
+      3.783,
+      1.738
+     ],
+     [
+      272.833,
+      3.636,
+      1.668
+     ]
+    ]
+   },
+   {
+    "a": "Floor",
+    "b": "SideDoor",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -70.0,
+      97.5,
+      -49.175
+     ],
+     [
+      -70.0,
+      97.5,
+      -49.475
+     ]
+    ]
+   },
+   {
+    "a": "Floor",
+    "b": "SideDoor (DoorPlusY:2)",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -65.962,
+      -100.0,
+      -49.175
+     ],
+     [
+      -65.962,
+      -100.0,
+      -49.475
+     ]
+    ]
+   },
+   {
+    "a": "Deck",
+    "b": "SideDoor",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -96.5,
+      97.0,
+      49.25
+     ],
+     [
+      -96.5,
+      97.0,
+      48.75
+     ]
+    ]
+   },
+   {
+    "a": "Deck",
+    "b": "SideDoor (DoorPlusY:2)",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -96.5,
+      -99.033,
+      49.25
+     ],
+     [
+      -96.5,
+      -99.033,
+      48.75
+     ]
+    ]
+   },
+   {
+    "a": "HeadCradle",
+    "b": "CamCentre",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      272.0,
+      -0.756,
+      -3.921
+     ],
+     [
+      272.5,
+      -0.756,
+      -3.921
+     ]
+    ]
+   },
+   {
+    "a": "PackReceiver",
+    "b": "SideDoor",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -3.383,
+      96.1,
+      -12.33
+     ],
+     [
+      -3.383,
+      96.6,
+      -12.33
+     ]
+    ]
+   },
+   {
+    "a": "Floor",
+    "b": "BoardCompPower",
+    "mm": 1.0,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -44.845,
+      -65.4,
+      -46.0
+     ],
+     [
+      -44.845,
+      -65.4,
+      -45.0
+     ]
+    ]
+   },
+   {
+    "a": "Floor",
+    "b": "BoardCompPowerParts",
+    "mm": 1.0,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -57.018,
+      -92.0,
+      -46.0
+     ],
+     [
+      -57.018,
+      -92.0,
+      -45.0
+     ]
+    ]
+   }
+  ],
+  "same rigid set": [
+   {
+    "a": "EndFrame",
+    "b": "RollRetainer (2)",
+    "mm": 0.5452,
+    "relation": "same rigid set",
+    "points": [
+     [
+      166.45,
+      -40.8,
+      34.0
+     ],
+     [
+      166.45,
+      -41.132,
+      33.568
+     ]
+    ]
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "RollRetainer (3)",
+    "mm": 0.5452,
+    "relation": "same rigid set",
+    "points": [
+     [
+      -169.45,
+      40.8,
+      34.0
+     ],
+     [
+      -169.45,
+      41.132,
+      33.568
+     ]
+    ]
+   },
+   {
+    "a": "EndFrame",
+    "b": "RollRetainer",
+    "mm": 0.5516,
+    "relation": "same rigid set",
+    "points": [
+     [
+      166.45,
+      40.8,
+      34.0
+     ],
+     [
+      166.45,
+      41.147,
+      33.571
+     ]
+    ]
+   },
+   {
+    "a": "EndFrame (EndFrameFront:2)",
+    "b": "RollRetainer (4)",
+    "mm": 0.5516,
+    "relation": "same rigid set",
+    "points": [
+     [
+      -167.572,
+      -40.8,
+      34.0
+     ],
+     [
+      -167.572,
+      -41.147,
+      33.571
+     ]
+    ]
+   }
+  ]
+ }
+}

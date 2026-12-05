@@ -1,0 +1,733 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+def Scope "Instances"
+{
+    def Xform "tn__tinfoxBody_aF" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxBody_aF>
+    )
+    {
+        over "tn__tinfoxBody_aF" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxBody_aF/VisualMaterials/Body_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Body_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Body_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxBody_aF_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxBody_aF>
+    )
+    {
+        over "tn__tinfoxBody_aF" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFL_rollfixed_tQ" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_rollfixed_tQ>
+    )
+    {
+        over "tn__tinfoxFL_rollfixed_tQ" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_rollfixed_tQ/VisualMaterials/FL_rollfixed_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FL_rollfixed_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_rollfixed_tQ_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_rollfixed_tQ>
+    )
+    {
+        over "tn__tinfoxFL_rollfixed_tQ" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFL_rollfixed_tQ_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_rollfixed_tQ>
+    )
+    {
+        over "tn__tinfoxFL_rollfixed_tQ" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_rollfixed_tQ_2/VisualMaterials/FR_rollfixed_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FR_rollfixed_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_rollfixed_tQ_3" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_rollfixed_tQ>
+    )
+    {
+        over "tn__tinfoxFL_rollfixed_tQ" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_rollfixed_tQ_3/VisualMaterials/RL_rollfixed_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RL_rollfixed_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_rollfixed_tQ_4" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_rollfixed_tQ>
+    )
+    {
+        over "tn__tinfoxFL_rollfixed_tQ" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_rollfixed_tQ_4/VisualMaterials/RR_rollfixed_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RR_rollfixed_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_carrier_wN" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_carrier_wN>
+    )
+    {
+        over "tn__tinfoxFL_carrier_wN" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_carrier_wN/VisualMaterials/FL_carrier_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FL_carrier_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_carrier_wN_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_carrier_wN>
+    )
+    {
+        over "tn__tinfoxFL_carrier_wN" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFL_carrier_wN_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_carrier_wN>
+    )
+    {
+        over "tn__tinfoxFL_carrier_wN" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_carrier_wN_2/VisualMaterials/FR_carrier_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FR_carrier_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_carrier_wN_3" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_carrier_wN>
+    )
+    {
+        over "tn__tinfoxFL_carrier_wN" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_carrier_wN_3/VisualMaterials/RL_carrier_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RL_carrier_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_carrier_wN_4" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_carrier_wN>
+    )
+    {
+        over "tn__tinfoxFL_carrier_wN" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_carrier_wN_4/VisualMaterials/RR_carrier_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RR_carrier_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_thigh_zK" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_thigh_zK>
+    )
+    {
+        over "tn__tinfoxFL_thigh_zK" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_thigh_zK/VisualMaterials/FL_thigh_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FL_thigh_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_thigh_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_thigh_zK_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_thigh_zK>
+    )
+    {
+        over "tn__tinfoxFL_thigh_zK" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFL_thigh_zK_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_thigh_zK>
+    )
+    {
+        over "tn__tinfoxFL_thigh_zK" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_thigh_zK_2/VisualMaterials/RL_thigh_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RL_thigh_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_thigh_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_shin_lJ" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_shin_lJ>
+    )
+    {
+        over "tn__tinfoxFL_shin_lJ" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_shin_lJ/VisualMaterials/FL_shin_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FL_shin_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Body_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_shin_lJ_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_shin_lJ>
+    )
+    {
+        over "tn__tinfoxFL_shin_lJ" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFL_shin_lJ_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_shin_lJ>
+    )
+    {
+        over "tn__tinfoxFL_shin_lJ" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_shin_lJ_2/VisualMaterials/RL_shin_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RL_shin_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Body_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_crank_zK" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_crank_zK>
+    )
+    {
+        over "tn__tinfoxFL_crank_zK" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_crank_zK/VisualMaterials/FL_crank_2_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FL_crank_2_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_crank_zK_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_crank_zK>
+    )
+    {
+        over "tn__tinfoxFL_crank_zK" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFL_crank_zK_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_crank_zK>
+    )
+    {
+        over "tn__tinfoxFL_crank_zK" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_crank_zK_2/VisualMaterials/RL_crank_2_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RL_crank_2_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_rod_XI" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_rod_XI>
+    )
+    {
+        over "tn__tinfoxFL_rod_XI" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_rod_XI/VisualMaterials/FL_rod_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FL_rod_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Body_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFL_rod_XI_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_rod_XI>
+    )
+    {
+        over "tn__tinfoxFL_rod_XI" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFL_rod_XI_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFL_rod_XI>
+    )
+    {
+        over "tn__tinfoxFL_rod_XI" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFL_rod_XI_2/VisualMaterials/RL_rod_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RL_rod_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Body_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFR_thigh_zK" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_thigh_zK>
+    )
+    {
+        over "tn__tinfoxFR_thigh_zK" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFR_thigh_zK/VisualMaterials/FR_thigh_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FR_thigh_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_thigh_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFR_thigh_zK_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_thigh_zK>
+    )
+    {
+        over "tn__tinfoxFR_thigh_zK" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFR_thigh_zK_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_thigh_zK>
+    )
+    {
+        over "tn__tinfoxFR_thigh_zK" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFR_thigh_zK_2/VisualMaterials/RR_thigh_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RR_thigh_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_thigh_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFR_shin_lJ" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_shin_lJ>
+    )
+    {
+        over "tn__tinfoxFR_shin_lJ" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFR_shin_lJ/VisualMaterials/FR_shin_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FR_shin_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Body_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFR_shin_lJ_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_shin_lJ>
+    )
+    {
+        over "tn__tinfoxFR_shin_lJ" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFR_shin_lJ_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_shin_lJ>
+    )
+    {
+        over "tn__tinfoxFR_shin_lJ" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFR_shin_lJ_2/VisualMaterials/RR_shin_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RR_shin_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Body_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFR_crank_zK" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_crank_zK>
+    )
+    {
+        over "tn__tinfoxFR_crank_zK" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFR_crank_zK/VisualMaterials/FR_crank_2_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FR_crank_2_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFR_crank_zK_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_crank_zK>
+    )
+    {
+        over "tn__tinfoxFR_crank_zK" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFR_crank_zK_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_crank_zK>
+    )
+    {
+        over "tn__tinfoxFR_crank_zK" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFR_crank_zK_2/VisualMaterials/RR_crank_2_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RR_crank_2_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/FL_rollfixed_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFR_rod_XI" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_rod_XI>
+    )
+    {
+        over "tn__tinfoxFR_rod_XI" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFR_rod_XI/VisualMaterials/FR_rod_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "FR_rod_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Body_color>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__tinfoxFR_rod_XI_1" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_rod_XI>
+    )
+    {
+        over "tn__tinfoxFR_rod_XI" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "tn__tinfoxFR_rod_XI_2" (
+        prepend references = @./geometries.usd@</Geometries/tn__tinfoxFR_rod_XI>
+    )
+    {
+        over "tn__tinfoxFR_rod_XI" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__tinfoxFR_rod_XI_2/VisualMaterials/RR_rod_color>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "RR_rod_color" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Body_color>
+            )
+            {
+            }
+        }
+    }
+}
+
