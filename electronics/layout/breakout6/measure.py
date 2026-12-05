@@ -97,7 +97,7 @@ def fcu_copper():
     return {n: unary_union(v) for n, v in out.items()}
 cu = fcu_copper()
 bad = []; own = 0
-vias = [(pxy(v), mm(v.GetWidth()) / 2) for v in b.GetTracks() if v.Type() == pcb.PCB_VIA_T]
+vias = [(pxy(v), mm(v.GetWidth(pcb.F_Cu)) / 2) for v in b.GetTracks() if v.Type() == pcb.PCB_VIA_T]
 for k in O:
     x, y, r = O[k]['fuse']
     for j in (1, 2):
@@ -141,15 +141,23 @@ def cpoly(r):
     o = c_.Outline(0); return Polygon([(mm(o.CPoint(i).x), mm(o.CPoint(i).y)) for i in range(o.PointCount())])
 near = sorted(r for r in fp if r not in LINK and any(cpoly(r).distance(Point(*LINK[q])) < 7.5 - 1e-3 for q in LINK))
 row('7.5 mm free round each link pad (other courtyards)', f'{near or "none"} inside 7.5 mm', not near)
-# Holes out of the 100 A copper
-hd = []
-for (hx, hy) in holes:
-    for li, l in enumerate(LAYERS):
-        for z in b.Zones():
-            if z.GetIsRuleArea() or not z.IsOnLayer(l): continue
-            g = fshape(z, l)
-            if not g.is_empty: hd.append(g.distance(Point(hx, hy)))
-row('H_BRK holes out of the 100 A copper (hole centre to nearest pour, every layer)', f'{min(hd):.2f} mm (hole radius 1.6, M3 washer radius 3.5)', min(hd) >= 3.5 - 0.01)
+# Hole clearance on all layers. The two fixed 14 mm link lands are reported
+# separately because pad copper is defined by the frozen footprint.
+routed = [fshape(z, z.GetLayer()) for z in b.Zones() if not z.GetIsRuleArea()]
+routed += [
+    Point(pxy(t)).buffer(mm(t.GetWidth(pcb.F_Cu)) / 2) if t.Type() == pcb.PCB_VIA_T else
+    LineString([(mm(t.GetStart().x), mm(t.GetStart().y)), (mm(t.GetEnd().x), mm(t.GetEnd().y))]).buffer(mm(t.GetWidth()) / 2)
+    for t in b.GetTracks()
+]
+routed += [Point(pxy(d)).buffer(mm(d.GetRadius())) for d in b.GetDrawings()
+           if d.GetClass() == 'PCB_SHAPE' and d.GetLayer() == pcb.F_Cu and d.GetShape() == pcb.SHAPE_T_CIRCLE]
+lands = [(ref, pad_shape(p)) for ref in fp for p in fp[ref].Pads() if p.GetAttribute() != pcb.PAD_ATTRIB_NPTH]
+hd = [min(g.distance(Point(h)) for g in routed if not g.is_empty) for h in holes]
+pd = [min((g.distance(Point(h)), ref) for ref, g in lands) for h in holes]
+row('H_BRK centre to routed copper on every layer (minimum 4.60 mm)',
+    [round(d, 3) for d in hd], min(hd) >= HOLE_KEEP)
+row('H_BRK centre to fixed and placed copper lands (minimum 4.60 mm)',
+    [(round(d, 3), ref) for d, ref in pd], min(d for d, _ in pd) >= HOLE_KEEP)
 # Pins 3 and 4
 pin = []
 for r in plugs:
@@ -178,6 +186,17 @@ for k in O:
 row('Clip metal 3 mm from other metal (other-net or unconnected pads and holes, top side)', f'{md:.2f} mm ({mw})', md >= 3.0)
 # Silk inventory
 txt = [d.GetText() for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT']
+silk_text = [d for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT']
+silk_text += [d for f in fp.values() for d in f.GraphicalItems() if d.GetClass() == 'FP_TEXT' and d.IsVisible()]
+silk_clearance = []
+for d in silk_text:
+    if d.GetLayer() != pcb.F_SilkS:
+        continue
+    bb = d.GetBoundingBox()
+    ink_bounds = box(mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom()))
+    silk_clearance.append(min(ink_bounds.distance(Point(h)) for h in holes))
+row('Front silkscreen text clear of the 3.50 mm hardware radius',
+    f'{min(silk_clearance):.2f} mm minimum', min(silk_clearance) >= 3.5)
 row('Silk: legend once', f"{txt.count('58 V ONLY. RS02 20 A, RS03 40 A, RS06 40 A, RS04 40 A')}x", txt.count('58 V ONLY. RS02 20 A, RS03 40 A, RS06 40 A, RS04 40 A') == 1)
 x30 = [d for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT' and d.GetText() == 'XT30']
 row('Silk: XT30 beside each outlet, 1.5 mm letters', f'{len(x30)}x, {sorted({round(mm(d.GetTextHeight()), 2) for d in x30})} mm', len(x30) == 2 * NCOL and {round(mm(d.GetTextHeight()), 2) for d in x30} == {1.5})
@@ -194,9 +213,9 @@ for z in b.Zones():
     if z.GetIsRuleArea(): continue
     for li, l in enumerate(LAYERS):
         if z.IsOnLayer(l):
-            n = z.GetNetname(); n = 'VBUS_X30_k (each)' if n.startswith('VBUS_X30') else n
+            n = z.GetNetname()
             area.setdefault(n, {}).setdefault(LAYER_NAMES[li], 0.0)
-            area[n][LAYER_NAMES[li]] += fshape(z, l).area / (2 * NCOL if n.startswith('VBUS_X30') else 1)
+            area[n][LAYER_NAMES[li]] += fshape(z, l).area
 vc = {}
 for v in b.GetTracks():
     if v.Type() == pcb.PCB_VIA_T: vc[v.GetNetname()] = vc.get(v.GetNetname(), 0) + 1

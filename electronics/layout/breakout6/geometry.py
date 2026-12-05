@@ -14,9 +14,12 @@ LINK = {'P_IN_MINUS_2': (12.6, 11.5), 'P_IN_MINUS': (12.6, 34.5), 'P_IN_PLUS': (
 # 11.0 mm from (3.7, 18) and (3.7, 51) to the pads at x 12.6 (7.5 mm keep-free + 3.45 mm hole courtyard).
 # Two more between the plug columns (the old N spot c1 - 8.2 and its mirror) put a hole within 25 mm of every plug.
 HOLES = [(3.7, 18.0), (3.7, 51.0), (W - 3.7, 18.0), (W - 3.7, 51.0), (COLS[1] - 8.2, 18.0), (W - COLS[1] + 8.2, 51.0)]
-S_TEXT_RIGHT = {1}                # S bands whose LIT text and tick boxes go right of the parts (hole on the left)
+HOLE_KEEP = 4.6                    # 1.6 mm hole radius plus 3.0 mm of clearance to routed copper
 WARN_N_COL, WARN_S_COL = 1, 1     # column bands with no hole     # columns whose band carries the edge warning (no hole there)
 GAP_X = (COLS[0] + COLS[1]) / 2   # column 0/1 boundary: the column 0 indicator parts
+# Move the indicator rows out of H_BRK_5 and H_BRK_4, and clear the
+# outlet 3 throat on the west side of H_BRK_3.
+INDICATOR_SHIFT_X = {2: 0.95, 3: -1.40, 6: -0.95}
 
 
 def outlets():

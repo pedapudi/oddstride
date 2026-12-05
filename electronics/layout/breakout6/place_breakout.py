@@ -18,13 +18,14 @@ def group(k, o):
         # Pads top to bottom, N: FLED, X30, X30, FLED, FLED, VBUS; S: VBUS, FLED, FLED, X30, X30, FLED (pours reach each end).
         if o['edge'] == 'N':
             return [(f'LED_FUSE_X30_{k}', x, 23.13, 90), (f'D_FUSE_X30_{k}', x, 27.47, 90), (f'R_FUSE_X30_{k}', x + 0.15, 32.10, 90)]
-        return [(f'R_FUSE_X30_{k}', x + 0.15, 36.70, 270),  # x +0.15 balances the two clip gaps (best possible, see NOTES)
-                     (f'D_FUSE_X30_{k}', x, 41.37, 270), (f'LED_FUSE_X30_{k}', x, 45.42, 270)]
+        return [(f'R_FUSE_X30_{k}', x + 0.15, 36.70, 270),
+                (f'D_FUSE_X30_{k}', x, 41.37, 270), (f'LED_FUSE_X30_{k}', x - 2.95, 45.42, 270)]
     # Standard column, N band: three upright parts side by side between the hole and the outlet copper.
     parts = [(f'R_FUSE_X30_{k}', c - 3.6, 20.0, 90), (f'LED_FUSE_X30_{k}', c - 1.4, 20.0, 90), (f'D_FUSE_X30_{k}', c + 0.75, 20.0, 270)]
     if o['edge'] == 'S':   # point mirror about (c, H/2)
         parts = [(r, 2 * c - x, H - y, (rot + 180) % 360) for r, x, y, rot in parts]
-    return parts
+    dx = INDICATOR_SHIFT_X.get(k, 0)
+    return [(r, x + dx, y, rotation) for r, x, y, rotation in parts]
 
 
 def main():

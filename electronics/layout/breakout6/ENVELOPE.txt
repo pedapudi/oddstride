@@ -13,10 +13,11 @@ LINK PADS (W end, cable only, no posts under the core): centres x 12.6; P_IN_MIN
   On top: M5 x 10 brass hex standoff (8 AF) + lug; M5 x 8 SHCS from below: keep 8 mm free under the board at each pad.
   Cable (one plus, two ground, twisted) leaves westward; tie to the body within 50 mm of the lugs.
 
-M3 HOLES (H_BRK_1..6, 3.2 mm unplated, pattern 180-deg symmetric about board centre (45.5, 34.5); copper keep-out r 3.5, M3 head 5.5):
+M3 HOLES (H_BRK_1..6, 3.2 mm unplated, pattern 180-deg symmetric about board centre (45.5, 34.5); routed copper keep-out r 4.60 mm):
   corners: H1 (3.7, 18.0)  H2 (3.7, 51.0)  H3 (87.3, 18.0)  H4 (87.3, 51.0)
   between plug columns: H5 (47.38, 18.0)  H6 (43.62, 51.0)   (H5 <-> H6 point mirror)
   Nearest hole to each plug (courtyard centre): J1 18.7 (H5), J2 13.8 (H5), J3 13.6 (H3), J4 16.0 (H6), J5 16.1 (H6), J6 13.8 (H4): all <= 25.
+  The fixed link lands reach 4.02 mm from H1 and H2. Use a nylon washer, or no washer under the screw head at H_BRK_2.
 
 PLUGS XT30(2+2) right angle, mating face 0.5 mm inside the edge, mated plug reaches ~10 mm past the edge + wire bend:
   N edge (faces north): J1 x 32.08, J2 x 55.58, J3 x 79.08; body x c-7.6..c+7.9, y 0.45..13.08.
@@ -31,11 +32,11 @@ FUSES (58 V ATO, top ~19 mm above the board; keep 40 mm above free with the cove
   F3 (79.08, 26.95)  F6 (79.08, 42.05)   column 2
   Fuse bodies x c-9.6..c+9.6 (F3, F6 to x 88.7). Clips T508 ~6.3 mm tall.
 
-C_BRK_BULK: 220 uF 100 V radial, D12.5 x 17 mm tall, centre (25.5, 48.3) (body x 19.25..31.75).
-Blown-fuse LEDs (0805), "LIT = FUSE OPEN": column 0 at x 43.8 (y 23..46); columns 1-2 at y 20 (N) and 49 (S) beside each fuse.
+C_BRK_BULK: 220 uF 100 V radial, D12.5 x 17 mm tall, body centre (28.0, 48.3) and pad 1 at (25.5, 48.3).
+Blown-fuse LEDs (0805), "LIT = FUSE OPEN": outlet 1 at (43.83, 23.13) and outlet 4 at (40.88, 45.42).
+  The other LEDs sit at y 20 (N) or y 49 (S) beside their fuses.
 
 TALLEST: fuses ~19 mm, C_BRK_BULK ~17 mm + leads, link standoff 10 mm + lug.
 
 UPDATE 2026-12-04 (copper): the column-0 R_FUSE_X30_1 and _4 moved 0.15 mm east (x 43.98, y unchanged) to balance their gaps to the
-column-0 and column-1 clips. The 3 mm clip-to-part rule still misses (worst 2.89 mm). Moving the column-0 clusters out of the gap was
-tried: no position keeps 3 mm and the clip courtyards (NOTES.md owner item 1). Nothing else moved.
+column-0 and column-1 clips. The 3 mm clip-to-part rule still misses (worst 2.89 mm). See NOTES.md for indicator positions and assembly items.
