@@ -63,6 +63,21 @@ A custom stereo board is the owner's fallback. Global-shutter sensors with a har
 - Keep the Wi-Fi antenna away from carbon-filled printed parts and metal plates. Carbon-filled filament attenuates radio signals. If the board's antenna sits inside the shell, fit an external antenna on the IPEX connector at a non-carbon window.
 - Keep a second camera-cable route and a mounting position for the Jetson.
 
+## Peripherals the body must route
+
+Owner, 2026-12-06: "I'm interested in routing peripherals eg., GPS, cameras, Wifi Halow / LoRA". No module is chosen; the body reserves the routes, mounts and antenna positions.
+
+| Peripheral | Body need | Likely host link |
+|---|---|---|
+| Stereo camera (head) | Head module, two ribbons to the computer (above) | MIPI CSI |
+| More cameras | The logic board's two USB-C camera ports (D100) | USB |
+| GNSS (GPS) | Antenna with open sky view on top of the body, away from metal plates, carbon-filled parts and the lidar's motor | UART or I²C on the Orange Pi header |
+| Wi-Fi HaLow (802.11ah, 902–928 MHz in the US) | Sub-GHz antenna, about 80 mm long (quarter wave), outside metal and carbon | USB or SPI module |
+| LoRa (915 MHz in the US) | Sub-GHz antenna; keep apart from the HaLow antenna (same band) | SPI or UART module, or USB |
+| Orange Pi Wi-Fi 6 / Bluetooth | 2.4 and 5 GHz antenna (IPEX connector) | on board |
+
+Rules: every antenna sits behind a radio-transparent wall (unfilled plastic, no carbon fill) or outside the shell, with no metal plate in its main direction. Each module gets a mount, a cable route to its host and a place in the cooling air if it runs warm. Count the host ports (USB, UART, SPI, I²C) these use against what the Orange Pi header and the logic hub offer.
+
 ## Open items
 
 1. Bench test 16: one-cable power and host operation (D14).
@@ -72,6 +87,7 @@ A custom stereo board is the owner's fallback. Global-shutter sensors with a har
 5. Stereo depth frame rate on the A733 (CPU, GPU or NPU).
 6. Amazon Prime availability for the chosen RAM size.
 7. Read the official user manual for the header pinout and the USB-C port roles.
+8. Port budget for the peripherals above against the Orange Pi header and the logic hub.
 
 ## Sources
 
