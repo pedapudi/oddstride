@@ -102,8 +102,7 @@ POGO_SUP_USB_DM,spring contact 12.5 mm,YZ02615125R-01,C54799669,board:PogoPin_SM
 POGO_SUP_USB_DP,spring contact 12.5 mm,YZ02615125R-01,C54799669,board:PogoPin_SMD_D2.0mm_H12.5mm,SUPERVISOR,1,Extended,
 POGO_SUP_VBAT,spring contact 12.5 mm,YZ02615125R-01,C54799669,board:PogoPin_SMD_D2.0mm_H12.5mm,SUPERVISOR,1,Extended,
 SW_BTN_SUP_RST,tactile button,TS-1187A-B-A-B,C318884,Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A,SUPERVISOR,1,Basic,
-F_LIPO,PTC 1.1 A hold 16 V,1812L110/16DR,C142746,Fuse:Fuse_1812_4532Metric,SUPERVISOR,1,Extended,"Littelfuse 1812L: 1.1 A hold, 1.95 A trip at 20 C; holds 0.675 A at the 74 C cooled site."
-J_LIPO_UPS_BACKUP,JST GH4 vertical,BM04B-GHS-TBT(LF)(SN),C161692,Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,SUPERVISOR,1,Extended,"Pins 1-2 VBAT, pins 3-4 GND: two 1 A contacts per pole (2 A). Protected 1S cell only."
+J_LIPO_UPS_BACKUP,JST GH4 vertical,BM04B-GHS-TBT(LF)(SN),C161692,Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,SUPERVISOR,1,Extended,"Pins 1-2 VBAT, pins 3-4 GND: two 1 A contacts per pole. No board fuse: any protected 1S LiPo (over-current cut-out <= 4 A, short-circuit cut-out <= 1 ms, >= 0.6 A continuous). Downstream overload is bounded at 1.98 A by the XIAO SGM6029 switch limit."
 R_SUP_I2C_SDA_PU,2.2k 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,SUPERVISOR,1,Basic,
 R_SUP_I2C_SCL_PU,2.2k 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,SUPERVISOR,1,Basic,
 J_QWIIC_SUP_PDN,GH 4 pin,BM04B-GHS-TBT(LF)(SN),C161692,Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,SUPERVISOR,1,Extended,Pin 1 grounded locally. Remote pin 1 remains open. The 12 V XT60 carries the board-to-board return.
@@ -242,17 +241,17 @@ C_PORT2_DVDT,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,
 C_PORT2_IN,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,USB_PORT2,1,Basic,
 R_PORT2_BLEED,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,USB_PORT2,1,Basic,Brings VBUS to 0 V after detach
 R_PORT2_ATTACH_PU,100k 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USB_PORT2,1,Basic,
-U_EFUSE_ORIN,TPS259814L eFuse,TPS259814LRPWR,C5219030,board:VQFN-HR-10_RPW0010A_2x2mm,POWER_IN,1,Extended,Orin switch. Latch-off. 5.73 to 7.02 A with ITIMER open.
+U_EFUSE_ORIN,TPS259814L eFuse,TPS259814LRPWR,C5219030,board:VQFN-HR-10_RPW0010A_2x2mm,POWER_IN,1,Extended,Orin switch. Latch-off. 3.93 to 5.04 A with ITIMER open (45 W cap at 11.53 V low line).
 Q_ORIN_REARM,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,POWER_IN,1,Basic,Pulls EN below shutdown threshold on supervisor command.
-R_ORIN_ILM,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,In series with R_ORIN_ILM_B
-R_ORIN_ILM_B,33R 1%,0603WAF330JT5E,C23140,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,
+R_ORIN_ILM,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,In series with R_ORIN_ILM_B: 1470 ohm
+R_ORIN_ILM_B,470R 1%,0603WAF4700T5E,C23179,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,"With R_ORIN_ILM: 1470 ohm, 45 W cap"
 C_ORIN_DVDT,3.3nF 50V X7R,CL10B332KB8NNNC,C1613,Capacitor_SMD:C_0603_1608Metric,POWER_IN,1,Basic,
 R_ORIN_EN_T,470k 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,
 R_ORIN_EN_B,100k 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,
 C_ORIN_IN,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,POWER_IN,1,Basic,
 C_ORIN_OUT,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,POWER_IN,1,Basic,
 D_ORIN_OUT,B5819W,B5819W SL,C8598,Diode_SMD:D_SOD-123,POWER_IN,1,Basic,Clamps the output below ground after a trip
-F_ORIN,"10A 58V ATO blade fuse, user fitted",ATO-58V-10A,,board:FUSE_ATO_BODY,POWER_IN,0,none,"10 A, 58 V DC automotive blade, standard ATO/ATC body, any brand. Never a 32 V blade. Same blade family and clips as board 1 (D69)"
+F_ORIN,"10A 58V ATO blade fuse, user fitted",ATO-58V-10A,,board:FUSE_ATO_BODY,POWER_IN,0,none,"10 A, 58 V DC automotive blade, standard ATO/ATC body, any brand. Never a 32 V blade. Same blade family and clips as board 1 (D69). Carries the 5.04 A eFuse maximum with the 25 % life margin at 65 C"
 XF_ORIN_1,blade fuse clip 30 A,T508,C41355742,board:FUSE_CLIP_ATO_L,POWER_IN,1,Extended,"+12V_LOGIC side. Holes 13.5 mm apart, closed backs outward. Second source Keystone 3557 C2680614"
 XF_ORIN_2,blade fuse clip 30 A,T508,C41355742,board:FUSE_CLIP_ATO_R,POWER_IN,1,Extended,"+12V_ORIN_IN side. Holes 13.5 mm apart, closed backs outward. Second source Keystone 3557 C2680614"
 R_PORT1_EN_T,470k 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,USB_PORT1,1,Basic,

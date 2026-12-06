@@ -369,11 +369,11 @@ Circuit, checks, simulations and a placement that proves the parts fit. No routi
 | Load | A |
 |---|---|
 | Logic board with both 15 W camera ports | 5.61 |
-| Orin eFuse maximum | 7.02 |
-| Two fans, 3 A each | 6.00 |
-| USB-C fast-charge branch, limiter maximum | 5.97 |
-| Total | 24.60 |
-| Supply rating | 25.00 |
+| Orin eFuse maximum | 5.04 |
+| Two daisy-chained fan headers, 2 A each | 4.00 |
+| Guaranteed load | 14.65 |
+| Electrical headroom at guaranteed load | 5.35 |
+| Supply rating | 20.00 |
 <!-- 12V-BUDGET END -->
 
 `verify.py` computes 5.61 A for the logic board with D81 motor transceiver loads. It uses 91% regulator efficiency and 11.4 V input. The Orin eFuse allows up to 7.02 A.
@@ -1125,3 +1125,40 @@ No PTC holds 0.594 A at 96-104 C: that is above every BSMD1812 rating, and above
   - `power_check.py` now uses LIPO_TRIP = 1.95 A with the new pin sets. The LiPo cases pass.
 - **Thermal land.** A B.Cu footprint keep-out and a B.Fab outline mark the 41.5 × 38.5 mm gap-pad land under both buck stages. There is no copper or mask change.
 - **Checks.** DRC gives 0 errors, 0 unconnected and 0 parity items, with 205 warnings against 202 before (three F.Cu fill slivers). Scripts: `layout/logic/lipo_gh4.py`, then `layout/logic/thermal_land_mark.py`. Thermal design: `layout/logic/land_thermal.py`.
+
+## F_LIPO removed; Orin port capped at 45 W · 2026-12-05
+
+- **F_LIPO removed** (owner: "i think you should remove the fuse or use a basic catalog efuse"; the coordinator chose removal). `layout/logic/remove_f_lipo.py` makes the change and is rerunnable from `layout/logic/ref/pre-f-lipo-removal/`.
+  - Net LIPO_IN joins LIPO_UPS_VBAT_BUS. J_LIPO pins 1–2 now connect to the bus directly.
+  - The F.Cu band from pins 1–2 extends over the vacated 1812 site into the old pad-2 patch.
+  - `parts.csv`, `netlist.csv`, `positions.csv` (source and `tools/out`), `switch_ratings.csv` and `netclasses.csv` are updated, and the schematic is regenerated.
+  - In `power_check.py`, two VBAT-bus cases replace the four LIPO_IN and fused cases, and LIPO_TRIP becomes LIPO_CUTOUT = 1.95 A.
+  - The cell's own protection circuit is now the overcurrent protection. J_LIPO's note requires a protected cell (see `layout/logic/airflow.md`).
+- **Orin eFuse limit at 45 W** (owner: "orin nano / orin nx. cap at 45W"). `layout/logic/orin_45w.py` makes the change and is rerunnable from `ref/pre-orin-45w/`.
+  - R_ORIN_ILM_B changes from 33R to 470R 1 % (C23179, Basic, already on the board), so RILM = 1470 Ω.
+  - The TPS25981 limit is 6585/RILM, with the 2212 Ω row's ±11.4 % tolerance and 1 % resistors: **3.93 / 4.48 / 5.04 A**.
+  - 3.93 A × 11.53 V (11.76 V supply minimum, less the feed and blade drops) = 45.3 W.
+  - The most the port can deliver is 5.04 A × 12.24 V = 61.7 W. That figure is set by the limit tolerance.
+  - F_ORIN stays the 10 A 58 V ATO blade: 10 × 0.75 × 0.80 = 6.0 A ≥ 5.04 A. This closes the D75 gap.
+  - `power_check.py` now has JET = 5.04 A. The thermal model's Orin sources (`buck_thermal.py`, `airflow.py`) use 3.91 A, which is 45 W at 11.53 V.
+- **Copper (`power_check.py`, all 37 cases): 0 failures.**
+
+| Case | Before | After |
+|---|---|---|
+| Backup cell, VBAT bus at 1.95 A | (fused side) IPC 19.0 K, via 1.143 A × 1.25 vs 1.467 A | IPC 19.0 K, via 1.143 A × 1.25 vs 1.467 A; copper bound 1.99 A |
+| LiPo return at 1.95 A | pass | via 0.685 A × 1.25 vs 1.467 A |
+| Orin fuse to eFuse | 7.02 A, 87.6 mW, IPC 18.6 K | 5.04 A, 45.3 mW, IPC 9.0 K |
+| 12 V in, all loads | 12.63 A, 132.8 mW | 10.65 A, 119.5 mW |
+
+- **DRC** (KiCad, with parity): before, 0 errors, 0 unconnected and 0 parity, with 205 warnings; after both changes, the same. `logic.kicad_pro` is byte-identical. [F_LIPO checks](../layout/logic/f-lipo-removal/) · [Re-base checks](../layout/logic/rebase-checks/)
+- `logic/verify.py` is frozen and was already stale for the GH4 and 1812L parts. Its F_LIPO and 65 W Orin checks now fail by design and need a coordinator update.
+- **Thermal re-base: 35 °C inlet** (owner). `layout/logic/inlet_rebase.py` uses the same sheet, land and sink models. Bay air is the inlet plus 56 W/(ρcQ), which is 40.0 °C at 3 m/s (9.9 L/s).
+  - With the land and sink, the board passes at 1.5 m/s. At the specified 3 m/s it has 20.5 K of margin (ceiling 55.5 °C).
+  - Without the sink, it needs about 4 m/s and fails at 3 m/s.
+  - The XF_ORIN clip copper is at 62.8 °C. [Table](../layout/logic/airflow.md#re-base-at-a-35-c-inlet-2026-12-05)
+- **Backup cell: commodity protected cell** (`layout/logic/lipo_commodity_cell.py`).
+  - The only discharge load on the bus is the XIAO's SGM6029C buck. Its high-side limit (1.98 A maximum) is below the GH4 pair (2 A) and the bus copper (1.99 A, checked at 1.98 A).
+  - Hard shorts on the bus are left to the cell's protection circuit.
+  - New J_LIPO note: "any protected 1S LiPo; over-current cut-out ≤ 4 A; short-circuit cut-out ≤ 1 ms". The 1.8 A window is withdrawn.
+  - The BAT legend moves to F.SilkS on the vacated F_LIPO site.
+- **`verify.py` updated** for the GH4, the removed fuse, the 45 W Orin limit (2212 Ω tolerance row), the D84 12 V table, the 45 W soft-start load (also in `sim_surge.py`) and the D91 AUX_EN path. Result: 570 of 570 checks pass.

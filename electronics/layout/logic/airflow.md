@@ -1,5 +1,53 @@
 # Logic board cooling: required convection, airflow and fan (2026-12-05)
 
+**Current basis (2026-12-05): 35 °C outside-air inlet. See [Re-base at a 35 °C inlet](#re-base-at-a-35-c-inlet-2026-12-05).** The sections after it keep the earlier 55 °C bay-air design for reference.
+
+## Re-base at a 35 °C inlet (2026-12-05)
+
+Owner: "why are you assuming 45C inlet temperature? that seems quite hot for outside air temp" and "95F is 35C which is hotter than most days the robot will experience. outside air will likely be cooler than that still."
+
+**Basis.**
+- **Bay air** = inlet + P_bay/(ρcQ). P_bay is 56 W (logic 16.6, pdn 20.8, pdn2 about 19), ρc = 1,135 J/m³K, and Q is the logic stream: air speed × 110 mm × 30 mm.
+- **Which air each board sees.** Every board is judged at this bay air, which is the mixed outlet temperature, so it also covers the board furthest downstream.
+- **Inlet.** 35 °C, against the RS02's 50 °C rated ambient (`ACTUATORS.md`).
+- **D75's 55 °C** remains only as the trigger to revisit the design if measured air exceeds it.
+
+**Models.**
+- The models are unchanged: `airflow.py`, `land_thermal.py` (whose linear plate solves are exact) and `buck_thermal.py`.
+- The copper loss comes from the current `power_check.py` run (`rebase-checks/power.json`), after F_LIPO removal and the 45 W Orin cap.
+- The script is `inlet_rebase.py`. Results are in `inlet-rebase.json` and `rebase-checks/`.
+
+**Air speed and bay temperature.** At 3 m/s the bay flow is 9.9 L/s, so the bay air is 40.0 °C (5.0 K rise). At 1.5 m/s the flow is 4.9 L/s and the bay air is 45.0 °C.
+
+| Requirement | Earlier, 55 °C bay air | Now, 35 °C inlet |
+|---|---|---|
+| Logic, no sink: air over both faces | h 54.4 W/m²K, 10 m/s | h 25 W/m²K at 3.8 m/s (12.5 L/s, bay air 38.9 °C). The check solve puts J_EXP_B_4 at 86.5 °C, so about **4 m/s** is needed |
+| Logic, no sink, at 3 m/s | fails | **fails**: J_EXP_B_4 is 7.2 K over |
+| Logic, land + fin sink: air | **3 m/s** (4.1 K margin) | **1.5 m/s** passes with a 2.5 K margin (2.72 K/W sink, plate 65.8 °C) |
+| Logic, land + fin sink at 3 m/s | 4.1 K margin | 20.5 K margin (J_EXP_B_1). The plate is 53.9 °C at 6.55 W |
+| pdn fin air (half-brick sink, R × 1.25) | ≤ 1.24 K/W, **1.5 m/s** (1.3 L/s) | ≤ 2.21 K/W, **0.46 m/s** (0.41 L/s) at 40 °C bay air; ≤ 1.89 K/W, 0.59 m/s at 45 °C |
+| pdn2 plate (MOSFET 125 °C, 42 V, 20 A before shed) | ≤ 1.59 K/W, **2.1 L/s** | ≤ 2.44 K/W, **1.24 L/s** at 40 °C bay air; ≤ 2.16 K/W, 1.44 L/s at 45 °C |
+| Whole-bay flow | ≥ 4.9 L/s (45 → 55 °C) | ≥ 4.9 L/s (the logic stream at 1.5 m/s, a 10 K rise). The specified 9.9 L/s gives a 5.0 K rise |
+
+**Is the sink still needed?** Yes. Without it the logic board needs about 4 m/s (12.5 L/s, about 1.8× the channel pressure drop of 3 m/s). Even then its ceiling is about 35 °C. At the specified 3 m/s it passes only up to a 27.8 °C inlet. With the sink, the ceiling at 3 m/s is 55.5 °C.
+
+**Ambient ceiling.** This is the inlet at which each board's binding part reaches its rating, with the cooling as specified: logic at 3 m/s with the sink, the pdn fins at 1.5 m/s, the pdn2 plate at 2.1 L/s and 9.9 L/s through the bay.
+
+| Board | Binding part, rating | Ceiling | Above the 35 °C inlet | Ceiling at the 1.5 m/s minimum (4.9 L/s) |
+|---|---|---:|---:|---:|
+| Logic | J_EXP_B_1 (GH, 85 °C); the B2 input X5R capacitors are within 0.1 K | **55.5 °C** | 20.5 K | 37.5 °C |
+| pdn | Whole board 85 °C (X5R anywhere), 60 A | **51.4 °C** | 16.4 K | 46.3 °C |
+| pdn2 | Hottest MOSFET, 125 °C, 42 V 20 A before shed | **50.3 °C** | 15.3 K | 45.3 °C |
+| F_ORIN 10 A blade, 25 % life margin | 0.80 rerating, valid to 65 °C | Air basis (D75): bay air 40.0 °C. Clip copper: 62.8 °C, about 37 °C inlet | — | — |
+
+The robot's electronics ceiling is **50.3 °C, set by pdn2**. That matches the RS02's 50 °C only with the specified cooling (3 m/s, 9.9 L/s). The minimum flow puts every board below 50 °C, so keep 3 m/s.
+
+pdn2's ceiling uses the 20 A pre-shed case, as before. The shed now caps sustained current at 16.17 A (see `pdn2/CHANGES.md`), so this ceiling is conservative.
+
+The pdn2 and pdn figures scale their own reports' temperatures, as in the 55 °C section: pdn2 from 115.46 °C at 40 °C with 17.7 W on the plate; pdn from a 38.6 K peak at 1.8 K/W with 15.6 W.
+
+**J_LIPO at 35 °C inlet.** At 3 m/s the hot-site board under J_LIPO is 59.5 °C. The cell discharges only during backup, when the board is near bay air, so this hot-site figure does not set the cell requirement (see below).
+
 The question is how much cooling keeps every part within its rating at 55 °C bay air (D75). The answer for the logic board is **h = 54 W/m²K on each face**. Forced air over the board cannot deliver this at any practical fan size. A conduction path for the buck heat is needed.
 
 ## Method
@@ -120,7 +168,7 @@ pdn2 needs 2.1 L/s along its plate (plate to inlet ≤ 1.59 K/W), as in the tabl
 
 The bay dissipates 16.6 + 20.8 + about 19 = **56 W**. Holding the local air at or below 55 °C with a 45 °C inlet needs at least **4.9 L/s** through the bay. The 10 L/s logic stream covers this.
 
-## F_LIPO and J_LIPO (L55 revisit, implemented)
+## F_LIPO and J_LIPO (L55 revisit; F_LIPO since removed, see below)
 
 | Part | Choice | LCSC | Class | Stock (JLC, 2026-12-05) |
 |---|---|---|---|---:|
@@ -157,3 +205,36 @@ The 74.9 °C row is the hot site at full load. The LiPo carries current only whi
 - **Copper checks:** `power_check.py` passes the LiPo cases at 0.60 A and at the 1.95 A trip.
 
 **Proposed L55 amendment.** "L55 (amended 2026-12-05, revisit clause: temperature). The backup cell connects through an upright JST GH4 (BM04B-GHS-TBT, C161692) with pins 1–2 VBAT and 3–4 GND, two 1 A contacts per pole. F_LIPO is Littelfuse 1812L110/16DR (C142746): 1.1 A hold, 1.95 A trip at 20 °C, 0.675 A hold at the 74 °C cooled-board site against the 0.594 A burst. The cell lead uses a GH4 plug with both contacts of each pole wired. The board cooling in layout/logic/airflow.md (3 m/s fan air and the bottom fin sink) is a condition of this rating."
+
+## F_LIPO removed (owner, 2026-12-05)
+
+Owner: "i think you should remove the fuse or use a basic catalog efuse." The coordinator chose removal. `remove_f_lipo.py` joins LIPO_IN to LIPO_UPS_VBAT_BUS and deletes the 1812 part, and `lipo_commodity_cell.py` sets the cell requirement. J_LIPO stays the GH4 with two contacts per pole.
+
+The protection comes from the circuit, not from a special cell. Everything on LIPO_UPS_VBAT_BUS is listed below. The XIAO internals are taken from the Seeed XIAO ESP32S3 Sense V1.51 schematic.
+
+| Part on the bus | What it draws from the cell | Inherent limit (maximum corner) |
+|---|---|---|
+| POGO_SUP_VBAT → XIAO BAT → SGM40567 charger BAT pin | Charges the cell (about 0.11 A in); no discharge load | — |
+| XIAO BAT → Q1 power-path PMOS → SGM6029C 3.3 V buck VIN | All supervisor load, only while VBUS is absent (Q1 is off while 5 V is present) | High-side switch current limit, cycle by cycle: **1.58 / 1.78 / 1.98 A** (SG Micro SGM6029, I_LIMF, 25 °C). In dropout (100 % duty) the average input current equals this peak |
+| C_SUP_VBAT, 22 µF 0805 X5R | None | None: a short is a hard short |
+| Bus copper, the pogo pin, and Q1 and the input capacitors inside the XIAO | None | None: a short is a hard short |
+
+**Bounds on the line.**
+- **Overloads.** Any overload on 3.3 V or beyond draws at most 1.98 A. That is below the GH4 pair rating (2 × 1 A, ≤ 85 °C including self-heating) and the bus copper limit (1.99 A).
+- **Copper at 1.98 A.** `power_check.py` checks the bus at 1.98 A: In3 IPC rise 19.7 K against 20 K, busiest via 1.16 A × 1.25 against 1.467 A. The ground return scales to a 0.70 A via.
+- **Contacts.** The cell discharges only during backup, when the bucks are off and the board is near bay air. At 40 °C the pair carries 2.45 A.
+- **Hard shorts.** The only unbounded case is a hard short on the bus, the capacitor or the XIAO input side. A commodity protection circuit cuts that out in under 1 ms: a DW01A-class detector with 8205A-class FETs, which trips at about 2.5–4 A.
+
+**Required BOM note (J_LIPO_UPS_BACKUP):** "Any protected 1S LiPo, with no board fuse. The protection circuit must have an over-current cut-out ≤ 4 A and a short-circuit cut-out ≤ 1 ms, and the cell must deliver ≥ 0.6 A continuously. Downstream overload is bounded at 1.98 A by the XIAO SGM6029 switch limit."
+
+**Residual risks.**
+- A resistive (not hard) failure of C_SUP_VBAT or of the XIAO input could draw between 2 A and the cell's cut-out current. The PTC used to cover this case.
+- The SGM6029 limit is specified only at 25 °C. Bench-check it hot.
+
+**Checks.**
+- KiCad DRC with parity: 0 errors, 0 unconnected and 0 parity, with 205 warnings.
+- `power_check.py` passes.
+- `logic/verify.py` passes 570 of 570 checks, with 5 open owner choices.
+- `logic.kicad_pro` is byte-identical.
+
+The earlier 1.8 A cell window is withdrawn.

@@ -36,8 +36,8 @@ FET_DRAIN = {'Q_BUCK_HS':'5', 'Q_BUCK_LS':'5', 'Q_OVP':'5', 'Q_OVP_FWD':'5'}
 LOADS = {
     'Orange Pi': (42., 8.6, 3.7, .30, 4.3),
     'Jetson': (42., 12.6, 7.7, .30, 4.3),
-    'Rated before USB-C shed': (42., 20., 12.63, 2., 3.37),
-    '58.8 V brake upper bound': (58.8, 20., 12.63, 2., 3.37),
+    'Rated before USB-C shed': (42., 20., 10.65, 2., 5.35),
+    '58.8 V brake upper bound': (58.8, 20., 10.65, 2., 5.35),
 }
 
 

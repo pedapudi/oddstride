@@ -1174,8 +1174,8 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    },
    "J_LIPO_UPS_BACKUP": {
     "text": "BAT",
-    "x": 28.7,
-    "y": 106.965,
+    "x": 31.60,
+    "y": 108.75,
     "w_mm": 4,
     "h_mm": 1.5,
     "rot": 0
@@ -1430,4 +1430,4 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
 - At least 3 m/s of fan air over both faces.
 - A 6061 fin sink pressed through a soft 1.0 mm gap pad onto the 41.5 × 38.5 mm bottom land under both buck stages. The land is board (11.5, 66)–(53, 104.5), marked on B.Fab and kept free of bottom parts.
 
-The sink must give at most 3.67 K/W to air. The estimate is 2.13 K/W, which puts the plate at 69 °C with every part at least 4 K inside its rating. At 2 m/s the board fails. The backup connector is a GH4 with two contacts per pole, and F_LIPO is Littelfuse 1812L110/16DR. [Thermal design](../layout/logic/airflow.md#conducted-cooling-design-2026-12-05)
+The sink must give at most 3.67 K/W to air. The estimate is 2.13 K/W, which puts the plate at 69 °C with every part at least 4 K inside its rating. At 2 m/s the board fails. The backup connector is a GH4 with two contacts per pole, and the board has no LiPo fuse: the protected cell limits the line (F_LIPO removed). [Thermal design](../layout/logic/airflow.md#conducted-cooling-design-2026-12-05)

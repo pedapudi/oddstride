@@ -193,7 +193,7 @@ def design(h, g, M, lim):
     check = sorted(((lim[r][0] - af.AIR - lim[r][1] - sC[r], r) for r in lim if r in sC))[:5]
     sink.update(plate_C=round(af.AIR + tp_sink, 1), plate_W=round(PC, 2),
                 tightest=[dict(ref=r, margin_K=round(m, 1)) for m, r in check],
-                F_LIPO_C=round(af.AIR + sC['F_LIPO'], 1), J_LIPO_C=round(af.AIR + sC['J_LIPO_UPS_BACKUP'], 1),
+                J_LIPO_C=round(af.AIR + sC['J_LIPO_UPS_BACKUP'], 1),
                 J_EXP_B_4_C=round(af.AIR + sC['J_EXP_B_4'], 1))
     return dict(fin_sink=sink, h=h, g_land=round(g, 1), plate_W_at_air=round(PA, 2), theta_p_max_K=round(tp, 2), plate_W=round(P, 2),
                 R_plate_to_air_K_W=round(tp / P, 3) if tp > 0 else None,

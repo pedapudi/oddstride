@@ -54,7 +54,7 @@ RATINGS = [
 # junction parts: (ref pattern, watts, psi_JB K/W, TJ limit, source)
 JUNCTION = [
     (r'U_EFUSE_(SBC_HDR|PORT_\d)$', 3**2*.045, 40, 125, 'TPS259470A at 3 A, 45 mOhm; psi_JB screen 40 K/W'),
-    (r'U_EFUSE_ORIN$', 5.75**2*.0084, 40, 125, 'TPS259814L at 5.75 A; psi_JB screen 40 K/W'),
+    (r'U_EFUSE_ORIN$', 3.91**2*.0084, 40, 125, 'TPS259814L at 3.91 A (45 W); psi_JB screen 40 K/W'),
     (r'U_LDO_3V3_CLEAN$', None, 15, 125, 'TLV1117LV SOT-223; psi_JB screen 15 K/W'),
     (r'U_USBC_(PORT_\d|UP_CC)$', .007*5.223, 40, 125, 'TPS25810 quiescent'),
 ]
@@ -134,15 +134,14 @@ def main():
         else:
             t = AIR + chk[row['ref']][0] + row['self_K']
         worst.append(dict(row, at_h_req_C=round(t, 1)))
-    lipo = AIR + chk['F_LIPO'][0]
     out = dict(air_C=AIR, model='buck_thermal sheet, 91 % buck efficiency, convection only, both faces',
-               total_W=r['total_W'], h_required_W_m2K=h_req, binding=worst, F_LIPO_site_C=round(lipo, 1),
+               total_W=r['total_W'], h_required_W_m2K=h_req, binding=worst,
                J_LIPO_site_C=round(AIR + chk['J_LIPO_UPS_BACKUP'][0], 1), all_rows=rows)
     Path('airflow.json').write_text(json.dumps(out, indent=1) + '\n')
     print('total heat', round(r['total_W'], 2), 'W; required h', h_req, 'W/m2K per face')
     for w in worst:
         print(f"  {w['ref']:22s} {w['mpn'][:24]:24s} lim {w['limit']} C  need h {w['h_need']}  at h_req {w['at_h_req_C']} C")
-    print('F_LIPO site', out['F_LIPO_site_C'], 'C; J_LIPO site', out['J_LIPO_site_C'], 'C')
+    print('J_LIPO site', out['J_LIPO_site_C'], 'C')
 
 
 if __name__ == '__main__':

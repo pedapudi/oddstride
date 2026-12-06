@@ -78,3 +78,9 @@ The 42 V, 20 A model gives 118.65 °C board surface, 115.46 °C hottest MOSFET j
 **Shared bay air at 55 °C (2026-12-05).** The 42 V, 20 A case needs plate-to-inlet ≤ 1.59 K/W, against 1.9 K/W at 40 °C. That is hA ≥ 0.73 W/K at 2.1 L/s, within one 60 × 25 mm fan. [Airflow](../logic/airflow.md)
 
 **Bay air (2026-12-05).** The plate needs 2.1 L/s. The bay as a whole needs at least 4.9 L/s for its 56 W with a 45 °C inlet. The 10 L/s, 3 m/s logic stream from one 60 × 25 mm fan covers both. [Airflow](../logic/airflow.md#bay-total)
+
+**Bay air re-based on a 35 °C inlet; 45 W Jetson cap (2026-12-05).**
+- **Plate cooling.** At 40.0 °C bay air (9.9 L/s), the 42 V, 20 A case needs plate-to-air ≤ 2.44 K/W, which is 1.24 L/s. At the specified 2.1 L/s the hottest MOSFET reaches 125 °C at a 50.3 °C inlet. [Airflow](../logic/airflow.md#re-base-at-a-35-c-inlet-2026-12-05)
+- **Shed threshold.** The USB-C shed falls to 14.75–16.17 A. R_TOTAL_GND changes to 8.2k (C25981) and R_TOTAL_HYS to 5.6k (C23189), both Basic.
+- **Guaranteed load.** It falls from 16.63 A to 14.65 A, because the Orin eFuse maximum is now 5.04 A.
+- **Checks.** `verify.py` passes, and DRC is 0/0/0. [Changes](../../pdn2/CHANGES.md#45-w-jetson-cap-usb-c-shed-threshold-2026-12-05)

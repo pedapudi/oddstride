@@ -25,7 +25,7 @@ AIR_RISE_K_W = 1/(2*AIR_DENSITY*AIR_HEAT_CAPACITY*BAY_AIRFLOW)
 # The upper end of the chassis estimate includes heating of the mean duct air.
 PLATE_TO_INLET_K_W = 1.9
 PLATE_TO_BAY_AIR_K_W = PLATE_TO_INLET_K_W-AIR_RISE_K_W
-GUARANTEED_LOAD = 16.63
+GUARANTEED_LOAD = 14.65   # D84 with the 45 W Jetson cap: 5.61 + 5.04 + 4.00 A
 MAX_BRAKE_V = 58.8
 PD_STAGES = ('U_PDN_PD_1','U_PDN_PD_2')
 PD_MAX_JUNCTION_C = 135.
@@ -57,11 +57,11 @@ def scenarios(trips):
     at_threshold=trips['trip_a'][1]
     return {
         **LOADS,
-        'Normal-line current trip': (42.,at_threshold,12.63,2.,at_threshold-GUARANTEED_LOAD),
-        'Brake-shed edge': (trips['brake_rise_v'][1],at_threshold,12.63,2.,at_threshold-GUARANTEED_LOAD),
-        'Rated at minimum pack': (30.,20.,12.63,2.,20.-GUARANTEED_LOAD),
-        'Rated with USB-C off': (42.,GUARANTEED_LOAD,12.63,2.,0.),
-        'Braking with USB-C off': (MAX_BRAKE_V,GUARANTEED_LOAD,12.63,2.,0.),
+        'Normal-line current trip': (42.,at_threshold,10.65,2.,at_threshold-GUARANTEED_LOAD),
+        'Brake-shed edge': (trips['brake_rise_v'][1],at_threshold,10.65,2.,at_threshold-GUARANTEED_LOAD),
+        'Rated at minimum pack': (30.,20.,10.65,2.,20.-GUARANTEED_LOAD),
+        'Rated with USB-C off': (42.,GUARANTEED_LOAD,10.65,2.,0.),
+        'Braking with USB-C off': (MAX_BRAKE_V,GUARANTEED_LOAD,10.65,2.,0.),
     }
 
 

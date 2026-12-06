@@ -12,20 +12,20 @@ The fan PWM transistors, USB-C bootstrap capacitors and USB-C cutoff trim now us
 
 ## 12 V load budget
 
-The supply is rated 240 W at 12 V. D84 guarantees 16.63 A for the computers and daisy-chained fans. The USB-C fast-charge branch can supply 45 W while the other loads leave enough headroom. A comparator senses total current across the 1 mΩ output shunt and sheds USB-C within the supply rating.
+The supply is rated 240 W at 12 V. D84 guarantees 14.65 A for the computers and daisy-chained fans (16.63 A before the 45 W Jetson cap). The USB-C fast-charge branch can supply 45 W while the other loads leave enough headroom. A comparator senses total current across the 1 mΩ output shunt and sheds USB-C within the supply rating.
 
 <!-- 12V-BUDGET START -->
 | Load | A |
 |---|---|
 | Logic board with both 15 W camera ports | 5.61 |
-| Orin eFuse maximum | 7.02 |
+| Orin eFuse maximum | 5.04 |
 | Two daisy-chained fan headers, 2 A each | 4.00 |
-| Guaranteed load | 16.63 |
-| Electrical headroom at guaranteed load | 3.37 |
+| Guaranteed load | 14.65 |
+| Electrical headroom at guaranteed load | 5.35 |
 | Supply rating | 20.00 |
 <!-- 12V-BUDGET END -->
 
-The electrical difference between the rating and the guaranteed load is 3.37 A. Near the guaranteed load the updated comparator can shed USB-C with up to about 1.5 A of charging current. The logic-board coordinator should note the lower cutoff and the independent braking cutoff in `logic/CHANGES.md`. Keep the 240 W supply rating, 5.61 A computer reservation and 7.02 A Orin limit.
+The electrical difference between the rating and the guaranteed load is 5.35 A. The Jetson port is capped at 45 W (owner, 2026-12-05); its eFuse maximum is 5.04 A, so the shed moves down by 1.98 A to 14.75–16.17 A (see the 45 W section below). Keep the 240 W supply rating and the 5.61 A computer reservation.
 
 The D84 buck switching frequency fell from 200 kHz to 122 kHz to reduce switching and gate-drive heat. The feedback resistors hold the worst calculated raw voltage including ripple to 12.28 V. The lower overvoltage trip is 12.49 V. The Type III compensation model gives a crossover no higher than 11.95 kHz and a phase margin of at least 53.7° across the modeled corners.
 
@@ -121,3 +121,25 @@ The 42 V, 20 A case gives 116.65 °C board surface, 113.41 °C hottest MOSFET ju
 | F.Fab | 0.5 mm chamfer across the pin-1 body corner | (34.25, 54.75) to (34.75, 54.25) |
 
 KiCad DRC with parity: before 0 errors / 0 unconnected / 0 parity, 36 warnings; after the same, 36 warnings (no new silk warning).
+
+## 45 W Jetson cap: USB-C shed threshold (2026-12-05)
+
+Owner: "orin nano / orin nx. cap at 45W." The logic board's Orin eFuse maximum falls from 7.02 A to 5.04 A, so the D84 guaranteed load falls from 16.63 A to 14.65 A. Two resistors lower the total-current shed by the same 1.98 A. `layout/pdn2/total_trip_45w.py` makes the change; it is rerunnable from `layout/pdn2/ref-before-45w/`.
+
+| Part | Before | After | LCSC | Class | JLC stock (2026-12-05) |
+|---|---|---|---|---|---:|
+| R_TOTAL_GND | 14k 1 % (C22803, Extended) | 8.2k 1 % 0603WAF8201T5E | C25981 | Basic | 464,342 |
+| R_TOTAL_HYS | 11k 1 % (C25950, Extended) | 5.6k 1 % 0603WAF5601T5E | C23189 | Basic | 726,648 |
+
+| Quantity (`protection.thresholds`, all tolerance corners) | Before | After | Requirement |
+|---|---:|---:|---|
+| Shed (trip) | 16.67–18.17 A | 14.75–16.17 A | low corner ≥ 14.65 + 0.033 A |
+| Re-arm | 9.05–11.43 A | 5.89–8.43 A | — |
+| Minimum hysteresis | 6.16 A | 7.04 A | ≥ 5.97 A (USB-C limiter maximum) |
+| Buck loss at the shed high corner, 42 V (`buck_analysis.losses`, maximum Miller charge, 125 °C winding) | 10.82 W | 9.03 W | — |
+| Same at the 46.63 V brake-shed edge | 11.07 W | 9.27 W | — |
+| Same with USB-C off at the guaranteed load, 42 V | 9.43 W | 7.82 W | — |
+
+The owner's 39 W assumes 3.75 A of Jetson load. The guarantee has to hold at the eFuse maximum (5.04 A), so the shed falls by 23.8 W, not 39 W. The 20 A converter rating, the brake shed and the thermostats are unchanged. The D84 load constants in `bay_thermal.py` and `d84_thermal.py` now use 10.65 A of computer load and a 14.65 A guaranteed load. The mounted thermal solve was not rerun.
+
+KiCad DRC with parity: before, 0 errors, 0 unconnected and 0 parity, with 36 warnings; after, the same. [DRC](../tools/out/pdn2/total-trip-45w/)
