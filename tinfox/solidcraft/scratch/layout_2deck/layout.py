@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from world import (B, FREE, RY, MOTOR_R, MOTOR_X0, MOTOR_X1, FRAME_X, DECK_Z0, DECK_Z1, PAN_IN, PCB_T, box, motor_gap)
+from world import (B, FREE, RY, MOTOR_R, MOTOR_X0, MOTOR_X1, FRAME_X, FOOT_X0, DECK_Z0, DECK_Z1, PAN_IN, PCB_T, box, motor_gap)
 from maps import box as part_box, is_user
 
 # ======================================================================= fixed envelope (INTERFACES.md, v7, export)
@@ -79,7 +79,17 @@ PLACE = {
     # starts at X -115.1, 3.1 mm over the floor foot. Over the foot it has only its two rear mounting holes (left
     # unused; the PCB end bears on the foot through a 0.5 mm insulating pad, a positive locating face).
     # Round 2: 3 mm further back, until its P_IN posts are 0.5 mm from the floor foot (posts at local x 6.6).
-    'breakout6': dict(face='down', z=Z_BRK_FACE, M=[[1, 0], [0, -1]], O=(-118.1, 33.5)),
+    # Round 3 (XT30_6 for D40): turned 180 deg about Z. Its XT30 row (local x 20.5..91) now starts at the rear end and its
+    # posts (local x 6.6..18.6) face the core. The XT30 nearest the core then ends 17 mm from the core's west edge, so no
+    # plug withdraws past the brake-bulk capacitors or H_MOUNT_1; the posts' vertical key columns need no side aisle.
+    # The rear end now carries the outer XT30 pair, their ATO fuses and holders, flush with the board end, so nothing may
+    # overhang the floor foot any more. X chain: core front edge 94.9 (front motor guard) - 116 core - 0.5 board gap
+    # - 91 breakout = -112.6 for the board end, 0.6 mm past the foot face at -112. The board moves forward into the old
+    # 6 mm gap (O_x -21.6, 0.5 mm from the core). The outer pair's hand column (plug footprint + 5 mm, 40 mm below the
+    # plug) then reaches X -117.6 at |Y| >= 15.3, Z <= -42.2, inside the foot (|Y| <= 24, Z -46..-37): the foot's inner
+    # face moves from 112 to 118.1 (FOOT_X0, a body change). Its outer end and ground line are unchanged, so the support
+    # polygon is the same; the foot no longer has to carry the breakout's end.
+    'breakout6': dict(face='down', z=Z_BRK_FACE, M=[[-1, 0], [0, 1]], O=(-21.6, -33.5)),
     # WHY pdn2 on the hat: below the deck it has no place (see report: the core sink column blocks a 76 mm strip along
     # X, and along Y its 25 + 146 + 32 = 203 mm plug run exceeds the 195.8 mm between the side skins). Long axis along
     # Y so its plate fins lie along the transverse flow; that is also the only direction the hat is wide enough for
@@ -151,7 +161,7 @@ def world_parts(name, pl):
         x0, y0, x1, y1 = part_box(p); h = p['h']
         if p['ref'].startswith('H_') or p['ref'].startswith('TP_'):      # mounting-hole screw heads, flat test pads
             cx, cy = p['c']; x0, y0, x1, y1, h = cx - 3, cy - 3, cx + 3, cy + 3, (3.0 if p['ref'].startswith('H_') else 0.2)
-            if name == 'breakout6' and p['ref'] in ('H_BRK_1', 'H_BRK_2'): continue   # unused (over the floor foot)
+            if name == 'breakout6' and abs(xy(cx, cy)[0]) > FOOT_X0 - 3: continue   # holes over the floor foot stay unused
         cc = np.array([xy(x0, y0), xy(x1, y1)])
         zz = (z, z + h) if up else (z - h, z)
         q = box(f"{name}:{p['ref']}", (cc[:, 0].min(), cc[:, 1].min(), zz[0]), (cc[:, 0].max(), cc[:, 1].max(), zz[1]),
@@ -173,11 +183,14 @@ def edge_mate(q, pcb):
     k = min(d, key=d.get); return np.array([k[0], k[1], 0.0])
 
 
+# FOOT_X0 (floor-foot inner face, both ends) comes from world.py: 118.1, as parts/*end_frame.json ef_foot_x0 and body_form v8
+
+
 def build():
     W = []
     for sx in (1, -1):
         W.append(box(f'EndFrame{sx:+d}', (sx * FRAME_X, -97, -46), (sx * (FRAME_X + 13), 97, DECK_Z0), 'frame'))
-        W.append(box(f'FloorFoot{sx:+d}', (sx * 112, -24, -46), (sx * FRAME_X, 24, -37), 'frame'))
+        W.append(box(f'FloorFoot{sx:+d}', (sx * FOOT_X0, -24, -46), (sx * FRAME_X, 24, -37), 'frame'))
     W.append(box('TwinPackReceiver', (RECV['x0'], -RECV['y'], RECV['z0']), (RECV['x1'], RECV['y'], RECV['z1']), 'recv'))
     for sy in (1, -1):
         W.append(box(f'Pack{sy:+d}', (-162.6, sy * 11, 51.9), (-28.0, sy * 97.4, 140.8), 'pack'))

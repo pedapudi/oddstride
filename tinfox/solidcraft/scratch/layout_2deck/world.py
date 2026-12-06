@@ -20,6 +20,7 @@ RY = 78.0                       # roll axes |Y| (owner)
 MOTOR_R, MOTOR_X0, MOTOR_X1 = 39.2, 97.9, 143.4     # roll motor can, measured on the export solids
 G_STATIC = 3.0                  # air to static parts (motor cans, frames)
 FRAME_X = 132.45                # end frame inner face
+FOOT_X0 = 118.1   # end-frame floor-foot inner face, both ends (parts/*end_frame.json ef_foot_x0; round 3: was 112)
 DECK_Z0, DECK_Z1 = 49.25, 52.425  # deck plate on the end-frame tops (INTERFACES.md deck_z, sheet_t)
 PAN_IN = -59.8                  # belly inner face: v7 belly flat -62.2 (from the -45 deg roll stop) less the 2.4 wall
 PCB_T = 1.6
@@ -32,7 +33,7 @@ def static_world():
     w = []
     for sx in (1, -1):
         w.append(box(f'EndFrame{sx:+d}', (sx * FRAME_X, -97, -46), (sx * 145.45, 97, 49.25)))
-        w.append(box(f'FrameFoot{sx:+d}', (sx * 112, -24, -46), (sx * FRAME_X, 24, -37)))
+        w.append(box(f'FrameFoot{sx:+d}', (sx * FOOT_X0, -24, -46), (sx * FRAME_X, 24, -37)))
     # packs on the deck, slide off rearward (fixed type and direction); receiver rails on the deck
     for sy in (1, -1):
         w.append(box(f'Pack{sy:+d}', (-162.65, sy * 11, DECK_Z1 + .5), (-28.05, sy * 97.4, DECK_Z1 + .5 + 88.9), kind='pack'))

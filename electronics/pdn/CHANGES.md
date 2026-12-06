@@ -2,6 +2,25 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Rear XT30_6 finger room in the Tinfox two-deck layout: candidate held (2026-12-06)
+
+**Not applied. The board file is unchanged.** The Tinfox two-deck layout puts the core and the rear breakout face down, side by side, 3 mm apart. C_BRAKE_BULK_1 and _2 leave 6.86 mm of finger room beside breakout plug XT30_6, from 9.75 to 23.75 mm along its pull path; D40 needs 10 mm. Moving both capacitors 3.2 mm toward the board centre (KiCad +y) gives 10.06 mm. The same arrangement would help any robot that mounts the core and breakout this way. The candidate is `tools/out/pdn/.work/xt30-6-brake-west/`, built by `layout/pdn/move_brake_west.py`:
+- C_BRAKE_BULK_1 and _2 move (−0.55, +3.2) mm. The 0.55 mm step west keeps their courtyards clear of D_BRAKE_FREEWHEEL.
+- J_BRAKE_DUMP moves (0, +3.2) mm, which keeps its gap to the capacitors and its west-edge position.
+- The BRAKE_POS F.Cu and In3.Cu edge, the B.Cu drain strip and the In2.Cu west reservoir follow the pads. Fiducial 1 is re-placed by its own rule.
+
+Checks on the candidate:
+- DRC: 0 errors, 0 unconnected, 0 parity, and the same 22 warnings as before.
+- `measure.py`: brake path widths are unchanged, and no via moved.
+- `pisi_brake_thermal.py`: Q_CHOP's hot-sink junction is 114.67 °C, against 114.66 °C before.
+- `brake_west_loop.py`: the board's share of the west dump loop is 0.325 nH before and after. The commutation loop (Q_CHOP, D_BRAKE_FREEWHEEL, C_BRAKE_HF) is not touched.
+
+It is held for two reasons:
+1. J_BRAKE_DUMP's courtyard comes to 11.75 mm from the P_BAT_MINUS centre. The battery-post rule needs 14.5 mm, which is 7.5 mm around the pad for the lug and the post spanner (placement_notes, D66). `review.py` drops from 62 to 61 passing rules. J_BRAKE_DUMP can move at most 0.45 mm without breaking that rule. No other spot near J_BRAKE_DUMP holds two D6.3 capacitors.
+2. With the capacitors clear, the layout's access model still grades XT30_6 Open, because of the H_MOUNT_1 screw head. The head is 3 mm tall on the component face and leaves 6.84 mm of room from 24.25 to 25 mm out, which is the cable-bend end of the 25 mm aisle. The mounting hole is fixed (D43).
+
+Owner decision: accept J_BRAKE_DUMP 4.75 mm from the P_BAT_MINUS pad, and decide how XT30_6 is graded beside the H_MOUNT_1 head. The alternative is to keep the board and assess XT30_6 by hand, as was done for XT30_3 and J_LINK.
+
 ## Cut #5: Extended to Basic review (2026-12-06)
 
 Owner approved swapping low-use Extended passives for Basic where function and tolerance allow. JLC catalog searched 2026-12-06. Result: no swap on this board; parts, footprints, BOM and board file unchanged. Extended types are unchanged (ICs, connectors and semiconductors were out of scope).

@@ -49,5 +49,19 @@ cmds.append(dict(command='solid.move', params=dict(bodies=['Hat', 'HatPlate', 'C
                                                    origin=[f'{hx} mm', '0 mm', f'{hz} mm'], name='HatOpen')))
 cmds.append(dict(command='browser.visibility', params=dict(visible=False, items=['BellyPan', 'HeadHatch'])))
 cmds.append(dict(command='browser.visibility', params=dict(visible=True, items=['GnssReserve', 'SubGhzReserve', 'OpiCsi'])))
+# rear breakout (layout_2deck round 3, placements.breakout6: turned 180 deg, XT30 row to the rear end) as its layout boxes
+LB = [q for q in json.load(open('/home/sunil/git/oddstride/tinfox/solidcraft/scratch/layout_2deck/layout.json'))['boxes'] if q.get('board') == 'breakout6']
+names = []
+for i, q in enumerate(LB):
+    a_, b_ = q['a'], q['b']
+    if min(b_[k] - a_[k] for k in range(3)) < 0.05: continue
+    n = 'Breakout6PCB' if q['kind'] == 'pcb' else f'B6P{i}'
+    cmds.append(dict(command='solid.box', params=dict(length=f'{b_[0] - a_[0]:.3f} mm', width=f'{b_[1] - a_[1]:.3f} mm', height=f'{b_[2] - a_[2]:.3f} mm',
+                     corner=[f'{a_[0]:.3f} mm', f'{a_[1]:.3f} mm', f'{a_[2]:.3f} mm'], operation='new', body_name=n, name=n + 'X')))
+    if n != 'Breakout6PCB': names.append(n)
+cmds.append(dict(command='solid.combine', params=dict(target=names[0], tools=names[1:], operation='join', name='B6Join')))
+cmds.append(dict(command='body.rename', params=dict(body=names[0], name='Breakout6Parts')))
+cmds.append(dict(command='appearance.assign', params=dict(bodies=['Breakout6PCB'], color='#2d5a3a')))
+cmds.append(dict(command='appearance.assign', params=dict(bodies=['Breakout6Parts'], color='#c9962c')))
 json.dump(dict(meta=b['meta'], commands=cmds), open(D + 'body_v8_open.json', 'w'), indent=1)
 print('ok')

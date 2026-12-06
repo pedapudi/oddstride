@@ -25,7 +25,9 @@ ZS = 49.25                    # deck top of the end frames = band top = fence bo
 PAN_T = 3.175                 # 1/8 in: its underside (-63.0) sits 0.5 below the folded legs' lowest point (-62.5) at the
                               # power-off rest, so the robot settles on the pan (v7's wear strips did this at -63.2)
 PAN_Z0 = ZB + 2.4 - PAN_T     # top face stays at the layout's pan inner face -59.8
-FOOT = dict(x0=112.0, x1=132.45, y=24.0, z=-46.0)     # end-frame feet (world.py FrameFoot), bottom face Z -46
+FOOT = dict(x0=118.1, x1=132.45, y=24.0, z=-46.0)     # end-frame feet (ef_foot_x0 118.1, round 3: was 112), bottom face Z -46
+FLOOR_TAP = (139.0, 14.0)     # the end plates' floor taps (ef_floor_x1 139, ef_floor_y 14; M4 x 9 into the 13 mm plate)
+PLATE_X1 = 145.45             # end plate outer face (frame_face_x); the frame bottom is flat at Z -46 from X 118.1 to here, |Y| <= 24
 # ---- peripheral bay block (layout_2deck: hat top 96.525, hinge at the pack front line, fence deck -> hat)
 HAT_PLATE = (95.025, 96.525)  # 5052 hat plate carrying pdn2 and the front breakout (layout)
 ZPK = 101.5                   # block crown peak: the plate (|Y| <= 76 rear, 56 front) clears the skin's inner crown and
@@ -290,15 +292,26 @@ for i in (1, 2, 3, 4): cmd('sketch.fillet', point=f'l{i}.end', radius=f'{R1} mm'
 cmd('sketch.finish')
 cmd('solid.extrude', sketch='PanSk', distance=f'{PAN_T} mm', operation='new', body_name='BellyPan', name='PanX')
 zt = FOOT['z'] - PAN_T        # tab underside
+# Tab (round 3b, joggle.py): the land moves under the end plate onto its existing X 139 floor taps, ending at the plate's
+# outer face. The land starts where the M4 clearance hole's edge is 2t + R (9.5 mm) from the upper bend, so the hole does not
+# distort in bending: X_L = 139 - 2.25 - 9.53 = 127.2, a land flat of 18.25 (>= 4t). Two standard 45 deg air bends (1t inside
+# radius) leave 15.6 mm of straight ramp (>= 4t). The ramp starts at X 109.5, 3.11 mm clear of the turned breakout's fuse
+# holders, and passes under the floor foot; the frame bottom is one flat face at Z -46 over X 118.1..145.45, |Y| <= 24.
+JOG, BEND_R = math.radians(45.0), PAN_T
+X_L = FLOOR_TAP[0] - 2.25 - (2 * PAN_T + BEND_R)
+x_t = X_L - BEND_R * math.tan(JOG / 2); x_b = x_t - (zt - PAN_Z0) / math.tan(JOG)      # underside sharp corners
+dx_top = -PAN_T * math.sin(JOG) + PAN_T * math.tan(JOG / 2) * math.cos(JOG)            # top corners sit dx_top from them
 for sx in (1, -1):
-    xa = sx * 96.0; xr = sx * (104.0 + (zt - PAN_Z0)); xe = sx * FOOT['x1']
-    pts = [(xa, PAN_Z0), (sx * 104.0, PAN_Z0), (xr, zt), (xe, zt), (xe, zt + PAN_T), (xr - sx * 1.31, zt + PAN_T), (sx * 104.0 - sx * 1.31, PAN_Z0 + PAN_T), (xa, PAN_Z0 + PAN_T)]
-    if sx < 0: pts = pts[::-1]
-    xz_poly(f'PanTab{sx}Sk', pts)
+    xa = sx * 96.0; xe = sx * PLATE_X1
+    pts = [(xa, PAN_Z0), (sx * x_b, PAN_Z0), (sx * x_t, zt), (xe, zt), (xe, zt + PAN_T), (sx * (x_t + dx_top), zt + PAN_T),
+           (sx * (x_b + dx_top), PAN_Z0 + PAN_T), (xa, PAN_Z0 + PAN_T)]
+    fil = {1: BEND_R + PAN_T, 2: BEND_R, 5: BEND_R + PAN_T, 6: BEND_R}                       # bend radii at the point index
+    if sx < 0: pts = pts[::-1]; fil = {7 - i: r for i, r in fil.items()}
+    xz_poly(f'PanTab{sx}Sk', pts, sorted(fil.items()))
     cmd('solid.extrude', sketch=f'PanTab{sx}Sk', distance='22 mm', distance2='22 mm', operation='new', body_name=f'PanTab{sx}', name=f'PanTab{sx}X')
     join('BellyPan', [f'PanTab{sx}'])
-    for k, y_ in enumerate((-14.0, 14.0)):     # the end frames' floor taps (ef_floor_x0 118, ef_floor_y 14; M4)
-        hole('BellyPan', sx * 118.0, y_, zt - 1, 'Z', 4.5, PAN_T + 2, f'PanH{sx}{k}')
+    for k, y_ in enumerate((-FLOOR_TAP[1], FLOOR_TAP[1])):     # on the plates' floor taps; the tab's flat land runs X 127.2..145.45
+        hole('BellyPan', sx * FLOOR_TAP[0], y_, zt - 1, 'Z', 4.5, PAN_T + 2, f'PanH{sx}{k}')
 
 # ======================= peripheral bay block: one plan outline x one crowned section, R16 shoulder =======================
 P0 = [(x, -y) for x, y in PLAN] + [(x, y) for x, y in PLAN[::-1]]            # (-27.5,-100.3) (52,-100.3) (124,-67) (145.45,-67) (145.45,67) (124,67) (52,100.3) (-27.5,100.3)
