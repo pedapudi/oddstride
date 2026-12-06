@@ -1,5 +1,18 @@
 # Logic board: changes from v8.6
 
+## 2026-12-06 · Cut #5: Extended to Basic review
+
+Owner approved swapping low-use Extended passives and LEDs for Basic where function and tolerance allow. JLC catalog searched 2026-12-06. Result: no swap; parts, footprints, BOM and board file unchanged. Extended types are unchanged (ICs and connectors were out of scope).
+
+| Part (refs, LCSC) | Why it stays Extended |
+|---|---|
+| `LED_BI_PWR_12V_5V`, `LED_BI_CANFD_ACT`, `LED_BI_3V3_SYNC` red/green LED 1615 (C273608) | No Basic bi-colour LED; two Basic single LEDs would not fit the one footprint without moving pads |
+| `R_BUCK5_B1_FB_TOP` 46.4 k (C861420), `R_BUCK5_B2_FB_TOP` 47 k (C326725), `R_BUCK5_B*_FB_BOT` 6.2 k (C136960), all 0.1 % | Output is set by the divider: 5.09 V on bank 1 and under 5.25 V on bank 2 with the regulator reference tolerance. Basic 1 % 47 k / 6.2 k (C25819, C4260) gives 5.14 V nominal and about 5.28 V at the corners, past the USB limit, and `verify.py` checks the divider tolerance |
+| `L_BUCK5_B1/B2` 4.7 uH 13.5 A (C780205) | Power inductor rated for the 12 A bank; no Basic inductor at that current |
+| `F_AUX_5V` PTC 1.5 A 24 V 1812 (C883153) | No Basic PTC exists |
+
+`verify.py`: 549 of 549 checks pass, 5 open owner choices (unchanged).
+
 ## 2026-12-04 · Recovery, expansion and CAN connectors
 
 | Change | Circuit decision |

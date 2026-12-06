@@ -2,6 +2,23 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Cut #5: Extended to Basic review (2026-12-06)
+
+Owner approved swapping low-use Extended passives for Basic where function and tolerance allow. JLC catalog searched 2026-12-06. Result: no swap on this board; parts, footprints, BOM and board file unchanged. Extended types are unchanged (ICs, connectors and semiconductors were out of scope).
+
+| Part (refs, LCSC) | Why it stays Extended |
+|---|---|
+| `C_PROT_*`, `C_AUX_*`, `C_BRAKE_HF_*` 4.7 uF 100 V X7R 1210 (C381466) | No Basic 1210 capacitor exists; Basic 4.7 uF parts are 50 V or less, below 58.8 V plus ripple |
+| `C_HS_TMR*` 47 uF 10 V X7R 1210 (C2932479) | Only Basic option is 47 uF 10 V X5R 1206 (C96123, 595,077 in stock): 85 C rating against the 125 C D42 requirement, and `verify.py` fixes the mpn |
+| `C_PCH_TIMER` 10 uF 50 V X7R 1210 (C138687) | Basic C13585 is X5R 1206; with 10 % tolerance, bias and 85 C loss it can fall below the 7.2 uF floor in `TIMER_C_F` |
+| `R_CHOP_G`, `_A`, `_B` 10 ohm 0603 pulse-rated (C2074090) | Basic C22859 is a 100 mW part; PI/SI round 3 chose the pulse-rated 250 mW part for the 108 C site and `verify.py` fixes the mpn |
+| `C_CB` 820 pF C0G (C519474), `R_CHOP_HYS` 6.2 M (C2906532), `R_PCH_SENSE_TOP` 39 ohm (C23154), `R_PCH_BIAS` 47 M (C137426) | No Basic part at the value; the nearest Basic value moves the brake switching rate, hysteresis, current-limit sense ratio or stalled-ramp cutoff that `verify.py` and `sim.py` check |
+| `R_VZ` 22 k 1206 (C25830) | Unchanged from D76: Basic 0805 22k carries 74 % of its power rating |
+| `R_BLEED_*` 6.8 k 1 W, `R_BRAKE_SNUB`, `R_BRAKE_DAMP`, `R_CORE_DAMP`, `R_PCH_SENSE`, `R_SHUNT`, `R_PCH_CS` | No Basic 2512, or high-power 1206, resistor exists at 1 to 5 W or pulse rating |
+| 0.1 % dividers (C122538, C95204, C513565, C19698904), `C_BTN_TIME`, polymer capacitors, inductors | Threshold tolerance, low-bias film, 100 V polymer and power-inductor ratings have no Basic equivalent |
+
+`verify.py`: RESULT checks pass, 0 NOT MET (48 OPEN items, as before the review).
+
 ## D91 power button (2026-12-05)
 
 The external momentary button starts the motor-core enable latch. A short press while running signals the supervisor on P6. A sustained press or service LOCK opens the motor hot-swap and releases AUX_EN. The 20 A fuse continues to feed J_LINK whenever the pack is attached. The new circuit removes ten timer parts and adds seven. [Button behavior](../POWER-SEQUENCE.md#power-button-and-shutdown-d91) · [Timing and stock](../layout/pdn/report-4.md#d91-fitted-power-button)
