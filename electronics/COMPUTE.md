@@ -72,8 +72,7 @@ Owner, 2026-12-06: "I'm interested in routing peripherals eg., GPS, cameras, Wif
 | Stereo camera (head) | Head module, two ribbons to the computer (above) | MIPI CSI |
 | More cameras | The logic board's two USB-C camera ports (D100) | USB |
 | GNSS (GPS) | Antenna with open sky view on top of the body, away from metal plates, carbon-filled parts and the lidar's motor | UART or I²C on the Orange Pi header |
-| Wi-Fi HaLow (802.11ah, 902–928 MHz in the US) | Sub-GHz antenna, about 80 mm long (quarter wave), outside metal and carbon | USB or SPI module |
-| LoRa (915 MHz in the US) | Sub-GHz antenna; keep apart from the HaLow antenna (same band) | SPI or UART module, or USB |
+| Long-range radio: Wi-Fi HaLow (802.11ah) **or** LoRa, not both (owner, 2026-12-06) | One sub-GHz module bay and one antenna (902–928 MHz in the US, about 80 mm quarter wave), outside metal and carbon | HaLow: USB or SPI; LoRa: SPI, UART or USB |
 | Orange Pi Wi-Fi 6 / Bluetooth | 2.4 and 5 GHz antenna (IPEX connector) | on board |
 
 Rules: every antenna sits behind a radio-transparent wall (unfilled plastic, no carbon fill) or outside the shell, with no metal plate in its main direction. Each module gets a mount, a cable route to its host and a place in the cooling air if it runs warm. Count the host ports (USB, UART, SPI, I²C) these use against what the Orange Pi header and the logic hub offer.
