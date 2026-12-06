@@ -1,0 +1,7 @@
+class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,impedance_ohm,notes
+USB12,+12V_IN +12V_USBC PDN_PD*_SW1 PDN_PD*_SW2,5.2,0.3,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; input limited upstream to 5.17 A; needs about 1.1 mm of 2 oz outer copper for 20 K
+PDOUT,PDN_PD*_VBUS PDN_PD*_VOUT,4,0.3,0.2,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; 3 A per port, 3.3 A at the limit error; needs about 0.7 mm of 2 oz outer copper for 20 K"
+SIG,*,0.2,0.2,0.2,0.3,0.6,track,,,everything else
+V3V3,+3V3 VIN_3V3 3V3_SW PROG_VBUS,0.6,0.3,0.2,0.3,0.6,track,,,MCU supply: under 0.1 A; 0.6 A is the buck limit
+GNDMAIN,GND,20,0.2,0.2,0.4,0.8,plane,,,Continuous return planes and local power-loop copper
+USB temperature sensing,USB_TEMP_1 USB_TEMP_2 USB_TEMP_OK_1 USB_TEMP_OK_2 USB_TEMP_TRIP,0.001,0.18,0.17,0.3,0.6,track,,,Use quiet returns for the two port thermistors and open-collector outputs.

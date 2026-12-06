@@ -1,0 +1,7 @@
+subsystem,title,edge,neighbors,notes
+INPUT,"12 V input, reverse-polarity switch, bulk and 3.3 V supply",W,PD CTRL,Shared ground
+CTRL,"ESP32-C3 settings writer, heartbeat and port thermal shed",W,INPUT PROG PD,Shared ground
+PROG,USB-C flashing port,W,CTRL,Sink only
+PD,Two MPQ4242B USB-C PD ports (from pdn2),E,INPUT CTRL,Shared ground
+SAFE,Heartbeat CC cutoff and port thermistors (from pdn2),C,CTRL PD,Shared ground
+MOUNT,Board mounting holes,C,,

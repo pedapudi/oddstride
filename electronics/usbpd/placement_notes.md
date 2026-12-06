@@ -1,0 +1,34 @@
+# USB-C PD accessory placement
+
+- The board is 96 × 52 mm, 6 layers like pdn2. The right 54 mm is the pdn2 USB-C power section moved 50 mm left with its footprints, copper, pours, thermal-pad mask windows and silk unchanged (`layout/usbpd/build.py` copies them from `layout/pdn2/ref-before-ext`). The two USB-C ports keep their right-edge position and 0.5 mm overhang.
+- The left edge carries the XT30 12 V input (mating face toward −x, 0.5 mm inside the edge, like the pdn2 outlet) and the PROG USB-C. The input reverse-polarity PMOS and the 220 µF bulk sit behind the input plug; the protected 12 V reaches the PD stages on an In3.Cu pour along the bottom edge.
+- The ESP32-C3-MINI-1 antenna faces the top edge with no copper under it on any layer. The radio stays off; the keepout follows the module datasheet anyway.
+- Two M3 holes: one at the former pdn2 H_MOUNT_5 position and one within 25 mm of the input plug, so plug forces go straight into a screw.
+- The heartbeat cutoff and the port thermistor comparator moved from pdn2 sit between the buck and the PD stages; the two port NTCs keep their places at the converters.
+
+```json
+{
+  "size_mm": [114.5, 52],
+  "bom_from_footprint": true,
+  "keep_tracks": true,
+  "thermal_vias": true,
+  "max_expansions": 30000000,
+  "zones": [
+    {"net": "GND", "layer": "In1.Cu", "rect_mm": [0.5, 0.5, 114.0, 51.5]},
+    {"net": "GND", "layer": "In4.Cu", "rect_mm": [0.5, 0.5, 114.0, 51.5]},
+    {"net": "GND", "layer": "F.Cu", "rect_mm": [0.5, 0.5, 114.0, 51.5]},
+    {"net": "GND", "layer": "B.Cu", "rect_mm": [0.5, 0.5, 114.0, 51.5]}
+  ],
+  "keepouts": [
+    {"name": "ESP32-C3 antenna copper keepout", "rect_mm": [18.9, -0.6, 33.1, 5.5]},
+    {"name": "H_MOUNT_1 copper keepout", "rect_mm": [77.9, -0.6, 87.1, 8.6]},
+    {"name": "H_MOUNT_2 copper keepout", "rect_mm": [0.0, 16.4, 9.2, 25.6]}
+  ],
+  "close": [
+    {"ref": "C_MCU", "target": "U_MCU", "pad": "3", "max_mm": 6},
+    {"ref": "C_3V3_HF", "target": "U_3V3", "pad": "5", "max_mm": 4},
+    {"ref": "C_3V3_CB", "target": "U_3V3", "pad": "1", "max_mm": 4},
+    {"ref": "C_IN_BULK", "target": "Q_IN_RP", "pad": "1", "max_mm": 12}
+  ]
+}
+```
