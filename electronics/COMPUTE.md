@@ -54,7 +54,7 @@ A custom stereo board is the owner's fallback. Global-shutter sensors with a har
 
 **Cables:** each IMX219 connects by its own flat cable. Waveshare supplies 15-pin and 22-pin cables (22-pin for the Raspberry Pi 5's small connector). The Orange Pi's CSI connectors are on the bottom side, and their type is open: check the owner's board before choosing cables or a cable route. Route length from the head to the computer must be measured in CAD; stock cables are mostly 15–30 cm.
 
-**Camera IMU:** the ICM20948 cable can go to the Orange Pi header's I²C pins (TWI0 on pins 3 and 5, by the third-party table) or to a logic board Qwiic socket if its pin order and 3.3 V supply match.
+**Camera IMU:** the ICM20948 cable can go to the Orange Pi header's I²C pins (TWI0 on pins 3 and 5, by the third-party table) since the camera's computer reads it. The logic board's I²C outlets are JST GH (1.25 mm), not Qwiic (JST SH, 1.0 mm): each limb's 8-pin `J_EXP_A_n` carries GND, 3V3, SDA, SCL on pins 1–4, so a GH adapter cable would be needed there; the camera's cable connector type is open.
 
 ## Placement needs in the Tinfox body
 
