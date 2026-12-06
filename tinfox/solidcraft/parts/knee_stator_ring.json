@@ -6,7 +6,7 @@
   "mirror_y": false,
   "material": "6061 aluminium sheet 4 mm",
   "process": "laser or waterjet cut from 4 mm sheet; flat, no machining",
-  "setups": "Sheet profile only (cut normal to the sheet, Y). Three radial lugs at 0/120/240 deg key the ring into the cradle collar notches (knee reaction torque). Six M3 holes on the knee motor's stator circle at +-a, +-3a (long screws through the outer shell bosses) and +-5a (M3 x 8 through the ring only), a = 180 deg / knee_m_n (RS02: 20, 60, 100 deg; RS06: 22.5, 67.5, 112.5 deg). No mirrored copy: symmetric about z = 0, the right leg uses it turned about X."
+  "setups": "Sheet profile only (cut normal to the sheet, Y). Three radial lugs at 0/120/240 deg key the ring into the cradle collar notches (knee reaction torque). Six M3 holes on the knee motor's stator circle at +-a, +-3a (long screws through the outer shell bosses) and +-5a (M3 x 10 through the ring only: 6.0 mm engagement), a = 180 deg / knee_m_n (RS02: 20, 60, 100 deg; RS06: 22.5, 67.5, 112.5 deg). No mirrored copy: symmetric about z = 0, the right leg uses it turned about X."
  },
  "commands": [
   {
@@ -29,15 +29,15 @@
    "command": "parameters.add",
    "params": {
     "name": "th_rim_y",
-    "expression": "knee_motor_face_y - th_gap",
-    "comment": "cradle rim top, 0.3 below the stator ring"
+    "expression": "knee_seat_y - th_gap",
+    "comment": "cradle rim top, 0.3 below the stator ring (ring seats on the knee stator face)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "th_collar_y1",
-    "expression": "knee_motor_face_y + stator_ring_t - th_gap",
+    "expression": "knee_seat_y + stator_ring_t - th_gap",
     "comment": "top of the inner collar and rear wall"
    }
   },
@@ -95,7 +95,7 @@
     "height": "stator_ring_t",
     "base": [
      0,
-     "knee_motor_face_y",
+     "knee_seat_y",
      0
     ],
     "axis": "Y",
@@ -113,7 +113,7 @@
     "height": "th_lug_w",
     "center": [
      "(th_lug_ro + th_ring_r - 1 mm)/2",
-     "knee_motor_face_y + stator_ring_t/2",
+     "knee_seat_y + stator_ring_t/2",
      "0 mm"
     ],
     "operation": "join",
@@ -137,7 +137,7 @@
     "height": "stator_ring_t + 2 mm",
     "base": [
      0,
-     "knee_motor_face_y - 1 mm",
+     "knee_seat_y - 1 mm",
      0
     ],
     "axis": "Y",
@@ -152,7 +152,7 @@
     "height": "stator_ring_t + 2 mm",
     "base": [
      "knee_m_bc_r * cos((1)*180 deg/knee_m_n)",
-     "knee_motor_face_y - 1 mm",
+     "knee_seat_y - 1 mm",
      "knee_m_bc_r * sin((1)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
@@ -167,7 +167,7 @@
     "height": "stator_ring_t + 2 mm",
     "base": [
      "knee_m_bc_r * cos((3)*180 deg/knee_m_n)",
-     "knee_motor_face_y - 1 mm",
+     "knee_seat_y - 1 mm",
      "knee_m_bc_r * sin((3)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
@@ -182,7 +182,7 @@
     "height": "stator_ring_t + 2 mm",
     "base": [
      "knee_m_bc_r * cos((5)*180 deg/knee_m_n)",
-     "knee_motor_face_y - 1 mm",
+     "knee_seat_y - 1 mm",
      "knee_m_bc_r * sin((5)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
@@ -197,7 +197,7 @@
     "height": "stator_ring_t + 2 mm",
     "base": [
      "knee_m_bc_r * cos((-5)*180 deg/knee_m_n)",
-     "knee_motor_face_y - 1 mm",
+     "knee_seat_y - 1 mm",
      "knee_m_bc_r * sin((-5)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
@@ -212,7 +212,7 @@
     "height": "stator_ring_t + 2 mm",
     "base": [
      "knee_m_bc_r * cos((-3)*180 deg/knee_m_n)",
-     "knee_motor_face_y - 1 mm",
+     "knee_seat_y - 1 mm",
      "knee_m_bc_r * sin((-3)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
@@ -227,7 +227,7 @@
     "height": "stator_ring_t + 2 mm",
     "base": [
      "knee_m_bc_r * cos((-1)*180 deg/knee_m_n)",
-     "knee_motor_face_y - 1 mm",
+     "knee_seat_y - 1 mm",
      "knee_m_bc_r * sin((-1)*180 deg/knee_m_n)"
     ],
     "axis": "Y",

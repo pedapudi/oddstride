@@ -1,0 +1,216 @@
+{
+ "meta": {
+  "bodies": [
+   "RS02"
+  ],
+  "mirror_y": false,
+  "material": "purchased (RobStride RS02 envelope)",
+  "setups": "purchased part stand-in; canonical frame (axis Z, output face z=0 facing +Z)"
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rs_body_len",
+    "expression": "27.5 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "motor_r",
+    "height": "rs_body_len",
+    "base": [
+     0,
+     0,
+     "-rs_body_len"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "RS02",
+    "name": "MotorBody"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "36 mm",
+    "height": "motor_depth - rs_body_len",
+    "base": [
+     0,
+     0,
+     "-motor_depth"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "RearCap"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-motor_depth",
+    "name": "Conn45Sk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(22 mm)*cos(45 deg) - (-3 mm)*sin(45 deg)",
+      "(22 mm)*sin(45 deg) + (-3 mm)*cos(45 deg)"
+     ],
+     [
+      "(38 mm)*cos(45 deg) - (-3 mm)*sin(45 deg)",
+      "(38 mm)*sin(45 deg) + (-3 mm)*cos(45 deg)"
+     ],
+     [
+      "(38 mm)*cos(45 deg) - (3 mm)*sin(45 deg)",
+      "(38 mm)*sin(45 deg) + (3 mm)*cos(45 deg)"
+     ],
+     [
+      "(22 mm)*cos(45 deg) - (3 mm)*sin(45 deg)",
+      "(22 mm)*sin(45 deg) + (3 mm)*cos(45 deg)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "12.4 mm",
+    "operation": "join",
+    "name": "Connector45"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-motor_depth",
+    "name": "Conn225Sk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(22 mm)*cos(225 deg) - (-3 mm)*sin(225 deg)",
+      "(22 mm)*sin(225 deg) + (-3 mm)*cos(225 deg)"
+     ],
+     [
+      "(38 mm)*cos(225 deg) - (-3 mm)*sin(225 deg)",
+      "(38 mm)*sin(225 deg) + (-3 mm)*cos(225 deg)"
+     ],
+     [
+      "(38 mm)*cos(225 deg) - (3 mm)*sin(225 deg)",
+      "(38 mm)*sin(225 deg) + (3 mm)*cos(225 deg)"
+     ],
+     [
+      "(22 mm)*cos(225 deg) - (3 mm)*sin(225 deg)",
+      "(22 mm)*sin(225 deg) + (3 mm)*cos(225 deg)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "12.4 mm",
+    "operation": "join",
+    "name": "Connector225"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2.5 mm",
+    "height": "6.5 mm",
+    "base": [
+     "stator_bc_r",
+     0,
+     "-6 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "StatorHole"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "StatorHole"
+    ],
+    "axis": "Z",
+    "count": 9,
+    "name": "StatorHoles"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "3.3 mm",
+    "height": "6.5 mm",
+    "base": [
+     "output_bc_r",
+     0,
+     "-6 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "OutputHole"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "OutputHole"
+    ],
+    "axis": "Z",
+    "count": 6,
+    "name": "OutputHoles"
+   }
+  },
+  {
+   "command": "material.create",
+   "params": {
+    "name": "RS02 equivalent 405 g",
+    "density_g_cm3": 1.9688312142875892,
+    "color": "#8a8d90"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RS02"
+    ],
+    "material": "RS02 equivalent 405 g"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RS02"
+    ],
+    "color": "#8a8d90"
+   }
+  }
+ ]
+}

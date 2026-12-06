@@ -6,7 +6,7 @@
   "mirror_y": true,
   "material": "6061-T6 CNC (print PETG-CF first)",
   "process": "3 axis CNC, 3 setups",
-  "setups": "-Y (hub face y 57.4): hub contour R18, 6 x 4.5 holes (or drill from +Y), centre 10 bore. +Y (outer seat face y 82.3): arm/outer cheek contour down to the inner cheek top face (y 68.625), pin bore 6.1 through, inner cheek contour, 6 x 8.5 head pockets (4.9 deep) and centre bore. Side setup, cutter axis along the crank-local +v direction (tangent, 12 deg below +x in the leg frame, i.e. direction (cos(-12), 0, sin(-12))): the fork gap slot, flat floor at the bridge inner face; opens to +v and radially inward, no undercut. All outline joints are tangent (no sharp inside corners); the 3 mm bridge-end/cheek-top corner is left to the cutter corner radius. Bridge is on the -v side of the pin: the rod only ever leaves the pin toward +v (36..144 deg from the radial direction). Rounds: the R10 end and R4 heel rounds on the bridge side are part of the outlines (side milling from +Y and -Y with the contours); R3 arm-to-hub blend under the arm (ball end mill from -Y); R1.2 rounds on the outer seat face outline (+Y) and the hub face rim (-Y) with a corner-rounding cutter."
+  "setups": "-Y (hub face y 57.4): hub contour R18, 6 x 4.5 holes (or drill from +Y), centre 10 bore. +Y (outer seat face y 82.3): arm/outer cheek contour down to the inner cheek top face (y 68.625), pin bore 6 H7 through (pin retained with retaining compound), inner cheek contour, 6 x 8.5 head pockets (4.9 deep) and centre bore. Side setup, cutter axis along the crank-local +v direction (tangent, 12 deg below +x in the leg frame, i.e. direction (cos(-12), 0, sin(-12))): the fork gap slot, flat floor at the bridge inner face; opens to +v and radially inward, no undercut. All outline joints are tangent (no sharp inside corners); the 3 mm bridge-end/cheek-top corner is left to the cutter corner radius. Bridge is on the -v side of the pin: the rod only ever leaves the pin toward +v (36..144 deg from the radial direction). Rounds: the R10 end and R4 heel rounds on the bridge side are part of the outlines (side milling from +Y and -Y with the contours); R3 arm-to-hub blend under the arm (ball end mill from -Y); R1.2 rounds on the outer seat face outline (+Y) and the hub face rim (-Y) with a corner-rounding cutter."
  },
  "commands": [
   {
@@ -495,7 +495,7 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": "6.1 mm",
+    "diameter": "pivot_sleeve_od",
     "height": "cr_y1 - cr_y0 + 2 mm",
     "base": [
      "crank_px",

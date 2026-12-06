@@ -195,8 +195,8 @@
    "command": "parameters.add",
    "params": {
     "name": "ef_stop_r",
-    "expression": "45 mm",
-    "comment": "stop-bar end arc about each roll axis: 1.5 mm outside the r 43.5 crowned barrel and retainer"
+    "expression": "barrel_r + 2 mm",
+    "comment": "stop-bar end arc about each roll axis: 1.5 mm outside the barrel_r + 0.5 crowned barrel and retainer"
    }
   },
   {
@@ -227,8 +227,8 @@
    "command": "parameters.add",
    "params": {
     "name": "ef_stop_relief_r",
-    "expression": "49 mm",
-    "comment": "pad corner relief about each roll axis for the cup lug sweep (lug r <= 47.5)"
+    "expression": "barrel_r + 6 mm",
+    "comment": "pad corner relief about each roll axis for the carrier finger sweep (finger r <= barrel_r + 4.5), from X ef_stop_x0 - 1 (the fingers start at 165.5); the pad keeps the barrel_r + 2 relief over the housing, which leaves 4 mm to the root taps (X 160, Y +-28)"
    }
   },
   {
@@ -485,10 +485,25 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "radius": "ef_stop_relief_r",
+    "radius": "barrel_r + 2 mm",
     "height": "pad_x1 - frame_face_x + 2 mm",
     "base": [
      "frame_face_x",
+     "roll_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "PadReliefL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "ef_stop_relief_r",
+    "height": "pad_x1 - ef_stop_x0 + 3 mm",
+    "base": [
+     "ef_stop_x0 - 1 mm",
      "roll_y",
      0
     ],
@@ -500,10 +515,25 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "radius": "ef_stop_relief_r",
+    "radius": "barrel_r + 2 mm",
     "height": "pad_x1 - frame_face_x + 2 mm",
     "base": [
      "frame_face_x",
+     "-roll_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "PadReliefR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "ef_stop_relief_r",
+    "height": "pad_x1 - ef_stop_x0 + 3 mm",
+    "base": [
+     "ef_stop_x0 - 1 mm",
      "-roll_y",
      0
     ],

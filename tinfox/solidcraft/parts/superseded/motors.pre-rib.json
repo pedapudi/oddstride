@@ -1,0 +1,43 @@
+{
+ "_comment": "Motor library: one named set per actuator model, measured from the maker's STEP (RS02: purchased/RS02.stp; RS06: RobStride Product_Information RS06-20261030.stp, kept at scratch/rs06_fit/vendor/RS06.stp). Canonical frame of each `part`: axis Z, output face at z = 0 facing +Z, body toward -Z. r: largest radius of the body over its length (lugs included); body_r: the plain barrel; depth: output face to the rearmost point; proud: output face ahead of the stator mounting face (the carrier flange, the knee stator ring and the roll housing web seat on the stator face, <joint>_seat in params.json); bc_r, n: stator M3 tap circle and count, holes at 180/n + k*360/n deg (symmetric about +x); thread: stator tap depth; pilot_r: output pilot radius; cap_r, cap_len: rear cap radius and length; port_z: output face to the centre of the two connector sockets; port_a: direction of the first socket in the canonical XY plane (the second is opposite); vendor_canonical: the maker's solid moved to the canonical frame (purchased/); mass_g, rated_Nm, peak_Nm, vel_rads (no-load, 48 V): datasheet (electronics/ACTUATORS.md). out_thread (RS06 only, from the maker's STEP: scratch/rs06_fit/holes06.json): depth of the output M4 taps.",
+ "RS02": {
+  "part": "rs02_envelope",
+  "r": "39.25 mm",
+  "body_r": "39.25 mm",
+  "depth": "45.4 mm",
+  "proud": "4 mm",
+  "bc_r": "36.5 mm",
+  "n": 9,
+  "thread": "8 mm",
+  "pilot_r": "21.5 mm",
+  "cap_r": "32.5 mm",
+  "cap_len": "13.5 mm",
+  "port_z": "37.4 mm",
+  "port_a": "45 deg",
+  "mass_g": 405,
+  "rated_Nm": 6,
+  "peak_Nm": 17,
+  "vel_rads": 43
+ },
+ "RS06": {
+  "part": "rs06_envelope",
+  "r": "44 mm",
+  "body_r": "41 mm",
+  "depth": "50.5 mm",
+  "proud": "1.5 mm",
+  "bc_r": "41 mm",
+  "n": 8,
+  "thread": "8 mm",
+  "pilot_r": "26 mm",
+  "cap_r": "35 mm",
+  "cap_len": "16 mm",
+  "port_z": "42 mm",
+  "port_a": "90 deg",
+  "mass_g": 621,
+  "rated_Nm": 11,
+  "peak_Nm": 36,
+  "vel_rads": 50,
+  "vendor_canonical": "rs06_step",
+  "out_thread": "4.2 mm"
+ }
+}

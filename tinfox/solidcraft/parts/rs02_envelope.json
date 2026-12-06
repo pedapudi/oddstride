@@ -5,7 +5,7 @@
   ],
   "mirror_y": false,
   "material": "purchased (RobStride RS02 envelope)",
-  "setups": "purchased part stand-in; canonical frame (axis Z, output face z=0 facing +Z)"
+  "setups": "purchased part stand-in; canonical frame (axis Z, output face z=0 facing +Z); output pilot R21.5 proud 4 mm of the stator face (motors.json RS02 proud, checked on purchased/rs02_step.sc)"
  },
  "commands": [
   {
@@ -19,7 +19,7 @@
    "command": "solid.cylinder",
    "params": {
     "radius": "motor_r",
-    "height": "rs_body_len",
+    "height": "rs_body_len - 4 mm",
     "base": [
      0,
      0,
@@ -29,6 +29,21 @@
     "operation": "new",
     "body_name": "RS02",
     "name": "MotorBody"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "21.5 mm",
+    "height": "4 mm",
+    "base": [
+     0,
+     0,
+     "-4 mm"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "name": "OutputPilot"
    }
   },
   {
@@ -138,11 +153,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": "2.5 mm",
-    "height": "6.5 mm",
+    "height": "8 mm",
     "base": [
      "stator_bc_r",
      0,
-     "-6 mm"
+     "-12 mm"
     ],
     "axis": "Z",
     "operation": "cut",

@@ -40,7 +40,7 @@ for a in list(sys.argv):
 TAG = os.environ.get("TINFOX_ASM_TAG", "")   # private output folder for an agent: build/asm_<tag>...
 ASM = BUILD / ("asm" + ("_lite" if LITE else "") + ("" if FRAME == "B" else f"_{FRAME}") + (f"_{VTAG}" if VTAG else "")
               + (f"_{TAG}" if TAG else ""))
-FIT_HARDWARE = ("brg_6810", "brg_6201", "roll_stock", "knee_stock", "pivot_sleeve")
+FIT_HARDWARE = ("brg_6810", "brg_6201", "roll_stock", "knee_stock", "pivot_sleeve", "rocker_pin")
 MEM_KB = 20_000_000
 
 
@@ -181,7 +181,7 @@ def group_thigh(s, motor=None):
 
 
 def group_crank(s):
-    return [insert("input_crank" + sfx(s)), insert("pivot_sleeve" + sfx(s), "CrankPivotSleeve")]
+    return [insert("input_crank" + sfx(s)), insert("pivot_sleeve" + sfx(s), "CrankPin")]
 
 
 def group_rod(s):
@@ -199,7 +199,7 @@ def group_shin(s):
             insert("shin_inner" + sfx(s)), insert("shin_outer" + sfx(s)), insert("foot" + sfx(s)),
             insert("brg_6201", "KneeBrgA", mat(R, (0, ya, P["knee_z"]))),
             insert("brg_6201", "KneeBrgB", mat(R, (0, yb, P["knee_z"])), reuse=True),
-            insert("pivot_sleeve" + sfx(s), "RockerPivotSleeve", mat(I3, (0, 0, P["knee_z"])))]
+            insert("rocker_pin" + sfx(s), "RockerPin", mat(I3, (0, 0, P["knee_z"])))]
 
 
 FRAME_LAYOUT = json.loads((ROOT / "frames" / f"{FRAME}.json").read_text())

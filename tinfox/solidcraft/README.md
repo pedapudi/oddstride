@@ -22,7 +22,7 @@ can be deleted once a source build is in use.
 |---|---|
 | `params.json` | Shared dimensions (hip position, bearing sizes, y-stack of the leg, frame sizes). Added to every part as design parameters. |
 | `parts/*.json` | One command script per custom part or purchased-part stand-in. Plain JSON: this is the source, and what git should track. |
-| `purchased/` | Vendor STEP for the RS02 actuator and its imported design. |
+| `purchased/` | Vendor STEP for the RS02 and RS06 actuators and their imported designs. The default build uses RS06 on every joint (`params.json`); `params_rs02roll.json` and `params_rs02.json` are the RS02 overlays (see INTERFACES.md). |
 | `build.py` | Builds part scripts into `build/<part>.sc` and `build/step/<part>.step`; `_R` files are mirrored right-hand parts. |
 | `assemble.py` | Builds the rigid groups (one per moving link), the single-leg assembly, the whole robot, the tree version for URDF, and the exports. Writes the scripts it runs to `assemblies/`. |
 | `assemblies/*.json` | Generated assembly scripts (inserts, joints, poses), readable and replayable with `bin/sc run`. |

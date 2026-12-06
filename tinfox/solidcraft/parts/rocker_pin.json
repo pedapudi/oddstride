@@ -1,0 +1,47 @@
+{
+ "meta": {
+  "bodies": [
+   "RockerPin"
+  ],
+  "mirror_y": true,
+  "material": "hardened ground pin 6 g6 x rocker_pin_l (Misumi SFJ6-24 or equivalent)",
+  "process": "purchased",
+  "setups": "trapped between the shin halves in blind bores (0.2 end float); replaces the M4 x 25 screw, 6063 sleeve and nyloc"
+ },
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "pivot_sleeve_od",
+    "height": "rocker_pin_l",
+    "base": [
+     "crank_px",
+     "rod_y - rocker_pin_l/2",
+     "crank_pz"
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "RockerPin",
+    "name": "Pin"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RockerPin"
+    ],
+    "material": "Steel"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RockerPin"
+    ],
+    "color": "#b8bcc0"
+   }
+  }
+ ]
+}

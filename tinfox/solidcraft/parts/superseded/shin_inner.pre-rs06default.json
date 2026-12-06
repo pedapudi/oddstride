@@ -1,0 +1,2421 @@
+{
+ "meta": {
+  "bodies": [
+   "ShinInner"
+  ],
+  "mirror_y": true,
+  "material": "PETG-CF print (PLA stand-in)",
+  "generator": "scratch/leg_layout/leg_layout.py",
+  "process": "FDM on the split face (y 71), layers parallel to XZ",
+  "setups": "split face (y 71): spine pocket, horn gap, rod fan; outer face: 6201 pocket D32, D22 passage, pivot and clamp nut bores + 7 AF hex, sleeve bores, foot pin hole; crowned faces and R1 round: ball end mill along Y"
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_r1",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_cb_d",
+    "expression": "8.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_hub_r",
+    "expression": "21.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_bow",
+    "expression": "3.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_boss_r",
+    "expression": "sh_cb_d / 2 + 2 mm + sl_r1"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_wb",
+    "expression": "12 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_bz",
+    "expression": "foot_z + 30 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_stub_r",
+    "expression": "8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_stub_z0",
+    "expression": "foot_z - 4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_pin_z",
+    "expression": "foot_z + 12 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_al",
+    "expression": "acos((sh_hub_r - sh_boss_r)/crank_r)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_q",
+    "expression": "sqrt(sh_wb^2 + (sh_bz - knee_z)^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_tb",
+    "expression": "atan2(sh_bz - knee_z, sh_wb) + acos(sh_hub_r/sh_q)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_brg_od",
+    "expression": "32 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_brg_w",
+    "expression": "10 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_brg_in1",
+    "expression": "shin_y0 + sh_brg_w"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_brg_out0",
+    "expression": "shin_y1 - sh_brg_w"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_shoulder_r",
+    "expression": "11 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_seat_in",
+    "expression": "rod_y - fork_seat_span/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_seat_out",
+    "expression": "rod_y + fork_seat_span/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_gap0",
+    "expression": "rod_y - fork_gap/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_gap1",
+    "expression": "rod_y + fork_gap/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_cb_h",
+    "expression": "4.15 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_hex_h",
+    "expression": "3.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_hex_cr",
+    "expression": "1 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_cl_z1",
+    "expression": "knee_z - 37 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_cl_z2",
+    "expression": "knee_z - 105 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_cl_seat_out",
+    "expression": "shin_y1 - sh_cb_h"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_cl_seat_in",
+    "expression": "sh_cl_seat_out - fork_seat_span"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_zT",
+    "expression": "knee_z + sh_hub_r*sin(sh_tb)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_wT",
+    "expression": "sh_hub_r*cos(sh_tb)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_yc",
+    "expression": "(shin_y0 + shin_y1)/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_cl2_dy",
+    "expression": "2.45 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_edge_r",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_fork_r",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_ch_w",
+    "expression": "6.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_ch_z1",
+    "expression": "sh_cl_z1 - 29.1 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sh_ch_z0",
+    "expression": "sh_cl_z2 + 10.35 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_knee_r",
+    "expression": "21.5 mm",
+    "comment": "knee round: the thigh's knee circle (6201 seat R16 + 5.5 wall)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_ank_r",
+    "expression": "12 mm",
+    "comment": "ankle round: half the 24 mm foot interface width, centred on the ankle face sh_bz"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_front_R",
+    "expression": "512.5000 mm",
+    "comment": "front convex arc: tautest arc keeping 2.5 skin over the spine and a 2 mm land inside R1 round each clamp counterbore (computed)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_rear_R",
+    "expression": "851.2000 mm",
+    "comment": "rear concave arc: bow 2.0 mm below the straight line (look), limited by the spine skin"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_t_ank",
+    "expression": "26 mm",
+    "comment": "thickness at the ankle face: the foot interface (spine tang 12.7 + 6.65 skins)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_drop",
+    "expression": "(shin_y1 - shin_y0 - sl_t_ank) / 2",
+    "comment": "face drop from the knee (cheek gap 32.8) to the ankle"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_crown_R",
+    "expression": "((knee_z - sh_bz)^2 + sl_drop^2) / (2 * sl_drop)",
+    "comment": "lengthwise face crown: flat over the 6201 seats, ankle thickness at sh_bz"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_L",
+    "expression": "knee_z - sh_bz"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_fdk",
+    "expression": "sl_front_R - sl_knee_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_fda",
+    "expression": "sl_front_R - sl_ank_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_fcz",
+    "expression": "(sl_fda^2 - sl_fdk^2 - sl_L^2) / (2 * sl_L)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_fcx",
+    "expression": "-sqrt(sl_fdk^2 - sl_fcz^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_rdk",
+    "expression": "sl_rear_R + sl_knee_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_rda",
+    "expression": "sl_rear_R + sl_ank_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_rcz",
+    "expression": "(sl_rda^2 - sl_rdk^2 - sl_L^2) / (2 * sl_L)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_rcx",
+    "expression": "-sqrt(sl_rdk^2 - sl_rcz^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_fk_x",
+    "expression": "sl_knee_r * -sl_fcx / sl_fdk"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_fk_z",
+    "expression": "knee_z + sl_knee_r * -sl_fcz / sl_fdk"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_fa_x",
+    "expression": "sl_ank_r * -sl_fcx / sl_fda"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_fa_z",
+    "expression": "sh_bz + sl_ank_r * (sh_bz - knee_z - sl_fcz) / sl_fda"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_rk_x",
+    "expression": "sl_knee_r * sl_rcx / sl_rdk"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_rk_z",
+    "expression": "knee_z + sl_knee_r * sl_rcz / sl_rdk"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_ra_x",
+    "expression": "sl_ank_r * sl_rcx / sl_rda"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_ra_z",
+    "expression": "sh_bz + sl_ank_r * (knee_z + sl_rcz - sh_bz) / sl_rda"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_t1_x",
+    "expression": "sl_knee_r * cos(crank_phase - sh_al)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_t1_z",
+    "expression": "knee_z + sl_knee_r * sin(crank_phase - sh_al)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_t2_x",
+    "expression": "sl_knee_r * cos(crank_phase + sh_al)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_t2_z",
+    "expression": "knee_z + sl_knee_r * sin(crank_phase + sh_al)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_b1_x",
+    "expression": "crank_px + sh_boss_r * cos(crank_phase - sh_al)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_b1_z",
+    "expression": "knee_z + crank_pz + sh_boss_r * sin(crank_phase - sh_al)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_b2_x",
+    "expression": "crank_px + sh_boss_r * cos(crank_phase + sh_al)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_b2_z",
+    "expression": "knee_z + crank_pz + sh_boss_r * sin(crank_phase + sh_al)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m1_l",
+    "expression": "sqrt(((cos(crank_phase - sh_al)) - (-sl_fcx / sl_fdk))^2 + ((sin(crank_phase - sh_al)) - (-sl_fcz / sl_fdk))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m1_x",
+    "expression": "(0 mm) + (sl_knee_r) * ((sin(crank_phase - sh_al)) - (-sl_fcz / sl_fdk)) / sl_m1_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m1_z",
+    "expression": "(knee_z) + (sl_knee_r) * -((cos(crank_phase - sh_al)) - (-sl_fcx / sl_fdk)) / sl_m1_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m2_l",
+    "expression": "sqrt(((cos(crank_phase + sh_al)) - (cos(crank_phase - sh_al)))^2 + ((sin(crank_phase + sh_al)) - (sin(crank_phase - sh_al)))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m2_x",
+    "expression": "(crank_px) + (sh_boss_r) * ((sin(crank_phase + sh_al)) - (sin(crank_phase - sh_al))) / sl_m2_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m2_z",
+    "expression": "(knee_z + crank_pz) + (sh_boss_r) * -((cos(crank_phase + sh_al)) - (cos(crank_phase - sh_al))) / sl_m2_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m3_l",
+    "expression": "sqrt(((sl_rcx / sl_rdk) - (cos(crank_phase + sh_al)))^2 + ((sl_rcz / sl_rdk) - (sin(crank_phase + sh_al)))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m3_x",
+    "expression": "(0 mm) + (sl_knee_r) * ((sl_rcz / sl_rdk) - (sin(crank_phase + sh_al))) / sl_m3_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m3_z",
+    "expression": "(knee_z) + (sl_knee_r) * -((sl_rcx / sl_rdk) - (cos(crank_phase + sh_al))) / sl_m3_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m4_l",
+    "expression": "sqrt(((-(sl_rcx / sl_rda)) - (-(sl_rcx / sl_rdk)))^2 + ((-((knee_z + sl_rcz - sh_bz) / sl_rda)) - (-(sl_rcz / sl_rdk)))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m4_x",
+    "expression": "(sl_rcx) + (sl_rear_R) * -((-((knee_z + sl_rcz - sh_bz) / sl_rda)) - (-(sl_rcz / sl_rdk))) / sl_m4_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m4_z",
+    "expression": "(knee_z + sl_rcz) + (sl_rear_R) * ((-(sl_rcx / sl_rda)) - (-(sl_rcx / sl_rdk))) / sl_m4_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m5_l",
+    "expression": "sqrt(((-sl_fcx / sl_fda) - (sl_rcx / sl_rda))^2 + (((sh_bz - knee_z - sl_fcz) / sl_fda) - ((knee_z + sl_rcz - sh_bz) / sl_rda))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m5_x",
+    "expression": "(0 mm) + (sl_ank_r) * (((sh_bz - knee_z - sl_fcz) / sl_fda) - ((knee_z + sl_rcz - sh_bz) / sl_rda)) / sl_m5_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m5_z",
+    "expression": "(sh_bz) + (sl_ank_r) * -((-sl_fcx / sl_fda) - (sl_rcx / sl_rda)) / sl_m5_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m6_l",
+    "expression": "sqrt(((-sl_fcx / sl_fdk) - (-sl_fcx / sl_fda))^2 + ((-sl_fcz / sl_fdk) - ((sh_bz - knee_z - sl_fcz) / sl_fda))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m6_x",
+    "expression": "(sl_fcx) + (sl_front_R) * ((-sl_fcz / sl_fdk) - ((sh_bz - knee_z - sl_fcz) / sl_fda)) / sl_m6_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sl_m6_z",
+    "expression": "(knee_z + sl_fcz) + (sl_front_R) * -((-sl_fcx / sl_fdk) - (-sl_fcx / sl_fda)) / sl_m6_l"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "shin_y0",
+    "name": "ShinProfile"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "sl_fk_x",
+     "-(sl_fk_z)"
+    ],
+    "through": [
+     "sl_m1_x",
+     "-(sl_m1_z)"
+    ],
+    "end": [
+     "sl_t1_x",
+     "-(sl_t1_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "sl_t1_x",
+      "-(sl_t1_z)"
+     ],
+     [
+      "sl_b1_x",
+      "-(sl_b1_z)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "sl_b1_x",
+     "-(sl_b1_z)"
+    ],
+    "through": [
+     "sl_m2_x",
+     "-(sl_m2_z)"
+    ],
+    "end": [
+     "sl_b2_x",
+     "-(sl_b2_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "sl_b2_x",
+      "-(sl_b2_z)"
+     ],
+     [
+      "sl_t2_x",
+      "-(sl_t2_z)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "sl_t2_x",
+     "-(sl_t2_z)"
+    ],
+    "through": [
+     "sl_m3_x",
+     "-(sl_m3_z)"
+    ],
+    "end": [
+     "sl_rk_x",
+     "-(sl_rk_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "sl_rk_x",
+     "-(sl_rk_z)"
+    ],
+    "through": [
+     "sl_m4_x",
+     "-(sl_m4_z)"
+    ],
+    "end": [
+     "sl_ra_x",
+     "-(sl_ra_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "sl_ra_x",
+     "-(sl_ra_z)"
+    ],
+    "through": [
+     "sl_m5_x",
+     "-(sl_m5_z)"
+    ],
+    "end": [
+     "sl_fa_x",
+     "-(sl_fa_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "sl_fa_x",
+     "-(sl_fa_z)"
+    ],
+    "through": [
+     "sl_m6_x",
+     "-(sl_m6_z)"
+    ],
+    "end": [
+     "sl_fk_x",
+     "-(sl_fk_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "ShinProfile",
+    "distance": "shin_y1 - shin_y0",
+    "operation": "new",
+    "body_name": "ShinInner",
+    "name": "ShinForm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "sl_crown_R",
+    "height": "200 mm",
+    "base": [
+     "-100 mm",
+     "shin_y1 - sl_crown_R",
+     "knee_z"
+    ],
+    "axis": "X",
+    "operation": "intersect",
+    "targets": [
+     "ShinInner"
+    ],
+    "name": "CrownOut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "sl_crown_R",
+    "height": "200 mm",
+    "base": [
+     "-100 mm",
+     "shin_y0 + sl_crown_R",
+     "knee_z"
+    ],
+    "axis": "X",
+    "operation": "intersect",
+    "targets": [
+     "ShinInner"
+    ],
+    "name": "CrownIn"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -17.0,
+      "shin_y1 - 0.5 mm",
+      -230
+     ]
+    ],
+    "radius": "sl_r1",
+    "name": "ShinEdgeOut"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -17.0,
+      "shin_y0 + 0.5 mm",
+      -230
+     ]
+    ],
+    "radius": "sl_r1",
+    "name": "ShinEdgeIn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "200 mm",
+    "width": "100 mm",
+    "height": "100 mm",
+    "center": [
+     "0 mm",
+     "shin_split_y",
+     "sh_bz - 50 mm"
+    ],
+    "operation": "cut",
+    "targets": [
+     "ShinInner"
+    ],
+    "name": "AnkleFace"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "sh_stub_r",
+    "height": "sh_bz - sh_stub_z0 + 2 mm",
+    "base": [
+     "0 mm",
+     "shin_split_y",
+     "sh_stub_z0"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "ShinInner"
+    ],
+    "name": "FootStub"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "400 mm",
+    "width": "200 mm",
+    "height": "600 mm",
+    "center": [
+     "0 mm",
+     "shin_split_y + 100 mm",
+     "knee_z"
+    ],
+    "operation": "cut",
+    "targets": [
+     "ShinInner"
+    ],
+    "name": "SplitTrim"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sh_gap0",
+    "name": "HornGapSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "crank_px + (-9.5 mm)*cos(crank_phase) + (-25 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (-9.5 mm)*sin(crank_phase) - (-25 mm)*cos(crank_phase))"
+     ],
+     [
+      "crank_px + (-9.5 mm)*cos(crank_phase) + (25 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (-9.5 mm)*sin(crank_phase) - (25 mm)*cos(crank_phase))"
+     ],
+     [
+      "crank_px + (25 mm)*cos(crank_phase) + (25 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (25 mm)*sin(crank_phase) - (25 mm)*cos(crank_phase))"
+     ],
+     [
+      "crank_px + (25 mm)*cos(crank_phase) + (-25 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (25 mm)*sin(crank_phase) - (-25 mm)*cos(crank_phase))"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "shin_split_y - sh_gap0 + 1 mm",
+    "operation": "cut",
+    "name": "HornGap"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sh_gap0",
+    "name": "RodSweepSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "crank_px + 0.0000 mm",
+      "-(knee_z + crank_pz + 0.0000 mm)"
+     ],
+     [
+      "crank_px - 5.3313 mm",
+      "-(knee_z + crank_pz - 2.1540 mm)"
+     ],
+     [
+      "crank_px + 17.1451 mm",
+      "-(knee_z + crank_pz - 57.7850 mm)"
+     ],
+     [
+      "crank_px + 35.6948 mm",
+      "-(knee_z + crank_pz - 49.1296 mm)"
+     ],
+     [
+      "crank_px + 46.5200 mm",
+      "-(knee_z + crank_pz - 39.0349 mm)"
+     ],
+     [
+      "crank_px + 54.5816 mm",
+      "-(knee_z + crank_pz - 26.6212 mm)"
+     ],
+     [
+      "crank_px + 59.4005 mm",
+      "-(knee_z + crank_pz - 12.6260 mm)"
+     ],
+     [
+      "crank_px + 60.6906 mm",
+      "-(knee_z + crank_pz + 2.1194 mm)"
+     ],
+     [
+      "crank_px + 58.3751 mm",
+      "-(knee_z + crank_pz + 16.7388 mm)"
+     ],
+     [
+      "crank_px + 52.5916 mm",
+      "-(knee_z + crank_pz + 30.3638 mm)"
+     ],
+     [
+      "crank_px + 39.1661 mm",
+      "-(knee_z + crank_pz + 45.8157 mm)"
+     ],
+     [
+      "crank_px - 3.9943 mm",
+      "-(knee_z + crank_pz + 4.1362 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "shin_split_y - sh_gap0 + 1 mm",
+    "operation": "cut",
+    "name": "RodSweep"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sh_brg_od",
+    "height": "sh_brg_in1 - shin_y0 + 1 mm",
+    "base": [
+     "0 mm",
+     "shin_y0 - 1 mm",
+     "knee_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "BearingPocket"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2*sh_shoulder_r",
+    "height": "shin_y1 - shin_y0 + 2 mm",
+    "base": [
+     "0 mm",
+     "shin_y0 - 1 mm",
+     "knee_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "SpacerPassage"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "pivot_sleeve_od + 0.1 mm",
+    "height": "shin_y1 - shin_y0 + 2 mm",
+    "base": [
+     "crank_px",
+     "shin_y0 - 1 mm",
+     "knee_z + crank_pz"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "PivotBore"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sh_cb_d",
+    "height": "sh_seat_in - sh_hex_h - shin_y0 + 1 mm",
+    "base": [
+     "crank_px",
+     "shin_y0 - 1 mm",
+     "knee_z + crank_pz"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "PivotNutBore"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sh_seat_in - sh_hex_h",
+    "name": "PivotHexSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "crank_px + 3.5000 mm",
+      "-(knee_z + crank_pz + 2.0207 mm)"
+     ],
+     [
+      "crank_px + 0.0000 mm",
+      "-(knee_z + crank_pz + 4.0415 mm)"
+     ],
+     [
+      "crank_px - 3.5000 mm",
+      "-(knee_z + crank_pz + 2.0207 mm)"
+     ],
+     [
+      "crank_px - 3.5000 mm",
+      "-(knee_z + crank_pz - 2.0207 mm)"
+     ],
+     [
+      "crank_px - 0.0000 mm",
+      "-(knee_z + crank_pz - 4.0415 mm)"
+     ],
+     [
+      "crank_px + 3.5000 mm",
+      "-(knee_z + crank_pz - 2.0207 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "l1.end",
+     "l2.end",
+     "l3.end",
+     "l4.end",
+     "l5.end",
+     "l6.end"
+    ],
+    "radius": "sh_hex_cr"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "sh_hex_h",
+    "operation": "cut",
+    "name": "PivotHex"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sleeve_od + 0.1 mm",
+    "height": "(sh_cl_seat_out) - (sh_cl_seat_in)",
+    "base": [
+     "sh_bow * 0.8333",
+     "(sh_cl_seat_in)",
+     "sh_cl_z1"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ClampSleeve1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sh_cb_d",
+    "height": "(sh_cl_seat_in) - sh_hex_h - shin_y0 + 1 mm",
+    "base": [
+     "sh_bow * 0.8333",
+     "shin_y0 - 1 mm",
+     "sh_cl_z1"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ClampNutBore1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(sh_cl_seat_in) - sh_hex_h",
+    "name": "ClampHexSketch1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "sh_bow * 0.8333 + 3.5000 mm",
+      "-(sh_cl_z1 + 2.0207 mm)"
+     ],
+     [
+      "sh_bow * 0.8333 + 0.0000 mm",
+      "-(sh_cl_z1 + 4.0415 mm)"
+     ],
+     [
+      "sh_bow * 0.8333 - 3.5000 mm",
+      "-(sh_cl_z1 + 2.0207 mm)"
+     ],
+     [
+      "sh_bow * 0.8333 - 3.5000 mm",
+      "-(sh_cl_z1 - 2.0207 mm)"
+     ],
+     [
+      "sh_bow * 0.8333 - 0.0000 mm",
+      "-(sh_cl_z1 - 4.0415 mm)"
+     ],
+     [
+      "sh_bow * 0.8333 + 3.5000 mm",
+      "-(sh_cl_z1 - 2.0207 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "l1.end",
+     "l2.end",
+     "l3.end",
+     "l4.end",
+     "l5.end",
+     "l6.end"
+    ],
+    "radius": "sh_hex_cr"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "sh_hex_h",
+    "operation": "cut",
+    "name": "ClampHex1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sleeve_od + 0.1 mm",
+    "height": "(sh_cl_seat_out - sh_cl2_dy) - (sh_cl_seat_in - sh_cl2_dy)",
+    "base": [
+     "sh_bow * 0.3392",
+     "(sh_cl_seat_in - sh_cl2_dy)",
+     "sh_cl_z2"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ClampSleeve2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sh_cb_d",
+    "height": "(sh_cl_seat_in - sh_cl2_dy) - sh_hex_h - shin_y0 + 1 mm",
+    "base": [
+     "sh_bow * 0.3392",
+     "shin_y0 - 1 mm",
+     "sh_cl_z2"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ClampNutBore2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "(sh_cl_seat_in - sh_cl2_dy) - sh_hex_h",
+    "name": "ClampHexSketch2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "sh_bow * 0.3392 + 3.5000 mm",
+      "-(sh_cl_z2 + 2.0207 mm)"
+     ],
+     [
+      "sh_bow * 0.3392 + 0.0000 mm",
+      "-(sh_cl_z2 + 4.0415 mm)"
+     ],
+     [
+      "sh_bow * 0.3392 - 3.5000 mm",
+      "-(sh_cl_z2 + 2.0207 mm)"
+     ],
+     [
+      "sh_bow * 0.3392 - 3.5000 mm",
+      "-(sh_cl_z2 - 2.0207 mm)"
+     ],
+     [
+      "sh_bow * 0.3392 - 0.0000 mm",
+      "-(sh_cl_z2 - 4.0415 mm)"
+     ],
+     [
+      "sh_bow * 0.3392 + 3.5000 mm",
+      "-(sh_cl_z2 - 2.0207 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "l1.end",
+     "l2.end",
+     "l3.end",
+     "l4.end",
+     "l5.end",
+     "l6.end"
+    ],
+    "radius": "sh_hex_cr"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "sh_hex_h",
+    "operation": "cut",
+    "name": "ClampHex2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "shin_y1 - shin_y0 + 2 mm",
+    "base": [
+     "0 mm",
+     "shin_y0 - 1 mm",
+     "sh_pin_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "FootPinHole"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_t",
+    "expression": "12.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_y0",
+    "expression": "shin_split_y - sp_t/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_bore_d",
+    "expression": "17 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_cl_d",
+    "expression": "8.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_pin_d",
+    "expression": "m4_clear"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_bow",
+    "expression": "3.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_cl_z1",
+    "expression": "knee_z - 37 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_cl_z2",
+    "expression": "knee_z - 105 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_pin_z",
+    "expression": "foot_z + 12 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "sp_cut_cl",
+    "expression": "0.15 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sp_y0",
+    "name": "SpinePocketSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-17.3086 mm",
+      "-(knee_z - 16.0452 mm)"
+     ],
+     [
+      "-17.8480 mm",
+      "-(knee_z - 12.1603 mm)"
+     ],
+     [
+      "-17.9931 mm",
+      "-(knee_z - 11.7879 mm)"
+     ],
+     [
+      "-18.6111 mm",
+      "-(knee_z - 10.7645 mm)"
+     ],
+     [
+      "-19.0750 mm",
+      "-(knee_z - 9.9192 mm)"
+     ],
+     [
+      "-19.5571 mm",
+      "-(knee_z - 8.9312 mm)"
+     ],
+     [
+      "-19.9379 mm",
+      "-(knee_z - 8.0453 mm)"
+     ],
+     [
+      "-20.2699 mm",
+      "-(knee_z - 7.1680 mm)"
+     ],
+     [
+      "-20.5632 mm",
+      "-(knee_z - 6.2770 mm)"
+     ],
+     [
+      "-20.8175 mm",
+      "-(knee_z - 5.3741 mm)"
+     ],
+     [
+      "-21.0650 mm",
+      "-(knee_z - 4.3029 mm)"
+     ],
+     [
+      "-21.2367 mm",
+      "-(knee_z - 3.3541 mm)"
+     ],
+     [
+      "-21.3804 mm",
+      "-(knee_z - 2.2641 mm)"
+     ],
+     [
+      "-21.4604 mm",
+      "-(knee_z - 1.3032 mm)"
+     ],
+     [
+      "-21.4990 mm",
+      "-(knee_z - 0.2044 mm)"
+     ],
+     [
+      "-21.4865 mm",
+      "-(knee_z + 0.7597 mm)"
+     ],
+     [
+      "-21.4196 mm",
+      "-(knee_z + 1.8571 mm)"
+     ],
+     [
+      "-21.3148 mm",
+      "-(knee_z + 2.8156 mm)"
+     ],
+     [
+      "-21.1430 mm",
+      "-(knee_z + 3.9015 mm)"
+     ],
+     [
+      "-20.9468 mm",
+      "-(knee_z + 4.8456 mm)"
+     ],
+     [
+      "-20.6645 mm",
+      "-(knee_z + 5.9352 mm)"
+     ],
+     [
+      "-20.3340 mm",
+      "-(knee_z + 6.9838 mm)"
+     ],
+     [
+      "-20.0005 mm",
+      "-(knee_z + 7.8885 mm)"
+     ],
+     [
+      "-19.5711 mm",
+      "-(knee_z + 8.9006 mm)"
+     ],
+     [
+      "-19.1523 mm",
+      "-(knee_z + 9.7691 mm)"
+     ],
+     [
+      "-18.6279 mm",
+      "-(knee_z + 10.7354 mm)"
+     ],
+     [
+      "-18.1278 mm",
+      "-(knee_z + 11.5598 mm)"
+     ],
+     [
+      "-17.5132 mm",
+      "-(knee_z + 12.4714 mm)"
+     ],
+     [
+      "-16.9364 mm",
+      "-(knee_z + 13.2441 mm)"
+     ],
+     [
+      "-16.2201 mm",
+      "-(knee_z + 14.1123 mm)"
+     ],
+     [
+      "-15.4774 mm",
+      "-(knee_z + 14.9230 mm)"
+     ],
+     [
+      "-14.7928 mm",
+      "-(knee_z + 15.6020 mm)"
+     ],
+     [
+      "-13.9560 mm",
+      "-(knee_z + 16.3548 mm)"
+     ],
+     [
+      "-13.1017 mm",
+      "-(knee_z + 17.0468 mm)"
+     ],
+     [
+      "-12.3242 mm",
+      "-(knee_z + 17.6171 mm)"
+     ],
+     [
+      "-11.4075 mm",
+      "-(knee_z + 18.2241 mm)"
+     ],
+     [
+      "-10.5789 mm",
+      "-(knee_z + 18.7172 mm)"
+     ],
+     [
+      "-9.5848 mm",
+      "-(knee_z + 19.2452 mm)"
+     ],
+     [
+      "-8.5885 mm",
+      "-(knee_z + 19.7100 mm)"
+     ],
+     [
+      "-7.6961 mm",
+      "-(knee_z + 20.0753 mm)"
+     ],
+     [
+      "-6.6349 mm",
+      "-(knee_z + 20.4506 mm)"
+     ],
+     [
+      "-5.5808 mm",
+      "-(knee_z + 20.7630 mm)"
+     ],
+     [
+      "-4.6443 mm",
+      "-(knee_z + 20.9923 mm)"
+     ],
+     [
+      "-3.5651 mm",
+      "-(knee_z + 21.2023 mm)"
+     ],
+     [
+      "-2.6109 mm",
+      "-(knee_z + 21.3408 mm)"
+     ],
+     [
+      "-1.4904 mm",
+      "-(knee_z + 21.4482 mm)"
+     ],
+     [
+      "-0.3920 mm",
+      "-(knee_z + 21.4964 mm)"
+     ],
+     [
+      "0.5722 mm",
+      "-(knee_z + 21.4923 mm)"
+     ],
+     [
+      "1.6962 mm",
+      "-(knee_z + 21.4329 mm)"
+     ],
+     [
+      "2.7897 mm",
+      "-(knee_z + 21.3182 mm)"
+     ],
+     [
+      "3.7427 mm",
+      "-(knee_z + 21.1717 mm)"
+     ],
+     [
+      "4.8201 mm",
+      "-(knee_z + 20.9527 mm)"
+     ],
+     [
+      "5.7547 mm",
+      "-(knee_z + 20.7155 mm)"
+     ],
+     [
+      "6.8309 mm",
+      "-(knee_z + 20.3859 mm)"
+     ],
+     [
+      "7.8641 mm",
+      "-(knee_z + 20.0101 mm)"
+     ],
+     [
+      "8.7534 mm",
+      "-(knee_z + 19.6374 mm)"
+     ],
+     [
+      "9.7691 mm",
+      "-(knee_z + 19.1523 mm)"
+     ],
+     [
+      "10.7354 mm",
+      "-(knee_z + 18.6279 mm)"
+     ],
+     [
+      "11.5598 mm",
+      "-(knee_z + 18.1278 mm)"
+     ],
+     [
+      "12.4714 mm",
+      "-(knee_z + 17.5132 mm)"
+     ],
+     [
+      "13.2441 mm",
+      "-(knee_z + 16.9364 mm)"
+     ],
+     [
+      "14.1123 mm",
+      "-(knee_z + 16.2201 mm)"
+     ],
+     [
+      "14.9230 mm",
+      "-(knee_z + 15.4774 mm)"
+     ],
+     [
+      "15.6020 mm",
+      "-(knee_z + 14.7928 mm)"
+     ],
+     [
+      "16.3548 mm",
+      "-(knee_z + 13.9560 mm)"
+     ],
+     [
+      "17.0468 mm",
+      "-(knee_z + 13.1017 mm)"
+     ],
+     [
+      "17.6171 mm",
+      "-(knee_z + 12.3242 mm)"
+     ],
+     [
+      "18.6111 mm",
+      "-(knee_z + 10.7645 mm)"
+     ],
+     [
+      "19.4096 mm",
+      "-(knee_z + 9.2475 mm)"
+     ],
+     [
+      "20.1325 mm",
+      "-(knee_z + 7.5452 mm)"
+     ],
+     [
+      "20.6697 mm",
+      "-(knee_z + 5.9172 mm)"
+     ],
+     [
+      "21.1017 mm",
+      "-(knee_z + 4.1189 mm)"
+     ],
+     [
+      "21.3628 mm",
+      "-(knee_z + 2.4245 mm)"
+     ],
+     [
+      "21.4872 mm",
+      "-(knee_z + 0.7410 mm)"
+     ],
+     [
+      "21.4713 mm",
+      "-(knee_z - 1.1084 mm)"
+     ],
+     [
+      "21.4001 mm",
+      "-(knee_z - 2.0700 mm)"
+     ],
+     [
+      "21.2894 mm",
+      "-(knee_z - 3.0015 mm)"
+     ],
+     [
+      "21.1382 mm",
+      "-(knee_z - 3.9273 mm)"
+     ],
+     [
+      "20.9468 mm",
+      "-(knee_z - 4.8456 mm)"
+     ],
+     [
+      "20.7155 mm",
+      "-(knee_z - 5.7547 mm)"
+     ],
+     [
+      "20.3942 mm",
+      "-(knee_z - 6.8061 mm)"
+     ],
+     [
+      "20.0686 mm",
+      "-(knee_z - 7.7137 mm)"
+     ],
+     [
+      "19.7130 mm",
+      "-(knee_z - 8.5817 mm)"
+     ],
+     [
+      "18.9789 mm",
+      "-(knee_z - 10.1019 mm)"
+     ],
+     [
+      "18.1278 mm",
+      "-(knee_z - 11.5598 mm)"
+     ],
+     [
+      "17.4980 mm",
+      "-(knee_z - 12.4927 mm)"
+     ],
+     [
+      "16.8365 mm",
+      "-(knee_z - 13.3709 mm)"
+     ],
+     [
+      "16.2201 mm",
+      "-(knee_z - 14.1123 mm)"
+     ],
+     [
+      "15.2932 mm",
+      "-(knee_z - 15.1479 mm)"
+     ],
+     [
+      "15.0594 mm",
+      "-(knee_z - 15.5871 mm)"
+     ],
+     [
+      "14.9413 mm",
+      "-(knee_z - 16.0705 mm)"
+     ],
+     [
+      "14.9462 mm",
+      "-(knee_z - 16.5681 mm)"
+     ],
+     [
+      "15.0387 mm",
+      "-(knee_z - 16.9556 mm)"
+     ],
+     [
+      "16.8163 mm",
+      "-((knee_z - 19.5 mm) + 0.01999 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "16.9566 mm",
+      "-((knee_z - 19.5 mm) + 0.02587 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "16.9908 mm",
+      "-((knee_z - 19.5 mm) + 0.03193 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "16.2330 mm",
+      "-((knee_z - 19.5 mm) + 0.09085 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "15.8313 mm",
+      "-((knee_z - 19.5 mm) + 0.13350 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "14.6739 mm",
+      "-((knee_z - 19.5 mm) + 0.30478 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "14.4448 mm",
+      "-((knee_z - 19.5 mm) + 0.34743 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "14.2613 mm",
+      "-((knee_z - 19.5 mm) + 0.39035 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "13.6732 mm",
+      "-((knee_z - 19.5 mm) + 0.58273 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "13.4285 mm",
+      "-((knee_z - 19.5 mm) + 0.64716 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "13.1141 mm",
+      "-((knee_z - 19.5 mm) + 0.71111 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "12.2694 mm",
+      "-((knee_z - 19.5 mm) + 0.86083 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "11.9746 mm",
+      "-((knee_z - 19.5 mm) + 0.90401 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "11.7804 mm",
+      "-((knee_z - 19.5 mm) + 0.92479 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "11.5330 mm",
+      "-((knee_z - 19.5 mm) + 0.94592 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "11.2176 mm",
+      "-((knee_z - 19.5 mm) + 0.96723 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "10.9513 mm",
+      "-((knee_z - 19.5 mm) + 0.98149 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "10.7033 mm",
+      "-((knee_z - 19.5 mm) + 0.98838 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "10.5255 mm",
+      "-((knee_z - 19.5 mm) + 0.99155 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "10.2490 mm",
+      "-((knee_z - 19.5 mm) + 0.99526 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "7.4911 mm",
+      "-(foot_z + 32.7009 mm)"
+     ],
+     [
+      "6.9915 mm",
+      "-(foot_z + 32.3617 mm)"
+     ],
+     [
+      "6.6250 mm",
+      "-(foot_z + 32.1942 mm)"
+     ],
+     [
+      "5.9347 mm",
+      "-(foot_z + 31.9588 mm)"
+     ],
+     [
+      "5.6807 mm",
+      "-(foot_z + 31.8131 mm)"
+     ],
+     [
+      "5.4507 mm",
+      "-(foot_z + 31.6319 mm)"
+     ],
+     [
+      "5.1898 mm",
+      "-(foot_z + 31.3419 mm)"
+     ],
+     [
+      "5.0338 mm",
+      "-(foot_z + 31.0941 mm)"
+     ],
+     [
+      "4.9158 mm",
+      "-(foot_z + 30.8262 mm)"
+     ],
+     [
+      "4.8380 mm",
+      "-(foot_z + 30.5439 mm)"
+     ],
+     [
+      "4.8000 mm",
+      "-(foot_z + 30.1557 mm)"
+     ],
+     [
+      "4.7874 mm",
+      "-(foot_z - 1.0696 mm)"
+     ],
+     [
+      "4.7035 mm",
+      "-(foot_z - 1.5526 mm)"
+     ],
+     [
+      "4.5219 mm",
+      "-(foot_z - 2.0602 mm)"
+     ],
+     [
+      "4.2803 mm",
+      "-(foot_z - 2.4868 mm)"
+     ],
+     [
+      "4.0059 mm",
+      "-(foot_z - 2.8325 mm)"
+     ],
+     [
+      "3.6064 mm",
+      "-(foot_z - 3.1945 mm)"
+     ],
+     [
+      "3.1923 mm",
+      "-(foot_z - 3.4568 mm)"
+     ],
+     [
+      "2.6942 mm",
+      "-(foot_z - 3.6631 mm)"
+     ],
+     [
+      "2.2158 mm",
+      "-(foot_z - 3.7705 mm)"
+     ],
+     [
+      "1.7877 mm",
+      "-(foot_z - 3.8000 mm)"
+     ],
+     [
+      "-1.9227 mm",
+      "-(foot_z - 3.7970 mm)"
+     ],
+     [
+      "-2.3611 mm",
+      "-(foot_z - 3.7466 mm)"
+     ],
+     [
+      "-2.8336 mm",
+      "-(foot_z - 3.6158 mm)"
+     ],
+     [
+      "-3.2355 mm",
+      "-(foot_z - 3.4337 mm)"
+     ],
+     [
+      "-3.5670 mm",
+      "-(foot_z - 3.2238 mm)"
+     ],
+     [
+      "-3.9035 mm",
+      "-(foot_z - 2.9382 mm)"
+     ],
+     [
+      "-4.1341 mm",
+      "-(foot_z - 2.6838 mm)"
+     ],
+     [
+      "-4.3601 mm",
+      "-(foot_z - 2.3630 mm)"
+     ],
+     [
+      "-4.5617 mm",
+      "-(foot_z - 1.9705 mm)"
+     ],
+     [
+      "-4.7035 mm",
+      "-(foot_z - 1.5526 mm)"
+     ],
+     [
+      "-4.7705 mm",
+      "-(foot_z - 1.2158 mm)"
+     ],
+     [
+      "-4.8000 mm",
+      "-(foot_z - 0.7877 mm)"
+     ],
+     [
+      "-4.8093 mm",
+      "-(foot_z + 30.6184 mm)"
+     ],
+     [
+      "-4.8579 mm",
+      "-(foot_z + 30.9034 mm)"
+     ],
+     [
+      "-4.9470 mm",
+      "-(foot_z + 31.1784 mm)"
+     ],
+     [
+      "-5.0748 mm",
+      "-(foot_z + 31.4377 mm)"
+     ],
+     [
+      "-5.3008 mm",
+      "-(foot_z + 31.7496 mm)"
+     ],
+     [
+      "-5.6603 mm",
+      "-(foot_z + 32.0693 mm)"
+     ],
+     [
+      "-6.2684 mm",
+      "-(foot_z + 32.3947 mm)"
+     ],
+     [
+      "-6.6312 mm",
+      "-(foot_z + 32.6384 mm)"
+     ],
+     [
+      "-6.9546 mm",
+      "-(foot_z + 32.9323 mm)"
+     ],
+     [
+      "-7.2320 mm",
+      "-(foot_z + 33.2701 mm)"
+     ],
+     [
+      "-7.4573 mm",
+      "-(foot_z + 33.6446 mm)"
+     ],
+     [
+      "-7.6100 mm",
+      "-(foot_z + 34.0019 mm)"
+     ],
+     [
+      "-7.7249 mm",
+      "-(foot_z + 34.4235 mm)"
+     ],
+     [
+      "-7.7774 mm",
+      "-(foot_z + 34.8574 mm)"
+     ],
+     [
+      "-7.7655 mm",
+      "-((knee_z - 19.5 mm) + 0.98903 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.5408 mm",
+      "-((knee_z - 19.5 mm) + 0.96782 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.3794 mm",
+      "-((knee_z - 19.5 mm) + 0.94644 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.2142 mm",
+      "-((knee_z - 19.5 mm) + 0.90380 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.1823 mm",
+      "-((knee_z - 19.5 mm) + 0.86114 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.1776 mm",
+      "-((knee_z - 19.5 mm) + 0.71139 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.2646 mm",
+      "-((knee_z - 19.5 mm) + 0.66870 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.4377 mm",
+      "-((knee_z - 19.5 mm) + 0.62561 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-7.6867 mm",
+      "-((knee_z - 19.5 mm) + 0.58263 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-8.3336 mm",
+      "-((knee_z - 19.5 mm) + 0.49737 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-8.7366 mm",
+      "-((knee_z - 19.5 mm) + 0.45476 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-8.9714 mm",
+      "-((knee_z - 19.5 mm) + 0.43336 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-9.5077 mm",
+      "-((knee_z - 19.5 mm) + 0.39053 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-11.5807 mm",
+      "-((knee_z - 19.5 mm) + 0.24067 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-12.5449 mm",
+      "-((knee_z - 19.5 mm) + 0.17651 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-13.3277 mm",
+      "-((knee_z - 19.5 mm) + 0.13363 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-13.7795 mm",
+      "-((knee_z - 19.5 mm) + 0.11235 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-14.2693 mm",
+      "-((knee_z - 19.5 mm) + 0.09123 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-14.8266 mm",
+      "-((knee_z - 19.5 mm) + 0.06948 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-15.9828 mm",
+      "-((knee_z - 19.5 mm) + 0.02707 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-16.5347 mm",
+      "-((knee_z - 19.5 mm) + 0.00458 * ((foot_z + 35 mm) - (knee_z - 19.5 mm)))"
+     ],
+     [
+      "-16.9652 mm",
+      "-(knee_z - 17.9537 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SpinePocketSketch",
+    "distance": "sp_t",
+    "operation": "new",
+    "body_name": "SpineTool",
+    "name": "SpineToolPlate"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sp_bore_d",
+    "height": "sp_t + 2 mm",
+    "base": [
+     "0 mm",
+     "sp_y0 - 1 mm",
+     "knee_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "SpineTool"
+    ],
+    "name": "SpineToolBore"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sp_cl_d",
+    "height": "sp_t + 2 mm",
+    "base": [
+     "sp_bow * 0.8333",
+     "sp_y0 - 1 mm",
+     "sp_cl_z1"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "SpineTool"
+    ],
+    "name": "SpineToolClamp1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sp_cl_d",
+    "height": "sp_t + 2 mm",
+    "base": [
+     "sp_bow * 0.3392",
+     "sp_y0 - 1 mm",
+     "sp_cl_z2"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "SpineTool"
+    ],
+    "name": "SpineToolClamp2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sp_pin_d",
+    "height": "sp_t + 2 mm",
+    "base": [
+     "0 mm",
+     "sp_y0 - 1 mm",
+     "sp_pin_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "SpineTool"
+    ],
+    "name": "SpineToolPin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sp_y0 - 1 mm",
+    "name": "SpineToolFanSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "crank_px + 0.0000 mm",
+      "-(knee_z + crank_pz + 0.0000 mm)"
+     ],
+     [
+      "crank_px - 5.4704 mm",
+      "-(knee_z + crank_pz - 2.2102 mm)"
+     ],
+     [
+      "crank_px + 17.0060 mm",
+      "-(knee_z + crank_pz - 57.8412 mm)"
+     ],
+     [
+      "crank_px + 35.7033 mm",
+      "-(knee_z + crank_pz - 49.1414 mm)"
+     ],
+     [
+      "crank_px + 46.5312 mm",
+      "-(knee_z + crank_pz - 39.0443 mm)"
+     ],
+     [
+      "crank_px + 54.5947 mm",
+      "-(knee_z + crank_pz - 26.6276 mm)"
+     ],
+     [
+      "crank_px + 59.4148 mm",
+      "-(knee_z + crank_pz - 12.6290 mm)"
+     ],
+     [
+      "crank_px + 60.7051 mm",
+      "-(knee_z + crank_pz + 2.1199 mm)"
+     ],
+     [
+      "crank_px + 58.3891 mm",
+      "-(knee_z + crank_pz + 16.7428 mm)"
+     ],
+     [
+      "crank_px + 52.6042 mm",
+      "-(knee_z + crank_pz + 30.3711 mm)"
+     ],
+     [
+      "crank_px + 39.0619 mm",
+      "-(knee_z + crank_pz + 45.9236 mm)"
+     ],
+     [
+      "crank_px - 4.0985 mm",
+      "-(knee_z + crank_pz + 4.2441 mm)"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SpineToolFanSketch",
+    "distance": "sp_t + 2 mm",
+    "operation": "cut",
+    "targets": [
+     "SpineTool"
+    ],
+    "name": "SpineToolFan"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "sp_y0 - 1 mm",
+    "name": "SpineToolHornSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "crank_px + (-9.65 mm)*cos(crank_phase) + (-25.15 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (-9.65 mm)*sin(crank_phase) - (-25.15 mm)*cos(crank_phase))"
+     ],
+     [
+      "crank_px + (-9.65 mm)*cos(crank_phase) + (25.15 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (-9.65 mm)*sin(crank_phase) - (25.15 mm)*cos(crank_phase))"
+     ],
+     [
+      "crank_px + (25 mm)*cos(crank_phase) + (25.15 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (25 mm)*sin(crank_phase) - (25.15 mm)*cos(crank_phase))"
+     ],
+     [
+      "crank_px + (25 mm)*cos(crank_phase) + (-25.15 mm)*sin(crank_phase)",
+      "-(knee_z + crank_pz + (25 mm)*sin(crank_phase) - (-25.15 mm)*cos(crank_phase))"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SpineToolHornSketch",
+    "distance": "sp_t + 2 mm",
+    "operation": "cut",
+    "targets": [
+     "SpineTool"
+    ],
+    "name": "SpineToolHorn"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ShinInner",
+    "tools": [
+     "SpineTool"
+    ],
+    "operation": "cut",
+    "offset": "sp_cut_cl",
+    "keep_tools": false,
+    "name": "SpinePocket"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "ShinInner"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ShinInner"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

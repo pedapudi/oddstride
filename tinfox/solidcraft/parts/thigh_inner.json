@@ -163,14 +163,14 @@
    "command": "parameters.add",
    "params": {
     "name": "th_rim_y",
-    "expression": "knee_motor_face_y - th_gap"
+    "expression": "knee_seat_y - th_gap"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "th_collar_y1",
-    "expression": "knee_motor_face_y + stator_ring_t - th_gap",
+    "expression": "knee_seat_y + stator_ring_t - th_gap",
     "comment": "inner half parting face"
    }
   },
@@ -247,7 +247,7 @@
    "params": {
     "name": "th_cl_z",
     "expression": "knee_z * 0.4",
-    "comment": "front clamp M4 x 45 (\u00d88 tube between the plates)"
+    "comment": "front clamp M4 x 45 (Ø8 tube between the plates)"
    }
   },
   {
@@ -326,7 +326,7 @@
    "params": {
     "name": "th_m3_seat",
     "expression": "th_face_out - th_cap_d - th_m3_head - 0.3 mm",
-    "comment": "stator M3 head seat on the \u00d86 sleeve: head 0.3 below the cap floor"
+    "comment": "stator M3 head seat on the Ø6 sleeve: head 0.3 below the cap floor"
    }
   },
   {
@@ -1759,10 +1759,10 @@
    "params": {
     "base": [
      "output_bc_r",
-     "5.5 mm",
+     "6.3 mm",
      0
     ],
-    "height": "hub_t - 4.5 mm",
+    "height": "hub_t - 5.3 mm",
     "axis": "Y",
     "operation": "cut",
     "name": "HubCbore",

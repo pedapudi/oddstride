@@ -1,0 +1,2109 @@
+{
+ "meta": {
+  "bodies": [
+   "ThighOuter"
+  ],
+  "mirror_y": true,
+  "material": "PETG-CF print (PLA stand-in)",
+  "generator": "scratch/leg_layout/leg_layout.py",
+  "process": "FDM, parting face (y to_skirt_y0) on the bed; cavity, sleeve tubes and plate pocket open to -Y",
+  "setups": "CNC variant: -Y (parting face: cavity, plate pocket, sleeve and dowel bores), +Y (outboard face: stator and clamp counterbores, knee head recess, hub reveal; the outboard face is one plane); outer form 3-axis ball end mill"
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_hip_r",
+    "expression": "thigh_head_r",
+    "comment": "hip round = cup seam, or knee motor r + 0.35 gap + 4.4 wall if larger (RS02: R44)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_knee_r",
+    "expression": "21.5 mm",
+    "comment": "knee round = 6201 seat R16 + 5.5 printed wall; shared with the shin hub"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_rod_R",
+    "expression": "thigh_rod_R",
+    "comment": "rod side convex arc: tautest arc enclosing the pushrod sweep + 1.2 gap + 3 wall (computed)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_fold_R",
+    "expression": "thigh_fold_R",
+    "comment": "fold side concave arc: shallowest arc keeping 2 mm from the folded shin and foot (computed)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_wall",
+    "expression": "3 mm",
+    "comment": "printed wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_r1",
+    "expression": "5 mm",
+    "comment": "R1 perimeter round"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_r2",
+    "expression": "3.2 mm",
+    "comment": "R2 blends, internal milled corners"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_head_k",
+    "expression": "8 mm",
+    "comment": "M8 ISO 4762 head height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_nut_m",
+    "expression": "8 mm",
+    "comment": "M8 ISO 10511 nyloc height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_cap_h",
+    "expression": "1.5 mm",
+    "comment": "knee cap rise (look; <= 1.5)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_cap_ro",
+    "expression": "14 mm",
+    "comment": "knee cap foot radius (inside the R1 tangent line)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_pl_t",
+    "expression": "5 mm",
+    "comment": "6061 fork plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_pl_in0",
+    "expression": "cheek_in_y1 - th_pl_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_pl_out1",
+    "expression": "cheek_out_y0 + th_pl_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_face_out",
+    "expression": "cheek_out_y1 + 1 mm",
+    "comment": "outboard face at the hip axis: outer cheek + 1"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_face_knee",
+    "expression": "th_pl_out1 + th_head_k - th_cap_h",
+    "comment": "outboard face at the knee axis: bolt head top at the cap crown"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_in_knee",
+    "expression": "th_pl_in0 - th_nut_m + th_cap_h",
+    "comment": "inboard face at the knee axis: nyloc top at the cap crown"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_web_y0",
+    "expression": "cup_flange_t + 0.8 mm",
+    "comment": "thigh starts above the cup flange (cup seam)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_gap",
+    "expression": "0.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_rim_y",
+    "expression": "knee_motor_face_y - th_gap"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_collar_y1",
+    "expression": "knee_motor_face_y + stator_ring_t - th_gap",
+    "comment": "inner half parting face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_reveal",
+    "expression": "0.8 mm",
+    "comment": "reveal between the halves"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "to_skirt_y0",
+    "expression": "th_collar_y1 + th_reveal",
+    "comment": "outer half parting face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_collar_ri",
+    "expression": "th_hip_r - 3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_notch_w",
+    "expression": "12.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_bore_r",
+    "expression": "knee_m_r + 0.35 mm",
+    "comment": "knee-motor cradle bore"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_band_r",
+    "expression": "69 mm",
+    "comment": "fork band radius about the knee (folded shin)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_band_xo",
+    "expression": "-6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_band_zf",
+    "expression": "knee_z * 0.6941",
+    "comment": "band floor: below it the band y 54 .. 88 is open all round the knee"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_cl_x",
+    "expression": "0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_cl_z",
+    "expression": "knee_z * 0.4",
+    "comment": "front clamp M4 x 45 (\u00d88 tube between the plates)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_dw_z",
+    "expression": "knee_z * 0.4412",
+    "comment": "seam dowel 6 x 14, clear of the plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_dw2_z",
+    "expression": "knee_z * 0.2824"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_rod_gap",
+    "expression": "1.2 mm",
+    "comment": "linkage running clearance rule"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_dw_top",
+    "expression": "rod_y - rod_t / 2 - th_rod_gap",
+    "comment": "outer dowel boss top: the rod's inner face less the running gap"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_m3_head",
+    "expression": "3 mm",
+    "comment": "ISO 4762 M3 head height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_m3_cb",
+    "expression": "6 mm",
+    "comment": "M3 head counterbore (head 5.5 + 0.5)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_land",
+    "expression": "2 mm",
+    "comment": "flat land inside the perimeter round around each counterbore"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_cap_r",
+    "expression": "knee_m_bc_r + th_m3_cb / 2 + th_land",
+    "comment": "hub cap: flat recessed disc carrying the stator screw heads"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_cap_d",
+    "expression": "th_r1 - sqrt(th_r1^2 - (th_cap_r - (th_hip_r - th_r1))^2)",
+    "comment": "hub cap depth: the R1 round's drop at th_cap_r, so the cap floor runs out into the round on the hub arc"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_m3_seat",
+    "expression": "th_face_out - th_cap_d - th_m3_head - 0.3 mm",
+    "comment": "stator M3 head seat on the \u00d86 sleeve: head 0.3 below the cap floor"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_nut_af",
+    "expression": "13.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_port_w",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_port_h",
+    "expression": "16.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_rd_h",
+    "expression": "th_rod_R - th_hip_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_rd_k",
+    "expression": "th_rod_R - th_knee_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_rc_z",
+    "expression": "(th_rd_h^2 - th_rd_k^2 + knee_z^2) / (2 * knee_z)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_rc_x",
+    "expression": "sqrt(th_rd_h^2 - th_rc_z^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_dw_in",
+    "expression": "3.1 mm",
+    "comment": "dowel centre inside the rod-side inner wall (RS02: x -37.4 / -39.2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_dw_x",
+    "expression": "th_rc_x - sqrt((th_rod_R - th_wall)^2 - (th_dw_z - th_rc_z)^2) + th_dw_in"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_dw2_x",
+    "expression": "th_rc_x - sqrt((th_rod_R - th_wall)^2 - (th_dw2_z - th_rc_z)^2) + th_dw_in"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_fd_h",
+    "expression": "th_fold_R + th_hip_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_fd_k",
+    "expression": "th_fold_R + th_knee_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_fc_z",
+    "expression": "(th_fd_h^2 - th_fd_k^2 + knee_z^2) / (2 * knee_z)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_fc_x",
+    "expression": "sqrt(th_fd_h^2 - th_fc_z^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "to_knee_seat",
+    "expression": "th_pl_out1",
+    "comment": "M8 knee bolt head seat on the outer fork plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_rh_x",
+    "expression": "th_rc_x * (1 - (th_rod_R - 0.0000 mm) / th_rd_h)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_rh_z",
+    "expression": "th_rc_z * (1 - (th_rod_R - 0.0000 mm) / th_rd_h)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_rk_x",
+    "expression": "th_rc_x * (1 - (th_rod_R - 0.0000 mm) / th_rd_k)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_rk_z",
+    "expression": "th_rc_z + (th_rod_R - 0.0000 mm) * (knee_z - th_rc_z) / th_rd_k"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_fh_x",
+    "expression": "th_fc_x * (th_hip_r - 0.0000 mm) / th_fd_h"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_fh_z",
+    "expression": "th_fc_z * (th_hip_r - 0.0000 mm) / th_fd_h"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_fk_x",
+    "expression": "th_fc_x * (th_knee_r - 0.0000 mm) / th_fd_k"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_fk_z",
+    "expression": "knee_z + (th_knee_r - 0.0000 mm) * (th_fc_z - knee_z) / th_fd_k"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mh_l",
+    "expression": "sqrt(((th_fc_x / th_fd_h) - (-th_rc_x / th_rd_h))^2 + ((th_fc_z / th_fd_h) - (-th_rc_z / th_rd_h))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mh_x",
+    "expression": "(0 mm) + (th_hip_r - 0.0000 mm) * -((th_fc_z / th_fd_h) - (-th_rc_z / th_rd_h)) / th_o_mh_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mh_z",
+    "expression": "(0 mm) + (th_hip_r - 0.0000 mm) * ((th_fc_x / th_fd_h) - (-th_rc_x / th_rd_h)) / th_o_mh_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mf_l",
+    "expression": "sqrt(((-th_fc_x / th_fd_k) - (-th_fc_x / th_fd_h))^2 + ((-((th_fc_z - knee_z) / th_fd_k)) - (-(th_fc_z / th_fd_h)))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mf_x",
+    "expression": "(th_fc_x) + (th_fold_R + 0.0000 mm) * ((-((th_fc_z - knee_z) / th_fd_k)) - (-(th_fc_z / th_fd_h))) / th_o_mf_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mf_z",
+    "expression": "(th_fc_z) + (th_fold_R + 0.0000 mm) * -((-th_fc_x / th_fd_k) - (-th_fc_x / th_fd_h)) / th_o_mf_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mk_l",
+    "expression": "sqrt(((-th_rc_x / th_rd_k) - (th_fc_x / th_fd_k))^2 + (((knee_z - th_rc_z) / th_rd_k) - ((th_fc_z - knee_z) / th_fd_k))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mk_x",
+    "expression": "(0 mm) + (th_knee_r - 0.0000 mm) * -(((knee_z - th_rc_z) / th_rd_k) - ((th_fc_z - knee_z) / th_fd_k)) / th_o_mk_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mk_z",
+    "expression": "(knee_z) + (th_knee_r - 0.0000 mm) * ((-th_rc_x / th_rd_k) - (th_fc_x / th_fd_k)) / th_o_mk_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mr_l",
+    "expression": "sqrt(((-th_rc_x / th_rd_h) - (-th_rc_x / th_rd_k))^2 + ((-th_rc_z / th_rd_h) - ((knee_z - th_rc_z) / th_rd_k))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mr_x",
+    "expression": "(th_rc_x) + (th_rod_R - 0.0000 mm) * -((-th_rc_z / th_rd_h) - ((knee_z - th_rc_z) / th_rd_k)) / th_o_mr_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_o_mr_z",
+    "expression": "(th_rc_z) + (th_rod_R - 0.0000 mm) * ((-th_rc_x / th_rd_h) - (-th_rc_x / th_rd_k)) / th_o_mr_l"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "th_web_y0",
+    "name": "Profile"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "th_o_rh_x",
+     "-(th_o_rh_z)"
+    ],
+    "through": [
+     "th_o_mh_x",
+     "-(th_o_mh_z)"
+    ],
+    "end": [
+     "th_o_fh_x",
+     "-(th_o_fh_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "th_o_fh_x",
+     "-(th_o_fh_z)"
+    ],
+    "through": [
+     "th_o_mf_x",
+     "-(th_o_mf_z)"
+    ],
+    "end": [
+     "th_o_fk_x",
+     "-(th_o_fk_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "th_o_fk_x",
+     "-(th_o_fk_z)"
+    ],
+    "through": [
+     "th_o_mk_x",
+     "-(th_o_mk_z)"
+    ],
+    "end": [
+     "th_o_rk_x",
+     "-(th_o_rk_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "th_o_rk_x",
+     "-(th_o_rk_z)"
+    ],
+    "through": [
+     "th_o_mr_x",
+     "-(th_o_mr_z)"
+    ],
+    "end": [
+     "th_o_rh_x",
+     "-(th_o_rh_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Profile",
+    "distance": "th_face_knee + 4 mm - th_web_y0",
+    "operation": "new",
+    "body_name": "ThighOuter",
+    "name": "Form"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "OutFaceSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "th_face_out + (th_face_knee - th_face_out) * (60 mm) / knee_z",
+      "60 mm"
+     ],
+     [
+      "th_face_out + (th_face_knee - th_face_out) * (knee_z - 60 mm) / knee_z",
+      "knee_z - 60 mm"
+     ],
+     [
+      "th_face_knee + 20 mm",
+      "knee_z - 60 mm"
+     ],
+     [
+      "th_face_knee + 20 mm",
+      "60 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "OutFaceSketch",
+    "distance": "300 mm",
+    "direction": "symmetric",
+    "operation": "cut",
+    "targets": [
+     "ThighOuter"
+    ],
+    "name": "OutFace"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      "th_rc_x - sqrt(th_rod_R^2 - (-60 mm - th_rc_z)^2)",
+      "th_face_out + (th_face_knee - th_face_out) * (-60 mm) / knee_z",
+      -60
+     ]
+    ],
+    "radius": "th_r1",
+    "name": "EdgeOut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "th_web_y0 - 1 mm",
+    "name": "BarrelSketch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     "-300 mm",
+     "-120 mm"
+    ],
+    "p1": [
+     "300 mm",
+     "400 mm"
+    ]
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "0 mm"
+    ],
+    "radius": "th_hip_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "profiles": [
+     {
+      "point": [
+       250,
+       300
+      ]
+     }
+    ],
+    "distance": "(th_in_knee) - (th_web_y0 - 1 mm)",
+    "operation": "cut",
+    "name": "Barrel"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "InFaceSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "th_in_knee",
+      "knee_z"
+     ],
+     [
+      "cheek_in_y0 + (th_in_knee - cheek_in_y0) * (60 mm) / knee_z",
+      "60 mm"
+     ],
+     [
+      "th_in_knee",
+      "60 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "InFaceSketch",
+    "distance": "300 mm",
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "InFaceTool",
+    "name": "InFaceTool"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "height": "th_face_out",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "InFaceKeepBarrel",
+    "radius": "th_hip_r",
+    "targets": [
+     "InFaceTool"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ThighOuter",
+    "tools": [
+     "InFaceTool"
+    ],
+    "operation": "cut",
+    "name": "InFace"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "height": "th_web_y0 + 0.5 mm",
+    "axis": "Y",
+    "operation": "join",
+    "name": "HubDisc",
+    "radius": "hub_r",
+    "targets": [
+     "ThighOuter"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      "cheek_in_y0 + (th_in_knee - cheek_in_y0) * (-th_hip_r) / knee_z",
+      "-th_hip_r"
+     ]
+    ],
+    "radius": "th_r2",
+    "name": "EdgeBarrel"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      "th_rc_x - sqrt(th_rod_R^2 - (-60 mm - th_rc_z)^2)",
+      "cheek_in_y0 + (th_in_knee - cheek_in_y0) * (-60 mm) / knee_z",
+      -60
+     ]
+    ],
+    "radius": "th_r1",
+    "name": "EdgeIn"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "knee_z",
+    "name": "KneeCapOutSketch"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "th_face_knee + th_cap_h * 1"
+     ],
+     [
+      "th_cap_ro * 0.3",
+      "th_face_knee + th_cap_h * 0.93"
+     ],
+     [
+      "th_cap_ro * 0.55",
+      "th_face_knee + th_cap_h * 0.72"
+     ],
+     [
+      "th_cap_ro * 0.75",
+      "th_face_knee + th_cap_h * 0.42"
+     ],
+     [
+      "th_cap_ro * 0.9",
+      "th_face_knee + th_cap_h * 0.17"
+     ],
+     [
+      "th_cap_ro * 1.0",
+      "th_face_knee + th_cap_h * 0.05"
+     ],
+     [
+      "th_cap_ro * 1.1",
+      "th_face_knee + th_cap_h * 0.0"
+     ],
+     [
+      "th_cap_ro * 1.2",
+      "th_face_knee + th_cap_h * -0.07"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "th_cap_ro * 1.2",
+      "th_face_knee + th_cap_h * -0.07"
+     ],
+     [
+      "th_cap_ro * 1.2",
+      "th_face_knee - 2 mm"
+     ],
+     [
+      "0 mm",
+      "th_face_knee - 2 mm"
+     ],
+     [
+      "0 mm",
+      "th_face_knee + th_cap_h * 1"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "KneeCapOutSketch",
+    "axis": {
+     "origin": [
+      0,
+      0,
+      "knee_z"
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "angle": "360 deg",
+    "operation": "join",
+    "targets": [
+     "ThighOuter"
+    ],
+    "name": "KneeCapOut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "knee_z",
+    "name": "KneeCapInSketch"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      "0 mm",
+      "th_in_knee - th_cap_h * 1"
+     ],
+     [
+      "th_cap_ro * 0.3",
+      "th_in_knee - th_cap_h * 0.93"
+     ],
+     [
+      "th_cap_ro * 0.55",
+      "th_in_knee - th_cap_h * 0.72"
+     ],
+     [
+      "th_cap_ro * 0.75",
+      "th_in_knee - th_cap_h * 0.42"
+     ],
+     [
+      "th_cap_ro * 0.9",
+      "th_in_knee - th_cap_h * 0.17"
+     ],
+     [
+      "th_cap_ro * 1.0",
+      "th_in_knee - th_cap_h * 0.05"
+     ],
+     [
+      "th_cap_ro * 1.1",
+      "th_in_knee - th_cap_h * 0.0"
+     ],
+     [
+      "th_cap_ro * 1.2",
+      "th_in_knee - th_cap_h * -0.07"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "th_cap_ro * 1.2",
+      "th_in_knee - th_cap_h * -0.07"
+     ],
+     [
+      "th_cap_ro * 1.2",
+      "th_in_knee + 2 mm"
+     ],
+     [
+      "0 mm",
+      "th_in_knee + 2 mm"
+     ],
+     [
+      "0 mm",
+      "th_in_knee - th_cap_h * 1"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "KneeCapInSketch",
+    "axis": {
+     "origin": [
+      0,
+      0,
+      "knee_z"
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "angle": "360 deg",
+    "operation": "join",
+    "targets": [
+     "ThighOuter"
+    ],
+    "name": "KneeCapIn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "300 mm",
+    "width": "100 mm",
+    "height": "400 mm",
+    "center": [
+     "0 mm",
+     "to_skirt_y0 - 50 mm",
+     "-100 mm"
+    ],
+    "operation": "cut",
+    "targets": [
+     "ThighOuter"
+    ],
+    "name": "OuterSide"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_rh_x",
+    "expression": "th_rc_x * (1 - (th_rod_R - 3.0000 mm) / th_rd_h)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_rh_z",
+    "expression": "th_rc_z * (1 - (th_rod_R - 3.0000 mm) / th_rd_h)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_rk_x",
+    "expression": "th_rc_x * (1 - (th_rod_R - 3.0000 mm) / th_rd_k)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_rk_z",
+    "expression": "th_rc_z + (th_rod_R - 3.0000 mm) * (knee_z - th_rc_z) / th_rd_k"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_fh_x",
+    "expression": "th_fc_x * (th_hip_r - 3.0000 mm) / th_fd_h"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_fh_z",
+    "expression": "th_fc_z * (th_hip_r - 3.0000 mm) / th_fd_h"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_fk_x",
+    "expression": "th_fc_x * (th_knee_r - 3.0000 mm) / th_fd_k"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_fk_z",
+    "expression": "knee_z + (th_knee_r - 3.0000 mm) * (th_fc_z - knee_z) / th_fd_k"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mh_l",
+    "expression": "sqrt(((th_fc_x / th_fd_h) - (-th_rc_x / th_rd_h))^2 + ((th_fc_z / th_fd_h) - (-th_rc_z / th_rd_h))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mh_x",
+    "expression": "(0 mm) + (th_hip_r - 3.0000 mm) * -((th_fc_z / th_fd_h) - (-th_rc_z / th_rd_h)) / th_c_mh_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mh_z",
+    "expression": "(0 mm) + (th_hip_r - 3.0000 mm) * ((th_fc_x / th_fd_h) - (-th_rc_x / th_rd_h)) / th_c_mh_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mf_l",
+    "expression": "sqrt(((-th_fc_x / th_fd_k) - (-th_fc_x / th_fd_h))^2 + ((-((th_fc_z - knee_z) / th_fd_k)) - (-(th_fc_z / th_fd_h)))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mf_x",
+    "expression": "(th_fc_x) + (th_fold_R + 3.0000 mm) * ((-((th_fc_z - knee_z) / th_fd_k)) - (-(th_fc_z / th_fd_h))) / th_c_mf_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mf_z",
+    "expression": "(th_fc_z) + (th_fold_R + 3.0000 mm) * -((-th_fc_x / th_fd_k) - (-th_fc_x / th_fd_h)) / th_c_mf_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mk_l",
+    "expression": "sqrt(((-th_rc_x / th_rd_k) - (th_fc_x / th_fd_k))^2 + (((knee_z - th_rc_z) / th_rd_k) - ((th_fc_z - knee_z) / th_fd_k))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mk_x",
+    "expression": "(0 mm) + (th_knee_r - 3.0000 mm) * -(((knee_z - th_rc_z) / th_rd_k) - ((th_fc_z - knee_z) / th_fd_k)) / th_c_mk_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mk_z",
+    "expression": "(knee_z) + (th_knee_r - 3.0000 mm) * ((-th_rc_x / th_rd_k) - (th_fc_x / th_fd_k)) / th_c_mk_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mr_l",
+    "expression": "sqrt(((-th_rc_x / th_rd_h) - (-th_rc_x / th_rd_k))^2 + ((-th_rc_z / th_rd_h) - ((knee_z - th_rc_z) / th_rd_k))^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mr_x",
+    "expression": "(th_rc_x) + (th_rod_R - 3.0000 mm) * -((-th_rc_z / th_rd_h) - ((knee_z - th_rc_z) / th_rd_k)) / th_c_mr_l"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_c_mr_z",
+    "expression": "(th_rc_z) + (th_rod_R - 3.0000 mm) * ((-th_rc_x / th_rd_h) - (-th_rc_x / th_rd_k)) / th_c_mr_l"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "to_skirt_y0 - 1 mm",
+    "name": "CavToolSketch"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "th_c_rh_x",
+     "-(th_c_rh_z)"
+    ],
+    "through": [
+     "th_c_mh_x",
+     "-(th_c_mh_z)"
+    ],
+    "end": [
+     "th_c_fh_x",
+     "-(th_c_fh_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "th_c_fh_x",
+     "-(th_c_fh_z)"
+    ],
+    "through": [
+     "th_c_mf_x",
+     "-(th_c_mf_z)"
+    ],
+    "end": [
+     "th_c_fk_x",
+     "-(th_c_fk_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "th_c_fk_x",
+     "-(th_c_fk_z)"
+    ],
+    "through": [
+     "th_c_mk_x",
+     "-(th_c_mk_z)"
+    ],
+    "end": [
+     "th_c_rk_x",
+     "-(th_c_rk_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "th_c_rk_x",
+     "-(th_c_rk_z)"
+    ],
+    "through": [
+     "th_c_mr_x",
+     "-(th_c_mr_z)"
+    ],
+    "end": [
+     "th_c_rh_x",
+     "-(th_c_rh_z)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "CavToolSketch",
+    "distance": "(th_face_out - th_wall) - (to_skirt_y0 - 1 mm)",
+    "operation": "new",
+    "body_name": "CavTool",
+    "name": "CavTool"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "300 mm",
+    "width": "200 mm",
+    "height": "200 mm",
+    "center": [
+     "0 mm",
+     "60 mm",
+     "th_band_zf - 100 mm"
+    ],
+    "operation": "cut",
+    "targets": [
+     "CavTool"
+    ],
+    "name": "CavToolFloor"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(180 deg / knee_m_n)",
+     "to_skirt_y0 - 2 mm",
+     "knee_m_bc_r * sin(180 deg / knee_m_n)"
+    ],
+    "height": "60 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CavKeepBoss1",
+    "radius": "5.2 mm",
+    "targets": [
+     "CavTool"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(3 * 180 deg / knee_m_n)",
+     "to_skirt_y0 - 2 mm",
+     "knee_m_bc_r * sin(3 * 180 deg / knee_m_n)"
+    ],
+    "height": "60 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CavKeepBoss2",
+    "radius": "5.2 mm",
+    "targets": [
+     "CavTool"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(-3 * 180 deg / knee_m_n)",
+     "to_skirt_y0 - 2 mm",
+     "knee_m_bc_r * sin(-3 * 180 deg / knee_m_n)"
+    ],
+    "height": "60 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CavKeepBoss3",
+    "radius": "5.2 mm",
+    "targets": [
+     "CavTool"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(-180 deg / knee_m_n)",
+     "to_skirt_y0 - 2 mm",
+     "knee_m_bc_r * sin(-180 deg / knee_m_n)"
+    ],
+    "height": "60 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CavKeepBoss4",
+    "radius": "5.2 mm",
+    "targets": [
+     "CavTool"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "th_cl_x",
+     "to_skirt_y0 - 2 mm",
+     "th_cl_z"
+    ],
+    "height": "60 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CavKeepClamp",
+    "radius": "8.5 mm",
+    "targets": [
+     "CavTool"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "th_dw_x",
+     "to_skirt_y0 - 2 mm",
+     "th_dw_z"
+    ],
+    "height": "th_dw_top - to_skirt_y0 + 2 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CavKeepDowel",
+    "radius": "4.5 mm",
+    "targets": [
+     "CavTool"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "th_dw2_x",
+     "to_skirt_y0 - 2 mm",
+     "th_dw2_z"
+    ],
+    "height": "th_dw_top - to_skirt_y0 + 2 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CavKeepDowel2",
+    "radius": "4.5 mm",
+    "targets": [
+     "CavTool"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "ThighOuter",
+    "tools": [
+     "CavTool"
+    ],
+    "operation": "cut",
+    "name": "Cavity"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_slot_x",
+    "expression": "-(crank_r + 4.75 mm + th_rod_gap)",
+    "comment": "rear slot edge: pushrod stem extreme + gap"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_horn_R",
+    "expression": "crank_r + 11.25 mm + th_rod_gap",
+    "comment": "rocker horn boss (shin sh_boss_r 11.25) sweep about the knee + gap"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "th_collar_y1",
+    "name": "ForkSketch"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "th_band_xo",
+     "-(knee_z + sqrt(th_band_r^2 - th_band_xo^2))"
+    ],
+    "through": [
+     "th_band_r",
+     "-knee_z"
+    ],
+    "end": [
+     "0 mm",
+     "-knee_z + th_band_r"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     "0 mm",
+     "-knee_z + th_band_r"
+    ],
+    "through": [
+     "-th_band_r * sin(20 deg)",
+     "-knee_z + th_band_r * cos(20 deg)"
+    ],
+    "end": [
+     "th_slot_x",
+     "-(knee_z - sqrt(th_band_r^2 - th_slot_x^2))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "th_slot_x",
+      "-(knee_z - sqrt(th_band_r^2 - th_slot_x^2))"
+     ],
+     [
+      "th_slot_x",
+      "-th_band_zf"
+     ],
+     [
+      "th_band_xo",
+      "-th_band_zf"
+     ],
+     [
+      "th_band_xo",
+      "-(knee_z + sqrt(th_band_r^2 - th_band_xo^2))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "cheek_out_y0 - (th_collar_y1)",
+    "operation": "cut",
+    "name": "ForkArch"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "th_horn_R",
+    "height": "cheek_out_y0 - (th_collar_y1)",
+    "base": [
+     "0 mm",
+     "th_collar_y1",
+     "knee_z"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ForkHorn"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "200 mm",
+    "width": "cheek_out_y0 - (th_collar_y1)",
+    "height": "80 mm",
+    "center": [
+     "0 mm",
+     "((th_collar_y1) + (cheek_out_y0))/2",
+     "knee_z - 40 mm"
+    ],
+    "operation": "cut",
+    "name": "Fork"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(180 deg / knee_m_n)",
+     "th_collar_y1",
+     "knee_m_bc_r * sin(180 deg / knee_m_n)"
+    ],
+    "height": "th_m3_seat - th_collar_y1",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorTube1",
+    "diameter": "6.1 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(180 deg / knee_m_n)",
+     "th_m3_seat",
+     "knee_m_bc_r * sin(180 deg / knee_m_n)"
+    ],
+    "height": "20 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorCbore1",
+    "diameter": "th_m3_cb"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(3 * 180 deg / knee_m_n)",
+     "th_collar_y1",
+     "knee_m_bc_r * sin(3 * 180 deg / knee_m_n)"
+    ],
+    "height": "th_m3_seat - th_collar_y1",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorTube2",
+    "diameter": "6.1 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(3 * 180 deg / knee_m_n)",
+     "th_m3_seat",
+     "knee_m_bc_r * sin(3 * 180 deg / knee_m_n)"
+    ],
+    "height": "20 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorCbore2",
+    "diameter": "th_m3_cb"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(-3 * 180 deg / knee_m_n)",
+     "th_collar_y1",
+     "knee_m_bc_r * sin(-3 * 180 deg / knee_m_n)"
+    ],
+    "height": "th_m3_seat - th_collar_y1",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorTube3",
+    "diameter": "6.1 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(-3 * 180 deg / knee_m_n)",
+     "th_m3_seat",
+     "knee_m_bc_r * sin(-3 * 180 deg / knee_m_n)"
+    ],
+    "height": "20 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorCbore3",
+    "diameter": "th_m3_cb"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(-180 deg / knee_m_n)",
+     "th_collar_y1",
+     "knee_m_bc_r * sin(-180 deg / knee_m_n)"
+    ],
+    "height": "th_m3_seat - th_collar_y1",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorTube4",
+    "diameter": "6.1 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "knee_m_bc_r * cos(-180 deg / knee_m_n)",
+     "th_m3_seat",
+     "knee_m_bc_r * sin(-180 deg / knee_m_n)"
+    ],
+    "height": "20 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorCbore4",
+    "diameter": "th_m3_cb"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "th_cl_x",
+     "th_collar_y1",
+     "th_cl_z"
+    ],
+    "height": "th_pl_out1 - th_collar_y1",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ClampBore",
+    "diameter": "sleeve_od + 0.1 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "th_cl_x",
+     "th_pl_out1",
+     "th_cl_z"
+    ],
+    "height": "20 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ClampCbore",
+    "diameter": "12.6 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "th_dw_x",
+     "th_collar_y1",
+     "th_dw_z"
+    ],
+    "height": "th_dw_top - th_collar_y1 + 1 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "DowelBore",
+    "diameter": "6.05 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     "th_dw2_x",
+     "th_collar_y1",
+     "th_dw2_z"
+    ],
+    "height": "th_dw_top - th_collar_y1 + 1 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "DowelBore2",
+    "diameter": "6.05 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     0,
+     "cheek_out_y0 - 1 mm",
+     "knee_z"
+    ],
+    "height": "to_knee_seat - cheek_out_y0 + 2 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "KneeHole",
+    "diameter": "knee_bolt_d + 0.2 mm"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     0,
+     "to_knee_seat",
+     "knee_z"
+    ],
+    "height": "th_face_knee + th_cap_h - to_knee_seat + 2 mm",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "KneeHeadRecess",
+    "radius": "7.25 mm"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "cheek_out_y0 - 1 mm",
+    "name": "PlatePocketSketch"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      "-33.3000 mm",
+      "-(knee_z * 0.510176)"
+     ],
+     [
+      "-33.1200 mm",
+      "-(knee_z * 0.345471)"
+     ],
+     [
+      "-31.7400 mm",
+      "-(knee_z * 0.331765)"
+     ],
+     [
+      "-29.9900 mm",
+      "-(knee_z * 0.328647)"
+     ],
+     [
+      "9.2300 mm",
+      "-(knee_z * 0.328529)"
+     ],
+     [
+      "10.7000 mm",
+      "-(knee_z * 0.330706)"
+     ],
+     [
+      "11.8300 mm",
+      "-(knee_z * 0.336647)"
+     ],
+     [
+      "12.3800 mm",
+      "-(knee_z * 0.346882)"
+     ],
+     [
+      "11.8700 mm",
+      "-(knee_z * 0.357176)"
+     ],
+     [
+      "0.1000 mm",
+      "-(knee_z * 0.449294)"
+     ],
+     [
+      "-2.5100 mm",
+      "-(knee_z * 0.474294)"
+     ],
+     [
+      "-4.8100 mm",
+      "-(knee_z * 0.503353)"
+     ],
+     [
+      "-6.6900 mm",
+      "-(knee_z * 0.545353)"
+     ],
+     [
+      "-7.5400 mm",
+      "-(knee_z * 0.628294)"
+     ],
+     [
+      "-7.5100 mm",
+      "-(knee_z * 0.683765)"
+     ],
+     [
+      "-6.8000 mm",
+      "-(knee_z * 0.721471)"
+     ],
+     [
+      "-4.8400 mm",
+      "-(knee_z * 0.767176)"
+     ],
+     [
+      "-1.4400 mm",
+      "-(knee_z * 0.818647)"
+     ],
+     [
+      "4.8300 mm",
+      "-(knee_z * 0.883941)"
+     ],
+     [
+      "6.4100 mm",
+      "-(knee_z * 0.892294)"
+     ],
+     [
+      "11.8700 mm",
+      "-(knee_z * 0.911706)"
+     ],
+     [
+      "15.2300 mm",
+      "-(knee_z * 0.931765)"
+     ],
+     [
+      "17.2900 mm",
+      "-(knee_z * 0.952000)"
+     ],
+     [
+      "18.7200 mm",
+      "-(knee_z * 0.976882)"
+     ],
+     [
+      "18.9600 mm",
+      "-(knee_z * 1.015000)"
+     ],
+     [
+      "18.1900 mm",
+      "-(knee_z * 1.034824)"
+     ],
+     [
+      "16.8500 mm",
+      "-(knee_z * 1.053118)"
+     ],
+     [
+      "12.8200 mm",
+      "-(knee_z * 1.083471)"
+     ],
+     [
+      "10.0600 mm",
+      "-(knee_z * 1.095706)"
+     ],
+     [
+      "6.9400 mm",
+      "-(knee_z * 1.104824)"
+     ],
+     [
+      "3.5800 mm",
+      "-(knee_z * 1.110471)"
+     ],
+     [
+      "-0.4800 mm",
+      "-(knee_z * 1.112471)"
+     ],
+     [
+      "-4.0000 mm",
+      "-(knee_z * 1.110000)"
+     ],
+     [
+      "-8.0400 mm",
+      "-(knee_z * 1.102059)"
+     ],
+     [
+      "-11.5900 mm",
+      "-(knee_z * 1.089529)"
+     ],
+     [
+      "-14.0500 mm",
+      "-(knee_z * 1.076353)"
+     ],
+     [
+      "-16.2900 mm",
+      "-(knee_z * 1.058941)"
+     ],
+     [
+      "-17.8000 mm",
+      "-(knee_z * 1.041059)"
+     ],
+     [
+      "-18.9400 mm",
+      "-(knee_z * 1.015529)"
+     ],
+     [
+      "-19.0500 mm",
+      "-(knee_z * 0.990529)"
+     ],
+     [
+      "-18.1300 mm",
+      "-(knee_z * 0.964059)"
+     ],
+     [
+      "-16.0700 mm",
+      "-(knee_z * 0.933118)"
+     ],
+     [
+      "-16.0300 mm",
+      "-(knee_z * 0.912059)"
+     ],
+     [
+      "-25.3200 mm",
+      "-(knee_z * 0.772471)"
+     ],
+     [
+      "-28.6900 mm",
+      "-(knee_z * 0.712412)"
+     ],
+     [
+      "-30.6600 mm",
+      "-(knee_z * 0.645765)"
+     ]
+    ],
+    "periodic": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "th_pl_t + 1 mm",
+    "operation": "cut",
+    "name": "PlatePocket"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      "th_face_out",
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0.014704292,
+      -0.999891886
+     ]
+    },
+    "name": "HubRevealSketch"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     "0 mm",
+     "0 mm"
+    ],
+    "radius": "th_cap_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HubRevealSketch",
+    "distance": "th_cap_d",
+    "direction": "negative",
+    "operation": "cut",
+    "name": "HubCap"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "ThighOuter"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ThighOuter"
+    ],
+    "color": "#c4622d"
+   }
+  }
+ ]
+}

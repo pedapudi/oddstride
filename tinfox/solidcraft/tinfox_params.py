@@ -18,7 +18,7 @@ JOINTS = ("roll", "hip", "knee")
 # motor-set fields: (parameter suffix, unit for parameters.add or None for the expression's own)
 FIELDS = (("r", None), ("body_r", None), ("depth", None), ("proud", None), ("bc_r", None), ("n", ""),
           ("thread", None), ("pilot_r", None), ("cap_r", None), ("cap_len", None), ("port_z", None),
-          ("port_a", None))
+          ("port_a", None), ("rib_w", None), ("rib_t", None))
 
 
 def overlay_path():

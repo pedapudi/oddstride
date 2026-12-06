@@ -6,9 +6,41 @@
   "mirror_y": false,
   "material": "PETG-CF print first, 6061 CNC later",
   "process": "CNC 3 axis, 2 setups (or turn the barrel first); FDM on the mating face",
-  "setups": "Turn first (lathe about X): crowned barrel (42 at the frame face to 43.5, zero slope at the joint), 0.3 hairline break, bearing bore \u00d865, pilot flange R41 with its 1.5 nose. +X: ear outline (R12 tangent blends, R8 bosses) and the R2 outline round, ear face and the R3 ear-to-crown corner (R3 ball end mill), \u00d88.5 sleeve reliefs. -X: mating face, pilot flange R41, motor pilot pocket \u00d878.8, \u00d860 passage, 9 x \u00d83.4 through, \u00d88.04 sleeve bores. Print on the mating face (x = hx0) with the pilot pocket up-facing support-free except the \u00d860 web bridge."
+  "setups": "Turn first (lathe about X): crowned barrel (barrel_r - 1 at the frame face to barrel_r + 0.5, zero slope at the joint), 0.3 hairline break, bearing bore Ø65, pilot ring R pilot_r with its 1.5 nose. +X: ear outline (R12 tangent blends, R8 bosses) and the R2 outline round, ear face and the R3 ear-to-crown corner (R3 ball end mill), Ø8.5 sleeve reliefs. -X: back plane (roll stator face - 2.45), motor barrel pocket R(roll body_r + 0.15) down to the stator seat face (roll_seat_x), roll_m_n lug reliefs about the stator holes (straight end mill along X), Ø60 passage through the web, roll_m_n x Ø3.4 through on the roll stator circle, Ø8.04 sleeve bores. The web seats on the roll stator face (roll_seat_x), 2.05 + roll proud thick. Print on the mating face (x = hx0)."
  },
  "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_sp",
+    "expression": "2.45 mm",
+    "comment": "spigot ring depth behind the stator face (over the motor barrel)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_xb",
+    "expression": "roll_seat_x - rh_sp",
+    "comment": "housing back plane: roll stator face less the spigot depth (RS06: hx0 - 6)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_lug_r",
+    "expression": "roll_m_r - roll_m_bc_r + 0.4 mm",
+    "comment": "relief radius about each stator tap for the motor lugs (RS06 lugs r 3 about the taps, reach r 44)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_a0",
+    "expression": "180 deg/roll_m_n - 90 deg",
+    "comment": "first roll stator hole from +y toward +z: the canonical 180/n turned by the -90 deg of the placement"
+   }
+  },
   {
    "command": "parameters.add",
    "params": {
@@ -141,7 +173,7 @@
    "command": "sketch.point",
    "params": {
     "point": [
-     "hx0 - 6 mm",
+     "rh_xb",
      "pilot_r - rh_nose"
     ]
    }
@@ -150,7 +182,7 @@
    "command": "sketch.point",
    "params": {
     "point": [
-     "hx0 - 6 mm + rh_nose",
+     "rh_xb + rh_nose",
      "pilot_r"
     ]
    }
@@ -159,7 +191,7 @@
    "command": "sketch.point",
    "params": {
     "point": [
-     "hx0 - 6 mm",
+     "rh_xb",
      "pilot_r"
     ]
    }
@@ -214,7 +246,7 @@
    "params": {
     "points": [
      [
-      "hx0 - 6 mm",
+      "rh_xb",
       0
      ],
      "p1"
@@ -271,7 +303,7 @@
       0
      ],
      [
-      "hx0 - 6 mm",
+      "rh_xb",
       0
      ]
     ]
@@ -493,9 +525,9 @@
    "command": "solid.cylinder",
    "params": {
     "radius": "30 mm",
-    "height": "10 mm",
+    "height": "hx0 - rh_xb + 2 mm",
     "base": [
-     "hx0 - 8 mm",
+     "rh_xb - 1 mm",
      0,
      0
     ],
@@ -507,10 +539,10 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "radius": "motor_r + 0.15 mm",
-    "height": "mface - (hx0 - 6 mm) + 1 mm",
+    "radius": "roll_m_body_r + 0.15 mm",
+    "height": "roll_seat_x - rh_xb + 1 mm",
     "base": [
-     "hx0 - 7 mm",
+     "rh_xb - 1 mm",
      0,
      0
     ],
@@ -520,12 +552,54 @@
    }
   },
   {
+   "command": "solid.box",
+   "params": {
+    "length": "roll_seat_x - rh_xb + 1 mm",
+    "width": "roll_m_rib_w + 0.6 mm",
+    "height": "2*roll_m_rib_t + 1.1 mm",
+    "corner": [
+     "rh_xb - 1 mm",
+     "-(roll_m_rib_w/2 + 0.3 mm)",
+     "roll_m_body_r - 1 mm"
+    ],
+    "operation": "cut",
+    "name": "RibRelief",
+    "comment": "open slot through the spigot ring for the motor barrel rib (motors.json rib_w x rib_t at canonical 180 deg, which is +z for the unclocked roll motor), 0.3 clearance each side; with rib_t 0 (RS02) the box stays inside the motor pocket and cuts nothing. Straight end mill from the rear (-x) setup."
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "rh_lug_r",
+    "height": "roll_seat_x - rh_xb + 1 mm",
+    "base": [
+     "rh_xb - 1 mm",
+     "roll_m_bc_r*cos(rh_a0)",
+     "roll_m_bc_r*sin(rh_a0)"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "LugRelief"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "LugRelief"
+    ],
+    "axis": "X",
+    "count": "roll_m_n",
+    "name": "LugReliefs"
+   }
+  },
+  {
    "command": "solid.fillet",
    "params": {
     "edges": [
      [
-      -60.45,
-      -43.434,
+      "hx0 + ear_t",
+      "-(rh_rp - 0.066 mm)",
       0.0
      ]
     ],
@@ -553,9 +627,9 @@
     "diameter": "m3_clear",
     "height": "40 mm",
     "base": [
-     "hx0 - 8 mm",
-     "stator_bc_r",
-     0
+     "rh_xb - 2 mm",
+     "roll_m_bc_r*cos(rh_a0)",
+     "roll_m_bc_r*sin(rh_a0)"
     ],
     "axis": "X",
     "operation": "cut",
@@ -569,7 +643,7 @@
      "StatorHole"
     ],
     "axis": "X",
-    "count": 9,
+    "count": "roll_m_n",
     "name": "StatorHoles"
    }
   },

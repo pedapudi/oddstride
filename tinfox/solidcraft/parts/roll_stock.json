@@ -8,7 +8,7 @@
   "mirror_y": false,
   "material": "Spacers 6061 tube, washer steel plate (2.05 ground or shimmed)",
   "process": "Lathe cut-off and face (spacers); laser/waterjet + drill (washer)",
-  "setups": "Spacers: lathe, face both ends to length. Washer: flat, one setup, \u00d88 + 6 x \u00d84.5 through."
+  "setups": "Spacers: lathe, face both ends to length. Washer: flat, one setup, Ø8 + 6 x Ø4.5 through."
  },
  "commands": [
   {
@@ -120,8 +120,8 @@
     "height": "hx0 - mface + 2 mm",
     "base": [
      "mface - 1 mm",
-     "output_bc_r",
-     0
+     "output_bc_r*cos(carrier_os_a)",
+     "output_bc_r*sin(carrier_os_a)"
     ],
     "axis": "X",
     "operation": "cut",

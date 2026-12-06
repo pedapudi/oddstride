@@ -61,8 +61,8 @@ THIGH = [
     P("th_face_knee", "th_pl_out1 + th_head_k - th_cap_h", "outboard face at the knee axis: bolt head top at the cap crown"),
     P("th_in_knee", "th_pl_in0 - th_nut_m + th_cap_h", "inboard face at the knee axis: nyloc top at the cap crown"),
     P("th_web_y0", "cup_flange_t + 0.8 mm", "thigh starts above the cup flange (cup seam)"),
-    P("th_gap", "0.3 mm"), P("th_rim_y", "knee_motor_face_y - th_gap"),
-    P("th_collar_y1", "knee_motor_face_y + stator_ring_t - th_gap", "inner half parting face"),
+    P("th_gap", "0.3 mm"), P("th_rim_y", "knee_seat_y - th_gap"),
+    P("th_collar_y1", "knee_seat_y + stator_ring_t - th_gap", "inner half parting face"),
     P("th_reveal", "0.8 mm", "reveal between the halves"), P("to_skirt_y0", "th_collar_y1 + th_reveal", "outer half parting face"),
     P("th_collar_ri", "th_hip_r - 3 mm"), P("th_notch_w", "12.4 mm"),
     P("th_bore_r", "knee_m_r + 0.35 mm", "knee-motor cradle bore"),
@@ -77,7 +77,7 @@ THIGH = [
     P("th_cap_r", "knee_m_bc_r + th_m3_cb / 2 + th_land", "hub cap: flat recessed disc carrying the stator screw heads"),
     P("th_cap_d", "th_r1 - sqrt(th_r1^2 - (th_cap_r - (th_hip_r - th_r1))^2)",
       "hub cap depth: the R1 round's drop at th_cap_r, so the cap floor runs out into the round on the hub arc"),
-    P("th_m3_seat", "th_face_out - th_cap_d - th_m3_head - 0.3 mm", "stator M3 head seat on the Ø6 sleeve: head 0.3 below the cap floor"),
+    P("th_m3_seat", "min(th_face_out - th_cap_d - th_m3_head - 0.3 mm, knee_seat_y + 40 mm - 7 mm)", "stator M3 x 40 head seat: 7 mm engagement in the knee stator (below the cap floor)"),
     P("th_nut_af", "13.3 mm"), P("th_port_w", "20 mm"), P("th_port_h", "16.3 mm"),
     # centres of the two side arcs (tangent to both rounds), as expressions
     P("th_rd_h", "th_rod_R - th_hip_r"), P("th_rd_k", "th_rod_R - th_knee_r"),
@@ -257,7 +257,7 @@ def thigh_inner():
                  C("sketch.finish"),
                  C("solid.extrude", distance="th_hip_r + 3 mm - th_bore_r", operation="cut", name=f"CablePort{k}")]
     cmds += [cyl("HubHole", ("output_bc_r", "-1 mm", 0), "hub_t + 2 mm", d="m4_clear"),
-             cyl("HubCbore", ("output_bc_r", "5.5 mm", 0), "hub_t - 4.5 mm", d="8.5 mm"),
+             cyl("HubCbore", ("output_bc_r", "6.3 mm", 0), "hub_t - 5.3 mm", d="8.5 mm"),
              C("solid.pattern.circular", features=["HubHole", "HubCbore"], axis="Y", count=6, name="HubScrews"),
              cyl("CentreHole", (0, "-1 mm", 0), "hub_t + 2 mm", d="10 mm"),
              cyl("ClampBore", ("th_cl_x", "th_pl_in0", "th_cl_z"), "th_collar_y1 - th_pl_in0 + 1 mm", d="sleeve_od + 0.1 mm"),
@@ -418,13 +418,9 @@ def shin_half(inner):
     cmds += [cy_("BearingPocket", "sh_brg_od", "0 mm", "knee_z", "shin_y0 - 1 mm", "sh_brg_in1 - shin_y0 + 1 mm") if inner else
              cy_("BearingPocket", "sh_brg_od", "0 mm", "knee_z", "sh_brg_out0", "shin_y1 - sh_brg_out0 + 1 mm"),
              cy_("SpacerPassage", "2*sh_shoulder_r", "0 mm", "knee_z", "shin_y0 - 1 mm", "shin_y1 - shin_y0 + 2 mm"),
-             cy_("PivotBore", "pivot_sleeve_od + 0.1 mm", GS.PX, GS.PZ, "shin_y0 - 1 mm", "shin_y1 - shin_y0 + 2 mm")]
-    if inner:
-        cmds += [cy_("PivotNutBore", "sh_cb_d", GS.PX, GS.PZ, "shin_y0 - 1 mm", "sh_seat_in - sh_hex_h - shin_y0 + 1 mm")]
-        cmds += GS.poly_sketch("PivotHexSketch", "sh_seat_in - sh_hex_h", GS.hex_pts(GS.PX, GS.PZ), "sh_hex_cr")
-        cmds += [C("solid.extrude", distance="sh_hex_h", operation="cut", name="PivotHex")]
-    else:
-        cmds += [cy_("PivotHeadBore", "sh_cb_d", GS.PX, GS.PZ, "sh_seat_out", "shin_y1 - sh_seat_out + 1 mm")]
+             # rocker pin (6 g6 x rocker_pin_l) trapped between the halves: blind bores from the rod gap faces, 0.2 end float
+             cy_("PivotBore", "pivot_sleeve_od + 0.1 mm", GS.PX, GS.PZ, "rod_y - rocker_pin_l/2 - 0.2 mm", "shin_y1 - rod_y + rocker_pin_l/2 + 1.2 mm") if inner else
+             cy_("PivotBore", "pivot_sleeve_od + 0.1 mm", GS.PX, GS.PZ, "shin_y0 - 1 mm", "rod_y + rocker_pin_l/2 + 0.2 mm - shin_y0 + 1 mm")]
     for i, zc in ((1, "sh_cl_z1"), (2, "sh_cl_z2")):
         cx = f"sh_bow * {math.sin(math.pi * (GS.S_CL1 if i == 1 else GS.S_CL2)):.4f}"
         dy = "" if i == 1 else " - sh_cl2_dy"

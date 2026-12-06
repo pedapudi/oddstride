@@ -7,7 +7,7 @@
   "material": "PETG-CF print (PLA stand-in)",
   "generator": "scratch/leg_layout/leg_layout.py",
   "process": "FDM on the split face (y 71), layers parallel to XZ",
-  "setups": "split face (y 71): spine pocket, horn gap, rod fan; outer face: 6201 pocket D32, D22 passage, pivot and clamp nut bores + 7 AF hex, sleeve bores, foot pin hole; crowned faces and R1 round: ball end mill along Y"
+  "setups": "split face (y 71): spine pocket, horn gap, rod fan; outer face: 6201 pocket D32, D22 passage, clamp nut bores + 7 AF hex, sleeve bores, foot pin hole; crowned faces and R1 round: ball end mill along Y; rocker pin: blind bore from the rod gap face (drill along Y through the horn gap), floor 0.2 beyond the pin end"
  },
  "commands": [
   {
@@ -1059,96 +1059,15 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": "pivot_sleeve_od + 0.1 mm",
-    "height": "shin_y1 - shin_y0 + 2 mm",
+    "height": "shin_y1 - rod_y + rocker_pin_l/2 + 1.2 mm",
     "base": [
      "crank_px",
-     "shin_y0 - 1 mm",
+     "rod_y - rocker_pin_l/2 - 0.2 mm",
      "knee_z + crank_pz"
     ],
     "axis": "Y",
     "operation": "cut",
     "name": "PivotBore"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "sh_cb_d",
-    "height": "sh_seat_in - sh_hex_h - shin_y0 + 1 mm",
-    "base": [
-     "crank_px",
-     "shin_y0 - 1 mm",
-     "knee_z + crank_pz"
-    ],
-    "axis": "Y",
-    "operation": "cut",
-    "name": "PivotNutBore"
-   }
-  },
-  {
-   "command": "sketch.create",
-   "params": {
-    "plane": "XZ",
-    "offset": "sh_seat_in - sh_hex_h",
-    "name": "PivotHexSketch"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     [
-      "crank_px + 3.5000 mm",
-      "-(knee_z + crank_pz + 2.0207 mm)"
-     ],
-     [
-      "crank_px + 0.0000 mm",
-      "-(knee_z + crank_pz + 4.0415 mm)"
-     ],
-     [
-      "crank_px - 3.5000 mm",
-      "-(knee_z + crank_pz + 2.0207 mm)"
-     ],
-     [
-      "crank_px - 3.5000 mm",
-      "-(knee_z + crank_pz - 2.0207 mm)"
-     ],
-     [
-      "crank_px - 0.0000 mm",
-      "-(knee_z + crank_pz - 4.0415 mm)"
-     ],
-     [
-      "crank_px + 3.5000 mm",
-      "-(knee_z + crank_pz - 2.0207 mm)"
-     ]
-    ],
-    "closed": true
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     "l1.end",
-     "l2.end",
-     "l3.end",
-     "l4.end",
-     "l5.end",
-     "l6.end"
-    ],
-    "radius": "sh_hex_cr"
-   }
-  },
-  {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.extrude",
-   "params": {
-    "distance": "sh_hex_h",
-    "operation": "cut",
-    "name": "PivotHex"
    }
   },
   {

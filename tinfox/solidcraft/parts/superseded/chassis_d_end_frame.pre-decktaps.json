@@ -1,0 +1,1335 @@
+{
+ "meta": {
+  "bodies": [
+   "EndFrame"
+  ],
+  "mirror_y": false,
+  "material": "6061-T6",
+  "process": "3-axis CNC",
+  "setups": "Use the stock end-frame setups. Add X-axis M4 through holes and front socket counterbores from +X, and dowel bores from -X. Rotate the same part 180° about Z at the rear.",
+  "note_belly_top": "2026-12-06 (owner body option, layout_belly_top.json): floor foot and its floor taps removed (the belly trough panel does not reach the frame bottom and the breakouts run to 1.5 mm of the frame); X 139 floor taps removed too (a pan tab at |Y| 14 would cross the front breakout). Centre top land at Z 48.65, |Y| <= 20, two M3 taps for the raised upper plate tongue."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_gate_y",
+    "expression": "30 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_gate_z",
+    "expression": "-34 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_top_gate_y",
+    "expression": "46 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_top_gate_z",
+    "expression": "pad_z1"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_rc",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_win_y",
+    "expression": "roll_y - sqrt(frame_window_r^2 - ef_gate_z^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_land_z",
+    "expression": "48.65 mm",
+    "comment": "top land for the raised upper plate (layout_belly_top.json UpperPlate_raised / tongue+1 underside: can top 44 + 3 air + 1.65 head)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_land_hy",
+    "expression": "20 mm",
+    "comment": "land half width in the top gate: the plate tongue is |Y| <= 35; |Y| 20..46 stays open for leads"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_land_tap_y",
+    "expression": "12 mm",
+    "comment": "two M3 taps (ISO 4762 M3 x 8 through the 1.6 plate: 6.4 engagement), 2.5 drill x 10 from +Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_tap_d",
+    "expression": "3.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_tap_depth",
+    "expression": "9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_cb_d",
+    "expression": "8.06 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_cb_depth",
+    "expression": "1.15 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_root_x",
+    "expression": "160 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_root_y",
+    "expression": "28 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_deck_y0",
+    "expression": "56 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_deck_dy",
+    "expression": "16 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_rel_d",
+    "expression": "2.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_rel_y0",
+    "expression": "35 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_rel_y1",
+    "expression": "47 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_rel_z0",
+    "expression": "32 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_stop_b",
+    "expression": "10 deg",
+    "comment": "stop faces: radial planes through each hip roll axis at 10 deg above and below the inboard horizontal"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_stop_r",
+    "expression": "barrel_r + 2 mm",
+    "comment": "stop-bar end arc about each roll axis: 1.5 mm outside the barrel_r + 0.5 crowned barrel and retainer"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_stop_x0",
+    "expression": "165.5 mm",
+    "comment": "stop-bar back face: the housing ear-to-crown R3 corner reaches X 162.8 at r 44, + 1.5 leg-swap pull + 1.2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_stop_x1",
+    "expression": "176.9 mm",
+    "comment": "1 mm short of the cup's -X extreme (hip_px - cup_r_out = 177.9)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_web_hy",
+    "expression": "6 mm",
+    "comment": "web half width between the hip ears (ear tips at |Y| 7)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_stop_relief_r",
+    "expression": "barrel_r + 6 mm",
+    "comment": "pad corner relief about each roll axis for the carrier finger sweep (finger r <= barrel_r + 4.5), from X ef_stop_x0 - 1 (the fingers start at 165.5); the pad keeps the barrel_r + 2 relief over the housing, which leaves 4 mm to the root taps (X 160, Y +-28)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_bar_ye",
+    "expression": "roll_y - ef_stop_r*cos(ef_stop_b)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_bar_ze",
+    "expression": "ef_stop_r*sin(ef_stop_b)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_bar_zc",
+    "expression": "roll_y*tan(ef_stop_b)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "frame_face_x - frame_t",
+    "name": "FrameProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ef_gate_y",
+      "ef_gate_z - ef_rc"
+     ],
+     [
+      "-ef_gate_y",
+      "frame_z0"
+     ],
+     [
+      "ef_gate_y",
+      "frame_z0"
+     ],
+     [
+      "ef_gate_y",
+      "ef_gate_z - ef_rc"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "ef_gate_y + ef_rc",
+     "ef_gate_z - ef_rc"
+    ],
+    "start": "l3.end",
+    "end": [
+     "ef_gate_y + ef_rc",
+     "ef_gate_z"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "ef_win_y",
+      "ef_gate_z"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "roll_y",
+     "0 mm"
+    ],
+    "start": "l4.end",
+    "end": [
+     "roll_y",
+     "frame_window_r"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "frame_half_y",
+      "frame_window_r"
+     ],
+     [
+      "frame_half_y",
+      "frame_z1"
+     ],
+     [
+      "ef_top_gate_y",
+      "frame_z1"
+     ],
+     [
+      "ef_top_gate_y",
+      "ef_top_gate_z + ef_rc"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "ef_top_gate_y - ef_rc",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "start": "l8.end",
+    "end": [
+     "ef_top_gate_y - ef_rc",
+     "ef_top_gate_z"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "ef_rc - ef_top_gate_y",
+      "ef_top_gate_z"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "ef_rc - ef_top_gate_y",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "start": "l9.end",
+    "end": [
+     "-ef_top_gate_y",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a4.end",
+     [
+      "-ef_top_gate_y",
+      "frame_z1"
+     ],
+     [
+      "-frame_half_y",
+      "frame_z1"
+     ],
+     [
+      "-frame_half_y",
+      "frame_window_r"
+     ],
+     [
+      "-roll_y",
+      "frame_window_r"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-roll_y",
+     "0 mm"
+    ],
+    "start": "l13.end",
+    "end": [
+     "-ef_win_y",
+     "ef_gate_z"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a5.end",
+     [
+      "-ef_gate_y - ef_rc",
+      "ef_gate_z"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-ef_gate_y - ef_rc",
+     "ef_gate_z - ef_rc"
+    ],
+    "start": "l14.end",
+    "end": "l1.start",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "frame_t",
+    "operation": "new",
+    "body_name": "EndFrame",
+    "name": "Plate"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "pad_x1 - frame_face_x",
+    "width": "2*pad_half_y",
+    "height": "pad_z1 - pad_z0",
+    "center": [
+     "(frame_face_x + pad_x1)/2",
+     0,
+     "(pad_z0 + pad_z1)/2"
+    ],
+    "operation": "join",
+    "name": "CradlePad"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "barrel_r + 2 mm",
+    "height": "pad_x1 - frame_face_x + 2 mm",
+    "base": [
+     "frame_face_x",
+     "roll_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "PadReliefL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "ef_stop_relief_r",
+    "height": "pad_x1 - ef_stop_x0 + 3 mm",
+    "base": [
+     "ef_stop_x0 - 1 mm",
+     "roll_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "LugReliefL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "barrel_r + 2 mm",
+    "height": "pad_x1 - frame_face_x + 2 mm",
+    "base": [
+     "frame_face_x",
+     "-roll_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "PadReliefR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "ef_stop_relief_r",
+    "height": "pad_x1 - ef_stop_x0 + 3 mm",
+    "base": [
+     "ef_stop_x0 - 1 mm",
+     "-roll_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "LugReliefR"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "frame_face_x - 1 mm",
+    "name": "StopBarProfile"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "ef_bar_ye",
+     "ef_bar_ze"
+    ],
+    "end": [
+     "ef_bar_ye",
+     "-ef_bar_ze"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ef_bar_ye",
+      "-ef_bar_ze"
+     ],
+     [
+      "0 mm",
+      "-ef_bar_zc"
+     ],
+     [
+      "-ef_bar_ye",
+      "-ef_bar_ze"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "-ef_bar_ye",
+     "-ef_bar_ze"
+    ],
+    "end": [
+     "-ef_bar_ye",
+     "ef_bar_ze"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ef_bar_ye",
+      "ef_bar_ze"
+     ],
+     [
+      "0 mm",
+      "ef_bar_zc"
+     ],
+     [
+      "ef_bar_ye",
+      "ef_bar_ze"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopBarProfile",
+    "distance": "ef_stop_x1 - frame_face_x + 1 mm",
+    "operation": "new",
+    "body_name": "StopBar",
+    "name": "StopBarBlank"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-ef_bar_zc - 2 mm",
+    "name": "StopBarPlan"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "frame_face_x - 2 mm",
+      "-ef_web_hy"
+     ],
+     [
+      "ef_stop_x0 - ef_rc",
+      "-ef_web_hy"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "ef_stop_x0 - ef_rc",
+     "-ef_web_hy - ef_rc"
+    ],
+    "start": [
+     "ef_stop_x0 - ef_rc",
+     "-ef_web_hy"
+    ],
+    "end": [
+     "ef_stop_x0",
+     "-ef_web_hy - ef_rc"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ef_stop_x0",
+      "-ef_web_hy - ef_rc"
+     ],
+     [
+      "ef_stop_x0",
+      "-roll_y"
+     ],
+     [
+      "ef_stop_x1 + 2 mm",
+      "-roll_y"
+     ],
+     [
+      "ef_stop_x1 + 2 mm",
+      "roll_y"
+     ],
+     [
+      "ef_stop_x0",
+      "roll_y"
+     ],
+     [
+      "ef_stop_x0",
+      "ef_web_hy + ef_rc"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "ef_stop_x0 - ef_rc",
+     "ef_web_hy + ef_rc"
+    ],
+    "start": [
+     "ef_stop_x0",
+     "ef_web_hy + ef_rc"
+    ],
+    "end": [
+     "ef_stop_x0 - ef_rc",
+     "ef_web_hy"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ef_stop_x0 - ef_rc",
+      "ef_web_hy"
+     ],
+     [
+      "frame_face_x - 2 mm",
+      "ef_web_hy"
+     ],
+     [
+      "frame_face_x - 2 mm",
+      "-ef_web_hy"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopBarPlan",
+    "distance": "2*ef_bar_zc + 4 mm",
+    "operation": "intersect",
+    "targets": [
+     "StopBar"
+    ],
+    "name": "StopBarPlanTrim"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "EndFrame",
+    "tools": [
+     "StopBar"
+    ],
+    "operation": "join",
+    "name": "RollStopBar"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "frame_face_x - frame_t",
+    "name": "TopLandSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ef_land_hy - ef_rc",
+      "ef_top_gate_z - 1 mm"
+     ],
+     [
+      "ef_land_hy + ef_rc",
+      "ef_top_gate_z - 1 mm"
+     ],
+     [
+      "ef_land_hy + ef_rc",
+      "ef_top_gate_z"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "ef_land_hy + ef_rc",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "start": [
+     "ef_land_hy + ef_rc",
+     "ef_top_gate_z"
+    ],
+    "end": [
+     "ef_land_hy",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ef_land_hy",
+      "ef_top_gate_z + ef_rc"
+     ],
+     [
+      "ef_land_hy",
+      "ef_land_z"
+     ],
+     [
+      "-ef_land_hy",
+      "ef_land_z"
+     ],
+     [
+      "-ef_land_hy",
+      "ef_top_gate_z + ef_rc"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-ef_land_hy - ef_rc",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "start": [
+     "-ef_land_hy",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "end": [
+     "-ef_land_hy - ef_rc",
+     "ef_top_gate_z"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ef_land_hy - ef_rc",
+      "ef_top_gate_z"
+     ],
+     [
+      "-ef_land_hy - ef_rc",
+      "ef_top_gate_z - 1 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "TopLandSketch",
+    "distance": "frame_t",
+    "operation": "join",
+    "targets": [
+     "EndFrame"
+    ],
+    "name": "TopLand",
+    "comment": "raised-plate land in the top gate (part of the YZ profile: R3 roots, same through-cut setup)"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2.5 mm",
+    "height": "10 mm",
+    "base": [
+     "frame_face_x - frame_t/2",
+     "-ef_land_tap_y",
+     "ef_land_z - 10 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "LandTap"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "LandTap"
+    ],
+    "dir1": [
+     0,
+     1,
+     0
+    ],
+    "count1": 2,
+    "spacing1": "2*ef_land_tap_y",
+    "name": "LandTaps"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "ef_tap_d",
+    "height": "frame_t + 2 mm",
+    "base": [
+     "frame_face_x - frame_t - 1 mm",
+     "-(ear_y + roll_y)",
+     "-ear_z"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "HipTap"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "ef_cb_d",
+    "height": "ef_cb_depth + 1 mm",
+    "base": [
+     "frame_face_x - ef_cb_depth",
+     "-(ear_y + roll_y)",
+     "-ear_z"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "HipSleeveCbore"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "HipTap",
+     "HipSleeveCbore"
+    ],
+    "dir1": [
+     0,
+     1,
+     0
+    ],
+    "count1": 2,
+    "spacing1": "2*(ear_y + roll_y)",
+    "dir2": [
+     0,
+     0,
+     1
+    ],
+    "count2": 2,
+    "spacing2": "2*ear_z",
+    "name": "HipHoles"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "ef_tap_d",
+    "height": "pad_z1 - pad_z0 + 2 mm",
+    "base": [
+     "ef_root_x",
+     "-ef_root_y",
+     "pad_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "RootTap"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "RootTap"
+    ],
+    "dir1": [
+     0,
+     1,
+     0
+    ],
+    "count1": 2,
+    "spacing1": "2*ef_root_y",
+    "name": "RootTaps"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "ef_tap_d",
+    "height": "ef_tap_depth + 1 mm",
+    "base": [
+     "frame_face_x - frame_t/2",
+     "ef_deck_y0",
+     "frame_z1 - ef_tap_depth"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "DeckTapL"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "DeckTapL"
+    ],
+    "dir1": [
+     0,
+     1,
+     0
+    ],
+    "count1": 3,
+    "spacing1": "ef_deck_dy",
+    "name": "DeckTapsL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "ef_tap_d",
+    "height": "ef_tap_depth + 1 mm",
+    "base": [
+     "frame_face_x - frame_t/2",
+     "-ef_deck_y0",
+     "frame_z1 - ef_tap_depth"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "DeckTapR"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "DeckTapR"
+    ],
+    "dir1": [
+     0,
+     -1,
+     0
+    ],
+    "count1": 3,
+    "spacing1": "ef_deck_dy",
+    "name": "DeckTapsR"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "frame_face_x - frame_t",
+    "name": "LeadReliefSketchL"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "ef_rel_y0",
+     "ef_rel_z0"
+    ],
+    "p1": [
+     "ef_rel_y1",
+     "frame_z1 + 10 mm"
+    ],
+    "radius": "ef_rc"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "ef_rel_d",
+    "operation": "cut",
+    "name": "UpperRollLeadReliefL"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "frame_face_x - frame_t",
+    "name": "LeadReliefSketchR"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-ef_rel_y0",
+     "ef_rel_z0"
+    ],
+    "p1": [
+     "-ef_rel_y1",
+     "frame_z1 + 10 mm"
+    ],
+    "radius": "ef_rc"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "ef_rel_d",
+    "operation": "cut",
+    "name": "UpperRollLeadReliefR"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "EndFrame"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "EndFrame"
+    ],
+    "color": "#9a9b98"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "VisibleFrameM4",
+    "base": [
+     131.6,
+     -13,
+     -22.5
+    ],
+    "radius": 2.25,
+    "height": 45.6,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameSocketSeat",
+    "base": [
+     141.45,
+     -13,
+     -22.5
+    ],
+    "radius": 4.25,
+    "height": 35.75,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "VisibleFrameM4",
+    "base": [
+     131.6,
+     -13,
+     -12.0
+    ],
+    "radius": 2.25,
+    "height": 45.6,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameSocketSeat",
+    "base": [
+     141.45,
+     -13,
+     -12.0
+    ],
+    "radius": 4.25,
+    "height": 35.75,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "VisibleFrameM4",
+    "base": [
+     131.6,
+     13,
+     -22.5
+    ],
+    "radius": 2.25,
+    "height": 45.6,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameSocketSeat",
+    "base": [
+     141.45,
+     13,
+     -22.5
+    ],
+    "radius": 4.25,
+    "height": 35.75,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "VisibleFrameM4",
+    "base": [
+     131.6,
+     13,
+     -12.0
+    ],
+    "radius": 2.25,
+    "height": 45.6,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameSocketSeat",
+    "base": [
+     141.45,
+     13,
+     -12.0
+    ],
+    "radius": 4.25,
+    "height": 35.75,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameBodyDowel",
+    "base": [
+     131.8,
+     -20,
+     -17.5
+    ],
+    "radius": 2,
+    "height": 4.65,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameBodyDowel",
+    "base": [
+     131.8,
+     20,
+     -17.5
+    ],
+    "radius": 2,
+    "height": 4.65,
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "EndFrame"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "EndFrame"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "EndFrame"
+    ],
+    "color": "#adb9ba"
+   }
+  }
+ ]
+}

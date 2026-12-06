@@ -6,15 +6,15 @@
   "mirror_y": false,
   "material": "6061 (PETG-CF print for prototypes)",
   "process": "lathe, then one 3 axis setup",
-  "setups": "Turned about X from 12 mm plate or bar: flat bearing-side face, \u00d860 bore, the dome (quarter ellipse from the R43.5 crown peak to the lip at x +6.5) and the 0.3 hairline break. +X (3 axis): 9 x \u00d83.4 through and 9 x \u00d86.5 spot faces down to the flat head seat 5 mm above the bearing-side face (M3 x 35)."
+  "setups": "Turned about X from 12 mm plate or bar: flat bearing-side face, Ø60 bore, the dome (quarter ellipse from the R43.5 crown peak to the lip at x +6.5) and the 0.3 hairline break. +X (3 axis): roll_m_n x Ø3.4 through and Ø6.5 spot faces down to the flat head seat rr_t above the bearing-side face (M3 x roll_scr_l)."
  },
  "commands": [
   {
    "command": "parameters.add",
    "params": {
     "name": "rr_t",
-    "expression": "retainer_t + 2 mm",
-    "comment": "seat plane for the M3 x 35 heads (grip 28.05, 6.95 mm thread in the RS02 stator)"
+    "expression": "max(1.5 mm, roll_scr_l - 7 mm - (hx0 + 2*brg_w + brg_gap - roll_seat_x))",
+    "comment": "head seat above the bearing-side face: 7 mm thread engagement for the roll_scr_l screws into the roll stator, with at least 1.5 mm of retainer under the head (it bears on the housing end face). RS06, M3 x 35: seat 3.45, engagement 7.0; RS02: seat 1.5, engagement 6.45"
    }
   },
   {
@@ -180,8 +180,8 @@
     "height": "10 mm",
     "base": [
      "rr_x0 + rr_t",
-     "stator_bc_r",
-     0
+     "roll_m_bc_r*cos(180 deg/roll_m_n - 90 deg)",
+     "roll_m_bc_r*sin(180 deg/roll_m_n - 90 deg)"
     ],
     "axis": "X",
     "operation": "cut",
@@ -195,8 +195,8 @@
     "height": "rr_t + 2 mm",
     "base": [
      "hx0 + 2*brg_w + brg_gap - 1 mm",
-     "stator_bc_r",
-     0
+     "roll_m_bc_r*cos(180 deg/roll_m_n - 90 deg)",
+     "roll_m_bc_r*sin(180 deg/roll_m_n - 90 deg)"
     ],
     "axis": "X",
     "operation": "cut",
@@ -211,7 +211,7 @@
      "HeadSeat"
     ],
     "axis": "X",
-    "count": 9,
+    "count": "roll_m_n",
     "name": "RetainerHoles"
    }
   },

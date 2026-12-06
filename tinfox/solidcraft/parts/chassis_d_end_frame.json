@@ -6,7 +6,8 @@
   "mirror_y": false,
   "material": "6061-T6",
   "process": "3-axis CNC",
-  "setups": "Use the stock end-frame setups. Add X-axis M4 through holes and front socket counterbores from +X, and dowel bores from -X. Rotate the same part 180\u00b0 about Z at the rear."
+  "setups": "Use the stock end-frame setups. Add X-axis M4 through holes and front socket counterbores from +X, and dowel bores from -X. Rotate the same part 180° about Z at the rear.",
+  "note_belly_top": "2026-12-06 (owner body option, layout_belly_top.json): floor foot and its floor taps removed (the belly trough panel does not reach the frame bottom and the breakouts run to 1.5 mm of the frame); X 139 floor taps removed too (a pan tab at |Y| 14 would cross the front breakout). Centre top land |Y| <= 20 flush with the frame top (Z 49.25), two M3 taps at Y +-12: rear deck and front raised-plate tongue. Beam deck taps (Y 56/72/88) removed: Y 56 broke into the window, 72/88 sat in a 3.75 beam."
  },
  "commands": [
   {
@@ -54,22 +55,25 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "ef_foot_x0",
-    "expression": "118.78 mm"
+    "name": "ef_land_z",
+    "expression": "frame_z1",
+    "comment": "centre land in the top gate, flush with the frame top: the rear deck seats on it; the front raised upper plate tongue seats on it (plate underside 49.25, 0.6 above layout_belly_top.json)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
-    "name": "ef_foot_half_y",
-    "expression": "24 mm"
+    "name": "ef_land_hy",
+    "expression": "20 mm",
+    "comment": "land half width in the top gate: the plate tongue is |Y| <= 35; |Y| 20..46 stays open for leads"
    }
   },
   {
    "command": "parameters.add",
    "params": {
-    "name": "ef_foot_t",
-    "expression": "8 mm"
+    "name": "ef_land_tap_y",
+    "expression": "12 mm",
+    "comment": "two M3 taps (2.5 drill x 12 from +Z), one ISO 4762 M3 x 10 per tap: rear deck 3.175 -> 6.8 engagement, front plate 1.6 -> 8.4; the only deck/plate fixings on the frame (the beam deck taps over the windows were removed)"
    }
   },
   {
@@ -117,41 +121,6 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "ef_deck_y0",
-    "expression": "56 mm"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
-    "name": "ef_deck_dy",
-    "expression": "16 mm"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
-    "name": "ef_floor_x0",
-    "expression": "125.3 mm"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
-    "name": "ef_floor_x1",
-    "expression": "139 mm"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
-    "name": "ef_floor_y",
-    "expression": "14 mm"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
     "name": "ef_rel_d",
     "expression": "2.5 mm"
    }
@@ -189,8 +158,8 @@
    "command": "parameters.add",
    "params": {
     "name": "ef_stop_r",
-    "expression": "45 mm",
-    "comment": "stop-bar end arc about each roll axis: 1.5 mm outside the r 43.5 crowned barrel and retainer"
+    "expression": "barrel_r + 2 mm",
+    "comment": "stop-bar end arc about each roll axis: 1.5 mm outside the barrel_r + 0.5 crowned barrel and retainer"
    }
   },
   {
@@ -221,8 +190,8 @@
    "command": "parameters.add",
    "params": {
     "name": "ef_stop_relief_r",
-    "expression": "49 mm",
-    "comment": "pad corner relief about each roll axis for the cup lug sweep (lug r <= 47.5)"
+    "expression": "barrel_r + 6 mm",
+    "comment": "pad corner relief about each roll axis for the carrier finger sweep (finger r <= barrel_r + 4.5), from X ef_stop_x0 - 1 (the fingers start at 165.5); the pad keeps the barrel_r + 2 relief over the housing, which leaves 4 mm to the root taps (X 160, Y +-28)"
    }
   },
   {
@@ -479,10 +448,25 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "radius": "ef_stop_relief_r",
+    "radius": "barrel_r + 2 mm",
     "height": "pad_x1 - frame_face_x + 2 mm",
     "base": [
      "frame_face_x",
+     "roll_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "PadReliefL"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "ef_stop_relief_r",
+    "height": "pad_x1 - ef_stop_x0 + 3 mm",
+    "base": [
+     "ef_stop_x0 - 1 mm",
      "roll_y",
      0
     ],
@@ -494,10 +478,25 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "radius": "ef_stop_relief_r",
+    "radius": "barrel_r + 2 mm",
     "height": "pad_x1 - frame_face_x + 2 mm",
     "base": [
      "frame_face_x",
+     "-roll_y",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "PadReliefR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "ef_stop_relief_r",
+    "height": "pad_x1 - ef_stop_x0 + 3 mm",
+    "base": [
+     "ef_stop_x0 - 1 mm",
      "-roll_y",
      0
     ],
@@ -739,18 +738,152 @@
    }
   },
   {
-   "command": "solid.box",
+   "command": "sketch.create",
    "params": {
-    "length": "frame_face_x - frame_t - ef_foot_x0",
-    "width": "2*ef_foot_half_y",
-    "height": "ef_foot_t",
+    "plane": "YZ",
+    "offset": "frame_face_x - frame_t",
+    "name": "TopLandSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ef_land_hy - ef_rc",
+      "ef_top_gate_z - 1 mm"
+     ],
+     [
+      "ef_land_hy + ef_rc",
+      "ef_top_gate_z - 1 mm"
+     ],
+     [
+      "ef_land_hy + ef_rc",
+      "ef_top_gate_z"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
     "center": [
-     "(frame_face_x - frame_t + ef_foot_x0)/2",
-     0,
-     "frame_z0 + ef_foot_t/2"
+     "ef_land_hy + ef_rc",
+     "ef_top_gate_z + ef_rc"
     ],
+    "start": [
+     "ef_land_hy + ef_rc",
+     "ef_top_gate_z"
+    ],
+    "end": [
+     "ef_land_hy",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ef_land_hy",
+      "ef_top_gate_z + ef_rc"
+     ],
+     [
+      "ef_land_hy",
+      "ef_land_z"
+     ],
+     [
+      "-ef_land_hy",
+      "ef_land_z"
+     ],
+     [
+      "-ef_land_hy",
+      "ef_top_gate_z + ef_rc"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-ef_land_hy - ef_rc",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "start": [
+     "-ef_land_hy",
+     "ef_top_gate_z + ef_rc"
+    ],
+    "end": [
+     "-ef_land_hy - ef_rc",
+     "ef_top_gate_z"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ef_land_hy - ef_rc",
+      "ef_top_gate_z"
+     ],
+     [
+      "-ef_land_hy - ef_rc",
+      "ef_top_gate_z - 1 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "TopLandSketch",
+    "distance": "frame_t",
     "operation": "join",
-    "name": "FloorFoot"
+    "targets": [
+     "EndFrame"
+    ],
+    "name": "TopLand",
+    "comment": "raised-plate land in the top gate (part of the YZ profile: R3 roots, same through-cut setup)"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "2.5 mm",
+    "height": "12 mm",
+    "base": [
+     "frame_face_x - frame_t/2",
+     "-ef_land_tap_y",
+     "ef_land_z - 12 mm"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "name": "LandTap"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "LandTap"
+    ],
+    "dir1": [
+     0,
+     1,
+     0
+    ],
+    "count1": 2,
+    "spacing1": "2*ef_land_tap_y",
+    "name": "LandTaps"
    }
   },
   {
@@ -836,106 +969,6 @@
     "count1": 2,
     "spacing1": "2*ef_root_y",
     "name": "RootTaps"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "ef_tap_d",
-    "height": "ef_tap_depth + 1 mm",
-    "base": [
-     "frame_face_x - frame_t/2",
-     "ef_deck_y0",
-     "frame_z1 - ef_tap_depth"
-    ],
-    "axis": "Z",
-    "operation": "cut",
-    "name": "DeckTapL"
-   }
-  },
-  {
-   "command": "solid.pattern.rectangular",
-   "params": {
-    "features": [
-     "DeckTapL"
-    ],
-    "dir1": [
-     0,
-     1,
-     0
-    ],
-    "count1": 3,
-    "spacing1": "ef_deck_dy",
-    "name": "DeckTapsL"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "ef_tap_d",
-    "height": "ef_tap_depth + 1 mm",
-    "base": [
-     "frame_face_x - frame_t/2",
-     "-ef_deck_y0",
-     "frame_z1 - ef_tap_depth"
-    ],
-    "axis": "Z",
-    "operation": "cut",
-    "name": "DeckTapR"
-   }
-  },
-  {
-   "command": "solid.pattern.rectangular",
-   "params": {
-    "features": [
-     "DeckTapR"
-    ],
-    "dir1": [
-     0,
-     -1,
-     0
-    ],
-    "count1": 3,
-    "spacing1": "ef_deck_dy",
-    "name": "DeckTapsR"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "diameter": "ef_tap_d",
-    "height": "ef_tap_depth + 1 mm",
-    "base": [
-     "ef_floor_x0",
-     "-ef_floor_y",
-     "frame_z0 - 1 mm"
-    ],
-    "axis": "Z",
-    "operation": "cut",
-    "name": "FloorTap"
-   }
-  },
-  {
-   "command": "solid.pattern.rectangular",
-   "params": {
-    "features": [
-     "FloorTap"
-    ],
-    "dir1": [
-     1,
-     0,
-     0
-    ],
-    "count1": 2,
-    "spacing1": "ef_floor_x1 - ef_floor_x0",
-    "dir2": [
-     0,
-     1,
-     0
-    ],
-    "count2": 2,
-    "spacing2": "2*ef_floor_y",
-    "name": "FloorTaps"
    }
   },
   {
