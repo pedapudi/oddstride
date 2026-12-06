@@ -33,6 +33,7 @@
 | P40 | Fit three 220 µF polymers and one 330 µF liquid capacitor on BUCK_RAW. Require at least 771 µF in the D81 fault model and at least 45° phase margin at −20 °C and 85 °C with the output disconnect open and closed. Include a fivefold cold rise in liquid ESR. | D81, D84 and [design margins](../layout/pdn2/report-noiso.md#inductor-and-cold-loop-margins) | Bank capacitance or measured phase margin misses its limit. |
 | P41 | Connect the inductor winding to the 6061 floor through an electrically insulated copper strap at H_THERM_3. Require at most 35 K/W for the complete path and at most 115 °C winding temperature under the steady bay load cases. | D84, D87 and [floor plate interface](../layout/pdn2/NOTES.md#floor-plate-interface) | The assembled strap or winding misses its limit. |
 | P42 | Fit a 33 kΩ and 120 kΩ whole-output thermostat divider with 0.1% initial tolerance and 25 ppm/K drift. The modeled 88.83–97.68 °C trip window leaves the guaranteed loads on at the brake-shed edge. | D84 and [mounted thermal results](../layout/pdn2/report-noiso.md#mounted-thermal-results) | The measured sensor temperature or trip misses the predicted window. |
+| P43 | USB-C PD section removed from pdn2 (D95). P11, P18 and P19 move unchanged to the optional usbpd board, where an ESP32-C3-MINI-1 (C2838502) does the startup writes and heartbeat and flashes over its own PROG USB-C port | owner (2026-12-05/06, decision-page thread on #1) | usbpd adopts a chip that needs no writing |
 
 ## Rejected
 

@@ -2,8 +2,7 @@ class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,i
 AUX,VBAT_AUX,20,1.75,0.4,0.4,0.8,pour,,,Five link contacts behind F_AUX. Main pour maintains 0.6 mm clearance on outer layers.
 SUP12,+12V_SUP,20,0.24,0.2,0.4,0.8,pour,,,Protected 12 V after the series disconnect. Route in parallel copper where required.
 OUT12,+12V_LOGIC,17.5,0.24,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; logic outlet at its limiter top; needs about 5.1 mm of 2 oz outer copper for 20 K
-USB12,+12V_USBC PDN_PD*_SW1 PDN_PD*_SW2,6,0.3,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; USB-C branch limit 5.97 A; needs about 1.2 mm of 2 oz outer copper for 20 K
-PDOUT,PDN_PD*_VBUS PDN_PD*_VOUT,4,0.3,0.2,0.4,0.8,pour,,,"track_mm is the narrowest pad to reach; 3 A per port, 3.3 A at the limit error; needs about 0.7 mm of 2 oz outer copper for 20 K"
+EXT12,+12V_EXT,5.2,0.3,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; 12V EXT outlet at its 5.17 A limit top; needs about 1.1 mm of 2 oz outer copper for 20 K
 FAN12,FAN*_12V,2.6,0.3,0.2,0.4,0.8,pour,,,"2 A continuous per header, with up to 2.59 A at the top of the eFuse tolerance"
 V5,+5V_LINK,1,0.6,0.2,0.3,0.6,track,,,track_mm is the narrowest pad to reach; use 0.8 mm where there is room
 SIG,*,0.2,0.2,0.2,0.3,0.6,track,,,everything else
@@ -11,7 +10,6 @@ GNDMAIN,GND,20,0.2,0.2,0.4,0.8,plane,,,Continuous return planes and local power-
 BUCKPWR,BUCK_SW BUCK_RAW BUCK_LS_SOURCE OVP_SENSE OVP_COMMON,20,0.2,0.2,0.4,0.8,pour,,,Route each power connection on wide copper with short Kelvin branches
 BRAKESIG,BRAKE_REF BRAKE_SENSE,0.001,0.18,0.17,0.3,0.6,track,,,Low-current brake cutoff signals routed clear of the gate drive.
 GATEBIAS,GATE_BIAS_FB GATE_BIAS_OUT,0.05,0.2,0.2,0.3,0.6,track,,,Protected external LM5146 gate supply.
-USB temperature sensing,USB_TEMP_1 USB_TEMP_2 USB_TEMP_OK_1 USB_TEMP_OK_2 USB_TEMP_TRIP,0.001,0.18,0.17,0.3,0.6,track,,,Use quiet returns for the two port thermistors and open-collector outputs.
 Fault telemetry,OVP_FAULT_N,0.001,0.18,0.17,0.3,0.6,track,,,Open-drain protection output to expander P3.
 Input damping,BUCK_DAMP_LOW BUCK_DAMP_A,3.5,0.35,0.2,0.4,0.8,track,,,Rate each branch for the polymer ripple limit.
 Kelvin pickups,BUCK_ILIM_K BUCK_PGND_K OVP_SENSE_K,0.1,0.18,0.17,0.3,0.6,track,,,Sense from the inner corners of the two shunts.

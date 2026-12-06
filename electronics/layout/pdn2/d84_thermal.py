@@ -21,7 +21,7 @@ from protection import thresholds
 
 result_path = WORK
 
-AMBIENT = 40.0
+AMBIENT = 35.0   # D92: 35 °C design inlet; bay_thermal adds the bay air rise at the fan flow
 LAMINATE_TG = 155.0
 BOARD_MAX = LAMINATE_TG-25.
 FET_MAX = 125.0
@@ -34,10 +34,10 @@ TIM_IMPEDANCE = .41*.0254**2 - (.001016-.000508)*.9/5
 FET_JC = {'Q_BUCK_HS': 1.5, 'Q_BUCK_LS': .7, 'Q_OVP': .7, 'Q_OVP_FWD': .7}
 FET_DRAIN = {'Q_BUCK_HS':'5', 'Q_BUCK_LS':'5', 'Q_OVP':'5', 'Q_OVP_FWD':'5'}
 LOADS = {
-    'Orange Pi': (42., 8.6, 3.7, .30, 4.3),
+    'Orange Pi': (42., 8.6, 3.7, .30, 4.3),       # 12V EXT at its 4.3 A rating
     'Jetson': (42., 12.6, 7.7, .30, 4.3),
-    'Rated before USB-C shed': (42., 20., 10.65, 2., 5.35),
-    '58.8 V brake upper bound': (58.8, 20., 10.65, 2., 5.35),
+    'Rated before 12V EXT shed': (42., 20., 10.65, 2., 5.17),   # outlet at its highest eFuse limit, buck at its rating
+    '58.8 V brake upper bound': (58.8, 20., 10.65, 2., 5.17),
 }
 
 
@@ -188,13 +188,6 @@ def load_terms(vin, current, logic, fan, usb):
     terms.update(U_LOGIC_EFUSE=logic**2*.0045,
                  U_FAN_EFUSE_1=fan**2*.0325,U_FAN_EFUSE_2=fan**2*.0325,
                  U_USBC_EFUSE=usb**2*.0183)
-    # The operating budget uses 92% for 23.5 W per port. For the rating case
-    # put the available charge power in the USB stage next to the hot zone
-    # and use the 90% lower bound from the programmed power sharing check.
-    if current < 20:
-        terms.update(U_PDN_PD_1=23.5*(1/.92-1), U_PDN_PD_2=23.5*(1/.92-1))
-    else:
-        terms.update(U_PDN_PD_2=usb*12*(1-.90))
     return terms
 
 
@@ -225,7 +218,7 @@ def evaluate(board,spec,q_dc,part_heat):
         threshold = 'all_hot' if args[0]==58.8 else 'usb_hot'
         limit=model.temp_limit(rise,terms,trips[threshold][0])
         solutions[name]=(terms,rise,limit)
-    rated=solutions['Rated before USB-C shed']
+    rated=solutions['Rated before 12V EXT shed']
     braking=solutions['58.8 V brake upper bound']
     floor=math.floor(min(rated[2],braking[2]))
     rows={}
@@ -260,10 +253,10 @@ def evaluate(board,spec,q_dc,part_heat):
     case_temp=AMBIENT+rated[1]+(floor-AMBIENT)*model.plate_fraction
     thermal=dict(peak_rise_c=float(case_temp.max()-AMBIENT),
                  mean_rise_c=float(np.mean(case_temp)-AMBIENT), at_mm=[0,0],
-                 total_heat_w=rows['Rated before USB-C shed']['board_heat_w'],
+                 total_heat_w=rows['Rated before 12V EXT shed']['board_heat_w'],
                  cell_mm=model.h,h_w_m2k=spec['thermal']['h_w_m2k'],
                  k_fr4=K_FR4,k_cu=K_CU,copper_loss_w=float(q_dc.sum()),
-                 full_load_junction_max_c=max(rows['Rated before USB-C shed']['junction_c'].values()),
+                 full_load_junction_max_c=max(rows['Rated before 12V EXT shed']['junction_c'].values()),
                  plate_temperature_c=floor, sources=[{'ref':ref,'w':p} for ref,p in rated[0].items()],
                  heatsinks=[dict(type='6061 floor', temperature_c=floor)])
     k=np.argmax(case_temp) % model.n

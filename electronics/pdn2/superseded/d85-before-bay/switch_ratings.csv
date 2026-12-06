@@ -1,0 +1,31 @@
+ref,part,kind,switches,i_cont_a,i_peak_a,t_peak_s,v_max_v,rating_a,rating_v,rating_note,margin,target,heat_w,heat_note,evidence,result
+J_UMBILICAL_PDN_XT60,XT60PW-F,connector,12 V logic feed,14.55,20,60,13.2,30,500,30 A,2.06,2,0.27,both contacts,XT60PW-F sheet C428722,PASS
+Q_FAN_1,MMBT5551,signal,fan PWM line,0.005,0.005,1,5.25,0.6,160,"C2145 MMBT5551: 600 mA, 160 V",120.0,1.5,0.0,signal,Changjing C2145 datasheet and existing fan load,PASS
+Q_FAN_2,MMBT5551,signal,fan PWM line,0.005,0.005,1,5.25,0.6,160,"C2145 MMBT5551: 600 mA, 160 V",120.0,1.5,0.0,signal,Changjing C2145 datasheet and existing fan load,PASS
+Q_FAN_I_1,MMBT5551,signal,base of Q_FAN_1,0.001,0.001,1,3.6,0.6,160,"C2145 MMBT5551: 600 mA, 160 V",600.0,1.5,0.0,signal,Changjing C2145 datasheet and existing fan load,PASS
+Q_FAN_I_2,MMBT5551,signal,base of Q_FAN_2,0.001,0.001,1,3.6,0.6,160,"C2145 MMBT5551: 600 mA, 160 V",600.0,1.5,0.0,signal,Changjing C2145 datasheet and existing fan load,PASS
+J_PDN_NOCTUA_FAN_1,470531000,connector,fan header,2,2.580,1,13.2,4,250,"4 A with 22 AWG, 2 A operating limit",2.0,2,.08,both contacts,"Molex product 470531000, maximum 4 A per contact; PS-47053-001",PASS
+J_PDN_NOCTUA_FAN_2,470531000,connector,fan header,2,2.580,1,13.2,4,250,"4 A with 22 AWG, 2 A operating limit",2.0,2,.08,both contacts,"Molex product 470531000, maximum 4 A per contact; PS-47053-001",PASS
+J_LINK,DLL-5569-16AW,connector,feed to board 2: 12 V supply,9,15,60,58.8,25,300,"five contacts at 5 A each (maker says 9 A; 5 A per contact in a full housing is our guess, NOT VERIFIED)",2.778,2,.25,Prior 0.4 W scaled by current squared,DLL-5569-16AW datasheet C22365661 p3 and p17,PASS
+U_USBC_EFUSE,TPS25970ARPWR,fuse,USB-C ports; limit 5.02 to 5.97 A,5.02,5.97,60,13.2,7,23,7 A continuous,1.39,1,0.4,2x2 mm; board copper,TPS2597 datasheet C5219036,PASS
+U_FAN_EFUSE_1,TPS259470ARPWR,fuse,"One 2 A fan chain, limit 2.07 to 2.58 A",2,2.580,60,13.2,5.5,23,6 A part,2.75,1,.12,2x2 mm; board copper,TPS25947 datasheet C3662799,PASS
+U_FAN_EFUSE_2,TPS259470ARPWR,fuse,"One 2 A fan chain, limit 2.07 to 2.58 A",2,2.580,60,13.2,5.5,23,6 A part,2.75,1,.12,2x2 mm; board copper,TPS25947 datasheet C3662799,PASS
+Q_FAN_T_1,BSS138,signal,fan speed signal,0.001,0.001,60,13.2,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_FAN_T_2,BSS138,signal,fan speed signal,0.001,0.001,60,13.2,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD1_SDA,BSS138,signal,USB-C control signal,0.001,0.001,60,5.5,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD1_SCL,BSS138,signal,USB-C control signal,0.001,0.001,60,5.5,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD2_SDA,BSS138,signal,USB-C control signal,0.001,0.001,60,5.5,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD2_SCL,BSS138,signal,USB-C control signal,0.001,0.001,60,5.5,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+U_LOGIC_EFUSE,TPS259827ONRGER,fuse,12 V feed to the logic board; limit 13.8 to 17.5 A,13.6,17.5,60,13.2,15,24,15 A continuous,1.1,1,0.83,4.5 mohm hot; board copper,TPS25982 datasheet C2155765 p5-6,PASS
+Q_USB_CC1,BSS138,signal,USB-C control signal,0.001,0.001,60,13.2,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_USB_CC2,BSS138,signal,USB-C control signal,0.001,0.001,60,13.2,0.2,50,BSS138 0.2 A 50 V,200.00,1.5,0.0,signal,stated rating of C7420339,PASS
+Q_PD1_CC1,2N7002DW-7-F,signal,USB-C control signal; blocks a short to 24.6 V,0.035,0.035,60,24.6,0.23,60,230 mA 60 V,6.57,1.5,0.0,signal,C83571 JLC listing,PASS
+Q_PD1_CC2,2N7002DW-7-F,signal,USB-C control signal; blocks a short to 24.6 V,0.035,0.035,60,24.6,0.23,60,230 mA 60 V,6.57,1.5,0.0,signal,C83571 JLC listing,PASS
+Q_PD2_CC1,2N7002DW-7-F,signal,USB-C control signal; blocks a short to 24.6 V,0.035,0.035,60,24.6,0.23,60,230 mA 60 V,6.57,1.5,0.0,signal,C83571 JLC listing,PASS
+Q_PD2_CC2,2N7002DW-7-F,signal,USB-C control signal; blocks a short to 24.6 V,0.035,0.035,60,24.6,0.23,60,230 mA 60 V,6.57,1.5,0.0,signal,C83571 JLC listing,PASS
+Q_BUCK_HS,BSC070N10NS5,fet,buck or output disconnect,20,38,0.001,80,80,100,Current rating at controlled case temperature,4.00,1.5,2.9,Analytic allocation,Datasheet and design calculation,PASS
+Q_BUCK_LS,BSC027N10NS5,fet,buck or output disconnect,20,38,0.001,80,100,100,Current rating at controlled case temperature,5.00,1.5,2.0,Analytic allocation,"Infineon datasheet, JLCPCB C534315",PASS
+Q_OVP,BSC027N10NS5,fet,12 V reverse blocking,20,38,0.001,80,100,100,Current rating at controlled case temperature,5.00,1.5,1.7,Analytic allocation,"Infineon datasheet, JLCPCB C534315",PASS
+Q_OTP,AO3400A,signal,Pull down buck and series disconnect enable,.001,.001,60,5.35,5.7,30,48 mΩ max at 2.5 V gate,5700,1.5,0,Signal,AO3400A C20917 datasheet,PASS
+Q_OVP_FWD,BSC027N10NS5,fet,12 V forward overvoltage cutoff,20,38,0.001,80,100,100,Current rating at controlled case temperature,5.00,1.5,1.7,Analytic allocation,"Infineon datasheet, JLCPCB C534315",PASS
+Q_USB_SEQUENCE_OFF,AO3400A,signal,Fast-charge eFuse enable pull-down,0.00013,0.00013,60,13.2,5.7,30,AO3400A 30 V MOSFET,43846.15,1.5,0.0,signal,AO3400A datasheet C20917,PASS

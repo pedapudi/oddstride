@@ -40,7 +40,7 @@ def soft_start(resistance, cap, raw, protected, logic, usb, fans, orin_dvdt, ori
         'fan 1': (slew(cap('C_FAN_DVDT_1'),2e-6,3.82e-6), fans[0]+FAN_EXTERNAL),
         'fan 2': (slew(cap('C_FAN_DVDT_2'),2e-6,3.82e-6), fans[1]+FAN_EXTERNAL),
         'logic': (slew(cap('C_LOGIC_DVDT'),4.6e-6,6.33e-6), logic),
-        'USB-C': (slew(cap('C_USBC_DVDT'),3.3e-6,5.7e-6), usb),
+        '12V EXT': (slew(cap('C_USBC_DVDT'),3.3e-6,5.7e-6), usb),
         'Orin': (slew(orin_dvdt,3.3e-6,5.7e-6), ORIN_EXTERNAL+orin_onboard),
     }
     stages = {name: dict(nominal_v_ms=slopes[0]/1000, max_v_ms=slopes[1]/1000,

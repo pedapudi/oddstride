@@ -2,7 +2,7 @@
 
 ## Power and interfaces
 
-The board fits a 146 × 76 mm outline. The power stage occupies the former isolated-supply area. Both USB-C port placements retain the USB4105 locating-hole trim from L4. IPC-4761 Type VII filled and capped vias are required at every drill that intersects an SMD land under L1.
+The board fits a 146 × 76 mm outline. The power stage occupies the former isolated-supply area. The former USB-C port area holds the 12V EXT XT30PW-F outlet (`ext_outlet.py`); the PD ports moved to the usbpd board. IPC-4761 Type VII filled and capped vias are required at every drill that intersects an SMD land under L1.
 
 Place all surface-mount components on the front. The rear copper openings sit against the dielectric thermal pads. Keep the area beneath the spreader free of components. Expander P3 reads the active-low LTC4368 fault indication.
 
@@ -36,7 +36,7 @@ Specify the JLCPCB 1.6 mm six-layer 7628 stack geometry with 2 oz finished outer
 
 Keep each thermal contact electrically insulated from the chassis. The backside openings expose ENIG copper and copper-capped barrels. Apply Bergquist TGP 10000ULM silicone at 1.016 mm nominal thickness and 10% compression. Use hard stops at 0.914 mm compressed thickness and insulated shoulder washers at the four M2 holes. The 173 kPa datasheet modulus gives about 30 N total over the contact rectangles at 10% strain. Confirm contact pressure and dielectric integrity on the assembly. The pad has a published 3.2 kV dielectric breakdown on a 40 mil sample. [Pad datasheet](https://datasheets.tdx.henkel.com/BERGQUIST-GAP-PAD-TGP-10000ULM-en_GL.pdf)
 
-Use a 60 × 50 × 2.2 mm buck spreader with its 60 mm edge along the PCB length. The three buck windows span 51.5 × 29.5 mm. Add two 2.2 mm raised 6061 faces at the output and USB-C windows. The model allows a 0.10 mm, 2 W/(m·K) bondline under each added face. Relieve the spreaders for through-hole tails and mounting holes. The UVLO resistor and brake comparator mount on the component face. Check through-hole tail clearance and plug access in the bay. The airflow model requires 1.68 L/s through the duct with the cover installed.
+Use a 60 × 50 × 2.2 mm buck spreader with its 60 mm edge along the PCB length. The three buck windows span 51.5 × 29.5 mm. Add two 2.2 mm raised 6061 faces at the output window and the 12V EXT eFuse. The model allows a 0.10 mm, 2 W/(m·K) bondline under each added face. Relieve the spreaders for through-hole tails and mounting holes. The UVLO resistor and brake comparator mount on the component face. Check through-hole tail clearance and plug access in the bay. The airflow model requires 1.68 L/s through the duct with the cover installed.
 
 Coordinates are in millimetres from the PCB outline's upper-left corner. Use B.Mask to locate the copper apertures. The insulating pad covers each rectangle and the gaps between adjacent nets.
 
@@ -46,7 +46,6 @@ Coordinates are in millimetres from the PCB outline's upper-left corner. Use B.M
 | High-side drain and input copper | 40.2 | 45.0 | 53.6 | 53.0 |
 | Inductor terminations | 53.2 | 40.0 | 83.0 | 62.35 |
 | Output switches and shunt | 95.7 | 51.0 | 119.4 | 63.0 |
-| USB-C power stages | 104.0 | 11.8 | 118.0 | 41.6 |
 
 | M2 clamp axis | x | y |
 |---|---:|---:|

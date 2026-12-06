@@ -15,7 +15,6 @@ from d84_thermal import AMBIENT, BOARD_MAX as SURFACE_MAX, FET_MAX as FET_JUNCTI
 from d84_thermal import LAMINATE_TG, LOADS, PlateModel, hashfile, pcb, post
 from bay_board import CONTACTS
 from input_ripple import BULK_ESR, bulk_current
-from pd_stage_loss import PROFILE, heat_terms
 from ramped_input import POLYMER_CURRENT, THERMAL_RESISTORS, input_heat, switching
 
 AIR_DENSITY = 1.13
@@ -27,8 +26,10 @@ PLATE_TO_INLET_K_W = 1.9
 PLATE_TO_BAY_AIR_K_W = PLATE_TO_INLET_K_W-AIR_RISE_K_W
 GUARANTEED_LOAD = 14.65   # D84 with the 45 W Jetson cap: 5.61 + 5.04 + 4.00 A
 MAX_BRAKE_V = 58.8
-PD_STAGES = ('U_PDN_PD_1','U_PDN_PD_2')
-PD_MAX_JUNCTION_C = 135.
+# 12V EXT outlet: TPS2597 limit 4.34-5.17 A (R_USBC_ILM 1.2 kOhm). Its continuous worst case is the
+# highest limit, bounded by the supply rating less the guaranteed load (20 - 14.65 = 5.35 A).
+EXT_LIMIT_MAX = 5.17
+EXT_RATING = 4.3
 POLYMER_MAX = 105.
 # Voltage rating and mounted winding temperature are different constraints.
 # Coilcraft: 20 A for 20 °C and 28 A for 40 °C self-heating at 25 °C.
@@ -39,8 +40,8 @@ WINDING_MARGIN_K = 10.
 # The assembly drawing sets a maximum resistance for this complete path.
 WINDING_STRAP_K_W = 35.
 RAW_CAPS = ('C_RAW_1','C_RAW_2','C_RAW_3','C_RAW_4')
-SERVICE_CASES = ('Orange Pi','Jetson','Normal-line current trip','Rated with USB-C off',
-                 'Brake-shed edge','Braking with USB-C off')
+SERVICE_CASES = ('Orange Pi','Jetson','Normal-line current trip','Rated with 12V EXT off',
+                 'Brake-shed edge','Braking with 12V EXT off')
 
 
 # Subtract the bulk term from the 1.016 mm TGP 5000 D5470 measurement.
@@ -49,8 +50,9 @@ CONTACT_IMPEDANCE = .41*.0254**2-.001016*.90/5
 BUCK_IMPEDANCE = CONTACT_IMPEDANCE+.001016*.90/10
 # The added spreaders use 2.2 mm 6061 and 0.10 mm of 2 W/(m K) bondline.
 SHOE_IMPEDANCE = BUCK_IMPEDANCE+.0001/2+.0022/167
+# The fifth bay_board window served the USB-C power stages, which moved to the usbpd board.
 WINDOWS = [(rect,BUCK_IMPEDANCE if i<3 else SHOE_IMPEDANCE)
-           for i,rect in enumerate(CONTACTS)]
+           for i,rect in enumerate(CONTACTS[:4])]
 
 
 def scenarios(trips):
@@ -60,8 +62,8 @@ def scenarios(trips):
         'Normal-line current trip': (42.,at_threshold,10.65,2.,at_threshold-GUARANTEED_LOAD),
         'Brake-shed edge': (trips['brake_rise_v'][1],at_threshold,10.65,2.,at_threshold-GUARANTEED_LOAD),
         'Rated at minimum pack': (30.,20.,10.65,2.,20.-GUARANTEED_LOAD),
-        'Rated with USB-C off': (42.,GUARANTEED_LOAD,10.65,2.,0.),
-        'Braking with USB-C off': (MAX_BRAKE_V,GUARANTEED_LOAD,10.65,2.,0.),
+        'Rated with 12V EXT off': (42.,GUARANTEED_LOAD,10.65,2.,0.),
+        'Braking with 12V EXT off': (MAX_BRAKE_V,GUARANTEED_LOAD,10.65,2.,0.),
     }
 
 
@@ -78,20 +80,7 @@ def load_terms(vin, current, logic, fan, usb, *, slow_miller=False, damped=False
     terms.update(U_LOGIC_EFUSE=logic**2*.0045,
                  U_FAN_EFUSE_1=fan**2*.0325,U_FAN_EFUSE_2=fan**2*.0325,
                  U_USBC_EFUSE=usb**2*.0183)
-    allocation=(usb/2,usb/2) if usb==4.3 else (0.,usb)
-    for port,amps in enumerate(allocation,1):
-        if not amps:
-            continue
-        # Bound delivery by the input allocation without taking efficiency
-        # credit. Use the hot 12 V curve model for each offered profile.
-        profiles=[]
-        for volts,current,eta in PROFILE.values():
-            current=min(current,12*amps/volts)
-            profiles.append(heat_terms(volts,current,eta,PD_MAX_JUNCTION_C,125.,0.,False))
-        bound=max(profiles,key=lambda profile:profile['package_w'])
-        terms.update({f'U_PDN_PD_{port}':bound['package_w'],
-                      f'L_PD_{port}':bound['dc_coil_w'],
-                      f'R_PD{port}_CS':bound['shunt_w']})
+    # The outlet carries only connector and copper loss on this board; D_EXT_CLAMP is reverse biased.
     return terms
 
 
@@ -122,19 +111,13 @@ def path_currents(args, damped=False):
     duty=VOUT/vin
     ripple=VOUT*(1-duty)/(FSW*L_TYP)
     rms=sqrt(load**2+ripple**2/12)
-    port=(usb/2,usb/2) if usb==4.3 else (0.,usb)
     amps={'link-to-buck':link,'buck-to-link':link,'switch-to-inductor':rms,
           'low-side-to-shunt':rms*sqrt(1-duty),'inductor-to-disconnect':load,
           'between-disconnect-fets':load,'disconnect-to-shunt':load,
-          'supply-to-logic-fuse':logic,'supply-to-usb-fuse':usb,
+          'supply-to-logic-fuse':logic,'supply-to-ext-fuse':usb,'ext-fuse-to-outlet':usb,'ext-return':usb,
           'logic-return':logic,'logic-fuse-to-xt60':logic}
-    for n,a in enumerate(port,1):
-        amps.update({f'supply-to-fan{n}-fuse':fan,f'fan{n}-return':fan,
-                     f'fan{n}-fuse-to-header':fan,f'usb-stage{n}-return':a,
-                     f'usb-fuse-to-stage{n}':a,f'stage{n}-to-shunt':4. if a else 0.,
-                     f'shunt-to-usb{n}':4. if a else 0.,
-                     f'stage{n}-sw1-to-inductor':6. if a else 0.,
-                     f'stage{n}-sw2-to-inductor':6. if a else 0.})
+    for n in (1,2):
+        amps.update({f'supply-to-fan{n}-fuse':fan,f'fan{n}-return':fan,f'fan{n}-fuse-to-header':fan})
     return amps
 
 
@@ -199,20 +182,16 @@ def evaluate(model, copper, case_args, *, slow_miller=False, damped=False):
             coverage,area=model.part_cells(ref)
             return float(temp[:model.n][coverage>0].max()),area
 
-        pd_junction={}
-        for ref in PD_STAGES:
-            pd_land,area=land_temperature(ref)
-            pd_junction[ref]=pd_land+terms.get(ref,0.)*(9+100e-6/(50*area*1e-6))
         winding=land_temperature('L_BUCK')[0]+WINDING_TO_LAND_K_W*(coil_w-bridge_w)
         temperatures[name]=temp
-        diagnostics[name]=dict(input_v=args[0],output_a=args[1],usb_input_a=args[4],
+        diagnostics[name]=dict(input_v=args[0],output_a=args[1],ext_outlet_a=args[4],
                                supply_loss_w=sum(terms[k] for k in losses(args[1],args[0])),
                                copper_loss_w=float(q_dc.sum()),board_heat_w=float(q_dc.sum())+sum(terms.values()),
                                plate_c=plate,bay_air_c=air,plate_heat_w=plate_w,
                                board_hot_c=float(max(temp[:model.n].max(),temp[-model.n:].max())),
                                ntc_c=model.ntc(temp),reservoir_land_c=land_temperature('C_BUCK_IN')[0],
                                fet_junction_c=model.junctions(temp,terms),
-                               pd_junction_c=pd_junction,inductor_winding_c=winding,
+                               inductor_winding_c=winding,
                                inductor_loss_w=coil_w,inductor_strap_w=bridge_w,
                                raw_bank_land_c=max(land_temperature(ref)[0] for ref in RAW_CAPS),
                                buck_shunt=dict(land_c=land_temperature('R_BUCK_CS')[0],
@@ -247,7 +226,7 @@ def brake_transition(model, cases, case_args, damped=False):
 
 
 def run(board,spec,q_dc,copper,trips,case_args,damped=False):
-    source_pads={'L_BUCK':{'1','2'},**{ref:{'1','2','3','12','14'} for ref in PD_STAGES}}
+    source_pads={'L_BUCK':{'1','2'}}
     model=PlateModel(board,spec,mask_impedance=WINDOWS,source_pads=source_pads,fet_jc={'Q_OVP':.9})
     # Each case uses the same pad geometry and source cell weights.
     model.part_cells = cache(model.part_cells)
@@ -257,7 +236,7 @@ def run(board,spec,q_dc,copper,trips,case_args,damped=False):
     for ref in model.fet_jc:
         rise=model.plate_only.solve(model.source({ref:1.},None))
         bare[ref]=model.junctions(rise,{r:float(r==ref) for r in model.fet_jc})[ref]
-    steady=(*SERVICE_CASES,'Rated before USB-C shed','Rated at minimum pack')
+    steady=(*SERVICE_CASES,'Rated before 12V EXT shed','Rated at minimum pack')
     def temperatures_pass(t):
         return t['board_hot_c']<=SURFACE_MAX and max(t['fet_junction_c'].values())<=FET_JUNCTION_MAX
     worst=max(steady,key=lambda k:corner[k]['board_hot_c'])
@@ -265,14 +244,13 @@ def run(board,spec,q_dc,copper,trips,case_args,damped=False):
     temp=temperatures[worst]
     checks={
         'all_steady_cases_under_board_and_fet_limit':all(temperatures_pass(corner[k]) for k in steady),
-        'computer_loads_retain_usb':all(corner[k]['ntc_c']<trips['usb_hot'][0] for k in steady[:2]),
+        'computer_loads_retain_ext':all(corner[k]['ntc_c']<trips['usb_hot'][0] for k in steady[:2]),
         'guaranteed_branches_stay_on':all(corner[k]['ntc_c']<trips['all_hot'][0] for k in SERVICE_CASES),
-        'usb_junctions_below_datasheet_limit':all(max(corner[k]['pd_junction_c'].values())<=PD_MAX_JUNCTION_C for k in steady),
         'inductor_winding_below_design_limit':all(corner[k]['inductor_winding_c']<=WINDING_MAX_C-WINDING_MARGIN_K for k in steady),
         'raw_capacitors_within_rating':all(corner[k]['raw_bank_land_c']<=POLYMER_MAX for k in steady),
         'buck_shunt_within_rating':all(d['loss_w']<=3*min(1.,(170-d['land_c'])/100)
                                        for d in (corner[k]['buck_shunt'] for k in steady)),
-        'brake_after_shed_under_temperature_limit':temperatures_pass(corner['Braking with USB-C off']),
+        'brake_after_shed_under_temperature_limit':temperatures_pass(corner['Braking with 12V EXT off']),
         'brake_comparator_trips_before_58v8':trips['brake_rise_v'][1]<MAX_BRAKE_V,
     }
     if damped:

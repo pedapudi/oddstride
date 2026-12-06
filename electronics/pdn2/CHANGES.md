@@ -12,7 +12,7 @@ The fan PWM transistors, USB-C bootstrap capacitors and USB-C cutoff trim now us
 
 ## 12 V load budget
 
-The supply is rated 240 W at 12 V. D84 guarantees 14.65 A for the computers and daisy-chained fans (16.63 A before the 45 W Jetson cap). The USB-C fast-charge branch can supply 45 W while the other loads leave enough headroom. A comparator senses total current across the 1 mΩ output shunt and sheds USB-C within the supply rating.
+The supply is rated 240 W at 12 V. D84 guarantees 14.65 A for the computers and daisy-chained fans (16.63 A before the 45 W Jetson cap). The 12V EXT outlet (formerly the USB-C fast-charge branch) is limited to 4.34–5.17 A and rated 4.3 A; it uses headroom the other loads leave. A comparator senses total current across the 1 mΩ output shunt and sheds the outlet within the supply rating.
 
 <!-- 12V-BUDGET START -->
 | Load | A |
@@ -143,3 +143,14 @@ Owner: "orin nano / orin nx. cap at 45W." The logic board's Orin eFuse maximum f
 The owner's 39 W assumes 3.75 A of Jetson load. The guarantee has to hold at the eFuse maximum (5.04 A), so the shed falls by 23.8 W, not 39 W. The 20 A converter rating, the brake shed and the thermostats are unchanged. The D84 load constants in `bay_thermal.py` and `d84_thermal.py` now use 10.65 A of computer load and a 14.65 A guaranteed load. The mounted thermal solve was not rerun.
 
 KiCad DRC with parity: before, 0 errors, 0 unconnected and 0 parity, with 36 warnings; after, the same. [DRC](../tools/out/pdn2/total-trip-45w/)
+
+## 12V EXT outlet replaces the USB-C PD section (2026-12-05)
+
+Owner: "it's meant for small computers. how about this: can this circuit be replaced with extensibility in mind? can a through hole XT30 (or XT60) footprint be added in this place?"
+
+`layout/pdn2/ext_outlet.py` patches the board from `layout/pdn2/ref-before-ext/`. It removes 88 parts: 87 move with their copper to the optional usbpd board (`../usbpd/`), and R_USBC_ILM2 is dropped. It adds J_PDN_EXT_XT30 (Amass XT30PW-F, C2913282, silk "12V EXT", + and −) and D_EXT_CLAMP (B5819W, C8598, Basic) on the outlet.
+
+- U_USBC_EFUSE (TPS25970A) stays. R_USBC_ILM is 1.2 kΩ, so I_LIM = 5747/R gives 4.34–5.17 A at the datasheet corners (4.79 A nominal). The physical bound is 20 − 14.65 = 5.35 A. The outlet rating is 4.3 A (about 52 W). Worst-case continuous current is 5.17 A.
+- The shed rule is unchanged: 14.65 A guaranteed, shed at 14.75–16.17 A. Its 7.04 A hysteresis exceeds 5.17 A.
+- U_USB_IOX stays: P2 is the 12V EXT off request (Q_USB_SEQUENCE_OFF, P28) and P3 the LTC4368 fault input. P0, P1 and P4–P7 are unconnected and driven low by firmware. The port enable and fast-charge off functions went with the PD ports.
+- `verify.py` replaces the PD offer, heartbeat and CC checks with outlet checks. The thermal models (`bay_thermal.py`, `d84_thermal.py`) use the 35 °C design inlet (D92), the outlet at 4.3 A in the computer cases and at 5.17 A in the rated case.
