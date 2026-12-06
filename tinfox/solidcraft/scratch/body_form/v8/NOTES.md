@@ -50,7 +50,7 @@ Generators: `gen_v8.py`, `asm_v8.py`, `build_v8.sh`, `render_v8.sh`. Checks: `ga
   - The pan screws carry only the pan's own inertia: 1.3 N each at 3 g.
   - Pan bending, bounded with all the weight entering at the tab lands and none through the band flanges: 52 MPa at rest and 157 MPa at 3 g, against a 193 MPa yield. The tab at its lower bend sees 93 MPa at 3 g.
 - **Pan tabs:** two standard 45° air bends with a 1t inside radius (`joggle.py`, `pan3b.json`).
-  - Every flat between or beyond the bends is at least 4t (12.7 mm), the air-bend minimum for 1/8" 5052 in a 6–8t V-die. The ramp straight is 15.6 mm and the land is 18.25 mm.
+  - Every flat between or beyond the bends is at least 4t (12.7 mm), the air-bend minimum for 1/8" 5052 in a 6–8t V-die. The ramp straight is 15.6 mm and the land is 18.25 mm. Checked against a published US shop limit: SendCutSend's bending table gives a minimum formed flange of 0.476" (12.1 mm) at 90° for 0.125" 5052 (sendcutsend.com/bending-calculator, read 2026-12-06), and both flats exceed it at the gentler 45°.
   - The land runs from X 127.2 to the plate's outer face at 145.45. It starts where the M4 hole's edge is 2t + R (9.5 mm) from the upper bend, so the hole does not distort. The hole is 4.2 mm from the tab end.
   - The turned breakout's fuse holders F_X30_6 and F_X30_3 hang to Z −55.95. The ramp starts at X 109.5 and clears them by 3.11 mm.
   - The ramp passes under the floor foot. The frame bottom is one flat face at Z −46 from X 118.78 to 145.45 (|Y| ≤ 24, ray-checked), so the land sits fully on it.
