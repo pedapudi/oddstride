@@ -1,0 +1,824 @@
+{
+  "board_sha256": "4aa0dc756fd715c620b5c0877454c2618ec87bbc6a677531d0cf44f2b067f88e",
+  "ambient_c": 35.0,
+  "plate_to_ambient_k_w": 1.478,
+  "plate_face_to_mean_air_k_w": 1.2164511537651943,
+  "face_h_w_m2k": 6.852960553226402,
+  "air_rise_k_w": 0.2615488462348056,
+  "airflow_m3_s": 0.00168,
+  "contacts": [
+    [
+      [
+        31.5,
+        53.0,
+        53.6,
+        69.5
+      ],
+      0.00017307559999999998
+    ],
+    [
+      [
+        40.2,
+        45.0,
+        53.6,
+        53.0
+      ],
+      0.00017307559999999998
+    ],
+    [
+      [
+        53.2,
+        40.0,
+        83.0,
+        62.35
+      ],
+      0.00017307559999999998
+    ],
+    [
+      [
+        95.7,
+        51.0,
+        119.4,
+        63.0
+      ],
+      0.00023624925269461074
+    ]
+  ],
+  "winding_strap_k_w": 35.0,
+  "buck_shunt_ohm": 0.005,
+  "fet_junction_to_plate_k_w": {
+    "Q_BUCK_HS": 9.845956876088799,
+    "Q_BUCK_LS": 7.565284417896191,
+    "Q_OVP": 8.9463253728825,
+    "Q_OVP_FWD": 7.9096950647212
+  },
+  "thresholds": {
+    "trip_a": [
+      14.747146259838736,
+      16.170834681818693
+    ],
+    "rearm_a": [
+      5.890829426465712,
+      8.426672112847218
+    ],
+    "min_hysteresis_a": 7.0397913601241555,
+    "usb_hysteresis_c": 7.160396563367872,
+    "all_hysteresis_c": 6.709534921884686,
+    "usb_hot": [
+      75.37951090923022,
+      83.66548892404768
+    ],
+    "usb_cool": [
+      66.37507768560087,
+      75.1376491632422
+    ],
+    "all_hot": [
+      88.83385234941036,
+      97.68440013888767
+    ],
+    "all_cool": [
+      79.2152499137234,
+      88.68223330812697
+    ],
+    "brake_rise_v": [
+      42.9377255155185,
+      46.62749545015651
+    ],
+    "brake_fall_v": [
+      42.219238749613595,
+      45.98280842113724
+    ],
+    "brake_hysteresis_min_v": 0.44922947072573294
+  },
+  "cases": {
+    "Orange Pi": {
+      "input_v": 42.0,
+      "output_a": 8.6,
+      "ext_outlet_a": 4.3,
+      "supply_loss_w": 3.816224465288566,
+      "copper_loss_w": 0.2710917809211959,
+      "board_heat_w": 5.466257097949775,
+      "plate_c": 42.2357435516306,
+      "bay_air_c": 36.42969324434193,
+      "plate_heat_w": 4.772941595306477,
+      "board_hot_c": 53.25665802184196,
+      "ntc_c": 49.015206712851906,
+      "reservoir_land_c": 49.317859054943284,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 55.07541978857555,
+        "Q_BUCK_LS": 48.57385841906136,
+        "Q_OVP": 45.79250671114946,
+        "Q_OVP_FWD": 46.728007542263235
+      },
+      "inductor_winding_c": 56.44015103667373,
+      "inductor_loss_w": 0.9882416877717004,
+      "inductor_strap_w": 0.40584021385837543,
+      "raw_bank_land_c": 47.814715105988746,
+      "buck_shunt": {
+        "land_c": 47.22084182844305,
+        "loss_w": 0.3032158865647099
+      },
+      "reservoir_rms_a": 1.1391701092698825,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 52.78801846489627,
+          "loss_w": 0.288350837111149
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 52.39502166636134,
+          "loss_w": 0.288350837111149
+        }
+      }
+    },
+    "Jetson": {
+      "input_v": 42.0,
+      "output_a": 12.6,
+      "ext_outlet_a": 4.3,
+      "supply_loss_w": 6.008007374727952,
+      "copper_loss_w": 0.4937062948603738,
+      "board_heat_w": 8.777471418637145,
+      "plate_c": 46.59704378102947,
+      "bay_air_c": 37.295737490135004,
+      "plate_heat_w": 7.64626369615655,
+      "board_hot_c": 66.88833768688586,
+      "ntc_c": 57.13339781483424,
+      "reservoir_land_c": 59.87827546358897,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 66.22481193079548,
+        "Q_BUCK_LS": 57.32120085918873,
+        "Q_OVP": 52.90635933789786,
+        "Q_OVP_FWD": 54.76825618121784
+      },
+      "inductor_winding_c": 65.7765005429331,
+      "inductor_loss_w": 1.3260831917717004,
+      "inductor_strap_w": 0.5479844789115325,
+      "raw_bank_land_c": 56.7624645547963,
+      "buck_shunt": {
+        "land_c": 55.37725807643102,
+        "loss_w": 0.6060730294218528
+      },
+      "reservoir_rms_a": 1.6220482703883214,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 66.88833768688586,
+          "loss_w": 0.5846172194245773
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 66.08639962812293,
+          "loss_w": 0.5846172194245773
+        }
+      }
+    },
+    "Rated before 12V EXT shed": {
+      "input_v": 42.0,
+      "output_a": 20.0,
+      "ext_outlet_a": 5.17,
+      "supply_loss_w": 12.081394252847959,
+      "copper_loss_w": 1.568920162160326,
+      "board_heat_w": 18.542109863146457,
+      "plate_c": 59.38573673978329,
+      "bay_air_c": 39.84966738287119,
+      "plate_heat_w": 16.05988806369359,
+      "board_hot_c": 108.10465450033713,
+      "ntc_c": 80.318126215141,
+      "reservoir_land_c": 91.02712778475913,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 97.19027393747929,
+        "Q_BUCK_LS": 83.03758036030743,
+        "Q_OVP": 73.90509673336221,
+        "Q_OVP_FWD": 78.69802077274556
+      },
+      "inductor_winding_c": 92.96619430562801,
+      "inductor_loss_w": 2.2871785269717004,
+      "inductor_strap_w": 0.9594416447384205,
+      "raw_bank_land_c": 83.09926386759126,
+      "buck_shunt": {
+        "land_c": 78.97699940478084,
+        "loss_w": 1.4676444579932815
+      },
+      "reservoir_rms_a": 2.534584524517007,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 108.10465450033713,
+          "loss_w": 1.4274391777888689
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 106.1802946646537,
+          "loss_w": 1.4274391777888689
+        }
+      }
+    },
+    "58.8 V brake upper bound": {
+      "input_v": 58.8,
+      "output_a": 20.0,
+      "ext_outlet_a": 5.17,
+      "supply_loss_w": 12.794859127911302,
+      "copper_loss_w": 1.5717852483680386,
+      "board_heat_w": 20.9775863486996,
+      "plate_c": 62.487110149980445,
+      "bay_air_c": 40.48666342571169,
+      "plate_heat_w": 18.085762559202905,
+      "board_hot_c": 135.37624738569576,
+      "ntc_c": 86.4889808325948,
+      "reservoir_land_c": 108.93096131804592,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 104.50174972607114,
+        "Q_BUCK_LS": 89.17579810315671,
+        "Q_OVP": 77.12482693281605,
+        "Q_OVP_FWD": 82.02492243549176
+      },
+      "inductor_winding_c": 96.46629913603013,
+      "inductor_loss_w": 2.2977104551215968,
+      "inductor_strap_w": 0.9708339710299911,
+      "raw_bank_land_c": 96.79700858536984,
+      "buck_shunt": {
+        "land_c": 85.08476822658243,
+        "loss_w": 1.645895580927694
+      },
+      "reservoir_rms_a": 3.15886895319813,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 135.37624738569576,
+          "loss_w": 2.217212270705045
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 132.28559449775483,
+          "loss_w": 2.217212270705045
+        }
+      }
+    },
+    "Normal-line current trip": {
+      "input_v": 42.0,
+      "output_a": 16.170834681818693,
+      "ext_outlet_a": 1.5208346818186929,
+      "supply_loss_w": 8.611512480031694,
+      "copper_loss_w": 1.1592140571416019,
+      "board_heat_w": 13.086089837748245,
+      "plate_c": 52.218345144448044,
+      "bay_air_c": 38.422651629783445,
+      "plate_heat_w": 11.340935045061022,
+      "board_hot_c": 85.0460919489473,
+      "ntc_c": 67.41335368441437,
+      "reservoir_land_c": 73.75196057889812,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 79.89895061812199,
+        "Q_BUCK_LS": 68.5485763172215,
+        "Q_OVP": 61.55463500036812,
+        "Q_OVP_FWD": 65.14263207305792
+      },
+      "inductor_winding_c": 77.60560524584824,
+      "inductor_loss_w": 1.7353809399717481,
+      "inductor_strap_w": 0.7253502886114342,
+      "raw_bank_land_c": 68.46307663287212,
+      "buck_shunt": {
+        "land_c": 65.67735493858825,
+        "loss_w": 0.9729869376601039
+      },
+      "reservoir_rms_a": 2.0606754453787675,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 85.0460919489473,
+          "loss_w": 0.9435463673017475
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 83.7886335832039,
+          "loss_w": 0.9435463673017475
+        }
+      }
+    },
+    "Brake-shed edge": {
+      "input_v": 46.62749545015651,
+      "output_a": 16.170834681818693,
+      "ext_outlet_a": 1.5208346818186929,
+      "supply_loss_w": 8.77490810408766,
+      "copper_loss_w": 1.158756406413127,
+      "board_heat_w": 13.47102817801333,
+      "plate_c": 52.7155163795049,
+      "bay_air_c": 38.523331893083856,
+      "plate_heat_w": 11.66687577071335,
+      "board_hot_c": 88.52443862008587,
+      "ntc_c": 68.42735301478533,
+      "reservoir_land_c": 76.07991960216488,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 81.18799963591981,
+        "Q_BUCK_LS": 69.66640071651221,
+        "Q_OVP": 62.07395377891463,
+        "Q_OVP_FWD": 65.70247168059034
+      },
+      "inductor_winding_c": 78.2029271163326,
+      "inductor_loss_w": 1.7389101860984213,
+      "inductor_strap_w": 0.7282117353379346,
+      "raw_bank_land_c": 70.28533702073413,
+      "buck_shunt": {
+        "land_c": 66.74971965724691,
+        "loss_w": 1.0149015310439196
+      },
+      "reservoir_rms_a": 2.1638380181709547,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 88.52443862008587,
+          "loss_w": 1.0403837220855816
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 87.12251809722953,
+          "loss_w": 1.0403837220855816
+        }
+      }
+    },
+    "Rated at minimum pack": {
+      "input_v": 30.0,
+      "output_a": 20.0,
+      "ext_outlet_a": 5.35,
+      "supply_loss_w": 11.832709916236578,
+      "copper_loss_w": 1.6009433673891156,
+      "board_heat_w": 17.81240795636166,
+      "plate_c": 58.44038288217729,
+      "bay_air_c": 39.65881467745325,
+      "plate_heat_w": 15.439640263426094,
+      "board_hot_c": 100.25967396389052,
+      "ntc_c": 79.831011659057,
+      "reservoir_land_c": 85.9500729044053,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 98.65155343727025,
+        "Q_BUCK_LS": 79.98900117665707,
+        "Q_OVP": 73.02009961965275,
+        "Q_OVP_FWD": 77.613957939763
+      },
+      "inductor_winding_c": 91.7183229645001,
+      "inductor_loss_w": 2.2743466534312318,
+      "inductor_strap_w": 0.9507982880663666,
+      "raw_bank_land_c": 79.1411314788206,
+      "buck_shunt": {
+        "land_c": 75.58308471338844,
+        "loss_w": 1.2231587408304498
+      },
+      "reservoir_rms_a": 2.318044311794253,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 100.25967396389052,
+          "loss_w": 1.1939537996663439
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 98.70602873849212,
+          "loss_w": 1.1939537996663439
+        }
+      }
+    },
+    "Rated with 12V EXT off": {
+      "input_v": 42.0,
+      "output_a": 14.65,
+      "ext_outlet_a": 0.0,
+      "supply_loss_w": 7.428066431337066,
+      "copper_loss_w": 1.041232321250014,
+      "board_heat_w": 11.360042460667886,
+      "plate_c": 49.94243791030754,
+      "bay_air_c": 37.97120598100457,
+      "plate_heat_w": 9.84111190762842,
+      "board_hot_c": 77.39727501025953,
+      "ntc_c": 63.16878212136792,
+      "reservoir_land_c": 68.06027346460549,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 74.12391293563546,
+        "Q_BUCK_LS": 63.77957686688077,
+        "Q_OVP": 57.88863550422359,
+        "Q_OVP_FWD": 60.83795449813576
+      },
+      "inductor_winding_c": 72.59241888789525,
+      "inductor_loss_w": 1.5486382745217004,
+      "inductor_strap_w": 0.6471423136453632,
+      "raw_bank_land_c": 63.66073370266396,
+      "buck_shunt": {
+        "land_c": 61.32282420174956,
+        "loss_w": 0.8055819579932815
+      },
+      "reservoir_rms_a": 1.8733341782545914,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 77.39727501025953,
+          "loss_w": 0.779784445627214
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 76.36650372916219,
+          "loss_w": 0.779784445627214
+        }
+      }
+    },
+    "Braking with 12V EXT off": {
+      "input_v": 58.8,
+      "output_a": 14.65,
+      "ext_outlet_a": 0.0,
+      "supply_loss_w": 8.109267893374938,
+      "copper_loss_w": 1.044698972597402,
+      "board_heat_w": 13.00094625780272,
+      "plate_c": 52.05441291135736,
+      "bay_air_c": 38.40038245704358,
+      "plate_heat_w": 11.224479024243083,
+      "board_hot_c": 92.68089100740828,
+      "ntc_c": 68.04948471128729,
+      "reservoir_land_c": 78.29767312829591,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 81.08063776175922,
+        "Q_BUCK_LS": 68.05450372963328,
+        "Q_OVP": 60.08065227104801,
+        "Q_OVP_FWD": 63.15647035894957
+      },
+      "inductor_winding_c": 75.04402771874784,
+      "inductor_loss_w": 1.559170202671597,
+      "inductor_strap_w": 0.6568461373540139,
+      "raw_bank_land_c": 71.62785872997854,
+      "buck_shunt": {
+        "land_c": 65.28391439286628,
+        "loss_w": 0.9081687952134084
+      },
+      "reservoir_rms_a": 2.3282139161427424,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 92.68089100740828,
+          "loss_w": 1.204452884737065
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 91.0279317406117,
+          "loss_w": 1.204452884737065
+        }
+      }
+    }
+  },
+  "max_miller_charge_cases": {
+    "Orange Pi": {
+      "input_v": 42.0,
+      "output_a": 8.6,
+      "ext_outlet_a": 4.3,
+      "supply_loss_w": 4.048594991230787,
+      "copper_loss_w": 0.2710917809211959,
+      "board_heat_w": 5.698627623891996,
+      "plate_c": 42.54757469102235,
+      "bay_air_c": 36.49046948197409,
+      "plate_heat_w": 4.9793246473388795,
+      "board_hot_c": 55.46529270708649,
+      "ntc_c": 50.2829822048421,
+      "reservoir_land_c": 49.7555017319219,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 57.65209796062564,
+        "Q_BUCK_LS": 49.45169922528202,
+        "Q_OVP": 46.102486689006014,
+        "Q_OVP_FWD": 47.04529406999342
+      },
+      "inductor_winding_c": 56.76457240068979,
+      "inductor_loss_w": 0.9882416877717004,
+      "inductor_strap_w": 0.40619993456192693,
+      "raw_bank_land_c": 48.23820555345691,
+      "buck_shunt": {
+        "land_c": 47.667762633172934,
+        "loss_w": 0.3032158865647099
+      },
+      "reservoir_rms_a": 1.1391701092698825,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 53.22899797140712,
+          "loss_w": 0.288350837111149
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 52.84049441846787,
+          "loss_w": 0.288350837111149
+        }
+      }
+    },
+    "Jetson": {
+      "input_v": 42.0,
+      "output_a": 12.6,
+      "ext_outlet_a": 4.3,
+      "supply_loss_w": 6.343987853395174,
+      "copper_loss_w": 0.4937062948603738,
+      "board_heat_w": 9.113451897304367,
+      "plate_c": 47.047915092736666,
+      "bay_air_c": 37.38361281276635,
+      "plate_heat_w": 7.944669421660917,
+      "board_hot_c": 67.52594241249203,
+      "ntc_c": 58.96645268453821,
+      "reservoir_land_c": 60.51105552447777,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 69.95038669378567,
+        "Q_BUCK_LS": 58.590455864599754,
+        "Q_OVP": 53.354554086847784,
+        "Q_OVP_FWD": 55.225182421160035
+      },
+      "inductor_winding_c": 66.24557584527479,
+      "inductor_loss_w": 1.3260831917717004,
+      "inductor_strap_w": 0.5485045929296601,
+      "raw_bank_land_c": 57.374782149191276,
+      "buck_shunt": {
+        "land_c": 56.023453224628106,
+        "loss_w": 0.6060730294218528
+      },
+      "reservoir_rms_a": 1.6220482703883214,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 67.52594241249203,
+          "loss_w": 0.5846172194245773
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 66.73050106065676,
+          "loss_w": 0.5846172194245773
+        }
+      }
+    },
+    "Rated before 12V EXT shed": {
+      "input_v": 42.0,
+      "output_a": 20.0,
+      "ext_outlet_a": 5.17,
+      "supply_loss_w": 12.609053144056436,
+      "copper_loss_w": 1.568920162160326,
+      "board_heat_w": 19.069768754354936,
+      "plate_c": 60.093832002850235,
+      "bay_air_c": 39.98767598233317,
+      "plate_heat_w": 16.528535458080732,
+      "board_hot_c": 109.10601618118869,
+      "ntc_c": 83.19694771786355,
+      "reservoir_land_c": 92.02279757312022,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 103.04130674733624,
+        "Q_BUCK_LS": 84.59332218318804,
+        "Q_OVP": 74.60899009776625,
+        "Q_OVP_FWD": 79.41447566801548
+      },
+      "inductor_winding_c": 93.70267725089113,
+      "inductor_loss_w": 2.2871785269717004,
+      "inductor_strap_w": 0.9602527213725977,
+      "raw_bank_land_c": 84.0609118700909,
+      "buck_shunt": {
+        "land_c": 79.99185247342663,
+        "loss_w": 1.4676444579932815
+      },
+      "reservoir_rms_a": 2.534584524517007,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 109.10601618118869,
+          "loss_w": 1.4274391777888689
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 107.19185947770417,
+          "loss_w": 1.4274391777888689
+        }
+      }
+    },
+    "58.8 V brake upper bound": {
+      "input_v": 58.8,
+      "output_a": 20.0,
+      "ext_outlet_a": 5.17,
+      "supply_loss_w": 13.709708056140773,
+      "copper_loss_w": 1.5717852483680386,
+      "board_heat_w": 21.892435276929067,
+      "plate_c": 63.71479764262173,
+      "bay_air_c": 40.72594116171786,
+      "plate_heat_w": 18.898298067584623,
+      "board_hot_c": 137.1123968510009,
+      "ntc_c": 91.48024880613266,
+      "reservoir_land_c": 110.6539735903215,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 114.6462038503254,
+        "Q_BUCK_LS": 91.87312552380689,
+        "Q_OVP": 78.34522922109623,
+        "Q_OVP_FWD": 83.26910235675702
+      },
+      "inductor_winding_c": 97.74320486766388,
+      "inductor_loss_w": 2.2977104551215968,
+      "inductor_strap_w": 0.9722402064297754,
+      "raw_bank_land_c": 98.46430292786457,
+      "buck_shunt": {
+        "land_c": 86.84430890283359,
+        "loss_w": 1.645895580927694
+      },
+      "reservoir_rms_a": 3.15886895319813,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 137.1123968510009,
+          "loss_w": 2.217212270705045
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 134.03943403735335,
+          "loss_w": 2.217212270705045
+        }
+      }
+    },
+    "Normal-line current trip": {
+      "input_v": 42.0,
+      "output_a": 16.170834681818693,
+      "ext_outlet_a": 1.5208346818186929,
+      "supply_loss_w": 9.039986461841925,
+      "copper_loss_w": 1.1592140571416019,
+      "board_heat_w": 13.514563819558477,
+      "plate_c": 52.7933387820252,
+      "bay_air_c": 38.53471853246276,
+      "plate_heat_w": 11.721490181590891,
+      "board_hot_c": 85.85922565504434,
+      "ntc_c": 69.7510382035432,
+      "reservoir_land_c": 74.56047230245008,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 84.65015510369574,
+        "Q_BUCK_LS": 69.89106448973247,
+        "Q_OVP": 62.126140433887656,
+        "Q_OVP_FWD": 65.72534752624072
+      },
+      "inductor_winding_c": 78.2038143296258,
+      "inductor_loss_w": 1.7353809399717481,
+      "inductor_strap_w": 0.7260135870743026,
+      "raw_bank_land_c": 69.24396180329721,
+      "buck_shunt": {
+        "land_c": 66.50144396155135,
+        "loss_w": 0.9729869376601039
+      },
+      "reservoir_rms_a": 2.0606754453787675,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 85.85922565504434,
+          "loss_w": 0.9435463673017475
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 84.61005250296616,
+          "loss_w": 0.9435463673017475
+        }
+      }
+    },
+    "Brake-shed edge": {
+      "input_v": 46.62749545015651,
+      "output_a": 16.170834681818693,
+      "ext_outlet_a": 1.5208346818186929,
+      "supply_loss_w": 9.281210953953261,
+      "copper_loss_w": 1.158756406413127,
+      "board_heat_w": 13.977331027878932,
+      "plate_c": 53.394952458453595,
+      "bay_air_c": 38.65575478386708,
+      "plate_heat_w": 12.116555304888191,
+      "board_hot_c": 89.48527156212474,
+      "ntc_c": 71.18965819666565,
+      "reservoir_land_c": 77.03529102322715,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 86.80222028254141,
+        "Q_BUCK_LS": 71.26534050169303,
+        "Q_OVP": 62.749269605944086,
+        "Q_OVP_FWD": 66.39103512417712
+      },
+      "inductor_winding_c": 78.90960192501535,
+      "inductor_loss_w": 1.7389101860984213,
+      "inductor_strap_w": 0.7289899847589075,
+      "raw_bank_land_c": 71.20806364094969,
+      "buck_shunt": {
+        "land_c": 67.72349794110883,
+        "loss_w": 1.0149015310439196
+      },
+      "reservoir_rms_a": 2.1638380181709547,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 89.48527156212474,
+          "loss_w": 1.0403837220855816
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 88.09314121371757,
+          "loss_w": 1.0403837220855816
+        }
+      }
+    },
+    "Rated at minimum pack": {
+      "input_v": 30.0,
+      "output_a": 20.0,
+      "ext_outlet_a": 5.35,
+      "supply_loss_w": 12.142785599779863,
+      "copper_loss_w": 1.6009433673891156,
+      "board_heat_w": 18.12248363990495,
+      "plate_c": 58.85649103738612,
+      "bay_air_c": 39.73991462203077,
+      "plate_heat_w": 15.71503825996559,
+      "board_hot_c": 100.84811798326331,
+      "ntc_c": 81.52273404784435,
+      "reservoir_land_c": 86.53517211346708,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 102.08987837467885,
+        "Q_BUCK_LS": 81.1603938696689,
+        "Q_OVP": 73.43373758085986,
+        "Q_OVP_FWD": 78.03497691559309
+      },
+      "inductor_winding_c": 92.15123154302732,
+      "inductor_loss_w": 2.2743466534312318,
+      "inductor_strap_w": 0.9512783001611772,
+      "raw_bank_land_c": 79.7062380595178,
+      "buck_shunt": {
+        "land_c": 76.17945681416235,
+        "loss_w": 1.2231587408304498
+      },
+      "reservoir_rms_a": 2.318044311794253,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 100.84811798326331,
+          "loss_w": 1.1939537996663439
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 99.3004685546271,
+          "loss_w": 1.1939537996663439
+        }
+      }
+    },
+    "Rated with 12V EXT off": {
+      "input_v": 42.0,
+      "output_a": 14.65,
+      "ext_outlet_a": 0.0,
+      "supply_loss_w": 7.8171470107758525,
+      "copper_loss_w": 1.041232321250014,
+      "board_heat_w": 11.749123040106673,
+      "plate_c": 50.464567229026066,
+      "bay_air_c": 38.072969568842055,
+      "plate_heat_w": 10.186679199487724,
+      "board_hot_c": 78.13565004516731,
+      "ntc_c": 65.29154233325411,
+      "reservoir_land_c": 68.79445145727459,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 78.43829669013047,
+        "Q_BUCK_LS": 65.11792661513685,
+        "Q_OVP": 58.40759732076597,
+        "Q_OVP_FWD": 61.36709569680312
+      },
+      "inductor_winding_c": 73.1356292488722,
+      "inductor_loss_w": 1.5486382745217004,
+      "inductor_strap_w": 0.6477446291384609,
+      "raw_bank_land_c": 64.36982509899948,
+      "buck_shunt": {
+        "land_c": 62.071147333727076,
+        "loss_w": 0.8055819579932815
+      },
+      "reservoir_rms_a": 1.8733341782545914,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 78.13565004516731,
+          "loss_w": 0.779784445627214
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 77.11240224374444,
+          "loss_w": 0.779784445627214
+        }
+      }
+    },
+    "Braking with 12V EXT off": {
+      "input_v": 58.8,
+      "output_a": 14.65,
+      "ext_outlet_a": 0.0,
+      "supply_loss_w": 8.777143700172777,
+      "copper_loss_w": 1.044698972597402,
+      "board_heat_w": 13.66882206460056,
+      "plate_c": 52.95067291873506,
+      "bay_air_c": 38.57506458644589,
+      "plate_heat_w": 11.817661804949065,
+      "board_hot_c": 93.94834819396273,
+      "ntc_c": 71.69330609056007,
+      "reservoir_land_c": 79.55684268542298,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 88.48648731500717,
+        "Q_BUCK_LS": 70.57758093563679,
+        "Q_OVP": 60.97147715757308,
+        "Q_OVP_FWD": 64.06477048588805
+      },
+      "inductor_winding_c": 75.97621897040966,
+      "inductor_loss_w": 1.559170202671597,
+      "inductor_strap_w": 0.65787274433356,
+      "raw_bank_land_c": 72.84504897679975,
+      "buck_shunt": {
+        "land_c": 66.56844807919113,
+        "loss_w": 0.9081687952134084
+      },
+      "reservoir_rms_a": 2.3282139161427424,
+      "damper": {
+        "R_BUCK_DAMP_1": {
+          "land_c": 93.94834819396273,
+          "loss_w": 1.204452884737065
+        },
+        "R_BUCK_DAMP_2": {
+          "land_c": 92.30830337508907,
+          "loss_w": 1.204452884737065
+        }
+      }
+    }
+  },
+  "brake_transition": {
+    "upper_initial_fet_c": 89.12285644059806,
+    "drain_land_heat_capacity_j_k": 0.0054328688168702914,
+    "added_power_w": 7.915104249050135,
+    "allowed_cutoff_us": 24625.80508723493
+  },
+  "checks": {
+    "all_steady_cases_under_board_and_fet_limit": true,
+    "computer_loads_retain_ext": true,
+    "guaranteed_branches_stay_on": true,
+    "inductor_winding_below_design_limit": true,
+    "raw_capacitors_within_rating": true,
+    "buck_shunt_within_rating": true,
+    "brake_after_shed_under_temperature_limit": true,
+    "brake_comparator_trips_before_58v8": true,
+    "input_reservoir_within_rating": true,
+    "input_damper_within_rating": true,
+    "positive_braking_cutoff_time_budget": true
+  },
+  "limits": {
+    "laminate_tg_c": 155.0,
+    "board_surface_c": 130.0,
+    "fet_junction_c": 125.0
+  },
+  "damped_input": true
+}

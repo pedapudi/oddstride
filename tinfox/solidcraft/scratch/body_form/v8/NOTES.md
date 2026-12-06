@@ -24,7 +24,7 @@ Generators: `gen_v8.py`, `asm_v8.py`, `build_v8.sh`, `render_v8.sh`. Checks: `ga
 - **Board box:** two folded 5052 plates.
 - **Cooling** (`cooling2.py`, VARIANT `fix_noopi`, 35 °C basis, two NF-A6x25):
   - The logic, core and pdn2 boards all reach their ratings at the same outside air, 47.8 °C: a 12.8 K margin.
-  - The pdn2 component side is checked per part (`pdn2_face.py`). The hottest part, the damper resistor, reaches 119.9 °C against 122.4 at 45.3 °C.
+  - **pdn2 component side:** re-run of the full board model on the current board (`4aa0…`) with the hat conditions: face film 6.85 W/m²K, plate 1.48 K/W (`electronics/tools/out/pdn2/ext-work/thermal-hat/`). Every rated part is within its limit up to 48.0 °C outside air. The limit is set by the input capacitor C_BUCK_IN: 104.8 °C against 105 at 47.8 °C. Next come R_BUCK_DAMP_1 (48.3 °C) and the C_RAW bank, inductor and Q_BUCK_HS (55.9–57.0 °C). This closes the old-board caveat.
   - Gross vent area: inlet 13,173 mm², exhaust 9,009 mm².
   - The hat fin inlet is 1,124 mm².
   - The deck window under pdn2 must stay open.

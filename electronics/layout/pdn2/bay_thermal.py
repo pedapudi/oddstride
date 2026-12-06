@@ -263,6 +263,7 @@ def run(board,spec,q_dc,copper,trips,case_args,damped=False):
     result=dict(board_sha256=hashfile(board.path),ambient_c=AMBIENT,
                 plate_to_ambient_k_w=PLATE_TO_INLET_K_W,
                 plate_face_to_mean_air_k_w=PLATE_TO_BAY_AIR_K_W,
+                face_h_w_m2k=spec['thermal']['h_w_m2k'],
                 air_rise_k_w=AIR_RISE_K_W,airflow_m3_s=BAY_AIRFLOW,
                 contacts=WINDOWS,winding_strap_k_w=WINDING_STRAP_K_W,buck_shunt_ohm=BUCK_SHUNT_OHM,
                 fet_junction_to_plate_k_w=bare,thresholds=trips,
@@ -289,6 +290,21 @@ if __name__=='__main__':
     if parts is not None:
         index=sys.argv.index('--parts')
         del sys.argv[index:index+2]
+
+    def option(name):
+        if name not in sys.argv:
+            return None
+        index=sys.argv.index(name)
+        value=float(sys.argv[index+1])
+        del sys.argv[index:index+2]
+        return value
+    # Mount boundary conditions: component-face film coefficient to bay air (W/m2K)
+    # and plate-to-inlet resistance (K/W). Defaults: the spec h and 1.9 K/W.
+    face_h=option('--face-h')
+    plate_k_w=option('--plate-k-w')
+    if plate_k_w is not None:
+        PLATE_TO_INLET_K_W=plate_k_w
+        PLATE_TO_BAY_AIR_K_W=PLATE_TO_INLET_K_W-AIR_RISE_K_W
     resistors=thermal.resistor_values(parts)
     trips=thresholds(resistors,stop_divider_tolerance=PRECISION_STOP_DIVIDER_TOL) | brake_thresholds(resistors)
     case_args=scenarios(trips)
@@ -310,7 +326,8 @@ if __name__=='__main__':
         post.Network.solve=copper.solve
         copper_only,_=ambient_solver(board,dict(spec,thermal=dict(spec['thermal'],sources=[])),q,[])
         copper_only['pass']=copper_only['peak_rise_c']<=20
-        return run(board,spec,q,copper.maps,trips,case_args,damped)
+        mount=spec if face_h is None else dict(spec,thermal=dict(spec['thermal'],h_w_m2k=face_h))
+        return run(board,mount,q,copper.maps,trips,case_args,damped)
 
     post.thermal_check=check
     status=post.main()
