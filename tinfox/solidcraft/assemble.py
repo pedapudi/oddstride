@@ -12,6 +12,8 @@
   TINFOX_ASM_TAG=x ./assemble.py ...   write to build/asm_D_x/ (private output)
   ./assemble.py --lite all      same without bearings, spacers and sleeves -> build/asm_lite_D/
                                 (their line-to-line fits read as contact in mesh-based motion checks)
+  TINFOX_PARAMS=params_rs06.json ./assemble.py ...   motor-complex variant (tinfox_params.py): parts from
+                                build/v_rs06/ then build/, output build/asm..._rs06/
 
 Each rigid group is a design that links its parts (and purchased parts) in place. The
 top-level assemblies link each group once per leg and add the joints. The command
@@ -21,8 +23,12 @@ and replayed with `bin/sc run`.
 import json, math, pathlib, re, subprocess, sys, time
 
 ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import tinfox_params
 SC = str(ROOT / "bin" / "sc")
 BUILD = ROOT / "build"
+VBUILD = tinfox_params.build_dir()          # variant parts (== BUILD without an overlay)
+VTAG = tinfox_params.variant_tag()
 LITE = "--lite" in sys.argv          # leave out bearings, spacers and sleeves (line-to-line fits) for motion checks
 if LITE:
     sys.argv.remove("--lite")
@@ -32,25 +38,20 @@ for a in list(sys.argv):
     if a.startswith("--frame="):
         FRAME = a.split("=", 1)[1].upper(); sys.argv.remove(a)
 TAG = os.environ.get("TINFOX_ASM_TAG", "")   # private output folder for an agent: build/asm_<tag>...
-ASM = BUILD / ("asm" + ("_lite" if LITE else "") + ("" if FRAME == "B" else f"_{FRAME}") + (f"_{TAG}" if TAG else ""))
+ASM = BUILD / ("asm" + ("_lite" if LITE else "") + ("" if FRAME == "B" else f"_{FRAME}") + (f"_{VTAG}" if VTAG else "")
+              + (f"_{TAG}" if TAG else ""))
 FIT_HARDWARE = ("brg_6810", "brg_6201", "roll_stock", "knee_stock", "pivot_sleeve")
 MEM_KB = 20_000_000
 
 
 # ---------- parameters (evaluated here only to place parts and joints) ----------
 def load_params():
-    raw = json.loads((ROOT / "params.json").read_text())
-    env = {"cos": lambda a: math.cos(a), "sin": lambda a: math.sin(a)}
-    for k, v in raw.items():
-        if k.startswith("_"):
-            continue
-        e = re.sub(r"(\d+(?:\.\d+)?)\s*deg\b", lambda m: repr(math.radians(float(m.group(1)))), v)
-        e = re.sub(r"(\d+(?:\.\d+)?)\s*mm\b", r"\1", e)
-        env[k] = eval(e, {"__builtins__": {}}, env)
-    return env
+    return tinfox_params.values()       # motor sets + params.json (+ overlay); mm and radians
 
 
 P = load_params()
+MOTORS = {j: tinfox_params.motors()[m] for j, m in tinfox_params.selection().items()}   # library entry per joint
+YO = P["hip_out_y"]                 # hip output plane: thigh, crank, rod and shin groups sit YO outboard of the leg frame
 
 
 # ---------- small rigid-transform helpers (row-major 3x4) ----------
@@ -106,9 +107,11 @@ def run(name, commands, save, outs=(), results=False):
 def insert(part, name=None, m=None, reuse=False):
     if LITE and part.replace("_R", "") in FIT_HARDWARE:
         return None
-    path = BUILD / f"{part}_rt.sc"          # STEP round-trip copy, when build.py made one (see build.py)
-    if not path.exists():
-        path = BUILD / f"{part}.sc"
+    path = VBUILD / f"{part}_rt.sc"         # STEP round-trip copy, when build.py made one (see build.py)
+    for cand in (VBUILD / f"{part}.sc", BUILD / f"{part}_rt.sc", BUILD / f"{part}.sc"):
+        if path.exists():
+            break
+        path = cand
     if not path.exists():
         path = ROOT / "purchased" / f"{part}.sc"
     if not path.exists():
@@ -125,7 +128,21 @@ def insert(part, name=None, m=None, reuse=False):
 
 
 # ---------- rigid groups ----------
-MOTOR = "rs02_envelope"   # canonical frame: axis Z, mounting/output face at z = 0 facing +Z
+def motor_part(joint):
+    """the joint's motor model (motors.json): the envelope in lite builds, the maker's solid otherwise"""
+    m = MOTORS[joint]
+    return m["part"] if LITE else m.get("vendor_canonical", m["part"])
+
+
+def clock(joint, target_deg, side=1):
+    """Turn the motor about its own axis by a whole number of stator pitches (so its taps stay on the part's
+    pattern at 180/n + k 360/n) to bring its first socket nearest the leg-frame direction target_deg
+    (XZ plane, from +x toward +z). The canonical +Z maps to +y on the left (socket angle a -> -a) and to -y
+    on the right (a -> +a). RS02 at the knee gives the 200 / 80 deg of the earlier fixed clocking."""
+    n = tinfox_params.evaluate(MOTORS[joint]["n"], {}); pitch = 360.0 / n
+    a = math.degrees(tinfox_params.evaluate(MOTORS[joint]["port_a"], {}))
+    want = (-target_deg - a) if side > 0 else (target_deg - a)
+    return pitch * round(want / pitch)
 
 
 def group_roll_fixed(motor=None):
@@ -134,13 +151,15 @@ def group_roll_fixed(motor=None):
     return [insert("roll_housing"), insert("roll_retainer"),
             insert("brg_6810", "RollBrgA", mat(Rx, (hx0, 0, 0))),
             insert("brg_6810", "RollBrgB", mat(Rx, (hx0 + w + gap, 0, 0)), reuse=True),
-            motor or insert(MOTOR, "RollMotor", mat(Rx, (P["mface"], 0, 0)))]
+            motor or insert(motor_part("roll"), "RollMotor", mat(Rx, (P["mface"], 0, 0)))]
 
 
 def group_carrier(motor=None):
     carrier = "chassis_d_carrier" if FRAME == "D" else "carrier"
+    # +Z -> +y, output face on the hip output plane y = hip_out_y; the RS02 baseline keeps its unclocked envelope
+    R = rot("x", -90) if MOTORS["hip"]["part"] == "rs02_envelope" else mul(rot("x", -90), rot("z", clock("hip", 90)))
     return [insert(carrier), insert("roll_stock"),
-            motor or insert(MOTOR, "HipMotor", mat(rot("x", -90), (0, 0, 0)))]   # +Z -> +y, face at y = 0
+            motor or insert(motor_part("hip"), "HipMotor", mat(R, (0, YO, 0)))]
 
 
 def sfx(s):
@@ -151,13 +170,14 @@ def group_thigh(s, motor=None):
     # +Z -> +y (left) or -y (right); the motor is first clocked about its own axis (200 deg left,
     # 80 deg right: multiples of the 40 deg stator pitch) so its two connectors sit at the thigh's
     # cable ports (about 120 and 300 deg) and a short cable stub clears the carrier at self-right.
-    R = mul(rot("x", -90), rot("z", 200)) if s > 0 else mul(rot("x", 90), rot("z", 80))
+    ta = math.degrees(P["knee_port_a"])
+    R = mul(rot("x", -90), rot("z", clock("knee", ta, 1))) if s > 0 else mul(rot("x", 90), rot("z", clock("knee", ta, -1)))
     ring = insert("knee_stator_ring") if s > 0 else insert("knee_stator_ring", None, mat(rot("x", 180)))
     # two identical 6061 fork plates per leg (one part): inner as built, outer 39 mm further outboard
     plates = [insert("thigh_fork_plate" + sfx(s), "ForkPlateInner"),
               insert("thigh_fork_plate" + sfx(s), "ForkPlateOuter", mat(I3, (0, s * 39.0, 0)), reuse=True)]
     return plates + [insert("thigh_inner" + sfx(s)), ring, insert("thigh_outer" + sfx(s)), insert("knee_stock" + sfx(s)),
-            motor or insert(MOTOR, "KneeMotor", mat(R, (0, s * P["knee_motor_face_y"], 0)))]
+            motor or insert(motor_part("knee"), "KneeMotor", mat(R, (0, s * P["knee_motor_face_y"], 0)))]
 
 
 def group_crank(s):
@@ -186,6 +206,8 @@ FRAME_LAYOUT = json.loads((ROOT / "frames" / f"{FRAME}.json").read_text())
 # Lite uses the standard rigid actuator envelopes. The harness check uses
 # the full vendor solids and the per-corner mounting registers below.
 INSTALLED_ACTUATORS = FRAME_LAYOUT.get("actuators") if not LITE else None
+if INSTALLED_ACTUATORS and any(m["part"] != "rs02_envelope" for m in MOTORS.values()):
+    INSTALLED_ACTUATORS = None      # the registered vendor mounts are for RS02 on every joint
 
 
 def group_body():
@@ -255,7 +277,7 @@ NOMINAL = (0, 30, -60)
 def leg_commands(leg, ground, loop=True):
     sx, sy, Rroll, hip_lim = LEGS[leg]
     hip = (sx * P["hip_px"], sy * P["roll_y"], 0.0)
-    T = mat(I3, hip)
+    T = mat(I3, (hip[0], hip[1] + sy * YO, hip[2]))      # thigh-side groups: modeled from the hip output plane
     r = "" if sy > 0 else "_R"
     c = []
 
@@ -271,8 +293,8 @@ def leg_commands(leg, ground, loop=True):
     ins("rod_group" + r, f"{leg}_rod", T)
     ins("shin_group" + r, f"{leg}_shin", T)
 
-    def w(local):   # leg-frame point of this side -> body frame
-        return [hip[0] + local[0], hip[1] + sy * local[1], hip[2] + local[2]]
+    def w(local):   # thigh-group point of this side (y from the hip output plane) -> body frame
+        return [hip[0] + local[0], hip[1] + sy * (local[1] + YO), hip[2] + local[2]]
 
     def rev(name, a, b, pt, z, limits=None):
         p = {"type": "revolute", "name": name, "flip": True,
@@ -298,8 +320,9 @@ def leg_commands(leg, ground, loop=True):
         # tree version for URDF: the parallelogram is written as two motion links (mimic joints)
         c.append({"command": "joint.motion_link", "params": {"a": f"{leg}_knee", "b": f"{leg}_crank", "ratio": 1}})
         c.append({"command": "joint.motion_link", "params": {"a": f"{leg}_knee", "b": f"{leg}_crankpin", "ratio": -1}})
-    for j in ("roll", "hip", "knee"):   # RS02: 17 N m peak, about 410 rpm no-load
-        c.append({"command": "joint.dynamics", "params": {"joint": f"{leg}_{j}", "effort": 17, "velocity": 43}})
+    for j in ("roll", "hip", "knee"):   # the joint's motor (motors.json): peak torque, no-load speed
+        c.append({"command": "joint.dynamics", "params": {"joint": f"{leg}_{j}", "effort": MOTORS[j]["peak_Nm"],
+                                                          "velocity": MOTORS[j]["vel_rads"]}})
     return c
 
 

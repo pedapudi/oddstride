@@ -3,7 +3,8 @@
 (params.json), and writes the part scripts.
 
 Thigh: ONE side sketch of four tangent arcs in the leg frame (x forward, z up, hip pitch axis at the origin):
-  hip round  R th_hip_r about the hip axis: the cup seam radius (houses the knee motor, motor_r + 0.35 gap + 4.4 wall)
+  hip round  R th_hip_r about the hip axis: thigh_head_r, the cup seam radius or the knee motor's knee_m_r + 0.35 gap + 4.4
+             wall, whichever is larger (params.json)
   knee round R th_knee_r about the knee axis (0, knee_z): 6201 seat R16 + 5.5 printed wall (the shin hub is the same circle)
   rod side (-x): a convex arc tangent to both rounds, the tautest one whose shell still encloses the pushrod's swept
       stem with 1.2 mm gap above the fork band floor (clearance.py, bisection)
@@ -46,10 +47,10 @@ K = json.loads(COMPUTED.read_text())
 
 # ---- thigh layout parameters (value, requirement) -------------------------------------------------------------------
 THIGH = [
-    P("th_hip_r", "cup_r_out", "hip round = cup seam R44 (motor_r 39.25 + 0.35 gap + 4.4 wall)"),
+    P("th_hip_r", "thigh_head_r", "hip round = cup seam, or knee motor r + 0.35 gap + 4.4 wall if larger (RS02: R44)"),
     P("th_knee_r", "21.5 mm", "knee round = 6201 seat R16 + 5.5 printed wall; shared with the shin hub"),
-    P("th_rod_R", mm(K["th_rod_R"]), "rod side convex arc: tautest arc enclosing the pushrod sweep + 1.2 gap + 3 wall (computed)"),
-    P("th_fold_R", mm(K["th_fold_R"]), "fold side concave arc: shallowest arc keeping 2 mm from the folded shin and foot (computed)"),
+    P("th_rod_R", "thigh_rod_R", "rod side convex arc: tautest arc enclosing the pushrod sweep + 1.2 gap + 3 wall (computed)"),
+    P("th_fold_R", "thigh_fold_R", "fold side concave arc: shallowest arc keeping 2 mm from the folded shin and foot (computed)"),
     P("th_wall", "3 mm", "printed wall"),
     P("th_r1", "5 mm", "R1 perimeter round"), P("th_r2", "3.2 mm", "R2 blends, internal milled corners"),
     P("th_head_k", "8 mm", "M8 ISO 4762 head height"), P("th_nut_m", "8 mm", "M8 ISO 10511 nyloc height"),
@@ -64,17 +65,16 @@ THIGH = [
     P("th_collar_y1", "knee_motor_face_y + stator_ring_t - th_gap", "inner half parting face"),
     P("th_reveal", "0.8 mm", "reveal between the halves"), P("to_skirt_y0", "th_collar_y1 + th_reveal", "outer half parting face"),
     P("th_collar_ri", "th_hip_r - 3 mm"), P("th_notch_w", "12.4 mm"),
-    P("th_bore_r", "motor_r + 0.35 mm", "knee-motor cradle bore"),
+    P("th_bore_r", "knee_m_r + 0.35 mm", "knee-motor cradle bore"),
     P("th_band_r", "69 mm", "fork band radius about the knee (folded shin)"), P("th_band_xo", "-6 mm"),
     P("th_band_zf", "knee_z * 0.6941", "band floor: below it the band y 54 .. 88 is open all round the knee"),
     P("th_cl_x", "0 mm"), P("th_cl_z", "knee_z * 0.4", "front clamp M4 x 45 (Ø8 tube between the plates)"),
-    P("th_dw_x", "-37.4 mm"), P("th_dw_z", "knee_z * 0.4412", "seam dowel 6 x 14: rod-side wall + 3, clear of the plate"),
-    P("th_dw2_x", "-39.2 mm"), P("th_dw2_z", "knee_z * 0.2824"),
+    P("th_dw_z", "knee_z * 0.4412", "seam dowel 6 x 14, clear of the plate"), P("th_dw2_z", "knee_z * 0.2824"),
     P("th_rod_gap", "1.2 mm", "linkage running clearance rule"),
     P("th_dw_top", "rod_y - rod_t / 2 - th_rod_gap", "outer dowel boss top: the rod's inner face less the running gap"),
     P("th_m3_head", "3 mm", "ISO 4762 M3 head height"), P("th_m3_cb", "6 mm", "M3 head counterbore (head 5.5 + 0.5)"),
     P("th_land", "2 mm", "flat land inside the perimeter round around each counterbore"),
-    P("th_cap_r", "stator_bc_r + th_m3_cb / 2 + th_land", "hub cap: flat recessed disc carrying the stator screw heads"),
+    P("th_cap_r", "knee_m_bc_r + th_m3_cb / 2 + th_land", "hub cap: flat recessed disc carrying the stator screw heads"),
     P("th_cap_d", "th_r1 - sqrt(th_r1^2 - (th_cap_r - (th_hip_r - th_r1))^2)",
       "hub cap depth: the R1 round's drop at th_cap_r, so the cap floor runs out into the round on the hub arc"),
     P("th_m3_seat", "th_face_out - th_cap_d - th_m3_head - 0.3 mm", "stator M3 head seat on the Ø6 sleeve: head 0.3 below the cap floor"),
@@ -82,11 +82,19 @@ THIGH = [
     # centres of the two side arcs (tangent to both rounds), as expressions
     P("th_rd_h", "th_rod_R - th_hip_r"), P("th_rd_k", "th_rod_R - th_knee_r"),
     P("th_rc_z", "(th_rd_h^2 - th_rd_k^2 + knee_z^2) / (2 * knee_z)"), P("th_rc_x", "sqrt(th_rd_h^2 - th_rc_z^2)"),
+    # seam dowels sit on the rod-side wall: centre 3.1 inside its inner face, so the R4.5 boss merges 1.4 into the wall
+    P("th_dw_in", "3.1 mm", "dowel centre inside the rod-side inner wall (RS02: x -37.4 / -39.2)"),
+    P("th_dw_x", "th_rc_x - sqrt((th_rod_R - th_wall)^2 - (th_dw_z - th_rc_z)^2) + th_dw_in"),
+    P("th_dw2_x", "th_rc_x - sqrt((th_rod_R - th_wall)^2 - (th_dw2_z - th_rc_z)^2) + th_dw_in"),
     P("th_fd_h", "th_fold_R + th_hip_r"), P("th_fd_k", "th_fold_R + th_knee_r"),
     P("th_fc_z", "(th_fd_h^2 - th_fd_k^2 + knee_z^2) / (2 * knee_z)"), P("th_fc_x", "sqrt(th_fd_h^2 - th_fc_z^2)"),
 ]
-SLOPE_OUT = 2.5 / 170          # numeric pick helpers only (nominal geometry)
+SLOPE_OUT = 2.5 / 170          # hub-cap sketch tilt (numeric: plane directions take numbers)
 SLOPE_IN = 3.5 / 170
+# edge picks as expressions (build.py evaluates them): the rod-side arc at z = -60, and a face plane between its values
+# at the hip axis and at the knee axis
+ROD_X60 = "th_rc_x - sqrt(th_rod_R^2 - (-60 mm - th_rc_z)^2)"
+def face_pick(y_hip, y_knee, z): return f"{y_hip} + ({y_knee} - {y_hip}) * ({z}) / knee_z"
 
 
 def profile(tag, d):
@@ -162,7 +170,7 @@ def thigh_form(B):
     cmds += wedge("OutFace", [[fo("60 mm"), "60 mm"], [fo("knee_z - 60 mm"), "knee_z - 60 mm"],
                               ["th_face_knee + 20 mm", "knee_z - 60 mm"], ["th_face_knee + 20 mm", "60 mm"]])
     cmds += [C("solid.extrude", sketch="OutFaceSketch", distance="300 mm", direction="symmetric", operation="cut", targets=[B], name="OutFace"),
-             C("solid.fillet", edges=[[-44.7, round(97 + SLOPE_OUT * 60, 2), -60]], radius="th_r1", name="EdgeOut")]
+             C("solid.fillet", edges=[[ROD_X60, face_pick("th_face_out", "th_face_knee", "-60 mm"), -60]], radius="th_r1", name="EdgeOut")]
     # inboard: the barrel on the cup seam inside the hip round, the limb's inboard face one plane outside it
     cmds += ring_cut("Barrel", "th_hip_r", "th_web_y0 - 1 mm", "th_in_knee")
     cmds += wedge("InFace", [["th_in_knee", "knee_z"], [fi("60 mm"), "60 mm"], ["th_in_knee", "60 mm"]])
@@ -171,8 +179,8 @@ def thigh_form(B):
              cyl("InFaceKeepBarrel", (0, 0, 0), "th_face_out", r="th_hip_r", targets=["InFaceTool"]),
              C("solid.combine", target=B, tools=["InFaceTool"], operation="cut", name="InFace"),
              cyl("HubDisc", (0, 0, 0), "th_web_y0 + 0.5 mm", r="hub_r", op="join", targets=[B]),
-             C("solid.fillet", edges=[[0, round(46 - SLOPE_IN * 44, 2), -44]], radius="th_r2", name="EdgeBarrel"),
-             C("solid.fillet", edges=[[-44.7, round(46 - SLOPE_IN * 60, 2), -60]], radius="th_r1", name="EdgeIn")]
+             C("solid.fillet", edges=[[0, face_pick("cheek_in_y0", "th_in_knee", "-th_hip_r"), "-th_hip_r"]], radius="th_r2", name="EdgeBarrel"),
+             C("solid.fillet", edges=[[ROD_X60, face_pick("cheek_in_y0", "th_in_knee", "-60 mm"), -60]], radius="th_r1", name="EdgeIn")]
     cmds += knee_cap("KneeCapOut", B, 1) + knee_cap("KneeCapIn", B, -1)
     return cmds
 
@@ -217,7 +225,9 @@ def hexagon(cx, cz, af, a0):
     return [[f"{cx} + {r} * {math.cos(math.radians(a0 + 60 * k)):.6f}", f"-({cz} + {r} * {math.sin(math.radians(a0 + 60 * k)):.6f})"] for k in range(6)]
 
 
-STATOR_A = [20, 60, -60, -20]
+# stator screws through the outer shell: the four holes of the knee motor's pattern on the forward half, at +-a and +-3a,
+# a = 180 deg / knee_m_n (patterns are symmetric about +x: RS02 20 / 60 deg, RS06 22.5 / 67.5 deg)
+STATOR_A = ["(180 deg / knee_m_n)", "(3 * 180 deg / knee_m_n)", "(-3 * 180 deg / knee_m_n)", "(-180 deg / knee_m_n)"]
 
 
 def thigh_inner():
@@ -240,10 +250,9 @@ def thigh_inner():
              C("sketch.finish"),
              C("solid.extrude", distance="th_collar_y1 - th_rim_y + 1 mm", operation="cut", name="LugNotch"),
              C("solid.pattern.circular", features=["LugNotch"], axis="Y", count=3, name="LugNotches")]
-    for k, deg in enumerate((120, 300)):
-        ca, sa = round(math.cos(math.radians(deg)), 9), round(math.sin(math.radians(deg)), 9)
-        cmds += [C("sketch.create", plane={"origin": [f"(th_hip_r + 2 mm) * {ca}", 0, f"(th_hip_r + 2 mm) * {sa}"],
-                                           "x_dir": [-sa, 0, ca], "y_dir": [0, 1, 0]}, name=f"CablePort{k}Sketch"),
+    for k, a in enumerate(("knee_port_a", "(knee_port_a + 180 deg)")):    # the knee motor's two sockets (params knee_port_a)
+        cmds += [C("sketch.create", plane={"origin": [f"(th_hip_r + 2 mm) * cos({a})", 0, f"(th_hip_r + 2 mm) * sin({a})"],
+                                           "x_dir": [f"-sin({a})", 0, f"cos({a})"], "y_dir": [0, 1, 0]}, name=f"CablePort{k}Sketch"),
                  C("sketch.rectangle.rounded", p0=["-th_port_w/2", "hub_t - th_gap"], p1=["th_port_w/2", "hub_t - th_gap + th_port_h"], radius="3 mm"),
                  C("sketch.finish"),
                  C("solid.extrude", distance="th_hip_r + 3 mm - th_bore_r", operation="cut", name=f"CablePort{k}")]
@@ -277,7 +286,7 @@ def thigh_outer():
     cmds = list(THIGH) + [P("to_knee_seat", "th_pl_out1", "M8 knee bolt head seat on the outer fork plate")] + thigh_form(B)
     cmds += [C("solid.box", length="300 mm", width="100 mm", height="400 mm", center=["0 mm", "to_skirt_y0 - 50 mm", "-100 mm"],
                operation="cut", targets=[B], name="OuterSide")]
-    keeps = [cyl(f"CavKeepBoss{i}", (f"stator_bc_r * cos({a} deg)", "to_skirt_y0 - 2 mm", f"stator_bc_r * sin({a} deg)"), "60 mm",
+    keeps = [cyl(f"CavKeepBoss{i}", (f"knee_m_bc_r * cos{a}", "to_skirt_y0 - 2 mm", f"knee_m_bc_r * sin{a}"), "60 mm",
                  r="5.2 mm", targets=["CavTool"]) for i, a in enumerate(STATOR_A, 1)]
     keeps += [cyl("CavKeepClamp", ("th_cl_x", "to_skirt_y0 - 2 mm", "th_cl_z"), "60 mm", r="8.5 mm", targets=["CavTool"]),
               cyl("CavKeepDowel", ("th_dw_x", "to_skirt_y0 - 2 mm", "th_dw_z"), "th_dw_top - to_skirt_y0 + 2 mm", r="4.5 mm", targets=["CavTool"]),
@@ -286,7 +295,7 @@ def thigh_outer():
     cmds += cavity("CavTool", "to_skirt_y0 - 1 mm", "th_face_out - th_wall", keeps)
     cmds += fork_cut("th_collar_y1", "cheek_out_y0", "Fork")
     for i, a in enumerate(STATOR_A, 1):
-        b = lambda y: (f"stator_bc_r * cos({a} deg)", y, f"stator_bc_r * sin({a} deg)")
+        b = lambda y: (f"knee_m_bc_r * cos{a}", y, f"knee_m_bc_r * sin{a}")
         cmds += [cyl(f"StatorTube{i}", b("th_collar_y1"), "th_m3_seat - th_collar_y1", d="6.1 mm"),
                  cyl(f"StatorCbore{i}", b("th_m3_seat"), "20 mm", d="th_m3_cb")]
     cmds += [cyl("ClampBore", ("th_cl_x", "th_collar_y1", "th_cl_z"), "th_pl_out1 - th_collar_y1", d="sleeve_od + 0.1 mm"),
@@ -383,8 +392,8 @@ def shin_form(B):
           operation="intersect", targets=[B], name="CrownOut"),
         C("solid.cylinder", radius="sl_crown_R", height="200 mm", base=["-100 mm", "shin_y0 + sl_crown_R", "knee_z"], axis="X",
           operation="intersect", targets=[B], name="CrownIn"),
-        C("solid.fillet", edges=[[-17.0, 86.9, -230]], radius="sl_r1", name="ShinEdgeOut"),
-        C("solid.fillet", edges=[[-17.0, 55.1, -230]], radius="sl_r1", name="ShinEdgeIn"),
+        C("solid.fillet", edges=[[-17.0, "shin_y1 - 0.5 mm", -230]], radius="sl_r1", name="ShinEdgeOut"),
+        C("solid.fillet", edges=[[-17.0, "shin_y0 + 0.5 mm", -230]], radius="sl_r1", name="ShinEdgeIn"),
         C("solid.box", length="200 mm", width="100 mm", height="100 mm", center=["0 mm", "shin_split_y", "sh_bz - 50 mm"],
           operation="cut", targets=[B], name="AnkleFace"),
         C("solid.cylinder", radius="sh_stub_r", height="sh_bz - sh_stub_z0 + 2 mm", base=["0 mm", "shin_split_y", "sh_stub_z0"],
@@ -455,6 +464,8 @@ FOOT_RIM_OLD = [[-8.4081, 53.5, -335.5147], [4.9793, 68.4839, -343.3756], [-14.8
             [-32.1512, 63.2933, -315.491], [4.8139, 63.3457, -342.8852], [4.5288, 79.8746, -342.6395], [-32.1512, 78.7069, -315.491]]
 
 FOOT_RIM = json.loads((H / "foot_rim.json").read_text()) if (H / "foot_rim.json").exists() else []
+# the rim picks were found on the nominal foot (shin_split_y 71); the foot is built about shin_split_y, so the picks follow it
+FOOT_RIM = [[x, f"shin_split_y + ({y - 71.0:.4f} mm)", z] for x, y, z in FOOT_RIM]
 
 
 def foot():
@@ -511,7 +522,7 @@ if __name__ == "__main__":
         OUT = H / "wip"; OUT.mkdir(exist_ok=True)
         def one(n):
             src = json.loads((ROOT / "parts" / f"{n}_wip.json").read_text())
-            r, dt = BLD.run_script(BLD.shared_params() + src["commands"], save=OUT / f"{n}.sc")
+            r, dt = BLD.run_script(BLD.tinfox_params.resolve_picks(BLD.shared_params() + src["commands"]), save=OUT / f"{n}.sc")
             return f"{n}: {'ok' if r.returncode == 0 else 'FAILED'} {dt:.1f} s" + ("" if r.returncode == 0 else "\n" + r.stderr[-1200:])
         with ThreadPoolExecutor(4) as ex:
             for s in ex.map(one, names): print(s)

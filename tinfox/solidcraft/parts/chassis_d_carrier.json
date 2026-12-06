@@ -6,7 +6,7 @@
   "mirror_y": false,
   "material": "6061-T6 CNC",
   "process": "3+2-axis CNC with a turned or contoured window belt",
-  "setups": "-X: journal OD and 0.5 chamfer, \u00d856 shoulder face (lathe-style finish), six 3-sided journal pockets R3 and \u00d812 centre bore (14 deep), 6 x \u00d84.5 drills. +X: key window (half disc R17) in the +x wall; two \u00d85 key bores in the +x flange; \u00d88.5 counterbores of the four lower screws through the window (long reach). +Y: flange face and the flat turn at the flange plane (face mill / end mill along -Y; it is also the thigh seam face), \u00d858 flange hole, 9 x M3 drill + \u00d86.5 counterbore, top of the lug, \u00d88.5 counterbores of the two upper screws (open from +y). -Y: cup bore, the rim round (corner-rounding or ball end mill), inside of the flange. Radial (3+2) at 135 and 225 deg about Y: the two U lead windows R4. +Z and -Z: crowned outer wall (ball end mill in 3D contouring, or turned about Y first on a lathe before the neck is milled), neck and the R10 saddle blend (ball end mill R<=5 in 3D contouring), lug flanks and landing faces (the landing face is a plane whose normal lies in the YZ plane: finished by the side of an end mill along X in the -X and +X setups). Common port cuts: enter radially on the four sketch normals with straight R4 corner profiles. Open the upper CAN scallops in two of the same setups with the R3.15 profile.",
+  "setups": "-X: journal OD and 0.5 chamfer, Ø56 shoulder face (lathe-style finish), six 3-sided journal pockets R3 and Ø12 centre bore (14 deep), 6 x Ø4.5 drills. +X: key window (half disc R17) in the +x wall; two Ø5 key bores in the +x flange; Ø8.5 counterbores of the four lower screws through the window (long reach). +Y: flange face and the flat turn at the flange plane (face mill / end mill along -Y; it is also the thigh seam face), Ø58 flange hole, 9 x M3 drill + Ø6.5 counterbore, top of the lug, Ø8.5 counterbores of the two upper screws (open from +y). -Y: cup bore, the rim round (corner-rounding or ball end mill), inside of the flange. Radial (3+2) at 135 and 225 deg about Y: the two U lead windows R4. +Z and -Z: crowned outer wall (ball end mill in 3D contouring, or turned about Y first on a lathe before the neck is milled), neck and the R10 saddle blend (ball end mill R<=5 in 3D contouring), lug flanks and landing faces (the landing face is a plane whose normal lies in the YZ plane: finished by the side of an end mill along X in the -X and +X setups). Common port cuts: enter radially on the four sketch normals with straight R4 corner profiles. Open the upper CAN scallops in two of the same setups with the R3.15 profile.",
   "notes": [
    "One common blank accepts both approved RS02 port clocks. Journal and motor bolt pattern are common.",
    "At each window enter radially from the outside with a straight end mill, using the sketch plane as the setup direction.",
@@ -19,9 +19,25 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "ca_y0",
+    "expression": "hip_out_y",
+    "comment": "flange underside = hip output plane (0 for a motor within hip_back_y)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_fl_y1",
+    "expression": "hip_out_y + cup_flange_t",
+    "comment": "flange top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "ca_neck_r",
     "expression": "28 mm",
-    "comment": "\u00d856 shoulder and neck about the roll axis"
+    "comment": "Ø56 shoulder and neck about the roll axis"
    }
   },
   {
@@ -36,8 +52,8 @@
    "command": "parameters.add",
    "params": {
     "name": "ca_jf_r",
-    "expression": "10 mm",
-    "comment": "saddle blend along the whole neck / cup-barrel intersection"
+    "expression": "min(10 mm, -(hx0 + 2*brg_w + brg_gap) - cup_r_out - 1 mm)",
+    "comment": "saddle blend along the neck / cup-barrel intersection: R10, or the exposed neck length (shoulder face to cup) less 1 mm if shorter"
    }
   },
   {
@@ -83,7 +99,7 @@
    "command": "parameters.add",
    "params": {
     "name": "ca_a_y",
-    "expression": "cup_back_y + 0.45*(cup_flange_t - cup_back_y)",
+    "expression": "cup_back_y + 0.45*(ca_fl_y1 - cup_back_y)",
     "comment": "crown apex (on r = cup_r_out), 45 % of the seam-to-rim run"
    }
   },
@@ -273,7 +289,7 @@
    "params": {
     "name": "ca_pk_e",
     "expression": "5.25 mm",
-    "comment": "rib half width (\u00d84.5 hole + 3 mm wall)"
+    "comment": "rib half width (Ø4.5 hole + 3 mm wall)"
    }
   },
   {
@@ -345,7 +361,7 @@
    "params": {
     "point": [
      "cup_r_out",
-     "cup_flange_t"
+     "ca_fl_y1"
     ]
    }
   },
@@ -395,11 +411,11 @@
      "p4",
      [
       "cup_r_out",
-      "cup_flange_t + 30 mm"
+      "ca_fl_y1 + 30 mm"
      ],
      [
       0,
-      "cup_flange_t + 30 mm"
+      "ca_fl_y1 + 30 mm"
      ],
      [
       0,
@@ -491,19 +507,19 @@
     "points": [
      [
       0,
-      "cup_flange_t"
+      "ca_fl_y1"
      ],
      [
       "ca_th_r",
-      "cup_flange_t"
+      "ca_fl_y1"
      ],
      [
       "ca_th_r",
-      "cup_flange_t + 40 mm"
+      "ca_fl_y1 + 40 mm"
      ],
      [
       0,
-      "cup_flange_t + 40 mm"
+      "ca_fl_y1 + 40 mm"
      ]
     ],
     "closed": true
@@ -527,8 +543,8 @@
    "params": {
     "edges": [
      [
-      -43.281,
-      -28.0,
+      "-(cup_r_out - 0.719 mm)",
+      "-28.0",
       0.0
      ]
     ],
@@ -547,16 +563,16 @@
    "command": "sketch.arc.three_point",
    "params": {
     "start": [
-     -42.05,
-     -41.0
+     "-(cup_r_out - 1.95 mm)",
+     "cup_back_y + 7.4 mm"
     ],
     "through": [
-     -44.2,
-     -33.0
+     "-(cup_r_out + 0.2 mm)",
+     "cup_back_y + 15.4 mm"
     ],
     "end": [
-     -42.05,
-     -25.0
+     "-(cup_r_out - 1.95 mm)",
+     "cup_back_y + 23.4 mm"
     ]
    }
   },
@@ -565,20 +581,20 @@
    "params": {
     "points": [
      [
-      -42.05,
-      -25.0
+      "-(cup_r_out - 1.95 mm)",
+      "cup_back_y + 23.4 mm"
      ],
      [
-      -40.2,
-      -25.0
+      "-(cup_r_out - 3.8 mm)",
+      "cup_back_y + 23.4 mm"
      ],
      [
-      -40.2,
-      -41.0
+      "-(cup_r_out - 3.8 mm)",
+      "cup_back_y + 7.4 mm"
      ],
      [
-      -42.05,
-      -41.0
+      "-(cup_r_out - 1.95 mm)",
+      "cup_back_y + 7.4 mm"
      ]
     ]
    }
@@ -614,7 +630,7 @@
    "command": "solid.cylinder",
    "params": {
     "radius": "cup_r_in",
-    "height": "-cup_back_y + 1 mm",
+    "height": "ca_y0 - cup_back_y + 1 mm",
     "base": [
      0,
      "cup_back_y - 1 mm",
@@ -632,7 +648,7 @@
     "height": "cup_flange_t + 2 mm",
     "base": [
      0,
-     "-1 mm",
+     "ca_y0 - 1 mm",
      0
     ],
     "axis": "Y",
@@ -656,7 +672,7 @@
      "-ca_fw_hw"
     ],
     "p1": [
-     "-ca_fw_y1",
+     "ca_y0 - ca_fw_y1",
      "ca_fw_hw"
     ],
     "radius": "ca_fw_rc"
@@ -1533,9 +1549,9 @@
     "diameter": "m3_clear",
     "height": "cup_flange_t + 2 mm",
     "base": [
-     "stator_bc_r*cos(20 deg)",
-     "-1 mm",
-     "stator_bc_r*sin(20 deg)"
+     "hip_m_bc_r*cos(180 deg/hip_m_n)",
+     "ca_y0 - 1 mm",
+     "hip_m_bc_r*sin(180 deg/hip_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
@@ -1548,9 +1564,9 @@
     "diameter": "6.5 mm",
     "height": "3.4 mm + 1 mm",
     "base": [
-     "stator_bc_r*cos(20 deg)",
-     "cup_flange_t - 3.4 mm",
-     "stator_bc_r*sin(20 deg)"
+     "hip_m_bc_r*cos(180 deg/hip_m_n)",
+     "ca_fl_y1 - 3.4 mm",
+     "hip_m_bc_r*sin(180 deg/hip_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
@@ -1565,7 +1581,7 @@
      "StatorCbore"
     ],
     "axis": "Y",
-    "count": 9,
+    "count": "hip_m_n",
     "name": "StatorHoles"
    }
   },
@@ -1730,7 +1746,7 @@
     ],
     "p1": [
      9.92157287525381,
-     4.02157287525381
+     "hip_out_y - hip_m_port_z + 37.4 mm + 4.0216 mm"
     ],
     "radius": 4.0
    }
@@ -1779,7 +1795,7 @@
     ],
     "p1": [
      9.92157287525381,
-     4.02157287525381
+     "hip_out_y - hip_m_port_z + 37.4 mm + 4.0216 mm"
     ],
     "radius": 4.0
    }
@@ -1828,7 +1844,7 @@
     ],
     "p1": [
      9.92157287525381,
-     4.02157287525381
+     "hip_out_y - hip_m_port_z + 37.4 mm + 4.0216 mm"
     ],
     "radius": 4.0
    }
@@ -1877,7 +1893,7 @@
     ],
     "p1": [
      9.92157287525381,
-     4.02157287525381
+     "hip_out_y - hip_m_port_z + 37.4 mm + 4.0216 mm"
     ],
     "radius": 4.0
    }

@@ -2,10 +2,16 @@
 rod side (-x): convex arc tangent to the hip and knee rounds; the tautest (largest R) whose shell (wall + gap inside
 the edge) still encloses the pushrod's swept stem from the hub down to the band floor.
 fold side (+x): concave arc tangent to both rounds; the shallowest (largest R) that keeps the fold gap from the folded
-shin and foot (knee -48 .. -156), outside the open fork band (y 54 .. 88 within the band radius of the knee).
+shin and foot (knee -48 .. -156), outside the open fork band (cheek_in_y1 .. cheek_out_y0 within the band radius).
+The results are params.json thigh_rod_R and thigh_fold_R (a variant overlay carries its own values).
 usage: clearance.py [stl_dir]   (shin_inner, shin_outer, shin_spine, foot STLs in the leg frame)"""
 import math, sys, pathlib, numpy as np
-RH, RK, KZ = 44.0, 21.5, -170.0            # hip round (= cup seam R44), knee round (6201 seat R16 + 5.5 wall)
+import os
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+import tinfox_params                        # the variant overlay (TINFOX_PARAMS) sets the hip round and the band planes
+_V = tinfox_params.values()
+RH, RK, KZ = _V["thigh_head_r"], 21.5, _V["knee_z"]   # hip round (= cup seam: R44 on RS02), knee round (6201 seat R16 + 5.5 wall)
+BAND_Y = (_V["cheek_in_y1"], _V["cheek_out_y0"])     # the open fork band between the cheeks (RS02: y 54 .. 88)
 CR, PH, EYE, STEM = 28.0, 78.0, 7.5, 4.75  # crank / rocker radius, phase, rod eye radius, stem half width
 WALL, ROD_GAP, FOLD_GAP = 3.0, 1.2, 2.0
 BAND_R, BAND_FLOOR = 69.0, 0.6941 * KZ    # fork band (open between the cheeks) and its floor
@@ -62,7 +68,7 @@ def folded_points(stl_dir):
         t = math.radians(kd); c, s = math.cos(t), math.sin(t)
         x, y, z = P[:, 0], P[:, 1], P[:, 2] - KZ
         X, Z = c * x + s * z, -s * x + c * z + KZ
-        band = (y > 54) & (y < 88) & (np.hypot(X, Z - KZ) < BAND_R)
+        band = (y > BAND_Y[0]) & (y < BAND_Y[1]) & (np.hypot(X, Z - KZ) < BAND_R)
         out.append(np.c_[X, Z][~band])
     return np.vstack(out)
 

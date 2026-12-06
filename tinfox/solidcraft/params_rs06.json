@@ -1,0 +1,11 @@
+{
+ "_comment": "Variant overlay: RS06 on hip pitch and knee, RS02 on hip roll. Build with TINFOX_PARAMS=params_rs06.json (outputs build/v_rs06/). knee_port_a: the RS06 sockets sit midway between its 45 deg stator holes, so the thigh cable ports move from 120 to the nearest reachable direction, 135 deg. cup_back_y: the R48.75 cup reaches the end-frame stop bar's X range (bar end X 176.9; this cup's -X extreme X 173.15), so its back rim ends 1 mm outboard of the bar's inner edge (|Y| = roll_y - 45 cos 10 = 23.68), leg y -43.32 instead of -48.4; the RS06 cap then stands 2.1 mm behind the rim. thigh_fold_R: clearance.py fold_side on the RS06 shin and foot with the R48.75 hip round gives R 113.0 (RS02: 126.0). thigh_rod_R: clearance.py rod_side with the R48.75 hip round gives R 510.3 (RS02: 418.6); the seam dowels follow the rod-side wall.",
+ "_motors": {
+  "hip": "RS06",
+  "knee": "RS06"
+ },
+ "knee_port_a": "135 deg",
+ "cup_back_y": "1 mm - 45 mm * cos(10 deg)",
+ "thigh_fold_R": "113 mm",
+ "thigh_rod_R": "510.3 mm"
+}

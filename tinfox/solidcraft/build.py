@@ -12,18 +12,22 @@ meta.dependencies lists the part recipes that must build first (e.g. boolean too
 meta.mirror_y = true also builds build/<name>_R.sc, the right-hand copy mirrored
 about the leg's XZ plane.
 The CLI is always reached through bin/sc (see README: SOLIDCRAFT_CLI).
+Shared parameters come from tinfox_params.py: the per-joint motor sets (motors.json, selected by
+params.json "_motors"), then params.json. TINFOX_PARAMS=params_<v>.json applies a variant overlay
+and writes to build/v_<v>/. Edge picks may be expressions; they are evaluated before the run.
 """
 import json, subprocess, sys, time, pathlib, os
 
 ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import tinfox_params
+BUILD = tinfox_params.build_dir()
 SC = str(ROOT / "bin" / "sc")
 MEM_KB = 16_000_000  # address-space cap per CLI process
 
 
 def shared_params():
-    p = json.loads((ROOT / "params.json").read_text())
-    return [{"command": "parameters.add", "params": {"name": k, "expression": v}}
-            for k, v in p.items() if not k.startswith("_")]
+    return tinfox_params.commands()
 
 
 def run_script(commands, save=None, outs=(), extra=()):
@@ -46,7 +50,7 @@ def build_part(path):
     base_recipe = meta.get("base_recipe")
     base_commands = json.loads((ROOT / base_recipe).read_text())["commands"] if base_recipe else []
     name = path.stem
-    (ROOT / "build" / "step").mkdir(parents=True, exist_ok=True)
+    (BUILD / "step").mkdir(parents=True, exist_ok=True)
     variants = [("", [])]
     if meta.get("mirror_y"):
         bodies = meta["bodies"]
@@ -58,9 +62,9 @@ def build_part(path):
             + [{"command": "body.rename", "params": {"body": f"{l} (2)", "name": b}} for b, l in zip(bodies, left)]))
     ok = True
     for suffix, tail in variants:
-        cmds = shared_params() + base_commands + src["commands"] + tail
-        r, dt = run_script(cmds, save=ROOT / "build" / f"{name}{suffix}.sc",
-                           outs=[ROOT / "build" / "step" / f"{name}{suffix}.step"])
+        cmds = tinfox_params.resolve_picks(shared_params() + base_commands + src["commands"] + tail)
+        r, dt = run_script(cmds, save=BUILD / f"{name}{suffix}.sc",
+                           outs=[BUILD / "step" / f"{name}{suffix}.step"])
         status = "ok" if r.returncode == 0 else "FAILED"
         print(f"{name}{suffix}: {status} in {dt:.1f} s")
         if r.returncode != 0:
@@ -70,8 +74,8 @@ def build_part(path):
             # Some sculpted bodies (scaled or stretched skins) build and export correctly but the kernel
             # cannot measure them or answer exact clearance queries on the parametric body. Their STEP
             # export re-imports as a clean solid, so assemblies link build/<name>_rt.sc instead.
-            rt = subprocess.run([SC, "run", "--in", str(ROOT / "build" / "step" / f"{name}{suffix}.step"), "--quiet",
-                                 "--save", str(ROOT / "build" / f"{name}{suffix}_rt.sc")], text=True, capture_output=True)
+            rt = subprocess.run([SC, "run", "--in", str(BUILD / "step" / f"{name}{suffix}.step"), "--quiet",
+                                 "--save", str(BUILD / f"{name}{suffix}_rt.sc")], text=True, capture_output=True)
             print(f"{name}{suffix}_rt: {'ok' if rt.returncode == 0 else 'FAILED'} (STEP round trip)")
             if rt.returncode != 0:
                 ok = False

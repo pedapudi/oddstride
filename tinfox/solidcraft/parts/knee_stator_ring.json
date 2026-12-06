@@ -6,15 +6,15 @@
   "mirror_y": false,
   "material": "6061 aluminium sheet 4 mm",
   "process": "laser or waterjet cut from 4 mm sheet; flat, no machining",
-  "setups": "Sheet profile only (cut normal to the sheet, Y). Three radial lugs at 0/120/240 deg key the ring into the cradle collar notches (knee reaction torque). Six M3 holes: 20, 60, 300, 340 deg (long screws through the outer shell bosses) and 100, 260 deg (M3 x 8 through the ring only). No mirrored copy: symmetric about z = 0, the right leg uses it turned about X."
+  "setups": "Sheet profile only (cut normal to the sheet, Y). Three radial lugs at 0/120/240 deg key the ring into the cradle collar notches (knee reaction torque). Six M3 holes on the knee motor's stator circle at +-a, +-3a (long screws through the outer shell bosses) and +-5a (M3 x 8 through the ring only), a = 180 deg / knee_m_n (RS02: 20, 60, 100 deg; RS06: 22.5, 67.5, 112.5 deg). No mirrored copy: symmetric about z = 0, the right leg uses it turned about X."
  },
  "commands": [
   {
    "command": "parameters.add",
    "params": {
     "name": "th_head_r",
-    "expression": "44 mm",
-    "comment": "thigh head radius about the motor axis (= cradle OD)"
+    "expression": "thigh_head_r",
+    "comment": "thigh head radius about the motor axis (= cradle OD; params thigh_head_r)"
    }
   },
   {
@@ -151,13 +151,13 @@
    "params": {
     "height": "stator_ring_t + 2 mm",
     "base": [
-     "stator_bc_r * cos(20 deg)",
+     "knee_m_bc_r * cos((1)*180 deg/knee_m_n)",
      "knee_motor_face_y - 1 mm",
-     "stator_bc_r * sin(20 deg)"
+     "knee_m_bc_r * sin((1)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
-    "name": "RingHole20",
+    "name": "RingHoleA1",
     "diameter": "m3_clear"
    }
   },
@@ -166,13 +166,13 @@
    "params": {
     "height": "stator_ring_t + 2 mm",
     "base": [
-     "stator_bc_r * cos(60 deg)",
+     "knee_m_bc_r * cos((3)*180 deg/knee_m_n)",
      "knee_motor_face_y - 1 mm",
-     "stator_bc_r * sin(60 deg)"
+     "knee_m_bc_r * sin((3)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
-    "name": "RingHole60",
+    "name": "RingHoleA3",
     "diameter": "m3_clear"
    }
   },
@@ -181,13 +181,13 @@
    "params": {
     "height": "stator_ring_t + 2 mm",
     "base": [
-     "stator_bc_r * cos(100 deg)",
+     "knee_m_bc_r * cos((5)*180 deg/knee_m_n)",
      "knee_motor_face_y - 1 mm",
-     "stator_bc_r * sin(100 deg)"
+     "knee_m_bc_r * sin((5)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
-    "name": "RingHole100",
+    "name": "RingHoleA5",
     "diameter": "m3_clear"
    }
   },
@@ -196,13 +196,13 @@
    "params": {
     "height": "stator_ring_t + 2 mm",
     "base": [
-     "stator_bc_r * cos(260 deg)",
+     "knee_m_bc_r * cos((-5)*180 deg/knee_m_n)",
      "knee_motor_face_y - 1 mm",
-     "stator_bc_r * sin(260 deg)"
+     "knee_m_bc_r * sin((-5)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
-    "name": "RingHole260",
+    "name": "RingHoleB5",
     "diameter": "m3_clear"
    }
   },
@@ -211,13 +211,13 @@
    "params": {
     "height": "stator_ring_t + 2 mm",
     "base": [
-     "stator_bc_r * cos(300 deg)",
+     "knee_m_bc_r * cos((-3)*180 deg/knee_m_n)",
      "knee_motor_face_y - 1 mm",
-     "stator_bc_r * sin(300 deg)"
+     "knee_m_bc_r * sin((-3)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
-    "name": "RingHole300",
+    "name": "RingHoleB3",
     "diameter": "m3_clear"
    }
   },
@@ -226,13 +226,13 @@
    "params": {
     "height": "stator_ring_t + 2 mm",
     "base": [
-     "stator_bc_r * cos(340 deg)",
+     "knee_m_bc_r * cos((-1)*180 deg/knee_m_n)",
      "knee_motor_face_y - 1 mm",
-     "stator_bc_r * sin(340 deg)"
+     "knee_m_bc_r * sin((-1)*180 deg/knee_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
-    "name": "RingHole340",
+    "name": "RingHoleB1",
     "diameter": "m3_clear"
    }
   },

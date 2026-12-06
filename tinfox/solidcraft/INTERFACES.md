@@ -75,6 +75,55 @@ All numbers are mm and come from `params.json` (names in backticks). If a number
 | Enclosure | On the deck, X -145 .. 114, about 43 tall, holds the boards. |
 | Head | Cradle on the front frame pad, two root screws from +Z. |
 
+## Chassis and motor-complex contract
+
+The chassis (end frames, deck, floor, body) is fixed. A motor complex is everything from the roll
+housing outward: roll motor, roll housing and retainer, carrier, hip and knee motors, thigh, crank,
+pushrod, shin and foot. Any complex that meets this contract fits the same chassis.
+
+**Fixed interface** (params.json; `checks/motor_complex.py` fails a variant that changes one):
+
+- Mating face at leg x = `hx0` (body X 145.45). Two M4 taps per hip with Ø8.06 sleeves at
+  Y ±15, Z ±25 in the end frame's +X face (`ear_y`, `ear_z`, `sleeve_od`).
+- Roll axis at (`roll_y`, Z 0). Paired 6810 bearings (`brg_*`) in the roll housing.
+- Motor window R42.8 (`frame_window_r`) with the bottom and top lead gates. The roll motor and
+  housing pilot must pass it with 1.5 mm radial clearance: roll motor r ≤ 41.3.
+- Frame, pad and deck planes (`frame_*`, `pad_*`, `deck_z`, `floor_z`).
+
+**Allowed envelope:**
+
+- The hip motor rear stays at or outboard of leg y = `hip_back_y` (−45.4). This keeps the FL–FR
+  motor gap and the head package. A deeper motor moves outboard: `hip_out_y` = max(0, depth − 45.4)
+  shifts the hip output plane and the whole thigh group outward by that amount.
+- The carrier cup stays clear of the end-frame stop bar (X 165.5..176.9 inboard of
+  |Y| = `roll_y` − 45 cos 10°). It must end 1 mm short of the bar in X, or keep its back rim
+  1 mm outboard of the bar's inner edge (`cup_back_y` ≥ −43.32).
+- The legs' swept volume over roll −45..+60, at all postures of the motion set, keeps the 5.25 mm
+  guard to the body skin.
+
+**Motor model.** Each model is a small named set in `motors.json`: r, body_r, depth, proud, bc_r, n,
+thread, pilot_r, cap_r, cap_len, port_z, port_a, and a canonical envelope part. `params.json`
+`_motors` selects one model per joint, which expands to `<joint>_m_<field>`. The cup bore, the
+flange pattern and port windows, `thigh_head_r`, the knee cradle bore and bosses, the knee stator
+ring holes, `knee_motor_face_y`, `ysh` (the knee linkage and shin planes) and the motor clocking
+all derive from those values. There is one master construction per part and no per-model copies.
+
+**To add a motor model:**
+
+1. Measure the maker's STEP. Add a `motors.json` entry and an envelope part in the canonical
+   frame (output face at z 0, body toward −Z).
+2. Write an overlay `params_<name>.json` with `_motors`. If the hip round (`thigh_head_r`)
+   changes, add `thigh_rod_R` and `thigh_fold_R` from `scratch/leg_layout/clearance.py`, run on
+   that variant's shin and foot. Add `cup_back_y` if the cup reaches the stop bar.
+3. Build: `TINFOX_PARAMS=params_<name>.json ./build.py <parts>` writes to `build/v_<name>/`.
+   Assemble with `TINFOX_PARAMS=… TINFOX_ASM_TAG=… ./assemble.py --lite groups|leg|tinfox`.
+4. Check: run `TINFOX_PARAMS=params_<name>.json checks/motor_complex.py` for the interface. Add
+   `--cloud` with the leg clouds from `scratch/rs06_fit/cloud_variant.py` for swept clearance.
+
+**Open item.** The construction mounts each motor on its output plane. The real stator face sits
+behind it by `proud`: 4.0 mm on RS02, 1.5 mm on RS06. The carrier flange and the knee stator ring
+must stand off by that amount before release. This affects both motors and is not applied yet.
+
 ## Colours
 
 Orange accents `#c4622d` (thigh outer, foot detail), dark `#1e211f` (housing, carrier, crank),

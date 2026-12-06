@@ -14,8 +14,8 @@
    "command": "parameters.add",
    "params": {
     "name": "th_hip_r",
-    "expression": "cup_r_out",
-    "comment": "hip round = cup seam R44 (motor_r 39.25 + 0.35 gap + 4.4 wall)"
+    "expression": "thigh_head_r",
+    "comment": "hip round = cup seam, or knee motor r + 0.35 gap + 4.4 wall if larger (RS02: R44)"
    }
   },
   {
@@ -30,7 +30,7 @@
    "command": "parameters.add",
    "params": {
     "name": "th_rod_R",
-    "expression": "418.6000 mm",
+    "expression": "thigh_rod_R",
     "comment": "rod side convex arc: tautest arc enclosing the pushrod sweep + 1.2 gap + 3 wall (computed)"
    }
   },
@@ -38,7 +38,7 @@
    "command": "parameters.add",
    "params": {
     "name": "th_fold_R",
-    "expression": "126.0000 mm",
+    "expression": "thigh_fold_R",
     "comment": "fold side concave arc: shallowest arc keeping 2 mm from the folded shin and foot (computed)"
    }
   },
@@ -208,7 +208,7 @@
    "command": "parameters.add",
    "params": {
     "name": "th_bore_r",
-    "expression": "motor_r + 0.35 mm",
+    "expression": "knee_m_r + 0.35 mm",
     "comment": "knee-motor cradle bore"
    }
   },
@@ -253,23 +253,9 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "th_dw_x",
-    "expression": "-37.4 mm"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
     "name": "th_dw_z",
     "expression": "knee_z * 0.4412",
-    "comment": "seam dowel 6 x 14: rod-side wall + 3, clear of the plate"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
-    "name": "th_dw2_x",
-    "expression": "-39.2 mm"
+    "comment": "seam dowel 6 x 14, clear of the plate"
    }
   },
   {
@@ -323,7 +309,7 @@
    "command": "parameters.add",
    "params": {
     "name": "th_cap_r",
-    "expression": "stator_bc_r + th_m3_cb / 2 + th_land",
+    "expression": "knee_m_bc_r + th_m3_cb / 2 + th_land",
     "comment": "hub cap: flat recessed disc carrying the stator screw heads"
    }
   },
@@ -390,6 +376,28 @@
    "params": {
     "name": "th_rc_x",
     "expression": "sqrt(th_rd_h^2 - th_rc_z^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_dw_in",
+    "expression": "3.1 mm",
+    "comment": "dowel centre inside the rod-side inner wall (RS02: x -37.4 / -39.2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_dw_x",
+    "expression": "th_rc_x - sqrt((th_rod_R - th_wall)^2 - (th_dw_z - th_rc_z)^2) + th_dw_in"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "th_dw2_x",
+    "expression": "th_rc_x - sqrt((th_rod_R - th_wall)^2 - (th_dw2_z - th_rc_z)^2) + th_dw_in"
    }
   },
   {
@@ -711,8 +719,8 @@
    "params": {
     "edges": [
      [
-      -44.7,
-      97.88,
+      "th_rc_x - sqrt(th_rod_R^2 - (-60 mm - th_rc_z)^2)",
+      "th_face_out + (th_face_knee - th_face_out) * (-60 mm) / knee_z",
       -60
      ]
     ],
@@ -866,8 +874,8 @@
     "edges": [
      [
       0,
-      45.09,
-      -44
+      "cheek_in_y0 + (th_in_knee - cheek_in_y0) * (-th_hip_r) / knee_z",
+      "-th_hip_r"
      ]
     ],
     "radius": "th_r2",
@@ -879,8 +887,8 @@
    "params": {
     "edges": [
      [
-      -44.7,
-      44.76,
+      "th_rc_x - sqrt(th_rod_R^2 - (-60 mm - th_rc_z)^2)",
+      "cheek_in_y0 + (th_in_knee - cheek_in_y0) * (-60 mm) / knee_z",
       -60
      ]
     ],
@@ -1354,9 +1362,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(20 deg)",
+     "knee_m_bc_r * cos(180 deg / knee_m_n)",
      "to_skirt_y0 - 2 mm",
-     "stator_bc_r * sin(20 deg)"
+     "knee_m_bc_r * sin(180 deg / knee_m_n)"
     ],
     "height": "60 mm",
     "axis": "Y",
@@ -1372,9 +1380,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(60 deg)",
+     "knee_m_bc_r * cos(3 * 180 deg / knee_m_n)",
      "to_skirt_y0 - 2 mm",
-     "stator_bc_r * sin(60 deg)"
+     "knee_m_bc_r * sin(3 * 180 deg / knee_m_n)"
     ],
     "height": "60 mm",
     "axis": "Y",
@@ -1390,9 +1398,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(-60 deg)",
+     "knee_m_bc_r * cos(-3 * 180 deg / knee_m_n)",
      "to_skirt_y0 - 2 mm",
-     "stator_bc_r * sin(-60 deg)"
+     "knee_m_bc_r * sin(-3 * 180 deg / knee_m_n)"
     ],
     "height": "60 mm",
     "axis": "Y",
@@ -1408,9 +1416,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(-20 deg)",
+     "knee_m_bc_r * cos(-180 deg / knee_m_n)",
      "to_skirt_y0 - 2 mm",
-     "stator_bc_r * sin(-20 deg)"
+     "knee_m_bc_r * sin(-180 deg / knee_m_n)"
     ],
     "height": "60 mm",
     "axis": "Y",
@@ -1614,9 +1622,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(20 deg)",
+     "knee_m_bc_r * cos(180 deg / knee_m_n)",
      "th_collar_y1",
-     "stator_bc_r * sin(20 deg)"
+     "knee_m_bc_r * sin(180 deg / knee_m_n)"
     ],
     "height": "th_m3_seat - th_collar_y1",
     "axis": "Y",
@@ -1629,9 +1637,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(20 deg)",
+     "knee_m_bc_r * cos(180 deg / knee_m_n)",
      "th_m3_seat",
-     "stator_bc_r * sin(20 deg)"
+     "knee_m_bc_r * sin(180 deg / knee_m_n)"
     ],
     "height": "20 mm",
     "axis": "Y",
@@ -1644,9 +1652,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(60 deg)",
+     "knee_m_bc_r * cos(3 * 180 deg / knee_m_n)",
      "th_collar_y1",
-     "stator_bc_r * sin(60 deg)"
+     "knee_m_bc_r * sin(3 * 180 deg / knee_m_n)"
     ],
     "height": "th_m3_seat - th_collar_y1",
     "axis": "Y",
@@ -1659,9 +1667,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(60 deg)",
+     "knee_m_bc_r * cos(3 * 180 deg / knee_m_n)",
      "th_m3_seat",
-     "stator_bc_r * sin(60 deg)"
+     "knee_m_bc_r * sin(3 * 180 deg / knee_m_n)"
     ],
     "height": "20 mm",
     "axis": "Y",
@@ -1674,9 +1682,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(-60 deg)",
+     "knee_m_bc_r * cos(-3 * 180 deg / knee_m_n)",
      "th_collar_y1",
-     "stator_bc_r * sin(-60 deg)"
+     "knee_m_bc_r * sin(-3 * 180 deg / knee_m_n)"
     ],
     "height": "th_m3_seat - th_collar_y1",
     "axis": "Y",
@@ -1689,9 +1697,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(-60 deg)",
+     "knee_m_bc_r * cos(-3 * 180 deg / knee_m_n)",
      "th_m3_seat",
-     "stator_bc_r * sin(-60 deg)"
+     "knee_m_bc_r * sin(-3 * 180 deg / knee_m_n)"
     ],
     "height": "20 mm",
     "axis": "Y",
@@ -1704,9 +1712,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(-20 deg)",
+     "knee_m_bc_r * cos(-180 deg / knee_m_n)",
      "th_collar_y1",
-     "stator_bc_r * sin(-20 deg)"
+     "knee_m_bc_r * sin(-180 deg / knee_m_n)"
     ],
     "height": "th_m3_seat - th_collar_y1",
     "axis": "Y",
@@ -1719,9 +1727,9 @@
    "command": "solid.cylinder",
    "params": {
     "base": [
-     "stator_bc_r * cos(-20 deg)",
+     "knee_m_bc_r * cos(-180 deg / knee_m_n)",
      "th_m3_seat",
-     "stator_bc_r * sin(-20 deg)"
+     "knee_m_bc_r * sin(-180 deg / knee_m_n)"
     ],
     "height": "20 mm",
     "axis": "Y",
