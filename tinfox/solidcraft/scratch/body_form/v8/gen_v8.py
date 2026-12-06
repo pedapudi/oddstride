@@ -25,9 +25,9 @@ ZS = 49.25                    # deck top of the end frames = band top = fence bo
 PAN_T = 3.175                 # 1/8 in: its underside (-63.0) sits 0.5 below the folded legs' lowest point (-62.5) at the
                               # power-off rest, so the robot settles on the pan (v7's wear strips did this at -63.2)
 PAN_Z0 = ZB + 2.4 - PAN_T     # top face stays at the layout's pan inner face -59.8
-FOOT = dict(x0=118.1, x1=132.45, y=24.0, z=-46.0)     # end-frame feet (ef_foot_x0 118.1, round 3: was 112), bottom face Z -46
+FOOT = dict(x0=118.78, x1=132.45, y=24.0, z=-46.0)    # end-frame feet (ef_foot_x0 118.78; was 112, then 118.1), bottom face Z -46
 FLOOR_TAP = (139.0, 14.0)     # the end plates' floor taps (ef_floor_x1 139, ef_floor_y 14; M4 x 9 into the 13 mm plate)
-PLATE_X1 = 145.45             # end plate outer face (frame_face_x); the frame bottom is flat at Z -46 from X 118.1 to here, |Y| <= 24
+PLATE_X1 = 145.45             # end plate outer face (frame_face_x); the frame bottom is flat at Z -46 from X 118.78 to here, |Y| <= 24
 # ---- peripheral bay block (layout_2deck: hat top 96.525, hinge at the pack front line, fence deck -> hat)
 HAT_PLATE = (95.025, 96.525)  # 5052 hat plate carrying pdn2 and the front breakout (layout)
 ZPK = 101.5                   # block crown peak: the plate (|Y| <= 76 rear, 56 front) clears the skin's inner crown and
@@ -296,7 +296,7 @@ zt = FOOT['z'] - PAN_T        # tab underside
 # outer face. The land starts where the M4 clearance hole's edge is 2t + R (9.5 mm) from the upper bend, so the hole does not
 # distort in bending: X_L = 139 - 2.25 - 9.53 = 127.2, a land flat of 18.25 (>= 4t). Two standard 45 deg air bends (1t inside
 # radius) leave 15.6 mm of straight ramp (>= 4t). The ramp starts at X 109.5, 3.11 mm clear of the turned breakout's fuse
-# holders, and passes under the floor foot; the frame bottom is one flat face at Z -46 over X 118.1..145.45, |Y| <= 24.
+# holders, and passes under the floor foot; the frame bottom is one flat face at Z -46 over X 118.78..145.45, |Y| <= 24.
 JOG, BEND_R = math.radians(45.0), PAN_T
 X_L = FLOOR_TAP[0] - 2.25 - (2 * PAN_T + BEND_R)
 x_t = X_L - BEND_R * math.tan(JOG / 2); x_b = x_t - (zt - PAN_Z0) / math.tan(JOG)      # underside sharp corners

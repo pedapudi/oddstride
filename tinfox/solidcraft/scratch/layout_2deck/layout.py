@@ -89,7 +89,11 @@ PLACE = {
     # plug) then reaches X -117.6 at |Y| >= 15.3, Z <= -42.2, inside the foot (|Y| <= 24, Z -46..-37): the foot's inner
     # face moves from 112 to 118.1 (FOOT_X0, a body change). Its outer end and ground line are unchanged, so the support
     # polygon is the same; the foot no longer has to carry the breakout's end.
-    'breakout6': dict(face='down', z=Z_BRK_FACE, M=[[-1, 0], [0, 1]], O=(-21.6, -33.5)),
+    # Round 3b: board-to-board gap from a worst-case stack along X (Edge.Cuts 130 x 116 and 91 x 67, NPTH 3.2 holes, M3
+    # screws in PEM-type standoffs clinched into the laser-cut 5052 lower plate): outline routing 0.2 + 0.2, float on
+    # the screws (3.25 hole max - 2.874 M3 6g minor-tolerance major dia) / 2 = 0.188 + 0.188, plate hole position
+    # 0.1 + 0.1 -> 0.976 worst case (RSS 0.41). Gap = 0.976 + 0.2 = 1.18: O_x -21.6 - 0.68; FOOT_X0 moves 0.68 with it.
+    'breakout6': dict(face='down', z=Z_BRK_FACE, M=[[-1, 0], [0, 1]], O=(-22.28, -33.5)),
     # WHY pdn2 on the hat: below the deck it has no place (see report: the core sink column blocks a 76 mm strip along
     # X, and along Y its 25 + 146 + 32 = 203 mm plug run exceeds the 195.8 mm between the side skins). Long axis along
     # Y so its plate fins lie along the transverse flow; that is also the only direction the hat is wide enough for
@@ -393,11 +397,17 @@ def envelopes(q, W, boards):
             cx, cy = (q['a'][0] + q['b'][0]) / 2, (q['a'][1] + q['b'][1]) / 2
             env.append(('driver', box('driver', (cx - 3, cy - 3, min(top, top + sgn * 60)), (cx + 3, cy + 3, max(top, top + sgn * 60)), 'env')))
             return env, up
+        # Finger pads on the plug's side faces, along the aisle. Same grip-height rule as the vertical items below:
+        # fingers hold the plug's outer min(8, 0.6 h) measured from its free face (the face away from the board),
+        # because the bottom millimetres next to the board are crowded by the board's own parts on every plug, edge or
+        # vertical alike. The withdrawal is lateral, so the pad does not extend past the free face.
+        g0 = top - sgn * min(8.0, q['h'] * 0.6)
         for s in (-1, 1):
             pa, pb = a.copy(), b.copy()
             if s < 0: pa[j], pb[j] = a[j] - PAD, a[j]
             else: pa[j], pb[j] = b[j], b[j] + PAD
             pa[k], pb[k] = a[k], b[k]
+            pa[2], pb[2] = min(top, g0), max(top, g0)
             env.append(('pad', box('pad', pa, pb, 'env')))
         hz = (top, top + sgn * 40.0)
         ha, hb = q['a'].copy(), q['b'].copy(); Lb = body_len(q)

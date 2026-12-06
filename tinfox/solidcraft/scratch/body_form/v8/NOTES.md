@@ -20,24 +20,24 @@ Generators: `gen_v8.py`, `asm_v8.py`, `build_v8.sh`, `render_v8.sh`. Checks: `ga
 ## Interior (`layout_2deck/`)
 - **Top deck** (hat open): the logic board.
 - **Hat:** pdn2 and the front breakout.
-- **Bottom deck** (pan off): the pdn core and the rear breakout. The breakout is turned 180° so that its XT30 row faces the rear end (`layout.json` `placements.breakout6`). The end-frame floor foot now starts at |X| 118.1 to leave hand space for the outer XT30 pair.
-- **Board box:** two folded 5052 plates.
+- **Bottom deck** (pan off): the pdn core and the rear breakout. The breakout is turned 180° so that its XT30 row faces the rear end (`layout.json` `placements.breakout6`). The end-frame floor foot now starts at |X| 118.78 to leave hand space for the outer XT30 pair.
+- **Board box:** two folded 5052 plates. The board standoffs are press-in (clinch) M3 standoffs in the laser-cut 5052 lower plate. The core-to-rear-breakout gap stack assumes them; screwed standoffs would need a larger gap. The gap is 1.18 mm, against a worst case of 0.98 mm and an RSS of 0.41 mm. The breakout sits 0.68 mm further rearward (−X) for this.
 - **Cooling** (`cooling2.py`, VARIANT `fix_noopi`, 35 °C basis, two NF-A6x25):
   - The logic, core and pdn2 boards all reach their ratings at the same outside air, 47.8 °C: a 12.8 K margin.
   - **pdn2 component side:** re-run of the full board model on the current board (`4aa0…`) with the hat conditions: face film 6.85 W/m²K, plate 1.48 K/W (`electronics/tools/out/pdn2/ext-work/thermal-hat/`). Every rated part is within its limit up to 48.0 °C outside air. The limit is set by the input capacitor C_BUCK_IN: 104.8 °C against 105 at 47.8 °C. Next come R_BUCK_DAMP_1 (48.3 °C) and the C_RAW bank, inductor and Q_BUCK_HS (55.9–57.0 °C). This closes the old-board caveat.
   - Gross vent area: inlet 13,173 mm², exhaust 9,009 mm².
   - The hat fin inlet is 1,124 mm².
   - The deck window under pdn2 must stay open.
-- **Access (D40):** 84 of 85 items reach grade B: 35 on the top face, 21 on the hat, and 28 on the bottom face. The 85th item is on the bottom face and is graded Open.
-  - The Open item is the core's J_LINK, which the roll motor blocks in the model. A side-face grip reaches it: the latch is on the open face, and 10.75 of the 13 mm of side faces are clear. This is a hand assessment, not a model pass.
+- **Access (D40):** all 85 items reach grade B: 35 on the top face, 21 on the hat, and 29 on the bottom face.
+  - The core's J_LINK now passes the access model under the single grip rule that applies to all edge plugs: the latch is on the open face, and 10.75 of the 13 mm of side faces are clear.
   - With the breakout turned, XT30_6 and XT30_3 reach grade B without a board change.
 - **Deck changes:**
   - an M3 tap at (−29, 7);
   - the bay outlet strip moves to X −12..63;
   - a 12 × 24 hinge cable pass at X −26..−14 carries 11 of the 16 hinge leads.
 - **Chassis interface:** the end-frame floor foot and its taps change; the other taps are unchanged.
-  - The floor foot is shorter. It now starts at X 118.1 (`ef_foot_x0`, was 112) and still ends at the inner face, X 132.45. The part is the same front and rear.
-  - The foot's floor taps move to X 125.3, Y ±14 (`ef_floor_x0`, was 118), at the centre of the shortened foot. Each is an M4 tap through the 8 mm foot, 7.2 mm from the foot's inner face and 7.15 mm from the plate face. The X 139 floor taps are unchanged.
+  - The floor foot is shorter. It now starts at X 118.78 (`ef_foot_x0`; was 112, then 118.1 before the gap stack) and still ends at the inner face, X 132.45. The part is the same front and rear.
+  - The foot's floor taps move to X 125.3, Y ±14 (`ef_floor_x0`, was 118), at the centre of the shortened foot. Each is an M4 tap through the 8 mm foot, 6.52 mm (≥ 1.5d) from the foot's inner face and 7.15 mm from the plate face. The X 139 floor taps are unchanged.
   - The pan does not use the foot taps. Its tab lands bear on the end plates' flat bottom and screw into the existing X 139 floor taps (X ±139, Y ±14). In v8 the foot carries no pan load and its X 125.3 taps are unused. Frame B's floor sheet (`parts/floor.json`) uses both rows of floor taps, so its X 118 holes move to 125.3 with the taps.
   - The head root block uses the existing root taps (X 160, Y ±28).
   - The fence front feet use the existing deck taps (X 138.95, Y ±56).
@@ -53,7 +53,7 @@ Generators: `gen_v8.py`, `asm_v8.py`, `build_v8.sh`, `render_v8.sh`. Checks: `ga
   - Every flat between or beyond the bends is at least 4t (12.7 mm), the air-bend minimum for 1/8" 5052 in a 6–8t V-die. The ramp straight is 15.6 mm and the land is 18.25 mm.
   - The land runs from X 127.2 to the plate's outer face at 145.45. It starts where the M4 hole's edge is 2t + R (9.5 mm) from the upper bend, so the hole does not distort. The hole is 4.2 mm from the tab end.
   - The turned breakout's fuse holders F_X30_6 and F_X30_3 hang to Z −55.95. The ramp starts at X 109.5 and clears them by 3.11 mm.
-  - The ramp passes under the floor foot. The frame bottom is one flat face at Z −46 from X 118.1 to 145.45 (|Y| ≤ 24, ray-checked), so the land sits fully on it.
+  - The ramp passes under the floor foot. The frame bottom is one flat face at Z −46 from X 118.78 to 145.45 (|Y| ≤ 24, ray-checked), so the land sits fully on it.
   - Rejected: dropping the foot 13.8 mm to a flat pan. The pan would need no bends, but the end-frame blank would grow from 95.25 to 109.05 mm in Z (+14 %) across the whole 194 × 58.8 stock, adding about 51 g. Frame B's floor sheet would also collide with the foot. Bends are the cheaper operation.
   - Rejected: a single bend. It cannot join two parallel flats without a wedge piece.
 - **Camera:** nothing blocked; it sees the ground from 350 mm ahead of the feet.
