@@ -238,8 +238,8 @@ flag('D81: translator pinout, two supplies and common ground',
      ref_pads['U_LINK_I2C']=={'1':'+3V3_TELEM','2':'PDN_I2C_SCL','3':'PDN_I2C_SDA','4':G,
                              '5':'+5V_LINK','6':'PDN_PRI_I2C_SDA','7':'PDN_PRI_I2C_SCL','8':'+5V_LINK'})
 for signal in ('SDA','SCL'):
-    flag(f'D81: {signal} local bus reaches the supervisor, fan controller and expander',
-         bus(f'PDN_I2C_{signal}')=={'U_LINK_I2C','J_PDN_TELEM_QWIIC','U_PDN_FAN_CTRL','U_USB_IOX'})
+    flag(f'D81: {signal} local bus reaches the supervisor, fan controller, expander and board temperature sensor',
+         bus(f'PDN_I2C_{signal}')=={'U_LINK_I2C','J_PDN_TELEM_QWIIC','U_PDN_FAN_CTRL','U_USB_IOX','U_BUCK_TEMP'})
     flag(f'D81: {signal} link-side bus reaches only the translator and link on pdn2',
          bus(f'PDN_PRI_I2C_{signal}')=={'U_LINK_I2C','J_LINK'})
 def remote_resistor(which, ref):
@@ -257,6 +257,13 @@ iox=ref_pads['U_USB_IOX']
 flag('expander 0x20 on logic ground and the telemetry I2C: P2 is the 12V EXT off request, P3 the LTC4368 fault, other ports unused',
      iox['8']==LG and iox['16']=='+3V3_TELEM' and (iox['14'],iox['15'])==('PDN_I2C_SCL','PDN_I2C_SDA') and all(iox[x]==LG for x in '123')
      and iox['6']=='USB_SEQUENCE_OFF' and iox['7']=='OVP_FAULT_N' and not any(iox[x] for x in ('4','5','9','10','11','12')))
+# Board temperature for fan control (owner, 2026-12-05). TMP1075 (SLVSE91): address 1001 A2 A1 A0 on pins 5, 6, 7; 1.62-5.5 V; ALERT open drain.
+_tp=ref_pads['U_BUCK_TEMP']; _ta=0x48+4*(_tp['5']=='+3V3_TELEM')+2*(_tp['6']=='+3V3_TELEM')+(_tp['7']=='+3V3_TELEM')
+SUPERVISOR_BUS={0x20:'U_USB_IOX',0x21:'pdn expander',0x22:'logic recovery expander',0x2E:'U_PDN_FAN_CTRL',0x3C:'logic display',0x40:'pdn INA237',0x48:'pdn U_PDN_TEMP'}
+flag('board temperature sensor: TMP1075 on the telemetry I2C and 3.3 V, address pins strapped to rails, ALERT open, 100 nF at its supply',
+     P['U_BUCK_TEMP']['mpn']=='TMP1075DGKR' and (_tp['1'],_tp['2'])==('PDN_I2C_SDA','PDN_I2C_SCL') and _tp['4']==LG and _tp['8']=='+3V3_TELEM'
+     and all(_tp[x] in (LG,'+3V3_TELEM') for x in '567') and not _tp['3'] and ref_pads['C_BUCK_TEMP']=={'1':'+3V3_TELEM','2':LG})
+flag('board temperature sensor address 0x4A is free on the supervisor bus', _ta==0x4A and _ta not in SUPERVISOR_BUS, hex(_ta))
 ck('12V EXT limit, highest (A); part rating',UL[3],None,UL[4])
 for r in sorted({x[0] for x in FL+[UL] if x[0]}):
     e=ref_pads[r]['1']; t=next((q for q,d in ref_pads.items() if d.get('2')==e and d.get('1')==SUP12),None); b=next((q for q,d in ref_pads.items() if d.get('1')==e and d.get('2')==LG and q.startswith('R_')),None)

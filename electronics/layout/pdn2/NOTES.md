@@ -4,7 +4,7 @@
 
 The board fits a 146 × 76 mm outline. The power stage occupies the former isolated-supply area. The former USB-C port area holds the 12V EXT XT30PW-F outlet (`ext_outlet.py`); the PD ports moved to the usbpd board. IPC-4761 Type VII filled and capped vias are required at every drill that intersects an SMD land under L1.
 
-Place all surface-mount components on the front. The rear copper openings sit against the dielectric thermal pads. Keep the area beneath the spreader free of components. Expander P3 reads the active-low LTC4368 fault indication.
+Place all surface-mount components on the front. The rear copper openings sit against the dielectric thermal pads. Keep the area beneath the spreader free of components. Expander P3 reads the active-low LTC4368 fault indication. A TMP1075 at 0x4A (U_BUCK_TEMP) on the ground pour north of the buck input bank reports board temperature for fan control; its ALERT is open. [Changes](../../pdn2/CHANGES.md#board-temperature-sensor-for-fan-control-2026-12-05)
 
 The board uses one ground plane system. The five J_LINK returns lead to the motor-core star connection. The two inner ground planes carry returns across the area previously occupied by the isolation keepout. The logic board grounds pin 1 of its telemetry connector locally. The computer power board leaves pin 1 open. Use a three-conductor telemetry cable and the return through the XT60 harness. Connect battery and logic loads to the board at J_LINK and the protected 12 V outlet respectively.
 

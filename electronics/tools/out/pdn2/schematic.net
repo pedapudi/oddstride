@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn2.kicad_sch</source>
-    <date>2026-12-05T22:46:16-0800</date>
+    <date>2026-12-05T23:35:14-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -1844,6 +1844,20 @@
       <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
       <tstamps>5c3bf6fc-a231-59f3-ba79-9cc41d026493</tstamps>
     </comp>
+    <comp ref="C_BUCK_TEMP">
+      <value>100nF 50V X7R</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_BUCK_TEMP" description=""/>
+      <property name="Sheetname" value="Fan controller and headers"/>
+      <property name="Sheetfile" value="sheet_2.kicad_sch"/>
+      <sheetpath names="/Fan controller and headers/" tstamps="/14999957-cf58-5729-9780-247fbcba3945/"/>
+      <tstamps>b1f385d3-c0d5-5ead-b9f4-ac8b25099363</tstamps>
+    </comp>
     <comp ref="C_EMC2302_DEC">
       <value>100nF 50V X7R</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
@@ -2207,6 +2221,20 @@
       <property name="Sheetfile" value="sheet_2.kicad_sch"/>
       <sheetpath names="/Fan controller and headers/" tstamps="/14999957-cf58-5729-9780-247fbcba3945/"/>
       <tstamps>7e5c2470-4f7b-5d95-aea5-23041b765341</tstamps>
+    </comp>
+    <comp ref="U_BUCK_TEMP">
+      <value>TMP1075 board temperature</value>
+      <footprint>board:VSSOP-8_3x3mm_P0.65mm_DGK</footprint>
+      <fields>
+        <field name="Footprint">board:VSSOP-8_3x3mm_P0.65mm_DGK</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_U_BUCK_TEMP" description=""/>
+      <property name="Sheetname" value="Fan controller and headers"/>
+      <property name="Sheetfile" value="sheet_2.kicad_sch"/>
+      <sheetpath names="/Fan controller and headers/" tstamps="/14999957-cf58-5729-9780-247fbcba3945/"/>
+      <tstamps>bb43504a-4748-5b83-8a28-a90924ffc96e</tstamps>
     </comp>
     <comp ref="U_FAN_EFUSE_1">
       <value>TPS259470A eFuse</value>
@@ -2983,6 +3011,19 @@
       <fields>
         <field name="Reference">C_BUCK_SS</field>
         <field name="Value">100nF 50V</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_C_BUCK_TEMP">
+      <fields>
+        <field name="Reference">C_BUCK_TEMP</field>
+        <field name="Value">100nF 50V X7R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -4856,6 +4897,25 @@
         <pin num="21" name="EP" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_U_BUCK_TEMP">
+      <fields>
+        <field name="Reference">U_BUCK_TEMP</field>
+        <field name="Value">TMP1075 board temperature</field>
+        <field name="Footprint">board:VSSOP-8_3x3mm_P0.65mm_DGK</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="SDA" type="passive"/>
+        <pin num="2" name="SCL" type="passive"/>
+        <pin num="3" name="ALERT" type="no_connect"/>
+        <pin num="4" name="GND" type="passive"/>
+        <pin num="5" name="A2" type="passive"/>
+        <pin num="6" name="A1" type="passive"/>
+        <pin num="7" name="A0" type="passive"/>
+        <pin num="8" name="V+" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_U_CUT_REF">
       <fields>
         <field name="Reference">U_CUT_REF</field>
@@ -5155,6 +5215,7 @@
   <libraries/>
   <nets>
     <net code="1" name="+3V3_TELEM" class="Default">
+      <node ref="C_BUCK_TEMP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_EMC2302_DEC" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_LINK_3V3" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_USB_IOX" pin="1" pinfunction="1" pintype="passive"/>
@@ -5168,6 +5229,8 @@
       <node ref="R_FAN_TACH_PU_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_FAN_TACH_PU_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OVP_FAULT_PU" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U_BUCK_TEMP" pin="6" pinfunction="A1" pintype="passive"/>
+      <node ref="U_BUCK_TEMP" pin="8" pinfunction="V+" pintype="passive"/>
       <node ref="U_LINK_I2C" pin="1" pinfunction="VCCA" pintype="passive"/>
       <node ref="U_PDN_FAN_CTRL" pin="1" pinfunction="FREQ_START" pintype="passive"/>
       <node ref="U_PDN_FAN_CTRL" pin="2" pinfunction="SPIN_START" pintype="passive"/>
@@ -5497,6 +5560,7 @@
       <node ref="C_BUCK_HF_9" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_BUCK_HOT" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_BUCK_SS" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_BUCK_TEMP" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_BUCK_VIN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_EMC2302_DEC" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_FAN_1" pin="2" pinfunction="2" pintype="passive"/>
@@ -5575,6 +5639,9 @@
       <node ref="U_BUCK" pin="21" pinfunction="EP" pintype="passive"/>
       <node ref="U_BUCK" pin="6" pinfunction="AGND" pintype="passive"/>
       <node ref="U_BUCK" pin="8" pinfunction="SYNCIN" pintype="passive"/>
+      <node ref="U_BUCK_TEMP" pin="4" pinfunction="GND" pintype="passive"/>
+      <node ref="U_BUCK_TEMP" pin="5" pinfunction="A2" pintype="passive"/>
+      <node ref="U_BUCK_TEMP" pin="7" pinfunction="A0" pintype="passive"/>
       <node ref="U_CUT_REF" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="U_FAN_EFUSE_1" pin="2" pinfunction="OVLO" pintype="passive"/>
       <node ref="U_FAN_EFUSE_1" pin="8" pinfunction="GND" pintype="passive"/>
@@ -5696,12 +5763,14 @@
     </net>
     <net code="70" name="PDN_I2C_SCL" class="Default">
       <node ref="J_PDN_TELEM_QWIIC" pin="4" pinfunction="SCL" pintype="passive"/>
+      <node ref="U_BUCK_TEMP" pin="2" pinfunction="SCL" pintype="passive"/>
       <node ref="U_LINK_I2C" pin="2" pinfunction="SCLA" pintype="passive"/>
       <node ref="U_PDN_FAN_CTRL" pin="23" pinfunction="SCL" pintype="passive"/>
       <node ref="U_USB_IOX" pin="14" pinfunction="SCL" pintype="passive"/>
     </net>
     <net code="71" name="PDN_I2C_SDA" class="Default">
       <node ref="J_PDN_TELEM_QWIIC" pin="3" pinfunction="SDA" pintype="passive"/>
+      <node ref="U_BUCK_TEMP" pin="1" pinfunction="SDA" pintype="passive"/>
       <node ref="U_LINK_I2C" pin="3" pinfunction="SDAA" pintype="passive"/>
       <node ref="U_PDN_FAN_CTRL" pin="22" pinfunction="SDA" pintype="passive"/>
       <node ref="U_PDN_FAN_CTRL" pin="4" pinfunction="ADD0" pintype="passive"/>
@@ -5908,94 +5977,97 @@
     <net code="115" name="unconnected-(U_BUCK-SYNCOUT-Pad7)" class="Default">
       <node ref="U_BUCK" pin="7" pinfunction="SYNCOUT" pintype="no_connect"/>
     </net>
-    <net code="116" name="unconnected-(U_CUT_REF-NC-Pad3)" class="Default">
+    <net code="116" name="unconnected-(U_BUCK_TEMP-ALERT-Pad3)" class="Default">
+      <node ref="U_BUCK_TEMP" pin="3" pinfunction="ALERT" pintype="no_connect"/>
+    </net>
+    <net code="117" name="unconnected-(U_CUT_REF-NC-Pad3)" class="Default">
       <node ref="U_CUT_REF" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="117" name="unconnected-(U_FAN_EFUSE_1-AUXOFF-Pad3)" class="Default">
+    <net code="118" name="unconnected-(U_FAN_EFUSE_1-AUXOFF-Pad3)" class="Default">
       <node ref="U_FAN_EFUSE_1" pin="3" pinfunction="AUXOFF" pintype="no_connect"/>
     </net>
-    <net code="118" name="unconnected-(U_FAN_EFUSE_1-FLT-Pad4)" class="Default">
+    <net code="119" name="unconnected-(U_FAN_EFUSE_1-FLT-Pad4)" class="Default">
       <node ref="U_FAN_EFUSE_1" pin="4" pinfunction="FLT" pintype="no_connect"/>
     </net>
-    <net code="119" name="unconnected-(U_FAN_EFUSE_1-ITIMER-Pad10)" class="Default">
+    <net code="120" name="unconnected-(U_FAN_EFUSE_1-ITIMER-Pad10)" class="Default">
       <node ref="U_FAN_EFUSE_1" pin="10" pinfunction="ITIMER" pintype="no_connect"/>
     </net>
-    <net code="120" name="unconnected-(U_FAN_EFUSE_2-AUXOFF-Pad3)" class="Default">
+    <net code="121" name="unconnected-(U_FAN_EFUSE_2-AUXOFF-Pad3)" class="Default">
       <node ref="U_FAN_EFUSE_2" pin="3" pinfunction="AUXOFF" pintype="no_connect"/>
     </net>
-    <net code="121" name="unconnected-(U_FAN_EFUSE_2-FLT-Pad4)" class="Default">
+    <net code="122" name="unconnected-(U_FAN_EFUSE_2-FLT-Pad4)" class="Default">
       <node ref="U_FAN_EFUSE_2" pin="4" pinfunction="FLT" pintype="no_connect"/>
     </net>
-    <net code="122" name="unconnected-(U_FAN_EFUSE_2-ITIMER-Pad10)" class="Default">
+    <net code="123" name="unconnected-(U_FAN_EFUSE_2-ITIMER-Pad10)" class="Default">
       <node ref="U_FAN_EFUSE_2" pin="10" pinfunction="ITIMER" pintype="no_connect"/>
     </net>
-    <net code="123" name="unconnected-(U_GATE_BIAS-ERROR-Pad5)" class="Default">
+    <net code="124" name="unconnected-(U_GATE_BIAS-ERROR-Pad5)" class="Default">
       <node ref="U_GATE_BIAS" pin="5" pinfunction="ERROR" pintype="no_connect"/>
     </net>
-    <net code="124" name="unconnected-(U_GATE_BIAS-SENSE-Pad2)" class="Default">
+    <net code="125" name="unconnected-(U_GATE_BIAS-SENSE-Pad2)" class="Default">
       <node ref="U_GATE_BIAS" pin="2" pinfunction="SENSE" pintype="no_connect"/>
     </net>
-    <net code="125" name="unconnected-(U_GATE_BIAS-TAP-Pad6)" class="Default">
+    <net code="126" name="unconnected-(U_GATE_BIAS-TAP-Pad6)" class="Default">
       <node ref="U_GATE_BIAS" pin="6" pinfunction="TAP" pintype="no_connect"/>
     </net>
-    <net code="126" name="unconnected-(U_LOGIC_EFUSE-IMON-Pad9)" class="Default">
+    <net code="127" name="unconnected-(U_LOGIC_EFUSE-IMON-Pad9)" class="Default">
       <node ref="U_LOGIC_EFUSE" pin="9" pinfunction="IMON" pintype="no_connect"/>
     </net>
-    <net code="127" name="unconnected-(U_LOGIC_EFUSE-ITIMER-Pad7)" class="Default">
+    <net code="128" name="unconnected-(U_LOGIC_EFUSE-ITIMER-Pad7)" class="Default">
       <node ref="U_LOGIC_EFUSE" pin="7" pinfunction="ITIMER" pintype="no_connect"/>
     </net>
-    <net code="128" name="unconnected-(U_LOGIC_EFUSE-PG-Pad13)" class="Default">
+    <net code="129" name="unconnected-(U_LOGIC_EFUSE-PG-Pad13)" class="Default">
       <node ref="U_LOGIC_EFUSE" pin="13" pinfunction="PG" pintype="no_connect"/>
     </net>
-    <net code="129" name="unconnected-(U_PDN_FAN_CTRL-CLKOUT-Pad28)" class="Default">
+    <net code="130" name="unconnected-(U_PDN_FAN_CTRL-CLKOUT-Pad28)" class="Default">
       <node ref="U_PDN_FAN_CTRL" pin="28" pinfunction="CLKOUT" pintype="no_connect"/>
     </net>
-    <net code="130" name="unconnected-(U_PDN_FAN_CTRL-FAN_FAIL-Pad24)" class="Default">
+    <net code="131" name="unconnected-(U_PDN_FAN_CTRL-FAN_FAIL-Pad24)" class="Default">
       <node ref="U_PDN_FAN_CTRL" pin="24" pinfunction="FAN_FAIL" pintype="no_connect"/>
     </net>
-    <net code="131" name="unconnected-(U_PDN_FAN_CTRL-PWMOUT3-Pad16)" class="Default">
+    <net code="132" name="unconnected-(U_PDN_FAN_CTRL-PWMOUT3-Pad16)" class="Default">
       <node ref="U_PDN_FAN_CTRL" pin="16" pinfunction="PWMOUT3" pintype="no_connect"/>
     </net>
-    <net code="132" name="unconnected-(U_PDN_FAN_CTRL-PWMOUT4-Pad14)" class="Default">
+    <net code="133" name="unconnected-(U_PDN_FAN_CTRL-PWMOUT4-Pad14)" class="Default">
       <node ref="U_PDN_FAN_CTRL" pin="14" pinfunction="PWMOUT4" pintype="no_connect"/>
     </net>
-    <net code="133" name="unconnected-(U_PDN_FAN_CTRL-PWMOUT5-Pad12)" class="Default">
+    <net code="134" name="unconnected-(U_PDN_FAN_CTRL-PWMOUT5-Pad12)" class="Default">
       <node ref="U_PDN_FAN_CTRL" pin="12" pinfunction="PWMOUT5" pintype="no_connect"/>
     </net>
-    <net code="134" name="unconnected-(U_PDN_FAN_CTRL-PWMOUT6-Pad10)" class="Default">
+    <net code="135" name="unconnected-(U_PDN_FAN_CTRL-PWMOUT6-Pad10)" class="Default">
       <node ref="U_PDN_FAN_CTRL" pin="10" pinfunction="PWMOUT6" pintype="no_connect"/>
     </net>
-    <net code="135" name="unconnected-(U_PDN_FAN_CTRL-XTAL2-Pad6)" class="Default">
+    <net code="136" name="unconnected-(U_PDN_FAN_CTRL-XTAL2-Pad6)" class="Default">
       <node ref="U_PDN_FAN_CTRL" pin="6" pinfunction="XTAL2" pintype="no_connect"/>
     </net>
-    <net code="136" name="unconnected-(U_USBC_EFUSE-DNC-Pad3)" class="Default">
+    <net code="137" name="unconnected-(U_USBC_EFUSE-DNC-Pad3)" class="Default">
       <node ref="U_USBC_EFUSE" pin="3" pinfunction="DNC" pintype="no_connect"/>
     </net>
-    <net code="137" name="unconnected-(U_USBC_EFUSE-FLT-Pad4)" class="Default">
+    <net code="138" name="unconnected-(U_USBC_EFUSE-FLT-Pad4)" class="Default">
       <node ref="U_USBC_EFUSE" pin="4" pinfunction="FLT" pintype="no_connect"/>
     </net>
-    <net code="138" name="unconnected-(U_USBC_EFUSE-ITIMER-Pad10)" class="Default">
+    <net code="139" name="unconnected-(U_USBC_EFUSE-ITIMER-Pad10)" class="Default">
       <node ref="U_USBC_EFUSE" pin="10" pinfunction="ITIMER" pintype="no_connect"/>
     </net>
-    <net code="139" name="unconnected-(U_USB_IOX-INT-Pad13)" class="Default">
+    <net code="140" name="unconnected-(U_USB_IOX-INT-Pad13)" class="Default">
       <node ref="U_USB_IOX" pin="13" pinfunction="INT" pintype="no_connect"/>
     </net>
-    <net code="140" name="unconnected-(U_USB_IOX-P0-Pad4)" class="Default">
+    <net code="141" name="unconnected-(U_USB_IOX-P0-Pad4)" class="Default">
       <node ref="U_USB_IOX" pin="4" pinfunction="P0" pintype="no_connect"/>
     </net>
-    <net code="141" name="unconnected-(U_USB_IOX-P1-Pad5)" class="Default">
+    <net code="142" name="unconnected-(U_USB_IOX-P1-Pad5)" class="Default">
       <node ref="U_USB_IOX" pin="5" pinfunction="P1" pintype="no_connect"/>
     </net>
-    <net code="142" name="unconnected-(U_USB_IOX-P4-Pad9)" class="Default">
+    <net code="143" name="unconnected-(U_USB_IOX-P4-Pad9)" class="Default">
       <node ref="U_USB_IOX" pin="9" pinfunction="P4" pintype="no_connect"/>
     </net>
-    <net code="143" name="unconnected-(U_USB_IOX-P5-Pad10)" class="Default">
+    <net code="144" name="unconnected-(U_USB_IOX-P5-Pad10)" class="Default">
       <node ref="U_USB_IOX" pin="10" pinfunction="P5" pintype="no_connect"/>
     </net>
-    <net code="144" name="unconnected-(U_USB_IOX-P6-Pad11)" class="Default">
+    <net code="145" name="unconnected-(U_USB_IOX-P6-Pad11)" class="Default">
       <node ref="U_USB_IOX" pin="11" pinfunction="P6" pintype="no_connect"/>
     </net>
-    <net code="145" name="unconnected-(U_USB_IOX-P7-Pad12)" class="Default">
+    <net code="146" name="unconnected-(U_USB_IOX-P7-Pad12)" class="Default">
       <node ref="U_USB_IOX" pin="12" pinfunction="P7" pintype="no_connect"/>
     </net>
   </nets>

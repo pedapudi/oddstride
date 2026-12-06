@@ -154,3 +154,20 @@ Owner: "it's meant for small computers. how about this: can this circuit be repl
 - The shed rule is unchanged: 14.65 A guaranteed, shed at 14.75–16.17 A. Its 7.04 A hysteresis exceeds 5.17 A.
 - U_USB_IOX stays: P2 is the 12V EXT off request (Q_USB_SEQUENCE_OFF, P28) and P3 the LTC4368 fault input. P0, P1 and P4–P7 are unconnected and driven low by firmware. The port enable and fast-charge off functions went with the PD ports.
 - `verify.py` replaces the PD offer, heartbeat and CC checks with outlet checks. The thermal models (`bay_thermal.py`, `d84_thermal.py`) use the 35 °C design inlet (D92), the outlet at 4.3 A in the computer cases and at 5.17 A in the rated case.
+
+## Board temperature sensor for fan control (2026-12-05)
+
+Owner request: the supervisor reads this board's temperature and sets the fan speed through the MAX31790. `layout/pdn2/board_temp.py` patches the board from `layout/pdn2/ref-before-temp/` and adds two parts. The existing routing finisher connected the new pads; no other copper changed.
+
+| Part | Value | LCSC | Class | JLC stock (2026-12-04 lookup) |
+|---|---|---|---|---:|
+| U_BUCK_TEMP | TMP1075DGKR, as U_PDN_TEMP on pdn | C2864807 | Extended | 20,316 |
+| C_BUCK_TEMP | 100 nF 50 V X7R 0603 | C14663 | Basic | 34,378,633 |
+
+- **Address 0x4A.** A1 is tied to 3.3 V and A2 and A0 to ground. The supervisor bus already holds 0x20, 0x21, 0x22, 0x2E, 0x3C, 0x40 and 0x48, the pdn TMP1075. Only the middle address pin is high, so the address does not depend on which end pin is taken as the low bit.
+- **ALERT is unconnected.** U_USB_IOX P4–P7 have no internal pull-ups, so an alert input there would need an extra resistor. The supervisor polls the temperature register instead.
+- **Placement.** The sensor sits on the front ground pour at (42.8, 33.9), just north of the buck input bank and about 15 mm from Q_BUCK_HS. The pour connects to the In1 ground plane, which spreads the buck heat. A position south of the low-side switch would be closer to the shunt, but its I²C would have to cross the switch node and the gate routes. SDA, SCL and 3.3 V join the bus at U_USB_IOX, about 5 mm away.
+- **Readings.** The sensor measures the board near the buck, not the MOSFET junction. Under load, it reads below the RT_BUCK thermistor beside the high-side drain. RT_BUCK and the LM2903B thermostat remain the hardware over-temperature path. Calibrate the fan curve against RT_BUCK on the first assembly.
+- **Neon cut #5.** None of the listed low-use Extended parts remain on pdn2. The EXT change dropped R_USBC_ILM2 (38.3 Ω). The 220 nF parts are Basic C21120, and the MPQ4242B units moved to usbpd. No parts were swapped.
+
+`verify.py` passes and includes the bus membership, wiring and free-address checks. KiCad DRC with parity reports 0 errors, 0 unconnected items and 0 parity errors. It also reports 25 warnings, the same count as the reference board. [DRC](../tools/out/pdn2/routing-drc.json)

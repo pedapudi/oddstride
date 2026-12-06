@@ -178,3 +178,5 @@ R_BUCK_DAMP_1,0.22ohm 3W 1%,HoJLR2512-3W-220mR-1%,C2903478,Resistor_SMD:R_2512_6
 R_BUCK_DAMP_2,0.22ohm 3W 1%,HoJLR2512-3W-220mR-1%,C2903478,Resistor_SMD:R_2512_6332Metric,POWER,1,Extended,Two in series with the input reservoir.
 J_PDN_EXT_XT30,"XT30PW-F 12V EXT outlet, right angle",XT30PW-F20.G.Y,C2913282,board:XT30PW-F,EXT12,1,Extended,"female source side, touch-safe; 15 A, 500 V (Amass sheet V1.2); limited to 5.17 A by U_USBC_EFUSE"
 D_EXT_CLAMP,B5819W 40 V 1 A Schottky,B5819W SL,C8598,Diode_SMD:D_SOD-123,EXT12,1,Basic,outlet to ground at the eFuse output: clamps the negative spike when the fast-trip interrupts cable current (TPS2597 layout guidance)
+U_BUCK_TEMP,TMP1075 board temperature,TMP1075DGKR,C2864807,board:VSSOP-8_3x3mm_P0.65mm_DGK,FANS,1,Extended,"Address 0x4A (A1 at 3.3 V, A2 and A0 at GND). Senses the ground pour north of the buck input bank for fan control. ALERT open."
+C_BUCK_TEMP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,FANS,1,Basic,
