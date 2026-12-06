@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>logic.kicad_sch</source>
-    <date>2026-12-05T06:10:26-0800</date>
+    <date>2026-12-05T18:26:59-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -2582,7 +2582,7 @@
       <tstamps>7033f62c-38f2-58ca-9b3f-e0aa0cb5f2f4</tstamps>
     </comp>
     <comp ref="F_LIPO">
-      <value>PTC 0.75 A hold 33 V</value>
+      <value>PTC 1.1 A hold 16 V</value>
       <footprint>Fuse:Fuse_1812_4532Metric</footprint>
       <fields>
         <field name="Footprint">Fuse:Fuse_1812_4532Metric</field>
@@ -2610,10 +2610,10 @@
       <tstamps>fe5f2e09-67e7-52ba-8cc3-e901b91996db</tstamps>
     </comp>
     <comp ref="J_LIPO_UPS_BACKUP">
-      <value>JST GH2 vertical</value>
-      <footprint>Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical</footprint>
+      <value>JST GH4 vertical</value>
+      <footprint>Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical</footprint>
       <fields>
-        <field name="Footprint">Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical</field>
+        <field name="Footprint">Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -6012,7 +6012,7 @@
     <libpart lib="" part="Part_F_LIPO">
       <fields>
         <field name="Reference">F_LIPO</field>
-        <field name="Value">PTC 0.75 A hold 33 V</field>
+        <field name="Value">PTC 1.1 A hold 16 V</field>
         <field name="Footprint">Fuse:Fuse_1812_4532Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6358,14 +6358,16 @@
     <libpart lib="" part="Part_J_LIPO_UPS_BACKUP">
       <fields>
         <field name="Reference">J_LIPO_UPS_BACKUP</field>
-        <field name="Value">JST GH2 vertical</field>
-        <field name="Footprint">Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical</field>
+        <field name="Value">JST GH4 vertical</field>
+        <field name="Footprint">Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
         <pin num="1" name="VBAT" type="passive"/>
-        <pin num="2" name="GND" type="passive"/>
+        <pin num="2" name="VBAT" type="passive"/>
+        <pin num="3" name="GND" type="passive"/>
+        <pin num="4" name="GND" type="passive"/>
         <pin num="MP" name="MP" type="passive"/>
       </pins>
     </libpart>
@@ -9762,6 +9764,7 @@
     <net code="56" name="LIPO_IN" class="Default">
       <node ref="F_LIPO" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_LIPO_UPS_BACKUP" pin="1" pinfunction="VBAT" pintype="passive"/>
+      <node ref="J_LIPO_UPS_BACKUP" pin="2" pinfunction="VBAT" pintype="passive"/>
     </net>
     <net code="57" name="LIPO_UPS_VBAT_BUS" class="Default">
       <node ref="C_SUP_VBAT" pin="1" pinfunction="1" pintype="passive"/>
@@ -9881,7 +9884,8 @@
       <node ref="J_EXP_SUP" pin="1" pinfunction="GND" pintype="passive"/>
       <node ref="J_EXP_SUP" pin="8" pinfunction="GND" pintype="passive"/>
       <node ref="J_EXP_SUP" pin="MP" pinfunction="MP" pintype="passive"/>
-      <node ref="J_LIPO_UPS_BACKUP" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J_LIPO_UPS_BACKUP" pin="3" pinfunction="GND" pintype="passive"/>
+      <node ref="J_LIPO_UPS_BACKUP" pin="4" pinfunction="GND" pintype="passive"/>
       <node ref="J_LIPO_UPS_BACKUP" pin="MP" pinfunction="MP" pintype="passive"/>
       <node ref="J_LOGIC_OLED_I2C" pin="1" pinfunction="GND" pintype="passive"/>
       <node ref="J_LOGIC_OLED_I2C" pin="MP" pinfunction="MP" pintype="passive"/>

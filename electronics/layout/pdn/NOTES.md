@@ -589,3 +589,7 @@ The final parity check reports 0 errors, 0 opens and 0 parity issues. Its 34 war
 2. The 10 mm TVS placement rule is geometrically incompatible with the fixed pad gap and the frozen SMC footprint. Both measured gaps to the negative post are 11.95 mm.
 3. Filled, plated-over vias are required on the FET tabs and shunt current pads. The repair also places vias within the solder lands at C_B5_VCC.1, U_BUCK_5V.6, D_CLR.1, Q_PCOFF.2, U_CMP_B.6, R_CB_T1.1 and C_VP.1.
 4. The heatsink's 1.8 K/W target at 45 °C ambient and the working via-current limits need bench confirmation.
+
+**Shared bay air at 55 °C (2026-12-05).** Junctions pass with the 1.8 K/W heatsink (105 °C). Keeping the whole board ≤ 85 °C, which covers X5R parts anywhere, needs ≤ 1.24 K/W (hA ≥ 0.81 W/K); the chassis estimate of 1.78 K/W does not meet it. [Airflow](../logic/airflow.md)
+
+**Cooling path chosen (2026-12-05).** Fan air of at least 1.5 m/s (1.3 L/s) through the half-brick heatsink fins gives about 0.93 K/W, against the 1.24 K/W needed at 55 °C air. Contact to the 5052 spine hat gives only about 1.2 K/W before joint resistances, so it is rejected. The body must provide the 25 mm space below the core heatsink area; chassis D has only 4.1 mm there. [Airflow](../logic/airflow.md#pdn-fan-air-over-the-18-kw-heatsink-chosen)

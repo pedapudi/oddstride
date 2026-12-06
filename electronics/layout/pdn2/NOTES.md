@@ -74,3 +74,7 @@ The fitted board retains the Coilcraft inductor and LTC4368-2 under D87. The TPS
 ## Buck acceptance
 
 The 42 V, 20 A model gives 118.65 °C board surface, 115.46 °C hottest MOSFET junction and 106.65 °C winding. The 20 A copper solve gives 12.61 K maximum rise and zero overloaded vias. The mixed raw capacitor bank gives 792 µF at initial minimum tolerance and at least 52.06° modeled phase margin across the temperature and output switch cases. Cold-start the assembled board at −20 °C and check step response and loop gain at −20 °C and 85 °C with the LTC4368 open and closed. Measure winding temperature at 42 V and 20 A and verify the hot fault pulse and aged bank capacitance. [Design margins](report-noiso.md#inductor-and-cold-loop-margins), [Copper acceptance](../../tools/out/pdn2/copper.json)
+
+**Shared bay air at 55 °C (2026-12-05).** The 42 V, 20 A case needs plate-to-inlet ≤ 1.59 K/W, against 1.9 K/W at 40 °C. That is hA ≥ 0.73 W/K at 2.1 L/s, within one 60 × 25 mm fan. [Airflow](../logic/airflow.md)
+
+**Bay air (2026-12-05).** The plate needs 2.1 L/s. The bay as a whole needs at least 4.9 L/s for its 56 W with a 45 °C inlet. The 10 L/s, 3 m/s logic stream from one 60 × 25 mm fan covers both. [Airflow](../logic/airflow.md#bay-total)

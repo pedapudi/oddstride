@@ -1424,3 +1424,10 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
  }
 }
 ```
+
+**Cooling (2026-12-05).** At 55 °C air the board needs both of the following:
+
+- At least 3 m/s of fan air over both faces.
+- A 6061 fin sink pressed through a soft 1.0 mm gap pad onto the 41.5 × 38.5 mm bottom land under both buck stages. The land is board (11.5, 66)–(53, 104.5), marked on B.Fab and kept free of bottom parts.
+
+The sink must give at most 3.67 K/W to air. The estimate is 2.13 K/W, which puts the plate at 69 °C with every part at least 4 K inside its rating. At 2 m/s the board fails. The backup connector is a GH4 with two contacts per pole, and F_LIPO is Littelfuse 1812L110/16DR. [Thermal design](../layout/logic/airflow.md#conducted-cooling-design-2026-12-05)

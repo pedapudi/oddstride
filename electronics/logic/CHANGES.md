@@ -1113,3 +1113,15 @@ KiCad DRC with parity: before 0 errors / 0 unconnected / 0 parity, 228 warnings 
 | -150 (= F_AUX_5V) | 1.02 A | 0.82 A | 0.61 A | 3.0 A |
 
 No PTC holds 0.594 A at 96-104 C: that is above every BSMD1812 rating, and above the J_LIPO_UPS_BACKUP JST GH rating (1 A, -25 to +85 C including self-heating). The copper also bounds the trip: `power_check.py` passes the VBAT bus at the 1.5 A trip; at 3.0 A it fails (50.6 K In3 rise near (34.2, 63.4), three vias at 1.76 A x 1.25 against 1.47 A), and scaling puts its limit near 2.0 A. Since Itrip(25 C) = 2 Ihold and Ihold falls to 0.41-0.47 of its 25 C value by 85 C, a part holding 0.594 A at 85 C needs about 2.5 A of trip, beyond that copper. Even at 55 C air with no board rise, the fitted part holds only 0.53 A. The fix is the PTC's temperature, not its rating; options are listed in the proposed decision.
+
+## LiPo connector, backup fuse and conducted cooling · 2026-12-05
+
+- **L55 revisit (temperature), proposed amendment in `layout/logic/airflow.md`.** `J_LIPO_UPS_BACKUP` changed from GH2 to BM04B-GHS-TBT(LF)(SN) (C161692, Extended, 46,468 in stock). Pins 1–2 are VBAT and pins 3–4 are GND, giving two 1 A contacts per pole. The connector sits at (24.45, 108.59), rotated 180°. `F_LIPO` changed from BSMD1812-075-33V to Littelfuse 1812L110/16DR (C142746, Extended, 4,565 in stock), turned to 270° at (31.40, 108.74). That part holds 0.675 A at the 74 °C cooled-board site, against the 0.594 A burst. Its 1.95 A trip at 20 °C passes the VBAT-bus copper check. The BSMD1812-110-33V trip of 2.2 A fails that check, with an In3 rise of 25 K and a via at 1.10× its limit.
+- **Copper.**
+  - The LIPO_IN band now joins pins 1–2 to F_LIPO pad 1.
+  - The ground patch now joins pins 3–4 and the MP tabs, with three 0.88 mm vias.
+  - Two VBAT-bus vias moved into the pad-2 patch.
+  - The 'BAT' legend moved to B.Silkscreen.
+  - `power_check.py` now uses LIPO_TRIP = 1.95 A with the new pin sets. The LiPo cases pass.
+- **Thermal land.** A B.Cu footprint keep-out and a B.Fab outline mark the 41.5 × 38.5 mm gap-pad land under both buck stages. There is no copper or mask change.
+- **Checks.** DRC gives 0 errors, 0 unconnected and 0 parity items, with 205 warnings against 202 before (three F.Cu fill slivers). Scripts: `layout/logic/lipo_gh4.py`, then `layout/logic/thermal_land_mark.py`. Thermal design: `layout/logic/land_thermal.py`.

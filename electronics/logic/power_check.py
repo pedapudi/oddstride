@@ -39,7 +39,7 @@ WIDE_J_RISE = 20.0   # IPC-2221 rise allowed for copper away from pins
 
 # case, net, source, loads (A), optional 'fault'. Every terminal is REF:pins. preflight() compares this list with netlist.csv;
 # verify.py compares the totals with its own load figures.
-JET = 7.02; LIM5 = 4.56; PTC = 3.0; LIPO_TRIP = 1.5  # Orin eFuse, 5 V eFuses, RGB and battery PTC thresholds
+JET = 7.02; LIM5 = 4.56; PTC = 3.0; LIPO_TRIP = 1.95  # Orin eFuse, 5 V eFuses, RGB and battery PTC thresholds
 LDOMAX = 1.7; INLET_LIMIT = 17.5; RAW5_PEAK = 17.5; VALLEY = 15.87
 CANV = .070; CANIO = .0003  # TCAN1042HGV dominant supply and I/O maxima per chip
 CANCH = (1, 2, 3, 4)
@@ -83,8 +83,8 @@ CASES = [
  *[(f'camera port {i}, limit', f'USBC_DATA_15W_{i}_VBUS', f'U_EFUSE_PORT_{i}:6', {f'J_USBC_DATA_15W_{i}:A4,A9,B4,B9': LIM5}, 'fault') for i in (1, 2)],
  ('5 V RGB header', '+5V_AUX', 'F_AUX_5V:2', {'J_SUP_RGB_GPIO:1': .2}),
  ('5 V header, trip current', '+5V_AUX', 'F_AUX_5V:2', {'J_SUP_RGB_GPIO:1': PTC}, 'fault'),
- ('backup battery in', 'LIPO_IN', 'J_LIPO_UPS_BACKUP:1', {'F_LIPO:1': .60}),
- ('backup battery in, trip current', 'LIPO_IN', 'J_LIPO_UPS_BACKUP:1', {'F_LIPO:1': LIPO_TRIP}, 'fault'),
+ ('backup battery in', 'LIPO_IN', 'J_LIPO_UPS_BACKUP:1,2', {'F_LIPO:1': .60}),
+ ('backup battery in, trip current', 'LIPO_IN', 'J_LIPO_UPS_BACKUP:1,2', {'F_LIPO:1': LIPO_TRIP}, 'fault'),
  ('backup battery fused', 'LIPO_UPS_VBAT_BUS', 'F_LIPO:2', {'POGO_SUP_VBAT:1': .60}),
  ('backup battery fused, trip current', 'LIPO_UPS_VBAT_BUS', 'F_LIPO:2', {'POGO_SUP_VBAT:1': LIPO_TRIP}, 'fault'),
  ('bank 1 switch node', 'BUCK5_B1_SW', 'U_BUCK_5V_BANK1:6,7', {'L_BUCK5_B1:1': B1}),
@@ -96,8 +96,8 @@ CASES = [
  ('ground, all loads, Orange Pi USB-C', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: 3.0}),
  ('ground, Orange Pi at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: LIM5}, 'fault'),
  *[(f'wire tap return {i}, 12 V short', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {f'TP_TAP_GND_{i}:1': INLET_LIMIT}, 'fault') for i in (1, 2)],
- ('LiPo return, burst', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:2', {'U_XIAO_SUP_5:13': .60}),
- ('LiPo return, PTC trip', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:2', {'U_XIAO_SUP_5:13': LIPO_TRIP}, 'fault'),
+ ('LiPo return, burst', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': .60}),
+ ('LiPo return, PTC trip', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': LIPO_TRIP}, 'fault'),
  *[(f'ground, camera {i} at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2',
    {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: 3.0, f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': LIM5}, 'fault')
    for i in (1, 2)],
