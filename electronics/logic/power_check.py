@@ -40,16 +40,17 @@ WIDE_J_RISE = 20.0   # IPC-2221 rise allowed for copper away from pins
 # case, net, source, loads (A), optional 'fault'. Every terminal is REF:pins. preflight() compares this list with netlist.csv;
 # verify.py compares the totals with its own load figures.
 JET = 5.04; LIM5 = 4.56; PTC = 3.0; LIPO_CUTOUT = 1.98  # Orin eFuse maximum at 1470 ohm (45 W cap), 5 V eFuses, RGB PTC; LiPo: XIAO SGM6029C switch limit, maximum (no board fuse)
+IOS = 3.64   # TPS25810 OUT current limit maximum, CHG = CHG_HI = high (SLVSCR1C 6.5): camera ports
 LDOMAX = 1.7; INLET_LIMIT = 17.5; RAW5_PEAK = 17.5; VALLEY = 15.87
 CANV = .070; CANIO = .0003  # TCAN1042HGV dominant supply and I/O maxima per chip
 CANCH = (1, 2, 3, 4)
 LDO_LOAD = .202 + len(CANCH)*CANIO
 
-PORTS = {'U_EFUSE_PORT_1:5': 3.0, 'U_EFUSE_PORT_2:5': 3.0}
+PORTS = {'U_USBC_PORT_1:2,3': 3.0, 'U_USBC_PORT_2:2,3': 3.0}
 BANK1 = {'F_AUX_5V:1': .2, 'U_LDO_3V3_CLEAN:3': LDO_LOAD, 'U_USB_HUB_1:12': .1, 'U_USB_HUB_2:12': .1, 'U_SUP_CANFD_PHY:3': .07, 'D_XIAO_SUP_VBUS:2': .37,
-   'U_EFUSE_PORT_1:5': PORTS['U_EFUSE_PORT_1:5'],
+   'U_USBC_PORT_1:2,3': PORTS['U_USBC_PORT_1:2,3'],
    **{f'D_XIAO_VBUS_{i}:2': .20 for i in (1,2,3,4)}, **{f'U_CAN_PHY_{i}:3': CANV for i in CANCH}}
-BANK2 = {'U_EFUSE_PORT_2:5': PORTS['U_EFUSE_PORT_2:5'], 'U_EFUSE_SBC_HDR:5': 3.012}
+BANK2 = {'U_USBC_PORT_2:2,3': PORTS['U_USBC_PORT_2:2,3'], 'U_EFUSE_SBC_HDR:5': 3.012}
 B1, B2 = sum(BANK1.values()), sum(BANK2.values())
 IN1, IN2 = (math.ceil(amps*5.223/(11.4*.91)*1000)/1000 for amps in (B1,B2))
 VIN = lambda a, b, j: {'U_BUCK_5V_BANK1:2,11': a, 'U_BUCK_5V_BANK2:2,11': b, 'XF_ORIN_1:1,2': j}
@@ -74,13 +75,13 @@ CASES = [
  ('5 V bank 1, RGB header overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'F_AUX_5V:1': PTC}, 'fault'),
  ('5 V raw tap short', '+5V_SYS', 'L_BUCK5_B1:2', {'TP_TAP_5V:1': RAW5_PEAK}, 'fault'),
  ('5 V bank 2, Orange Pi USB-C', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', BANK2),
- ('5 V bank 1, PORT_1 overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'U_EFUSE_PORT_1:5': LIM5}, 'fault'),
- ('5 V bank 2, PORT_2 overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**BANK2, 'U_EFUSE_PORT_2:5': LIM5}, 'fault'),
+ ('5 V bank 1, PORT_1 overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'U_USBC_PORT_1:2,3': IOS}, 'fault'),
+ ('5 V bank 2, PORT_2 overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**BANK2, 'U_USBC_PORT_2:2,3': IOS}, 'fault'),
  ('5 V bank 2, Orange Pi port overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**BANK2, 'U_EFUSE_SBC_HDR:5': LIM5+.012}, 'fault'),
  ('Orange Pi USB-C', 'USB_HOST_VBUS_RAW', 'U_EFUSE_SBC_HDR:6', {'J_USBC_UPSTREAM_DATA:A4,A9,B4,B9': 3.0}),
  ('Orange Pi USB-C, limit', 'USB_HOST_VBUS_RAW', 'U_EFUSE_SBC_HDR:6', {'J_USBC_UPSTREAM_DATA:A4,A9,B4,B9': LIM5}, 'fault'),
- *[(f'camera port {i}', f'USBC_DATA_15W_{i}_VBUS', f'U_EFUSE_PORT_{i}:6', {f'J_USBC_DATA_15W_{i}:A4,A9,B4,B9': 3.0}) for i in (1, 2)],
- *[(f'camera port {i}, limit', f'USBC_DATA_15W_{i}_VBUS', f'U_EFUSE_PORT_{i}:6', {f'J_USBC_DATA_15W_{i}:A4,A9,B4,B9': LIM5}, 'fault') for i in (1, 2)],
+ *[(f'camera port {i}', f'USBC_DATA_15W_{i}_VBUS', f'U_USBC_PORT_{i}:14,15', {f'J_USBC_DATA_15W_{i}:A4,A9,B4,B9': 3.0}) for i in (1, 2)],
+ *[(f'camera port {i}, limit', f'USBC_DATA_15W_{i}_VBUS', f'U_USBC_PORT_{i}:14,15', {f'J_USBC_DATA_15W_{i}:A4,A9,B4,B9': IOS}, 'fault') for i in (1, 2)],
  ('5 V RGB header', '+5V_AUX', 'F_AUX_5V:2', {'J_SUP_RGB_GPIO:1': .2}),
  ('5 V header, trip current', '+5V_AUX', 'F_AUX_5V:2', {'J_SUP_RGB_GPIO:1': PTC}, 'fault'),
  ('backup battery', 'LIPO_UPS_VBAT_BUS', 'J_LIPO_UPS_BACKUP:1,2', {'POGO_SUP_VBAT:1': .60}),
@@ -97,7 +98,7 @@ CASES = [
  ('LiPo return, burst', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': .60}),
  ('LiPo return, cell cut-out', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': LIPO_CUTOUT}, 'fault'),
  *[(f'ground, camera {i} at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2',
-   {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: 3.0, f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': LIM5}, 'fault')
+   {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: 3.0, f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': IOS}, 'fault')
    for i in (1, 2)],
 ]
 def preflight(rows, cases=None):

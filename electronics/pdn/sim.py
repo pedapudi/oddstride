@@ -117,7 +117,7 @@ for vb,Rb,Lb,rs,ls in itertools.product(VB,(.015,.06),(.5e-6,1.5e-6),(.002,.05),
     p=[max(0,(d[j]-s_[j])*i[j]) for j in w]
     res.append((rise([t[j] for j in w],p),max(i[j] for j in w),max(c[j] for j in w),max(d[j]-s_[j] for j in w),min(s_[j] for j in w),(vb,Rb,Lb,rs,ls)))
 for n,k,lo,hi_ in (('worst FET heat rise, hard short (K; 90 C start, 175 C limit, 1.5x margin = 57)',0,None,57),('worst shunt current (A; FET pulse rating 1200)',1,None,1200),
-  ('worst VBAT_PROT overshoot at cut-off, hot clamps (V; supply bricks 80 max; P08: INA228 85)',2,None,80),('worst FET voltage (V; 100 rated)',3,None,90)): 
+  ('worst VBAT_PROT overshoot at cut-off, hot clamps (V; supply bricks 80 max; P08: INA237 85)',2,None,80),('worst FET voltage (V; 100 rated)',3,None,90)): 
     w=max(res,key=lambda r:r[k]); ck(n,w[k],lo,hi_); print('      case V,Rb,Lb,Rshort,Lshort =',w[5])
 w=min(res,key=lambda r:r[4]); ck('worst motor-rail undershoot (V; switch chip -30)',w[4],-30); print('      cases run:',len(res))
 ck('D85: TPS2490 OUT clamp current upper bound (A, 100 V diode)',

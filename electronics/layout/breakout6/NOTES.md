@@ -1,24 +1,35 @@
 # breakout6 (six-outlet breakout, D77): copper, DRC, heat
 
-Board 91.0 x 69.0 mm, six layers (JLC06161H-7628, 2 oz outer, 1 oz inner), one design fitted twice. Project: tools/out/breakout6. Scripts here: place_breakout.py, build_copper.py, measure.py, make_specs.py, trunk_section.py; results in check/, post-*.json, rules.json, renders/.
-State on 2026-12-04. The board has six expanded mounting-hole keep-outs, revised legends and three top fiducials. KiCad DRC with schematic parity reports zero errors, unconnected items and parity issues.
+Board 91.0 x 69.0 mm, four layers (JLC04161H-7628, 1.6 mm, 2 oz outer, 1 oz inner), one design fitted twice. Project: tools/out/breakout6. Scripts here: place_breakout.py, build_copper.py, four_layer.py, measure.py, make_specs.py, trunk_section.py; results in four-layer-checks/, post-*.json, renders/. The six-layer board and its results are kept in tools/out/breakout6/superseded/six-layer/ and superseded/six-layer/ here; check/ and the sections below marked six-layer describe that board.
+State on 2026-12-05. KiCad DRC with schematic parity reports zero errors, unconnected items and parity issues.
 
-For a clean build, run `place_breakout.py`, `gen.py`, `place.py --no-auto` and `build_copper.py`. Run KiCad DRC with schematic parity and `measure.py` on the filled board. The copper script places all tracks and pours directly.
+For a clean build, run `place_breakout.py`, `gen.py`, `place.py --no-auto`, `build_copper.py` and `fix_silk.py` to get the routed six-layer board, then `four_layer.py <six-layer board>` (from tools/) to write the four-layer board, positions.csv and the manifest stackup. Run KiCad DRC with schematic parity and `measure.py` on the filled board.
+
+## Four-layer stack (2026-12-05)
+
+| Layer | Copper | Content |
+|---|---|---|
+| F.Cu | 2 oz | outlet, VBUS_MOTOR and PWR_GND pours, indicator tracks |
+| In1.Cu | 1 oz | PWR_GND plane, one piece; its 83 openings are all drill antipads |
+| In2.Cu | 1 oz | VBUS_MOTOR plane, with the D88 branches for outlets 1, 2, 3 and 5 and the outlet 3 indicator spur as islands |
+| B.Cu | 2 oz | outlet, VBUS_MOTOR and PWR_GND pours |
+
+Dielectrics: 7628 prepreg 0.2104 mm, core 0.95 mm, 7628 prepreg 0.2104 mm (the fabricator confirms the core for 2 oz outer). The board has no CAN net (D74), so no CAN trace crosses a split; In1 has no split. `four_layer.py` drops the In3/In4 planes, moves all D88 branches to In2, and routes the outlet 2 branch from two vias at (65.9, 12.05/13.35) round C_OUT_2's north side, because its old In3 path crossed outlet 1's branch. It also restacks the column-0 indicators so every clip pad keeps 3 mm (see Rules) and removes one VBUS_MOTOR stitching via at (33.0, 28.5) under the new outlet 1 indicator track. Parts are unchanged (59 footprints). The plane resistance rises because there is one plane per net instead of two: heat below.
 
 ## D88 distributed bank
 
-The fitted breakout carries 242 µF at the input and 22 µF after each outlet fuse. The 220 µF trunk can retains its anchor. The north inner branches reach outlets 1 and 2 while preserving the outer fuse-to-connector paths. An inner branch at outlet 3 runs west of H_BRK_3. The 30 A case with 15 A on each far outlet gives 7.36 K board rise. The outlet 3 section improves from 0.4188 to 0.5237 mm² and its drop falls from 8.83 to 7.22 mV. KiCad parity DRC gives 0 errors, 0 opens and 0 parity issues with 16 silk warnings. Placement remains 25 of 27. The fixed 4.02 mm link lands and 2.89 mm outlet 4 clip clearance still miss their targets. [Rebuild](../pdn/NOTES.md#d88-bank-rebuild) · [Thermal result](../../tools/out/breakout6/.work/d88-fit/pcb/far30.json) · [Ripple, part ratings and stock](../pdn/report-4.md#d88-distributed-bank-and-rs02-bench-criterion)
+The fitted breakout carries 242 µF at the input and 22 µF after each outlet fuse. The 220 µF trunk can retains its anchor. (Six-layer figures in this section.) The north inner branches reach outlets 1 and 2 while preserving the outer fuse-to-connector paths. An inner branch at outlet 3 runs west of H_BRK_3. The 30 A case with 15 A on each far outlet gives 7.36 K board rise. The outlet 3 section improves from 0.4188 to 0.5237 mm² and its drop falls from 8.83 to 7.22 mV. KiCad parity DRC gives 0 errors, 0 opens and 0 parity issues with 16 silk warnings. Placement remains 25 of 27. The fixed 4.02 mm link lands and 2.89 mm outlet 4 clip clearance still miss their targets. [Rebuild](../pdn/NOTES.md#d88-bank-rebuild) · [Thermal result](../../tools/out/breakout6/.work/d88-fit/pcb/far30.json) · [Ripple, part ratings and stock](../pdn/report-4.md#d88-distributed-bank-and-rs02-bench-criterion)
 
 ## Outline, holes, plugs and fuses
 
 - The 91.0 × 69.0 mm outline and all six 3.2 mm mounting holes follow [ENVELOPE.txt](ENVELOPE.txt). Every layer has a 4.60 mm keep-out from each hole centre for pours, tracks and vias. The fixed 14 mm link lands reach 4.02 mm from H_BRK_1 and H_BRK_2. See the H_BRK_2 assembly rule under Owner items.
 - The six XT30 mating faces sit 0.50 mm inside the board edge. The nearest mounting hole to each plug is 13.6 to 18.7 mm away. The M5 link pads each have twelve 0.60 mm plated barrels in addition to the M5 barrel.
-- The indicator groups for outlets 2, 3 and 6 shift by 0.95 mm east, 1.40 mm west and 0.95 mm west, respectively. The outlet 4 LED shifts 2.95 mm west. Its signal crosses the outlet on B.Cu between two off-pad vias, which preserves continuity of the front pour.
+- The indicator groups for outlets 2, 3 and 6 shift by 0.95 mm east, 1.40 mm west and 0.95 mm west, respectively. On four layers the column-0 indicators (outlets 1 and 4) sit in the corridor between the clip pairs, staggered so each pad is clear of the 4.4 mm clip circles; R_FUSE_X30_1 lies horizontal at (33.8, 28.25) and its tick boxes moved 4.9 mm west. The outlet 4 indicator now stays on F.Cu without vias.
 - The three fiducial centres are (22.0, 27.0), (85.8, 34.5) and (18.0, 64.0) mm from the northwest corner. Each is a Ø1.0 mm top copper circle with a Ø2.0 mm mask opening. The closest opening edge is 4.0 mm inside the outline. Board graphics keep the fiducials out of the schematic, BOM and placement file because the build contract requires every footprint in the parts list.
 
 ## Copper
-- F.Cu and B.Cu carry VBUS_MOTOR, PWR_GND and the six outlet pours. PWR_GND also fills In1 and In3. VBUS_MOTOR fills In2 and In4. Both plane pairs sit 0.50 mm inside the outline.
-- The filled VBUS_MOTOR areas are 1452 mm² on F.Cu, 1512 mm² on B.Cu and 4900 mm² on each inner plane. The corresponding PWR_GND areas are 2459, 2507 and 5107 mm².
+- F.Cu and B.Cu carry VBUS_MOTOR, PWR_GND and the six outlet pours. PWR_GND fills In1 and VBUS_MOTOR fills In2. Both planes sit 0.50 mm inside the outline.
+- The filled VBUS_MOTOR areas are 1424 mm² on F.Cu, 1578 mm² on B.Cu and 4251 mm² on In2. The corresponding PWR_GND areas are 2305, 2373 and 4798 mm² (In1). Figures below this point in this section are six-layer.
 - XT30 power pins, fuse clips and C_BRK_BULK use nominal 1.5 mm front-side reliefs where their zones reach them. They join solid on the back and serving inner planes. The link pads use solid connections. See [report-pisi.md](report-pisi.md) for the measured changes.
 - The board has 107 ground and 57 supply stitching vias with Ø0.80 mm lands and Ø0.40 mm drills. The 18 indicator tracks are 0.30 mm wide.
 - XT30 pins 3 and 4 have only their pads. Blade tip strips contain only their clip net on F.Cu, with solder mask outside the clip lands.
@@ -34,14 +45,14 @@ The fitted breakout carries 242 µF at the input and 22 µF after each outlet fu
 
 The outlet 3 pour passes west of H_BRK_3 with at least 2.96 mm of filled width on each outer layer across the hole's constriction. The outlet netclass requires 2.90 mm.
 
-## Rules (measure.py, rules.json)
+## Rules (measure.py, four-layer-checks/measure.txt)
 | Rule | Measured | |
 |---|---|---|
 | Plug pitch 23.5, mating face 0.5 inside edge | 23.5, 0.5 | pass |
 | Hole within 25 mm of every plug | worst 18.7 mm (J1) | pass |
 | Clip rows 13.5 mm, fuse lane 10 mm, pair spacing 15.1 | 13.5, 6/6, 15.1 | pass |
 | Blade strips: only clip net, no vias | 0 foreign items, 24 strips | pass |
-| LED within 10 mm of fuse | 1.26 to 6.94 mm | pass |
+| LED within 10 mm of fuse | 0.83 to 7.26 mm | pass |
 | D76 parts on 0.3 mm tracks | widths [0.3] | pass |
 | C_BRK_BULK within 30 mm of PLUS / MINUS | 15.84 / 18.89 mm; outside link strip | pass |
 | 7.5 mm free round link pads | none inside | pass |
@@ -50,28 +61,29 @@ The outlet 3 pour passes west of H_BRK_3 with at least 2.96 mm of filled width o
 | Pins 3 and 4 no copper | 24/24 | pass |
 | 0.6 mm outer spacing at 58.8 V (extra_rules) | DRC clean | pass |
 | Required silk legends, 1.0 mm minimum height and 3.50 mm hole clearance | All present. Text bounds clear hole centres by 3.53 mm or more. | pass |
-| Clip metal 3 mm from other metal | 2.89 mm (XF_X30_4_2 to R_FUSE_X30_4.1) | FAIL |
+| Clip metal 3 mm from other metal | 3.04 mm (XF_X30_3_1 to R_FUSE_X30_3.2); was 2.89 mm on six layers | pass |
 
 ## DRC with schematic parity
 
-KiCad 9.0.8 reported zero errors, unconnected items and parity issues. Six warnings remain where XT30 footprint outline lines cross solder-mask openings. The previous additional checks reported 215 screen failures for individual stitching barrels and pour width declarations. The selected far-outlet load uses the combined copper model below.
+KiCad 9.0.8 with the committed .kicad_pro/.kicad_dru (unchanged; no rule names In3 or In4) reports 0 errors, 0 unconnected and 0 parity, with the same 12 silk warnings as the six-layer board (four-layer-checks/drc.json). The previous additional checks reported 215 screen failures for individual stitching barrels and pour width declarations. The selected far-outlet load uses the combined copper model below.
 
 ## Ratings and heat
 
-The model uses 100 °C copper resistivity and 10 W/m²K convection on both faces. The temperature figures are rise above ambient. Cases (a) and (c) retain the earlier copper model. Case (b) uses the revised board.
+The model uses 100 °C copper resistivity and 10 W/m²K convection on both faces, 40 °C ambient (post-spec-*.json). Rises are above ambient; acceptance is 20 K. Both boards were run with the same post.py on 2026-12-05 (the six-layer figures replace the older 3.4 / 7.32 / 9.6 K, which came from earlier models).
 Owner decision D79: main path 60 A continuous / 100 A for 10 s on the motor board; this board half: 30 A continuous, 50 A for 10 s.
-| Case | Copper loss W (VBUS / GND / outlets) | Worst drop mV (VBUS / GND) | Peak rise K |
-|---|---|---|---|
-| (a) 30 A, 5 A on each of six outlets | 0.189 / 0.134 / 0.057 (total 0.379) | 8.1 / 6.1 | 3.4 (acceptance 20) |
-| (b) 30 A on J3 and J6 (15 A each, farthest) | 0.360 / 0.252 / 0.185 (total 0.797) | 12.7 / 9.1 | 7.32 at (82.5, 17.0), below the 20 K limit |
-| (c) 50 A, 8.33 A on each of six | 0.524 / 0.372 / 0.158 (total 1.054) | 13.6 / 10.2 | 9.6 |
-- The earlier case (c) gives adiabatic estimates of 2.7 K additional rise in VBUS_MOTOR and 1.5 K in PWR_GND for a 10-second, 50 A burst. The burst estimate is a copper-mass average.
-- The narrowest main copper per ampere across the six layers is 4.17 mm² for 20 A at x = 42.00 mm on VBUS_MOTOR and 6.61 mm² for 30 A at x = 28.25 mm on PWR_GND. The corresponding 2 oz copper widths are 59.6 and 94.5 mm. The cut currents assume five amperes per outlet.
-- Case (b) gives a peak via current of 1.093 A. No via exceeds its model limit. The narrowest effective section on outlet 3 is 0.4188 mm². [Far-outlet model](post-far30.json).
+| Case | Copper loss W (VBUS / GND / outlets) | Worst drop mV (VBUS / GND) | Peak rise K, four layers | Six layers |
+|---|---|---|---|---|
+| (a) even30: 30 A, 5 A on each of six | 0.318 / 0.223 / 0.082 | 14.7 / 10.6 | 5.98 at (23.0, 44.0) | 3.87 |
+| (b) far30: 15 A on each of J3 and J6 | 0.707 / 0.398 / 0.166 | 24.4 / 15.0 | 11.46 at (82.5, 18.0) | 7.71 |
+| (c) even50: 50 A, 8.33 A on each of six | 0.884 / 0.620 / 0.229 | 24.5 / 17.7 | 16.6 at (23.0, 44.0) | 10.76 |
+- At 50 A the rise is +5.8 K, more than the +3 K expected, because each net now has one inner plane instead of two, so VBUS_MOTOR and PWR_GND loss each rise about 60 %. It is still 3.4 K inside the limit. The peak via current is 2.03 A against a 3.0 A model limit (six layers: 1.43 A). The outlet 3 narrowest section is unchanged at 0.5237 mm².
+- (Six-layer.) The earlier case (c) gives adiabatic estimates of 2.7 K additional rise in VBUS_MOTOR and 1.5 K in PWR_GND for a 10-second, 50 A burst. The burst estimate is a copper-mass average.
+- (Six-layer.) The narrowest main copper per ampere across the six layers is 4.17 mm² for 20 A at x = 42.00 mm on VBUS_MOTOR and 6.61 mm² for 30 A at x = 28.25 mm on PWR_GND. The corresponding 2 oz copper widths are 59.6 and 94.5 mm. The cut currents assume five amperes per outlet.
+- [Far-outlet model](post-far30.json), [even 50 A model](post-even50.json).
 - Link pads: 12 vias + the M5 hole, per pad, three pads (PLUS, MINUS, MINUS_2); ground splits over two links.
 
 ## Owner items
-1. Check plastic fuse-puller access at outlets 1 and 4 on the first board. The minimum pad-to-pad clearance is 2.89 mm between XF_X30_4_2 and R_FUSE_X30_4 pad 1. The mechanical target is 3.00 mm.
+1. Check plastic fuse-puller access at outlets 1 and 4 on the first board. Resolved in layout: the minimum clip-to-other-metal gap is now 3.04 mm (target 3.00 mm).
 2. Measure pin and spoke temperatures at 25.7 to 30 A on a first article. The front relief remains part of the current path even with the solid back join. The 15 A model omits heat spreading into the plug and joint.
 3. Assembly rule — **nylon washer, or no washer under the screw head at H_BRK_2**. The hole and positive link pad centres are 11.02 mm apart. Subtracting the 7.00 mm pad radius and 3.50 mm washer radius leaves 0.52 mm, below the 0.60 mm metal-to-live-pad clearance. The comparable H_BRK_1 link land is grounded.
 

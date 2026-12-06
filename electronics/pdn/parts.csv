@@ -19,7 +19,7 @@ C_PROT_2,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,
 C_PROT_3,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,BATIN,1,Extended,
 C_PROT_4,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,BATIN,1,Extended,
 C_PROT_HF,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,BATIN,1,Basic,
-R_SHUNT,0.2mohm 12W,ASR-M-5-0.2F,C6075495,board:SHUNT_ASR5_KELVIN,HOTSWAP,1,Extended,INA228 shunt value is 0.2 mohm
+R_SHUNT,0.2mohm 12W,ASR-M-5-0.2F,C6075495,board:SHUNT_ASR5_KELVIN,HOTSWAP,1,Extended,INA237 shunt value is 0.2 mohm
 U_HOTSWAP,TPS48111-Q1,TPS48111LQDGXRQ1,C17558994,board:VSSOP-19_DGX0019A,HOTSWAP,1,Extended,current trips are latched by the arm sequence
 C_HS_VIN,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,HOTSWAP,1,Basic,
 R_HS_SET,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,
@@ -141,7 +141,7 @@ C_B5_OUT2,22uF 25V X5R,CL31A226KAHNNNE,C12891,Capacitor_SMD:C_1206_3216Metric,AU
 R_INA_FILT_P,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 R_INA_FILT_N,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 C_INA_DIFF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MONITOR,1,Basic,
-U_PDN_INA238,"INA228 (better than INA238, same pins)",INA228AIDGSR,C2887910,Package_SO:VSSOP-10_3x3mm_P0.5mm,MONITOR,1,Extended,"D47: stock 233. INA237 fits the same pads but is worse than v8.6, so it is not used here"
+U_PDN_INA238,"INA237 current and battery voltage, address 0x40",INA237AIDGSR,C2864837,Package_SO:VSSOP-10_3x3mm_P0.5mm,MONITOR,1,Extended,"D99: the one monitor: current across R_SHUNT, VBUS pin on VBAT_PROT; replaces the INA228 (44 in stock) and the battery-only INA237"
 C_INA_VS,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MONITOR,1,Basic,
 U_PDN_TEMP,TMP1075 heatsink trip,TMP1075DGKR,C2864807,board:VSSOP-8_3x3mm_P0.65mm_DGK,MONITOR,1,Extended,
 C_TMP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MONITOR,1,Basic,
@@ -184,9 +184,6 @@ Q_V5_KILL,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,SEQ,1,Basic,turns th
 R_UV_14SB,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,"14S leg, on unless the adapter ties the identity wire"
 R_OV_10S,1.5kohm 1%,0603WAF1501T5E,C22843,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,"lower over-voltage limit, at start only, in the 10S setting"
 Q_OV_14S,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,SEQ,1,Extended,"half 1: 12S to 14S; half 2: motors on (DONE). Either one shorts R_OV_10S, so the 10S limit is a start test only (B1-3)"
-R_INA_VBUS,2.2kohm 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,limits current when a short pulls the motor rail below ground
-U_BAT_MON,"INA237 battery voltage, address 0x41",INA237AIDGSR,C2864837,Package_SO:VSSOP-10_3x3mm_P0.5mm,MONITOR,1,Extended,
-C_BATMON,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MONITOR,1,Basic,
 LED_5V,Red LED,KT-0603R,C2286,LED_SMD:LED_0603_1608Metric,MONITOR,1,Basic,label 5 V
 R_LED_5V,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,MONITOR,1,Basic,
 LED_MASTER,Red LED,KT-0603R,C2286,LED_SMD:LED_0603_1608Metric,MONITOR,1,Basic,label MASTER: battery present and master on

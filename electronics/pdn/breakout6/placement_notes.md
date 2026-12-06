@@ -45,4 +45,4 @@ Board 1 is the core (`../`) and two copies of this six-outlet breakout, front an
 
 ## D88 distributed reservoirs
 
-Keep C_BRK_BULK and C_BRK_BULK_2 across the trunk. Fit one 22 µF through-hole reservoir downstream of each outlet fuse. Route both pins to the serving outlet and ground copper, with inner branches at the outlets where the existing top and bottom pours cannot directly reach. Keep the hole keep-outs and XT30 access. The longest branch is outlet 1, which follows the north edge on In1.Cu. The outlet 3 branch adds In3.Cu copper west of H_BRK_3.
+Keep C_BRK_BULK and C_BRK_BULK_2 across the trunk. Fit one 22 µF through-hole reservoir downstream of each outlet fuse. Route both pins to the serving outlet and ground copper, with inner branches at the outlets where the existing top and bottom pours cannot directly reach. Keep the hole keep-outs and XT30 access. All branches are on In2.Cu as islands in the VBUS_MOTOR plane (four-layer stack: F.Cu, In1 PWR_GND, In2 VBUS_MOTOR, B.Cu). The longest branch is outlet 1, which follows the north edge. The outlet 3 branch runs west of H_BRK_3.

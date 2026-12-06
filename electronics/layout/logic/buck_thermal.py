@@ -29,13 +29,14 @@ def evaluate(path,power_json,efficiency=.93,radiation=True,convection=10,
         total=load*voltage*(1/efficiency-1);die=total-winding-switch_copper
         watts(f'U_BUCK_5V_BANK{k}',die);watts(f'L_BUCK5_B{k}',winding)
         stage.append(dict(bank=k,load_A=load,output_V=voltage,loss_W=total,ic_W=die,inductor_W=winding,switch_copper_W=switch_copper))
-    for ref in ('U_EFUSE_SBC_HDR','U_EFUSE_PORT_1','U_EFUSE_PORT_2'):watts(ref,3**2*.045)
+    watts('U_EFUSE_SBC_HDR',3**2*.045)
+    for ref in ('U_USBC_PORT_1','U_USBC_PORT_2'):watts(ref,3**2*.055)   # camera ports: TPS25810 OUT switch, 55 mOhm max at TJ <= 125 C
     watts('U_EFUSE_ORIN',3.91**2*.0084)   # 45 W at 11.53 V
     # 95 mV at 10 A for the TAC reference blade. Its two clips receive
     # the entire estimated loss through the blade ends.
     for ref in ('XF_ORIN_1','XF_ORIN_2'):watts(ref,3.91**2*.0095/2)
     watts('U_USBC_UP_CC',.007*5.223)
-    for ref in ('R_UP_VBUS_BLEED','R_PORT1_BLEED','R_PORT2_BLEED'):
+    for ref in ('R_UP_VBUS_BLEED',):
         footprint=b.b.FindFootprintByReference(ref)
         if footprint is not None:
             ohms=1e3*float(footprint.GetValue().split()[0].rstrip('k'))

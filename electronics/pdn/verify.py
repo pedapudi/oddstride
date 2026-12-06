@@ -500,14 +500,15 @@ ck('D81, D85: board 2 LM5146 enable at 28 V (V; max rising threshold 1.236)',rec
 ck('D85: P-channel gate voltage at the 15 V zener high end (V; rating 20)',15.8,None,18)
 ck('D91: asserted software kill at full pack (SYS V)',58.8*8/(R('R_MSTR')*.99),None,.30)
 print('-- G4, G5: monitors and lights')
-ina=ref_pads['U_PDN_INA238']; bm=ref_pads['U_BAT_MON']
-flag('G4: the main monitor reads the motor rail, through a series resistor, and current across the shunt',P['U_PDN_INA238']['mpn']=='INA228AIDGSR' and ina['8']=='INA_VBUS' and ref_pads['R_INA_VBUS']=={'1':'VBUS_MOTOR','2':'INA_VBUS'} and ina['10']=='INA_IN_PLUS_FILT' and ina['9']=='INA_IN_MINUS_FILT')
-flag('G4: the second monitor reads the battery, so it is known while the motors are off; its address differs',P['U_BAT_MON']['mpn']=='INA237AIDGSR' and bm['8']=='VBAT_PROT' and (bm['1'],bm['2'])==(G,'+5V_PRI') and (ina['1'],ina['2'])==(G,G) and bm['9']==bm['10']==G and (bm['4'],bm['5'])==(ina['4'],ina['5']))
-ck('G4: current into the monitor pin when a short pulls the rail to -4 V (mA; limit 5)',(4-.3)/(R('R_INA_VBUS')*.99)*1e3,None,2.5); ck('G4: reading error from that resistor (%; 1 Mohm pin, can be corrected in software)',R('R_INA_VBUS')/.8e6*100,None,.3)
-ck('G4: current offset (A; INA228 1 uV; v8.6 INA238 5 uV on 0.5 mohm)',1e-6/R('R_SHUNT'),None,5e-6/.5e-3)
-ck('D47: battery reading error, INA237 (V at 58.8 V; 0.3 %, 50 ppm/K over 60 K, 5 mV; v8.6 had no battery reading)',58.8*(.003+50e-6*60)+.005,None,.5)
-ck('D47: the monitor of the battery carries the highest voltage on its pins (V; INA237 85, as INA228)',max(81.1,58.8),None,85)
-openitem('D47: INA228 stock is 233 (2026-12-03); one per board set. INA238 1, INA239 2. INA237 (10688) has 50 uV offset, 0.25 A here against 0.01 A in v8.6, and 0.3 % against 0.1 %')
+ina=ref_pads['U_PDN_INA238']
+flag('G4, D99: one monitor (INA237 at 0x40) reads the current across the shunt through the filtered Kelvin inputs and the battery voltage on VBAT_PROT',P['U_PDN_INA238']['mpn']=='INA237AIDGSR' and ina['8']=='VBAT_PROT' and ina['10']=='INA_IN_PLUS_FILT' and ina['9']=='INA_IN_MINUS_FILT' and (ina['1'],ina['2'])==(G,G) and not {'U_BAT_MON','R_INA_VBUS','C_BATMON'}&P.keys())
+ck('D99: current full scale at ADCRANGE 1, 40.96 mV across the shunt (A; covers the 100 A 10 s rating, D79)',40.96e-3/R('R_SHUNT'),100,None)
+ck('D99: current step at ADCRANGE 1, 1.25 uV (A)',1.25e-6/R('R_SHUNT'),None,.01)
+ck('D99: current offset before zeroing, INA237 50 uV (A; owner accepted 0.25 A, 0.4 % of 60 A)',50e-6/R('R_SHUNT'),None,.25)
+ck('D99: current offset after zeroing while disarmed (no shunt current), 20 nV/K over 60 K and 1 uV/V over a 58.8 to 42 V discharge (A)',(20e-9*60+1e-6*(58.8-42))/R('R_SHUNT'),None,.25)
+ck('D47: battery reading error, INA237 (V at 58.8 V; 0.3 %, 50 ppm/K over 60 K, 5 mV)',58.8*(.003+50e-6*60)+.005,None,.5)
+ck('D47: the monitor carries the battery voltage on its pins (V; INA237 85)',max(81.1,58.8),None,85)
+openitem('D99: INA237 has no charge accumulator; firmware integrates the current readings for state of charge. The monitor no longer reads the motor rail: the RS02 VBUS reports (0x701C) over CAN cover the precharge and live-rail checks (POWER-SEQUENCE.md)')
 flag('G5: 5 V light',ref_pads['R_LED_5V']=={'1':'+5V_PRI','2':'LED_5V_A'} and ref_pads['LED_5V']=={'1':G,'2':'LED_5V_A'}); flag('G5: master light: battery through two resistors, switched by the master enable',ref_pads['R_LED_M1']=={'1':'VBAT_PROT','2':'LED_M_M'} and ref_pads['R_LED_M2']=={'1':'LED_M_M','2':'LED_M_A'} and ref_pads['LED_MASTER']=={'1':'LED_M_K','2':'LED_M_A'} and ref_pads['Q_LED_M']=={'1':'LED_M_B','2':G,'3':'LED_M_K'} and ref_pads['R_LED_MB']=={'1':'SYS_PWR_EN','2':'LED_M_B'})
 ck('G5: 5 V light current (mA)',1e3*(lo5-2.2)/R('R_LED_5V'),.4); im=lambda v:1e3*(v-2.2)/(R('R_LED_M1')+R('R_LED_M2')); ck('G5: master light current at 28 V (mA)',im(28),.4); ck('G5: master light resistor heat at 58.8 V, each (mW; limit 100)',im(58.8)**2*R('R_LED_M1')/1e3,None,70); ck('G5: master light transistor, base current x 25 over its load at 58.8 V',25*1e3*(14-.7)/R('R_LED_MB')/im(58.8),1.0)
 print('-- G9: stored robot, master off, 42 V')
@@ -525,9 +526,9 @@ openitem('a blown F_AUX (link shorted) stops the 12 V computers as well as the m
 openitem('the link plug must be made with the pack out: it is live whenever the battery is connected')
 print('-- surge: P08, energy of the cable into the board capacitors, and the battery being plugged in')
 Cc=4*4.7e-6*.5; v0=58.8; e=.5*1e-6*io[1]**2
-vpk=math.sqrt(v0**2+2*e/Cc); ck('breaker peak at the overload trip, ceramics only, INA228 85 V',vpk,None,85)
+vpk=math.sqrt(v0**2+2*e/Cc); ck('breaker peak at the overload trip, ceramics only, INA237 85 V',vpk,None,85)
 ck('LM5050 and FET rating against that peak (V)',100-vpk,10)
-CB_=C('C_PROT_BULK')*.8; I8=vmax/SH[0]; v8=math.sqrt(v0**2+1.5e-6*I8**2/(CB_+Cc))+I8*.03; ck('P08: cut at the highest current, 1.5 uH, bulk capacitor -20 % and its 30 mohm (V): below the lowest clamp voltage 66.7 V at 25 C would mean the clamp is not needed; INA228 limit',v8,None,85)
+CB_=C('C_PROT_BULK')*.8; I8=vmax/SH[0]; v8=math.sqrt(v0**2+1.5e-6*I8**2/(CB_+Cc))+I8*.03; ck('P08: cut at the highest current, 1.5 uH, bulk capacitor -20 % and its 30 mohm (V): below the lowest clamp voltage 66.7 V at 25 C would mean the clamp is not needed; INA237 limit',v8,None,85)
 pdn2_pins=rd('../pdn2/netlist.csv')
 pdn2_link={n['pad']:n['net'] for n in pdn2_pins if n['ref']=='J_LINK'}
 pdn2_aux_return=pdn2_link.get('4')
@@ -573,16 +574,16 @@ def plug_in(esr,vbr,R_=.031,L_=1.5e-6,rt=.447/2,link_c=0.,link_l=0.,link_esr=.03
         pk=max(pk,vn)
     return pk
 VPI=[plug_in(e_,vb_) for e_ in(.03,.015) for vb_ in(66.7,73.7,81.1)]; print('   P08: battery plugged in bare, peak on the battery side:',[round(x_,1) for x_ in VPI])
-ck('P08: battery plugged in bare: highest voltage on the INA228 pins (V; limit 85)',max(VPI),None,85)
+ck('P08: battery plugged in bare: highest voltage on the INA237 pins (V; limit 85)',max(VPI),None,85)
 ck('P08: ... on the 12 V supply input (100 V for 100 ms by its sheet) and the 5 V converter (100) (V)',max(VPI),None,90)
 # Use the pdn2 58.8 V ceramic bias factor at the low capacitance corner.
 link_cases = itertools.product((.015,.03),(.4*.85*.9,1.1*1.15),(0.,.50e-6,2.30e-6),(.010,.030))
 link_peak = max(plug_in(e,81.1,R_=.02,L_=2e-6,link_c=link_caps*cap_scale,link_l=inductance,link_esr=esr)
                 for e,cap_scale,inductance,esr in link_cases)
-ck('F4: 2 uH battery loop and mated, fused, damped computer link (INA228 peak V)',link_peak,None,85)
+ck('F4: 2 uH battery loop and mated, fused, damped computer link (INA237 peak V)',link_peak,None,85)
 flag('F4: both rules are in the notes',all(w_ in NOTES for w_ in('link plugged in, with its fuse, before a 12S to 14S battery','2 uH or less')))
 openitem('P08: bare plug-in assumes 31 mohm or more of battery, contacts and cable, 1.5 uH and 15 mohm or more in the bulk capacitor. At 5 mohm it would reach 86 V. Scope the first plug-in; keep the battery wires short and twisted')
-ICL=(85-81.1)/(.447/2); openitem(f'P08: motor rail with the brake dead: returned current above {ICL:.0f} A (clamps fully hot) or {(85-73.7)/(.447/2):.0f} A (25 C) would lift the INA228 pins over 85 V. The motors trip at 60 V long before')
+ICL=(85-81.1)/(.447/2); openitem(f'P08: motor rail with the brake dead: returned current above {ICL:.0f} A (clamps fully hot) or {(85-73.7)/(.447/2):.0f} A (25 C) would lift the INA237 pins over 85 V. The motors trip at 60 V long before')
 print('-- power board against logic board')
 LN=rd('../logic/netlist.csv'); _LP={x['ref']:x for x in rd('../logic/parts.csv')}
 fitted_logic={ref for ref, part in _LP.items() if part['populate']=='1'}

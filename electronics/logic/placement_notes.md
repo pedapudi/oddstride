@@ -102,7 +102,8 @@ Configure P7 as input. Write P6 low before setting it to output. Log a low P7 as
 |---|---|---|
 | TPS56C215 bank 1 | 100 nF SS, 10 ms nominal, 231.40 µF directly across the rail | 0.119 A nominal, 0.193 A with fast SS and high capacitance |
 | TPS56C215 bank 2 | 100 nF SS, 10 ms nominal, 216.20 µF directly across the rail | 0.111 A nominal, 0.180 A with fast SS and high capacitance |
-| TPS259470A on Orange Pi and each camera port | 10 nF DVDT, 0.20 V/ms typical, 4.7 µF fitted per port | 0.94 mA per board port, plus 0.20 mA per µF in the attached device. At 470 µF total, about 0.094 A typical. |
+| TPS259470A on the Orange Pi port | 10 nF DVDT, 0.20 V/ms typical, 4.7 µF fitted | 0.94 mA on the board, plus 0.20 mA per µF in the attached device. At 470 µF total, about 0.094 A typical. |
+| TPS25810 on each camera port (L71) | OUT rise 1.2 ms minimum (0.5 to 4.5 V), 10 µF fitted per port | 33 mA on the board, plus 3.3 mA per µF in the attached device. At 470 µF total, about 1.6 A at the fastest rise, inside the 3.16 A minimum current limit. |
 | TPS259814L on Orin | 3.3 nF DVDT, about 1.0 V/ms, 1 µF fitted plus the 1,000 µF design load | 1.001 A nominal or about 1.84 A in the fastest modeled corner. With 470 µF attached, about 0.47 A nominal. |
 
 The values use `I = C × dV/dt`. Buck values count capacitance directly across the rails. The dV/dt model excludes running load current and unknown computer, cable and camera capacitance. Check the installed loads and concurrent startup on the bench. The two buck checks include their allocated running loads against the 11.73 A minimum valley limit. [TPS56C215 §§5.5 and 6.3.5](https://www.ti.com/lit/ds/symlink/tps56c215.pdf) · [TPS25947 §7.3.5.1](https://www.ti.com/lit/ds/symlink/tps25947.pdf)
@@ -574,27 +575,9 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "max_mm": 6
   },
   {
-   "ref": "R_PORT1_ILM",
-   "target": "U_EFUSE_PORT_1",
-   "pad": "9",
-   "max_mm": 5
-  },
-  {
-   "ref": "C_PORT1_DVDT",
-   "target": "U_EFUSE_PORT_1",
-   "pad": "7",
-   "max_mm": 5
-  },
-  {
-   "ref": "C_PORT1_IN",
-   "target": "U_EFUSE_PORT_1",
-   "pad": "5",
-   "max_mm": 5
-  },
-  {
    "ref": "C_USBC_15W_VBUS_1",
-   "target": "U_EFUSE_PORT_1",
-   "pad": "6",
+   "target": "U_USBC_PORT_1",
+   "pad": "14",
    "max_mm": 7
   },
   {
@@ -670,27 +653,9 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "max_mm": 6
   },
   {
-   "ref": "R_PORT2_ILM",
-   "target": "U_EFUSE_PORT_2",
-   "pad": "9",
-   "max_mm": 5
-  },
-  {
-   "ref": "C_PORT2_DVDT",
-   "target": "U_EFUSE_PORT_2",
-   "pad": "7",
-   "max_mm": 5
-  },
-  {
-   "ref": "C_PORT2_IN",
-   "target": "U_EFUSE_PORT_2",
-   "pad": "5",
-   "max_mm": 5
-  },
-  {
    "ref": "C_USBC_15W_VBUS_2",
-   "target": "U_EFUSE_PORT_2",
-   "pad": "6",
+   "target": "U_USBC_PORT_2",
+   "pad": "14",
    "max_mm": 7
   },
   {
@@ -728,18 +693,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "target": "U_RGB_BUF",
    "pad": "5",
    "max_mm": 3
-  },
-  {
-   "ref": "Q_PORT1_EN",
-   "target": "U_EFUSE_PORT_1",
-   "pad": "1",
-   "max_mm": 9
-  },
-  {
-   "ref": "Q_PORT2_EN",
-   "target": "U_EFUSE_PORT_2",
-   "pad": "1",
-   "max_mm": 9
   },
   {
    "ref": "C_RECOVERY",
@@ -1174,7 +1127,7 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    },
    "J_LIPO_UPS_BACKUP": {
     "text": "BAT",
-    "x": 31.60,
+    "x": 31.6,
     "y": 108.75,
     "w_mm": 4,
     "h_mm": 1.5,

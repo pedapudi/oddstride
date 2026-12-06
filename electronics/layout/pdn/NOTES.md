@@ -1,6 +1,20 @@
 # Board 1 MOTOR CORE (pdn) layout notes
 
-**Status.** The motor core uses the D91 momentary button, hardware long-press cutoff and service lockout. KiCad reports zero errors, opens and parity differences. All 16 copper widths pass. The return measures 28.0 mm, the protected feed to the AUX fuse 10.8 mm and the fuse-to-link feed 13.8 mm. The D88 bank loads precharge to 5.3158 mF against 5.32 mF allowed. Its RS02 bench criterion remains 120 µF effective per motor. [Button checks and stock](report-4.md#d91-fitted-power-button) · [Ripple criterion](report-4.md#d88-distributed-bank-and-rs02-bench-criterion)
+**Status.** One INA237 (D99) reads the shunt current and the battery voltage. The motor core uses the D91 momentary button, hardware long-press cutoff and service lockout. KiCad reports zero errors, opens and parity differences. All 16 copper widths pass. The return measures 28.0 mm, the protected feed to the AUX fuse 10.8 mm and the fuse-to-link feed 13.8 mm. The D88 bank loads precharge to 5.3158 mF against 5.32 mF allowed. Its RS02 bench criterion remains 120 µF effective per motor. [Button checks and stock](report-4.md#d91-fitted-power-button) · [Ripple criterion](report-4.md#d88-distributed-bank-and-rs02-bench-criterion)
+
+## D99 single monitor
+
+Run from `electronics/` on the D91 board. The script removes `U_BAT_MON`, `C_BATMON` and `R_INA_VBUS` with their escapes, regenerates the schematic, moves `U_PDN_INA238` pin 8 to `VBAT_PROT` (0.3 mm: via at (31.2, 57.45), In1 to the stitch via at (37.95, 67.45)) and refills. Power-path widths and the placement review are unchanged. DRC with parity: 0 errors, 0 unconnected, 0 parity, 23 warnings. [Circuit and datasheet check](../../pdn/CHANGES.md#d99-one-ina237-for-current-and-battery-voltage-2026-12-06)
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools:layout/pdn OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+mkdir -p tools/out/pdn/.work/d99/source
+git show dad58b1:electronics/tools/out/pdn/pdn.kicad_pcb > tools/out/pdn/.work/d99/source/pdn.kicad_pcb
+taskset -c 0-1 tools/.venv/bin/python layout/pdn/single_monitor.py --base tools/out/pdn/.work/d99/source/pdn.kicad_pcb   # the D91 board; stages tools/out/pdn/.work/d99
+taskset -c 0-1 kicad-cli pcb drc --format json --severity-all --schematic-parity -o tools/out/pdn/.work/d99/drc.json tools/out/pdn/.work/d99/pdn.kicad_pcb
+taskset -c 0-1 tools/.venv/bin/python layout/pdn/single_monitor.py --install
+taskset -c 0-1 tools/.venv/bin/python layout/pdn/measure.py tools/out/pdn/pdn.kicad_pcb --json layout/pdn/final-widths.json
+```
 
 ## D91 fitted rebuild
 

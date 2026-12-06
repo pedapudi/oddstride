@@ -108,10 +108,6 @@ ORIN_FLT_N: U_EFUSE_ORIN.4 U_RECOVERY.12 R_ORIN_FLT_PU.1
 ORIN_DVDT: U_EFUSE_ORIN.7 C_ORIN_DVDT.1
 ORIN_ILM: U_EFUSE_ORIN.9 R_ORIN_ILM.1
 ORIN_ILM_M: R_ORIN_ILM.2 R_ORIN_ILM_B.1
-PORT{b}_EN: U_EFUSE_PORT_{b}.1 R_PORT{b}_EN_T.2 R_PORT{b}_EN_B.1 Q_PORT{b}_EN.3
-USBC_PORT{b}_ATTACH_N: U_USBC_PORT_{b}.19 Q_PORT{b}_EN.1 R_PORT{b}_ATTACH_PU.2
-PORT{b}_DVDT: U_EFUSE_PORT_{b}.7 C_PORT{b}_DVDT.1
-PORT{b}_ILM: U_EFUSE_PORT_{b}.9 R_PORT{b}_ILM.1
 +5V_AUX: F_AUX_5V.2 J_SUP_RGB_GPIO.1
 LED_LOGIC_12V_A: R_LED_LOGIC_12V.2 LED_BI_PWR_12V_5V.1
 LED_LOGIC_5V_A: R_LED_LOGIC_5V.2 LED_BI_PWR_12V_5V.3
@@ -127,7 +123,7 @@ USBC{b}_REF_RTN: U_USBC_PORT_{b}.9 R_USBC{b}_REF.2
 USBC{b}_REF: U_USBC_PORT_{b}.10 R_USBC{b}_REF.1
 USBC_DATA_15W_{b}_CC1: U_USBC_PORT_{b}.11 J_USBC_DATA_15W_{b}.A5
 USBC_DATA_15W_{b}_CC2: U_USBC_PORT_{b}.13 J_USBC_DATA_15W_{b}.B5
-USBC_DATA_15W_{b}_VBUS: U_EFUSE_PORT_{b}.6 R_PORT{b}_BLEED.1 C_USBC_15W_VBUS_{b}.1 J_USBC_DATA_15W_{b}.[A4,A9,B4,B9] U_USBC_15W_ESD_{b}.5
+USBC_DATA_15W_{b}_VBUS: U_USBC_PORT_{b}.[14,15] C_USBC_15W_VBUS_{b}.1 J_USBC_DATA_15W_{b}.[A4,A9,B4,B9] U_USBC_15W_ESD_{b}.5
 USBC_DATA_15W_1_VBUS: TP_USBC_DATA_15W_1_VBUS.1
 USBC_15W_{b}_DP_CONN: J_USBC_DATA_15W_{b}.[A6,B6] U_USBC_15W_ESD_{b}.3
 USBC_15W_{b}_DN_CONN: J_USBC_DATA_15W_{b}.[A7,B7] U_USBC_15W_ESD_{b}.1
@@ -330,13 +326,13 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
         g = set(nets.get(net, ())); ok(g == w, f'net {net} joins exactly its pins', '' if g == w else f'missing {sorted(w-g)}, extra {sorted(g-w)}')
     SUPPLY = {G, V5, VB, V3, S3, '+12V_LOGIC'}
     ok(set(nets) == set(want) | SUPPLY, 'no net is left out of the wiring list', sorted(set(nets) ^ (set(want) | SUPPLY)))
-    DECAP = {V5: 'C_BUCK5_B1_OUT* C_LDO3V3_IN C_USB_HUB?_V5 C_USB_HUB?_V5_HF C_SUP_PHY_VCC C_CAN_PHY_VCC_* C_USBC1_IN C_USBC1_IN_HF C_PORT1_IN',
-      VB: 'C_BUCK5_B2_OUT* C_USBC2_IN C_USBC2_IN_HF C_PORT2_IN C_SBC*_IN C_USBUP_IN C_USBUP_IN_HF', V3: 'C_LDO3V3_OUT C_SYNC_BUF C_CAN_PHY_VIO_[1-4]',
+    DECAP = {V5: 'C_BUCK5_B1_OUT* C_LDO3V3_IN C_USB_HUB?_V5 C_USB_HUB?_V5_HF C_SUP_PHY_VCC C_CAN_PHY_VCC_* C_USBC1_IN C_USBC1_IN_HF',
+      VB: 'C_BUCK5_B2_OUT* C_USBC2_IN C_USBC2_IN_HF C_SBC*_IN C_USBUP_IN C_USBUP_IN_HF', V3: 'C_LDO3V3_OUT C_SYNC_BUF C_CAN_PHY_VIO_[1-4]',
       S3: 'C_RECOVERY C_XIAO_SUP_3V3 C_SUP_PHY_VIO', '+12V_LOGIC': 'C_BUCK5_B?_IN? C_BUCK5_B?_IN_HF C_BUCK5_B?_IN_HF2'}
     dec = {r for pats in DECAP.values() for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)}
     ok(all(on(r) == {v, G} for v, pats in DECAP.items() for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)), 'every supply capacitor sits between its supply and its ground', len(dec))
     def port_supply(k):
-        return f' R_PORT{k}_ATTACH_PU.1 R_PORT{k}_EN_T.1 U_EFUSE_PORT_{k}.5 ' + ' '.join(f'U_USBC_PORT_{k}.{p}' for p in range(2,9))
+        return ' ' + ' '.join(f'U_USBC_PORT_{k}.{p}' for p in range(2,9))
     PULLS = {V5: 'R_LED_LOGIC_5V.1 U_RGB_BUF.5 C_RGB_BUF.1 R_BUCK5_B1_FB_TOP.1 C_BUCK5_B1_FF.1 L_BUCK5_B1.2 F_AUX_5V.1 U_LDO_3V3_CLEAN.3 U_USB_HUB_1.12 U_USB_HUB_2.12 Q_SUP_USB_DM.1 Q_SUP_USB_DP.1 D_XIAO_SUP_VBUS.2 U_SUP_CANFD_PHY.3 TP_5V_SYS.1 TP_TAP_5V.1 '+' '.join(f'D_XIAO_VBUS_{n}.2 U_CAN_PHY_{n}.3' for n in '1234')+port_supply(1),
       VB: 'R_BUCK5_B2_FB_TOP.1 C_BUCK5_B2_FF.1 L_BUCK5_B2.2 U_EFUSE_SBC_HDR.5 TP_5V_BANK2.1 R_SBCHDR_EN_PU.1 R_UP_ATTACH_PU.1 '+' '.join(f'U_USBC_UP_CC.{k}' for k in range(2,9))+port_supply(2),
       V3: 'Q_REC_BOOT.2 R_REC_BOOT_PU.1 U_LDO_3V3_CLEAN.2 R_LED_LOGIC_3V3.1 R_5V_PGOOD_PU.1 U_SYNC_STAR_BUF.5 TP_3V3_CLEAN.1 TP_TAP_3V3.1 R_USB_RESET_BIAS.1 '+' '.join(f'R_QWIIC_SDA_{n}.1 R_QWIIC_SCL_{n}.1 J_EXP_A_{n}.2 R_CAN_TXD_PU_{n}.1 U_CAN_PHY_{n}.5' for n in '1234'),
@@ -351,7 +347,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     for ref, part in parts.items():
         if part['footprint'].startswith('Connector_JST:JST_GH_'):
             GND[ref] = (GND.get(ref, '') + ' MP').strip()
-    for k in '12': GND.update({f'U_BUCK_5V_BANK{k}':'3 4 5 8 9 10 12',f'U_EFUSE_PORT_{k}':'2 8',f'R_PORT{k}_EN_B':'2',f'Q_PORT{k}_EN':'2',f'R_PORT{k}_ILM':'2',f'C_PORT{k}_DVDT':'2',f'R_PORT{k}_BLEED':'2',f'R_BUCK5_B{k}_MODE_L':'2','U_USBC_PORT_'+k:'12 21','U_USBC_15W_ESD_'+k:'2','U_USB_HUB_'+k:'14','Y_USB_HUB'+k:'2 4',f'R_BUCK5_B{k}_FB_BOT':'2',f'C_BUCK5_B{k}_SS':'2',f'C_BUCK5_B{k}_VREG5':'2',f'C_USBC_15W_VBUS_{k}':'2',f'C_USB_HUB{k}_DEC':'2'})
+    for k in '12': GND.update({f'U_BUCK_5V_BANK{k}':'3 4 5 8 9 10 12',f'R_BUCK5_B{k}_MODE_L':'2','U_USBC_PORT_'+k:'12 21','U_USBC_15W_ESD_'+k:'2','U_USB_HUB_'+k:'14','Y_USB_HUB'+k:'2 4',f'R_BUCK5_B{k}_FB_BOT':'2',f'C_BUCK5_B{k}_SS':'2',f'C_BUCK5_B{k}_VREG5':'2',f'C_USBC_15W_VBUS_{k}':'2',f'C_USB_HUB{k}_DEC':'2'})
     for k in '1234': GND.update({'U_XIAO_'+k:'13','J_EXP_B_'+k:'1 MP','J_EXP_A_'+k:'1 8 MP','R_XIAO_BOOT0_PD_'+k:'2','C_XIAO_3V3_'+k:'2','U_CAN_PHY_'+k:'2 8'})
     for j in ('J_USBC_DATA_15W_1','J_USBC_DATA_15W_2','J_USBC_UPSTREAM_DATA'): GND[j] = 'A1 A12 B1 B12 S1'
     GND['R_REC_P5_PD'] = '2'
@@ -361,14 +357,14 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     g = {x for x in nets.get(G, []) if x[0] not in dec}; w = {(r, k) for r, ks in GND.items() for k in ks.split()}
     ok(g == w, 'logic ground joins exactly its pins', '' if g == w else f'missing {sorted(w-g)}, extra {sorted(g-w)}')
     # values that are not worked out below: (names, smallest, largest, why)
-    RANGE = [('R_USBC?_REF R_USBUP_REF',100e3,100e3,'TPS25810 reference is 100k'),('R_PORT?_ATTACH_PU R_USB_RESET_BIAS',47e3,220e3,'USB attach and reset bias pull-ups'),('R_RGB_PD R_SYNC_PULLDOWN',10e3,100e3,'gate and input pull-downs'),
+    RANGE = [('R_USBC?_REF R_USBUP_REF',100e3,100e3,'TPS25810 reference is 100k'),('R_USB_RESET_BIAS',47e3,220e3,'USB attach and reset bias pull-ups'),('R_RGB_PD R_SYNC_PULLDOWN',10e3,100e3,'gate and input pull-downs'),
       ('R_*_CS_PU R_*_INT_PU R_*_BACK_PU R_SUP_USR_BTN_PU R_UI_*_PU R_5V_PGOOD_PU R_*_TXD_PU R_CAN_TXD_PU_? R_XIAO_BOOT0_PD_?',4.7e3,47e3,'logic pull resistors'),('R_*_SDA* R_*_SCL*',2.2e3,4.7e3,'I2C pull-ups at 400 kHz'),('R_SYNC_?',33,220,'series resistors'),('R_SYNC_SUP',33,220,'series resistor'),
-      ('R_PORT?_BLEED R_UP_VBUS_BLEED',9999,10001,'10 kΩ VBUS bleeders'),('C_CAN_PHY_VIO_* C_SUP_PHY_VIO C_SYNC_BUF C_RGB_BUF C_*_HF C_BUCK5_B?_IN_HF2 C_BUCK5_B?_SS',90e-9,220e-9,'100 nF chip capacitors'),
-      ('C_CAN_PHY_VCC_* C_SUP_PHY_VCC C_XIAO_*3V3* C_USB_HUB?_DEC C_ORIN_OUT C_SCREW_IN C_SCREW_OUT',.9e-6,2.2e-6,'1 uF capacitors'),('C_PORT?_IN C_ORIN_IN C_USBC?_IN C_USBUP_IN C_SBC*_IN C_SBC*_OUT C_USB_HUB?_V5 C_LDO3V3_IN',4.7e-6,22e-6,'10 uF capacitors'),('C_USBC_15W_VBUS_?',1e-6,10e-6,'USB-C VBUS cap: 1 to 10 uF when off'),('C_LDO3V3_OUT',20e-6,47e-6,'22 uF capacitors')]
+      ('R_UP_VBUS_BLEED',9999,10001,'10 kΩ VBUS bleeders'),('C_CAN_PHY_VIO_* C_SUP_PHY_VIO C_SYNC_BUF C_RGB_BUF C_*_HF C_BUCK5_B?_IN_HF2 C_BUCK5_B?_SS',90e-9,220e-9,'100 nF chip capacitors'),
+      ('C_CAN_PHY_VCC_* C_SUP_PHY_VCC C_XIAO_*3V3* C_USB_HUB?_DEC C_ORIN_OUT C_SCREW_IN C_SCREW_OUT',.9e-6,2.2e-6,'1 uF capacitors'),('C_ORIN_IN C_USBC?_IN C_USBUP_IN C_SBC*_IN C_SBC*_OUT C_USB_HUB?_V5 C_LDO3V3_IN',4.7e-6,22e-6,'10 uF capacitors'),('C_USBC_15W_VBUS_?',1e-6,10e-6,'USB-C VBUS cap: 1 to 10 uF when off'),('C_LDO3V3_OUT',20e-6,47e-6,'22 uF capacitors')]
     for pats, lo, hi, why in RANGE:
         rs = [r for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)]; ok(rs and all(lo*.999 <= val(r) <= hi*1.001 for r in rs), f'values: {why}', [r for r in rs if not lo*.999 <= val(r) <= hi*1.001] or len(rs))
     # the same maker part where the circuit depends on it
-    KIND = {'U_BUCK_5V_BANK?':'TPS56C215RNNR','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','Q_SBCUSB_EN':'AO3400A','U_EFUSE_SBC_*':'TPS259470ARPWR','U_EFUSE_PORT_?':'TPS259470ARPWR','U_EFUSE_ORIN':'TPS259814LRPWR','F_ORIN':'ATO-58V-10A','XF_ORIN_?':'T508','Q_PORT?_EN':'AO3400A','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','D_ORIN_OUT':'B5819W SL','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TJA1051T/3/1J','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LVC1G17QDCKRQ1','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_BI_*':'TJ-S1615SW6TGLCRK-A5','POGO_*':'YZ02615125R-01','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_ORIN_REARM':'AO3400A','J_UMBILICAL_*':'XT60PW-M','J_ORIN*':'XT60PW-F','J_LIPO_UPS_BACKUP':'BM04B-GHS-TBT(LF)(SN)','F_AUX_5V':'BSMD1812-150-24V'}
+    KIND = {'U_BUCK_5V_BANK?':'TPS56C215RNNR','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','Q_SBCUSB_EN':'AO3400A','U_EFUSE_SBC_*':'TPS259470ARPWR','U_EFUSE_ORIN':'TPS259814LRPWR','F_ORIN':'ATO-58V-10A','XF_ORIN_?':'T508','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','D_ORIN_OUT':'B5819W SL','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TJA1051T/3/1J','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LVC1G17QDCKRQ1','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_BI_*':'TJ-S1615SW6TGLCRK-A5','POGO_*':'YZ02615125R-01','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_ORIN_REARM':'AO3400A','J_UMBILICAL_*':'XT60PW-M','J_ORIN*':'XT60PW-F','J_LIPO_UPS_BACKUP':'BM04B-GHS-TBT(LF)(SN)','F_AUX_5V':'BSMD1812-150-24V'}
     for pat, m in KIND.items():
         rs = [r for r in parts if fnmatch.fnmatchcase(r, pat)]; ok(rs and all(parts[r]['mpn'] == m for r in rs), f'{pat} is {m}', len(rs))
     unfit = [r for r, p in parts.items() if p['populate'] != '1' and not r.startswith(('J_','JP_','TP_','H_','U_XIAO_','F_ORIN'))]
@@ -402,20 +398,15 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     for u, p in PP.items():
         if p['mpn'].startswith('TCA9534'): AD[u] = 0x20+tie(u,'1')+2*tie(u,'2')+4*tie(u,'3')
         elif p['mpn'].startswith(('INA228','INA237')): AD[u] = 0x40+tie(u,'2')+4*tie(u,'1')          # A1, A0: ground or supply only; SDA and SCL straps are not used
-        elif p['mpn'].startswith('TMP1075'): AD[u] = 0x48+tie(u,'5')+2*tie(u,'6')+4*tie(u,'7')
+        elif p['mpn'].startswith('TMP1075'): AD[u] = 0x48+tie(u,'7')+2*tie(u,'6')+4*tie(u,'5')   # pin 7 A0 (low bit), 6 A1, 5 A2
         elif p['mpn'].startswith('MAX31790'):   # sheet Table 1: each address pin is at GND, SCL, SDA or VCC
             way = lambda k: {PN.get((u,'8')):0, PN.get((u,'23')):1, PN.get((u,'22')):2, PN.get((u,'21')):3}.get(PN.get((u,k)), 99); AD[u] = 0x20+4*way('3')+way('4')
-        elif p['mpn'].startswith('MPQ4242'): AD[u] = 0x61
-    us = PDN.parent/'pdn2'/'usb_settings.csv'
-    move = us.exists() and [r['value'] for r in rd('usb_settings.csv', us.parent) if r['register'] == '0x1E'] == ['0x02']
-    ok(move, 'H8: first USB-C chip moves to 0x62 at startup'); AD['U_PDN_PD_1'] = 0x62 if move else 0x61
     straps = [pin['U_RECOVERY', k] for k in '123']
     ok(all(n in (S3,G) for n in straps), 'recovery address straps are tied to logic rails')
     AD['U_RECOVERY'] = 0x20 + sum((n==S3) << i for i,n in enumerate(straps))
-    EXPECT = {'U_RECOVERY':0x22,'display, hand fitted':0x3C,'U_USB_IOX':0x20,'U_PDN_IO_EXP':0x21,'U_PDN_FAN_CTRL':0x2E,'U_PDN_INA238':0x40,'U_BAT_MON':0x41,'U_PDN_TEMP':0x48,'U_PDN_PD_1':0x62,'U_PDN_PD_2':0x61}
+    EXPECT = {'U_RECOVERY':0x22,'display, hand fitted':0x3C,'U_USB_IOX':0x20,'U_PDN_IO_EXP':0x21,'U_PDN_FAN_CTRL':0x2E,'U_PDN_INA238':0x40,'U_PDN_TEMP':0x48,'U_BUCK_TEMP':0x4A}   # D99: one motor-core monitor; the USB-C PD chips are on the usbpd board
     ok(AD == EXPECT, 'H8: addresses on both power boards are the ones in CHANGES.md', {k: hex(v) for k, v in AD.items() if EXPECT.get(k) != v} or ', '.join(f'0x{v:02X}' for v in sorted(AD.values())))
     ok(len(set(AD.values())) == len(AD) and all(0x08 <= v <= 0x77 for v in AD.values()), 'H8: no two chips share an address', sorted(hex(v) for v in AD.values()))
-    ok(PN.get(('R_PD2_EN','1')) == 'PDN_PD2_EN' and PN.get(('R_PD2_EN','2')) == remote_gnd and PN.get(('U_PDN_PD_2','13')) == 'PDN_PD2_EN', 'H8: second USB-C chip is held off until the first has moved to its own address')
     dd = (SRC/'CHANGES.md').read_text()
     ok(all(f'| 0x{v:02X} |' in dd for v in EXPECT.values()), 'H8: CHANGES.md lists every address')
     LK = [{r['pad']: r['net'] for r in rd('netlist.csv', d) if r['ref'] == 'J_LINK'} for d in BOARDS]
@@ -475,14 +466,15 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
        'L48/L57: four limb A pin-7 terminals are open and no expansion port has a 5 V feed')
     # The local 3.3 V accessory budget includes 50 mA upstream of each limb module.
     load = {1: nmod*(.20+motor_can_vcc)+.37+ldo+nhub*.10+.07+.2, 2: 0.0}
-    for u, a in adv.items(): load[src('U_EFUSE_PORT_'+u[-1], '5') or 2] += a
+    for u, a in adv.items(): load[src(u, '2') or 2] += a
     load[src('U_EFUSE_SBC_HDR','5') or 2] += sbc+.012  # VBUS bleed and TPS25810 supply
     b1, b2 = load[1], load[2]
     ok(b1 <= IRATE/1.1 and b2 <= IRATE/1.1, 'bank loads, 12 A each with 1.1x margin', f'bank 1 {b1:.2f} A, bank 2 {b2:.2f} A')
-    ok(set(adv.values()) == {3.0} and all(src(f'U_USBC_PORT_{k}', '2') == src(f'U_EFUSE_PORT_{k}', '5') == k for k in (1,2)),
+    ok(set(adv.values()) == {3.0} and all(src(f'U_USBC_PORT_{k}', '2') == k for k in (1,2)),
        'F3/L67: both data ports offer 3 A, one per bank', adv)
-    ok(max(b1, b2)+4.56-3.0 <= 11.73-.4, 'one USB-C port shorted: both banks stay below the minimum current limit',
-       f'{b1+1.56:.2f} A and {b2+1.56:.2f} A against 11.73 A (lowest valley limit)')
+    IOS = (3.16, 3.4, 3.64)   # TPS25810 OUT current limit, CHG = CHG_HI = high, TJ -40 to 125 C (SLVSCR1C 6.5)
+    ok(max(b1, b2)+IOS[2]-3.0 <= 11.73-.4, 'one USB-C port shorted: both banks stay below the minimum current limit',
+       f'{b1+IOS[2]-3:.2f} A and {b2+IOS[2]-3:.2f} A against 11.73 A (lowest valley limit)')
     # F1/F2: one 12 V input; the Jetson branch is behind a limiter. Sheet SLVSGG6D, TPS25981: limit at 1102 ohm 5.43 / 5.98 / 6.52 A, fast trip 1.70 to 2.42 x limit, 10 A part
     ilogic = (b1*rails[1][2]+b2*rails[2][2])/.91/11.4
     ok([r for r in parts if r.startswith('J_UMBILICAL')] == ['J_UMBILICAL_LOGIC_XT60'], 'F1: one 12 V input')
@@ -549,10 +541,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     # G17: TPS25947 pins. EN at most 5 V, or a pull-up of 350k or more above that (6.3 note 2). OVLO is recommended 0.5 to 1.5 V, so every one sits at ground:
     # turning on through OVLO also skips the soft start (7.3.3)
     tps = [r for r in parts if parts[r]['mpn'] == 'TPS259470ARPWR']
-    ok(len(tps) == 3 and all(pin[r,'2'] == G for r in tps), 'G17: every TPS259470A has OVLO at ground', len(tps))
-    for k in (1,2):
-        t, b = val(f'R_PORT{k}_EN_T'), val(f'R_PORT{k}_EN_B'); lo, hi = rails[k][0]*b*.99/(t*1.01+b*.99), rails[k][2]*b*1.01/(t*.99+b*1.01)
-        ok(t >= 350e3 and lo >= 1.223+.1e-6*t+.05 and hi <= 5.0, f'G17: data port {k} enable pin', f'{lo:.2f} to {hi:.2f} V')
+    ok(len(tps) == 1 and all(pin[r,'2'] == G for r in tps), 'G17: every TPS259470A has OVLO at ground', len(tps))
     t, bottom = val('R_SBCHDR_EN_PU'), val('R_SBCUSB_EN_B')
     lo = rails[2][0]*bottom*.99/(t*1.01+bottom*.99)
     hi = rails[2][2]*bottom*1.01/(t*.99+bottom*1.01)
@@ -574,7 +563,10 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
         ok(math.isclose(css, 100e-9) and load+peak < 11.73,
            f'D85: bank {k} soft start fits the converter valley limit',
            f'{ss_ms:.1f} ms, {rail_cap(net)*1e6:.2f} µF fitted, {inrush:.3f} A nominal, {peak:.3f} A conservative')
-    for tag, net in (('SBCHDR','USB_HOST_VBUS_RAW'), ('PORT1','USBC_DATA_15W_1_VBUS'), ('PORT2','USBC_DATA_15W_2_VBUS')):
+    for k in '12':    # TPS25810 OUT rise time tr 1.2 ms minimum (0.5 to 4.5 V, SLVSCR1C 6.6)
+        net = f'USBC_DATA_15W_{k}_VBUS'; i = rail_cap(net)*4.0/1.2e-3
+        ok(i < .1, f'D85: data port {k} switch limits capacitive inrush', f'{rail_cap(net)*1e6:.1f} µF fitted, {i*1e3:.0f} mA at the fastest rise, excluding attached load')
+    for tag, net in (('SBCHDR','USB_HOST_VBUS_RAW'),):
         cap = val(f'C_{tag}_DVDT')
         slew = 2e-9/cap
         ok(math.isclose(cap, 10e-9) and rail_cap(net)*1e6*slew <= 2.01,
@@ -607,9 +599,9 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     ok(parts['U_RGB_BUF']['mpn'].startswith(('SN74LV1T34', 'SN74AHCT1G125')) and set(refs('SUP_D0_WS2812_RGB')) == {'U_XIAO_SUP_5', 'U_RGB_BUF', 'R_RGB_PD'}, 'with 5 V off, a high RGB pin feeds nothing: the buffer input has no clamp to VCC, so no PGOOD-low firmware rule is needed')
     # far end of the SBC cable: regulator minimum, eFuse 45 mohm hot, board and connector 40 mohm
     vs = rails[2][0]-sbc*.045-sbc*.040
-    for k in (1,2):    # regulator minimum, eFuse 45 mohm hot, board and connector 40 mohm, 3 A
-        vp = rails[k][0]-3.0*(.045+.040); vn = rails[k][2]
-        ok(vp >= 4.75 and vn <= 5.5 and pin[f'U_EFUSE_PORT_{k}','6'] == f'USBC_DATA_15W_{k}_VBUS', f'F3: voltage at USB-C data port {k} at 3 A, worst case', f'{vp:.2f} V (4.75 to 5.5), {vn:.2f} V with no load')
+    for k in (1,2):    # regulator minimum, TPS25810 46 mohm max at TJ <= 85 C (gate TJ 72 C, camera-port-checks/gate.json), board and connector 40 mohm, 3 A
+        vp = rails[k][0]-3.0*(.046+.040); vn = rails[k][2]
+        ok(vp >= 4.75 and vn <= 5.5 and pin[f'U_USBC_PORT_{k}','14'] == pin[f'U_USBC_PORT_{k}','15'] == f'USBC_DATA_15W_{k}_VBUS', f'F3: voltage at USB-C data port {k} at 3 A, worst case', f'{vp:.2f} V (4.75 to 5.5), {vn:.2f} V with no load')
     ok(vs >= 4.75, 'SBC supply at the USB-C receptacle, 3 A, worst case', f'{vs:.2f} V; {(vs-4.75)/sbc*1e3:.0f} mΩ cable loop allowance for 4.75 V at the Pi')
     ok(rails[2][2] <= 5.5, 'SBC supply with no load stays under the USB limit of 5.5 V', f'{rails[2][2]:.2f} V')
     # supervisor USB opens when main 5 V is off; BSS138 threshold 0.8-1.6 V, driver high 2.8-3.6 V
@@ -620,11 +612,16 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     for u, hi in (('U_USBC_PORT_1',V5),('U_USBC_PORT_2',VB),('U_USBC_UP_CC',VB)):
         v = pin[u,'2']; ok(pin[u,'7'] == v and pin[u,'8'] == hi and pin[u,'4'] == v and pin[u,'5'] == v, f'{u} advertises '+('1.5 A' if hi == G else '3 A'))
         r = [x for x in refs(pin[u,'10'], 'R_')]; ok(len(r) == 1 and val(r[0]) == 100e3 and pin[u,'9'] in on(r[0]), f'{u} 100k reference resistor')
-    ok(all(not pin[u, k] for u in ('U_USBC_PORT_1','U_USBC_PORT_2','U_USBC_UP_CC') for k in ('14','15')), 'USB-C controller power outputs left open')
-    ok(all(pin[f'Q_PORT{k}_EN','1'] == pin[f'U_USBC_PORT_{k}','19'] == f'USBC_PORT{k}_ATTACH_N' and pin[f'U_EFUSE_PORT_{k}','1'] == pin[f'Q_PORT{k}_EN','3'] == f'PORT{k}_EN' for k in '12'), 'F3: data port VBUS waits for an attached device')
-    ok(all(refs(f'USBC_DATA_15W_{k}_VBUS', 'U_') == [f'U_EFUSE_PORT_{k}', f'U_USBC_15W_ESD_{k}'] for k in '12'), 'F3: data port VBUS reaches 5 V only through its own switch')
-    ok(all(val(f'R_PORT{k}_BLEED')*1.01*3*(val(f'C_USBC_15W_VBUS_{k}')*1.2) < .3 for k in '12'), 'F3: data port VBUS discharges after detach')
-    for t in ('SBCHDR','PORT1','PORT2'):
+    ok(all(not pin['U_USBC_UP_CC', k] for k in ('14','15')), 'upstream USB-C controller power outputs left open (the SBC eFuse feeds that port)')
+    # Camera ports (owner decision #4): the TPS25810 cold socket keeps OUT off until a device attaches (SLVSCR1C 7.3), UFP unused and open
+    ok(all(not pin[f'U_USBC_PORT_{k}','19'] for k in '12'), 'F3: data port VBUS waits for an attached device (TPS25810 cold socket; UFP open)')
+    ok(all(refs(f'USBC_DATA_15W_{k}_VBUS', 'U_') == [f'U_USBC_15W_ESD_{k}', f'U_USBC_PORT_{k}'] and not refs(f'USBC_DATA_15W_{k}_VBUS', 'R_') for k in '12'),
+       'F3: data port VBUS reaches 5 V only through its own switch')
+    ok(all(600*3*(val(f'C_USBC_15W_VBUS_{k}')*1.2) < 39e-3 for k in '12'), 'F3: data port VBUS discharges after detach',
+       'TPS25810 OUT discharge 600 ohm max for 39 ms min: three time constants of the fitted capacitor fit inside it')
+    for k in '12':
+        ok(adv[f'U_USBC_PORT_{k}'] == 3.0 and IOS[0] >= 3.0 and IOS[2] < 5.0, f'PORT{k} current limit', f'{IOS[0]:.2f} / {IOS[1]:.2f} / {IOS[2]:.2f} A over TJ -40 to 125 C, connector 5 A')
+    for t in ('SBCHDR',):
         R = val(f'R_{t}_ILM'); I = 3334/R
         ok(I*.89/1.01 >= 3.0 and I*1.11/.99 < 5.0, f'{t} current limit', f'{I*.89/1.01:.2f} / {I:.2f} / {I*1.11/.99:.2f} A with 1% resistor, connector 5 A')
         sr = 2000/(val(f'C_{t}_DVDT')*1e12); ok(470e-6*sr*1e3 < .5, f'{t} start-up current into 470 uF', f'{470e-6*sr*1e3:.2f} A')
@@ -719,7 +716,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     dead = [x for x in dead if x[0] not in ('U_SUP_CANFD_PHY','Q_SUP_USB_DM','Q_SUP_USB_DP','U_RGB_BUF')]  # the first has its own logic supply; the USB ones are the switches, checked above; the RGB buffer input has no clamp to VCC (TI SCLS743E: VI to 7 V at any VCC, 1 uA with VCC 0 V)
     ok(not dead, 'no supervisor signal runs into a part whose supply is off during a battery swap', dead)
     # 3.3 V drawn from the supervisor module: this board (CAN transceiver, TX activity LED and pull-ups; the two bus pull-ups held low are bus3), the display (allowance, none chosen), and the power board's parts, read from its netlist
-    KNOWN = {'U_LINK_I2C':.001, 'Q_PD1_SDA':1e-6, 'Q_PD1_SCL':1e-6, 'Q_PD2_SDA':1e-6, 'Q_PD2_SCL':1e-6, 'U_PDN_FAN_CTRL':.003, 'U_USB_IOX':.001, 'Q_FAN_T_1':1e-6, 'Q_FAN_T_2':1e-6}
+    KNOWN = {'U_LINK_I2C':.001, 'Q_PD1_SDA':1e-6, 'Q_PD1_SCL':1e-6, 'Q_PD2_SDA':1e-6, 'Q_PD2_SCL':1e-6, 'U_PDN_FAN_CTRL':.003, 'U_USB_IOX':.001, 'Q_FAN_T_1':1e-6, 'Q_FAN_T_2':1e-6, 'U_BUCK_TEMP':4e-5}   # TMP1075: 40 uA typical with the bus at 2.85 MHz
     net3 = PN.get(('J_PDN_TELEM_QWIIC', '2')); far3 = {r for (r, k), n in PN.items() if n and n == net3}; odd3 = [r for r in far3 if r.startswith(('U_', 'Q_', 'D_', 'LED', 'L_')) and r not in KNOWN]
     pull3 = sum(3.4/float(re.match(r'([\d.]+)k', PP[r]['value'])[1])/1e3 for r in far3 if r.startswith('R_'))
     # TCA9517 §7.5: the A side holds at most 0.2 V at 6 mA. Allow a 0.15 V
@@ -854,11 +851,11 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
        'F07: ground case carries simultaneous Orange Pi and Orin loads')
     short = sorted(n for n, a in WANT.items() if min(pc.get(n, {}).get('steady', [0])) < a-.006)
     ok(not short, 'F07: steady copper cases carry the full load on every power net', short or len(WANT))
-    FAULT = {'+12V_LOGIC':17.5, '+12V_ORIN_IN':jhi,  '+12V_ORIN_OUT':jhi, 'USBC_DATA_15W_1_VBUS':4.56, 'USBC_DATA_15W_2_VBUS':4.56, 'USB_HOST_VBUS_RAW':4.56,  VB:b2+1.56, V5:17.5, '+5V_AUX':3.0, 'LIPO_UPS_VBAT_BUS':1.98, V3:1.7, 'BUCK5_B1_SW':15.87, 'BUCK5_B2_SW':15.87, G:17.5}
+    FAULT = {'+12V_LOGIC':17.5, '+12V_ORIN_IN':jhi,  '+12V_ORIN_OUT':jhi, 'USBC_DATA_15W_1_VBUS':IOS[2], 'USBC_DATA_15W_2_VBUS':IOS[2], 'USB_HOST_VBUS_RAW':4.56,  VB:b2+1.56, V5:17.5, '+5V_AUX':3.0, 'LIPO_UPS_VBAT_BUS':1.98, V3:1.7, 'BUCK5_B1_SW':15.87, 'BUCK5_B2_SW':15.87, G:17.5}
     short = sorted(n for n, a in FAULT.items() if max(pc.get(n, {}).get('fault', [0])) < a-.006)
-    port_faults = ((V5, 'U_EFUSE_PORT_1:5'), (VB, 'U_EFUSE_PORT_2:5'), (VB, 'U_EFUSE_SBC_HDR:5'))
-    short += [terminal for rail, terminal in port_faults if not any(
-        len(c) == 5 and c[4] == 'fault' and c[1] == rail and c[3].get(terminal, 0) >= 4.56 for c in CS)]
+    port_faults = ((V5, 'U_USBC_PORT_1:2,3', IOS[2]), (VB, 'U_USBC_PORT_2:2,3', IOS[2]), (VB, 'U_EFUSE_SBC_HDR:5', 4.56))
+    short += [terminal for rail, terminal, amps in port_faults if not any(
+        len(c) == 5 and c[4] == 'fault' and c[1] == rail and c[3].get(terminal, 0) >= amps for c in CS)]
     ok(not short, 'F07: fault copper cases carry the limiter, fuse and regulator limit currents', short or len(FAULT))
     ok(any(c[1] == G and len(c) == 5 and c[0] == 'ground, Orange Pi at port current limit'
            and c[3].get('J_USBC_UPSTREAM_DATA:A1,B1,A12,B12',0) >= 4.56 for c in CS),
@@ -887,7 +884,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     FLOOR = {'mechanical':2.0,'electronic':1.5,'connector':2.0}
     WAIVED = {'J_USBC_UPSTREAM_DATA':1.5}   # D3: USB-C stops at 5 A, so 3 A can only reach 1.67x. Owner decides
     BASE = {'ATO-58V-10A':(10*.75*.80,58),'BSMD1812-150-24V':(1.5*.73,24),'BSMD1812-075-33V':(.57,33),'BM02B-GHS-TBT(LF)(SN)':(1,50),'XT60PW-M':(35,80),'XT60PW-F':(30,500),'TYPE-C-31-M-12':(5,20),'TPS259470ARPWR':(5.5,23),'TPS25810RVCR':(3,6.5),'TPS56C215RNNR':(12,17),'SRP1265A-4R7M':(13.5,60),'TPS259814LRPWR':(10,16),'TLV1117LV33DCYR':(1,5.5),'B5819W SL':(1,40),'AO3401A':(1,30),'BM08B-GHS-TBT(LF)(SN)':(1,50),'BM03B-GHS-TBT(LF)(SN)':(1,50),'AO3400A':(4.7,30),'BSS138':(.15,50),'MSK12C02':(.05,12),'TS-1187A-B-A-B':(.05,12),'KF128-2.54-2P':(6,150),'BM04B-GHS-TBT(LF)(SN)':(1,50),'BM10B-GHS-TBT(LF)(SN)':(1,50),'B3B-XH-A(LF)(SN)':(3,250),'B2B-XH-A(LF)(SN)':(3,250),'HX PZ2.54-2x3P ZZ':(3,250),'HX PZ2.54-2x4P ZZ':(3,250),'HX PZ2.54-2x5P ZZ':(3,250)}
-    NEED = {'J_UMBILICAL_LOGIC_XT60':ilogic+orin,'J_ORIN_12V_XT60':45/vmin,'U_EFUSE_ORIN':45/vmin,'U_EFUSE_PORT_1':adv['U_USBC_PORT_1'],'U_EFUSE_PORT_2':adv['U_USBC_PORT_2'],'U_BUCK_5V_BANK1':b1,'U_BUCK_5V_BANK2':b2,'L_BUCK5_B1':b1,'L_BUCK5_B2':b2,'J_CAN_BUS_1':.100,'J_CAN_BUS_2':.100,'J_CAN_BUS_3':.100,'J_CAN_BUS_4':.100,'U_LDO_3V3_CLEAN':ldo,'U_EFUSE_SBC_HDR':sbc,'J_USBC_UPSTREAM_DATA':sbc,'J_SBC_GPIO_5V':.001,'J_USBC_DATA_15W_1':adv['U_USBC_PORT_1'],'J_USBC_DATA_15W_2':adv['U_USBC_PORT_2'],'F_ORIN':jmax,'F_AUX_5V':.2,'J_LIPO_UPS_BACKUP':.50}
+    NEED = {'J_UMBILICAL_LOGIC_XT60':ilogic+orin,'J_ORIN_12V_XT60':45/vmin,'U_EFUSE_ORIN':45/vmin,'U_USBC_PORT_1':adv['U_USBC_PORT_1'],'U_USBC_PORT_2':adv['U_USBC_PORT_2'],'U_BUCK_5V_BANK1':b1,'U_BUCK_5V_BANK2':b2,'L_BUCK5_B1':b1,'L_BUCK5_B2':b2,'J_CAN_BUS_1':.100,'J_CAN_BUS_2':.100,'J_CAN_BUS_3':.100,'J_CAN_BUS_4':.100,'U_LDO_3V3_CLEAN':ldo,'U_EFUSE_SBC_HDR':sbc,'J_USBC_UPSTREAM_DATA':sbc,'J_SBC_GPIO_5V':.001,'J_USBC_DATA_15W_1':adv['U_USBC_PORT_1'],'J_USBC_DATA_15W_2':adv['U_USBC_PORT_2'],'F_ORIN':jmax,'F_AUX_5V':.2,'J_LIPO_UPS_BACKUP':.50}
     NEED['Q_ORIN_REARM'] = sink_max
     NEED.update({r:.05 if r!='J_EXP_SUP' else 0 for r in parts if r.startswith('J_EXP_')})
     RAIL = {'+12V_ORIN_IN':12.6,'+12V_LOGIC':12.6,'+12V_ORIN_OUT':12.6,V5:rails[1][2],VB:rails[2][2]}
@@ -897,6 +894,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
         m = parts[r]['mpn']; ra, rv = BASE.get(m, (0, 0)); ra *= 2 if r in ('J_SBC_GPIO_5V', 'J_LIPO_UPS_BACKUP') else 1   # two contacts per pole
         cont, stated = float(d['continuous_a']), float(d['rating_a']); lim = 1.5 if floor2 else WAIVED.get(r, max(float(d['min_margin']), FLOOR.get(d['kind'], 1.0)))
         if r == 'F_ORIN': lim = 1.0   # 45 W cap: the 10 A blade now carries the eFuse maximum with the life margin
+        if r in ('U_USBC_PORT_1', 'U_USBC_PORT_2'): lim = 1.0   # owner decision #4: one margin, the datasheet's 3 A recommended OUT current; TJ checked in camera-port-checks/gate.json
         margin_ok = stated/cont >= lim-.005 and ra/max(NEED.get(r,0),1e-9) >= lim-.005
         accepted = r == 'F_ORIN' and fuse_owner_accepts and math.isclose(stated,6.0) and cont >= jmax*.999
         vmax = max([RAIL.get(n, 0) for n in on(r)]+[float(d['voltage_v'])]); need_a = NEED.get(r, 0)

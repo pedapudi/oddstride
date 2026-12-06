@@ -1616,3 +1616,33 @@ No board change. KiCad DRC with parity stays 0 errors / 0 unconnected / 0 parity
 The vias are not the controlling term: 150 vias lower the path by only 0.45 K/W and still miss the 2.0 K/W guess, because the insulating pad and the spreading to it dominate. The junction stays 51 K below its maximum with 80. The 2.0 K/W figure in `placement_notes.md` is replaced by the solved value.
 
 **`U_BAT_MON` (INA237, VSSOP-10) pin 8 at 58.8 V, 0.20 mm from GND pins 7 and 9: inherent to the package, kept.** VBUS absolute maximum is 85 V (TI INA237 datasheet 6.1; 58.8 V is 69 %). TI's DGS0010A land pattern is 10 x (1.45 x 0.30) mm at 0.5 mm pitch, the same as the footprint, so 0.20 mm is TI's own land gap; the leads are 0.17-0.27 mm wide, 0.23 mm apart at minimum. Fanout copper does not narrow it: the pin-8 track is the pad width (0.20 mm to pads 7/9) and the nearest GND copper is 0.21 mm from pad 8. IPC-2221B Table 6-1 at 51-100 V: A7 (component leads with conformal coating) 0.13 mm, passes; A6 (uncoated leads) 0.5 mm, fails. Coat that area, or accept TI's package qualification; a decision is proposed for the owner.
+
+## D99: one INA237 for current and battery voltage (2026-12-06)
+
+Owner decision #3 ("yes", 2026-12-06): one INA237 replaces the INA228 main monitor and the battery-only INA237.
+
+| Change | Parts |
+|---|---|
+| `U_PDN_INA238` becomes INA237AIDGSR (C2864837, Extended, 10,591 at JLC in `layout/stock/pdn-stock.csv`; already on this board, so no new type). Same pads, I2C 0x40 (A1 = A0 = GND), ALERT stays on FAULT_N | changed |
+| Its VBUS pin 8 moves from the motor rail (through `R_INA_VBUS`) to `VBAT_PROT`. IN+/IN- stay on the filtered shunt Kelvin pair | changed |
+| `U_BAT_MON` (INA237, 0x41), `C_BATMON`, `R_INA_VBUS` | removed |
+
+Parts: 289 to 286 rows, all populated. Types: INA228AIDGSR (44 in stock) leaves the board; no type is added.
+
+**Datasheet check (TI INA237, SBOSA20).**
+
+| Item | INA237 | Requirement here |
+|---|---|---|
+| Bus input | 0–85 V, 3.125 mV per step | 58.8 V (14S full, kept for the 48 V option) |
+| Common mode on IN+/IN- | −0.3–85 V | 58.8 V; the 81.1 V plug-in peak checks stay at 85 V |
+| Battery reading at 58.8 V | 0.3 % gain, 50 ppm/K, 5 mV offset: 0.36 V | battery state |
+| Shunt range at ADCRANGE 1 | ±40.96 mV = ±204.8 A on 0.2 mΩ, 6.25 mA per step | 60 A continuous, 100 A for 10 s (D79) |
+| Current offset | ±50 µV = 0.25 A before zeroing | owner accepted 0.25 A (0.4 % of 60 A) |
+| After zeroing while disarmed | 20 nV/K over 60 K plus 1 µV/V CMRR over a 58.8 to 42 V discharge: 0.09 A | the hot-swap is off when disarmed, so the shunt carries no current (precharge bypasses it) |
+| Address | 0x40 | no collision: the supervisor bus has 0x20, 0x21, 0x22, 0x2E, 0x3C, 0x48, 0x61, 0x62; 0x41 is now free |
+
+**Firmware.** The INA237 has no charge accumulator; firmware integrates the current readings for state of charge. The board no longer reads the motor rail: the RS02 `VBUS` reports (0x701C, `ACTUATORS.md`) cover the precharge-open and live-rail-while-disarmed checks (`POWER-SEQUENCE.md`). The shunt measures motor current only; the computer feed (`VBAT_AUX`) branches before it, as before.
+
+**Layout.** `layout/pdn/single_monitor.py` removes the three footprints and their escapes, and routes pin 8 as a 0.3 mm `VBAT_PROT` sense trace: north to a via at (31.2, 57.45), then on In1 under the monitor to the `VBAT_PROT` stitch via at (37.95, 67.45). The old motor-rail lane on In3 is freed. All 16 power-path widths are unchanged (`measure.py`), the placement review is unchanged (62 of 70 rules, the same eight open), and KiCad DRC with parity under the committed project and rules is 0 errors, 0 unconnected, 0 parity, 23 warnings (the same 23 warning types and counts as before).
+
+Pin 8 still carries the battery voltage 0.20 mm from ground pin 7, as the INA228's motor-rail pin did; the `U_BAT_MON` spacing item above no longer applies to a second package.

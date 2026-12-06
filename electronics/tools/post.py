@@ -78,6 +78,13 @@ def stackup(path):
             else:
                 diel.append((len(order), th, float(d.get('epsilon_r', [4.4])[0]))); z += th
     source = 'board file'
+    if order == ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu']:
+        # Four copper layers: In3/In4 become empty zero-thickness slots at In2's
+        # lower face, so the In2-B dielectric sits next to B.Cu. Six-layer boards are unchanged.
+        z2 = cu['In2.Cu'][0] + cu['In2.Cu'][1]
+        cu['In3.Cu'] = cu['In4.Cu'] = (z2, 0.0)
+        diel = [(k if k < 3 else 5, th, e) for k, th, e in diel]
+        order = list(LAYER_NAMES); source = 'board file, four copper layers'
     if [n for n in LAYER_NAMES] != order:
         source = 'default (board stackup missing or not six layers)'
         cu = {}; z = 0.0; diel = []
@@ -103,6 +110,7 @@ class Board:
         fill(self.b)                                  # in memory only; never saved
         self.fill_s = time.time() - t0
         self.st = stackup(path)
+        self.active = {li for li, l in enumerate(LAYERS) if self.b.IsLayerEnabled(l)}   # all six unless a four-layer board
         outline = pcb.SHAPE_POLY_SET()
         self.outline = shape(outline) if self.b.GetBoardPolygonOutlines(outline) else Polygon()
         self.items = [[] for _ in LAYERS]           # (net, geom, label, kind)
@@ -125,13 +133,13 @@ class Board:
                     if hole is not None: self.npth.append(dict(label=key, geom=hole))
                     continue
                 for li, l in enumerate(LAYERS):
-                    if p.IsOnLayer(l) and p.FlashLayer(l):
+                    if li in self.active and p.IsOnLayer(l) and p.FlashLayer(l):
                         self.items[li].append((p.GetNetname(), pad_shape(p, l), key, 'pad'))
                 if hole is not None and p.GetAttribute() == pcb.PAD_ATTRIB_PTH:
                     lo, hi = min(dx, dy), max(dx, dy)
                     self.barrels.append(dict(kind='pth', label=key, net=p.GetNetname(), x=x, y=y,
                         d_mm=(math.pi*lo + 2*(hi-lo))/math.pi, drill_mm=lo, span=(0, 5), hole=hole,
-                        ring={li: pad_shape(p, l) for li, l in enumerate(LAYERS) if p.IsOnLayer(l) and p.FlashLayer(l)}))
+                        ring={li: pad_shape(p, l) for li, l in enumerate(LAYERS) if li in self.active and p.IsOnLayer(l) and p.FlashLayer(l)}))
         for t in self.b.GetTracks():
             net = t.GetNetname()
             if t.Type() == pcb.PCB_VIA_T:
@@ -139,7 +147,7 @@ class Board:
                 a, b2 = LAYERS.index(t.TopLayer()), LAYERS.index(t.BottomLayer())
                 span = (min(a, b2), max(a, b2)); ring = {}
                 for li in range(span[0], span[1] + 1):
-                    if t.FlashLayer(LAYERS[li]):
+                    if li in self.active and t.FlashLayer(LAYERS[li]):
                         poly = pcb.SHAPE_POLY_SET()
                         t.TransformShapeToPolygon(poly, LAYERS[li], 0, nm(.002), pcb.ERROR_OUTSIDE)
                         ring[li] = shape(poly)
@@ -293,7 +301,8 @@ class Network:
         for vb in B.barrels:
             if vb['net'] != net: continue
             a0, a1 = vb['span']; ids = []
-            for li in range(a0, a1 + 1):
+            span = [li for li in range(a0, a1 + 1) if li in B.active]
+            for li in span:
                 nid = node(vb['x'], vb['y'], 1, li); ids.append(nid)
                 if li in vb['ring']: contact(nid, li, vb['ring'][li], vb['x'], vb['y'])
             area = math.pi*plating_mm*(vb['d_mm'] + plating_mm)          # mm2
@@ -301,7 +310,7 @@ class Network:
             self.vias.append(dict(label=vb['label'], kind=vb['kind'], x=vb['x'], y=vb['y'], drill_mm=vb['drill_mm'],
                                   area_mm2=area, nodes=ids))
             for k in range(len(ids) - 1):
-                lz = zm[a0 + k + 1] - zm[a0 + k]
+                lz = zm[span[k + 1]] - zm[span[k]]
                 extra_i.append(ids[k]); extra_j.append(ids[k+1]); extra_w.append(area/lz)   # mm2/mm; times sigma later
                 extra_k.append(2); extra_l.append(-1); extra_v.append(vi)
         # terminals

@@ -21,7 +21,7 @@ Board 1's I2C expander (0x21), pin P2. **0 means the motors are on. 1 means they
 | Board 1 5 V missing | the pin is at 0 V and the expander does not answer. Hardware turns the motors off within 100 ms | unknown: no answer is never "motors off" |
 | Isolator or cable unpowered | no answer. A read that ignores the missing answer gives 0xFF, which looks like "off" | unknown |
 
-Firmware rule: check that the chip answered. Cross-check the motor rail voltage from the INA228.
+Firmware rule: check that the chip answered. Cross-check the motor rail voltage from the RS02 `VBUS` reports (the motor-core INA237 reads the battery side, D99).
 
 ## Battery middle wire
 

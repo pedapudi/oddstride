@@ -283,8 +283,7 @@ The module design places both buttons on top, 9.29 mm toward the USB end from th
 |---|---|
 | 0x20 / 0x21 / 0x22 | USB GPIO expander / motor-core GPIO expander / limb recovery expander |
 | 0x2E / 0x3C | Fan controller / hand-fitted display |
-| 0x40 / 0x41 / 0x48 | Motor-rail monitor / battery monitor / motor-core temperature sensor |
-| 0x61 / 0x62 | Second / first USB-C power controller. Firmware moves the first to 0x62 before enabling the second. |
+| 0x40 / 0x48 / 0x4A | Motor-core current and battery monitor (D99) / motor-core temperature sensor / pdn2 buck temperature sensor |
 
 ### A2 and A3 · Expansion pinout and available power
 
@@ -300,7 +299,7 @@ The bank-1 load is 2.352 A at 5 V. This includes 50 mA upstream for each B port�
 
 ### A4 and A5 · Retained protection, clocks and CAN contacts
 
-- **Camera power.** Keep `U_EFUSE_PORT_1/2`, `Q_PORT1_EN`, `Q_PORT2_EN` and their control networks. The TPS25810 continuous rating is 3 A. A 15 W, 3 A port gives 1.0× against the 1.5× switch margin. The high-mode short limit is 3.16–3.64 A. TI specifies up to 3 µA reverse leakage at VOUT = 6.5 V with VIN1 and EN both zero, up to 85 °C. That condition gives no powered reverse-blocking guarantee. The TPS25810 FAULT and external eFuse FLT outputs are open on both ports. The supervisor reads the combined regulator PGOOD. [TI TPS25810, §§6.3, 6.5 and 7.3](https://www.ti.com/lit/ds/symlink/tps25810.pdf).
+- **Camera power (L71 replaces L43).** Each TPS25810's own OUT switch feeds its port. The eFuses, attach FETs and their control parts are removed (18 parts). CHG and CHG_HI are high, giving a 3.16–3.64 A limit. Its junction temperature is 72 °C at 40 °C bay air and 92 °C at the 55.5 °C inlet ceiling. Port 2's input pins take a bank-2 F.Cu pour from the bank-2 via cluster. The board script is `camera_port_switch.py`; its evidence is in `camera-port-checks/`. TI specifies up to 3 µA reverse leakage only with VIN and EN at zero, so there is no powered reverse-blocking guarantee. [TI TPS25810, §§6.3, 6.5 and 7.3](https://www.ti.com/lit/ds/symlink/tps25810.pdf).
 - **Lighting.** Remove the eight covered WS2812B-2020-V6 lamps and their eight bypass capacitors. `U_RGB_BUF.4` now drives `J_SUP_RGB_GPIO.3` directly. Keep `LED_BI_PWR_12V_5V`, `LED_BI_3V3_SYNC` and `LED_BI_CANFD_ACT`. The owner identified the eight hidden RGB lamps. The available files do not establish a cover window for the three bicolor indicators.
 - **Hub clocks.** Keep `Y_USB_HUB1` and `Y_USB_HUB2` and both load networks at 12 MHz. For crystal-free operation CH334R requires XI pin 16 grounded and XO pin 15 open. WCH lists factory-dependent availability and possible USB timing deviations. Stock code C4154405 has no established guarantee for this use at 480 Mbit/s. [WCH CH334/335 v2.5, feature table and §6.2](https://cdn-learn.adafruit.com/assets/assets/000/131/435/original/CH334DS1.PDF#page=29).
 - **CAN data.** Fit four upright GH3 headers. Pins 1 and 3 carry H and L, pin 2 is open, and the MP tabs float. The 2.54 mm join headers remain. No expansion port carries CANH or CANL.

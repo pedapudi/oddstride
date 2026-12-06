@@ -10,3 +10,4 @@
 22:17 pdn route.py: --open-from now connects existing track and via endpoints so preserved routed islands can be joined.
 22:39 pdn route.py: --open-from fills the routed board in memory to keep its project settings and netclasses.
 2026-12-05 Logic: common.shape repairs invalid KiCad fill outlines with coincident bridge edges before computing the reference-plane envelope.
+2026-12-05 post.py: boards with four copper layers (F, In1, In2, B) map onto the six-slot model with In3/In4 at zero thickness; only enabled layers carry pads, rings and via barrel nodes. Six-layer results unchanged (breakout6 even30/far30/even50 3.87/7.71/10.76 K before and after).

@@ -324,22 +324,20 @@ All chips share the two wires of the display and the power-board cable. Run at 1
 
 | Address | Chip | Board |
 |---|---|---|
-| 0x20 | TCA9534: P0 USB-C heartbeat, P1 second USB-C chip on | 2 |
+| 0x20 | TCA9534: P2 12 V EXT off request, P3 LTC4368 fault input | 2 |
 | 0x21 | TCA9534: P0 soft disarm, P1 brake, P2 armed, P3 fault, P4 computer power off, P5 battery mode | 1 |
 | 0x22 | TCA9534 recovery. P0–P3 reset limbs 1–4, P4 asserts common BOOT, P5 reaches the supervisor expansion port | logic |
 | 0x2E | MAX31790 fans | 2 |
 | 0x3C | Display on this board's connector (hand fitted) | logic |
-| 0x40 | INA228 motor rail and current | 1 |
-| 0x41 | INA237 battery | 1 |
+| 0x40 | INA237 motor current and battery voltage (D99) | 1 |
 | 0x48 | TMP1075 | 1 |
-| 0x61 | Second USB-C chip | 2 |
-| 0x62 | First USB-C chip, after firmware moves it | 2 |
+| 0x4A | TMP1075 `U_BUCK_TEMP`, buck temperature (A1 at 3.3 V) | 2 |
 
 **Telemetry wires.** Board 2 has an I2C buffer, `U_I2C_BUF` (CA-IS3020S), between our plug and its chips 0x20, 0x61, 0x62 and 0x2E. Firmware needs no extra steps for it. When a board 1 or board 2 chip answers, our wires go down only to 0.63 to 0.76 V. The ESP32-S3 reads below 0.82 V as low at 3.29 V; it needs 3.04 V or more.
 
 - Read board 1 and board 2 values twice before acting on them. Keep the bus recovery: nine clocks, then a stop. Reason: a display that misreads the weak low can answer by mistake and spoil a byte. By the I2C rules it should not lock the bus for good; not tested.
 
-Both USB-C chips wake at 0x61. Firmware moves chip 1 to 0x62 before it turns chip 2 on through 0x20 pin P1. A resistor holds chip 2 off until then. v8.6 had the expander at 0x41, which is now the battery monitor, and the fans at 0x4D.
+The USB-C PD chips are on the usbpd board and are not on this bus. 0x41 is free (D99).
 
 `AUX_EN` (link pin 14) high turns the 12 V supply on. Firmware can cut 12 V with 0x21 P4, only while the motors are off. A supervisor on the backup cell can turn 12 V on again; without a backup cell, cycle the master switch.
 
@@ -1162,3 +1160,28 @@ No PTC holds 0.594 A at 96-104 C: that is above every BSMD1812 rating, and above
   - New J_LIPO note: "any protected 1S LiPo; over-current cut-out ≤ 4 A; short-circuit cut-out ≤ 1 ms". The 1.8 A window is withdrawn.
   - The BAT legend moves to F.SilkS on the vacated F_LIPO site.
 - **`verify.py` updated** for the GH4, the removed fuse, the 45 W Orin limit (2212 Ω tolerance row), the D84 12 V table, the 45 W soft-start load (also in `sim_surge.py`) and the D91 AUX_EN path. Result: 570 of 570 checks pass.
+
+## 2026-12-05 · Camera ports use the TPS25810 switch (L71, owner decision #4)
+
+- **Circuit.** Each camera port's TPS25810 now feeds VBUS from its own OUT switch (pins 14–15). CHG and CHG_HI stay high, giving 3 A Rp and a 3.16–3.64 A limit. UFP is open. The controller's 400–600 Ω discharge replaces the bleed resistor.
+  - Removed, 18 parts: `U_EFUSE_PORT_1/2`, `Q_PORT1/2_EN`, `R_PORT1/2_ILM`, `C_PORT1/2_DVDT`, `C_PORT1/2_IN`, `R_PORT1/2_BLEED`, `R_PORT1/2_ATTACH_PU`, `R_PORT1/2_EN_T`, `R_PORT1/2_EN_B`.
+  - `C_USBC_15W_VBUS_1/2` change from 4.7 µF to 10 µF (CL21A106KAYNNNE, C15850, Basic, already on the BOM). This is the datasheet's OUT capacitor.
+  - The board keeps 55 BOM lines and 28 Extended lines. `parts.csv` goes from 319 to 301 rows, and the fitted count from 292 to 274.
+  - `U_EFUSE_SBC_HDR` on the Orange Pi port is unchanged (L60).
+- **Gate** (`layout/logic/camera_port_gate.py`, [gate.json](../layout/logic/camera-port-checks/gate.json)). The model is the same sink model as `inlet_rebase.py`. The heat that the two eFuses and two bleed resistors produced moves to the TPS25810s, at 3 A² × 55 mΩ = 0.495 W each.
+  - TJ: 70.7 / 71.8 °C at 40 °C bay air, and 91.2 / 92.3 °C at the 55.5 °C inlet ceiling (θJB 13 K/W). The 40 K/W screen gives 84–86 °C and 105–106 °C. All results are below 125 °C, so the 3.16 A minimum limit applies and the 135 °C shutdown is not reached.
+  - Board heat rises from 16.22 W to 16.40 W. The tightest part is now `U_USB_HUB_2`, with 19.9 K of margin. The logic ceiling falls from 55.5 °C to 54.9 °C, while pdn2 still sets the robot ceiling.
+  - Switch rating: 3 A recommended against the 3 A D29 load gives 1.0×. One datasheet margin applies (owner), so no 1.5× floor is added. `verify.py` has a narrow exception for `U_USBC_PORT_1/2`.
+- **Board** (`layout/logic/camera_port_switch.py`, applied to the committed routed board).
+  - Port 1: the vacated eFuse input landing becomes VBUS and joins the OUT pads to the existing receptacle landing.
+  - Port 2: the vacated eFuse input landing becomes a VBUS band to the OUT pads. Two REF/REF_RTN vias in the band are removed, and both nets are rerouted by the router.
+  - Port 2's input pins now carry 3 A. Two 0.3 mm vias by the pins would each have carried most of it. They are removed, and a bank-2 F.Cu pour now runs from the bank-2 via cluster (1.0 mm drills) up the east side of the pins. The 0.38 mm loop round `C_USBC2_IN` is dropped.
+  - Small landings that served only removed pads are deleted. The dangling copper that DRC reports is trimmed.
+- **Checks.**
+  - DRC with parity: 0 errors, 0 unconnected, 0 parity, 197 warnings (205 before). There is no new dangling or isolated copper. `logic.kicad_pro` and `.kicad_dru` match HEAD.
+  - `power_check.py`: 0 failures on both camera VBUS nets, both banks and LOGIC_GND. Port 2 at the 3.64 A limit: 13.8 mV, 3.0 °C. Bank 2: 8.4 mV, busiest via 0.94 A against 1.7 A.
+  - `pair_check.py`: four pairs pass.
+  - `verify.py`: all logic-board checks pass. The only failures are on the power boards (H8 addresses and `U_BUCK_TEMP`), from concurrent pdn edits.
+  - Port voltage is 4.76 V worst case on port 1, using 46 mΩ at TJ ≤ 85 °C. With 55 mΩ it would be 4.73 V. The ≤ 85 °C figure holds because of the gate's 72 °C TJ.
+  - Discharge: 3 × 600 Ω × 12 µF = 22 ms, inside the 39 ms minimum window. OUT inrush is 33 mA into the fitted 10 µF.
+- **Not guaranteed:** reverse blocking while the controller is powered. TI specifies leakage only with VIN = EN = 0. The previous retention (L43) cited this; the owner accepted it. `C_USBC_15W_VBUS_1` sits 14 mm from its OUT pin, on the VBUS pour; `verify.py`'s placement rule allows this.
