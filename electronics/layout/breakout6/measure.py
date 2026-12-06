@@ -190,7 +190,7 @@ for k in O:
                 if d_ < md: md, mw = d_, f'XF_X30_{k}_{j} to {r}.{q.GetNumber()}'
 row('Clip metal 3 mm from other metal (other-net or unconnected pads and holes, top side)', f'{md:.2f} mm ({mw})', md >= 3.0)
 # Silk inventory
-txt = [d.GetText() for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT']
+txt = [d.GetText().replace('\n', ' ') for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT']  # multi-line legends read as one line
 silk_text = [d for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT']
 silk_text += [d for f in fp.values() for d in f.GraphicalItems() if d.GetClass() == 'FP_TEXT' and d.IsVisible()]
 silk_clearance = []

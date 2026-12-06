@@ -1601,3 +1601,18 @@ Added for the split: C22365661 DLL-5569-16AW, 2x8 4.2 mm right-angle plug, Exten
 ## Breakout plug-nose clearance, 2026-12-05
 
 Breakout (`breakout6`): the N and S board edges moved 1.0 mm inward, so each edge is 0.5 mm behind its XT30(2+2) mating face and no board lip lies under the plug nose. Plugs, parts and the circuit are unchanged; the board is 91.0 x 67.0 mm (was 91.0 x 69.0). 35 stitching vias within 0.3 mm of the new edges were removed.
+
+## Pre-fab audit: TOLL tab vias and U_BAT_MON spacing (2026-12-05)
+
+No board change. KiCad DRC with parity stays 0 errors / 0 unconnected / 0 parity, 22 warnings.
+
+**Main-path TOLL drain tabs (`Q_ID_1/2`, `Q_HS_1/2`): 77-80 filled 0.30 mm vias per tab, against about 150 planned. Kept.** `layout/pdn/toll_tab_thermal.py` solves the tab-to-heatsink path with the `pisi_brake_thermal.py` network (two copper halves, 18 um barrels, mask plus 0.5 mm 6 W/mK pad, 1.8 K/W sink). Worst case from `layout/pdn/report-4.md`: 60 A, 45 C air, 3.9 W per FET, sink held at the 82.5 C heat-soak bound; burst 100 A for 10 s, 10.8 W per FET, sink +6.4 K. Junction = sink + tab-to-sink + 0.4 K/W x P (IPT015N10N5 RthJC max). [Results](../layout/pdn/toll-tab-thermal.json)
+
+| Case | Tab to sink, 80 vias (150 vias) | Junction, 80 vias (150 vias) | Margin to 175 C |
+|---|---|---|---|
+| 60 A continuous | 2.68-2.81 K/W (2.23-2.31) | 94.5-95.0 C (92.7-93.0) | 80 K |
+| 100 A, 10 s | same | 122.1-123.5 C (117.3-118.1) | 51.5 K |
+
+The vias are not the controlling term: 150 vias lower the path by only 0.45 K/W and still miss the 2.0 K/W guess, because the insulating pad and the spreading to it dominate. The junction stays 51 K below its maximum with 80. The 2.0 K/W figure in `placement_notes.md` is replaced by the solved value.
+
+**`U_BAT_MON` (INA237, VSSOP-10) pin 8 at 58.8 V, 0.20 mm from GND pins 7 and 9: inherent to the package, kept.** VBUS absolute maximum is 85 V (TI INA237 datasheet 6.1; 58.8 V is 69 %). TI's DGS0010A land pattern is 10 x (1.45 x 0.30) mm at 0.5 mm pitch, the same as the footprint, so 0.20 mm is TI's own land gap; the leads are 0.17-0.27 mm wide, 0.23 mm apart at minimum. Fanout copper does not narrow it: the pin-8 track is the pad width (0.20 mm to pads 7/9) and the nearest GND copper is 0.21 mm from pad 8. IPC-2221B Table 6-1 at 51-100 V: A7 (component leads with conformal coating) 0.13 mm, passes; A6 (uncoated leads) 0.5 mm, fails. Coat that area, or accept TI's package qualification; a decision is proposed for the owner.

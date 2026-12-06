@@ -110,3 +110,14 @@ The positive pad of C_BUCK_HOT now has a 2.15 mm, 1.75 mm-wide connection to the
 The 6.8 kΩ trim gives at least 1.15 V LP2951 headroom at 20 A and 8.29 V at LM5146 VCC. The protected-rail supply saves about 0.40 W at 42 V relative to internal bias. The 220 mΩ high-side gate resistor offsets the extra switching loss from reduced gate voltage. [Bias check](../tools/out/pdn2/verify.log), [LP2951 data](https://www.onsemi.com/pdf/datasheet/lp2950-d.pdf)
 
 The 42 V, 20 A case gives 116.65 °C board surface, 113.41 °C hottest MOSFET junction and 124.91 °C winding. The 20 A copper solve gives 12.61 K maximum rise and zero overloaded vias. The −20 °C phase margin and installed winding temperature require bench validation. [Review results](../layout/pdn2/report-noiso.md#last-review-items)
+
+## Pre-fab audit: U_BUCK pin-1 mark (2026-12-05)
+
+`U_BUCK` (LM5146, VQFN-20 RGY) had no pin-1 mark on silk or fab. `layout/pdn2/pin1_buck.py` adds board graphics, as for the MPQ4242B dots, so the footprint still equals its library:
+
+| Layer | Mark | Position |
+|---|---|---|
+| F.SilkS | Filled dot, 0.20 mm radius | (33.75, 54.05): 0.60 mm W, 0.45 mm N of pad 1 (EN/UVLO); 0.24 mm to the pad-1 mask opening, 0.31 mm to the BUCK_RT via |
+| F.Fab | 0.5 mm chamfer across the pin-1 body corner | (34.25, 54.75) to (34.75, 54.25) |
+
+KiCad DRC with parity: before 0 errors / 0 unconnected / 0 parity, 36 warnings; after the same, 36 warnings (no new silk warning).

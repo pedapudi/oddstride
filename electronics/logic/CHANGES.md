@@ -1092,3 +1092,24 @@ Source: owner, 2026-12-05. The [JLC stock audit](../layout/logic/availability-de
 ## 2026-12-05 · Neon review fixes
 
 - **L68, coordinator, 2026-12-05.** Added ten populated XIAO socket rows, four 1 kΩ CAN RX series resistors, `C_SUP_VBAT` and `C_BUCK5_B1_IN4`. The module footprints retain the socket drills and strap holes. Grounded the GH anchors and the logic-side telemetry pin. Set bank 1 to 5.090 V nominal and changed each port discharge to 10 kΩ and 4.7 µF. The board retains the 0.75 A battery PTC because its existing feed failed the 3 A trip check required by the proposed upgrade. The review record lists the part numbers, layout checks and outstanding fault cases. [Neon review fixes](../layout/logic/report-astra.md#neon-review-fixes)
+
+## 2026-12-05 · Pre-fab audit: dangling vias and F_LIPO
+
+**Dangling vias (board changed).** `layout/logic/remove_dangling_vias.py` (rerunnable; second run finds nothing) removes every via that joins copper on fewer than two layers. Its geometric rule matched KiCad's 24 `via_dangling` items exactly before anything was deleted. No stitching via was among them: the only pour via (`USB_HOST_VBUS_RAW` at 12.50, 41.04) touched one F.Cu pour and tied nothing. [Per-via log](../layout/logic/dangling-vias.log)
+
+| Kind | Vias | Treatment |
+|---|---|---|
+| Same-layer joint: track ends stop inside the land and do not touch each other | 13 (+1 exposed later) | Via replaced by 20 short tracks on that layer from its centre to each item, at the narrowest touching width (0.16 mm; 0.20 mm on the XIAO2 USB pair). The copper stays inside the old land |
+| Dead end: one item, or items already joined | 11 (+3 exposed later) | Via removed with 41 tracks that then had a free end (dead branches of PORT1_EN, LOGIC_5V_PGOOD, XIAO4_D3_PA3_GPIO and others; 1.5 mm stub off XIAO3_USB_DP) |
+
+KiCad DRC with parity: before 0 errors / 0 unconnected / 0 parity, 228 warnings (24 via_dangling, 116 track_dangling); after 0 / 0 / 0, 202 warnings (0 via_dangling, 114 track_dangling). Zone fills were not refilled.
+
+**F_LIPO (no change; owner decision needed).** The audit finding is confirmed and the board-local temperature is worse than the 60 C in `placement_notes.md`. The `buck_thermal.py` sheet model (`layout/logic/lipo_board_temp.py`) puts the F_LIPO pads 41-49 K above enclosure air with radiation (93 %/91 % buck efficiency) and 70-83 K without, so 96-104 C at the D75 55 C air bound. Load 0.594 A peak (backup only). BHFUSE BSMD1812 hold current, from its derating table (rated -40 to +85 C only):
+
+| Part | Hold 55 C (interp.) | Hold 70 C | Hold 85 C | Trip 25 C |
+|---|---|---|---|---|
+| -075 (fitted) | 0.53 A | 0.45 A | 0.35 A | 1.5 A |
+| -110 | 0.77 A | 0.66 A | 0.52 A | 2.2 A |
+| -150 (= F_AUX_5V) | 1.02 A | 0.82 A | 0.61 A | 3.0 A |
+
+No PTC holds 0.594 A at 96-104 C: that is above every BSMD1812 rating, and above the J_LIPO_UPS_BACKUP JST GH rating (1 A, -25 to +85 C including self-heating). The copper also bounds the trip: `power_check.py` passes the VBAT bus at the 1.5 A trip; at 3.0 A it fails (50.6 K In3 rise near (34.2, 63.4), three vias at 1.76 A x 1.25 against 1.47 A), and scaling puts its limit near 2.0 A. Since Itrip(25 C) = 2 Ihold and Ihold falls to 0.41-0.47 of its 25 C value by 85 C, a part holding 0.594 A at 85 C needs about 2.5 A of trip, beyond that copper. Even at 55 C air with no board rise, the fitted part holds only 0.53 A. The fix is the PTC's temperature, not its rating; options are listed in the proposed decision.

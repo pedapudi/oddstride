@@ -74,3 +74,17 @@ Owner decision D79: main path 60 A continuous / 100 A for 10 s on the motor boar
 1. Check plastic fuse-puller access at outlets 1 and 4 on the first board. The minimum pad-to-pad clearance is 2.89 mm between XF_X30_4_2 and R_FUSE_X30_4 pad 1. The mechanical target is 3.00 mm.
 2. Measure pin and spoke temperatures at 25.7 to 30 A on a first article. The front relief remains part of the current path even with the solid back join. The 15 A model omits heat spreading into the plug and joint.
 3. Assembly rule — **nylon washer, or no washer under the screw head at H_BRK_2**. The hole and positive link pad centres are 11.02 mm apart. Subtracting the 7.00 mm pad radius and 3.50 mm washer radius leaves 0.52 mm, below the 0.60 mm metal-to-live-pad clearance. The comparable H_BRK_1 link land is grounded.
+
+## Pre-fab audit: silk legends (2026-12-05)
+
+`fix_silk.py` (rerunnable) moves board legends that KiCad flagged; positions and reasons are in its header. KiCad DRC with parity: before 0/0/0 with 24 silk warnings (9 over copper, 8 edge, 7 overlap), after 0/0/0 with 12.
+
+| Fixed | Change |
+|---|---|
+| Rating legend printed over `D_FUSE_X30_3` pad 2 and body | Three lines (`58 V ONLY.` / `RS02 20 A, RS03 40 A,` / `RS06 40 A, RS04 40 A`) left of the D column; `measure.py` reads line breaks as spaces, so "legend once" still passes |
+| Both `POWER PINS ONLY, / NO STOCK 4-WIRE LEADS` pairs ran past the outline; the north pair crossed the XT30_1 body | x 4.0 mm, glyphs 0.37 mm inside the edge |
+| LIT/FUSE/OPEN stacks on `C_OUT_3` outline and on each other | Shifted or aligned; the stack beside `H_BRK_3` uses 0.8 mm glyph width to stay 3.53 mm from the hole (3.50 mm washer radius) |
+| Two 20/40 tick rows on resistor pads | Moved 0.15 mm right and 0.4 mm left |
+| `J_LIMB_XT30_2P2_2` "+" on its own body line | Inside the body beside pad 1 |
+
+Left: 12 warnings, all on the six XT30 body rectangles (library graphics). Each crosses its pads and the board edge because the body overhangs the edge by 0.5 mm by design. `tools/fab.py` exports the legend with `--subtract-soldermask`, so no ink lands on pads; ink past the outline goes with the routed edge.
