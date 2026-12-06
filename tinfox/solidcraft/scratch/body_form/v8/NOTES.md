@@ -65,17 +65,26 @@ Generators: `gen_v8.py`, `asm_v8.py`, `build_v8.sh`, `render_v8.sh`. Checks: `ga
 - **ISO 4762 screws: 33** (21 M3, 12 M4), plus M2.5 where a maker's thread requires it (Orange Pi 4, C1 4).
 - **Head module:** 775 g. It moves the robot's centre of gravity 6.6 mm forward of v7 and adds 4.0 N on the front feet.
 
+## Settled after the gate (2026-12-06)
+
+- **Guard bail: 304 annealed, 3/8", 134 g.**
+  - It bends cold at R24: 19.8 % outer strain against 40 % elongation.
+  - It is common stock and needs no heat treatment, so it has the fewest process steps.
+  - Rejected:
+    - Ti grade 2 (76 g): needs R ≥ 36 bends, which changes the bail form and puts it in more of the L2's view.
+    - 6061 bent soft and then heat-treated to T6 (46 g): adds a supplier step.
+  - The 88 g at the nose costs 4 N on the front feet, about 2.5 % of a front-pair load.
+- **C1 stays low on the hat top.** The packs block 66° behind it, leaving 294° of scan. A 60 mm post would cut the loss to 17° but adds a piece, a tall exposed stalk and a fall-strike point.
+- **Vent areas.** The current cooling run (`cooling2_fix_noopi.json`) needs an inlet of 13,173 mm² and an exhaust of 9,009 mm² gross. v8 gives 13,197 (band 12,061 plus hat fin inlet 1,136) and 9,021. The 13,600 figure came from an earlier run.
+- **Rear breakout XT30_6 access.** Routed to a pdn board edit: C_BRAKE_BULK_1/2 and J_BRAKE_DUMP move inboard, and DRC and verify are re-run (see electronics/pdn/CHANGES.md).
+
 ## Open
-- **Owner decisions:**
-  - Bail mass versus form or process: Ti grade 2 at R ≥ 36 is 76 g; 6061 bent soft then T6 is 46 g.
-  - The XT30_6 board change.
-  - The C1 height trade: the packs block 66°; a 60 mm post cuts that to 17°.
-  - Confirm the decisions above.
-- **Measure on the parts:**
-  - the fan curve of the Orange Pi kit;
+
+- **Bench, needs the parts (BENCH-PLAN.md tests 32–36):**
+  - Orange Pi dimensions and fan curve;
   - the L2's air limit;
   - purchased masses;
-  - the Orange Pi's USB-C positions and hole pattern (COMPUTE.md).
+  - IMX219 streaming on the A733.
 - **Small:**
   - The neck free map should move to a finer grid; its underside is 2 mm above the derived line.
   - SolidCraft cannot measure the hat body, though it exports watertight.

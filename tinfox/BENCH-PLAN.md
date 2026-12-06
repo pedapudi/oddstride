@@ -71,6 +71,17 @@ One RS02 in a vise, shaft free, 2 A limit first, no battery (ACT:395-404).
 
 Bench supply 60 V, current limit; electronic load; scope with current probe; LCR meter with DC bias; thermocouples; freezer, heat gun; USB-CAN adapter; PD analyzer; force and feeler gauges; vise; real M18 packs.
 
+
+## Body v8 parts (scratch/body_form/v8/NOTES.md, electronics/COMPUTE.md)
+
+| # | Test (assumption) | Equipment | Procedure | Pass | On fail |
+|---|---|---|---|---|---|
+| 32 | Orange Pi Zero 3W hole pattern, USB-C port positions, CSI connector type, cooler height (COMPUTE.md, reported values) | Calipers | Measure the board in hand | Matches the head mount and cable routes | Adjust head mount (one printed part) |
+| 33 | Orange Pi cooler fan curve: 1.4 L/s at 20 Pa assumed (cooling_head.json) | Anemometer, head shell | Run at full load in the closed head at 35 C air | Board below throttle; head inlet and outlet as sized | Enlarge the hatch inlet |
+| 34 | L2 air limit 50 C assumed; L2 base gap is the head outlet | Thermocouple | L2 and Orange Pi at full load, head closed | L2 within its 50 C operating limit | Enlarge the outlet annulus |
+| 35 | Purchased masses: L2 230 g, camera 30 g, Orange Pi with cooler 35 g (head module 775 g) | Scale | Weigh | Within 10 % | Re-run head CoG and strike check |
+| 36 | IMX219 stereo pair on the A733 with the community driver at 2 x 1280 x 720 (COMPUTE.md) | Orange Pi, camera, 0.1 m ribbons | Stream both cameras | Both streams 30 fps or more | Custom stereo board or Jetson |
+
 ## No designed fallback
 
 - Test 16: D14 has no second route; L6 rejected a second cable and a PD chip.
