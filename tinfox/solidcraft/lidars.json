@@ -1,0 +1,47 @@
+{
+ "_comment": "Lidar library. Both models must fit one interchangeable seat (owner, 2026-12-06: 'update the CAD to reflect the dimensions of the rplidar c1 better. The L2 is still a lidar option too so it should be interchangeable'). Canonical frame of each part: mounting face at z = 0, body toward +z, z axis = rotation axis, +x = the side the cable or connector leaves. Values marked 'verified' are read from the maker's drawing (page cited); 'scaled' are measured off that drawing and are not dimensioned there; 'open' are not given. Replaces the 90 x 90 x 48 LidarPuck stand-in.",
+ "default": "C1",
+ "models": {
+  "C1": {
+   "maker_model": "Slamtec RPLIDAR C1 (C1M1)",
+   "source": "SLAMTEC_rplidar_datasheet_C1 v1.0/v1.1, p. 9 (performance), p. 11 (interface), p. 18 (Figure 4-1 mechanical dimensions); tolerance +-0.2",
+   "base": {"shape": "square", "size": 55.6, "height": 23.1, "corner_r": null, "status": "verified (corner radius open)"},
+   "rotor": {"shape": "cylinder", "d": 50.0, "height": 18.2, "status": "height verified; diameter scaled from the side view, about 50"},
+   "height": 41.3,
+   "optical": {"type": "2D plane", "z": 29.8, "fov_h_deg": 360, "plane_flatness_deg": 1.5, "status": "verified"},
+   "holes": {"thread": "M2.5", "n": 4, "pattern": "square", "pitch": 43.0, "max_engagement": 4.0, "angles_deg": [45, 135, 225, 315], "status": "verified; screws must not enter more than 4 mm"},
+   "locating": {"note": "two small features on the side midlines of the base, undimensioned", "status": "open"},
+   "cable": {"exit": "flying lead from the centre of one base side (+x)", "connector": "XH2.54-5P", "signals": "5 V, GND, UART TX/RX (TTL, 460800 baud)", "status": "verified"},
+   "power_w": null,
+   "supply_v": 5.0,
+   "mass_g": 110,
+   "range_m": [0.05, 12.0],
+   "scan_hz": 10,
+   "sample_hz": 5000,
+   "ip": "IP54"
+  },
+  "L2": {
+   "maker_model": "Unitree 4D LiDAR L2",
+   "source": "Unitree 4D LiDAR L2 User Manual (2024), p. 5-6 (outlet, FOV), p. 7 (precautions), p. 8 (installation dimensions), p. 15 (specifications)",
+   "base": {"shape": "round", "d": 75.0, "height": 24.0, "status": "verified"},
+   "head": {"shape": "round, U-shaped rotating window", "d": 75.0, "window_width": 32.0, "status": "verified"},
+   "height": 65.0,
+   "optical": {"type": "3D hemisphere about +z", "z": 44.5, "fov_h_deg": 360, "fov_v_deg": 90, "fov_v_deg_negative_mode": 96, "note": "sees the hemisphere above its 44.5 plane (6 deg below it in negative-angle mode); can be mounted in any orientation (p. 7)", "status": "verified"},
+   "holes": {"thread": "M3", "n": 4, "pattern": "circle", "pcd": 51.0, "depth": 6.0, "angles_deg": [22.5, 112.5, 202.5, 292.5], "angle_ref": "from the axis through the small notch in the base flange (bottom of the p. 8 plan view)", "status": "verified; notch-to-outlet relation open"},
+   "locating": {"n": 4, "type": "slots", "pcd": 60.0, "width": 3.5, "status": "verified"},
+   "cable": {"exit": "rear outlet (+x)", "connectors": "DC 3.5 x 1.35 power, RJ45 Ethernet, GH1.25-4 UART", "status": "verified"},
+   "power_w": 10,
+   "supply_v": 12.0,
+   "mass_g": 230,
+   "range_m": [0.05, null],
+   "points_per_s": 64000,
+   "ip": "IP54",
+   "install_notes": "do not cover the window (not even with glass); leave air space on all four sides; the body carries no extra load"
+  }
+ },
+ "seat": {
+  "_comment": "One seat takes both: the L2's 4 x M3 on PCD 51 and the C1's 4 x M2.5 on a 43 square (radius 30.4) do not coincide, so both patterns are drilled. The seat envelope is the L2's 75 round; the C1 sits inside it. Optical height differs (29.8 vs 44.5 above the seat), and the C1 must stay level (2D plane) while the L2 sees only the hemisphere above it unless tilted or inverted.",
+  "envelope_d": 75.0,
+  "clear_above": 65.0
+ }
+}
