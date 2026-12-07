@@ -4,9 +4,26 @@ from __future__ import annotations
 import csv, zipfile
 from common import *
 from check import check
+import jlc
 
 
-def fabrication(c,b):
+def selection(c,path):
+    """Order-time part swaps for this board from a selection CSV (board,lcsc,alternate,check_done).
+    Only alternates recorded in PARTS-ALTERNATIVES.csv are accepted; a non-drop-in one needs check_done filled; unfit is refused."""
+    if not path: return {}
+    alts=jlc.alternates();swaps={}
+    for s in rows(path,'board,lcsc,alternate,check_done'):
+        if s['board']!=c.name: continue
+        a=next((x for x in alts.get((c.name,s['lcsc']),[]) if x['lcsc']==s['alternate']),None)
+        if not a: raise ValueError(f"{c.name} {s['lcsc']}: {s['alternate']} is not a recorded alternate in PARTS-ALTERNATIVES.csv")
+        if a['drop_in']=='unfit' or (a['drop_in']!='yes' and s['check_done'].lower() in ('','no','0')):
+            raise ValueError(f"{c.name} {s['lcsc']} -> {s['alternate']} refused: drop_in {a['drop_in']}; check: {a['check']}")
+        swaps[s['lcsc']]=dict(a,check_done=s['check_done'])
+    return swaps
+
+
+def fabrication(c,b,select=None):
+    swaps=selection(c,select)  # first, so a refused selection writes nothing
     folder=output(c.out/'fab'/'x').parent;gerber=folder/'gerbers';gerber.mkdir(exist_ok=True)
     layers=','.join(LAYER_NAMES)+',F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts'
     run(['kicad-cli','pcb','export','gerbers','--layers',layers,'--subtract-soldermask','--no-protel-ext','-o',str(gerber)+'/',c.pcb])
@@ -19,14 +36,16 @@ def fabrication(c,b):
         if src.exists(): output(offset_path).write_bytes(src.read_bytes())
         else: write_csv(offset_path,['key','offset_deg','verified','evidence'],[])
     offsets={r['key']:r for r in rows(offset_path)}
-    groups={};cpl=[];rotation_review=[]
+    groups={};cpl=[];rotation_review=[];swapped={}
     w,h=c.config['size_mm']
     for fp in b.GetFootprints():
         part=c.byref[fp.GetReference()]
         if part['populate']!='1': continue
         if not part['mpn'] or not re.fullmatch('C[0-9]+',part['lcsc']):
             raise ValueError(f"{part['ref']}: populated part needs MPN and LCSC part number")
-        key=(part['value'],part['footprint'],part['mpn'],part['lcsc']);groups.setdefault(key,[]).append(part['ref'])
+        mpn,lcsc=part['mpn'],part['lcsc']
+        if lcsc in swaps: swapped.setdefault(lcsc,[]).append(part['ref']);mpn,lcsc=swaps[lcsc]['mpn'],swaps[lcsc]['lcsc']
+        key=(part['value'],part['footprint'],mpn,lcsc);groups.setdefault(key,[]).append(part['ref'])
         correction=offsets.get(part['ref'],offsets.get(part['mpn'],offsets.get(part['footprint'])))
         delta=float(correction['offset_deg']) if correction else 0
         if not correction or correction.get('verified')!='1': rotation_review.append(part['ref'])
@@ -34,10 +53,12 @@ def fabrication(c,b):
         x,y=mm(fp.GetPosition().x),h-mm(fp.GetPosition().y)
         rot=fp.GetOrientationDegrees(); rot=((180-rot if fp.IsFlipped() else rot)+delta)%360
         cpl.append([part['ref'],f'{x:.4f}mm',f'{y:.4f}mm','Bottom' if fp.IsFlipped() else 'Top',f'{rot:.3f}'])
+    if set(swaps)-set(swapped): raise ValueError(f'{c.name}: selected parts not fitted on this board: {sorted(set(swaps)-set(swapped))}')
     write_csv(folder/f'{c.name}-bom.csv',['Comment','Designator','Footprint','LCSC Part #','Manufacturer Part #','Quantity'],[
         [value,','.join(sorted(refs)),footprint,lcsc,mpn,len(refs)] for (value,footprint,mpn,lcsc),refs in sorted(groups.items())])
     write_csv(folder/f'{c.name}-cpl.csv',['Designator','Mid X','Mid Y','Layer','Rotation'],sorted(cpl))
     result=dict(parts_fitted=len(cpl),bom_lines=len(groups),rotation_review_required=rotation_review,
+                alternates=[dict(primary=k,refs=sorted(swapped[k]),**v) for k,v in sorted(swaps.items())],
                 board_sha256=hashfile(c.pcb),gerber_zip_sha256=hashfile(folder/f'{c.name}-gerbers.zip'))
     dump(folder/'manifest.json',result)
     return folder,result
@@ -72,9 +93,11 @@ def summary(c,checks,folder,assembly):
 
 
 def main():
-    c=Contract(load_arg(__doc__).parse_args().board);result=check(c)
+    p=load_arg(__doc__);p.add_argument('--alternates',type=Path,help='order selection CSV: board,lcsc,alternate,check_done')
+    a=p.parse_args();c=Contract(a.board);result=check(c)
     if not result['ok']: raise ValueError('fabrication export blocked by board checks')
-    folder,assembly=fabrication(c,c.board());summary(c,result,folder,assembly)
+    folder,assembly=fabrication(c,c.board(),a.alternates);summary(c,result,folder,assembly)
+    for x in assembly['alternates']: print(f"ALTERNATE: {x['primary']} -> {x['lcsc']} {x['mpn']} on {','.join(x['refs'])} (drop_in {x['drop_in']}; {x['check_done'] or 'no check needed'})")
     print(f'{folder.relative_to(ROOT)}: Gerbers, drills, BOM, CPL and one-page summary')
     if assembly['rotation_review_required']: print('ROTATION REVIEW:',','.join(assembly['rotation_review_required']))
 

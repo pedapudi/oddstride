@@ -5,9 +5,36 @@ This covers four boards: pdn, pdn2, logic and pdn/breakout6. The USB PD board is
 `PARTS-ALTERNATIVES.csv` has one row for each fitted LCSC number. Each row gives:
 - the part's function and the requirement behind it;
 - any Basic or Preferred replacement;
-- up to two alternatives, with the checks each one needs.
+- up to two alternatives, with the checks each one needs and whether each is a drop-in.
 
 Counts reflect the last read; the boards were being edited.
+
+## Choosing an alternate for an order
+
+JLC loads parts by LCSC number, and an Extended part's stock can vanish within days. This file is the record of each part's alternates; an order picks among them in a selection file, so a swap needs no design edit.
+
+Each alternate's `altN_drop_in` column says how it may be used:
+- `yes`: same land and function; it needs no re-analysis.
+- `no`: it fits the same land, but the check in `altN_check` must be done first.
+- `unfit`: it needs a footprint or circuit change, or it fails a requirement. It is a design change in `parts.csv`, never an order-time swap.
+
+An alternate equal to the fitted part is not an alternate; the tools ignore it. Rows whose LCSC number no longer fits on their board are kept for reference and never match.
+
+A selection file is a CSV with the header `board,lcsc,alternate,check_done`. `board` is the board folder name (`pdn`, `pdn2`, `logic` or `breakout6`), `lcsc` the fitted part's number, and `alternate` one of its recorded alternates. `check_done` stays empty for a drop-in. For a `no` alternate it records the check and its evidence, for example `gate charge rerun in the LM5146 loss model, 2026-12-10`.
+
+`fab.py` applies the selection to the JLC BOM:
+
+    python electronics/tools/fab.py electronics/pdn2 --alternates order-2026-12.csv
+
+The BOM line keeps its comment, designators and footprint, and takes the alternate's LCSC and MPN. The export lists each swap on the console and in `manifest.json` under `alternates`. It refuses an alternate that is not recorded for that part on that board, an `unfit` alternate, a `no` alternate without `check_done`, and a selected part that is not fitted. Without `--alternates` the BOM is unchanged.
+
+`stock_sweep.py` lists each part under the stock threshold with its alternates' live stock, class and drop-in status, then the fitted parts that have no recorded alternate. `--write FILE` saves a selection with the best-stocked drop-in for each thin part, where that drop-in has more stock than the fitted part:
+
+    python electronics/tools/stock_sweep.py 1000 --write order-2026-12.csv
+
+Review the suggested file before passing it to `fab.py`.
+
+On 2026-12-07, five fitted part numbers have no recorded alternate: pdn Q_CHOP (no other 150 V TOLL part at JLC), breakout6's XT30 2+2 (Amass is the only listing), and three Basic 0402 resistors on logic (R_BUCK5_EN_T, R_BUCK5_EN_B, R_BUCK5_B1_FB_RT). A further 27, counted per board, have only `unfit` alternates; on pdn these include the 0.1 % dividers, the TPS48111, Q_PCH and the current shunt.
 
 ## Counts
 
