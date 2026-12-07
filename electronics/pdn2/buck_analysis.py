@@ -1,95 +1,109 @@
 #!/usr/bin/env python3
-"""First-order loss and output fault estimates for the 12 V supply."""
+"""First-order loss and output fault estimates for the 12 V supply (150 W, 2026-12-07 circuit)."""
 from math import sqrt
 
 VOUT = 12.0
-TIMING_OHMS = 90_900
+# R_BUCK_RT 39 kOhm and R_BUCK_RT_2 2.7 kOhm in series (both Basic): 41.7 kOhm, 239.8 kHz.
+TIMING_OHMS = 39_000 + 2_700
 FSW = 1e10/TIMING_OHMS
-# LM5146 Table 7.5 gives ±5% at 400 kHz. Carry that oscillator
-# allowance to 110 kHz and include the timing resistor tolerance and drift.
+# LM5146 Table 7.5 gives +-5 % at 400 kHz. Carry that oscillator allowance to 240 kHz and include the
+# timing resistor tolerance and drift. 240 kHz is the lowest clock at which the first pulse into an output
+# short stays 10 % under the inductor's estimated hot saturation point (below) at 150 W.
 FSW_LO_RATIO = .95/1.0175
 FSW_HI_RATIO = 1.05/.9825
-L_TYP = 6.8e-6
-RATED_A = 20.0
+RATED_A = 12.5
+# Gate drive: the LP2951 makes 8.29 V minimum at LM5146 VCC from the protected 12 V rail. Dropping it
+# (internal 7.3-7.7 V regulator from VIN) was evaluated on 2026-12-07 and rejected: at 240 kHz the gate
+# charge drawn from 58.8 V adds about 1 W inside the LM5146 and lifts the stage-2 thermistor about 4 K.
 GATE_BIAS_V = 8.29
-GATE_SERIES_OHM = .22
-# C247020 initial resistance tolerance and drift to 125 °C.
-GATE_SERIES_MAX_OHM = GATE_SERIES_OHM*(1+.05+800e-6*(125-25))
+GATE_SERIES_OHM = 0.    # R_BUCK_HG is a Basic 0 Ohm link, kept as a pad for tuning switch-node ringing
 
-# Coilcraft SER2918H-682KL. Inductance tolerance is ±10% at zero bias.
-L_TOL = .10
-L_KNEE_A = 42.0
-L_SATURATION_A = 45.9
-L_FAULT = L_TYP*(1-L_TOL)*.7
+# MTP2915-6R8MC (C881788): 6.8 uH +-20 % at zero bias, 2.0 mOhm maximum DCR, and one published saturation
+# point: a typical 20 % inductance drop at 40 A and 25 C. No L(I) curve: take a straight fall from zero bias
+# to that point. Ferrite saturates earlier hot. HOT_FACTOR is an estimate, not a maker figure: the typical
+# MnZn ferrite saturation flux falls to about 0.78 of its 25 C value at a 100 C core, which puts the hot
+# point near 31.2 A. Measure L(I) hot on the first parts.
+L_TYP = 6.8e-6
+L_TOL = .20
+L_DCR = .0020
+L_SATURATION_A = 40.
+L_DROP = .20
+HOT_FACTOR = .78
+L_SATURATION_HOT_A = L_SATURATION_A*HOT_FACTOR
+L_FAULT = L_TYP*(1-L_TOL)*(1-L_DROP)
+# Worst first-pulse volt-seconds at the 239.8 kHz nominal clock's low corner, from the pdn/sim.py surge runs
+# (interpolated in 1/f between the 225 and 250 kHz rows of the clock study).
+FIRST_PULSE_VS = 52.56e-6
 
-def limited_peak(valley, volt_seconds):
-    """Bound the peak by integrating the datasheet's differential-L limits."""
-    # Allow the full 10% inductance drop up to the first knee.
-    before_knee = L_TYP*(1-L_TOL)*.9
-    available = before_knee*max(0.,L_KNEE_A-valley)
-    if volt_seconds<=available:
-        return valley+volt_seconds/before_knee
-    return max(valley,L_KNEE_A)+(volt_seconds-available)/L_FAULT
-C_RAW_MIN = (330e-6+3*220e-6)*.8
+
+def limited_peak(valley, volt_seconds, hot=True):
+    """Peak current: integrate the tolerance-low L(I) from the valley until the volt-seconds are absorbed.
+    hot=True scales the current axis by HOT_FACTOR. Beyond the drop point the inductance is held at its
+    dropped value, so a result above that point is off the published curve."""
+    point = L_SATURATION_HOT_A if hot else L_SATURATION_A
+    l0, k = L_TYP*(1-L_TOL), L_DROP/point
+    flux = lambda i: l0*(i-k*i*i/2) if i<=point else flux(point)+L_FAULT*(i-point)
+    target = flux(valley)+volt_seconds
+    lo, hi = valley, valley+volt_seconds/L_FAULT
+    for _ in range(60):
+        mid = (lo+hi)/2
+        lo, hi = (mid, hi) if flux(mid)<target else (lo, mid)
+    return hi
+
+
+# Raw bank: C_RAW_1 (330 uF liquid) and C_RAW_2/3 (220 uF polymer), at initial minimum tolerance.
+C_RAW_MIN = (330e-6+2*220e-6)*.8
 BUCK_SHUNT_OHM = .005
+
+# BSC070N10NS5 (C534364) is the one MOSFET type: buck high side, buck low side and the output disconnect.
+# Datasheet Rev 2.3: RDS(on) max 10.2 mOhm at 6 V / 7.0 at 10 V; Qg 30/38 nC; Qgd 6/10 nC; Qoss 41/55 nC;
+# Qrr 89/179 nC at 40 A, 100 A/us; internal gate resistance 1.0/1.5 Ohm.
+FET = dict(r6=.0102, r10=.0070, qg=38e-9, qgd=(6e-9, 10e-9), qoss=55e-9, qrr=(89e-9, 179e-9), qrr_a=40., rg=(1., 1.5))
+HOT_RDS = 1.70      # 125 C on-resistance factor from the maker's curves
 
 
 def losses(load, vin, *, slow_miller=False, fsw=FSW, winding_c=100.):
     duty = VOUT/vin
     ripple = VOUT*(1-duty)/(fsw*L_TYP)
     rms_sq = load**2+ripple**2/12
-    # Use the datasheet 6 V maxima for the two buck MOSFETs. Apply
-    # a 1.70× bound from the 125 °C on-resistance curves and a copper
-    # DCR factor for the specified winding temperature.
-    high_r = .0102*1.70
-    low_r = .0034*1.70
-    dcr = .00286*(1+.00393*(winding_c-25))
-    # BSC070N10NS5 plateau 4.8 V, 6 nC typical / 10 nC max at 50 V.
-    # Its internal gate resistance is 1 Ω typical and 1.5 Ω maximum.
-    # The LM5146 driver has 1.5 Ω source and 0.9 Ω sink. Use minimum
-    # gate bias, allow 0.90 V in the bootstrap and add 5 ns for
-    # current commutation. Scale Miller charge with line voltage.
-    q_miller, inner_gate = (10e-9,1.5) if slow_miller else (6e-9,1.)
-    gate_r = GATE_SERIES_MAX_OHM if slow_miller else GATE_SERIES_OHM
+    dcr = L_DCR*(1+.00393*(winding_c-25))
+    # Plateau 4.8 V. The LM5146 driver has 1.5 Ohm source and 0.9 Ohm sink. Use minimum gate bias, allow
+    # 0.90 V in the bootstrap and add 5 ns for current commutation. Scale Miller charge with line voltage.
+    q_miller = FET['qgd'][slow_miller]
+    inner_gate = FET['rg'][slow_miller]
     voltage_charge = q_miller*vin/50
-    t_rise = voltage_charge*(1.5+gate_r+inner_gate)/(GATE_BIAS_V-.90-4.8)+2.5e-9
-    t_fall = voltage_charge*(.9+gate_r+inner_gate)/4.8+2.5e-9
-    # LM5146 Table 9-1 weights the turn-on and turn-off energies by
-    # the inductor valley and peak currents respectively.
+    t_rise = voltage_charge*(1.5+GATE_SERIES_OHM+inner_gate)/(GATE_BIAS_V-.90-4.8)+2.5e-9
+    t_fall = voltage_charge*(.9+GATE_SERIES_OHM+inner_gate)/4.8+2.5e-9
+    # LM5146 Table 9-1 weights the turn-on and turn-off energies by the inductor valley and peak currents.
     switching_loss = .5*vin*fsw*((load-ripple/2)*t_rise+(load+ripple/2)*t_fall)
-    # Datasheet charge at 50 A, scaled linearly to the inductor peak.
+    # Low-side body-diode recovery charge, scaled linearly from the datasheet test current to the peak.
     # Bench double-pulse testing must check this approximation at our di/dt.
-    q_rr = (178e-9 if slow_miller else 89e-9)*(load+ripple/2)/50
-    q_oss = (55+152)*1e-9*(vin/50)
-    gate_charge = (38+111)*1e-9
-    gate_current = gate_charge*fsw
+    q_rr = FET['qrr'][slow_miller]*(load+ripple/2)/FET['qrr_a']
+    q_oss = 2*FET['qoss']*(vin/50)
+    gate_current = 2*FET['qg']*fsw
     return {
-        'Q_BUCK_HS':rms_sq*duty*high_r + switching_loss + vin*(q_rr+q_oss/2)*fsw,
-        'Q_BUCK_LS':rms_sq*(1-duty)*low_r + load*.8*40e-9*fsw,
+        'Q_BUCK_HS':rms_sq*duty*FET['r6']*HOT_RDS + switching_loss + vin*(q_rr+q_oss/2)*fsw,
+        'Q_BUCK_LS':rms_sq*(1-duty)*FET['r6']*HOT_RDS + load*.8*40e-9*fsw,
         'R_BUCK_CS':rms_sq*(1-duty)*BUCK_SHUNT_OHM,
-        'L_BUCK':rms_sq*dcr+.65,
+        # Core loss: a 0.65 W allowance at 11.46 A peak-to-peak ripple, scaled with ripple (estimate).
+        'L_BUCK':rms_sq*dcr+.65*ripple/11.46,
         'U_BUCK':vin*.0021 + GATE_BIAS_V*(gate_current+.0023),
-        'U_GATE_BIAS':(VOUT-GATE_BIAS_V)*(gate_current+.0023) + VOUT*.012,
-        'Q_OVP':load**2*.001*1.70,
-        'Q_OVP_FWD':load**2*.0027*1.70,
-        'R_OVP_CS':load**2*.001,
+        'U_GATE_BIAS':(VOUT-GATE_BIAS_V)*(gate_current+.0023) + VOUT*.012,   # LP2951 dropout plus its ground-current allowance
+        # Output disconnect: one BSC070N10NS5 driven 11 V or more above its source by the TPS48111 pump.
+        'Q_OVP_FWD':load**2*FET['r10']*HOT_RDS,
     }
 
-def fault_peak(vin, pre_trip_current, disconnect_time=10e-6):
-    # Estimate post-threshold rise at fixed inductance and V across L at its initial
-    # value and directing all inductor current into raw capacitance.
-    threshold = .5075*(1+124_000*1.002875/(4990*.9825))
+
+def fault_peak(vin, pre_trip_current, threshold, disconnect_time):
+    """Protected-rail peak for a welded high-side switch: the rail rises from the overvoltage threshold for
+    disconnect_time with the inductor current (at fixed L_FAULT) flowing into the raw bank alone."""
     return threshold+(pre_trip_current*disconnect_time +
                       .5*(vin-threshold)*disconnect_time**2/L_FAULT)/C_RAW_MIN
 
+
 if __name__ == '__main__':
-    for current in (8.6,12.6,RATED_A):
+    for current in (4.95,RATED_A):
         for battery in (30.,42.,58.8):
             terms = losses(current,battery)
             loss = sum(terms.values())
             print(f'{battery:g} V, {current:g} A: {loss:.2f} W, {100*VOUT*current/(VOUT*current+loss):.2f}%')
-    for battery in (58.8,80.):
-        # Rated current plus worst-case nominal running ripple.
-        inductor_peak = RATED_A+VOUT*(1-VOUT/battery)/(2*FSW*L_FAULT)
-        pre_trip = sqrt(inductor_peak**2+2*C_RAW_MIN*(battery-12.0)*(13.0-12.0)/L_FAULT)
-        print(f'{battery:g} V high-side short: {fault_peak(battery, pre_trip):.2f} V estimate, excluding deeper saturation and parasitic ringing')

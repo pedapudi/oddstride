@@ -8,7 +8,7 @@ import numpy as np
 from buck_analysis import FSW, FSW_HI_RATIO, FSW_LO_RATIO, L_TYP, L_TOL, VOUT
 from input_ripple import BIAS
 
-CERAMICS=15
+CERAMICS=7    # 150 W, 240 kHz: four would keep the polymer under its 3.5 A rating (2.72 A), but the 0.44 Ohm damper would then carry 3.3 W instead of 1.0 W at 58.8 V; seven kept
 CERAMIC_C=2.2e-6
 POLYMER_C=220e-6
 POLYMER_ESR=(.010,.030)

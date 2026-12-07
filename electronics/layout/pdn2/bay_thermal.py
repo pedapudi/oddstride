@@ -1,4 +1,8 @@
-"""Solve the mounted PCB and finite 6061 bay cooling path at each load."""
+"""Solve the mounted PCB and finite 6061 bay cooling path at each load.
+
+Scenarios are those of the 240 W design (20 A, current trip, fans on this board). Since the 150 W rating
+(2026-12-06) the current trip is gone, so scenarios() cannot run against the current sources; the 150 W numbers
+in layout/pdn2/NOTES.md are rescaled from this model's 42 V, 20 A result. Rebuild the scenarios before re-solving."""
 import json
 from functools import cache
 from math import hypot, pi, sqrt
@@ -24,7 +28,7 @@ AIR_RISE_K_W = 1/(2*AIR_DENSITY*AIR_HEAT_CAPACITY*BAY_AIRFLOW)
 # The upper end of the chassis estimate includes heating of the mean duct air.
 PLATE_TO_INLET_K_W = 1.9
 PLATE_TO_BAY_AIR_K_W = PLATE_TO_INLET_K_W-AIR_RISE_K_W
-GUARANTEED_LOAD = 14.65   # D84 with the 45 W Jetson cap: 5.61 + 5.04 + 4.00 A
+GUARANTEED_LOAD = 14.65   # 240 W design: 5.61 + 5.04 + 4.00 A. At 150 W the worst case is 12.05 A (5.61 + 1.67 fans + 4.77 on 12V EXT)
 MAX_BRAKE_V = 58.8
 # 12V EXT outlet: TPS2597 limit 4.34-5.17 A (R_USBC_ILM 1.2 kOhm). Its continuous worst case is the
 # highest limit, bounded by the supply rating less the guaranteed load (20 - 14.65 = 5.35 A).

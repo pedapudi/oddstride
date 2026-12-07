@@ -1,5 +1,30 @@
 # Computer power layout
 
+## Re-placed at 100 × 64 mm (2026-12-07)
+
+`replace_150w.py` re-places the board for the 2026-12-07 circuit; the summary, heat figures and parts changes are in `../../pdn2/CHANGES.md` ("Re-placed at 100 × 64 mm"). Stages: `stage1` (parts, outline, the buck core moved as one block with its reviewed copper), `stage2` (power pours, ground fills, keep-outs), `finish` (board finisher), `fix` and `refinish` (hand corrections where the finisher found no path or the 0.6 mm battery spacing), `tidy` (stubs, labels, plate windows), `vias` (12 V via budget), `swap` (Basic-part footprints), `final`, `adopt`. The input board is `ref-before-replace/`; the planner output is `replace-plan.json`. Renders: `renders/replace-150w/`.
+
+Floor plan (y down from the top edge): the link plugs, telemetry GH and the two XT30PW-F outlets along the top edge; the input reservoir and dampers under the link plug; the buck core below the link signals; the MTP2915 in the middle with both terminals on its west face (switch node level with the MOSFETs, raw terminal below), the raw pour running east under its body to the disconnect MOSFET, which shares the buck's plate spreader; the raw bank, protected-rail capacitors and the two eFuses on the right beneath their plugs. The protected rail is the In3 plane over the right half.
+
+The sections below describe earlier layouts. `bay_thermal.py` imports the removed brake-threshold function and does not run; the 2026-12-07 thermal figures come from the plate model used for the item studies (6 layers, 50.3 °C bay ceiling).
+
+## 150 W supply, no fan feeds, no total-current shed (2026-12-06)
+
+`outlets_no_fans.py` edits the adopted board in place, starting from `../../pdn2/superseded/before-140w/pdn2.kicad_pcb`. It removes the fan section, the total-current monitor, R_LOGIC_ILM_B, eight input ceramics (C_BUCK_HF_8 to _15) and one raw polymer (C_RAW_4) with their copper, zones and rule areas. It parks the spare comparator half and sets the new values. Then it lets the board's finisher join the two re-assigned comparator pins and removes the stubs left dangling. No other part moved. DRC with schematic parity: 0 errors, 0 unconnected, 0 parity, 15 warnings (16 before; the fan label overlap went). Each outlet label sits under its own plug: "12V EXT 5.7A" and "12V LOGIC 8.5A"; the link reads "LINK PWR 5.2A". The design and the numbers are in [the change record](../../pdn2/CHANGES.md#150-w-supply-two-outlets-no-fan-feeds-and-no-total-current-shed-2026-12-06).
+
+The deletions free 825 mm² of courtyard area (occupancy 66 % to 57 %), scattered, mostly a 32 × 16 mm band at the top centre and the old input-ceramic column. No full-width strip is free, so the outline cannot shrink without moving parts. A 124 × 68 mm outline would hold the same parts at the old density if these move up into the freed area: both mounting holes and H_THERM_2 on the bottom edge, C_12V_B, C_12V_C, C_RAW_3, the gate-bias regulator group (U_GATE_BIAS, C_GATE_BIAS_OUT, D_GATE_BIAS, R_GATE_BIAS_TOP/BOTTOM) and R_BUCK_CS. The shunt sits in the buck's switching loop, so moving it is the costly part. Proposal only; render `tools/out/pdn2/outlets-work/shrink-proposal.png`.
+
+**Thermal at 150 W (rescaled, not re-solved).** `bay_thermal.py` still holds the 240 W scenarios; its current-trip cases no longer exist, so it does not run against the 150 W sources. Rescaling its 42 V, 20 A result instead: 11.97 W of buck loss gave 118.65 °C board surface and 115.46 °C hottest junction at a 40 °C inlet, about 6.6 and 6.3 K/W above inlet. The board's linear heat paths are unchanged, so the rises scale with loss:
+
+| 12.5 A, 40 °C inlet | Buck loss | Surface | Hottest junction | Inductor loss | Winding, terminals only |
+|---|---|---|---|---|---|
+| 42 V | 5.67 W | 77 °C | 76 °C | 0.90 W | ≤ 94 °C |
+| 58.8 V | 6.50 W | 83 °C | 81 °C | 0.95 W | ≤ 100 °C |
+
+The winding figure takes the land at the hottest surface temperature and adds the inductor loss through the 18 K/W terminal path. The P41 copper strap was sized for 2.2 W at 20 A. At 150 W the winding stays at or below 100 °C without it, against 115 °C (125 °C less the 10 K margin), so the strap is not needed at a 40 °C inlet. At a 55 °C inlet the same estimate gives about 115 °C, at the limit. Keep the strap's anchor hole and decide after a winding-temperature measurement at 58.8 V and 12.5 A. These are scaled estimates, about ±15 % (the old solve's other heat sources are scaled with the buck).
+
+The sections below that give 20 A, 110 kHz, the Coilcraft inductor, fans or the total-current shed describe the 240 W design and are superseded by this section; they stay as the record.
+
 ## D102 link and logic XT30 (2026-12-06)
 
 `link_xt30.py pdn2` (and `pdn` for the core) replaces the Mini-Fit link with J_LINK_PWR (XT30(2+2), west edge, face 0.5 mm past the edge) and J_LINK_SIG (GH 5, face 0.6 mm inside the edge, north of it). It also replaces the east-edge XT60PW-F with an XT30PW-F on the same pin row. The script keeps the cut route stubs until the finisher has joined the new pads to them, then removes what is left dangling. It adds a via where a cut inner-layer route used to end on a Mini-Fit pin, and a ground via for any fill island left without one. Results, pinout and cable are in [the change record](../../pdn2/CHANGES.md). Renders: `renders/link/`.
@@ -12,7 +37,7 @@ Place all surface-mount components on the front. The rear copper openings sit ag
 
 The board uses one ground plane system. The link returns (D102: J_LINK_PWR pin 2, the power return, and J_LINK_SIG pin 2, the signal ground) lead to the motor-core star connection. The two inner ground planes carry returns across the area previously occupied by the isolation keepout. The logic board grounds pin 1 of its telemetry connector locally. The computer power board leaves pin 1 open. Use a three-conductor telemetry cable and the return through the XT60 harness. Connect battery and logic loads to the board at J_LINK and the protected 12 V outlet respectively.
 
-The LM5146-Q1 drives 100 V MOSFETs at 110 kHz, set by the 90.9 kΩ timing resistor. The Coilcraft SER2918H-682KL supplies 6.8 µH with 2.86 mΩ maximum DCR at room temperature. The 976 Ω current-limit resistor and 5 mΩ Kelvin shunt give a modeled 20.22 A minimum average trip at 30 V and a 45.14 A coincident first-pulse peak using the 25 °C inductance data. Coilcraft gives a typical 45.9 A threshold for 30% inductance loss. Confirm hot saturation and switch-node ringing on the first assembly. An LP2951 derives the external gate-bias rail from the protected 12 V output. The LM5146 starts from its internal regulator. [Controller datasheet](https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf), [Inductor datasheet](https://www.coilcraft.com/getmedia/a2805f49-c9b8-42c0-9939-b2d75eed7288/ser2900.pdf)
+(240 W design, before 2026-12-06; the 150 W buck runs at 133.3 kHz from 75 kΩ with a 10 µH FC-SE2918-100M and a 649 Ω current-limit resistor.) The LM5146-Q1 drives 100 V MOSFETs at 110 kHz, set by the 90.9 kΩ timing resistor. The Coilcraft SER2918H-682KL supplies 6.8 µH with 2.86 mΩ maximum DCR at room temperature. The 976 Ω current-limit resistor and 5 mΩ Kelvin shunt give a modeled 20.22 A minimum average trip at 30 V and a 45.14 A coincident first-pulse peak using the 25 °C inductance data. Coilcraft gives a typical 45.9 A threshold for 30% inductance loss. Confirm hot saturation and switch-node ringing on the first assembly. An LP2951 derives the external gate-bias rail from the protected 12 V output. The LM5146 starts from its internal regulator. [Controller datasheet](https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf), [Inductor datasheet](https://www.coilcraft.com/getmedia/a2805f49-c9b8-42c0-9939-b2d75eed7288/ser2900.pdf)
 
 The 0.1% feedback divider sets the nominal raw output to 12 V. The 100 nF soft-start capacitor gives an 8 ms nominal ramp and up to 2.80 A raw-bank charging current. The Type III compensation sets the loop response with the LTC4368 open and closed, including the −20 °C and 85 °C ESR cases. Verify loop gain and overshoot on the first assembly. [Design margins](report-noiso.md#inductor-and-cold-loop-margins)
 
@@ -58,11 +83,13 @@ Coordinates are in millimetres from the PCB outline's upper-left corner. Use B.M
 | H_THERM_3 | 91.4000 | 63.3113 |
 | H_THERM_4 | 112.5361 | 60.8387 |
 
-Fit a spring-loaded, insulated C110 copper strap between the exposed winding on the terminal side of L_BUCK and the 6061 plate. Use H_THERM_3 for the plate anchor and keep its insulated shoulder. The winding recess faces +x near x = 73.2 mm and y = 53.6 mm. Centre a 4 × 8 mm copper finger on the exposed turns. A 6 × 10 mm piece of TGP 10000ULM fits the 6.12 mm minimum gap between terminals and overhangs each copper edge by 1 mm. Require at least 24 mm² of wetted contact and set a 0.914 mm compression stop. The pad modulus gives about 1 N spring preload at 10% compression over 60 mm². Keep the strap above z = 20.5 mm where it crosses C_RAW_2, which is 17 mm tall. Keep the metal clear of terminals and open on one side of the winding. [Inductor outline](https://www.coilcraft.com/getmedia/a2805f49-c9b8-42c0-9939-b2d75eed7288/ser2900.pdf#page=2), [Pad datasheet](https://datasheets.tdx.henkel.com/BERGQUIST-GAP-PAD-TGP-10000ULM-en_GL.pdf)
+*240 W design: at 150 W the strap is probably not needed; see the 150 W section at the top.* Fit a spring-loaded, insulated C110 copper strap between the exposed winding on the terminal side of L_BUCK and the 6061 plate. Use H_THERM_3 for the plate anchor and keep its insulated shoulder. The winding recess faces +x near x = 73.2 mm and y = 53.6 mm. Centre a 4 × 8 mm copper finger on the exposed turns. A 6 × 10 mm piece of TGP 10000ULM fits the 6.12 mm minimum gap between terminals and overhangs each copper edge by 1 mm. Require at least 24 mm² of wetted contact and set a 0.914 mm compression stop. The pad modulus gives about 1 N spring preload at 10% compression over 60 mm². Keep the strap above z = 20.5 mm where it crosses C_RAW_2, which is 17 mm tall. Keep the metal clear of terminals and open on one side of the winding. [Inductor outline](https://www.coilcraft.com/getmedia/a2805f49-c9b8-42c0-9939-b2d75eed7288/ser2900.pdf#page=2), [Pad datasheet](https://datasheets.tdx.henkel.com/BERGQUIST-GAP-PAD-TGP-10000ULM-en_GL.pdf)
 
 Use a 1.5 × 12 mm minimum section for the strap and a 1.5 × 4 mm section over at most 8 mm at the finger. The total developed heat-flow length is at most 60 mm, giving at most 11.0 K/W at 385 W/(m·K). Use a C145 copper anchor with at least 2 mm² effective section over at most 5 mm at the insulated bore, giving at most 7.1 K/W at 355 W/(m·K). The pad and its interfaces use 7.2 K/W at 24 mm², with the same interface allowance as the bottom pads. The complete path from the winding to the plate must measure at most 35 K/W, leaving about 9.7 K/W for spreading and joints. Confirm fit, insulation and winding temperature with the production cover installed. [C110 data](https://trianglealloy.com/wp-content/uploads/2024/03/DATASHEET_C11000_Cu-ETP_2.0065_E-Cu58_CW004A_C1100_ASTM-B152_2024V1.pdf), [C145 data](https://www.concast.com/c14500.php)
 
 ## Full-load checks
+
+*Superseded: 240 W design at 20 A. See the 150 W section at the top.*
 
 The copper limits use 20 A on the buck output, 9.5 A RMS at the battery link and 18 µm minimum barrel plating. The mounted thermal model uses the copper loss at each case, the actual heat lands and the 1.9 K/W floor-to-inlet resistance from the chassis study. The inlet air is 40 °C. The buck thermistor sheds USB-C at 75.4–83.7 °C and turns off the output at 88.83–97.68 °C. Each USB-C thermistor sheds the common USB-C branch at approximately 95 °C and restores it near 91 °C. Measure junction tracking before release. The 220 µF reservoir remains below its 3.5 A rating with the specified feed inductance. The mounted temperature limits also apply to the damper, reservoir and inductor. [Mounted thermal results](report-noiso.md#mounted-thermal-results)
 
@@ -72,9 +99,13 @@ KiCad 9.0.8 checks the populated board against the original project and rule fil
 
 ## Stock qualification
 
+*Superseded: 240 W design at 20 A. See the 150 W section at the top.*
+
 The fitted board retains the Coilcraft inductor and LTC4368-2 under D87. The TPS48111 alternative needs protection timing, temperature and routing qualification. [Swap report](report-noiso.md#first-pulse-fault-current-and-swaps), [Fitted parts and stock](report-noiso.md#inductor-and-cold-loop-margins)
 
 ## Buck acceptance
+
+*Superseded: 240 W design at 20 A. See the 150 W section at the top.*
 
 The 42 V, 20 A model gives 118.65 °C board surface, 115.46 °C hottest MOSFET junction and 106.65 °C winding. The 20 A copper solve gives 12.61 K maximum rise and zero overloaded vias. The mixed raw capacitor bank gives 792 µF at initial minimum tolerance and at least 52.06° modeled phase margin across the temperature and output switch cases. Cold-start the assembled board at −20 °C and check step response and loop gain at −20 °C and 85 °C with the LTC4368 open and closed. Measure winding temperature at 42 V and 20 A and verify the hot fault pulse and aged bank capacitance. [Design margins](report-noiso.md#inductor-and-cold-loop-margins), [Copper acceptance](../../tools/out/pdn2/copper.json)
 
@@ -84,7 +115,7 @@ The 42 V, 20 A model gives 118.65 °C board surface, 115.46 °C hottest MOSFET j
 
 **Bay air re-based on a 35 °C inlet; 45 W Jetson cap (2026-12-05).**
 - **Plate cooling.** At 40.0 °C bay air (9.9 L/s), the 42 V, 20 A case needs plate-to-air ≤ 2.44 K/W, which is 1.24 L/s. At the specified 2.1 L/s the hottest MOSFET reaches 125 °C at a 50.3 °C inlet. [Airflow](../logic/airflow.md#re-base-at-a-35-c-inlet-2026-12-05)
-- **Shed threshold.** The USB-C shed falls to 14.75–16.17 A. R_TOTAL_GND changes to 8.2k (C25981) and R_TOTAL_HYS to 5.6k (C23189), both Basic.
+- **Shed threshold** (removed with the total-current shed, 2026-12-06). The USB-C shed falls to 14.75–16.17 A. R_TOTAL_GND changes to 8.2k (C25981) and R_TOTAL_HYS to 5.6k (C23189), both Basic.
 - **Guaranteed load.** It falls from 16.63 A to 14.65 A, because the Orin eFuse maximum is now 5.04 A.
 - **Checks.** `verify.py` passes, and DRC is 0/0/0. [Changes](../../pdn2/CHANGES.md#45-w-jetson-cap-usb-c-shed-threshold-2026-12-05)
 

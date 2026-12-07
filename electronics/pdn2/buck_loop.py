@@ -1,4 +1,4 @@
-"""Evaluate the LM5146 voltage-mode loop with the mixed raw capacitor bank."""
+"""Evaluate the LM5146 voltage-mode loop with the mixed raw capacitor bank (6.8 uH, 239.8 kHz since 2026-12-07)."""
 from itertools import product
 from math import pi
 from cmath import phase
@@ -7,7 +7,8 @@ import numpy as np
 from scipy.optimize import brentq
 from buck_analysis import FSW, FSW_LO_RATIO, FSW_HI_RATIO, L_TYP, L_TOL
 
-POLY = 3*220e-6
+POLY_COUNT = 2           # 220 uF polymers on the raw rail (three before the 150 W rating)
+POLY = POLY_COUNT*220e-6
 LIQUID = 330e-6
 PROTECTED = 3*220e-6
 FB_TOP = 28_000
@@ -24,7 +25,7 @@ def parallel(*z):
 
 
 def plant(s, poly, liquid, ep, el, protected, eo, load, l):
-    raw = ep/3+1/(s*poly)
+    raw = ep/POLY_COUNT+1/(s*poly)
     if liquid:
         raw = parallel(raw, el+1/(s*liquid))
     out = parallel(raw, .00655+parallel(eo/3+1/(s*protected), load)) if protected else raw
@@ -41,7 +42,8 @@ def gain(s, params, components, clock):
 def verify(components, liquid_esrs, closed, *, liquid_present=True):
     resistors = (.9835,1.0165)
     ceramic = (.9*.85,1.1*1.15)
-    pole_tol = ff_tol = (.948,1.052)
+    pole_tol = (.9*.85,1.1*1.15)    # C_BUCK_COMP_P: Basic X7R since 2026-12-07
+    ff_tol = (.948,1.052)           # C_BUCK_FF stays C0G: with X7R the margin falls to 49.8 deg and the crossing turns ambiguous
     corners = product(CAP_TOL,CAP_TOL if liquid_present else (0.,),POLY_ESR,liquid_esrs,
                       CAP_TOL if closed else (0.,),PROT_ESR if closed else (0.,),
                       (.6,1e6) if closed else (1.,),

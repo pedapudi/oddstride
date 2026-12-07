@@ -1,0 +1,19 @@
+ref,value,mpn,lcsc,footprint,subsystem,populate,class,notes
+Q_OVP,BSC010N04LS 40V,BSC010N04LS,C501508,Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm,POWER,1,Extended,Reverse blocking on the protected side of the 100 V forward disconnect
+R_OVP_CS,1mohm 3W,HoSS2512-3W-1mR-1%,C5336184,board:R_2512_Kelvin_Single,POWER,1,Extended,Kelvin sense at the shunt lands
+R_OVP_UV_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_OVP_UV_B,4.99kohm 1%,0603WAF4991T5E,C23046,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_SHED_REF,39kohm 1%,0603WAF3902T5E,C23153,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_SHED_GND,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_SHED_HYS,470kohm 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_SHED_PU,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+D_USB_SHED,BAT54A common anode,BAT54A,C2826572,Package_TO_SOT_SMD:SOT-23,POWER,1,Extended,Isolates the thermal-shed output and its pull-up from the 12V EXT enable divider. K1 is unused since the total-current shed was removed.
+U_BRAKE_SHED,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,POWER,1,Extended,Channel 1 sheds USB-C at the brake threshold. Channel 2 is parked.
+R_BRAKE_T,120kohm 1%,0805W8F1203T5E,C17436,Resistor_SMD:R_0805_2012Metric,POWER,1,Extended,
+R_BRAKE_B_HI,100kohm 0.1%,RT0603BRD07100KL,C122538,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BRAKE_B,3.6kohm 0.1%,RT0603BRD073K6L,C728590,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BRAKE_RT,10kohm 0.1%,RT0603BRD0710KL,C95204,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BRAKE_RB,10kohm 0.1%,RT0603BRD0710KL,C95204,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BRAKE_H,470kohm 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+C_BRAKE,100nF 50V,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,
+R_OVP_FAULT_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,Pull up the open-drain FAULT output to the telemetry supply.
