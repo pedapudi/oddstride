@@ -1,5 +1,38 @@
 # Logic board: changes from v8.6
 
+## 2026-12-06 · Jetson outlet removed; two fan headers added
+
+The owner dropped the Jetson 12 V outlet. A Jetson now takes 12 V from the computer power board's 12V EXT, with an XT30 Y-splitter if a USB-C PD board also needs it. The fans move from the computer power board to this board.
+
+Removed (14 references, 13 fitted parts): the XT30 outlet `J_ORIN_12V`, the 10 A ATO blade `F_ORIN` and its clips `XF_ORIN_1/2`, the TPS25981 eFuse `U_EFUSE_ORIN` with its current-limit, slew, enable and input/output parts, the output clamp `D_ORIN_OUT`, and the re-arm switch `Q_ORIN_REARM`. The board had no Jetson signal interface (UART, power button or recovery); the Jetson talks to the supervisor over Wi-Fi, so nothing else changes.
+
+Kept: the expander `U_RECOVERY` P6 (was the re-arm output) and P7 (was the eFuse fault input) become spares. Their resistors stay, renamed `R_REC_P6_PD` (holds P6 low) and `R_REC_P7_PU` (holds P7 high), so the pins are never left floating.
+
+Added, block `FANS` (12 parts, 6 per header):
+
+| Part | Refs | LCSC, class | Why |
+|---|---|---|---|
+| Molex KK 254 4-pin header 47053-1000 | `J_FAN_1`, `J_FAN_2` | C240840, Extended, 44,652 in stock | The keyed 4-wire fan header the computer power board used. 1 ground, 2 +12 V, 3 tach, 4 PWM. On the north edge where the outlet was, labelled FAN 1 and FAN 2 |
+| PTC 1812, 1.5 A hold, 24 V | `F_FAN_1`, `F_FAN_2` | C883153, Extended (already on the board as `F_AUX_5V`, no new type) | One per header, so a fault on one fan cable leaves the other fan running. A header may carry two daisy-chained 5 W fans, 0.83 A. Hold is 1.02 A at the 55.5 C logic ceiling (maker's derating chart), 1.23x; trip 3.0 A at 25 C, 0.5 s at 8 A, so start-up does not trip it |
+| AO3400A | `Q_FAN_1_PWM`, `Q_FAN_2_PWM` | C20917, Basic | Open-drain PWM at 25 kHz; the fan pulls its input up itself |
+| 10 k gate pull-down | `R_FAN_n_PWM_PD` | C25804, Basic | Holds the switch off while the supervisor is off or in reset, so the fans run at full speed |
+| 2.2 k tach pull-up to 3.3 V | `R_FAN_n_TACH_PU` | C4190, Basic | Open-collector tach output, 1.5 mA |
+| 10 k tach series resistor | `R_FAN_n_TACH` | C25804, Basic | The 12 V pin sits beside the tach pin. 12 V on the tach wire puts under 1 mA into the supervisor pin's clamp |
+
+What a hard short does: the computer power board's logic outlet current-limits (8.51 to 10.81 A) until the PTC trips (in under 0.5 s; the sheet gives 0.5 s at 8 A), so this board may brown out and restart. That is accepted for a rare fault. A first draft used a TPS259470A eFuse per header (20 parts and a fault line); the PTCs do the same job here with fewer parts.
+
+Supervisor pins (XIAO ESP32-S3 `U_XIAO_SUP_5`, all four were free): D8 (GPIO7) fan 1 PWM, D9 (GPIO8) fan 2 PWM, D10 (GPIO9) fan 1 tach, D7 (GPIO44) fan 2 tach. D7 keeps its probe pad `TP_SUP_D7`. D7 is also the module's UART0 receive pin, so firmware must not use that UART. A daisy-chained pair reports only the tach of the fan on the header's tach wire.
+
+Temperature for fan control: the supervisor reads the computer power board's buck sensor (TMP1075 at 0x4A) and the motor core's sensor (TMP1075 at 0x48) over its I²C bus through `J_QWIIC_SUP_PDN`, plus the ESP32-S3 die sensor. This board has no temperature sensor of its own.
+
+12 V input: the logic board now draws about 7.25 A at most (both 5 V bucks at 11.4 V plus two fan headers at 0.83 A), down from 10.62 A with the Jetson eFuse at its upper limit. The XT30 input carries at most the 10.81 A outlet limit against its 15 A rating (D3).
+
+Board: local edit only. The outlet copper, its pours and the `12V 3.9A` and `10A FUSE` labels are gone; the headers, fuses and switches sit in that area and the tach and PWM lines run to the supervisor. The LED cluster `LED_BI_PWR_12V_5V` with `R_LED_LOGIC_12V/5V` moved a short way south to clear the fan feed. `R_REC_P6_PD` moved beside `U_RECOVERY`. A stitching via under `F_FAN_2` was removed. Freed: the outlet's parts covered about x 7–40, y 0–32 mm. The fan block uses x 25–57, y 0–22 mm. Now empty of parts: the old blade and clip area, about x 16–36, y 21–32 mm, the old eFuse cluster, about x 7–26, y 9–20 mm (beside the input plug), and one clear rectangle x 31–45, y 22.5–46 mm (about 335 mm²). Courtyard-free area in the x 16–40, y 0–32 mm window went from 201 to 572 mm².
+
+`verify.py`: the Jetson checks became fan checks (pin-out, PTC hold and trip, PWM default, tach pull-up and mis-plug current, upstream limits, ratings and copper cases). The computer power board's fan controller at 0x2E has left its address list.
+
+Relaxed soft rule: `J_FAN_2` has `J_SUP_RGB_GPIO` 8.5 mm south of its body, inside the 10 mm hand space (D40). A fan plug is pulled straight up and seldom, and the header's north side is the open board edge; moving the RGB header would mean moving unrelated supervisor routing.
+
 ## 2026-12-06 · Cut #5: Extended to Basic review
 
 Owner approved swapping low-use Extended passives and LEDs for Basic where function and tolerance allow. JLC catalog searched 2026-12-06. Result: no swap; parts, footprints, BOM and board file unchanged. Extended types are unchanged (ICs and connectors were out of scope).
@@ -380,11 +413,11 @@ Circuit, checks, simulations and a placement that proves the parts fit. No routi
 | Load | A |
 |---|---|
 | Logic board with both 15 W camera ports | 5.61 |
-| Orin eFuse maximum | 5.04 |
-| Two daisy-chained fan headers, 2 A each | 4.00 |
-| Guaranteed load | 14.65 |
-| Electrical headroom at guaranteed load | 5.35 |
-| Supply rating | 20.00 |
+| Fans on the logic board, four at 5 W (three planned) | 1.67 |
+| Logic outlet worst case | 7.28 |
+| 12V EXT: Jetson at 45 W and L2 lidar at 10 W, 11.53 V | 4.77 |
+| Worst case, every load at its peak | 12.05 |
+| Supply rating | 12.50 |
 <!-- 12V-BUDGET END -->
 
 `verify.py` computes 5.61 A for the logic board with D81 motor transceiver loads. It uses 91% regulator efficiency and 11.4 V input. The Orin eFuse allows up to 7.02 A.

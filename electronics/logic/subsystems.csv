@@ -1,5 +1,5 @@
 subsystem,title,edge,neighbors,notes
-POWER_IN,"12 V input, Orin output and wire taps",N,BUCK1 BUCK2,XT60s on north edge; solder-wire taps near west and south edges
+POWER_IN,12 V input and wire taps,N,BUCK1 BUCK2,XT30 input on the north edge; solder-wire taps near west and south edges
 BUCK1,5 V bank 1,N,POWER_IN LDO USB_PORT1,Hot loop tight
 BUCK2,5 V bank 2,N,POWER_IN USB_UP USB_PORT2,Tight input and switch-current loops. 15 mm separation between bucks.
 LDO,3.3 V supply,C,BUCK1 SUP_CAN,Copper area for heat
@@ -16,3 +16,4 @@ LIMB2,Limb 2 controller and motor CAN-FD,C,LIMB1 LIMB3 CAN_OUT,Direct TX/RX to T
 LIMB3,Limb 3 controller and motor CAN-FD,C,LIMB2 LIMB4 CAN_OUT,Direct TX/RX to TCAN1042HGV and its own two-wire motor bus. Two upright GH8 expansion ports.
 LIMB4,Limb 4 controller and motor CAN-FD,C,LIMB3 CAN_OUT,Direct TX/RX to TCAN1042HGV and its own two-wire motor bus. Two upright GH8 expansion ports.
 CAN_OUT,Motor CAN connectors,E,LIMB1 LIMB2 LIMB3 LIMB4,Four east-edge two-wire CAN outputs with fixed local termination.
+FANS,Two PWM fan headers,N,POWER_IN SUPERVISOR,One resettable fuse per header; PWM and tach to the supervisor

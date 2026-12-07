@@ -44,7 +44,8 @@ WIDE_J_RISE = 20.0   # IPC-2221 rise allowed for copper away from pins
 
 # case, net, source, loads (A), optional 'fault'. Every terminal is REF:pins. preflight() compares this list with netlist.csv;
 # verify.py compares the totals with its own load figures.
-JET = 5.04; LIM5 = 4.56; PTC = 3.0; LIPO_CUTOUT = 1.98  # Orin eFuse maximum at 1470 ohm (45 W cap), 5 V eFuses, RGB PTC; LiPo: XIAO SGM6029C switch limit, maximum (no board fuse)
+LIM5 = 4.56; PTC = 3.0; LIPO_CUTOUT = 1.98  # 5 V eFuses, RGB PTC trip at 25 C; LiPo: XIAO SGM6029C switch limit, maximum (no board fuse)
+FAN = 10/12; FAN_HOLD = 1.5   # one fan header: two daisy-chained 5 W fans at 12 V; its 1812 PTC holds 1.5 A and trips at PTC (3.0 A) at 25 C
 IOS = 3.64   # TPS25810 OUT current limit maximum, CHG = CHG_HI = high (SLVSCR1C 6.5): camera ports
 LDOMAX = 1.7; INLET_LIMIT = 17.5; RAW5_PEAK = 17.5; VALLEY = 15.87
 CANV = .070; CANIO = .0003  # TCAN1042HGV dominant supply and I/O maxima per chip
@@ -58,24 +59,23 @@ BANK1 = {'F_AUX_5V:1': .2, 'U_LDO_3V3_CLEAN:3': LDO_LOAD, 'U_USB_HUB_1:12': .1, 
 BANK2 = {'U_USBC_PORT_2:2,3': PORTS['U_USBC_PORT_2:2,3'], 'U_EFUSE_SBC_HDR:5': 3.012}
 B1, B2 = sum(BANK1.values()), sum(BANK2.values())
 IN1, IN2 = (math.ceil(amps*5.223/(11.4*.91)*1000)/1000 for amps in (B1,B2))
-VIN = lambda a, b, j: {'U_BUCK_5V_BANK1:2,11': a, 'U_BUCK_5V_BANK2:2,11': b, 'XF_ORIN_1:1,2': j}
+VIN = lambda a, b, f1, f2: {'U_BUCK_5V_BANK1:2,11': a, 'U_BUCK_5V_BANK2:2,11': b, 'F_FAN_1:1': f1, 'F_FAN_2:1': f2}
 PGND = '3,4,5,8,9,10,12'
 UPG = 'J_USBC_UPSTREAM_DATA:A1,B1,A12,B12'
 GND_LOADS = {'J_USBC_DATA_15W_1:A1,B1,A12,B12': 3.0, 'J_USBC_DATA_15W_2:A1,B1,A12,B12': 3.0, 'J_SUP_RGB_GPIO:2': .2,
    'U_USB_HUB_1:14': .1, 'U_USB_HUB_2:14': .1, 'U_SUP_CANFD_PHY:2': .07, 'U_XIAO_SUP_5:13': .37, **{f'U_XIAO_{i}:13': .15 for i in (1,2,3,4)},
    'U_USBC_UP_CC:12,21': .007, 'R_UP_VBUS_BLEED:2': .0005223, 'LED_BI_PWR_12V_5V:4': .005, 'U_LDO_3V3_CLEAN:1': .001,
-   'U_RECOVERY:8': .0004,
+   'U_RECOVERY:8': .0004, 'J_FAN_1:1': FAN, 'J_FAN_2:1': FAN,
    **{f'R_XIAO_BOOT0_PD_{i}:2': .0004 for i in range(1,5)},
    **{f'U_CAN_PHY_{i}:2': CANV+CANIO for i in CANCH}, **{f'J_EXP_B_{i}:1': .05 for i in range(1,5)},
    **{f'J_EXP_A_{i}:1,8': .05 for i in range(1,5)},
    f'U_BUCK_5V_BANK1:{PGND}': IN1-B1, f'U_BUCK_5V_BANK2:{PGND}': IN2-B2}
 CASES = [
- ('12 V in, all loads', '+12V_LOGIC', 'J_UMBILICAL_LOGIC:1', VIN(IN1, IN2, JET)),
+ ('12 V in, all loads', '+12V_LOGIC', 'J_UMBILICAL_LOGIC:1', VIN(IN1, IN2, FAN, FAN)),
+ *[(f'12 V in, fan header {i} at its fuse trip', '+12V_LOGIC', 'J_UMBILICAL_LOGIC:1', VIN(IN1, IN2, *((PTC, FAN) if i == 1 else (FAN, PTC))), 'fault') for i in (1, 2)],
  ('12 V tap short', '+12V_LOGIC', 'J_UMBILICAL_LOGIC:1', {'TP_TAP_12V:1': INLET_LIMIT}, 'fault'),
- ('Orin fuse to eFuse', '+12V_ORIN_IN', 'XF_ORIN_2:1,2', {'U_EFUSE_ORIN:5': JET}),
- ('Orin eFuse to output', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V:1': JET}),
- ('Orin eFuse maximum to output', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V:1': JET}, 'fault'),
- ('Orin eFuse maximum at fuse', '+12V_ORIN_IN', 'XF_ORIN_2:1,2', {'U_EFUSE_ORIN:5': JET}, 'fault'),
+ *[(f'fan header {i}, fuse hold', f'FAN{i}_12V', f'F_FAN_{i}:2', {f'J_FAN_{i}:2': FAN_HOLD}) for i in (1, 2)],
+ *[(f'fan header {i}, fuse trip', f'FAN{i}_12V', f'F_FAN_{i}:2', {f'J_FAN_{i}:2': PTC}, 'fault') for i in (1, 2)],
  ('5 V bank 1', '+5V_SYS', 'L_BUCK5_B1:2', BANK1),
  ('5 V bank 1, RGB header overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'F_AUX_5V:1': PTC}, 'fault'),
  ('5 V raw tap short', '+5V_SYS', 'L_BUCK5_B1:2', {'TP_TAP_5V:1': RAW5_PEAK}, 'fault'),
@@ -97,13 +97,13 @@ CASES = [
  ('bank 2 switch node, limit', 'BUCK5_B2_SW', 'U_BUCK_5V_BANK2:6,7', {'L_BUCK5_B2:1': VALLEY}, 'fault'),
  ('3.3 V', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'Q_REC_BOOT:2':.0016, 'R_REC_BOOT_PU:1':.0004, **{f'U_CAN_PHY_{i}:5': CANIO for i in CANCH}, **{f'J_EXP_A_{i}:2': .05 for i in (1,2,3,4)}}),
  ('3.3 V, tap overload (1.7 A model)', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'TP_TAP_3V3:1': LDOMAX}, 'fault'),
- ('ground, all loads, Orange Pi USB-C', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {**GND_LOADS, 'J_ORIN_12V:2': JET, UPG: 3.0}),
- ('ground, Orange Pi at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {**GND_LOADS, 'J_ORIN_12V:2': JET, UPG: LIM5}, 'fault'),
+ ('ground, all loads, Orange Pi USB-C', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {**GND_LOADS, UPG: 3.0}),
+ ('ground, Orange Pi at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {**GND_LOADS, UPG: LIM5}, 'fault'),
  *[(f'wire tap return {i}, 12 V short', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {f'TP_TAP_GND_{i}:1': INLET_LIMIT}, 'fault') for i in (1, 2)],
  ('LiPo return, burst', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': .60}),
  ('LiPo return, cell cut-out', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': LIPO_CUTOUT}, 'fault'),
  *[(f'ground, camera {i} at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2',
-   {**GND_LOADS, 'J_ORIN_12V:2': JET, UPG: 3.0, f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': IOS}, 'fault')
+   {**GND_LOADS, UPG: 3.0, f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': IOS}, 'fault')
    for i in (1, 2)],
 ]
 def preflight(rows, cases=None):

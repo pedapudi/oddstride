@@ -1,7 +1,7 @@
 class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,impedance_ohm,notes
 GND,LOGIC_GND,15,0.3,0.16,0.3,0.6,plane,,,Continuous ground reference on In1 and In4.
 P12V,+12V_LOGIC,17.5,1.2,0.16,0.3,0.6,pour,,,Includes upstream eFuse limit at the bare wire tap.
-P12V_ORIN,+12V_ORIN_IN +12V_ORIN_OUT,7.1,2.0,0.16,0.3,0.6,pour,,,Orin eFuse tolerance permits up to 7.02 A steady.
+P12V_FAN,FAN1_12V FAN2_12V,3.0,0.8,0.16,0.3,0.6,pour,,,Fan fuse output: the fuse trip current at 25 C (the most it can pass indefinitely).
 P5V,+5V_SYS,15.87,1.0,0.16,0.3,0.6,pour,,,Raw bank-1 tap. 15.87 A valley limit before ripple. Expansion pin 7 is open.
 P5V_B2,+5V_USBC_BANK2,9.02,2.0,0.16,0.3,0.6,pour,,,
 P5V_SBC,USB_HOST_VBUS_RAW,4.56,1.0,0.16,0.3,0.6,pour,,,

@@ -1,6 +1,5 @@
 ref,value,mpn,lcsc,footprint,subsystem,populate,class,notes
 J_UMBILICAL_LOGIC,"XT30PW-M 12 V input, right angle",XT30PW-M30.G.Y,C431092,board:XT30PW-M,POWER_IN,1,Extended,"Factory fitted, through-hole (D64). 12 V from the power board; male load side, mates pdn2 J_UMBILICAL_PDN. D103: 15 A drawing rating against about 10.7 A sustained. Any brand with the same shape"
-J_ORIN_12V,"XT30PW-F 12 V computer output, right angle",XT30PW-F20.G.Y,C2913282,board:XT30PW-F,POWER_IN,1,Extended,"Factory fitted, through-hole (D64). 12 V computer output; female source side, the same part as pdn2. D103: 15 A drawing rating against the 5.04 A port limit. Any brand with the same shape"
 F_AUX_5V,PTC 1.5 A hold 24 V,BSMD1812-150-24V,C883153,Fuse:Fuse_1812_4532Metric,POWER_IN,1,Extended,RGB/GPIO header only; 0.2 A continuous budget
 R_LED_LOGIC_12V,4.7k 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,
 R_LED_LOGIC_5V,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,
@@ -229,19 +228,6 @@ R_BUCK5_B2_MODE_H,200k 1%,0603WAF2003T5E,C25811,Resistor_SMD:R_0603_1608Metric,B
 R_BUCK5_B2_MODE_L,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,BUCK2,1,Basic,
 C_BUCK5_B2_IN_HF2,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,BUCK2,1,Basic,Second VIN pin
 C_BUCK5_B2_IN4,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,BUCK2,1,Basic,"40 uF total, datasheet 7.2.2.2.5"
-U_EFUSE_ORIN,TPS259814L eFuse,TPS259814LRPWR,C5219030,board:VQFN-HR-10_RPW0010A_2x2mm,POWER_IN,1,Extended,Orin switch. Latch-off. 3.93 to 5.04 A with ITIMER open (45 W cap at 11.53 V low line).
-Q_ORIN_REARM,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,POWER_IN,1,Basic,Pulls EN below shutdown threshold on supervisor command.
-R_ORIN_ILM,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,In series with R_ORIN_ILM_B: 1470 ohm
-R_ORIN_ILM_B,470R 1%,0603WAF4700T5E,C23179,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,"With R_ORIN_ILM: 1470 ohm, 45 W cap"
-C_ORIN_DVDT,3.3nF 50V X7R,CL10B332KB8NNNC,C1613,Capacitor_SMD:C_0603_1608Metric,POWER_IN,1,Basic,
-R_ORIN_EN_T,470k 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,
-R_ORIN_EN_B,100k 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,
-C_ORIN_IN,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,POWER_IN,1,Basic,
-C_ORIN_OUT,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,POWER_IN,1,Basic,
-D_ORIN_OUT,B5819W,B5819W SL,C8598,Diode_SMD:D_SOD-123,POWER_IN,1,Basic,Clamps the output below ground after a trip
-F_ORIN,"10A 58V ATO blade fuse, user fitted",ATO-58V-10A,,board:FUSE_ATO_BODY,POWER_IN,0,none,"10 A, 58 V DC automotive blade, standard ATO/ATC body, any brand. Never a 32 V blade. Same blade family and clips as board 1 (D69). Carries the 5.04 A eFuse maximum with the 25 % life margin at 65 C"
-XF_ORIN_1,blade fuse clip 30 A,T508,C41355742,board:FUSE_CLIP_ATO_L,POWER_IN,1,Extended,"+12V_LOGIC side. Holes 13.5 mm apart, closed backs outward. Second source Keystone 3557 C2680614"
-XF_ORIN_2,blade fuse clip 30 A,T508,C41355742,board:FUSE_CLIP_ATO_R,POWER_IN,1,Extended,"+12V_ORIN_IN side. Holes 13.5 mm apart, closed backs outward. Second source Keystone 3557 C2680614"
 J_EXP_A_1,JST GH 8,BM08B-GHS-TBT(LF)(SN),C133062,Connector_JST:JST_GH_BM08B-GHS-TBT_1x08-1MP_P1.25mm_Vertical,LIMB1,1,Extended,"Pin 1 to 8: GND, 3V3, SDA, SCL, D7, D6, NC, GND."
 J_EXP_B_1,JST GH 8,BM08B-GHS-TBT(LF)(SN),C133062,Connector_JST:JST_GH_BM08B-GHS-TBT_1x08-1MP_P1.25mm_Vertical,LIMB1,1,Extended,"Pin 1 to 8: GND, 3V3, SCK, MISO, MOSI, D2, D0, D3."
 J_EXP_A_2,JST GH 8,BM08B-GHS-TBT(LF)(SN),C133062,Connector_JST:JST_GH_BM08B-GHS-TBT_1x08-1MP_P1.25mm_Vertical,LIMB2,1,Extended,"Pin 1 to 8: GND, 3V3, SDA, SCL, D7, D6, NC, GND."
@@ -251,13 +237,13 @@ J_EXP_B_3,JST GH 8,BM08B-GHS-TBT(LF)(SN),C133062,Connector_JST:JST_GH_BM08B-GHS-
 J_EXP_A_4,JST GH 8,BM08B-GHS-TBT(LF)(SN),C133062,Connector_JST:JST_GH_BM08B-GHS-TBT_1x08-1MP_P1.25mm_Vertical,LIMB4,1,Extended,"Pin 1 to 8: GND, 3V3, SDA, SCL, D7, D6, NC, GND."
 J_EXP_B_4,JST GH 8,BM08B-GHS-TBT(LF)(SN),C133062,Connector_JST:JST_GH_BM08B-GHS-TBT_1x08-1MP_P1.25mm_Vertical,LIMB4,1,Extended,"Pin 1 to 8: GND, 3V3, SCK, MISO, MOSI, D2, D0, D3."
 J_EXP_SUP,JST GH 8,BM08B-GHS-TBT(LF)(SN),C133062,Connector_JST:JST_GH_BM08B-GHS-TBT_1x08-1MP_P1.25mm_Vertical,SUPERVISOR,1,Extended,"Pins 1–8: GND, 3V3, SDA, SCL, D2, D3, D6, GND."
-U_RECOVERY,8-bit recovery GPIO,TCA9534PWR,C783615,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,SUPERVISOR,1,Extended,7-bit address 0x22. P0–P4 sink or release. P5 spare with a pull-down. P6 re-arms Orin. P7 reads active-low Orin fault.
+U_RECOVERY,8-bit recovery GPIO,TCA9534PWR,C783615,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,SUPERVISOR,1,Extended,"7-bit address 0x22. P0–P4 sink or release. P5 and P6 spare with pull-downs, P7 spare with a pull-up."
 C_RECOVERY,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SUPERVISOR,1,Basic,
 Q_REC_BOOT,AO3401A,AO3401A,C15127,Package_TO_SOT_SMD:SOT-23,SUPERVISOR,1,Basic,"Gate low asserts BOOT. Source on main 3.3 V, gate pulled up to source."
 R_REC_BOOT_PU,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SUPERVISOR,1,Basic,
 R_REC_P5_PD,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SUPERVISOR,1,Basic,
-R_ORIN_REARM_PD,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,Holds the gate low while the expander pin is an input.
-R_ORIN_FLT_PU,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SUPERVISOR,1,Basic,Pulls open-drain FLT up to supervisor 3.3 V.
+R_REC_P6_PD,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SUPERVISOR,1,Basic,Spare expander pin P6 held low.
+R_REC_P7_PU,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SUPERVISOR,1,Basic,Spare expander pin P7 held high.
 R_REC_NRST_1,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB1,1,Basic,
 R_REC_BOOT_1,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB1,1,Basic,
 R_REC_NRST_2,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB2,1,Basic,
@@ -282,7 +268,7 @@ C_USBUP_IN_HF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Me
 R_UP_ATTACH_PU,100k 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USB_UP,1,Basic,
 R_SBCUSB_EN_B,470k 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,USB_UP,1,Basic,
 Q_SBCUSB_EN,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,USB_UP,1,Basic,Off until a device is attached
-TP_SUP_D7,2 x 3 mm wire pad,,,board:WireTap_2x3mm,SUPERVISOR,0,,Bare SMD access beside J_EXP_SUP
+TP_SUP_D7,2 x 3 mm wire pad,,,board:WireTap_2x3mm,SUPERVISOR,0,,Bare SMD access beside J_EXP_SUP; fan 2 tach probe
 TP_SUP_REC_P5,2 x 3 mm wire pad,,,board:WireTap_2x3mm,SUPERVISOR,0,,Bare SMD access beside J_EXP_SUP
 C_SUP_VBAT,22uF 25V X5R,CL21A226MAQNNNE,C45783,Capacitor_SMD:C_0805_2012Metric,SUPERVISOR,1,Basic,Supervisor VBAT local reservoir at the pogo
 C_BUCK5_B1_IN4,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,BUCK1,1,Basic,
@@ -300,3 +286,15 @@ R_CAN_RX_SER_1,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB1,
 R_CAN_RX_SER_2,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB2,1,Basic,Limits current to an unpowered limb RX input
 R_CAN_RX_SER_3,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB3,1,Basic,Limits current to an unpowered limb RX input
 R_CAN_RX_SER_4,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB4,1,Basic,Limits current to an unpowered limb RX input
+J_FAN_1,4-pin fan header,470531000,C240840,board:FanPinHeader_1x04_P2.54mm_Vertical,FANS,1,Extended,"FAN 1. 1 GND, 2 +12 V, 3 tach, 4 PWM. Up to two daisy-chained 5 W fans (0.83 A); 4 A per contact with 22 AWG."
+F_FAN_1,PTC 1.5 A hold 24 V,BSMD1812-150-24V,C883153,Fuse:Fuse_1812_4532Metric,FANS,1,Extended,Keeps a shorted fan cable from holding the logic 12 V down. Hold 1.02 A at the 55.5 C logic ceiling; trip 3.0 A at 25 C
+Q_FAN_1_PWM,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,FANS,1,Basic,Open-drain PWM; gate low (supervisor off or reset) means full speed
+R_FAN_1_PWM_PD,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Holds the PWM switch off while the supervisor pin floats
+R_FAN_1_TACH_PU,2.2k 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,"Tach pull-up to 3.3 V, 1.5 mA"
+R_FAN_1_TACH,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Series to the supervisor pin: 12 V on the tach wire puts under 1 mA into its clamp
+J_FAN_2,4-pin fan header,470531000,C240840,board:FanPinHeader_1x04_P2.54mm_Vertical,FANS,1,Extended,"FAN 2. 1 GND, 2 +12 V, 3 tach, 4 PWM. Up to two daisy-chained 5 W fans (0.83 A); 4 A per contact with 22 AWG."
+F_FAN_2,PTC 1.5 A hold 24 V,BSMD1812-150-24V,C883153,Fuse:Fuse_1812_4532Metric,FANS,1,Extended,Keeps a shorted fan cable from holding the logic 12 V down. Hold 1.02 A at the 55.5 C logic ceiling; trip 3.0 A at 25 C
+Q_FAN_2_PWM,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,FANS,1,Basic,Open-drain PWM; gate low (supervisor off or reset) means full speed
+R_FAN_2_PWM_PD,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Holds the PWM switch off while the supervisor pin floats
+R_FAN_2_TACH_PU,2.2k 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,"Tach pull-up to 3.3 V, 1.5 mA"
+R_FAN_2_TACH,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Series to the supervisor pin: 12 V on the tach wire puts under 1 mA into its clamp

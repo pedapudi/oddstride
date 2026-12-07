@@ -7,6 +7,10 @@ J_UMBILICAL_PDN_XT60 is already an XT30PW-F and becomes J_UMBILICAL_PDN. The bas
 about 10.7 A (logic 5.61 A, Jetson port capped at 5.04 A) against the XT30's 15 A drawing rating; the pdn2 eFuse's
 17.5 A is its fault limit. Every edited file is first copied to <dir>/superseded/before-xt30/.
 
+Since 2026-12-06 the Jetson outlet J_ORIN_12V is gone (the Jetson takes 12 V from pdn2's 12V EXT) and two fan
+headers take its place, so the logic input now carries about 7.25 A (both 5 V bucks at 11.4 V, 5.6 A, plus two fan
+headers at 0.83 A each), 2.07x inside the XT30's 15 A. layout/logic/fans.py made that change; this script is history.
+
 Historical rebuild scripts (layout/*/link_xt30.py, shrink.py, route_d81.py, orin_rearm.py, finish_layout.py) keep the
 old names: they rerun from reference boards that carry them.
 """
