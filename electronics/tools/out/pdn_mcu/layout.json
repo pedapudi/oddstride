@@ -1,0 +1,32 @@
+{
+ "size_mm": [
+  130,
+  116
+ ],
+ "zones": [],
+ "keep_tracks": true,
+ "extra_rules": [
+  "(rule \"pour 58.8 V spacing\" (condition \"A.Type == 'Zone' && A.Net != B.Net\") (constraint clearance (min 0.5mm)))"
+ ],
+ "max_expansions": 64000000,
+ "bom_from_footprint": true,
+ "track_layer_mask": 61,
+ "notes": "track_layer_mask 61: signals may use In4.Cu as well, because the former +5V_PRI plane on In4 under the south strip is removed in pdn_mcu (its loads are few and light now) and the ground pour fills it. New routes may cross battery-side pours as the analog layout does; layout/pdn_mcu/measure.py compares the main-path copper with the analog board. fence_pours (route.py option) is left empty: fencing PCH_DRAIN, VBAT_RAW or VBAT_PROT trapped the sense parts and comparators that sit inside those pours. fence_pours_tracks (route.py option) fences the VBAT_RAW and VBAT_PROT fills for tracks only, eroded by fence_erode_mm 0.5: measure.py found new north-south links on F.Cu and In2 (FAULT_N, +3V3, chopper drive, +5V_AON) cutting the battery pour across its current (VBAT_RAW width 19.4 mm against 38.8 on the analog board, 28 needed). Vias may pass and the eroded rim lets a part inside a pour reach its via, so links cross on In3 and B.Cu, as the analog FAULT_N does. net_layer_masks (route.py option) keeps the controller links that run north-south across the middle of the board (BRAKE_ACT_N, RAIL_READY, MAIN_INP, MASTER_CONTACT, PERMIT, ESTOP_LOOP_A, CHOP_N, ID_GND_LO, ID_GSW_B) on F.Cu, In3.Cu and B.Cu (mask 41). The ground return from the motor plug to the battery runs east-west on In1, In2 and In4 there with no margin (28.0 mm against 28 needed on the analog board); about 330 mm of new In2 track across it cut it to 26.5 mm. Those three layers carry the protected-battery and hot-swap pours, which have over 50 % margin (43 and 45 mm). No free spot beside D_ID_GND takes Q_LM5050_GSW outside the battery pours, so its link is kept off the ground layers instead. I2C3_SDA keeps the default layers: the only lane across the battery band for it is In2 at x = 69, beside I2C3_SCL, and measure.py shows the return still above 28 mm with it there.",
+ "fence_pours": [],
+ "fence_pours_tracks": [
+  "VBAT_RAW",
+  "VBAT_PROT"
+ ],
+ "fence_erode_mm": 0.5,
+ "net_layer_masks": {
+  "ID_GND_LO": 41,
+  "ID_GSW_B": 41,
+  "CHOP_N": 41,
+  "BRAKE_ACT_N": 41,
+  "RAIL_READY": 41,
+  "MAIN_INP": 41,
+  "MASTER_CONTACT": 41,
+  "PERMIT": 41,
+  "ESTOP_LOOP_A": 41
+ }
+}

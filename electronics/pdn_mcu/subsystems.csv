@@ -1,0 +1,13 @@
+subsystem,title,edge,neighbors,notes
+BATIN,"Battery input: clamp, ideal diode and its ground switch",W,HOTSWAP SEQ,all main current; wide pours
+HOTSWAP,Shunt and hot-swap FETs,W,BATIN MOTORBUS MONITOR,hottest FETs; heatsink and TMP1075 here
+SEQ,"Arm hardware: E-stop loop, permit flip-flop, re-arm hold-off, over-voltage, precharge stall cutoff, identity read-back",C,HOTSWAP PRECHARGE CTRL,small signals; away from switching nodes
+PRECHARGE,Precharge switch and resistors,C,HOTSWAP MOTORBUS,resistors 3 mm off board
+MOTORBUS,"Motor bus bulk capacitors, clamp, bleed",C,HOTSWAP LIMB CHOPPER,
+LIMB,"Link to the breakout board: three power pads (D62); no CAN (D74)",S,MOTORBUS CAN,the breakout holds the 12 motor ports
+CHOPPER,Braking chopper,N,MOTORBUS,hot; own loop
+AUX,"Always-on 5 V buck, 5 V switch, button and long-press hard off, service lockout, link to board 2",E,BATIN CTRL,
+MONITOR,"Battery monitor, temperature, expander, I2C repeater and lights",C,HOTSWAP CTRL,TMP1075 beside the FET copper
+CTRL,"XIAO ESP32-C5 controller, CAN transceiver and plug, ADC switch",S,AUX MONITOR SEQ,USB-C of the module faces a board edge for bench flashing
+CAN,Motor CAN and its supply stay on the logic board (D74 and D81); the internal CAN plug is in CTRL,S,LIMB,
+MOUNT,Heatsink holes,C,,

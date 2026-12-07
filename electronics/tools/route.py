@@ -46,6 +46,21 @@ class Engine:
             if z.GetIsRuleArea():
                 for li,l in enumerate(LAYERS):
                     if z.IsOnLayer(l) and (z.GetDoNotAllowTracks() or z.GetDoNotAllowVias()): self.poly(shape(z.Outline()),-1,li,0,kind=3)
+        # layout.json fence_pours (opt-in): the filled pours of these nets are obstacles to other nets, so a new route
+        # cannot split a pour that carries a current path; tracks already inside a pour stay as they are.
+        fence=set(c.config.get('fence_pours',[]))
+        for z in b.Zones():
+            if z.GetIsRuleArea() or z.GetNetname() not in fence: continue
+            for li,l in enumerate(LAYERS):
+                if z.IsOnLayer(l): self.poly(shape(z.GetFilledPolysList(l)),z.GetNetCode(),li,c.classes[z.GetNetname()]['clearance'])
+        # layout.json fence_pours_tracks (opt-in): the same for tracks only, with each fill eroded by fence_erode_mm. Vias
+        # may pass (a via punches a hole, a track cuts a pour), and the erosion leaves room at the rim of each pour hole
+        # for a pad inside a pour to reach its via, so parts that sit in a pour are not shut in.
+        erode=c.config.get('fence_erode_mm',.5)
+        for z in b.Zones():
+            if z.GetIsRuleArea() or z.GetNetname() not in set(c.config.get('fence_pours_tracks',[])): continue
+            for li,l in enumerate(LAYERS):
+                if z.IsOnLayer(l): self.poly(shape(z.GetFilledPolysList(l)).buffer(-erode),-1,li,0,kind=4)
         for t in b.GetTracks(): self.add_track(t)
 
     def close(self):
@@ -130,7 +145,7 @@ def lay(b,eng,name,nc,path,added):
 
 
 def connect_net(c,b,eng,name,pads,added,deadline,escapes):
-    nc=c.classes[name]; mask=45 # F.Cu, In2.Cu, In3.Cu, B.Cu; reference planes remain intact.
+    nc=c.classes[name]; mask=c.config.get('net_layer_masks',{}).get(name,c.config.get('track_layer_mask',45)) # F.Cu, In2.Cu, In3.Cu, B.Cu; reference planes remain intact. net_layer_masks (opt-in) narrows a net's layers.
     if nc['method']=='plane': mask=63
     unique=[]
     for p in pads:
@@ -385,7 +400,7 @@ def route_open(c,b,eng,report,deadline,added):
     pairs.sort(key=lambda o:math.dist(*[(mm(x.GetPosition().x),mm(x.GetPosition().y)) for x in o]) if not isinstance(o[1],pcb.ZONE) else 0)
     failed=[]
     for a,o in pairs:
-        name=a.GetNetname(); nc=c.classes[name]; mask=63 if nc['method']=='plane' else 45
+        name=a.GetNetname(); nc=c.classes[name]; mask=63 if nc['method']=='plane' else c.config.get('net_layer_masks',{}).get(name,c.config.get('track_layer_mask',45))
         if isinstance(a,pcb.ZONE) and isinstance(o,pcb.ZONE):
             failed.append(dict(net=name,ref='-',pad='-',reason='both items are zones'));continue
         if isinstance(a,pcb.ZONE): a,o=o,a

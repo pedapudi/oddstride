@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import jlc
 ROOT = os.path.dirname(HERE)
-BOARDS = ['pdn', 'pdn2', 'logic', 'usbpd', 'pdn/breakout6']
+BOARDS = ['pdn', 'pdn_mcu', 'pdn2', 'logic', 'usbpd', 'pdn/breakout6']
 def main():
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
     use = {}
