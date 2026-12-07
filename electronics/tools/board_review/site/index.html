@@ -142,12 +142,19 @@ function picture(){
   const b=B(),v=V(),img=$('img');
   img.setAttribute('href',v.src);img.setAttribute('width',v.w);img.setAttribute('height',v.h);
   const vn=vname(v);stage.setAttribute('aria-label',`${b.name}, ${vn}`);img.setAttribute('aria-label',`${b.name}, ${vn}`);
-  document.querySelector('.viewer').setAttribute('aria-label',`Board viewer: ${b.name}, ${vn}`);
+  hovMM=null;anchorLabel();
   cells(v);
   $('caveat').textContent=v.side==='3d'?'3D view: picking works in the plan and copper views.':isCu(v)?`${v.label} seen from the top: tracks bright, pours dim, front silkscreen faint.`:`Review 3D models cover ${b.nmod} of ${b.nfp} footprints; user-fitted parts are shown fitted.`;
   overlay();
 }
 const vname=v=>v.side==='3d'?'3D view':isCu(v)?v.label+' copper, seen from the top':v.side+' view';
+let hovMM=null;
+function anchorLabel(){   // the comment tool anchors to the viewer and records this label: board, view, pointer position, selection
+  const b=B(),v=V();if(!b)return;let t=`Board viewer: ${b.name}, ${vname(v)}`;
+  if(hovMM)t+=`, pointer at ${f1(hovMM[0])}, ${f1(hovMM[1])} mm`+(hov?` on ${hov.k==='part'?b.parts[hov.i].r:'net '+NETS().nets[hov.i].n}`:'');
+  if(sel)t+=`; selected ${sel.k==='part'?b.parts[sel.i].r:sel.k==='net'?'net '+NETS().nets[sel.i].n:`point ${f1(sel.x)}, ${f1(sel.y)} mm`}`;
+  document.querySelector('.viewer').setAttribute('aria-label',t);
+}
 const CELL=5;   // mm
 function cells(v){
   const b=B(),g=$('cells');if(v.side==='3d'){g.innerHTML='';return}
@@ -205,14 +212,14 @@ function pick(X,Y){
 }
 function hoverAt(X,Y){
   const v=V();if(v.side==='3d'){$('where').textContent='3D view';return}
-  const [x,y]=mmOf(v,X,Y),h=pick(X,Y);
+  const [x,y]=mmOf(v,X,Y),h=pick(X,Y);hovMM=[x,y];
   const name=!h?'':h.k==='part'?B().parts[h.i].r+' '+B().parts[h.i].v:'net '+NETS().nets[h.i].n;
   $('where').innerHTML=`<b>${f1(x)}, ${f1(y)} mm</b>${name?' · '+esc(name):''}`;
-  const changed=JSON.stringify(h)!==JSON.stringify(hov);hov=h;if(changed)overlay();
+  const changed=JSON.stringify(h)!==JSON.stringify(hov);hov=h;if(changed)overlay();anchorLabel();
 }
 // ---------- selection card and lists
 function select(s,focus){
-  sel=s;overlay();card();rows();
+  sel=s;overlay();card();rows();anchorLabel();
   if(focus&&s){if(s.k==='part'){const p=B().parts[s.i];focusBox(p.bx[0],p.bx[1],p.bx[2],p.bx[3],3)}
     else if(s.k==='net'){const T=NETS();let xs=[],ys=[];for(const L of T.layers)for(const g of T.segs[L]||[])if(g[5]===s.i){xs.push(g[0],g[2]);ys.push(g[1],g[3])}
       for(const p of T.pads)if(p[4]===s.i){xs.push(p[0]);ys.push(p[1])}
