@@ -5,169 +5,292 @@
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a drawing-review sheet for an engineer and their reviewer: plain, exact, nothing decorative.
-   IDEA: the redline print: a board drawing you mark up part by part.
-   PICTURE: the board render itself, with every key part outlined as a selectable hotspot.
-   COLOUR and TYPE: stone ground, black ink, brick redline for the selection, white panels; Schibsted Grotesk.
-   LAYOUT: board tabs; picture left, selected part and the part list right; stacks below 900px. */
+   IDEA: the board on a light table: it fills the view, you move around it and mark it up.
+   PICTURE: the board itself, zoomable, with parts and traces you can pick.
+   COLOUR and TYPE: stone ground, black ink, brick redline for a selected part, cyan for a selected net; Schibsted Grotesk.
+   LAYOUT: board tabs; the board full width and tall; the selection and the part and net lists below it. */
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#ece8e2);--mute:light-dark(#5d5a55,#a29d95);
 --panel:light-dark(#ffffff,#211e1b);--rule:light-dark(#cfcac2,#3a3631);--red:light-dark(#c8371e,#ef6a4f);--fr:light-dark(#1f5f8b,#7fb6dc);--inf:light-dark(#6b6a2e,#c9c77a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-header.band{padding-bottom:12px}
-h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:700;text-wrap:balance}
-.lede{max-width:72ch;margin:0;color:var(--mute)}
-.lede b{color:var(--ink);font-weight:500}
-nav.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(4vw,16px) 14px}
-nav.tabs button{font:inherit;font-weight:500;border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:10px 16px;min-height:44px;border-radius:2px;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:18px max(2.5vw,12px) 10px}
+h1{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0;font-weight:700}
+.lede{margin:0;color:var(--mute);font-size:14px;max-width:90ch}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 max(2.5vw,12px) 10px}
+button{font:inherit;color:var(--ink)}
+nav.tabs button{font-weight:500;border:1px solid var(--rule);background:var(--panel);padding:8px 14px;min-height:44px;border-radius:2px;cursor:pointer}
 nav.tabs button small{color:var(--mute);font-weight:400;margin-left:6px}
 nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 nav.tabs button[aria-selected=true] small{color:inherit;opacity:.75}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 40px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.viewer{margin:0 max(2.5vw,12px);background:var(--panel);border:1px solid var(--rule)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--rule)}
+.grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grp .lab{font-size:13px;color:var(--mute);margin:0 2px 0 4px}
+.bar button{font-size:14px;border:1px solid var(--rule);background:transparent;padding:5px 10px;min-height:36px;min-width:36px;cursor:pointer;border-radius:2px}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar label{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.bar input[type=search]{font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-height:36px;width:min(260px,100%)}
+.bar .grow{flex:1 1 auto}
+#stage{display:block;width:100%;height:clamp(440px,calc(100vh - 210px),1400px);background:#141311;touch-action:none;cursor:grab;user-select:none}
+#stage.drag{cursor:grabbing}
+.hs{fill:none;stroke:none;vector-effect:non-scaling-stroke;pointer-events:none}
+.showall .hs{stroke:rgba(255,255,255,.5);stroke-width:1;stroke-dasharray:4 3}
+.hs.hov{stroke:#fff;stroke-width:1.5;stroke-dasharray:none}
+.hs.sel{stroke:#ff5a3c;stroke-width:3;stroke-dasharray:none;fill:rgba(255,90,60,.12)}
+.arr{stroke:#ff5a3c;stroke-width:3;fill:none;vector-effect:non-scaling-stroke}
+.nt{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nt.on{stroke:#36d6ff}.nt.off{stroke:#36d6ff;stroke-opacity:.55;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;stroke-width:1.5}
+.nv{fill:none;stroke:#36d6ff;stroke-width:2;vector-effect:non-scaling-stroke}
+.np{fill:rgba(54,214,255,.25);stroke:#36d6ff;stroke-width:1;vector-effect:non-scaling-stroke}
+.pt{fill:none;stroke:#ff5a3c;stroke-width:2;vector-effect:non-scaling-stroke}
+.status{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;padding:6px 10px;font-size:13px;color:var(--mute);border-top:1px solid var(--rule);min-height:32px}
+.status b{color:var(--ink);font-weight:500}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;padding:16px max(2.5vw,12px) 32px;align-items:start}
+@media(max-width:960px){.below{grid-template-columns:minmax(0,1fr)}}
 .sheet{background:var(--panel);border:1px solid var(--rule);padding:14px}
-.sheethead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
-.sheethead h2{font-size:22px;margin:0;line-height:1.2}
-.sheethead p{margin:0;color:var(--mute);font-size:14px}
-.views{display:flex;gap:4px}
-.views button{font:inherit;font-size:14px;border:1px solid var(--rule);background:transparent;color:var(--ink);padding:6px 12px;min-height:36px;cursor:pointer}
-.views button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
-.fig{position:relative;background:#2a2925;line-height:0}
-.fig img{width:100%;height:auto;display:block}
-.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.hs{fill:transparent;stroke:rgba(255,255,255,.0);stroke-width:2;cursor:pointer;vector-effect:non-scaling-stroke}
-.showall .hs{stroke:rgba(255,255,255,.55);stroke-dasharray:4 3}
-.hs:hover{stroke:#fff;stroke-dasharray:none}
-.hs.sel{stroke:#ff5a3c;stroke-width:3;stroke-dasharray:none;fill:rgba(255,90,60,.14)}
-.arr{stroke:#ff5a3c;stroke-width:3;fill:none;vector-effect:non-scaling-stroke;pointer-events:none}
-.figfoot{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}
-.figfoot label{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--ink)}
-aside{display:grid;gap:16px}
 .card h3{margin:0 0 2px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
 .card .v{margin:0 0 10px;color:var(--mute)}
 .card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}
 .card dt{color:var(--mute)}.card dd{margin:0;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.lk{font-size:13px;border:1px solid var(--rule);background:transparent;padding:2px 8px;min-height:28px;cursor:pointer;border-radius:2px}
+.lk:hover{border-color:var(--ink)}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:2px;color:#fff;white-space:nowrap}
 .tag.frequent{background:var(--fr)}.tag.infrequent{background:var(--inf)}.tag.none{background:var(--rule);color:var(--ink)}
 .empty{color:var(--mute);margin:0}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.tools input{flex:1 1 160px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-height:44px}
-.chip{font:inherit;font-size:13px;border:1px solid var(--rule);background:transparent;color:var(--ink);padding:6px 10px;min-height:44px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.list{max-height:560px;overflow:auto;border-top:1px solid var(--rule)}
+.ltabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.ltabs button,.chip{font-size:14px;border:1px solid var(--rule);background:transparent;padding:6px 12px;min-height:40px;cursor:pointer;border-radius:2px}
+.ltabs button[aria-selected=true],.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ltabs .sp{flex:1}
+.list{max-height:520px;overflow:auto;border-top:1px solid var(--rule)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:500;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--rule)}
-td{padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
 tr.row{cursor:pointer}tr.row:hover td{background:color-mix(in srgb,var(--red) 7%,transparent)}
 tr.row.sel td{background:color-mix(in srgb,var(--red) 16%,transparent)}
 tr.row.sel td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 td.ref{font-weight:500;overflow-wrap:anywhere}td.val{color:var(--mute);overflow-wrap:anywhere}
+.hot{color:var(--red);font-weight:700}
 .count{font-size:13px;color:var(--mute);margin:6px 0 0}
-footer.band{padding-top:0;color:var(--mute);font-size:13px}
-@media(max-width:600px){.list{max-height:none}th:nth-child(2),td:nth-child(2){display:none}}
+footer{padding:0 max(2.5vw,12px) 28px;color:var(--mute);font-size:13px}
+@media(max-width:600px){.hide-s{display:none}}
 </style></head><body>
-<header class="band">
-<h1>Tinfox boards: review sheet</h1>
-<p class="lede">The four custom boards, rendered from the current KiCad files. <b>Pick a part on a board or in its list</b> to see its value, position, service class and plug direction. <b>Leave a comment on the part row, the card or the picture</b>, and send the thread to Claude, and we can work through specifics one part at a time.</p>
-</header>
+<header><h1>Tinfox boards: review</h1>
+<p class="lede">Scroll or pinch to zoom, drag to pan, double-click to zoom in. Click a part or a trace to select it; a trace selects its whole net. Comment on the board, the selection card or a list row, and send the thread to Claude.</p></header>
 <nav class="tabs" id="tabs" aria-label="Boards"></nav>
-<main>
-<section class="sheet" aria-label="Board picture">
-<div class="sheethead"><div><h2 id="bname"></h2><p id="bnote"></p></div>
-<div class="views" id="views" role="group" aria-label="View"></div></div>
-<div class="fig" id="fig"><img id="img" alt=""><svg id="ov" aria-hidden="false"></svg></div>
-<div class="figfoot"><span id="caveat"></span><label><input type="checkbox" id="showall"> Outline every listed part</label></div>
+<section class="viewer" aria-label="Board viewer">
+<div class="bar">
+ <div class="grp" id="views" role="group" aria-label="View"></div>
+ <div class="grp" role="group" aria-label="Zoom"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button><button id="zf">Fit</button></div>
+ <label><input type="checkbox" id="showall"> Outline parts</label>
+ <span class="grow"></span>
+ <input id="find" type="search" placeholder="Find a part or net" aria-label="Find a part or net" list="findlist"><datalist id="findlist"></datalist>
+</div>
+<svg id="stage" tabindex="0" aria-label="Board picture"><image id="img"/><g id="hsg"></g><g id="netg"></g><g id="ptg"></g></svg>
+<div class="status"><span id="where">Point at the board.</span><span id="caveat"></span></div>
 </section>
-<aside>
-<section class="sheet card" id="card" aria-live="polite"><p class="empty">Select a part to see its details.</p></section>
-<section class="sheet" aria-label="Part list">
-<div class="tools"><input id="q" type="search" placeholder="Search ref or value, e.g. XT30, CAN, fuse" aria-label="Search parts">
-<button class="chip" data-f="all" aria-pressed="true">All</button><button class="chip" data-f="frequent" aria-pressed="false">Frequent</button><button class="chip" data-f="infrequent" aria-pressed="false">Infrequent</button><button class="chip" data-f="conn" aria-pressed="false">Connectors</button></div>
-<div class="list"><table><thead><tr><th>Ref</th><th>Value</th><th>Service</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="below">
+<section class="sheet card" id="card" aria-live="polite"><p class="empty">Select a part or a trace to see its details.</p></section>
+<section class="sheet" aria-label="Lists">
+<div class="ltabs" role="tablist"><button role="tab" id="lt-parts" aria-selected="true" data-l="parts">Parts</button><button role="tab" id="lt-nets" aria-selected="false" data-l="nets">Nets</button><span class="sp"></span><span id="filters" class="grp"></span></div>
+<div class="list"><table><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
 <p class="count" id="count"></p>
 </section>
-</aside>
-</main>
-<footer class="band">Positions are in millimetres from the board's lower-left corner, as drawn in the top view. Service classes follow D40 (electronics/DECISIONS.md, 2026-12-06). Plug arrows point the way a plug is pulled out. Listed parts: connectors, fuses and holders, switches, ICs, transistors and LEDs; passives are left out.</footer>
+</div>
+<footer>Positions are in millimetres from the board's lower-left corner, as seen from the top. Copper views are seen from the top, not mirrored. Service classes follow D40 (electronics/DECISIONS.md). A net's shortest length is the straight-line tree through its pads: no route can be shorter, so the extra over it measures detours. Nets with a copper pour are marked, because their track length says little.</footer>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $=id=>document.getElementById(id);
-let D=[],bi=0,view='top',sel=null,filt='all',q='';
+const sid=s=>String(s).replace(/[^A-Za-z0-9_-]/g,'_');
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const stage=$('stage');
+let D=[],bi=0,view='top',sel=null,list='parts',filt='all',q='',N={},vb=null,hov=null;
+const B=()=>D[bi], V=()=>B().views.find(v=>v.side===view)||B().views[0];
+const NETS=()=>N[B().id];
+const isCu=v=>v.side.startsWith('cu-'), cuLayer=v=>isCu(v)?v.side.slice(3):(v.side==='bottom'?'B.Cu':'F.Cu');
 const isConn=p=>/^(J|P|XF|F)_/.test(p.r);
 const tag=c=>c?`<span class="tag ${c}">${c==='frequent'?'Frequent':'Infrequent'}</span>`:'<span class="tag none">Not classed</span>';
 const dirText=m=>{if(!m)return '';const [x,y]=m;return x>0.5?'toward the right edge':x<-0.5?'toward the left edge':y>0.5?'toward the top edge':y<-0.5?'toward the bottom edge':''};
-function tabs(){
-  $('tabs').innerHTML=D.map((b,i)=>`<button role="tab" id="tab-${esc(b.id)}" aria-selected="${i===bi}" data-i="${i}">${esc(b.name)}<small>${b.size[0]} × ${b.size[1]} mm</small></button>`).join('');
+const f1=x=>(+x).toFixed(1);
+// board mm <-> image px for the current view
+const px=(v,x,y)=>[v.side==='bottom'?v.x1-x*v.sx:v.x0+x*v.sx, v.y1-y*v.sy];
+const mmOf=(v,X,Y)=>[v.side==='bottom'?(v.x1-X)/v.sx:(X-v.x0)/v.sx,(v.y1-Y)/v.sy];
+function setVB(){stage.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+function fit(){const v=V(),r=stage.getBoundingClientRect(),a=r.width/r.height;let w=v.w,h=v.h;if(w/h<a)w=h*a;else h=w/a;vb={x:(v.w-w)/2,y:(v.h-h)/2,w,h};setVB()}
+function scale(){return stage.getBoundingClientRect().width/vb.w}   // screen px per image px
+function zoomAt(X,Y,f){const v=V(),nw=Math.min(Math.max(vb.w/f,v.w/40),v.w*1.6),k=nw/vb.w;vb={x:X-(X-vb.x)*k,y:Y-(Y-vb.y)*k,w:nw,h:vb.h*k};setVB()}
+function toImg(e){const r=stage.getBoundingClientRect();return [vb.x+(e.clientX-r.left)/r.width*vb.w, vb.y+(e.clientY-r.top)/r.height*vb.h]}
+function focusBox(x0,y0,x1,y1,minZoom){ // board mm box
+  const v=V(),[a,b]=px(v,x0,y0),[c,d]=px(v,x1,y1);let X0=Math.min(a,c),X1=Math.max(a,c),Y0=Math.min(b,d),Y1=Math.max(b,d);
+  const r=stage.getBoundingClientRect(),asp=r.width/r.height,pad=Math.max(X1-X0,Y1-Y0)*0.35+v.sx*4;
+  let w=X1-X0+2*pad,h=Y1-Y0+2*pad; if(w/h<asp)w=h*asp;else h=w/asp;
+  const mw=v.w/minZoom; if(w>mw){h*=mw/w;w=mw}
+  vb={x:(X0+X1)/2-w/2,y:(Y0+Y1)/2-h/2,w,h};setVB();
 }
+// ---------- drawing
+function tabs(){$('tabs').innerHTML=D.map((b,i)=>`<button role="tab" id="tab-${esc(b.id)}" aria-selected="${i===bi}" data-i="${i}">${esc(b.name)}<small>${b.size[0]} × ${b.size[1]} mm</small></button>`).join('')}
 function views(){
-  const b=D[bi];
-  $('views').innerHTML=b.views.map(v=>`<button aria-pressed="${v.side===view}" data-v="${v.side}">${v.side==='3d'?'3D':v.side==='top'?'Top':'Bottom'}</button>`).join('');
+  const b=B(),lab=v=>v.label||(v.side==='3d'?'3D':v.side==='top'?'Top':'Bottom');
+  const btn=v=>`<button aria-pressed="${v.side===view}" data-v="${esc(v.side)}">${esc(lab(v))}</button>`;
+  const cu=b.views.filter(isCu);
+  $('views').innerHTML=b.views.filter(v=>!isCu(v)).map(btn).join('')+(cu.length?`<span class="lab">Copper</span>`+cu.map(btn).join(''):'');
 }
-function geom(v,p){
-  const X=t=>v.side==='bottom'?v.x1-t*v.sx:v.x0+t*v.sx, Y=t=>v.y1-t*v.sy;
-  const xs=[X(p.bx[0]),X(p.bx[2])].sort((a,b)=>a-b), ys=[Y(p.bx[1]),Y(p.bx[3])].sort((a,b)=>a-b);
-  return {x:xs[0],y:ys[0],w:Math.max(4,xs[1]-xs[0]),h:Math.max(4,ys[1]-ys[0]),cx:X(p.c[0]),cy:Y(p.c[1]),flip:v.side==='bottom'?-1:1};
+function picture(){
+  const b=B(),v=V(),img=$('img');
+  img.setAttribute('href',v.src);img.setAttribute('width',v.w);img.setAttribute('height',v.h);
+  stage.setAttribute('aria-label',`${b.name}, ${v.side==='3d'?'3D view':isCu(v)?v.label+' copper, seen from the top':v.side+' view'}`);
+  $('caveat').textContent=v.side==='3d'?'3D view: picking works in the plan and copper views.':isCu(v)?`${v.label} seen from the top: tracks bright, pours dim, front silkscreen faint.`:`Review 3D models cover ${b.nmod} of ${b.nfp} footprints; user-fitted parts are shown fitted.`;
+  overlay();
 }
-function figure(){
-  const b=D[bi],v=b.views.find(x=>x.side===view);
-  const img=$('img');img.src=v.src;img.width=v.w;img.height=v.h;
-  img.alt=`${b.name}, ${view==='3d'?'3D view':view+' view'}`;
-  const ov=$('ov');ov.setAttribute('viewBox',`0 0 ${v.w} ${v.h}`);
-  if(view==='3d'){ov.innerHTML='';return}
-  ov.innerHTML=b.parts.map((p,i)=>{const g=geom(v,p);
-    return `<rect class="hs${sel===i?' sel':''}" id="hs-${esc(b.id)}-${esc(p.r)}" data-i="${i}" x="${g.x.toFixed(1)}" y="${g.y.toFixed(1)}" width="${g.w.toFixed(1)}" height="${g.h.toFixed(1)}"><title>${esc(p.r)} ${esc(p.v)}</title></rect>`}).join('')+arrow(v);
+function partsHere(v){return v.side==='3d'?[]:B().parts.map((p,i)=>[p,i]).filter(([p])=>isCu(v)||(v.side==='bottom')===(p.s==='B'))}
+function rectOf(v,p){const [a,b]=px(v,p.bx[0],p.bx[1]),[c,d]=px(v,p.bx[2],p.bx[3]);return [Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b)]}
+function overlay(){
+  const v=V(),b=B();
+  $('hsg').innerHTML=partsHere(v).map(([p,i])=>{const [x,y,w,h]=rectOf(v,p);
+    const c=(sel&&sel.k==='part'&&sel.i===i)?' sel':(hov&&hov.k==='part'&&hov.i===i)?' hov':'';
+    return `<rect class="hs${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(3,w).toFixed(1)}" height="${Math.max(3,h).toFixed(1)}"/>`}).join('')+arrow(v);
+  netDraw();pointDraw();
 }
 function arrow(v){
-  if(sel==null)return '';const p=D[bi].parts[sel];if(!p.m)return '';
-  const g=geom(v,p),L=Math.max(g.w,g.h)*0.5+46,dx=p.m[0]*g.flip,dy=-p.m[1];
-  const sx=g.cx+dx*(Math.max(g.w,g.h)*0.5+6),sy=g.cy+dy*(Math.max(g.w,g.h)*0.5+6),ex=g.cx+dx*L,ey=g.cy+dy*L;
-  const px=-dy,py=dx;
-  return `<path class="arr" d="M${sx},${sy} L${ex},${ey} M${ex-dx*14+px*9},${ey-dy*14+py*9} L${ex},${ey} L${ex-dx*14-px*9},${ey-dy*14-py*9}"/>`;
+  if(!sel||sel.k!=='part'||v.side==='3d')return '';const p=B().parts[sel.i];if(!p.m)return '';
+  const [x,y,w,h]=rectOf(v,p),cx=x+w/2,cy=y+h/2,fl=v.side==='bottom'?-1:1,dx=p.m[0]*fl,dy=-p.m[1],R=Math.max(w,h)/2,L=R+v.sx*8,a=v.sx*2;
+  const ex=cx+dx*L,ey=cy+dy*L,qx=-dy,qy=dx;
+  return `<path class="arr" d="M${cx+dx*(R+2)},${cy+dy*(R+2)} L${ex},${ey} M${ex-dx*a+qx*a*.6},${ey-dy*a+qy*a*.6} L${ex},${ey} L${ex-dx*a-qx*a*.6},${ey-dy*a-qy*a*.6}"/>`;
 }
+function netDraw(){
+  const g=$('netg'),v=V(),T=NETS();
+  if(!sel||sel.k!=='net'||!T||v.side==='3d'){g.innerHTML='';return}
+  const ni=sel.i,here=cuLayer(v);let on='',off='',vi='',pa='';
+  for(const L of T.layers){const segs=T.segs[L]||[];
+    for(const s of segs){if(s[5]!==ni)continue;const [a,b]=px(v,s[0],s[1]),[c,d]=px(v,s[2],s[3]);
+      if(L===here)on+=`<path class="nt on" stroke-width="${Math.max(s[4]*v.sx,2)}" d="M${a.toFixed(1)},${b.toFixed(1)}L${c.toFixed(1)},${d.toFixed(1)}"/>`;
+      else off+=`<path class="nt off" d="M${a.toFixed(1)},${b.toFixed(1)}L${c.toFixed(1)},${d.toFixed(1)}"/>`}}
+  for(const s of T.vias)if(s[3]===ni){const [a,b]=px(v,s[0],s[1]);vi+=`<circle class="nv" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${(s[2]/2*v.sx).toFixed(1)}"/>`}
+  for(const s of T.pads)if(s[4]===ni){const [a,b]=px(v,s[0],s[1]),w=s[2]*v.sx,h=s[3]*v.sy;pa+=`<rect class="np" x="${(a-w/2).toFixed(1)}" y="${(b-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`}
+  g.innerHTML=off+on+pa+vi;
+}
+function pointDraw(){
+  const g=$('ptg'),v=V();if(!sel||sel.k!=='pt'||v.side==='3d'){g.innerHTML='';return}
+  const [a,b]=px(v,sel.x,sel.y),r=v.sx*1.5;g.innerHTML=`<circle class="pt" cx="${a}" cy="${b}" r="${r}"/><path class="pt" d="M${a-r*2},${b}H${a+r*2}M${a},${b-r*2}V${b+r*2}"/>`;
+}
+// ---------- picking
+function segDist(x,y,s){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy;let t=l?((x-s[0])*dx+(y-s[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-s[0]-t*dx,y-s[1]-t*dy)}
+function pick(X,Y){
+  const v=V();if(v.side==='3d')return null;
+  const [x,y]=mmOf(v,X,Y),tol=7/scale()/v.sx,T=NETS(),here=cuLayer(v),side=here==='B.Cu'?'B':'F';
+  const net=()=>{if(!T)return null;let best=null,bd=1e9;
+    for(const s of T.segs[here]||[]){const d=segDist(x,y,s)-s[4]/2;if(d<bd){bd=d;best=s[5]}}
+    for(const s of T.vias){const d=Math.hypot(x-s[0],y-s[1])-s[2]/2;if(d<bd){bd=d;best=s[3]}}
+    for(const s of T.pads){if(s[7]!=='a'&&s[7]!==side)continue;const d=Math.max(Math.abs(x-s[0])-s[2]/2,Math.abs(y-s[1])-s[3]/2);if(d<bd){bd=d;best=s[4]}}
+    return bd<=tol?{k:'net',i:best}:null};
+  const part=()=>{let best=null,ba=1e9;for(const [p,i] of partsHere(v)){
+      if(x>=Math.min(p.bx[0],p.bx[2])&&x<=Math.max(p.bx[0],p.bx[2])&&y>=Math.min(p.bx[1],p.bx[3])&&y<=Math.max(p.bx[1],p.bx[3])){const a=Math.abs((p.bx[2]-p.bx[0])*(p.bx[3]-p.bx[1]));if(a<ba){ba=a;best=i}}}
+    return best==null?null:{k:'part',i:best}};
+  return isCu(v)?(net()||part()):(part()||net());
+}
+function hoverAt(X,Y){
+  const v=V();if(v.side==='3d'){$('where').textContent='3D view';return}
+  const [x,y]=mmOf(v,X,Y),h=pick(X,Y);
+  const name=!h?'':h.k==='part'?B().parts[h.i].r+' '+B().parts[h.i].v:'net '+NETS().nets[h.i].n;
+  $('where').innerHTML=`<b>${f1(x)}, ${f1(y)} mm</b>${name?' · '+esc(name):''}`;
+  const changed=JSON.stringify(h)!==JSON.stringify(hov);hov=h;if(changed)overlay();
+}
+// ---------- selection card and lists
+function select(s,focus){
+  sel=s;overlay();card();rows();
+  if(focus&&s){if(s.k==='part'){const p=B().parts[s.i];focusBox(p.bx[0],p.bx[1],p.bx[2],p.bx[3],3)}
+    else if(s.k==='net'){const T=NETS();let xs=[],ys=[];for(const L of T.layers)for(const g of T.segs[L]||[])if(g[5]===s.i){xs.push(g[0],g[2]);ys.push(g[1],g[3])}
+      for(const p of T.pads)if(p[4]===s.i){xs.push(p[0]);ys.push(p[1])}
+      if(xs.length)focusBox(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),1)}}
+  if(s){const r=document.querySelector('tr.row.sel');r&&r.scrollIntoView({block:'nearest'})}
+}
+function netsOfPart(ref){const T=NETS();if(!T)return [];const s=new Set();for(const p of T.pads)if(p[5]===ref)s.add(p[4]);return [...s].map(i=>[i,T.nets[i]]).sort((a,b)=>a[1].n.localeCompare(b[1].n))}
+function partIndex(ref){return B().parts.findIndex(p=>p.r===ref)}
 function card(){
-  const b=D[bi];
-  if(sel==null){$('card').innerHTML='<p class="empty">Select a part to see its details.</p>';return}
-  const p=b.parts[sel];
-  $('card').innerHTML=`<h3 id="card-${esc(b.id)}-${esc(p.r)}">${esc(p.r)}</h3><p class="v">${esc(p.v)||'&nbsp;'}</p><dl>
-  <dt>Board</dt><dd>${esc(b.name)}</dd><dt>Service</dt><dd>${tag(p.cls)}${p.why?' '+esc(p.why):''}</dd>
-  <dt>Footprint</dt><dd>${esc(p.fp)}</dd><dt>Centre</dt><dd>${p.c[0]} , ${p.c[1]} mm</dd>
-  <dt>Outline</dt><dd>${(p.bx[2]-p.bx[0]).toFixed(1)} × ${(p.bx[3]-p.bx[1]).toFixed(1)} mm${p.h!=null?', '+esc(p.h)+' mm tall':''}</dd>
-  ${p.m?`<dt>Plug</dt><dd>pulls out ${dirText(p.m)} in the top view</dd>`:''}
-  ${p.pop==='0'?'<dt>Fitted</dt><dd>not populated</dd>':''}</dl>`;
+  const b=B(),T=NETS(),el=$('card');
+  if(!sel){el.innerHTML='<p class="empty">Select a part or a trace to see its details.</p>';return}
+  if(sel.k==='part'){const p=b.parts[sel.i],nets=netsOfPart(p.r);
+    el.innerHTML=`<h3 id="card-${esc(b.id)}-${esc(sid(p.r))}">${esc(p.r)}</h3><p class="v">${esc(p.v)||'&nbsp;'}</p><dl>
+    <dt>Board</dt><dd>${esc(b.name)}, ${p.s==='B'?'bottom':'top'} side</dd><dt>Service</dt><dd>${tag(p.cls)}${p.why?' '+esc(p.why):''}</dd>
+    <dt>Footprint</dt><dd>${esc(p.fp)}</dd><dt>Centre</dt><dd>${p.c[0]}, ${p.c[1]} mm</dd>
+    <dt>Outline</dt><dd>${(p.bx[2]-p.bx[0]).toFixed(1)} × ${(p.bx[3]-p.bx[1]).toFixed(1)} mm${p.h!=null?', '+esc(p.h)+' mm tall':''}</dd>
+    ${p.m?`<dt>Plug</dt><dd>pulls out ${dirText(p.m)} in the top view</dd>`:''}${p.pop==='0'?'<dt>Fitted</dt><dd>not populated</dd>':''}
+    ${nets.length?`<dt>Nets</dt><dd class="chips">${nets.map(([i,n])=>`<button class="lk" data-net="${i}">${esc(n.n)}</button>`).join('')}</dd>`:''}</dl>`;return}
+  if(sel.k==='net'){const n=T.nets[sel.i],x=n.len-n.mst,lays=T.layers.filter(L=>(T.segs[L]||[]).some(s=>s[5]===sel.i));
+    el.innerHTML=`<h3 id="net-${esc(b.id)}-${esc(sid(n.n))}">${esc(n.n)}</h3><p class="v">Net${n.pour?', with a copper pour':''}</p><dl>
+    <dt>Track length</dt><dd>${f1(n.len)} mm${n.pour?' (pour carries most of it)':''}</dd><dt>Shortest possible</dt><dd>${f1(n.mst)} mm, the straight-line tree through its ${n.pads} pads</dd>
+    ${!n.pour&&n.len>0?`<dt>Detour</dt><dd class="${x>30&&n.len/Math.max(n.mst,1)>1.6?'hot':''}">${f1(x)} mm extra, ${(n.len/Math.max(n.mst,1)).toFixed(1)}× the shortest</dd>`:''}
+    <dt>Vias</dt><dd>${n.vias}</dd><dt>Layers</dt><dd>${lays.join(', ')||'none (pads or pour only)'}</dd>
+    <dt>Parts</dt><dd class="chips">${n.refs.map(r=>`<button class="lk" data-part="${esc(r)}">${esc(r)}</button>`).join('')}${n.nrefs>n.refs.length?` and ${n.nrefs-n.refs.length} more`:''}</dd></dl>`;return}
+  el.innerHTML=`<h3 id="pt-${esc(b.id)}-${f1(sel.x)}-${f1(sel.y)}">Point ${f1(sel.x)}, ${f1(sel.y)} mm</h3><p class="v">${esc(b.name)}, ${esc(V().label||V().side)} view. Nothing selectable here; comment on this card to mark the spot.</p>`;
+}
+function filters(){
+  const f=list==='parts'?[['all','All'],['conn','Connectors'],['frequent','Frequent'],['infrequent','Infrequent']]:[['detour','By detour'],['name','By name'],['vias','By vias']];
+  if(!f.some(([k])=>k===filt))filt=f[0][0];
+  $('filters').innerHTML=f.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l}</button>`).join('');
 }
 function rows(){
-  const b=D[bi],qq=q.toLowerCase();
-  const list=b.parts.map((p,i)=>[p,i]).filter(([p])=>(filt==='all'||(filt==='conn'?isConn(p):p.cls===filt))&&(!qq||(p.r+' '+p.v+' '+p.fp).toLowerCase().includes(qq)));
-  $('rows').innerHTML=list.map(([p,i])=>`<tr class="row${sel===i?' sel':''}" id="row-${esc(b.id)}-${esc(p.r)}" data-i="${i}" tabindex="0"><td class="ref">${esc(p.r)}</td><td class="val">${esc(p.v)}</td><td>${p.cls?tag(p.cls):''}</td></tr>`).join('')||'<tr><td colspan="3" class="val">No parts match.</td></tr>';
-  $('count').textContent=`${list.length} of ${b.parts.length} listed parts shown (${b.nparts} parts on the board)`;
+  const b=B(),qq=q.toLowerCase();
+  if(list==='parts'){
+    $('thead').innerHTML='<tr><th>Ref</th><th class="hide-s">Value</th><th>Side</th><th>Service</th></tr>';
+    const L=b.parts.map((p,i)=>[p,i]).filter(([p])=>(filt==='all'||(filt==='conn'?isConn(p):p.cls===filt))&&(!qq||(p.r+' '+p.v+' '+p.fp).toLowerCase().includes(qq)));
+    $('rows').innerHTML=L.map(([p,i])=>`<tr class="row${sel&&sel.k==='part'&&sel.i===i?' sel':''}" id="row-${esc(b.id)}-${esc(sid(p.r))}" data-part="${i}" tabindex="0"><td class="ref">${esc(p.r)}</td><td class="val hide-s">${esc(p.v)}</td><td>${p.s==='B'?'bottom':'top'}</td><td>${p.cls?tag(p.cls):''}</td></tr>`).join('')||'<tr><td colspan="4">No parts match.</td></tr>';
+    $('count').textContent=`${L.length} of ${b.parts.length} listed parts (connectors, fuses, switches, ICs, transistors, LEDs) shown; ${b.nparts} parts on the board.`;return}
+  const T=NETS();if(!T){$('rows').innerHTML='<tr><td>Loading nets…</td></tr>';return}
+  $('thead').innerHTML='<tr><th>Net</th><th class="n">Track mm</th><th class="n hide-s">Shortest mm</th><th class="n">Extra mm</th><th class="n">Vias</th></tr>';
+  let L=T.nets.map((n,i)=>[n,i]).filter(([n])=>n.n&&(!qq||n.n.toLowerCase().includes(qq)));
+  const ex=n=>n.pour||!n.len?-1:n.len-n.mst;
+  L.sort(filt==='name'?(a,b)=>a[0].n.localeCompare(b[0].n):filt==='vias'?(a,b)=>b[0].vias-a[0].vias:(a,b)=>ex(b[0])-ex(a[0]));
+  $('rows').innerHTML=L.map(([n,i])=>{const x=ex(n),hot=x>30&&n.len/Math.max(n.mst,1)>1.6;
+    return `<tr class="row${sel&&sel.k==='net'&&sel.i===i?' sel':''}" id="netrow-${esc(b.id)}-${esc(sid(n.n))}" data-net="${i}" tabindex="0"><td class="ref">${esc(n.n)}</td><td class="n">${f1(n.len)}</td><td class="n hide-s">${f1(n.mst)}</td><td class="n${hot?' hot':''}">${n.pour?'pour':n.len?f1(x):'–'}</td><td class="n">${n.vias}</td></tr>`}).join('');
+  $('count').textContent=`${L.length} nets. Extra is track length beyond the straight-line tree through the net's pads; red marks more than 30 mm and 1.6× the shortest.`;
 }
-function head(){
-  const b=D[bi];$('bname').textContent=b.name;$('bnote').textContent=b.note;
-  $('caveat').textContent=`3D models exist for ${b.nmod} of ${b.nfp} footprints; the rest, including XT30/XT60 plugs and fuse holders, show as bare pads.`;
-}
-function render(){tabs();views();head();figure();card();rows()}
-function pick(i,scroll){
-  sel=(sel===i)?null:i;figure();card();rows();
-  if(scroll&&sel!=null){const r=document.querySelector('tr.row.sel');r&&r.scrollIntoView({block:'nearest'})}
-}
-function route(){
-  const h=location.hash.slice(1),i=D.findIndex(b=>b.id===h);
-  if(i>=0&&i!==bi){bi=i;sel=null}render();
-}
-$('tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;bi=+t.dataset.i;sel=null;view='top';try{history.replaceState(null,'','#'+D[bi].id)}catch(_){location.hash=D[bi].id}render()});
-$('views').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;view=t.dataset.v;views();figure()});
-$('ov').addEventListener('click',e=>{const r=e.target.closest('rect');if(r)pick(+r.dataset.i,true)});
-$('rows').addEventListener('click',e=>{const r=e.target.closest('tr.row');if(r)pick(+r.dataset.i,false)});
-$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('tr.row');if(r){e.preventDefault();pick(+r.dataset.i,false)}}});
-$('q').addEventListener('input',e=>{q=e.target.value;rows()});
-document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filt=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));rows()}));
-$('showall').addEventListener('change',e=>$('fig').classList.toggle('showall',e.target.checked));
-addEventListener('hashchange',route);
-fetch('boards.json').then(r=>r.json()).then(d=>{D=d;const h=location.hash.slice(1),i=D.findIndex(b=>b.id===h);if(i>=0)bi=i;render()})
- .catch(()=>{$('bname').textContent='The board data did not load.'});
+function finder(){const b=B(),T=NETS();$('findlist').innerHTML=b.parts.map(p=>`<option value="${esc(p.r)}">`).join('')+(T?T.nets.filter(n=>n.n).map(n=>`<option value="${esc(n.n)}">`).join(''):'')}
+async function loadNets(){const b=B();if(N[b.id])return;try{N[b.id]=await (await fetch(`nets_${b.id}.json`)).json()}catch(_){N[b.id]=null}if(B().id===b.id){rows();finder();overlay()}}
+function render(){tabs();views();filters();picture();fit();card();rows();finder();loadNets()}
+// ---------- events
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;bi=+t.dataset.i;sel=null;hov=null;view='top';try{history.replaceState(null,'','#'+B().id)}catch(_){}render()});
+$('views').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const keep=view!=='3d'&&t.dataset.v!=='3d'&&V().w===B().views.find(v=>v.side===t.dataset.v).w&&V().h===B().views.find(v=>v.side===t.dataset.v).h;
+  const old=V(),c=[vb.x+vb.w/2,vb.y+vb.h/2],z=old.w/vb.w,m=old.side!=='3d'?mmOf(old,...c):null;view=t.dataset.v;views();picture();
+  const v=V();if(m&&v.side!=='3d'){const [X,Y]=px(v,...m),r=stage.getBoundingClientRect(),w=v.w/z,h=w*r.height/r.width;vb={x:X-w/2,y:Y-h/2,w,h};setVB()}else fit()});
+$('zi').onclick=()=>{zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1.6)};$('zo').onclick=()=>{zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1/1.6)};$('zf').onclick=fit;
+$('showall').addEventListener('change',e=>stage.classList.toggle('showall',e.target.checked));
+stage.addEventListener('wheel',e=>{e.preventDefault();const [X,Y]=toImg(e);zoomAt(X,Y,Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0016)))},{passive:false});
+const P=new Map();let drag=null,moved=false,pinch=null;
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+  if(P.size===1)drag={x:e.clientX,y:e.clientY,vb:{...vb}};
+  if(P.size===2){const [a,b]=[...P.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:{...vb}};drag=null}});
+stage.addEventListener('pointermove',e=>{
+  if(P.has(e.pointerId))P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);vb={...pinch.vb};const r=stage.getBoundingClientRect();
+    zoomAt(vb.x+((a[0]+b[0])/2-r.left)/r.width*vb.w,vb.y+((a[1]+b[1])/2-r.top)/r.height*vb.h,d/pinch.d);moved=true;return}
+  if(drag){const r=stage.getBoundingClientRect(),k=drag.vb.w/r.width,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>4){moved=true;stage.classList.add('drag')}
+    if(moved){vb={...drag.vb,x:drag.vb.x-dx*k,y:drag.vb.y-dy*k};setVB()}return}
+  if(e.pointerType==='mouse'){const [X,Y]=toImg(e);hoverAt(X,Y)}});
+const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch=null;
+  if(drag&&!moved&&e.type==='pointerup'){const [X,Y]=toImg(e),h=pick(X,Y);if(h)select(h,false);else if(V().side!=='3d'){const [x,y]=mmOf(V(),X,Y);select({k:'pt',x,y},false)}}
+  if(P.size===0){drag=null;stage.classList.remove('drag')}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('dblclick',e=>{const [X,Y]=toImg(e);zoomAt(X,Y,2)});
+stage.addEventListener('keydown',e=>{const s=vb.w*0.12,k=e.key;
+  if(k==='+'||k==='=')zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1.4);else if(k==='-')zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1/1.4);else if(k==='0')fit();
+  else if(k.startsWith('Arrow')){vb.x+=k==='ArrowLeft'?-s:k==='ArrowRight'?s:0;vb.y+=k==='ArrowUp'?-s:k==='ArrowDown'?s:0;setVB()}else if(k==='Escape')select(null);else return;e.preventDefault()});
+document.querySelector('.ltabs').addEventListener('click',e=>{const t=e.target.closest('[data-l]');if(t){list=t.dataset.l;document.querySelectorAll('.ltabs [role=tab]').forEach(x=>x.setAttribute('aria-selected',x===t));filters();rows();return}
+  const c=e.target.closest('.chip');if(c){filt=c.dataset.f;filters();rows()}});
+const rowPick=r=>{if(r.dataset.part!=null)select({k:'part',i:+r.dataset.part},true);else select({k:'net',i:+r.dataset.net},true)};
+$('rows').addEventListener('click',e=>{const r=e.target.closest('tr.row');if(r)rowPick(r)});
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('tr.row');if(r){e.preventDefault();rowPick(r)}}});
+$('card').addEventListener('click',e=>{const t=e.target.closest('.lk');if(!t)return;if(t.dataset.net!=null)select({k:'net',i:+t.dataset.net},true);else{const i=partIndex(t.dataset.part);if(i>=0)select({k:'part',i},true)}});
+$('find').addEventListener('input',e=>{q=e.target.value.trim();rows();
+  const i=partIndex(q);if(i>=0){list='parts';select({k:'part',i},true);return}
+  const T=NETS(),j=T?T.nets.findIndex(n=>n.n===q):-1;if(j>=0){if(list!=='nets'){list='nets';document.querySelectorAll('.ltabs [role=tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.l==='nets'));filters()}select({k:'net',i:j},true)}});
+addEventListener('resize',()=>{if(vb){const r=stage.getBoundingClientRect();vb.h=vb.w*r.height/r.width;setVB()}});
+addEventListener('hashchange',()=>{const i=D.findIndex(b=>b.id===location.hash.slice(1));if(i>=0&&i!==bi){bi=i;sel=null;view='top';render()}});
+fetch('boards.json').then(r=>r.json()).then(d=>{D=d;const i=D.findIndex(b=>b.id===location.hash.slice(1));if(i>=0)bi=i;render()})
+ .catch(()=>{$('where').textContent='The board data did not load.'});
 }
 </script>
 </body></html>
