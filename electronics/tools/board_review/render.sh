@@ -1,0 +1,19 @@
+#!/bin/bash
+# Rebuild the board review page from the current KiCad boards into build/site/ (publish that folder as the artifact).
+# boards.json comes from tinfox/solidcraft/scratch/layout_2deck/boards.py (run it after any board change).
+# Order: KiCad renders -> mapcheck.py (board outline in each render) -> build_data.py (crops, hotspots, boards.json).
+# boards.json and layout_compact.json come from tinfox/solidcraft/scratch/layout_2deck; regenerate them first if a board moved.
+set -e
+cd "$(dirname "$0")"
+E=../out
+mkdir -p build/img build/iso build/site/img
+for b in logic pdn pdn2 breakout6; do
+  for s in top bottom; do
+    kicad-cli pcb render $E/$b/$b.kicad_pcb -o build/img/${b}_plan_$s.png -w 1800 -h 1400 --quality high --background opaque --side $s --zoom 1.0 >/dev/null
+  done
+  kicad-cli pcb render $E/$b/$b.kicad_pcb -o build/iso/${b}_top.png -w 1600 -h 1100 --quality high --background opaque --rotate "-40,0,30" --perspective --zoom 0.75 >/dev/null
+done
+(cd build && python3 ../mapcheck.py)
+python3 build_data.py
+cp site/index.html build/site/
+echo "built build/site (index.html, boards.json, img/)"

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinfox exploded view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an assembly drawing for the engineer who will build it: plain, exact.
+   IDEA: the exploded assembly sheet from a service manual, but you can turn it and pull it apart.
+   PICTURE: the whole robot in 3D, filling the sheet, with a slider that separates every module.
+   COLOUR and TYPE: stone ground, black ink, brick redline for the selection; the model keeps its own colours; Schibsted Grotesk.
+   LAYOUT: modest title; viewer left, module list and selected part right; stacks below 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#ece8e2);--mute:light-dark(#5d5a55,#a29d95);
+--panel:light-dark(#ffffff,#211e1b);--rule:light-dark(#cfcac2,#3a3631);--red:light-dark(#c8371e,#ef6a4f);--stage:light-dark(#dcd8d1,#24211e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px) 12px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:700;text-wrap:balance}
+.lede{max-width:76ch;margin:0;color:var(--mute)}.lede b{color:var(--ink);font-weight:500}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px;padding:0 max(4vw,16px) 32px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--panel);border:1px solid var(--rule);padding:14px}
+.stage{position:relative;height:clamp(380px,68vh,760px);background:var(--stage);touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;pointer-events:none}
+#tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--rule);font-size:13px;padding:3px 8px;white-space:nowrap;display:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+.ctl label{display:flex;gap:10px;align-items:center;flex:1 1 280px;font-weight:500}
+input[type=range]{flex:1;accent-color:var(--red);min-height:44px}
+button{font:inherit;font-size:14px;border:1px solid var(--rule);background:transparent;color:var(--ink);padding:6px 12px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+aside{display:grid;gap:16px}
+.card h2{font-size:20px;margin:0 0 2px;line-height:1.2;overflow-wrap:anywhere}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.card .part{color:var(--ink);font-weight:500;margin-top:8px;overflow-wrap:anywhere}
+h3{font-size:15px;margin:0 0 6px;color:var(--mute);font-weight:500}
+.grp{list-style:none;margin:0;padding:0;max-height:62vh;overflow:auto}
+.grp li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--rule);padding:2px 0}
+.grp li.sec{display:block;border:0;padding:12px 0 2px;font-size:13px;color:var(--mute)}
+.grp input{width:20px;height:20px;accent-color:var(--red);margin:0 4px}
+.grp button{border:0;text-align:left;padding:8px 4px;min-height:40px;font-size:15px}
+.grp li.sel button{color:var(--red);font-weight:700}
+.grp small{color:var(--mute);font-size:13px;padding-right:4px}
+.row2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+footer{padding:0 max(4vw,16px) 28px;color:var(--mute);font-size:13px;max-width:110ch}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<header class="band">
+<h1>Tinfox, taken apart</h1>
+<p class="lede">The round 3 body concept with its chassis, boards and legs. <b>Drag the slider to pull the modules apart</b>, drag the model to turn it, scroll or pinch to zoom. <b>Click a part</b> or a module in the list to pick it out; untick a module to hide it.</p>
+</header>
+<main>
+<section class="sheet" aria-label="3D model">
+<div class="stage" id="stage"><div id="load">Loading the model…</div><div id="tip"></div></div>
+<div class="ctl">
+<label for="ex">Explode <input id="ex" type="range" min="0" max="1" step="0.01" value="0.6"></label>
+<button id="b0">Assembled</button><button id="b1">Exploded</button><button id="home">Reset view</button><button id="fit">Fit to shown</button>
+</div>
+<p class="hint">Each module moves away from the body's centre along the line through its own centre, stretched most in height so the stacked decks separate. Turn the model to see under it.</p>
+</section>
+<aside>
+<section class="sheet card" aria-live="polite" id="card"><h2>Nothing selected</h2><p>Click a part on the model or a module name.</p></section>
+<section class="sheet"><h3>Modules</h3><ul class="grp" id="grp"></ul>
+<div class="row2"><button id="all">Show all</button><button id="nolegs">Hide legs</button><button id="inside">Inside only</button></div></section>
+</aside>
+</main>
+<footer>Model: the round 3 concept body (scratchpad/neon-v10concept) with the belly_top internal layout, chassis stretched 56.7 mm. The compact packing study (46.05 mm) is not in this model yet. Boards are shown as blockout boxes of their parts, sized from the KiCad footprints. The L2 build is shown; the C1 build is not.</footer>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+{
+const $=id=>document.getElementById(id);
+const GROUPS=[
+ ['Outside, top',[['shell','Top shell','Removable top cover; carries the T-track'],['track','T-track, radio and GNSS','Flush T-track runs with the radio and GNSS blocks'],['l2','L2 lidar','Forward-facing in the nose, on its bracket'],['packs','Battery packs','Two M18 packs'],['dock','Pack dock','Twin receiver, catches, pivot pins, bridge']]],
+ ['Outside, sides and ends',[['nose','Nose','Cowl, front cover and stop cap'],['camera','Stereo camera','Behind its pane in the belly front'],['rear','Rear cover','Closes the rear end frame'],['skinL','Left side skin','With the air inlet mesh'],['skinR','Right side skin','With the exhaust mesh'],['bottom','Bottom panel','Removable belly access panel']]],
+ ['Inside',[['logic','Logic board','Leg CAN, USB, controller sockets, peripheral plugs'],['opi','Orange Pi','The robot computer, beside the logic board'],['pdn2','PDN2','Second power board'],['plates','Plates, webs and decks','The internal structure the boards mount to'],['fans','Fans','Two 60 mm fans'],['resistor','Brake resistor','Dumps regenerated energy'],['pdn','PDN core','Main power board'],['brkF','Front leg breakout','XT30 leg plugs and fuses, front pair'],['brkR','Rear leg breakout','XT30 leg plugs and fuses, rear pair']]],
+ ['Chassis and legs',[['frameF','Front end frame','Carries the front roll actuators'],['frameR','Rear end frame','Carries the rear roll actuators'],['FL','Front-left leg',''],['FR','Front-right leg',''],['RL','Rear-left leg',''],['RR','Rear-right leg','']]]];
+const INFO={};GROUPS.forEach(([s,gs])=>gs.forEach(([id,n,d])=>INFO[id]={n,d,s}));
+const LEGS=['FL','FR','RL','RR'],INSIDE=GROUPS[2][1].map(g=>g[0]);
+const stage=$('stage'),renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,1,20000);camera.up.set(0,0,1);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6b6660,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(600,-900,1400);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.6);fill.position.set(-900,700,300);scene.add(fill);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+const HOME={p:new THREE.Vector3(1450,-1600,950),t:new THREE.Vector3(0,0,20)};
+function home(){camera.position.copy(HOME.p).add(HOME.t);controls.target.copy(HOME.t);controls.update()}
+home();
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(stage);
+const G={},meshes=[];let s=+$('ex').value,target=s,sel=null;
+const A=new THREE.Vector3(0.9,1.25,2.3);
+function place(){for(const id in G){const g=G[id];for(const m of g.m)m.position.copy(m.userData.p0).addScaledVector(g.off,s)}}
+function highlight(){for(const m of meshes){const on=sel&&(sel.part?m===sel.part:m.userData.g===sel.g);m.material.emissive.setHex(on?0xc2381a:0x000000)}
+  document.querySelectorAll('.grp li[data-g]').forEach(li=>li.classList.toggle('sel',!!sel&&li.dataset.g===sel.g))}
+function card(){const c=$('card');if(!sel){c.innerHTML='<h2>Nothing selected</h2><p>Click a part on the model or a module name.</p>';return}
+  const i=INFO[sel.g]||{n:sel.g,d:''};c.innerHTML='';const h=document.createElement('h2');h.textContent=i.n;const p=document.createElement('p');p.textContent=i.d||i.s;c.append(h,p);
+  if(sel.part){const q=document.createElement('p');q.className='part';q.textContent=sel.part.userData.label;c.append(q)}
+  const n=document.createElement('p');n.textContent=`${G[sel.g].m.length} bodies in this module`;c.append(n)}
+function pickGroup(id){sel=sel&&sel.g===id&&!sel.part?null:{g:id};highlight();card()}
+function list(){$('grp').innerHTML=GROUPS.map(([sec,gs])=>`<li class="sec">${sec}</li>`+gs.filter(([id])=>G[id]).map(([id,n])=>`<li data-g="${id}"><input type="checkbox" checked aria-label="Show ${n}" data-v="${id}"><button data-p="${id}">${n}</button><small>${G[id].m.length}</small></li>`).join('')).join('')}
+function vis(id,on){G[id].m.forEach(m=>m.visible=on);const cb=document.querySelector(`input[data-v="${id}"]`);if(cb)cb.checked=on}
+$('grp').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)pickGroup(b.dataset.p)});
+$('grp').addEventListener('change',e=>{const c=e.target.closest('input[data-v]');if(c)vis(c.dataset.v,c.checked)});
+function fit(){const b=new THREE.Box3();meshes.forEach(m=>m.visible&&b.expandByObject(m));if(b.isEmpty())return;const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
+  const d=camera.position.clone().sub(controls.target).normalize();controls.target.copy(c);camera.position.copy(c).addScaledVector(d,r/Math.tan(camera.fov*Math.PI/360)*0.8);controls.update()}
+$('all').onclick=()=>{Object.keys(G).forEach(id=>vis(id,true));fit()};
+$('nolegs').onclick=()=>{LEGS.forEach(id=>G[id]&&vis(id,false));fit()};
+$('inside').onclick=()=>{Object.keys(G).forEach(id=>vis(id,INSIDE.includes(id)||id==='frameF'||id==='frameR'));fit()};
+$('ex').oninput=e=>{target=s=+e.target.value;place()};
+$('b0').onclick=()=>{target=0};$('b1').onclick=()=>{target=1};$('home').onclick=home;$('fit').onclick=()=>fit();
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+function hit(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
+  return ray.intersectObjects(meshes.filter(m=>m.visible),false)[0]}
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=hit(e);
+  sel=h?{g:h.object.userData.g,part:h.object}:null;highlight();card()});
+const tip=$('tip');let tq=0;
+renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType!=='mouse'){tip.style.display='none';return}if(tq++%2)return;const h=hit(e);
+  if(!h){tip.style.display='none';return}const r=stage.getBoundingClientRect();tip.textContent=`${(INFO[h.object.userData.g]||{}).n||''}: ${h.object.userData.label}`;
+  tip.style.display='block';tip.style.left=Math.min(e.clientX-r.left+14,r.width-tip.offsetWidth-4)+'px';tip.style.top=(e.clientY-r.top+14)+'px'});
+renderer.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(){requestAnimationFrame(loop);if(Math.abs(target-s)>1e-3){s=reduce?target:s+(target-s)*0.12;$('ex').value=s;place()}controls.update();renderer.render(scene,camera)}
+Promise.all([fetch('parts.json').then(r=>r.json()),fetch('tinfox.glb.txt').then(async r=>{const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('load').textContent=`Loading the model: ${(n/1e6).toFixed(1)} of about 8.3 MB`}
+  const b64=new TextDecoder().decode(await new Blob(parts).arrayBuffer()),bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new Promise((ok,no)=>new GLTFLoader().parse(u.buffer,'',ok,no))})])
+.then(([P,gltf])=>{
+  const root=gltf.scene.children[0];root.rotation.set(0,0,0);root.scale.set(1,1,1);scene.add(gltf.scene);gltf.scene.updateMatrixWorld(true);
+  const flat=new THREE.Group();scene.add(flat);const objs=[];
+  gltf.scene.traverse(o=>{if(o.isMesh)objs.push(o)});
+  for(const o of objs){const a=gltf.parser.associations.get(o)||gltf.parser.associations.get(o.parent);const idx=a&&a.nodes;const p=P[idx]||['other',o.name];
+    flat.attach(o);o.material=o.material.clone();o.userData.g=p[0];o.userData.label=p[1];o.userData.p0=o.position.clone();meshes.push(o);(G[p[0]]||(G[p[0]]={m:[]})).m.push(o)}
+  scene.remove(gltf.scene);
+  const all=new THREE.Box3().setFromObject(flat),c0=all.getCenter(new THREE.Vector3());
+  for(const id in G){const b=new THREE.Box3();G[id].m.forEach(m=>b.expandByObject(m));G[id].off=b.getCenter(new THREE.Vector3()).sub(c0).multiply(A)}
+  HOME.t.copy(c0);home();place();list();$('load').remove();loop();
+}).catch(err=>{$('load').textContent='The model did not load. '+(err&&err.message||'')});
+}
+</script>
+</body></html>

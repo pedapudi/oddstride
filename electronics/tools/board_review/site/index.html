@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinfox board review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a drawing-review sheet for an engineer and their reviewer: plain, exact, nothing decorative.
+   IDEA: the redline print: a board drawing you mark up part by part.
+   PICTURE: the board render itself, with every key part outlined as a selectable hotspot.
+   COLOUR and TYPE: stone ground, black ink, brick redline for the selection, white panels; Schibsted Grotesk.
+   LAYOUT: board tabs; picture left, selected part and the part list right; stacks below 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#ece8e2);--mute:light-dark(#5d5a55,#a29d95);
+--panel:light-dark(#ffffff,#211e1b);--rule:light-dark(#cfcac2,#3a3631);--red:light-dark(#c8371e,#ef6a4f);--fr:light-dark(#1f5f8b,#7fb6dc);--inf:light-dark(#6b6a2e,#c9c77a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:700;text-wrap:balance}
+.lede{max-width:72ch;margin:0;color:var(--mute)}
+.lede b{color:var(--ink);font-weight:500}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:0 max(4vw,16px) 14px}
+nav.tabs button{font:inherit;font-weight:500;border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:10px 16px;min-height:44px;border-radius:2px;cursor:pointer}
+nav.tabs button small{color:var(--mute);font-weight:400;margin-left:6px}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs button[aria-selected=true] small{color:inherit;opacity:.75}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 40px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--panel);border:1px solid var(--rule);padding:14px}
+.sheethead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.sheethead h2{font-size:22px;margin:0;line-height:1.2}
+.sheethead p{margin:0;color:var(--mute);font-size:14px}
+.views{display:flex;gap:4px}
+.views button{font:inherit;font-size:14px;border:1px solid var(--rule);background:transparent;color:var(--ink);padding:6px 12px;min-height:36px;cursor:pointer}
+.views button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.fig{position:relative;background:#2a2925;line-height:0}
+.fig img{width:100%;height:auto;display:block}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hs{fill:transparent;stroke:rgba(255,255,255,.0);stroke-width:2;cursor:pointer;vector-effect:non-scaling-stroke}
+.showall .hs{stroke:rgba(255,255,255,.55);stroke-dasharray:4 3}
+.hs:hover{stroke:#fff;stroke-dasharray:none}
+.hs.sel{stroke:#ff5a3c;stroke-width:3;stroke-dasharray:none;fill:rgba(255,90,60,.14)}
+.arr{stroke:#ff5a3c;stroke-width:3;fill:none;vector-effect:non-scaling-stroke;pointer-events:none}
+.figfoot{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}
+.figfoot label{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--ink)}
+aside{display:grid;gap:16px}
+.card h3{margin:0 0 2px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.card .v{margin:0 0 10px;color:var(--mute)}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}
+.card dt{color:var(--mute)}.card dd{margin:0;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:2px;color:#fff;white-space:nowrap}
+.tag.frequent{background:var(--fr)}.tag.infrequent{background:var(--inf)}.tag.none{background:var(--rule);color:var(--ink)}
+.empty{color:var(--mute);margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.tools input{flex:1 1 160px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-height:44px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--rule);background:transparent;color:var(--ink);padding:6px 10px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{max-height:560px;overflow:auto;border-top:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:500;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--rule)}
+td{padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:color-mix(in srgb,var(--red) 7%,transparent)}
+tr.row.sel td{background:color-mix(in srgb,var(--red) 16%,transparent)}
+tr.row.sel td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+td.ref{font-weight:500;overflow-wrap:anywhere}td.val{color:var(--mute);overflow-wrap:anywhere}
+.count{font-size:13px;color:var(--mute);margin:6px 0 0}
+footer.band{padding-top:0;color:var(--mute);font-size:13px}
+@media(max-width:600px){.list{max-height:none}th:nth-child(2),td:nth-child(2){display:none}}
+</style></head><body>
+<header class="band">
+<h1>Tinfox boards: review sheet</h1>
+<p class="lede">The four custom boards, rendered from the current KiCad files. <b>Pick a part on a board or in its list</b> to see its value, position, service class and plug direction. <b>Leave a comment on the part row, the card or the picture</b>, and send the thread to Claude, and we can work through specifics one part at a time.</p>
+</header>
+<nav class="tabs" id="tabs" aria-label="Boards"></nav>
+<main>
+<section class="sheet" aria-label="Board picture">
+<div class="sheethead"><div><h2 id="bname"></h2><p id="bnote"></p></div>
+<div class="views" id="views" role="group" aria-label="View"></div></div>
+<div class="fig" id="fig"><img id="img" alt=""><svg id="ov" aria-hidden="false"></svg></div>
+<div class="figfoot"><span id="caveat"></span><label><input type="checkbox" id="showall"> Outline every listed part</label></div>
+</section>
+<aside>
+<section class="sheet card" id="card" aria-live="polite"><p class="empty">Select a part to see its details.</p></section>
+<section class="sheet" aria-label="Part list">
+<div class="tools"><input id="q" type="search" placeholder="Search ref or value, e.g. XT30, CAN, fuse" aria-label="Search parts">
+<button class="chip" data-f="all" aria-pressed="true">All</button><button class="chip" data-f="frequent" aria-pressed="false">Frequent</button><button class="chip" data-f="infrequent" aria-pressed="false">Infrequent</button><button class="chip" data-f="conn" aria-pressed="false">Connectors</button></div>
+<div class="list"><table><thead><tr><th>Ref</th><th>Value</th><th>Service</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="count" id="count"></p>
+</section>
+</aside>
+</main>
+<footer class="band">Positions are in millimetres from the board's lower-left corner, as drawn in the top view. Service classes follow D40 (electronics/DECISIONS.md, 2026-12-06). Plug arrows point the way a plug is pulled out. Listed parts: connectors, fuses and holders, switches, ICs, transistors and LEDs; passives are left out.</footer>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let D=[],bi=0,view='top',sel=null,filt='all',q='';
+const isConn=p=>/^(J|P|XF|F)_/.test(p.r);
+const tag=c=>c?`<span class="tag ${c}">${c==='frequent'?'Frequent':'Infrequent'}</span>`:'<span class="tag none">Not classed</span>';
+const dirText=m=>{if(!m)return '';const [x,y]=m;return x>0.5?'toward the right edge':x<-0.5?'toward the left edge':y>0.5?'toward the top edge':y<-0.5?'toward the bottom edge':''};
+function tabs(){
+  $('tabs').innerHTML=D.map((b,i)=>`<button role="tab" id="tab-${esc(b.id)}" aria-selected="${i===bi}" data-i="${i}">${esc(b.name)}<small>${b.size[0]} × ${b.size[1]} mm</small></button>`).join('');
+}
+function views(){
+  const b=D[bi];
+  $('views').innerHTML=b.views.map(v=>`<button aria-pressed="${v.side===view}" data-v="${v.side}">${v.side==='3d'?'3D':v.side==='top'?'Top':'Bottom'}</button>`).join('');
+}
+function geom(v,p){
+  const X=t=>v.side==='bottom'?v.x1-t*v.sx:v.x0+t*v.sx, Y=t=>v.y1-t*v.sy;
+  const xs=[X(p.bx[0]),X(p.bx[2])].sort((a,b)=>a-b), ys=[Y(p.bx[1]),Y(p.bx[3])].sort((a,b)=>a-b);
+  return {x:xs[0],y:ys[0],w:Math.max(4,xs[1]-xs[0]),h:Math.max(4,ys[1]-ys[0]),cx:X(p.c[0]),cy:Y(p.c[1]),flip:v.side==='bottom'?-1:1};
+}
+function figure(){
+  const b=D[bi],v=b.views.find(x=>x.side===view);
+  const img=$('img');img.src=v.src;img.width=v.w;img.height=v.h;
+  img.alt=`${b.name}, ${view==='3d'?'3D view':view+' view'}`;
+  const ov=$('ov');ov.setAttribute('viewBox',`0 0 ${v.w} ${v.h}`);
+  if(view==='3d'){ov.innerHTML='';return}
+  ov.innerHTML=b.parts.map((p,i)=>{const g=geom(v,p);
+    return `<rect class="hs${sel===i?' sel':''}" id="hs-${esc(b.id)}-${esc(p.r)}" data-i="${i}" x="${g.x.toFixed(1)}" y="${g.y.toFixed(1)}" width="${g.w.toFixed(1)}" height="${g.h.toFixed(1)}"><title>${esc(p.r)} ${esc(p.v)}</title></rect>`}).join('')+arrow(v);
+}
+function arrow(v){
+  if(sel==null)return '';const p=D[bi].parts[sel];if(!p.m)return '';
+  const g=geom(v,p),L=Math.max(g.w,g.h)*0.5+46,dx=p.m[0]*g.flip,dy=-p.m[1];
+  const sx=g.cx+dx*(Math.max(g.w,g.h)*0.5+6),sy=g.cy+dy*(Math.max(g.w,g.h)*0.5+6),ex=g.cx+dx*L,ey=g.cy+dy*L;
+  const px=-dy,py=dx;
+  return `<path class="arr" d="M${sx},${sy} L${ex},${ey} M${ex-dx*14+px*9},${ey-dy*14+py*9} L${ex},${ey} L${ex-dx*14-px*9},${ey-dy*14-py*9}"/>`;
+}
+function card(){
+  const b=D[bi];
+  if(sel==null){$('card').innerHTML='<p class="empty">Select a part to see its details.</p>';return}
+  const p=b.parts[sel];
+  $('card').innerHTML=`<h3 id="card-${esc(b.id)}-${esc(p.r)}">${esc(p.r)}</h3><p class="v">${esc(p.v)||'&nbsp;'}</p><dl>
+  <dt>Board</dt><dd>${esc(b.name)}</dd><dt>Service</dt><dd>${tag(p.cls)}${p.why?' '+esc(p.why):''}</dd>
+  <dt>Footprint</dt><dd>${esc(p.fp)}</dd><dt>Centre</dt><dd>${p.c[0]} , ${p.c[1]} mm</dd>
+  <dt>Outline</dt><dd>${(p.bx[2]-p.bx[0]).toFixed(1)} × ${(p.bx[3]-p.bx[1]).toFixed(1)} mm${p.h!=null?', '+esc(p.h)+' mm tall':''}</dd>
+  ${p.m?`<dt>Plug</dt><dd>pulls out ${dirText(p.m)} in the top view</dd>`:''}
+  ${p.pop==='0'?'<dt>Fitted</dt><dd>not populated</dd>':''}</dl>`;
+}
+function rows(){
+  const b=D[bi],qq=q.toLowerCase();
+  const list=b.parts.map((p,i)=>[p,i]).filter(([p])=>(filt==='all'||(filt==='conn'?isConn(p):p.cls===filt))&&(!qq||(p.r+' '+p.v+' '+p.fp).toLowerCase().includes(qq)));
+  $('rows').innerHTML=list.map(([p,i])=>`<tr class="row${sel===i?' sel':''}" id="row-${esc(b.id)}-${esc(p.r)}" data-i="${i}" tabindex="0"><td class="ref">${esc(p.r)}</td><td class="val">${esc(p.v)}</td><td>${p.cls?tag(p.cls):''}</td></tr>`).join('')||'<tr><td colspan="3" class="val">No parts match.</td></tr>';
+  $('count').textContent=`${list.length} of ${b.parts.length} listed parts shown (${b.nparts} parts on the board)`;
+}
+function head(){
+  const b=D[bi];$('bname').textContent=b.name;$('bnote').textContent=b.note;
+  $('caveat').textContent=`3D models exist for ${b.nmod} of ${b.nfp} footprints; the rest, including XT30/XT60 plugs and fuse holders, show as bare pads.`;
+}
+function render(){tabs();views();head();figure();card();rows()}
+function pick(i,scroll){
+  sel=(sel===i)?null:i;figure();card();rows();
+  if(scroll&&sel!=null){const r=document.querySelector('tr.row.sel');r&&r.scrollIntoView({block:'nearest'})}
+}
+function route(){
+  const h=location.hash.slice(1),i=D.findIndex(b=>b.id===h);
+  if(i>=0&&i!==bi){bi=i;sel=null}render();
+}
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;bi=+t.dataset.i;sel=null;view='top';try{history.replaceState(null,'','#'+D[bi].id)}catch(_){location.hash=D[bi].id}render()});
+$('views').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;view=t.dataset.v;views();figure()});
+$('ov').addEventListener('click',e=>{const r=e.target.closest('rect');if(r)pick(+r.dataset.i,true)});
+$('rows').addEventListener('click',e=>{const r=e.target.closest('tr.row');if(r)pick(+r.dataset.i,false)});
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('tr.row');if(r){e.preventDefault();pick(+r.dataset.i,false)}}});
+$('q').addEventListener('input',e=>{q=e.target.value;rows()});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filt=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));rows()}));
+$('showall').addEventListener('change',e=>$('fig').classList.toggle('showall',e.target.checked));
+addEventListener('hashchange',route);
+fetch('boards.json').then(r=>r.json()).then(d=>{D=d;const h=location.hash.slice(1),i=D.findIndex(b=>b.id===h);if(i>=0)bi=i;render()})
+ .catch(()=>{$('bname').textContent='The board data did not load.'});
+}
+</script>
+</body></html>
