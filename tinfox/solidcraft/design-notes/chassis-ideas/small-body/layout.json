@@ -1,0 +1,490 @@
+{
+ "params": {
+  "frame_in_x": {
+   "value": 160.8,
+   "kind": "hard",
+   "basis": "end-frame inner face, DL 56.7"
+  },
+  "frame_out_x": {
+   "value": 173.8,
+   "kind": "hard",
+   "basis": "end-frame outer face"
+  },
+  "frame_z": {
+   "value": [
+    -46.0,
+    49.25
+   ],
+   "kind": "hard",
+   "basis": "end-frame bottom and top (params frame_z0/z1)"
+  },
+  "can_x0": {
+   "value": 121.25,
+   "kind": "hard",
+   "basis": "roll-motor can inboard end (gen_v10 CAPX)"
+  },
+  "can_r": {
+   "value": 45.2,
+   "kind": "hard",
+   "basis": "roll housing barrel radius about the roll axis (params barrel_r)"
+  },
+  "roll_y": {
+   "value": 68.0,
+   "kind": "hard",
+   "basis": "roll axes"
+  },
+  "deck_z": {
+   "value": [
+    49.25,
+    52.42
+   ],
+   "kind": "hard",
+   "basis": "pack bridge under the packs (frame top + plate)"
+  },
+  "pack": {
+   "value": [
+    -190.95,
+    -56.35,
+    11.0,
+    97.4,
+    51.9,
+    140.8
+   ],
+   "kind": "hard",
+   "basis": "two M18 FORGE 8.0 packs, x0 x1 |y|0 |y|1 z0 z1"
+  },
+  "pack_slide": {
+   "value": 58.0,
+   "kind": "hard",
+   "basis": "rail travel to free a pack: latch wall to head stop 57.3 (M18-DIMENSIONS) + 0.7"
+  },
+  "camera": {
+   "value": [
+    168.5,
+    186.5,
+    42.5,
+    -71.8,
+    -47.8
+   ],
+   "kind": "hard",
+   "basis": "stereo camera reserve x0 x1 |y| z0 z1 (view-derived)"
+  },
+  "pdn2_L": {
+   "value": 100.0,
+   "kind": "param",
+   "basis": "PDN2 length along x; board being shrunk now; try 90 and 121"
+  },
+  "pdn2_H": {
+   "value": 76.0,
+   "kind": "hard",
+   "basis": "PDN2 height standing up, board plus parts on its edge"
+  },
+  "pdn2_D": {
+   "value": 41.0,
+   "kind": "hard",
+   "basis": "PDN2 depth across y: 20.5 component side + 1.6 PCB + 19 back-plate fins"
+  },
+  "core": {
+   "value": [
+    116.0,
+    130.0,
+    20.5,
+    1.6,
+    6.0,
+    1.6,
+    25.0
+   ],
+   "kind": "hard",
+   "basis": "PDN core: x, y, face-down parts, PCB, standoff gap, plate, top sink (58 x 61 patch)"
+  },
+  "core_sink": {
+   "value": [
+    31.0,
+    89.0,
+    -21.0,
+    40.0
+   ],
+   "kind": "hard",
+   "basis": "core sink patch: core-local x from rear edge, y (layout_compact)"
+  },
+  "logic": {
+   "value": [
+    112.0,
+    110.0,
+    15.5,
+    1.6,
+    12.5,
+    19.0
+   ],
+   "kind": "hard",
+   "basis": "logic: x, y, under-sink, PCB, usual part height, tallest part (Jetson fuse holder)"
+  },
+  "opi": {
+   "value": [
+    65.0,
+    32.0,
+    15.0,
+    1.2,
+    8.5,
+    16.85
+   ],
+   "kind": "hard",
+   "basis": "Orange Pi: x, y, cooler, PCB, header, header pull"
+  },
+  "brk": {
+   "value": [
+    25.0,
+    93.0,
+    76.0
+   ],
+   "kind": "hard",
+   "basis": "end breakout zone: x deep, y wide, z tall (91 x 74 PCB on edge)"
+  },
+  "fan": {
+   "value": [
+    60.0,
+    25.0
+   ],
+   "kind": "hard",
+   "basis": "NF-A6x25 PWM baseline: frame and depth"
+  },
+  "skin": {
+   "value": 2.4,
+   "kind": "soft",
+   "basis": "printed wall"
+  },
+  "panel": {
+   "value": 3.175,
+   "kind": "soft",
+   "basis": "belly panel 1/8 in"
+  },
+  "gap": {
+   "value": 1.5,
+   "kind": "soft",
+   "basis": "board-to-skin and board-to-board air"
+  },
+  "dado": {
+   "value": 9.725,
+   "kind": "hard",
+   "basis": "flush T-track dado depth (19.05 x 9.525 track + 0.2)"
+  },
+  "track_boss": {
+   "value": 3.0,
+   "kind": "soft",
+   "basis": "track screw tip and boss below the dado skin"
+  },
+  "track_y": {
+   "value": 32.0,
+   "kind": "soft",
+   "basis": "T-track centre lines; owner wants flush track on a flat top"
+  },
+  "track_x": {
+   "value": [
+    -49.0,
+    110.0
+   ],
+   "kind": "soft",
+   "basis": "track run ahead of the packs, behind the C1 land"
+  },
+  "roof": {
+   "value": 76.0,
+   "kind": "soft-from-hard",
+   "basis": "roof the L2 head allows with no rise (owner: no saddle): collar top 74 just under it; the brow under a 76 roof keeps 9.45 from the leg sweep, so the roof could drop about 4"
+  },
+  "shell_x": {
+   "value": 119.0,
+   "kind": "hard",
+   "basis": "lower shell ends 2.25 inboard of the roll cans"
+  },
+  "upper_z0": {
+   "value": 47.0,
+   "kind": "hard",
+   "basis": "underside of the parts of the shell that pass over the cans (can top 45.2)"
+  },
+  "L2_seat": {
+   "value": [
+    314.0,
+    0.0,
+    32.0
+   ],
+   "kind": "hard-limited",
+   "basis": "L2 base, 15 deg down; x is the closest the flat-backed collar clears the front thigh at full forward swing (313.6 -> 5.43 >= 5.25, headtest2); was (322, 0, 42)"
+  },
+  "C1_seat": {
+   "value": [
+    145.0,
+    -42.0
+   ],
+   "kind": "soft",
+   "basis": "C1 land on the right shoulder, level, on the roof"
+  }
+ },
+ "derived": {
+  "under_track": 60.87500000000001,
+  "roof_in": 73.6,
+  "belly_in": -47.324999999999996,
+  "floor": -50.49999999999999,
+  "height": 126.5,
+  "half_in": 67.0,
+  "half_out": 69.4,
+  "width": 138.8,
+  "core_pcb": [
+   -25.324999999999996,
+   -23.724999999999994
+  ],
+  "plate_top": -16.124999999999993,
+  "pdn2": [
+   -55.0,
+   45.0
+  ],
+  "logic_pcb": [
+   46.775000000000006,
+   48.37500000000001
+  ],
+  "logic_tall_top": 67.375,
+  "opi_pull_top": 43.825,
+  "z_c0": -45.824999999999996
+ },
+ "boxes": [
+  {
+   "n": "EndFrame-1",
+   "kind": "frame",
+   "a": [
+    -173.8,
+    -97.0,
+    -46.0
+   ],
+   "b": [
+    -160.8,
+    97.0,
+    49.25
+   ],
+   "note": ""
+  },
+  {
+   "n": "EndFrame+1",
+   "kind": "frame",
+   "a": [
+    160.8,
+    -97.0,
+    -46.0
+   ],
+   "b": [
+    173.8,
+    97.0,
+    49.25
+   ],
+   "note": ""
+  },
+  {
+   "n": "PackBridge",
+   "kind": "deck",
+   "a": [
+    -173.8,
+    -97.0,
+    49.25
+   ],
+   "b": [
+    -56.35,
+    97.0,
+    52.42
+   ],
+   "note": ""
+  },
+  {
+   "n": "Pack-1",
+   "kind": "pack",
+   "a": [
+    -190.95,
+    -97.4,
+    51.9
+   ],
+   "b": [
+    -56.35,
+    -11.0,
+    140.8
+   ],
+   "note": ""
+  },
+  {
+   "n": "Pack+1",
+   "kind": "pack",
+   "a": [
+    -190.95,
+    11.0,
+    51.9
+   ],
+   "b": [
+    -56.35,
+    97.4,
+    140.8
+   ],
+   "note": ""
+  },
+  {
+   "n": "PDN core",
+   "kind": "board",
+   "a": [
+    -58.0,
+    -65.0,
+    -45.824999999999996
+   ],
+   "b": [
+    58.0,
+    65.0,
+    -16.124999999999993
+   ],
+   "note": "face-down parts, PCB, plate"
+  },
+  {
+   "n": "Core sink",
+   "kind": "sink",
+   "a": [
+    -27.0,
+    -21.0,
+    -23.724999999999994
+   ],
+   "b": [
+    31.0,
+    40.0,
+    1.2750000000000057
+   ],
+   "note": ""
+  },
+  {
+   "n": "PDN2",
+   "kind": "board",
+   "a": [
+    -55.0,
+    -66.0,
+    -15.124999999999993
+   ],
+   "b": [
+    45.0,
+    -25.0,
+    60.87500000000001
+   ],
+   "note": "upright; fins outboard (duct to the exhaust), components and plugs inboard"
+  },
+  {
+   "n": "Logic",
+   "kind": "board",
+   "a": [
+    47.0,
+    -55.0,
+    46.775000000000006
+   ],
+   "b": [
+    159.0,
+    55.0,
+    60.87500000000001
+   ],
+   "note": "PCB and top parts; plugs on top"
+  },
+  {
+   "n": "Logic sink",
+   "kind": "sink",
+   "a": [
+    54.5,
+    -43.5,
+    31.275000000000006
+   ],
+   "b": [
+    93.0,
+    -2.0,
+    46.775000000000006
+   ],
+   "note": ""
+  },
+  {
+   "n": "Rear breakout",
+   "kind": "board",
+   "a": [
+    -115.0,
+    -40.0,
+    -45.824999999999996
+   ],
+   "b": [
+    -90.0,
+    53.0,
+    30.175000000000004
+   ],
+   "note": "faces +x"
+  },
+  {
+   "n": "Front breakout",
+   "kind": "board",
+   "a": [
+    90.0,
+    -53.0,
+    -45.824999999999996
+   ],
+   "b": [
+    115.0,
+    40.0,
+    30.175000000000004
+   ],
+   "note": "faces -x"
+  },
+  {
+   "n": "Orange Pi",
+   "kind": "board",
+   "a": [
+    -50.0,
+    22.0,
+    2.2750000000000057
+   ],
+   "b": [
+    15.0,
+    54.0,
+    26.975000000000005
+   ],
+   "note": "own cooler fan"
+  },
+  {
+   "n": "Inlet fan",
+   "kind": "fan",
+   "a": [
+    47.0,
+    42.0,
+    -14.224999999999994
+   ],
+   "b": [
+    107.0,
+    67.0,
+    45.775000000000006
+   ],
+   "note": "filtered, blows in"
+  },
+  {
+   "n": "Exhaust fan",
+   "kind": "fan",
+   "a": [
+    -119.0,
+    -67.0,
+    -16.124999999999993
+   ],
+   "b": [
+    -59.0,
+    -42.0,
+    43.87500000000001
+   ],
+   "note": "pulls the PDN2 fin channel"
+  },
+  {
+   "n": "Stereo camera",
+   "kind": "camera",
+   "a": [
+    168.5,
+    -42.5,
+    -71.8
+   ],
+   "b": [
+    186.5,
+    42.5,
+    -47.8
+   ],
+   "note": ""
+  }
+ ]
+}
