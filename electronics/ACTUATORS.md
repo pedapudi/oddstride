@@ -12,7 +12,7 @@ Checked 2026-12-03. Numbers come from the maker's files unless marked **ESTIMATE
 1. The maker gives **no battery-side current under load, no input capacitance, no inrush, no fuse size and no cable size** for any of the four motors.
 2. Early RS02 and RS03 motors have a **240 Ω resistor across CAN**. Later ones do not. RS04 and RS06: not stated. This changes our termination (section 11).
 3. Current firmware trips **as soon as it sees 60 V**. Before that it may have been slower. A motor gives energy back to the bus when it slows down, and no built-in brake is mentioned.
-4. The motor plug is an XT30 on all four models: 15 A to 20 A. Peak torque may need far more. We can now give a range instead of only a lowest value: the battery-side current of one motor should stay under about **0.87 × its phase current in Apk** (section 10, our arithmetic).
+4. The motor plug is an XT30 on all four models: 15 A to 20 A. The battery-side current of one motor stays under about **0.87 × its phase current in Apk** (section 10, our arithmetic). One XT30 board port per motor carries RS02, RS03 and RS06 within its rating, and RS04 peaks within its short-time rating; RS04 at rated torque and top speed is above the 15 A continuous figure (section 11, "Current at one motor port").
 5. **Software can cap phase current**, and so cap battery current (section 8). The limit has gaps, so it does not replace a fuse.
 6. 5 Mbps CAN is a separate motor manual. **We do not know which version our motors are.**
 7. The maker's own files disagree on voltage range (24-60 or 15-60 V), RS02 torque (6 or 7), RS03 torque (20 or 21), and mass. The CAN and CAN-FD manuals also give **different speed curves** (section 4).
@@ -339,7 +339,7 @@ How to read it:
 ## 11. What this means for our boards (facts only)
 
 1. **240 Ω motors change the termination plan.** Our bus of 120 Ω line has a 77.6 Ω board end and a 240 Ω far plug, together 58.6 Ω. Motors with a 240 Ω resistor add to it: one gives 47 Ω, two 39 Ω, three 34 Ω. The chip's rated load is 45 to 65 Ω. Two or three of those motors on one bus are outside it. RS02 and RS03: read `can_status` first. RS04 and RS06: not stated.
-2. **Plugs.** The motor plug is XT30 for all four, 15 A continuous on our own connector's sheet. The RS04 estimate at peak torque is 45 A or more (up to 78 A) for a few seconds. No maker statement says an XT30 motor plug may carry that. At rated torque and top speed, RS02, RS06 and RS03 stay under 15 A, but RS04 needs 18 to 23 A.
+2. **Plugs.** The motor plug is XT30 for all four, 15 A continuous and 30 A for 1 minute on our board connector's sheet. RS02, RS03 and RS06 stay under 15 A at rated torque and top speed. RS04 needs about 21 A there, and about 54 A for up to 10 s at peak torque. The check of each case is under "Current at one motor port" below.
 3. **Motors trip at 60 V at once** on current firmware. The board's overvoltage cutoff (about 61 to 65 V, per our review) is above that. A 14S pack at 58.8 V leaves 1.2 V.
 4. **The motor gives energy back in damping mode and quick stop, and has no stated brake.** The maker's bleeder turns on at 53.5 V in 48 V mode (30 A continuous). Our brake turns on at a voltage tied to the battery (pdn/CHANGES.md:188).
 5. **Precharge.** The maker states no capacitance, so the 0.4 and 4 mF in our precharge simulation are unproven. On firmware before the fix in section 5, a slow rise in supply voltage could make the first enable fail.
@@ -349,6 +349,61 @@ How to read it:
 9. **Phase amps are not board amps.** For a board fuse, use section 10, then measure.
 10. **A software cap can help, not replace a fuse.** To keep one motor's battery current under 15 A, hold phase current under about 17 Apk (0.87 × 17.3 = 15). That is below rated current on RS04 (27 Apk). Check that the mode you use obeys the limit.
 11. **Braking sends the same size of current back.** While the driver controls the current, the 0.87 rule also limits what one motor can push into the bus. It does not cover a motor spun so fast that its own voltage is above the bus (section 6).
+
+### Current at one motor port (2026-12-06)
+
+Each XT30 outlet on the leg breakout feeds one motor. This subsection compares the current of one motor with the ratings of the board-mount plug, using the margin rule D3 in `DECISIONS.md`: the analysed worst-case current against the maker's rating, with 10 to 20 % margin.
+
+**Maker data used.** The RS04 manuals and the RS series spec sheet give phase currents only: 27 Apk rated and 90 Apk maximum, each ±10 %. They also give the torque constant (2.1 N·m per Arms), the line resistance (0.16 Ω ±10 %), the 48 V speed at 120 N·m (95 rpm), and the time allowed at overload (120 N·m for 3 s in the manual or 10 s in the spec sheet; 110 N·m for 10 s in the manual). No maker document gives battery current, fuse size or plug current (sources: section 2; M04 p7-9, S p23-24).
+
+**Battery current of one motor.** Battery power is shaft power plus winding loss, 1.5 × Irms² × R_line, with Irms = torque / torque constant, the windings at 145 °C and the higher of 36 V and 42 V (section 10, "Peak current from the line resistance"). Driver, iron and gear losses are left out. The board files multiply each value by 1.1 for the maker's ±10 % tolerance (`pdn/motor_inputs.csv`).
+
+| Motor | Rated torque at top speed, A | With 1.1 tolerance, A | Peak torque, A | With 1.1 tolerance, A | Time allowed at peak torque |
+|---|---|---|---|---|---|
+| RS02 | 5.5 | 6.1 | 13.3 | 14.6 | 9 to 10 s at 17 N·m |
+| RS03 | 9.8 | 10.8 | 28.1 | 30.9 | 13 s at 60 N·m |
+| RS06 | 11.3 | 12.4 | 33.1 | 36.4 | 4 to 5 s at 36 N·m |
+| RS04 | 19.2 | 21.1 | 48.8 | 53.7 | 3 s (manual) or 10 s (spec sheet) at 120 N·m |
+
+The RS04 peak row is a ceiling: the motor's own peak torque, held for the longest time either maker document allows, with hot windings. Decision D42 requires the board parts to carry it. Walking draws far less: D79 sets the main path of a load robot at 60 A continuous for all twelve motors. For comparison, the maker's own power distribution board rates each motor branch at 20 A, 40 A peak, with an 80 A software trip after 30 ms (`EN_Power_supply_board_instructionsV1.3`, section 3, items 4 and 5).
+
+**Plug ratings.** Board-mount parts carry less than the cable-mount ratings usually quoted for the same family.
+
+| Plug | Continuous | Short time | Source | Status |
+|---|---|---|---|---|
+| XT30PW and XT30PW(2+2), board mount (our outlets) | 15 A | 30 A for 1 minute | Amass drawing for the fitted parts (LCSC C2913282, C431092, C19268030) | read from the drawing |
+| XT30PW(2+2), catalogue | 20 A maximum, 16 AWG, rise under 85 °C | not given | Amass catalogue | read |
+| XT30APW, the plug on the RS03 and RS04 motor | 20 A maximum, rise under 85 °C | not given | Amass catalogue | read |
+| XT60PW, board mount | 30 A | not read | JLC listing of XT60PW-F | listing only; `pdn/CHANGES.md` records 35 A from an earlier sheet reading |
+| XT90PW, board mount | 30 A | 60 A pulse | JLC listing (C3040689, C3040690); one retailer page | listing only |
+| XT90 and XT90H, cable mount | 40 to 45 A | 90 A | Amass classic data as quoted by retailers | not read on a maker sheet |
+
+**Continuous check.**
+- RS02: 6.1 A against 15 A, 2.5 times. RS03: 10.8 A, 1.4 times. RS06: 12.4 A, 1.2 times. All pass D3.
+- RS04: 21.1 A against 15 A, 0.71 of the margin D3 needs. Contact heat goes with current squared, so the plug would run at about twice the temperature rise the drawing allows. Against the catalogue's 20 A it is 1.05 times over. The maker fits an XT30APW on the RS04's own lead, rated 20 A in the same catalogue, so the motor's own plug carries this current too.
+
+**Burst check.** The plug and its wires heat with a thermal time constant τ. The drawing's two ratings fix τ if both end at the same temperature rise ΔT: 15 A forever gives ΔT, and 30 A for 60 s gives (30/15)² × (1 − e^(−60/τ)) × ΔT = ΔT, so τ = 60 / ln(4/3) ≈ 209 s. A burst of current I for t seconds, starting from a steady current I0, stays within ΔT when
+
+(I0/15)² + ((I/15)² − (I0/15)²) × (1 − e^(−t/τ)) ≤ 1.
+
+For a 10 s burst (1 − e^(−10/209) = 0.047):
+
+| Steady current before the burst | Largest 10 s burst that stays within the rated rise |
+|---|---|
+| 0 A | 69 A |
+| 6 A | 64 A |
+| 10 A | 52.6 A |
+| 15 A | 15 A (no headroom) |
+
+RS04's 53.7 A for 10 s fits when the motor was drawing less than about 9.7 A before the burst. A 3 s burst after 10 A steady may reach 94 A. Confidence is moderate: the model has one time constant, and the reading that both drawing ratings end at the same rise is our assumption; the drawing does not state it.
+
+**Result.**
+- XT30 outlets suit RS02, RS03 and RS06 at every current the motors can draw.
+- For RS04, peak bursts fit the plug's short-time rating unless they follow long running near 15 A or more. Rated torque at top speed held for minutes (21.1 A) exceeds the drawing's continuous rating and roughly matches the catalogue rating.
+- Open bench test: plug temperature at 21 A steady, and at 54 A for 10 s after 10 A steady, on the board XT30(2+2) with 12 AWG wire (`pdn/CHANGES.md`, RS04 rows).
+- The outlet fuse, not the plug, sets the RS04 limit first: the 40 A blade carries 53.7 A at 134 % of its rating, where the Littelfuse TAC sheet promises nothing (P16, D68).
+
+**Breakout link current.** Each breakout board feeds six motors (D77). Tinfox carries twelve RS02, so one breakout carries at most 6 × 6.05 = 36.3 A, with every motor at rated torque and top speed. Load robots carry 30 A continuous per breakout (half of D79's 60 A main path) and 50 A for 10 s. A board-mount XT90 (30 A) does not cover either ceiling. A cable-mount XT90 in the link harness, with the board keeping its M5 posts, would cover both if its 45 A rating is confirmed on the maker's sheet (open).
 
 ## 12. Conflicts with our files
 
