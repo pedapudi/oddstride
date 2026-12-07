@@ -1,0 +1,39 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "StereoCamera"
+  ],
+  "material": "Envelope",
+  "process": "Purchased",
+  "setups": "stereo camera reserve 85 x 24 x 18"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(e_cam_x0 + e_cam_l - 0.2 mm) - (e_cam_x0 + 0.2 mm)",
+    "width": "(e_cam_hy - 0.2 mm) - (-e_cam_hy + 0.2 mm)",
+    "height": "(e_cam_z1) - (e_cam_z0 + 0.2 mm)",
+    "corner": [
+     "e_cam_x0 + 0.2 mm",
+     "-e_cam_hy + 0.2 mm",
+     "e_cam_z0 + 0.2 mm"
+    ],
+    "operation": "new",
+    "name": "CamX",
+    "body_name": "StereoCamera"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "StereoCamera"
+    ],
+    "color": "#16181a"
+   }
+  }
+ ]
+}

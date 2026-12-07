@@ -203,6 +203,14 @@ def group_shin(s):
 
 
 FRAME_LAYOUT = json.loads((ROOT / "frames" / f"{FRAME}.json").read_text())
+# A frame file may carry its own parameter block ("params_recipe", parameters.add commands) and move the
+# hips along X ("hip_px", an expression over it); frame E uses this for its longer wheelbase. Leg parts are
+# modeled in the leg frame and are unchanged.
+if FRAME_LAYOUT.get("hip_px"):
+    _env = dict(P)
+    for _c in json.loads((ROOT / FRAME_LAYOUT.get("params_recipe", "")).read_text())["commands"] if FRAME_LAYOUT.get("params_recipe") else []:
+        _env[_c["params"]["name"]] = tinfox_params.evaluate(_c["params"]["expression"], _env)
+    P["hip_px"] = tinfox_params.evaluate(FRAME_LAYOUT["hip_px"], _env)
 # Lite uses the standard rigid actuator envelopes. The harness check uses
 # the full vendor solids and the per-corner mounting registers below.
 INSTALLED_ACTUATORS = FRAME_LAYOUT.get("actuators") if not LITE else None

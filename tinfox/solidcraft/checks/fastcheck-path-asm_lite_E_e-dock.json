@@ -1,0 +1,286 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": "fdf72f1e3012db5a90fb305aafa571a1e288b33be2a071913f1c53ca78a37777",
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_E_e/tinfox.sc",
+ "assembly_sha256": "b6d69f1b80b22ab6aa7eac0fc21daa1cc93ca7897e5316ecb426689ecd5f6492",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/b6d69f1b80b22ab6-chord0.05",
+ "bodies": 103,
+ "triangles": 2170634,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 21.22,
+   "stl": 33.11,
+   "holes": 20.39,
+   "convert": 2.04,
+   "total": 76.76
+  },
+  "load_and_bvh": 3.87,
+  "check": 0.63
+ },
+ "utc": "2026-12-07T09:54:09Z",
+ "check": "path",
+ "pose": "saved",
+ "moved": "0,0,0;0,0,120",
+ "moving": [
+  "Body:1"
+ ],
+ "moving_bodies": 1,
+ "obstacles": 94,
+ "skipped": [
+  "Pack",
+  "Pack (PackRight:2)",
+  "Release-1",
+  "Release-1 (PackRight:2)",
+  "Release1",
+  "Release1 (PackRight:2)",
+  "RubberBase",
+  "RubberBase (PackRight:2)"
+ ],
+ "steps": 241,
+ "margin_mm": 5.0,
+ "overlapping_pairs": 0,
+ "touching_pairs": 2,
+ "min_clear_mm": 0.325,
+ "pairs": [
+  {
+   "moving": "Dock",
+   "obstacle": "Tub",
+   "min_clear_mm": 0.325,
+   "at": [
+    0.0,
+    0.0,
+    3.5
+   ],
+   "points": [
+    [
+     -56.35,
+     -69.43,
+     55.925
+    ],
+    [
+     -56.35,
+     -69.43,
+     55.6
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     3.0
+    ],
+    7
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "Deck",
+   "min_clear_mm": 0.5,
+   "at": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "points": [
+    [
+     -146.313,
+     -69.4,
+     52.925
+    ],
+    [
+     -146.313,
+     -69.4,
+     52.425
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    1
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "Lid",
+   "min_clear_mm": 0.8,
+   "at": [
+    0.0,
+    0.0,
+    16.5
+   ],
+   "points": [
+    [
+     -56.35,
+     -13.362,
+     68.925
+    ],
+    [
+     -55.55,
+     -13.362,
+     68.925
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "EndFrame (2)",
+   "min_clear_mm": 3.175,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -170.01,
+     -14.921,
+     52.425
+    ],
+    [
+     -170.01,
+     -14.921,
+     49.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "Pdn2Booster",
+   "min_clear_mm": 3.425,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -87.0,
+     -60.108,
+     52.425
+    ],
+    [
+     -87.0,
+     -60.108,
+     49.0
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "RS06 (10)",
+   "min_clear_mm": 3.655,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -160.0,
+     -111.992,
+     18.32
+    ],
+    [
+     -160.0,
+     -108.616,
+     16.919
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "RS06 (7)",
+   "min_clear_mm": 3.6551,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -160.0,
+     112.059,
+     18.157
+    ],
+    [
+     -160.0,
+     108.683,
+     16.756
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "PDN2",
+   "min_clear_mm": 4.2573,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -56.35,
+     -65.836,
+     52.425
+    ],
+    [
+     -54.0,
+     -65.836,
+     48.875
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  }
+ ],
+ "secs": 0.63
+}

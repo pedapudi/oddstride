@@ -1,0 +1,138 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "TTrack"
+  ],
+  "material": "Purchased: 3/4 x 3/8 aluminium T-track, 1/4-20 slot",
+  "process": "Cut to length",
+  "setups": "reference envelope; placed at y +-e_trk_y"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_roof - e_trk_h",
+    "name": "TrackPlan"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "e_trk_x0 + 0.2 mm",
+     "-e_trk_w/2"
+    ],
+    "p1": [
+     "e_trk_x1 - 0.2 mm",
+     "e_trk_w/2"
+    ],
+    "radius": "0.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "TrackPlan",
+    "distance": "e_trk_h",
+    "operation": "new",
+    "body_name": "TTrack",
+    "name": "Bar"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_roof - 6.35 mm",
+    "name": "SlotPlan"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "e_trk_x0 - 1 mm",
+     "-6.4 mm"
+    ],
+    "p1": [
+     "e_trk_x1 + 1 mm",
+     "6.4 mm"
+    ],
+    "radius": "0.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SlotPlan",
+    "distance": "4 mm",
+    "operation": "cut",
+    "name": "TSlotBelow"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_roof - 2.4 mm",
+    "name": "MouthPlan"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "e_trk_x0 - 1 mm",
+     "-3.6 mm"
+    ],
+    "p1": [
+     "e_trk_x1 + 1 mm",
+     "3.6 mm"
+    ],
+    "radius": "0.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "MouthPlan",
+    "distance": "3 mm",
+    "operation": "cut",
+    "name": "Mouth"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "TTrack"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "TTrack"
+    ],
+    "color": "#3b3f43"
+   }
+  }
+ ]
+}

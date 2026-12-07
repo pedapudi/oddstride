@@ -1,0 +1,835 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "EndFrame"
+  ],
+  "material": "6061-T6",
+  "process": "3-axis CNC from 13 plate",
+  "setups": "+X: profile through-cut (2D, R3 inside corners), stop-bar faces and pockets, hip sleeve counterbores and M4 taps, brow M4 taps; +Z: top taps; -Z: floor taps",
+  "note": "front copy: post for the spine and brow; rear copy: deck land (placed turned 180 deg about Z)"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "e_fi",
+    "name": "FrameProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-30 mm",
+      "-34 mm - 3 mm"
+     ],
+     [
+      "-30 mm",
+      "e_belly_in"
+     ],
+     [
+      "30 mm",
+      "e_belly_in"
+     ],
+     [
+      "30 mm",
+      "-34 mm - 3 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "30 mm + 3 mm",
+     "-34 mm - 3 mm"
+    ],
+    "start": "l3.end",
+    "end": [
+     "30 mm + 3 mm",
+     "-34 mm"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "(roll_y - sqrt(frame_window_r^2 - 34^2))",
+      "-34 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "roll_y",
+     "0 mm"
+    ],
+    "start": "l4.end",
+    "end": [
+     "46 mm",
+     "sqrt(frame_window_r^2 - (roll_y - 46 mm)^2)"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a2.end",
+     [
+      "46 mm",
+      "e_ef_top"
+     ],
+     [
+      "e_post_hy + 3 mm",
+      "e_ef_top"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "e_post_hy + 3 mm",
+     "e_ef_top + 3 mm"
+    ],
+    "start": "l6.end",
+    "end": [
+     "e_post_hy",
+     "e_ef_top + 3 mm"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a3.end",
+     [
+      "e_post_hy",
+      "e_spine_z0"
+     ],
+     [
+      "-e_post_hy",
+      "e_spine_z0"
+     ],
+     [
+      "-e_post_hy",
+      "e_ef_top + 3 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-e_post_hy - 3 mm",
+     "e_ef_top + 3 mm"
+    ],
+    "start": "l9.end",
+    "end": [
+     "-e_post_hy - 3 mm",
+     "e_ef_top"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a4.end",
+     [
+      "-46 mm",
+      "e_ef_top"
+     ],
+     [
+      "-46 mm",
+      "sqrt(frame_window_r^2 - (roll_y - 46 mm)^2)"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-roll_y",
+     "0 mm"
+    ],
+    "start": "l11.end",
+    "end": [
+     "-(roll_y - sqrt(frame_window_r^2 - 34^2))",
+     "-34 mm"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a5.end",
+     [
+      "-30 mm - 3 mm",
+      "-34 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-30 mm - 3 mm",
+     "-34 mm - 3 mm"
+    ],
+    "start": "l12.end",
+    "end": "l1.start",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "FrameProfile",
+    "distance": "frame_t",
+    "operation": "new",
+    "body_name": "EndFrame",
+    "name": "Plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_stop_b",
+    "expression": "10 deg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_stop_r",
+    "expression": "barrel_r + 2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_stop_x0",
+    "expression": "e_fo + 20.05 mm",
+    "comment": "housing ear-to-crown corner + leg-swap pull + 1.2 (chassis D 165.5)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_stop_x1",
+    "expression": "e_fo + 31.45 mm",
+    "comment": "1 mm short of the cup's -X extreme (chassis D 176.9)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_web_hy",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_bar_ye",
+    "expression": "roll_y - ef_stop_r*cos(ef_stop_b)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_bar_ze",
+    "expression": "ef_stop_r*sin(ef_stop_b)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ef_bar_zc",
+    "expression": "roll_y*tan(ef_stop_b)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "e_fo - 1 mm",
+    "name": "StopBarProfile"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "ef_bar_ye",
+     "ef_bar_ze"
+    ],
+    "end": [
+     "ef_bar_ye",
+     "-ef_bar_ze"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ef_bar_ye",
+      "-ef_bar_ze"
+     ],
+     [
+      "0 mm",
+      "-ef_bar_zc"
+     ],
+     [
+      "-ef_bar_ye",
+      "-ef_bar_ze"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "-ef_bar_ye",
+     "-ef_bar_ze"
+    ],
+    "end": [
+     "-ef_bar_ye",
+     "ef_bar_ze"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-ef_bar_ye",
+      "ef_bar_ze"
+     ],
+     [
+      "0 mm",
+      "ef_bar_zc"
+     ],
+     [
+      "ef_bar_ye",
+      "ef_bar_ze"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopBarProfile",
+    "distance": "ef_stop_x1 - e_fo + 1 mm",
+    "operation": "new",
+    "body_name": "StopBar",
+    "name": "StopBarBlank"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "-ef_bar_zc - 2 mm",
+    "name": "StopBarPlan"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "e_fo - 2 mm",
+      "-ef_web_hy"
+     ],
+     [
+      "ef_stop_x0 - 3 mm",
+      "-ef_web_hy"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "ef_stop_x0 - 3 mm",
+     "-ef_web_hy - 3 mm"
+    ],
+    "start": [
+     "ef_stop_x0 - 3 mm",
+     "-ef_web_hy"
+    ],
+    "end": [
+     "ef_stop_x0",
+     "-ef_web_hy - 3 mm"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ef_stop_x0",
+      "-ef_web_hy - 3 mm"
+     ],
+     [
+      "ef_stop_x0",
+      "-roll_y"
+     ],
+     [
+      "ef_stop_x1 + 2 mm",
+      "-roll_y"
+     ],
+     [
+      "ef_stop_x1 + 2 mm",
+      "roll_y"
+     ],
+     [
+      "ef_stop_x0",
+      "roll_y"
+     ],
+     [
+      "ef_stop_x0",
+      "ef_web_hy + 3 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "ef_stop_x0 - 3 mm",
+     "ef_web_hy + 3 mm"
+    ],
+    "start": [
+     "ef_stop_x0",
+     "ef_web_hy + 3 mm"
+    ],
+    "end": [
+     "ef_stop_x0 - 3 mm",
+     "ef_web_hy"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "ef_stop_x0 - 3 mm",
+      "ef_web_hy"
+     ],
+     [
+      "e_fo - 2 mm",
+      "ef_web_hy"
+     ],
+     [
+      "e_fo - 2 mm",
+      "-ef_web_hy"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopBarPlan",
+    "distance": "2*ef_bar_zc + 4 mm",
+    "operation": "intersect",
+    "targets": [
+     "StopBar"
+    ],
+    "name": "StopBarPlanTrim"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "EndFrame",
+    "tools": [
+     "StopBar"
+    ],
+    "operation": "join",
+    "name": "RollStopBar"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipTap",
+    "base": [
+     "e_fi - 1 mm",
+     "-(ear_y + roll_y)",
+     "-ear_z"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "frame_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipSleeveCbore",
+    "base": [
+     "e_fo - 1.15 mm",
+     "-(ear_y + roll_y)",
+     "-ear_z"
+    ],
+    "axis": "X",
+    "diameter": "8.06 mm",
+    "height": "2.15 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "HipTap",
+     "HipSleeveCbore"
+    ],
+    "dir1": [
+     0,
+     1,
+     0
+    ],
+    "count1": 2,
+    "spacing1": "2*(ear_y + roll_y)",
+    "dir2": [
+     0,
+     0,
+     1
+    ],
+    "count2": 2,
+    "spacing2": "2*ear_z",
+    "name": "HipHoles"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorTap0",
+    "base": [
+     "e_fi + frame_t/2",
+     "-24 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "11 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorTap1",
+    "base": [
+     "e_fi + frame_t/2",
+     "-10 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "11 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorTap2",
+    "base": [
+     "e_fi + frame_t/2",
+     "10 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "11 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorTap3",
+    "base": [
+     "e_fi + frame_t/2",
+     "24 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "11 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopTap0",
+    "base": [
+     "e_fi + frame_t/2",
+     "-16 mm",
+     "e_spine_z0 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopTap1",
+    "base": [
+     "e_fi + frame_t/2",
+     "-4 mm",
+     "e_spine_z0 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopTap2",
+    "base": [
+     "e_fi + frame_t/2",
+     "4 mm",
+     "e_spine_z0 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopTap3",
+    "base": [
+     "e_fi + frame_t/2",
+     "16 mm",
+     "e_spine_z0 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BrowTap0",
+    "base": [
+     "e_fo - 9 mm",
+     "-10 mm",
+     "51 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BrowTap1",
+    "base": [
+     "e_fo - 9 mm",
+     "10 mm",
+     "51 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BrowTap2",
+    "base": [
+     "e_fo - 9 mm",
+     "-10 mm",
+     "57 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BrowTap3",
+    "base": [
+     "e_fo - 9 mm",
+     "10 mm",
+     "57 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "e_fi",
+    "name": "LeadReliefL"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "1*35 mm",
+     "32 mm"
+    ],
+    "p1": [
+     "1*47 mm",
+     "e_ef_top + 10 mm"
+    ],
+    "radius": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeadReliefL",
+    "distance": "2.5 mm",
+    "operation": "cut",
+    "name": "UpperRollLeadReliefL"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "e_fi",
+    "name": "LeadReliefR"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-1*35 mm",
+     "32 mm"
+    ],
+    "p1": [
+     "-1*47 mm",
+     "e_ef_top + 10 mm"
+    ],
+    "radius": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeadReliefR",
+    "distance": "2.5 mm",
+    "operation": "cut",
+    "name": "UpperRollLeadReliefR"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "EndFrame"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "EndFrame"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

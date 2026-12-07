@@ -1,0 +1,485 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "Nose"
+  ],
+  "material": "ASA (PLA stand-in)",
+  "process": "FDM, printed top face down",
+  "setups": "print top (z -50.5) face down; camera and rear pockets open to that face; window along X; screw bores vertical from -Z"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "e_nose_x0 + e_reveal/2",
+    "name": "NoseRear"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(e_bar_cy + sqrt((e_bar_r - 0 mm)^2 - ((e_belly + 0 mm) - e_bar_cz)^2))",
+      "e_belly + 0 mm"
+     ],
+     [
+      "-(e_bar_cy + sqrt((e_bar_r - 0 mm)^2 - ((e_belly + 0 mm) - e_bar_cz)^2))",
+      "e_belly + 0 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-e_bar_cy",
+     "e_bar_cz"
+    ],
+    "start": "l1.end",
+    "end": [
+     "-(e_bar_cy + sqrt((e_bar_r - 0 mm)^2 - ((e_bot_z + 0 mm) - e_bar_cz)^2))",
+     "e_bot_z + 0 mm"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "(e_bar_cy + sqrt((e_bar_r - 0 mm)^2 - ((e_bot_z + 0 mm) - e_bar_cz)^2))",
+      "e_bot_z + 0 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "e_bar_cy",
+     "e_bar_cz"
+    ],
+    "start": "l2.end",
+    "end": "l1.start",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "a1",
+      "b": "l2"
+     }
+    ],
+    "radius": "e_R1 - 0 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "l2",
+      "b": "a2"
+     }
+    ],
+    "radius": "e_R1 - 0 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "e_cam_x0 + e_cam_l + e_skin",
+    "name": "NoseFront"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "closed": true,
+    "points": [
+     [
+      "-e_nose_hw",
+      "e_belly"
+     ],
+     [
+      "-e_nose_hw",
+      "e_bot_z"
+     ],
+     [
+      "e_nose_hw",
+      "e_bot_z"
+     ],
+     [
+      "e_nose_hw",
+      "e_belly"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "l1",
+      "b": "l2"
+     }
+    ],
+    "radius": "e_R1"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "l2",
+      "b": "l3"
+     }
+    ],
+    "radius": "e_R1"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "NoseRear"
+     },
+     {
+      "sketch": "NoseFront"
+     }
+    ],
+    "operation": "new",
+    "body_name": "Nose",
+    "name": "NoseLoft"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(e_cam_x0 + e_cam_l) - (e_cam_x0)",
+    "width": "(e_cam_hy + 0.5 mm) - (-e_cam_hy - 0.5 mm)",
+    "height": "(e_belly + 1 mm) - (e_cam_z0)",
+    "corner": [
+     "e_cam_x0",
+     "-e_cam_hy - 0.5 mm",
+     "e_cam_z0"
+    ],
+    "operation": "cut",
+    "name": "CameraPocket"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "e_cam_x0 + e_cam_l - 1 mm",
+    "name": "Window"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-(e_cam_hy - 4 mm)",
+     "e_cam_z0 + 5 mm"
+    ],
+    "p1": [
+     "e_cam_hy - 4 mm",
+     "e_cam_z1 - 4 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Window",
+    "distance": "e_skin + 20 mm",
+    "operation": "cut",
+    "name": "CameraWindow"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_bot_z + e_skin",
+    "name": "RearPocket"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "closed": true,
+    "points": [
+     [
+      "e_nose_x0 + e_reveal/2 + e_skin",
+      "-(e_bot_hw - e_R1 + sqrt(e_R1^2 - (e_R1 - e_skin)^2) - e_skin)"
+     ],
+     [
+      "e_cam_x0 - e_skin",
+      "-((e_bot_hw - e_R1 + sqrt(e_R1^2 - (e_R1 - e_skin)^2) - e_skin) + ((e_nose_hw - e_R1 + sqrt(e_R1^2 - (e_R1 - e_skin)^2) - e_skin) - (e_bot_hw - e_R1 + sqrt(e_R1^2 - (e_R1 - e_skin)^2) - e_skin))*((e_cam_x0 - e_skin) - (e_nose_x0 + e_reveal/2))/(e_cam_x0 + e_cam_l + e_skin - (e_nose_x0 + e_reveal/2)))"
+     ],
+     [
+      "e_cam_x0 - e_skin",
+      "(e_bot_hw - e_R1 + sqrt(e_R1^2 - (e_R1 - e_skin)^2) - e_skin) + ((e_nose_hw - e_R1 + sqrt(e_R1^2 - (e_R1 - e_skin)^2) - e_skin) - (e_bot_hw - e_R1 + sqrt(e_R1^2 - (e_R1 - e_skin)^2) - e_skin))*((e_cam_x0 - e_skin) - (e_nose_x0 + e_reveal/2))/(e_cam_x0 + e_cam_l + e_skin - (e_nose_x0 + e_reveal/2))"
+     ],
+     [
+      "e_nose_x0 + e_reveal/2 + e_skin",
+      "e_bot_hw - e_R1 + sqrt(e_R1^2 - (e_R1 - e_skin)^2) - e_skin"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RearPocket",
+    "distance": "e_belly - (e_bot_z + e_skin) + 1 mm",
+    "operation": "cut",
+    "name": "RearPocketCut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseBosse_nose-30 mm",
+    "base": [
+     "e_nose_x0 + 24 mm",
+     "-30 mm",
+     "e_bot_z + 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "8 mm",
+    "height": "e_belly - e_bot_z - 1 mm",
+    "operation": "join",
+    "targets": [
+     "Nose"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseBossHolee_nose-30 mm",
+    "base": [
+     "e_nose_x0 + 24 mm",
+     "-30 mm",
+     "e_bot_z - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_belly - e_bot_z + 3 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseCboree_nose-30 mm",
+    "base": [
+     "e_nose_x0 + 24 mm",
+     "-30 mm",
+     "e_bot_z - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "6.5 mm",
+    "height": "4.4 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseBosse_nose30 mm",
+    "base": [
+     "e_nose_x0 + 24 mm",
+     "30 mm",
+     "e_bot_z + 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "8 mm",
+    "height": "e_belly - e_bot_z - 1 mm",
+    "operation": "join",
+    "targets": [
+     "Nose"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseBossHolee_nose30 mm",
+    "base": [
+     "e_nose_x0 + 24 mm",
+     "30 mm",
+     "e_bot_z - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_belly - e_bot_z + 3 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseCboree_nose30 mm",
+    "base": [
+     "e_nose_x0 + 24 mm",
+     "30 mm",
+     "e_bot_z - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "6.5 mm",
+    "height": "4.4 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseBosse_fo --30 mm",
+    "base": [
+     "e_fo - 12 mm",
+     "-30 mm",
+     "e_bot_z + 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "8 mm",
+    "height": "e_belly - e_bot_z - 1 mm",
+    "operation": "join",
+    "targets": [
+     "Nose"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseBossHolee_fo --30 mm",
+    "base": [
+     "e_fo - 12 mm",
+     "-30 mm",
+     "e_bot_z - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_belly - e_bot_z + 3 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseCboree_fo --30 mm",
+    "base": [
+     "e_fo - 12 mm",
+     "-30 mm",
+     "e_bot_z - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "6.5 mm",
+    "height": "4.4 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseBosse_fo -30 mm",
+    "base": [
+     "e_fo - 12 mm",
+     "30 mm",
+     "e_bot_z + 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "8 mm",
+    "height": "e_belly - e_bot_z - 1 mm",
+    "operation": "join",
+    "targets": [
+     "Nose"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseBossHolee_fo -30 mm",
+    "base": [
+     "e_fo - 12 mm",
+     "30 mm",
+     "e_bot_z - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_belly - e_bot_z + 3 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseCboree_fo -30 mm",
+    "base": [
+     "e_fo - 12 mm",
+     "30 mm",
+     "e_bot_z - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "6.5 mm",
+    "height": "4.4 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Nose"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Nose"
+    ],
+    "color": "#2a2d2b"
+   }
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [],
+  "material": "Envelope",
+  "process": "Purchased fans",
+  "setups": "fan envelopes read from design-notes/chassis-ideas/small-body/fans_e.json (size, centre, axis, flow)"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(60.0 mm) - (-60.0 mm)",
+    "width": "(60.0 mm) - (-60.0 mm)",
+    "height": "(-50.5 mm) - (-75.5 mm)",
+    "corner": [
+     "-60.0 mm",
+     "-60.0 mm",
+     "-75.5 mm"
+    ],
+    "operation": "new",
+    "name": "BellyFanX",
+    "body_name": "BellyFan"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BellyFan"
+    ],
+    "color": "#1b1c1e"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-62.0 mm) - (-87.0 mm)",
+    "width": "(-6.5 mm) - (-66.5 mm)",
+    "height": "(49.0 mm) - (-11.0 mm)",
+    "corner": [
+     "-87.0 mm",
+     "-66.5 mm",
+     "-11.0 mm"
+    ],
+    "operation": "new",
+    "name": "Pdn2BoosterX",
+    "body_name": "Pdn2Booster"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Pdn2Booster"
+    ],
+    "color": "#1b1c1e"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(89.5 mm) - (49.5 mm)",
+    "width": "(-3.0 mm) - (-43.0 mm)",
+    "height": "(31.3 mm) - (11.3 mm)",
+    "corner": [
+     "49.5 mm",
+     "-43.0 mm",
+     "11.3 mm"
+    ],
+    "operation": "new",
+    "name": "LogicSinkFanX",
+    "body_name": "LogicSinkFan"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "LogicSinkFan"
+    ],
+    "color": "#1b1c1e"
+   }
+  }
+ ]
+}

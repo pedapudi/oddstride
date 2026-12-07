@@ -1,0 +1,633 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "Floor"
+  ],
+  "material": "6061-T6, 3.175 mm",
+  "process": "Laser or waterjet, tap",
+  "setups": "2D cut; taps from -Z; the opening is the core-plug hatch and the belly-fan air inlet (covered by the fan pod)"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly",
+    "name": "FloorPlan"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-e_fo",
+     "-e_floor_hw"
+    ],
+    "p1": [
+     "e_fo",
+     "e_floor_hw"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "FloorPlan",
+    "distance": "e_sheet",
+    "operation": "new",
+    "body_name": "Floor",
+    "name": "Sheet"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "OpeningPlan"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-e_open_hx",
+     "-e_open_hy"
+    ],
+    "p1": [
+     "e_open_hx",
+     "e_open_hy"
+    ],
+    "radius": "8 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "OpeningPlan",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "FanAndHatchOpening"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "CapNotch"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "e_cap_x - e_cap_d/2 - 1.5 mm",
+     "e_cap_y - e_cap_d/2 - 1 mm"
+    ],
+    "p1": [
+     "e_cap_x + e_cap_d/2 + 1.5 mm",
+     "e_cap_y + 5 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "CapNotch",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "CapNotchCut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole10",
+    "base": [
+     "1*(e_fi + frame_t/2)",
+     "-24 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole11",
+    "base": [
+     "1*(e_fi + frame_t/2)",
+     "-10 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole12",
+    "base": [
+     "1*(e_fi + frame_t/2)",
+     "10 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole13",
+    "base": [
+     "1*(e_fi + frame_t/2)",
+     "24 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TubTap1170 ",
+    "base": [
+     "1*70 mm",
+     "1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TubTap11106",
+    "base": [
+     "1*106 mm",
+     "1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff11",
+    "base": [
+     "1*(e_core_l/2 - 4 mm)",
+     "1*(e_core_w/2 - 4 mm)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseTap11",
+    "base": [
+     "e_nose_x0 + 24 mm",
+     "1*30 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TubTap1-170 ",
+    "base": [
+     "1*70 mm",
+     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TubTap1-1106",
+    "base": [
+     "1*106 mm",
+     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff1-1",
+    "base": [
+     "1*(e_core_l/2 - 4 mm)",
+     "-1*(e_core_w/2 - 4 mm)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseTap1-1",
+    "base": [
+     "e_nose_x0 + 24 mm",
+     "-1*30 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole-10",
+    "base": [
+     "-1*(e_fi + frame_t/2)",
+     "-24 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole-11",
+    "base": [
+     "-1*(e_fi + frame_t/2)",
+     "-10 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole-12",
+    "base": [
+     "-1*(e_fi + frame_t/2)",
+     "10 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole-13",
+    "base": [
+     "-1*(e_fi + frame_t/2)",
+     "24 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TubTap-1170 ",
+    "base": [
+     "-1*70 mm",
+     "1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TubTap-11106",
+    "base": [
+     "-1*106 mm",
+     "1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff-11",
+    "base": [
+     "-1*(e_core_l/2 - 4 mm)",
+     "1*(e_core_w/2 - 4 mm)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseTap-11",
+    "base": [
+     "e_fo - 12 mm",
+     "1*30 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TubTap-1-170 ",
+    "base": [
+     "-1*70 mm",
+     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TubTap-1-1106",
+    "base": [
+     "-1*106 mm",
+     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff-1-1",
+    "base": [
+     "-1*(e_core_l/2 - 4 mm)",
+     "-1*(e_core_w/2 - 4 mm)",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "NoseTap-1-1",
+    "base": [
+     "e_fo - 12 mm",
+     "-1*30 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FanTap0",
+    "base": [
+     "52.5 mm",
+     "52.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FanTap1",
+    "base": [
+     "52.5 mm",
+     "-52.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FanTap2",
+    "base": [
+     "-52.5 mm",
+     "52.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FanTap3",
+    "base": [
+     "-52.5 mm",
+     "-52.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap0",
+    "base": [
+     "-150 mm",
+     "-40 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap1",
+    "base": [
+     "-150 mm",
+     "40 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap2",
+    "base": [
+     "e_nose_x0 - 12 mm",
+     "-40 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap3",
+    "base": [
+     "e_nose_x0 - 12 mm",
+     "40 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CameraLeadHole",
+    "base": [
+     "e_fo - 20 mm",
+     "0 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "12 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Floor"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Floor"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "_comment": "Chassis E: small body, shoulder-extension form with a centred brow (scratch/chassis_e/NOTES.md). Body coordinates at DL 56.7: the hips sit at x +-e_hip_x (hip_px + e_dl/2). Every E part loads parts/chassis_e_tools/e_params.json. The rear frame is its own recipe (deck land instead of the spine post) turned 180 deg about Z. Fans: chassis_e_fans reads the fan list in design-notes/chassis-ideas/small-body/fans_e.json (belly 120 first). Board set: swap chassis_e_boards for chassis_e_boards_merged (and set e_core_l 176) if PDN2 merges into the core.",
+ "params_recipe": "parts/chassis_e_tools/e_params.json",
+ "hip_px": "e_hip_x",
+ "parts": [
+  {
+   "part": "chassis_e_end_frame",
+   "name": "EndFrameFront"
+  },
+  {
+   "part": "chassis_e_end_frame_rear",
+   "name": "EndFrameRear",
+   "rot_z_deg": 180
+  },
+  {
+   "part": "chassis_e_floor",
+   "name": "Floor"
+  },
+  {
+   "part": "chassis_e_deck",
+   "name": "Deck"
+  },
+  {
+   "part": "chassis_e_spine",
+   "name": "Spine"
+  },
+  {
+   "part": "chassis_e_tub",
+   "name": "Tub"
+  },
+  {
+   "part": "chassis_e_lid",
+   "name": "Lid"
+  },
+  {
+   "part": "chassis_e_track",
+   "name": "TrackLeft",
+   "matrix": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    32,
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "chassis_e_track",
+   "name": "TrackRight",
+   "matrix": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    -32,
+    0,
+    0,
+    1,
+    0
+   ],
+   "reuse": true
+  },
+  {
+   "part": "chassis_e_dock",
+   "name": "Dock"
+  },
+  {
+   "part": "chassis_e_brow",
+   "name": "Brow"
+  },
+  {
+   "part": "chassis_e_nose",
+   "name": "Nose"
+  },
+  {
+   "part": "chassis_e_belly",
+   "name": "Belly"
+  },
+  {
+   "part": "chassis_e_fans",
+   "name": "Fans"
+  },
+  {
+   "part": "chassis_e_boards",
+   "name": "Boards"
+  },
+  {
+   "part": "chassis_e_l2",
+   "name": "LidarL2"
+  },
+  {
+   "part": "chassis_e_camera",
+   "name": "StereoCamera"
+  },
+  {
+   "part": "chassis_d_pack_envelope",
+   "name": "PackRight",
+   "matrix": [
+    1,
+    0,
+    0,
+    -123.65,
+    0,
+    1,
+    0,
+    -54.2,
+    0,
+    0,
+    1,
+    5.21
+   ]
+  },
+  {
+   "part": "chassis_d_pack_envelope",
+   "name": "PackLeft",
+   "matrix": [
+    1,
+    0,
+    0,
+    -123.65,
+    0,
+    1,
+    0,
+    54.2,
+    0,
+    0,
+    1,
+    5.21
+   ],
+   "reuse": true
+  }
+ ]
+}

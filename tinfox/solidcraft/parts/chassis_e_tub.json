@@ -1,0 +1,786 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "Tub"
+  ],
+  "material": "ASA (PLA stand-in for mass)",
+  "process": "FDM, printed foot down",
+  "setups": "print foot down (z -50.5 face on the bed); windows through-cut along Y; fan pocket ribs vertical, open to +Z; no undercuts"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-e_shell_x",
+    "name": "TubSection"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(e_bar_cy + sqrt((e_bar_r - 0 mm)^2 - ((e_split - e_reveal/2) - e_bar_cz)^2))",
+      "e_split - e_reveal/2"
+     ],
+     [
+      "-(e_bar_cy + sqrt((e_bar_r - 0 mm)^2 - ((e_split - e_reveal/2) - e_bar_cz)^2))",
+      "e_split - e_reveal/2"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-e_bar_cy",
+     "e_bar_cz"
+    ],
+    "start": "l1.end",
+    "end": [
+     "-(e_bar_cy + sqrt((e_bar_r - 0 mm)^2 - ((e_belly + e_reveal) - e_bar_cz)^2))",
+     "e_belly + e_reveal"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "a1.end",
+     [
+      "(e_bar_cy + sqrt((e_bar_r - 0 mm)^2 - ((e_belly + e_reveal) - e_bar_cz)^2))",
+      "e_belly + e_reveal"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "e_bar_cy",
+     "e_bar_cz"
+    ],
+    "start": "l2.end",
+    "end": "l1.start",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "TubSection",
+    "distance": "2*e_shell_x",
+    "operation": "new",
+    "body_name": "Tub",
+    "name": "Primary"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      119.0,
+      71.3952,
+      0.0
+     ],
+     [
+      119.0,
+      -71.3952,
+      0.0
+     ],
+     [
+      -119.0,
+      71.3952,
+      0.0
+     ],
+     [
+      -119.0,
+      -71.3952,
+      0.0
+     ]
+    ],
+    "radius": "e_R1",
+    "name": "EndRounds"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      0.0,
+      0.0,
+      55.6
+     ],
+     [
+      0.0,
+      0.0,
+      -49.7
+     ]
+    ],
+    "thickness": "e_skin",
+    "name": "Hollow"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(e_pack_x1) - (-e_shell_x - 5 mm)",
+    "width": "(e_hw + 5 mm) - (-e_hw - 5 mm)",
+    "height": "(e_split + 5 mm) - (e_deck_z0)",
+    "corner": [
+     "-e_shell_x - 5 mm",
+     "-e_hw - 5 mm",
+     "e_deck_z0"
+    ],
+    "operation": "cut",
+    "name": "DeckStep"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(e_shell_x + 5 mm) - (e_shell_x - e_skin - 1 mm)",
+    "width": "(e_hw - e_R1) - (-e_hw + e_R1)",
+    "height": "(e_split + 5 mm) - (e_tub_fz)",
+    "corner": [
+     "e_shell_x - e_skin - 1 mm",
+     "-e_hw + e_R1",
+     "e_tub_fz"
+    ],
+    "operation": "cut",
+    "name": "LogicPass"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(max(1*(e_shell_x - e_R1), 1*(e_shell_x + 1 mm))) - (min(1*(e_shell_x - e_R1), 1*(e_shell_x + 1 mm)))",
+    "width": "(e_floor_hw + 0.5 mm) - (-(e_floor_hw + 0.5 mm))",
+    "height": "(e_belly_in) - (e_belly - 1 mm)",
+    "corner": [
+     "min(1*(e_shell_x - e_R1), 1*(e_shell_x + 1 mm))",
+     "-(e_floor_hw + 0.5 mm)",
+     "e_belly - 1 mm"
+    ],
+    "operation": "cut",
+    "name": "FloorPass1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(max(-1*(e_shell_x - e_R1), -1*(e_shell_x + 1 mm))) - (min(-1*(e_shell_x - e_R1), -1*(e_shell_x + 1 mm)))",
+    "width": "(e_floor_hw + 0.5 mm) - (-(e_floor_hw + 0.5 mm))",
+    "height": "(e_belly_in) - (e_belly - 1 mm)",
+    "corner": [
+     "min(-1*(e_shell_x - e_R1), -1*(e_shell_x + 1 mm))",
+     "-(e_floor_hw + 0.5 mm)",
+     "e_belly - 1 mm"
+    ],
+    "operation": "cut",
+    "name": "FloorPass-1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(max(1*60 mm, 1*(e_shell_x - e_R1))) - (min(1*60 mm, 1*(e_shell_x - e_R1)))",
+    "width": "(max(1*(e_hw - e_skin - e_lip_w), 1*(e_hw - e_skin + 0.5 mm))) - (min(1*(e_hw - e_skin - e_lip_w), 1*(e_hw - e_skin + 0.5 mm)))",
+    "height": "(e_belly_in + 3 mm) - (e_belly_in)",
+    "corner": [
+     "min(1*60 mm, 1*(e_shell_x - e_R1))",
+     "min(1*(e_hw - e_skin - e_lip_w), 1*(e_hw - e_skin + 0.5 mm))",
+     "e_belly_in"
+    ],
+    "operation": "join",
+    "name": "Lip11",
+    "targets": [
+     "Tub"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LipHole1170 ",
+    "base": [
+     "1*70 mm",
+     "1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LipHole11106",
+    "base": [
+     "1*106 mm",
+     "1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(max(1*60 mm, 1*(e_shell_x - e_R1))) - (min(1*60 mm, 1*(e_shell_x - e_R1)))",
+    "width": "(max(-1*(e_hw - e_skin - e_lip_w), -1*(e_hw - e_skin + 0.5 mm))) - (min(-1*(e_hw - e_skin - e_lip_w), -1*(e_hw - e_skin + 0.5 mm)))",
+    "height": "(e_belly_in + 3 mm) - (e_belly_in)",
+    "corner": [
+     "min(1*60 mm, 1*(e_shell_x - e_R1))",
+     "min(-1*(e_hw - e_skin - e_lip_w), -1*(e_hw - e_skin + 0.5 mm))",
+     "e_belly_in"
+    ],
+    "operation": "join",
+    "name": "Lip1-1",
+    "targets": [
+     "Tub"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LipHole1-170 ",
+    "base": [
+     "1*70 mm",
+     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LipHole1-1106",
+    "base": [
+     "1*106 mm",
+     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(max(-1*60 mm, -1*(e_shell_x - e_R1))) - (min(-1*60 mm, -1*(e_shell_x - e_R1)))",
+    "width": "(max(1*(e_hw - e_skin - e_lip_w), 1*(e_hw - e_skin + 0.5 mm))) - (min(1*(e_hw - e_skin - e_lip_w), 1*(e_hw - e_skin + 0.5 mm)))",
+    "height": "(e_belly_in + 3 mm) - (e_belly_in)",
+    "corner": [
+     "min(-1*60 mm, -1*(e_shell_x - e_R1))",
+     "min(1*(e_hw - e_skin - e_lip_w), 1*(e_hw - e_skin + 0.5 mm))",
+     "e_belly_in"
+    ],
+    "operation": "join",
+    "name": "Lip-11",
+    "targets": [
+     "Tub"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LipHole-1170 ",
+    "base": [
+     "-1*70 mm",
+     "1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LipHole-11106",
+    "base": [
+     "-1*106 mm",
+     "1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(max(-1*60 mm, -1*(e_shell_x - e_R1))) - (min(-1*60 mm, -1*(e_shell_x - e_R1)))",
+    "width": "(max(-1*(e_hw - e_skin - e_lip_w), -1*(e_hw - e_skin + 0.5 mm))) - (min(-1*(e_hw - e_skin - e_lip_w), -1*(e_hw - e_skin + 0.5 mm)))",
+    "height": "(e_belly_in + 3 mm) - (e_belly_in)",
+    "corner": [
+     "min(-1*60 mm, -1*(e_shell_x - e_R1))",
+     "min(-1*(e_hw - e_skin - e_lip_w), -1*(e_hw - e_skin + 0.5 mm))",
+     "e_belly_in"
+    ],
+    "operation": "join",
+    "name": "Lip-1-1",
+    "targets": [
+     "Tub"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LipHole-1-170 ",
+    "base": [
+     "-1*70 mm",
+     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LipHole-1-1106",
+    "base": [
+     "-1*106 mm",
+     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "1*(e_hw + 1 mm)",
+    "name": "LeftMidWindow"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-44 mm",
+     "-0 mm"
+    ],
+    "p1": [
+     "(-44 mm) + 16.800 mm - 2 mm",
+     "-48 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeftMidWindow",
+    "distance": "2*e_skin + 4 mm",
+    "direction": "symmetric",
+    "operation": "cut",
+    "name": "LeftMidWindowCut"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "LeftMidWindowCut"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 5,
+    "spacing1": "16.800 mm",
+    "name": "LeftMidWindowRibs"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "1*(e_hw + 1 mm)",
+    "name": "LeftFrontWindow"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "50 mm",
+     "-31 mm"
+    ],
+    "p1": [
+     "(50 mm) + 19.333 mm - 2 mm",
+     "-54 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeftFrontWindow",
+    "distance": "2*e_skin + 4 mm",
+    "direction": "symmetric",
+    "operation": "cut",
+    "name": "LeftFrontWindowCut"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "LeftFrontWindowCut"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 3,
+    "spacing1": "19.333 mm",
+    "name": "LeftFrontWindowRibs"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-1*(e_hw + 1 mm)",
+    "name": "RightFrontWindow"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "50 mm",
+     "-31 mm"
+    ],
+    "p1": [
+     "(50 mm) + 19.333 mm - 2 mm",
+     "-54 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RightFrontWindow",
+    "distance": "2*e_skin + 4 mm",
+    "direction": "symmetric",
+    "operation": "cut",
+    "name": "RightFrontWindowCut"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "RightFrontWindowCut"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 3,
+    "spacing1": "19.333 mm",
+    "name": "RightFrontWindowRibs"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-1*(e_hw + 1 mm)",
+    "name": "RightPdn2Window"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-44 mm",
+     "--10 mm"
+    ],
+    "p1": [
+     "(-44 mm) + 16.800 mm - 2 mm",
+     "-50 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RightPdn2Window",
+    "distance": "2*e_skin + 4 mm",
+    "direction": "symmetric",
+    "operation": "cut",
+    "name": "RightPdn2WindowCut"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "RightPdn2WindowCut"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 5,
+    "spacing1": "16.800 mm",
+    "name": "RightPdn2WindowRibs"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -36.6,
+      69.96,
+      48
+     ],
+     [
+      -19.8,
+      69.96,
+      48
+     ],
+     [
+      -3.0,
+      69.96,
+      48
+     ],
+     [
+      13.8,
+      69.96,
+      48
+     ],
+     [
+      30.6,
+      69.96,
+      48
+     ],
+     [
+      58.667,
+      69.549,
+      54
+     ],
+     [
+      78.0,
+      69.549,
+      54
+     ],
+     [
+      97.333,
+      69.549,
+      54
+     ],
+     [
+      58.667,
+      -69.549,
+      54
+     ],
+     [
+      78.0,
+      -69.549,
+      54
+     ],
+     [
+      97.333,
+      -69.549,
+      54
+     ],
+     [
+      -36.6,
+      -69.829,
+      50
+     ],
+     [
+      -19.8,
+      -69.829,
+      50
+     ],
+     [
+      -3.0,
+      -69.829,
+      50
+     ],
+     [
+      13.8,
+      -69.829,
+      50
+     ],
+     [
+      30.6,
+      -69.829,
+      50
+     ]
+    ],
+    "radius": "e_R3",
+    "tangent_chain": true,
+    "name": "WindowEdgeBreaks"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-87.30 mm) - (-89.30 mm)",
+    "width": "(-4.50 mm) - (-e_hw)",
+    "height": "(45.00 mm) - (-13.40 mm)",
+    "corner": [
+     "-89.30 mm",
+     "-e_hw",
+     "-13.40 mm"
+    ],
+    "operation": "join",
+    "name": "Pdn2BoosterRibR",
+    "targets": [
+     "Tub"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-59.70 mm) - (-61.70 mm)",
+    "width": "(-4.50 mm) - (-e_hw)",
+    "height": "(45.00 mm) - (-13.40 mm)",
+    "corner": [
+     "-61.70 mm",
+     "-e_hw",
+     "-13.40 mm"
+    ],
+    "operation": "join",
+    "name": "Pdn2BoosterRibF",
+    "targets": [
+     "Tub"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-61.70 mm) - (-87.30 mm)",
+    "width": "(-4.50 mm) - (-e_hw)",
+    "height": "(-11.30 mm) - (-13.40 mm)",
+    "corner": [
+     "-87.30 mm",
+     "-e_hw",
+     "-13.40 mm"
+    ],
+    "operation": "join",
+    "name": "Pdn2BoosterLedge",
+    "targets": [
+     "Tub"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Pdn2BoosterBore",
+    "base": [
+     "-91.00 mm",
+     "-36.5 mm",
+     "19.0 mm"
+    ],
+    "axis": "X",
+    "diameter": "56 mm",
+    "height": "33 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Tub"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Tub"
+    ],
+    "color": "#2a2d2b"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Tub",
+    "face": [
+     0.0,
+     68.2,
+     -49.7
+    ]
+   }
+  }
+ ]
+}

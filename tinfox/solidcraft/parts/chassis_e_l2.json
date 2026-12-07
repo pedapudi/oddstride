@@ -1,0 +1,93 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "L2"
+  ],
+  "material": "Envelope",
+  "process": "Purchased L2 (lidars.json)",
+  "setups": "reference"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0 mm",
+    "name": "L2Section"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "closed": true,
+    "points": [
+     [
+      "e_l2_x + (0 mm)*cos(e_l2_pitch) + (0 mm)*sin(e_l2_pitch)",
+      "-(e_l2_z - (0 mm)*sin(e_l2_pitch) + (0 mm)*cos(e_l2_pitch))"
+     ],
+     [
+      "e_l2_x + (0 mm)*cos(e_l2_pitch) + (37.5 mm)*sin(e_l2_pitch)",
+      "-(e_l2_z - (0 mm)*sin(e_l2_pitch) + (37.5 mm)*cos(e_l2_pitch))"
+     ],
+     [
+      "e_l2_x + (24 mm)*cos(e_l2_pitch) + (37.5 mm)*sin(e_l2_pitch)",
+      "-(e_l2_z - (24 mm)*sin(e_l2_pitch) + (37.5 mm)*cos(e_l2_pitch))"
+     ],
+     [
+      "e_l2_x + (24 mm)*cos(e_l2_pitch) + (37.5 mm - 0.5 mm)*sin(e_l2_pitch)",
+      "-(e_l2_z - (24 mm)*sin(e_l2_pitch) + (37.5 mm - 0.5 mm)*cos(e_l2_pitch))"
+     ],
+     [
+      "e_l2_x + (e_l2_h - 20 mm)*cos(e_l2_pitch) + (37.5 mm - 0.5 mm)*sin(e_l2_pitch)",
+      "-(e_l2_z - (e_l2_h - 20 mm)*sin(e_l2_pitch) + (37.5 mm - 0.5 mm)*cos(e_l2_pitch))"
+     ],
+     [
+      "e_l2_x + (e_l2_h)*cos(e_l2_pitch) + (20 mm)*sin(e_l2_pitch)",
+      "-(e_l2_z - (e_l2_h)*sin(e_l2_pitch) + (20 mm)*cos(e_l2_pitch))"
+     ],
+     [
+      "e_l2_x + (e_l2_h)*cos(e_l2_pitch) + (0 mm)*sin(e_l2_pitch)",
+      "-(e_l2_z - (e_l2_h)*sin(e_l2_pitch) + (0 mm)*cos(e_l2_pitch))"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "L2Section",
+    "axis": {
+     "origin": [
+      "e_l2_x",
+      "0 mm",
+      "e_l2_z"
+     ],
+     "dir": [
+      0.9659258262890683,
+      0,
+      -0.25881904510252074
+     ]
+    },
+    "angle": "360 deg",
+    "operation": "new",
+    "body_name": "L2",
+    "name": "L2Envelope"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "L2"
+    ],
+    "color": "#202326"
+   }
+  }
+ ]
+}

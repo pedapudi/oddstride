@@ -1,0 +1,860 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_dl",
+    "expression": "56.7 mm",
+    "comment": "wheelbase stretch of the small-body layout: the boards between the roll cans need x +-119 (small-body README)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_hip_x",
+    "expression": "hip_px + e_dl/2",
+    "comment": "front hip axis x; the legs keep their leg-frame parts"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_fo",
+    "expression": "e_hip_x + hx0",
+    "comment": "end-frame outer face (hip mating face, INTERFACES)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_fi",
+    "expression": "e_fo - frame_t",
+    "comment": "end-frame inner face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_can_x0",
+    "expression": "e_hip_x - 129 mm",
+    "comment": "RS06 roll-motor rear cap, inboard end of the roll can"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_hw",
+    "expression": "69.4 mm",
+    "comment": "half width: core 130/2 + 2 air + 2.4 skin"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_roof",
+    "expression": "76 mm",
+    "comment": "flat roof: logic parts 60.9 + track boss 3 + dado 9.725 + skin 2.4"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_split",
+    "expression": "56 mm",
+    "comment": "lid/tub split, above every board mount and the air path (DFMA study)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_sheet",
+    "expression": "3.175 mm",
+    "comment": "1/8 in 6061 sheet: floor and rear deck"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_belly",
+    "expression": "-50.5 mm",
+    "comment": "belly outer face: core parts -45.825 - 1.5 air - sheet"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_belly_in",
+    "expression": "e_belly + e_sheet",
+    "comment": "floor sheet top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_skin",
+    "expression": "2.4 mm",
+    "comment": "printed wall (soft, practice)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_shell_x",
+    "expression": "119 mm",
+    "comment": "tub ends, 2.25 inboard of the roll cans (can_x0 121.25)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_zup",
+    "expression": "47 mm",
+    "comment": "lid underside over the cans: can top 45.2 + 1.8"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_reveal",
+    "expression": "0.8 mm",
+    "comment": "reveal between neighbouring printed pieces"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_R1",
+    "expression": "9 mm",
+    "comment": "primary perimeter round: roof shoulder, plan corners, lower body bottom edge, nose; 0.15-0.25 x local depth and the lid is 20 deep, so 9 keeps a flat flank band under the round (12 read as a pillow)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_R2",
+    "expression": "3.5 mm",
+    "comment": "feature blends (collar lip, window and slot ends), internal milled corners: >= 3 for a 6 mm cutter"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_R3",
+    "expression": "0.8 mm",
+    "comment": "edge breaks on openings"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pack_x1",
+    "expression": "-56.35 mm",
+    "comment": "pack front faces (two M18 FORGE 8.0, layout)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pack_x0",
+    "expression": "e_pack_x1 - 134.6 mm",
+    "comment": "pack rear faces"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_deck_z0",
+    "expression": "frame_z1",
+    "comment": "rear deck underside on the rear frame top land"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_deck_z1",
+    "expression": "e_deck_z0 + e_sheet",
+    "comment": "rear deck top"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_dock_t",
+    "expression": "4.675 mm",
+    "comment": "dock tray (receiver) thickness, as chassis D's twin receiver"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pack_z0",
+    "expression": "e_deck_z1 + e_dock_t",
+    "comment": "pack underside on the dock tray"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_spine_z0",
+    "expression": "61.4 mm",
+    "comment": "spine underside: logic and PDN2 part tops 60.875 + 0.5"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_spine_t",
+    "expression": "6.35 mm",
+    "comment": "1/4 in 6061 plate"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_spine_hy",
+    "expression": "20 mm",
+    "comment": "spine half width between the T-tracks (track edge |y| 22.5)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_post_hy",
+    "expression": "22 mm",
+    "comment": "front-frame post half width (spine and brow joints)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_tongue_x0",
+    "expression": "-50 mm",
+    "comment": "deck tongue riser, ahead of the pack front and the PDN2 start"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_tongue_x1",
+    "expression": "-25 mm",
+    "comment": "deck tongue end (overlap with the spine, four M4)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_ef_top",
+    "expression": "42.8 mm",
+    "comment": "end-frame top edge outboard of the post: lead gate floor (chassis D)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_tub_fz",
+    "expression": "45.2 mm",
+    "comment": "tub front wall top: logic PCB underside 46.775 - 1.5"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_lip_w",
+    "expression": "7 mm",
+    "comment": "tub floor lip width (screw land, outboard of the breakouts)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_floor_hw",
+    "expression": "64 mm",
+    "comment": "floor sheet half width: under the tub lip, inset from the flank"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_fan_d",
+    "expression": "25 mm",
+    "comment": "belly fan depth (NF-F12 industrialPPC-3000, 120 x 25; fans_e.json)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_plenum",
+    "expression": "5.8 mm",
+    "comment": "inlet plenum and woven filter under the belly fan (fans.json belly_z -83.7)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_bot_z",
+    "expression": "e_belly - e_fan_d - e_plenum - e_skin",
+    "comment": "belly line: the body deepens by the belly fan (33.2) instead of gaining a pod"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_bot_hw",
+    "expression": "66 mm",
+    "comment": "belly-line half width: slight inward chamfer of the lower flank; the R1 bottom round must clear the fan corners (inner R9.6 holds the 120 fan corner at 7.6 from its centre)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_bar_r",
+    "expression": "700 mm",
+    "comment": "lower-body flank: one large arc from (e_hw, split) to (e_bot_hw, belly line), a slight barrel (about 2 mm) on the dark sides; it meets the lid at e_hw so lid and tub share the plan at the split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_bar_L",
+    "expression": "sqrt((e_bot_hw - e_hw)^2 + (e_bot_z - e_split)^2)",
+    "comment": "flank arc chord"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_bar_h",
+    "expression": "sqrt(e_bar_r^2 - (e_bar_L/2)^2)",
+    "comment": "flank arc centre distance from the chord"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_bar_cy",
+    "expression": "(e_hw + e_bot_hw)/2 + e_bar_h*(e_bot_z - e_split)/e_bar_L",
+    "comment": "flank arc centre y (+y side)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_bar_cz",
+    "expression": "(e_split + e_bot_z)/2 - e_bar_h*(e_bot_hw - e_hw)/e_bar_L",
+    "comment": "flank arc centre z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_open_hx",
+    "expression": "58 mm",
+    "comment": "floor opening half length (core plugs and fan air)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_open_hy",
+    "expression": "45 mm",
+    "comment": "floor opening half width: keeps 19 mm floor strips for the tie"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_trk_y",
+    "expression": "32 mm",
+    "comment": "T-track centre lines (owner: flush track on a flat top)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_trk_x0",
+    "expression": "-49 mm",
+    "comment": "track run ahead of the packs"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_trk_x1",
+    "expression": "110 mm",
+    "comment": "track run end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_trk_w",
+    "expression": "19.05 mm",
+    "comment": "3/4 in T-track"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_trk_h",
+    "expression": "9.525 mm",
+    "comment": "3/8 in T-track"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_dado_w",
+    "expression": "e_trk_w + 0.4 mm",
+    "comment": "dado width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_dado_d",
+    "expression": "e_trk_h + 0.2 mm",
+    "comment": "dado depth"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_crown_r",
+    "expression": "400 mm",
+    "comment": "roof crown radius across Y (section master; look, >= 350): 6 mm fall from the centre to the waist edge"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_roof_c",
+    "expression": "e_roof + (e_trk_y + e_trk_w/2 + 1 mm)^2/(2*e_crown_r)",
+    "comment": "crown apex: the crown passes through e_roof at the track spot faces' outer edges, so the flush tracks sit in planar spot faces at e_roof"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_crn_zc",
+    "expression": "e_roof_c - e_crown_r",
+    "comment": "crown arc centre z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_head_dx",
+    "expression": "126.5 mm",
+    "comment": "L2 dome front ahead of the front hip axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_l2_pitch",
+    "expression": "15 deg",
+    "comment": "L2 axis pitched down"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_l2_h",
+    "expression": "65 mm",
+    "comment": "L2 overall height (lidars.json)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_l2_x",
+    "expression": "e_hip_x + e_head_dx - e_l2_h*cos(e_l2_pitch)",
+    "comment": "L2 seat centre x"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_col_r",
+    "expression": "43.5 mm",
+    "comment": "collar outer radius: L2 base 37.5 + 3 air + 3 wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_col_ri",
+    "expression": "40.5 mm",
+    "comment": "collar bore: L2 base 37.5 + 3 air (L2 manual: leave air around it)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_col_s0",
+    "expression": "6 mm",
+    "comment": "collar back disc thickness behind the seat"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_col_s1",
+    "expression": "12 mm",
+    "comment": "collar ring length ahead of the seat"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_l2_z",
+    "expression": "e_roof_c - e_R1 - (e_col_r - e_R1)*cos(e_l2_pitch) + (e_R1 - e_col_s0)*sin(e_l2_pitch)",
+    "comment": "L2 seat centre z: the crest of the collar's R1 back round is flush with the crown apex, so the roof runs into the collar"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_lobe_hw",
+    "expression": "roll_y + 45.7 mm + 2 mm + e_skin",
+    "comment": "shoulder shrouds over the roll drums: roll-housing rim r 45.7 about the roll axis + 2 air + skin; they stop at the end-frame faces, ahead of everything that rolls"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_skirt_z",
+    "expression": "0 mm",
+    "comment": "shoulder skirt lower edge: down to the drum axis, the drum's lower half shows below the shoulder. The skirts cover the drums' sides, so a leg slides out only after its shoulder piece is off (front: lid; rear: packs and dock); checked with the removal path"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_flare_x0",
+    "expression": "e_shell_x - (e_lobe_hw + e_R1 + 1 mm - e_hw)*tan(30 deg)",
+    "comment": "lobe S-flare start, so the flare (60 deg to the axis) ends at the tub end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_flare_x1",
+    "expression": "e_shell_x",
+    "comment": "lobe S-flare end at the tub end: the whole flare lies over the tub, where the lid stops at the split, so its round ends on the split face; the lobes run full width from the tub end over the drums"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_lobe_r",
+    "expression": "e_lobe_hw - roll_y",
+    "comment": "shoulder lobe outer radius about the roll axis: the lobes are shells concentric with the drums (rim 45.7 + 2 running gap + skin)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_flank_a",
+    "expression": "50 deg",
+    "comment": "shoulder flank angle below horizontal (section master; look): tangent from the crown's R1 shoulder onto the drum-concentric lobe, so the shoulder wraps the drum over its upper 40 deg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_T_y",
+    "expression": "roll_y + e_lobe_r*sin(e_flank_a)",
+    "comment": "flank-to-lobe tangent point y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_T_z",
+    "expression": "e_lobe_r*cos(e_flank_a)",
+    "comment": "flank-to-lobe tangent point z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_plan_hw",
+    "expression": "e_lobe_hw + e_R1 + 1 mm",
+    "comment": "plan master half width at the lobes: its R1 corners stay outside the section, so the section shapes the lobe sides and the plan only ends them"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_plan_r",
+    "expression": "2*e_R1",
+    "comment": "convex plan corners, and the shoulder of the rear (flat-topped) section where the flank turns 50 deg: twice the perimeter round, so R1 can run around and across them (equal radii degenerate)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_flare_r",
+    "expression": "40 mm",
+    "comment": "S-flare radii (look; concave >= 1.5 R1)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_lobe_x1",
+    "expression": "e_fi - e_reveal",
+    "comment": "lobe front face at the end-frame inner face (both ends): the concave root and the start of the nose taper then lie inside the lid, so the perimeter round runs along the nose sides and ends square on the lid/brow split"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_root_r",
+    "expression": "1.5*e_R1",
+    "comment": "concave root from the lobe front into the nose (>= 1.5 R1 so the perimeter round survives)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_nose_hw0",
+    "expression": "52 mm",
+    "comment": "nose half width at the root (look: nearly the body width; front windows need the lobe face beside it)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_nose_x1",
+    "expression": "e_l2_x + 14 mm",
+    "comment": "nose plan ends at the collar crest (x l2 + 14), so the roof runs into the collar top and stays behind the front lip; the L2 bore is cut back out after the union"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_nose_hw1",
+    "expression": "22 mm",
+    "comment": "nose half width at the collar: its R1 top corners then lie on the ring's outer surface (in-plane radius 43.6 against 43.5)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_brow_zb",
+    "expression": "e_split",
+    "comment": "nose underside over the hip-pitch motors: motor top 47 + 9 at stand; at roll 44 the motor top edge sweeps the line z = |y| - 1.6, 6+ under the nose corner"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_cam_x0",
+    "expression": "e_fo + 0.5 mm",
+    "comment": "stereo camera rear (moved 5.8 forward of the layout so it clears the floor sheet)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_cam_l",
+    "expression": "18 mm",
+    "comment": "camera reserve depth"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_cam_hy",
+    "expression": "42.5 mm",
+    "comment": "camera reserve half width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_cam_z0",
+    "expression": "-74.8 mm",
+    "comment": "camera reserve bottom"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_cam_z1",
+    "expression": "-50.8 mm",
+    "comment": "camera reserve top (24 tall, under the floor)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_nose_x0",
+    "expression": "90 mm",
+    "comment": "belly/nose split: belly from the rear frame (x -160) is 250 long, inside a 256 bed"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_nose_hw",
+    "expression": "e_cam_hy + 0.5 mm + e_skin",
+    "comment": "nose half width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_core_l",
+    "expression": "116 mm",
+    "comment": "core power board length (176 if PDN2 merges into it)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_core_w",
+    "expression": "130 mm",
+    "comment": "core width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_core_z0",
+    "expression": "e_belly_in + 1.5 mm",
+    "comment": "core face-down parts bottom"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_core_top",
+    "expression": "e_core_z0 + 29.7 mm",
+    "comment": "core plate top (parts 20.5 + PCB 1.6 + gap 6 + plate 1.6)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pdn2_y0",
+    "expression": "-66 mm",
+    "comment": "PDN2 fin face, 1 from the tub wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pdn2_d",
+    "expression": "41 mm",
+    "comment": "PDN2 depth: parts 20.5 + PCB 1.6 + fins 19"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pdn2_h",
+    "expression": "64 mm",
+    "comment": "PDN2 height on edge: 100 x 64 board (pdn2.kicad_pcb, 2026-12-07 re-placement)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pdn2_z0",
+    "expression": "-15.125 mm",
+    "comment": "PDN2 bottom edge: kept where it was so the fin band covers the booster's 60 face (z -11..49); the top (48.9) is now under the split and 2 under the logic PCB"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_logic_x0",
+    "expression": "47 mm",
+    "comment": "logic board rear"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_logic_l",
+    "expression": "112 mm",
+    "comment": "logic board length"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_logic_hw",
+    "expression": "55 mm",
+    "comment": "logic board half width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_logic_z0",
+    "expression": "46.775 mm",
+    "comment": "logic PCB underside: 1.5 over the front roll can"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pdn2_l",
+    "expression": "100 mm",
+    "comment": "PDN2 board length (100 x 64)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pdn2_x0",
+    "expression": "e_logic_x0 - 1 mm - e_pdn2_l",
+    "comment": "PDN2 rear edge: front edge 1 behind the logic board (the PDN2 top at 48.9 is above the logic PCB underside 46.8, so they must not overlap in x); 7.5 ahead of the booster fan face (x -62) for the shroud"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pdn2_plug",
+    "expression": "e_roof - e_skin - (e_pdn2_z0 + e_pdn2_h)",
+    "comment": "room above the PDN2 top edge for the five upward plugs (XT30 x 3, GH x 2) and their cable bends, to the lid ceiling near |y| 45..66; the lid comes off for plug service"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_cap_x",
+    "expression": "34.5 mm",
+    "comment": "core C_PROT_DAMP (330 uF, 12.5 x 25) at board (107.5, 92.5): body x = board y - 58, body y = 65 - board x (mapping from the main-MOSFET heatsink patch); it hangs 25 below the PCB, 4.5 below the other core parts"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_cap_y",
+    "expression": "-42.5 mm",
+    "comment": "see e_cap_x"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_cap_d",
+    "expression": "12.5 mm",
+    "comment": "C_PROT_DAMP can diameter"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_cap_z0",
+    "expression": "e_core_z0 + 20.5 mm - 25 mm",
+    "comment": "C_PROT_DAMP bottom: PCB underside -25.3 minus 25 = -50.3; passes through a floor-opening notch and sits 0.2 over the belly fan frame top (-50.5)"
+   }
+  }
+ ]
+}

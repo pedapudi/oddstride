@@ -1,0 +1,2229 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": "fdf72f1e3012db5a90fb305aafa571a1e288b33be2a071913f1c53ca78a37777",
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_E_e/tinfox.sc",
+ "assembly_sha256": "b6d69f1b80b22ab6aa7eac0fc21daa1cc93ca7897e5316ecb426689ecd5f6492",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/b6d69f1b80b22ab6-chord0.05",
+ "bodies": 103,
+ "triangles": 2170634,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 21.22,
+   "stl": 33.11,
+   "holes": 20.39,
+   "convert": 2.04,
+   "total": 76.76
+  },
+  "load_and_bvh": 3.85,
+  "check": 9.1
+ },
+ "utc": "2026-12-07T09:50:40Z",
+ "check": "static",
+ "pose": "saved",
+ "joint_values_sc": {},
+ "clamped": {},
+ "loop_closure_mm": 0.0,
+ "aabb_pairs": 276,
+ "near_mm": 1.0,
+ "overlaps": {
+  "other": [],
+  "adjacent": [
+   {
+    "a": "RollRetainer (2)",
+    "b": "Carrier (2)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 87.877,
+    "depth_mm": 0.572,
+    "grid_mm": 0.13,
+    "kind": "overlap"
+   },
+   {
+    "a": "RollRetainer",
+    "b": "Carrier",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 87.857,
+    "depth_mm": 0.588,
+    "grid_mm": 0.13,
+    "kind": "overlap"
+   },
+   {
+    "a": "RollRetainer (4)",
+    "b": "Carrier (4)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 86.187,
+    "depth_mm": 0.586,
+    "grid_mm": 0.13,
+    "kind": "overlap"
+   },
+   {
+    "a": "RollRetainer (3)",
+    "b": "Carrier (3)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 86.079,
+    "depth_mm": 0.584,
+    "grid_mm": 0.13,
+    "kind": "overlap"
+   },
+   {
+    "a": "RollHousing (4)",
+    "b": "Carrier (4)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 44.184,
+    "depth_mm": 0.461,
+    "grid_mm": 0.194,
+    "kind": "overlap"
+   },
+   {
+    "a": "RollHousing (3)",
+    "b": "Carrier (3)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 44.104,
+    "depth_mm": 0.461,
+    "grid_mm": 0.194,
+    "kind": "overlap"
+   }
+  ],
+  "same occurrence": [
+   {
+    "a": "Carrier (4)",
+    "b": "RS06 (11)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 20560.138,
+    "depth_mm": 2.195,
+    "grid_mm": 0.26,
+    "kind": "overlap"
+   },
+   {
+    "a": "Carrier",
+    "b": "RS06 (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 20551.105,
+    "depth_mm": 1.953,
+    "grid_mm": 0.26,
+    "kind": "overlap"
+   },
+   {
+    "a": "Carrier (2)",
+    "b": "RS06 (5)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 20550.387,
+    "depth_mm": 1.764,
+    "grid_mm": 0.26,
+    "kind": "overlap"
+   },
+   {
+    "a": "Carrier (3)",
+    "b": "RS06 (8)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 20545.082,
+    "depth_mm": 1.933,
+    "grid_mm": 0.26,
+    "kind": "overlap"
+   }
+  ],
+  "same rigid set": []
+ },
+ "touching": {
+  "other": [],
+  "adjacent": [
+   {
+    "a": "RollHousing (2)",
+    "b": "Carrier (2)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 72.139,
+    "depth_mm": 0.084,
+    "grid_mm": 0.785,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing",
+    "b": "Carrier",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 69.718,
+    "depth_mm": 0.084,
+    "grid_mm": 0.785,
+    "kind": "touch"
+   },
+   {
+    "a": "RS06 (2)",
+    "b": "ThighInner",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS06 (3)",
+    "b": "InputCrank",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS06 (5)",
+    "b": "ThighInner (2)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS06 (6)",
+    "b": "InputCrank (2)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS06 (8)",
+    "b": "ThighInner (3)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS06 (9)",
+    "b": "InputCrank (3)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS06 (11)",
+    "b": "ThighInner (4)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RS06 (12)",
+    "b": "InputCrank (4)",
+    "mm": 0.0,
+    "relation": "adjacent",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   }
+  ],
+  "same occurrence": [
+   {
+    "a": "LogicSinkFan",
+    "b": "LogicSink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 68.413,
+    "depth_mm": 0.049,
+    "grid_mm": 0.049,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Lid",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 55.146,
+    "depth_mm": 0.056,
+    "grid_mm": 0.674,
+    "kind": "touch"
+   },
+   {
+    "a": "Spine",
+    "b": "Lid",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 1.61,
+    "depth_mm": 0.088,
+    "grid_mm": 0.586,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "Floor",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "Spine",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "Brow",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.876,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (2)",
+    "b": "Floor",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (2)",
+    "b": "Deck",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "Tub",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.622,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "Nose",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "Belly",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "BellyFan",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Spine",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.257,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Tub",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.651,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Dock",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.753,
+    "kind": "touch"
+   },
+   {
+    "a": "Spine",
+    "b": "Brow",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Tub",
+    "b": "Dock",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.184,
+    "kind": "touch"
+   },
+   {
+    "a": "Dock",
+    "b": "Pack",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Dock",
+    "b": "Pack (PackRight:2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Brow",
+    "b": "L2",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.869,
+    "kind": "touch"
+   },
+   {
+    "a": "Belly",
+    "b": "BellyFan",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 1.063,
+    "kind": "touch"
+   },
+   {
+    "a": "Core",
+    "b": "CoreCap",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Logic",
+    "b": "LogicSink",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Pack",
+    "b": "RubberBase",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.251,
+    "kind": "touch"
+   },
+   {
+    "a": "Pack (PackRight:2)",
+    "b": "RubberBase (PackRight:2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.251,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing",
+    "b": "RollRetainer",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing",
+    "b": "RS06",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.45,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighForkPlate",
+    "b": "ThighInner",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.574,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighForkPlate (ForkPlateInner:2)",
+    "b": "ThighOuter",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.574,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing",
+    "b": "RS06 (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.337,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner",
+    "b": "ShinOuter",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner",
+    "b": "Foot",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.436,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter",
+    "b": "Foot",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.436,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (2)",
+    "b": "RollRetainer (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (2)",
+    "b": "RS06 (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.45,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighForkPlate (2)",
+    "b": "ThighInner (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.574,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighForkPlate (ForkPlateInner:2) (2)",
+    "b": "ThighOuter (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.574,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (2)",
+    "b": "RS06 (6)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.337,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (2)",
+    "b": "ShinOuter (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (2)",
+    "b": "Foot (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.436,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter (2)",
+    "b": "Foot (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.436,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (3)",
+    "b": "RollRetainer (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (3)",
+    "b": "RS06 (7)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.45,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighForkPlate (3)",
+    "b": "ThighInner (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.574,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighForkPlate (ForkPlateInner:2) (3)",
+    "b": "ThighOuter (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.574,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (3)",
+    "b": "RS06 (9)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.337,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (3)",
+    "b": "ShinOuter (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (3)",
+    "b": "Foot (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.436,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter (3)",
+    "b": "Foot (3)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.436,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (4)",
+    "b": "RollRetainer (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "RollHousing (4)",
+    "b": "RS06 (10)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.45,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighForkPlate (4)",
+    "b": "ThighInner (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.574,
+    "kind": "touch"
+   },
+   {
+    "a": "ThighForkPlate (ForkPlateInner:2) (4)",
+    "b": "ThighOuter (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.574,
+    "kind": "touch"
+   },
+   {
+    "a": "KneeStatorRing (4)",
+    "b": "RS06 (12)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.337,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (4)",
+    "b": "ShinOuter (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinInner (4)",
+    "b": "Foot (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.436,
+    "kind": "touch"
+   },
+   {
+    "a": "ShinOuter (4)",
+    "b": "Foot (4)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.436,
+    "kind": "touch"
+   }
+  ],
+  "same rigid set": [
+   {
+    "a": "EndFrame",
+    "b": "RollHousing",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.685,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "RollHousing (2)",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.685,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (2)",
+    "b": "RollHousing (3)",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.685,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (2)",
+    "b": "RollHousing (4)",
+    "mm": 0.0,
+    "relation": "same rigid set",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.685,
+    "kind": "touch"
+   }
+  ]
+ },
+ "near": {
+  "other": [
+   {
+    "a": "RollRetainer (3)",
+    "b": "ThighInner (3)",
+    "mm": 0.2017,
+    "relation": "other",
+    "points": [
+     [
+      -201.3,
+      97.982,
+      0.404
+     ],
+     [
+      -201.502,
+      97.982,
+      0.404
+     ]
+    ]
+   },
+   {
+    "a": "RollRetainer (4)",
+    "b": "ThighInner (4)",
+    "mm": 0.2017,
+    "relation": "other",
+    "points": [
+     [
+      -201.3,
+      -97.982,
+      0.404
+     ],
+     [
+      -201.502,
+      -97.982,
+      0.404
+     ]
+    ]
+   },
+   {
+    "a": "RollRetainer",
+    "b": "ThighInner",
+    "mm": 0.2061,
+    "relation": "other",
+    "points": [
+     [
+      201.3,
+      97.965,
+      0.774
+     ],
+     [
+      201.506,
+      97.965,
+      0.774
+     ]
+    ]
+   },
+   {
+    "a": "RollRetainer (2)",
+    "b": "ThighInner (2)",
+    "mm": 0.2061,
+    "relation": "other",
+    "points": [
+     [
+      201.3,
+      -97.965,
+      0.774
+     ],
+     [
+      201.506,
+      -97.965,
+      0.774
+     ]
+    ]
+   }
+  ],
+  "adjacent": [
+   {
+    "a": "ThighForkPlate",
+    "b": "ShinInner",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      150.961,
+      132.2,
+      -155.474
+     ],
+     [
+      150.961,
+      132.8,
+      -155.474
+     ]
+    ]
+   },
+   {
+    "a": "ThighForkPlate (ForkPlateInner:2)",
+    "b": "ShinOuter",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      150.961,
+      166.2,
+      -155.474
+     ],
+     [
+      150.961,
+      165.6,
+      -155.474
+     ]
+    ]
+   },
+   {
+    "a": "ThighForkPlate (2)",
+    "b": "ShinInner (2)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      150.961,
+      -132.2,
+      -155.474
+     ],
+     [
+      150.961,
+      -132.8,
+      -155.474
+     ]
+    ]
+   },
+   {
+    "a": "ThighForkPlate (ForkPlateInner:2) (2)",
+    "b": "ShinOuter (2)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      150.961,
+      -166.2,
+      -155.474
+     ],
+     [
+      150.961,
+      -165.6,
+      -155.474
+     ]
+    ]
+   },
+   {
+    "a": "ThighForkPlate (3)",
+    "b": "ShinInner (3)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -349.539,
+      132.2,
+      -155.474
+     ],
+     [
+      -349.539,
+      132.8,
+      -155.474
+     ]
+    ]
+   },
+   {
+    "a": "ThighForkPlate (ForkPlateInner:2) (3)",
+    "b": "ShinOuter (3)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -349.539,
+      166.2,
+      -155.474
+     ],
+     [
+      -349.539,
+      165.6,
+      -155.474
+     ]
+    ]
+   },
+   {
+    "a": "ThighForkPlate (4)",
+    "b": "ShinInner (4)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -349.539,
+      -132.2,
+      -155.474
+     ],
+     [
+      -349.539,
+      -132.8,
+      -155.474
+     ]
+    ]
+   },
+   {
+    "a": "ThighForkPlate (ForkPlateInner:2) (4)",
+    "b": "ShinOuter (4)",
+    "mm": 0.6,
+    "relation": "adjacent",
+    "points": [
+     [
+      -349.539,
+      -166.2,
+      -155.474
+     ],
+     [
+      -349.539,
+      -165.6,
+      -155.474
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner",
+    "b": "ShinInner",
+    "mm": 0.6204,
+    "relation": "adjacent",
+    "points": [
+     [
+      184.333,
+      132.2,
+      -146.723
+     ],
+     [
+      184.327,
+      132.82,
+      -146.723
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter",
+    "b": "ShinOuter",
+    "mm": 0.6204,
+    "relation": "adjacent",
+    "points": [
+     [
+      184.333,
+      166.2,
+      -146.723
+     ],
+     [
+      184.327,
+      165.58,
+      -146.723
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "ShinInner (2)",
+    "mm": 0.6204,
+    "relation": "adjacent",
+    "points": [
+     [
+      184.333,
+      -132.2,
+      -146.723
+     ],
+     [
+      184.327,
+      -132.82,
+      -146.723
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter (2)",
+    "b": "ShinOuter (2)",
+    "mm": 0.6204,
+    "relation": "adjacent",
+    "points": [
+     [
+      184.333,
+      -166.2,
+      -146.723
+     ],
+     [
+      184.327,
+      -165.58,
+      -146.723
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "ShinInner (3)",
+    "mm": 0.6204,
+    "relation": "adjacent",
+    "points": [
+     [
+      -316.167,
+      132.2,
+      -146.723
+     ],
+     [
+      -316.173,
+      132.82,
+      -146.723
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter (3)",
+    "b": "ShinOuter (3)",
+    "mm": 0.6204,
+    "relation": "adjacent",
+    "points": [
+     [
+      -316.167,
+      166.2,
+      -146.723
+     ],
+     [
+      -316.173,
+      165.58,
+      -146.723
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "ShinInner (4)",
+    "mm": 0.6204,
+    "relation": "adjacent",
+    "points": [
+     [
+      -316.167,
+      -132.2,
+      -146.723
+     ],
+     [
+      -316.173,
+      -132.82,
+      -146.723
+     ]
+    ]
+   },
+   {
+    "a": "ThighOuter (4)",
+    "b": "ShinOuter (4)",
+    "mm": 0.6204,
+    "relation": "adjacent",
+    "points": [
+     [
+      -316.167,
+      -166.2,
+      -146.723
+     ],
+     [
+      -316.173,
+      -165.58,
+      -146.723
+     ]
+    ]
+   }
+  ],
+  "same occurrence": [
+   {
+    "a": "ShinSpine",
+    "b": "ShinInner",
+    "mm": 0.1282,
+    "relation": "same occurrence",
+    "points": [
+     [
+      183.999,
+      142.852,
+      -174.426
+     ],
+     [
+      184.07,
+      142.85,
+      -174.532
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine (2)",
+    "b": "ShinInner (2)",
+    "mm": 0.1282,
+    "relation": "same occurrence",
+    "points": [
+     [
+      183.999,
+      -142.852,
+      -174.426
+     ],
+     [
+      184.07,
+      -142.85,
+      -174.532
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine (3)",
+    "b": "ShinInner (3)",
+    "mm": 0.1282,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -316.501,
+      142.852,
+      -174.426
+     ],
+     [
+      -316.43,
+      142.85,
+      -174.532
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine (4)",
+    "b": "ShinInner (4)",
+    "mm": 0.1282,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -316.501,
+      -142.852,
+      -174.426
+     ],
+     [
+      -316.43,
+      -142.85,
+      -174.532
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine",
+    "b": "Foot",
+    "mm": 0.1368,
+    "relation": "same occurrence",
+    "points": [
+     [
+      222.002,
+      155.55,
+      -255.138
+     ],
+     [
+      221.932,
+      155.66,
+      -255.179
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine (2)",
+    "b": "Foot (2)",
+    "mm": 0.1368,
+    "relation": "same occurrence",
+    "points": [
+     [
+      222.002,
+      -155.55,
+      -255.138
+     ],
+     [
+      221.932,
+      -155.66,
+      -255.179
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine (3)",
+    "b": "Foot (3)",
+    "mm": 0.1368,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -278.498,
+      155.55,
+      -255.138
+     ],
+     [
+      -278.568,
+      155.66,
+      -255.179
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine (4)",
+    "b": "Foot (4)",
+    "mm": 0.1368,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -278.423,
+      -155.55,
+      -255.267
+     ],
+     [
+      -278.494,
+      -155.66,
+      -255.307
+     ]
+    ]
+   },
+   {
+    "a": "Lid",
+    "b": "TTrack",
+    "mm": 0.1475,
+    "relation": "same occurrence",
+    "points": [
+     [
+      109.324,
+      41.67,
+      69.916
+     ],
+     [
+      109.3,
+      41.525,
+      69.916
+     ]
+    ]
+   },
+   {
+    "a": "Lid",
+    "b": "TTrack (TrackLeft:2)",
+    "mm": 0.1475,
+    "relation": "same occurrence",
+    "points": [
+     [
+      109.324,
+      -41.67,
+      69.916
+     ],
+     [
+      109.3,
+      -41.525,
+      69.916
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine",
+    "b": "ShinOuter",
+    "mm": 0.15,
+    "relation": "same occurrence",
+    "points": [
+     [
+      225.636,
+      155.48,
+      -261.428
+     ],
+     [
+      225.506,
+      155.48,
+      -261.503
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine (2)",
+    "b": "ShinOuter (2)",
+    "mm": 0.15,
+    "relation": "same occurrence",
+    "points": [
+     [
+      225.636,
+      -155.48,
+      -261.428
+     ],
+     [
+      225.506,
+      -155.48,
+      -261.503
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine (3)",
+    "b": "ShinOuter (3)",
+    "mm": 0.15,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -270.498,
+      149.597,
+      -241.061
+     ],
+     [
+      -270.353,
+      149.597,
+      -241.1
+     ]
+    ]
+   },
+   {
+    "a": "ShinSpine (4)",
+    "b": "ShinOuter (4)",
+    "mm": 0.15,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -270.498,
+      -149.597,
+      -241.061
+     ],
+     [
+      -270.353,
+      -149.597,
+      -241.1
+     ]
+    ]
+   },
+   {
+    "a": "BellyFan",
+    "b": "CoreCap",
+    "mm": 0.175,
+    "relation": "same occurrence",
+    "points": [
+     [
+      30.074,
+      -46.902,
+      -50.5
+     ],
+     [
+      30.074,
+      -46.902,
+      -50.325
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner",
+    "b": "RS06 (3)",
+    "mm": 0.1927,
+    "relation": "same occurrence",
+    "points": [
+     [
+      290.68,
+      120.995,
+      18.111
+     ],
+     [
+      290.504,
+      120.995,
+      18.033
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "RS06 (9)",
+    "mm": 0.1927,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -209.82,
+      120.995,
+      18.111
+     ],
+     [
+      -209.996,
+      120.995,
+      18.033
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "RS06 (6)",
+    "mm": 0.1968,
+    "relation": "same occurrence",
+    "points": [
+     [
+      209.817,
+      -116.932,
+      -18.115
+     ],
+     [
+      209.996,
+      -116.932,
+      -18.033
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "RS06 (12)",
+    "mm": 0.1968,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -290.683,
+      -116.932,
+      -18.115
+     ],
+     [
+      -290.504,
+      -116.932,
+      -18.033
+     ]
+    ]
+   },
+   {
+    "a": "Nose",
+    "b": "StereoCamera",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      174.3,
+      -17.887,
+      -64.06
+     ],
+     [
+      174.5,
+      -17.887,
+      -64.06
+     ]
+    ]
+   },
+   {
+    "a": "Pack",
+    "b": "Release1",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -181.989,
+      -12.5,
+      61.751
+     ],
+     [
+      -181.989,
+      -12.3,
+      61.751
+     ]
+    ]
+   },
+   {
+    "a": "Pack (PackRight:2)",
+    "b": "Release1 (PackRight:2)",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -181.989,
+      95.9,
+      61.751
+     ],
+     [
+      -181.989,
+      96.1,
+      61.751
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner",
+    "b": "KneeStatorRing",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      212.629,
+      137.8,
+      -28.88
+     ],
+     [
+      212.529,
+      137.8,
+      -28.706
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "KneeStatorRing (2)",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      286.405,
+      -137.8,
+      -28.033
+     ],
+     [
+      286.505,
+      -137.8,
+      -27.86
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "KneeStatorRing (3)",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -286.405,
+      134.1,
+      -28.033
+     ],
+     [
+      -286.505,
+      134.1,
+      -27.86
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "KneeStatorRing (4)",
+    "mm": 0.2,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -286.405,
+      -137.8,
+      -28.033
+     ],
+     [
+      -286.505,
+      -137.8,
+      -27.86
+     ]
+    ]
+   },
+   {
+    "a": "Deck",
+    "b": "Pdn2Booster",
+    "mm": 0.25,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -86.705,
+      -66.5,
+      49.25
+     ],
+     [
+      -86.705,
+      -66.5,
+      49.0
+     ]
+    ]
+   },
+   {
+    "a": "Pack",
+    "b": "Release-1",
+    "mm": 0.25,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -181.371,
+      -95.85,
+      61.6
+     ],
+     [
+      -181.371,
+      -96.1,
+      61.6
+     ]
+    ]
+   },
+   {
+    "a": "Pack (PackRight:2)",
+    "b": "Release-1 (PackRight:2)",
+    "mm": 0.25,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -181.371,
+      12.55,
+      61.6
+     ],
+     [
+      -181.371,
+      12.3,
+      61.6
+     ]
+    ]
+   },
+   {
+    "a": "Tub",
+    "b": "Pdn2Booster",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -61.7,
+      -66.5,
+      -3.574
+     ],
+     [
+      -62.0,
+      -66.5,
+      -3.574
+     ]
+    ]
+   },
+   {
+    "a": "EndFrame",
+    "b": "Lid",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      170.679,
+      -22.0,
+      47.0
+     ],
+     [
+      170.679,
+      -22.5,
+      47.0
+     ]
+    ]
+   },
+   {
+    "a": "LogicSinkFan",
+    "b": "BreakoutFront",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      89.5,
+      -43.0,
+      21.3
+     ],
+     [
+      90.0,
+      -43.0,
+      21.3
+     ]
+    ]
+   },
+   {
+    "a": "KneeStatorRing",
+    "b": "ThighOuter",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      240.887,
+      138.1,
+      -43.951
+     ],
+     [
+      240.887,
+      138.6,
+      -43.951
+     ]
+    ]
+   },
+   {
+    "a": "KneeStatorRing (2)",
+    "b": "ThighOuter (2)",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      240.955,
+      -138.1,
+      -44.038
+     ],
+     [
+      240.955,
+      -138.6,
+      -44.038
+     ]
+    ]
+   },
+   {
+    "a": "KneeStatorRing (3)",
+    "b": "ThighOuter (3)",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -259.136,
+      138.1,
+      -44.46
+     ],
+     [
+      -259.136,
+      138.6,
+      -44.46
+     ]
+    ]
+   },
+   {
+    "a": "KneeStatorRing (4)",
+    "b": "ThighOuter (4)",
+    "mm": 0.5,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -259.398,
+      -138.1,
+      -44.194
+     ],
+     [
+      -259.398,
+      -138.6,
+      -44.194
+     ]
+    ]
+   },
+   {
+    "a": "Spine",
+    "b": "Logic",
+    "mm": 0.525,
+    "relation": "same occurrence",
+    "points": [
+     [
+      47.0,
+      -17.342,
+      61.4
+     ],
+     [
+      47.0,
+      -17.342,
+      60.875
+     ]
+    ]
+   },
+   {
+    "a": "Lid",
+    "b": "Logic",
+    "mm": 0.6207,
+    "relation": "same occurrence",
+    "points": [
+     [
+      159.551,
+      -55.285,
+      51.876
+     ],
+     [
+      159.0,
+      -55.0,
+      51.876
+     ]
+    ]
+   },
+   {
+    "a": "Tub",
+    "b": "BreakoutRear",
+    "mm": 0.7,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -89.3,
+      -40.0,
+      -10.73
+     ],
+     [
+      -90.0,
+      -40.0,
+      -10.73
+     ]
+    ]
+   },
+   {
+    "a": "Floor",
+    "b": "StereoCamera",
+    "mm": 0.7616,
+    "relation": "same occurrence",
+    "points": [
+     [
+      173.8,
+      -37.812,
+      -50.5
+     ],
+     [
+      174.5,
+      -37.812,
+      -50.8
+     ]
+    ]
+   },
+   {
+    "a": "Tub",
+    "b": "Lid",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -46.444,
+      -67.023,
+      55.6
+     ],
+     [
+      -46.444,
+      -67.023,
+      56.4
+     ]
+    ]
+   },
+   {
+    "a": "Tub",
+    "b": "Nose",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      96.919,
+      -67.85,
+      -49.7
+     ],
+     [
+      96.919,
+      -67.85,
+      -50.5
+     ]
+    ]
+   },
+   {
+    "a": "Tub",
+    "b": "Belly",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -116.183,
+      -66.94,
+      -49.7
+     ],
+     [
+      -116.183,
+      -66.94,
+      -50.5
+     ]
+    ]
+   },
+   {
+    "a": "Lid",
+    "b": "Brow",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      173.0,
+      -49.535,
+      47.0
+     ],
+     [
+      173.8,
+      -49.535,
+      47.0
+     ]
+    ]
+   },
+   {
+    "a": "Lid",
+    "b": "Pack",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -55.55,
+      -50.447,
+      65.07
+     ],
+     [
+      -56.35,
+      -50.447,
+      65.07
+     ]
+    ]
+   },
+   {
+    "a": "Lid",
+    "b": "Pack (PackRight:2)",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -55.55,
+      15.927,
+      61.6
+     ],
+     [
+      -56.35,
+      15.927,
+      61.6
+     ]
+    ]
+   },
+   {
+    "a": "Nose",
+    "b": "Belly",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      90.4,
+      -62.601,
+      -82.439
+     ],
+     [
+      89.6,
+      -62.601,
+      -82.439
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner",
+    "b": "ThighOuter",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      160.202,
+      137.8,
+      -88.068
+     ],
+     [
+      160.202,
+      138.6,
+      -88.068
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (2)",
+    "b": "ThighOuter (2)",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      156.431,
+      -137.8,
+      -92.633
+     ],
+     [
+      156.431,
+      -138.6,
+      -92.633
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (3)",
+    "b": "ThighOuter (3)",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -341.946,
+      137.8,
+      -90.923
+     ],
+     [
+      -341.946,
+      138.6,
+      -90.923
+     ]
+    ]
+   },
+   {
+    "a": "ThighInner (4)",
+    "b": "ThighOuter (4)",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -345.243,
+      -137.8,
+      -96.632
+     ],
+     [
+      -345.243,
+      -138.6,
+      -96.632
+     ]
+    ]
+   },
+   {
+    "a": "Floor",
+    "b": "CoreCap",
+    "mm": 1.0,
+    "relation": "same occurrence",
+    "points": [
+     [
+      34.499,
+      -49.75,
+      -49.575
+     ],
+     [
+      34.499,
+      -48.75,
+      -49.575
+     ]
+    ]
+   },
+   {
+    "a": "Core",
+    "b": "CoreSink",
+    "mm": 1.0,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -27.0,
+      -16.781,
+      -16.125
+     ],
+     [
+      -27.0,
+      -16.781,
+      -15.125
+     ]
+    ]
+   },
+   {
+    "a": "Core",
+    "b": "PDN2",
+    "mm": 1.0,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -54.0,
+      -65.0,
+      -16.125
+     ],
+     [
+      -54.0,
+      -65.0,
+      -15.125
+     ]
+    ]
+   },
+   {
+    "a": "PDN2",
+    "b": "Logic",
+    "mm": 1.0,
+    "relation": "same occurrence",
+    "points": [
+     [
+      46.0,
+      -45.5,
+      48.875
+     ],
+     [
+      47.0,
+      -45.5,
+      48.875
+     ]
+    ]
+   }
+  ],
+  "same rigid set": []
+ }
+}

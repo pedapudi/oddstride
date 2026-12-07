@@ -1,0 +1,212 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [],
+  "material": "Envelope",
+  "process": "Reference",
+  "setups": "board envelopes from the layout (small-body layout.json) via the E parameter block; merged set: PDN2 folded into the core (set e_core_l 176)"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(e_core_l/2) - (-e_core_l/2)",
+    "width": "(e_core_w/2) - (-e_core_w/2)",
+    "height": "(e_core_top) - (e_core_z0)",
+    "corner": [
+     "-e_core_l/2",
+     "-e_core_w/2",
+     "e_core_z0"
+    ],
+    "operation": "new",
+    "name": "CoreX",
+    "body_name": "Core"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Core"
+    ],
+    "color": "#2d5a3a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreCapX",
+    "base": [
+     "e_cap_x",
+     "e_cap_y",
+     "e_cap_z0"
+    ],
+    "axis": "Z",
+    "diameter": "e_cap_d",
+    "height": "e_core_z0 - e_cap_z0",
+    "operation": "new",
+    "body_name": "CoreCap"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CoreCap"
+    ],
+    "color": "#2d5a3a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(31 mm) - (-27 mm)",
+    "width": "(40 mm) - (-21 mm)",
+    "height": "(e_core_top + 17.4 mm) - (e_core_top + 1 mm)",
+    "corner": [
+     "-27 mm",
+     "-21 mm",
+     "e_core_top + 1 mm"
+    ],
+    "operation": "new",
+    "name": "CoreSinkX",
+    "body_name": "CoreSink"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CoreSink"
+    ],
+    "color": "#8c9196"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(e_logic_x0 + e_logic_l) - (e_logic_x0)",
+    "width": "(e_logic_hw) - (-e_logic_hw)",
+    "height": "(e_spine_z0 - 0.525 mm) - (e_logic_z0)",
+    "corner": [
+     "e_logic_x0",
+     "-e_logic_hw",
+     "e_logic_z0"
+    ],
+    "operation": "new",
+    "name": "LogicX",
+    "body_name": "Logic"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Logic"
+    ],
+    "color": "#2d5a3a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(93 mm) - (54.5 mm)",
+    "width": "(-2 mm) - (-43.5 mm)",
+    "height": "(e_logic_z0) - (e_logic_z0 - 15.5 mm)",
+    "corner": [
+     "54.5 mm",
+     "-43.5 mm",
+     "e_logic_z0 - 15.5 mm"
+    ],
+    "operation": "new",
+    "name": "LogicSinkX",
+    "body_name": "LogicSink"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "LogicSink"
+    ],
+    "color": "#8c9196"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(15 mm) - (-50 mm)",
+    "width": "(54 mm) - (22 mm)",
+    "height": "(26.975 mm) - (2.275 mm)",
+    "corner": [
+     "-50 mm",
+     "22 mm",
+     "2.275 mm"
+    ],
+    "operation": "new",
+    "name": "OrangePiX",
+    "body_name": "OrangePi"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "OrangePi"
+    ],
+    "color": "#2d5a3a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-90 mm) - (-115 mm)",
+    "width": "(53 mm) - (-40 mm)",
+    "height": "(30.175 mm) - (e_core_z0)",
+    "corner": [
+     "-115 mm",
+     "-40 mm",
+     "e_core_z0"
+    ],
+    "operation": "new",
+    "name": "BreakoutRearX",
+    "body_name": "BreakoutRear"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BreakoutRear"
+    ],
+    "color": "#2d5a3a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(115 mm) - (90 mm)",
+    "width": "(40 mm) - (-53 mm)",
+    "height": "(30.175 mm) - (e_core_z0)",
+    "corner": [
+     "90 mm",
+     "-53 mm",
+     "e_core_z0"
+    ],
+    "operation": "new",
+    "name": "BreakoutFrontX",
+    "body_name": "BreakoutFront"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BreakoutFront"
+    ],
+    "color": "#2d5a3a"
+   }
+  }
+ ]
+}
