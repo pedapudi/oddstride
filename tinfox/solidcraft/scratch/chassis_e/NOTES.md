@@ -14,7 +14,7 @@ The earlier two rounds (blocky extrusions, then section-swept lobes that wrapped
 - Flat roof at z 76 (logic parts + track + skin), flat band |y| ≤ 46 carrying the flush T-tracks.
 - Waist widest at z 54, a shoulder under-curve tucking to the straight lower side at z 10, the lower side straight to z −48, and the belly rising to both hips.
 - The roof falls 12 through the neck into the head (no saddle); the collar is pitched 15° with the L2.
-- Light pieces: lid and brow. Dark pieces: tub, dock, belly, nose. Metal stays inside the skin.
+- Metal stays inside the skin. Piece colours in the renders only tell the pieces apart; colour is not a design choice.
 
 **Split (H2D-driven, every piece has one flat bed face).**
 - One horizontal plane at the deck top, z = `e_split` 52.4: lid and dock above, tub below.
@@ -180,7 +180,7 @@ Measured on the built pieces by `forms/print_pieces.py` (results in `forms/print
 - **Dock print face is not marked** in its part file (the kernel refused the pick on the on-end face); its print orientation is in the part notes.
 - **Joint slip.** The dowel answer rests on a hand estimate (Structure); an FE run or a twist test should confirm it.
 - **Arch-liner variant (A)** is kept at form stage only; it is not split.
-- **Colour.** The built pieces are light down to the floor line (lid, brow, tub, dock light; belly and nose dark). The darker alternative (tub and dock dark) is rendered beside it in `renders/chassisE_colour_*.png`; the owner chooses.
+- **Colour.** Render colours only separate the pieces for review; there is no colour decision to make. `renders/chassisE_colour_*.png` are two render palettes, not options.
 - **Fillet picks are numbers taken at the default parameters** in a few places; a large parameter edit may need them re-read.
 
 ## Review gate (2026-12-07, after the form-faithful split)
