@@ -2,6 +2,13 @@
 
 Scope: the motor core (`pdn`), PDN2, the logic board and the motor breakout (`pdn/breakout6`, two per robot). Prices are for orders of 1, 2 and 5 robot sets; Tinfox will not be built in larger numbers, and the cost of one or two boards of a design is what matters. Parts lists are those after the hand-fit change (D110), read on 2026-12-07 with a fresh catalogue snapshot. The model script and snapshot are in the session scratchpad (`costaudit2/model2.py`, `cat.json`); it is not kept in the repository.
 
+**Superseded in part by JLC's own quotes (`JLC-PRICES.md`, 2026-12-07).** Uploaded files gave real prices for an order of 1 or 2 sets: core $393.49, PDN2 $203.54 and logic $253.57 (bare boards and assembly, before hand-fit parts and shipping). Three assumptions below were wrong:
+- Economic assembly is not available at 2 oz outer copper or with OSP on 6 layers, so every board at today's 2/1 oz stack is assembled as Standard, at about $24 more per design than the Economic setup used here.
+- The bare-board figures were fitted estimates; the quoted matrix replaces them.
+- Lever 1, the three-board panel, is dropped. A 2/1 oz OSP panel costs $162. The three boards ordered separately on their own stacks cost $171: the core at 2/1 oz, PDN2 and logic at 1/0.5 oz, all OSP. The panel would also force Standard assembly on all three.
+
+Lever 2 now reads: 1/0.5 oz ENIG on PDN2 and logic, which keeps them on Economic, saves about $154 per order, pending the copper current check. Adding OSP on the core takes the total to about $172.
+
 ## How the numbers were made
 
 | Element | Source | Confidence |
