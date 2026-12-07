@@ -2,6 +2,47 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## D91 power button on Basic parts (2026-12-07)
+
+Owner: "8.46s is fine compared to 8s." (on Neon review #3; D91 said 4-8 s over tolerance.)
+
+| Ref | Was | Now (LCSC, class) | Note |
+|---|---|---|---|
+| `Q_OFF_HOLD` | LBSS84 P-MOSFET (C8492) | MMBT5401 PNP (C8326, Basic) | Same SOT-23 land, base where the gate was. Base on a new net `OFF_HOLD_BASE` |
+| `R_OFF_GATE` | 100 kΩ to the gate | 47 kΩ base-emitter return (C25819, Basic) | Holds the PNP off against collector leakage |
+| `R_OFF_BASE` (new) | - | 100 kΩ base resistor (C25803, Basic) | Base current 50-140 µA from the 39 kΩ MASTER_SRC feed |
+| `D_OFF_OR` | BAW56 (C181106) | `D_OFF_EDGE`, `D_OFF_HELD`: 1N4148WS (C2128, Basic) | Common anode built from two singles |
+| `U_BTN_RESET`, `C_OFF_PC_BYP` | TS5A3167 and its 100 nF | removed | The spare half of `Q_OFF_SENSE` (2N7002DW, gate already on BUTTON_SENSE) now shorts the timer through `R_BTN_DIS` while the button is released |
+| `C_BTN_TIME` | 4.7 µF acrylic film (C3778321, 1,424 stock) | 10 µF 50 V X5R 1206 (C13585, Basic) | |
+| `R_OFF_MOTOR` | 2 MΩ | 1 MΩ (C22935, Basic) | |
+
+`Q_OV_14S` stays a 2N7002DW. Two SOT-23 do not fit its place between U_CMP_C, R_DONE, Q_V5_OK and U_CHOP_COMP. Because `Q_OFF_SENSE` now uses both halves, the timer reset needs no new transistor. Neon's 3 x 2N7002 would also have dropped the 2N7002DW type, but that needs the comparator corner re-placed.
+
+Core: 260 fitted parts (was 260); 97 part types (was 100); 54 Extended types (was 58).
+
+Timing (`button_timing.py`), from the contact, -40 to 85 °C: nominal 6.06 s, bounds 4.02 to 8.43 s (limits 4 and 8.46). The sim cuts the enable 5.98 s into the press at 58.8 V and 6.09 s at 30 V.
+
+The capacitor envelope is ±10 % initial, ±15 % X5R, 5 % ageing, and 0 to -3 % bias loss under 2.4 V on a 50 V part. The bias loss is an estimate; with the 0.95-1.04 bias envelope used for the X7R motor timers, the bounds would be 3.94 to 8.91 s.
+
+Leakage out of the timing node is taken as 160 nA at 85 °C: 100 nA in the off MOSFET (estimate), 50 nA in the capacitor and 10 nA on the board. Up to 171 nA still ends a press by 8.46 s. Diodes rates the 2N7002DW at 1 µA (60 V, 25 °C) and 500 µA (60 V, 125 °C). Those are test ceilings that bound no timer this size; real drain leakage at 2.4 V is a few nA. The TS5A3167 was the only part with a rated hot leakage (50 nA). The press time at 85 °C stays on the D91 bench item.
+
+The timer now starts at the contact rather than after the 47 ms press filter. A contact dropout longer than about 7 ms during a long press restarts the timer, which delays the hard-off and never hastens it.
+
+Hold switch at a 28 V pack (`verify.py`): forced gain 14 against 24 (half the cold hFE). The pdn2 LM5146 enable is 2.02 V (needs 1.5). When off at 85 °C, base-emitter is 0.09 V with the maker's 0.1 µA (120 V, 25 °C) collector-base limit scaled up by intrinsic carrier density (x51) and depletion width (x0.37 at 15.8 V).
+
+Checks:
+- `sim.py`: all D91 sequence checks pass, including the new start and long press at 30 V.
+- `verify.py`: 0 NOT MET, 49 OPEN.
+- `cross_check.py` (against the committed pdn2): passes.
+
+Layout (`layout/pdn/d91_basic.py`, rebuilt from `superseded/before-d91-basic/`):
+- `R_OFF_BASE` sits north of `Q_OFF_HOLD`, and the two diodes take the BAW56's place.
+- The analog switch's copper carries BUTTON_RC to `R_BTN_DIS`, and a new F.Cu link joins `R_BTN_DIS` to `Q_OFF_SENSE` D2.
+- The two +5V_PRI vias that fed only the removed switch and its bypass are removed with their inner spurs.
+- DRC: 0 errors, 0 unconnected, 0 parity; 19 warnings (was 19).
+
+The proposed D91 amendment is at the end of this file.
+
 ## Neon review: stock-led part swaps and an input damper (2026-12-07)
 
 Owner, on parts: "popular, high quality parts are by far the preference. less reliance on extended parts is important. supply is a part of DFMA." Every change below was checked against the datasheet and the board's own models before it was applied. Stock is the JLC figure on 2026-12-07.
@@ -33,7 +74,7 @@ Left as they are, with reasons:
 - `R_PCH_CS` PAC05 1 Ω (98): no stocked 1 % 1 Ω part publishes a pulse rating (RS02B, 829, publishes none), and 5 % breaks the 1.15 precharge SOA margin (now 1.152). Two to four boards need two to four parts. Removed only if the precharge is redesigned.
 - `Q_PCH` IPB017N10N5LF (842): the precharge SOA margin rests on its curves; a TOLL swap changes footprint and needs the SOA rederived.
 - `L_BRAKE_FEED` TMPC1265 (320): every 1.5 µH, 27 A part on this land pattern has under 650 in stock; fallback GSSM12501R5M2AU (C2928320, 638).
-- Neon #3 (D91 button to Basic transistors): its own hold range, 4.36-8.46 s, passes the 8 s limit of D91. Not applied.
+- Neon #3 (D91 button to Basic transistors): first held back because its hold range passed D91's 8 s; applied after the owner accepted 8.46 s (next section).
 - Neon #4 and #5 (chopper passives, core 4 x 22 µF, 2S2P bleed): each trades one type for more parts in the dense chopper and D91 area, and #5 changes the D88 ripple basis. Not applied.
 - `L_BUCK5` SMDRH105R (1,494): Neon's SWPA6045 saturates at 1 A against the LM5017's 1.2 A limit.
 
@@ -1755,3 +1796,7 @@ Parts: 289 to 286 rows, all populated. Types: INA228AIDGSR (44 in stock) leaves 
 **Layout.** `layout/pdn/single_monitor.py` removes the three footprints and their escapes, and routes pin 8 as a 0.3 mm `VBAT_PROT` sense trace: north to a via at (31.2, 57.45), then on In1 under the monitor to the `VBAT_PROT` stitch via at (37.95, 67.45). The old motor-rail lane on In3 is freed. All 16 power-path widths are unchanged (`measure.py`), the placement review is unchanged (62 of 70 rules, the same eight open), and KiCad DRC with parity under the committed project and rules is 0 errors, 0 unconnected, 0 parity, 23 warnings (the same 23 warning types and counts as before).
 
 Pin 8 still carries the battery voltage 0.20 mm from ground pin 7, as the INA228's motor-rail pin did; the `U_BAT_MON` spacing item above no longer applies to a second package.
+
+## Proposed decision amendment (2026-12-07)
+
+D91, replacing "a long press (about 5 s, 4–8 s over tolerance; ...)" with: "a long press (about 6 s, 4–8.46 s over tolerance; long enough that a bump never hard-cuts, the usual convention for a forced power-off)". Source to add: owner, "8.46s is fine compared to 8s." (2026-12-07). Reopen if, added: the press time measured at −40 or 85 °C falls outside 4–8.46 s. Basis: `pdn/button_timing.py` (4.02–8.43 s) and the D91 Basic-parts section above.

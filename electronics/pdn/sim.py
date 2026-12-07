@@ -271,6 +271,10 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
         elif r in('D_LOOP','D_IDZ','D_MSTR'): L.append(f'{r} {u[1]} {u[0]} DZ')
         elif r=='D_OFF_OR':
             L.extend([f'DMASTER_GATE {u[2]} {u[0]} D4', f'DTIMED_GATE {u[2]} {u[1]} D4'])
+        elif r in('D_OFF_EDGE','D_OFF_HELD'): L.append(f'{r} {u[1]} {u[0]} D4')
+        elif r=='Q_OFF_HOLD' and p['mpn']=='MMBT5401':
+            # PNP: collector, base, emitter. BF 48 is the 1 mA minimum (80) at -40 C (about 0.6x).
+            L.extend([f'Q{r} {u[2]} {u[0]} {u[1]} QHOLD', '.model QHOLD PNP(IS=2e-14 BF=48 VAF=100 BR=4 RB=20 RC=2 CJE=25p CJC=6p TF=1n)'])
         elif r=='Q_OFF_HOLD':
             L.append(f'B{r} {u[1]} {u[2]} I=V({u[1]},{u[2]})*.1*(.5-.5*tanh(20*(V({u[0]},{u[1]})+2)))')
         elif r=='U_BTN_RESET':
@@ -334,10 +338,17 @@ ck('D91: supervisor sees the short press (P6 V)',at(t,p6,10.16),3.5)
 ck('D91: supervisor sees release (P6 V)',at(t,p6,10.2),None,.8)
 ck('D91: a short press alone leaves the motor armed (DONE V)',at(t,dn,11),2)
 cut=next((x for x,y in zip(t,sys_en) if x>12.05 and y<.3),math.inf)
-ck('D91: long press cuts the enable without software (s)',cut-12,4,8)
+ck('D91: long press cuts the enable without software (s; owner accepted 8.46)',cut-12,4,8.46)
 ck('D91: continued hold leaves AUX off (V)',at(t,aux,20),None,.3)
 ck('D91: release after forced shutdown leaves SYS off (V)',at(t,sys_en,20.8),None,.3)
 ck('D91: a fresh press restarts after a forced shutdown (AUX_EN V)',at(t,aux,21.6),1.30)
+# The same start and long press at a flat 10S pack (30 V): the PNP hold switch has the least base drive here.
+t,dn,_,_,_=logic(30,arm_request,closed_loop,running_rail,no_fault,22,button=presses)
+aux,sys_en=[vec(f'v({n})') for n in ('aux_en','sys_pwr_en')]
+ck('D91: 30 V pack, starting press enables both supplies (SYS V)',at(t,sys_en,.28),3.)
+ck('D91: 30 V pack, startup release leaves the latch set (AUX_EN V)',at(t,aux,1),1.30)
+cut=next((x for x,y in zip(t,sys_en) if x>12.05 and y<.3),math.inf)
+ck('D91: 30 V pack, long press cuts the enable without software (s)',cut-12,4,8.46)
 lock='0 0 9.999 0 10 5 11.599 5 11.60 0'
 second_press=start_press+' 10.4 0 10.401 5 10.8 5 10.801 0'
 t,dn,_,_,_=logic(58.8,arm_request,closed_loop,running_rail,no_fault,12,

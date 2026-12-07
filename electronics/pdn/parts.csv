@@ -259,14 +259,15 @@ C_OFF_BYP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric
 R_OFF_TH_HI,12kohm 1%,0603WAF1202T5E,C22790,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Long-press comparator divider upper leg
 R_OFF_TH_LO,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Long-press comparator divider lower leg
 R_OFF_PULL,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Return the starting pulse to the standby source
-R_OFF_GATE,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Fail-off high-side gate return
+R_OFF_GATE,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Base-emitter return for Q_OFF_HOLD: holds it off against collector leakage at 85 C (D91 Basic parts)
 R_OFF_P6,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,P6 reads high during a press
-Q_OFF_SENSE,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,AUX,1,Extended,First MOSFET level shifts the button for P6. Both terminals of the spare channel return to ground.
+Q_OFF_SENSE,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,AUX,1,Extended,"First MOSFET level shifts the button for P6. The second shorts the long-press timing capacitor through R_BTN_DIS while the button is released (replaces the TS5A3167, D91 Basic parts)."
 R_OFF_RESET,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Limit button-contact pulse current
-R_OFF_MOTOR,2Mohm 1%,0603WAF2004T5E,C22976,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Charge the long-press timing capacitor
-Q_OFF_HOLD,LBSS84LT1G P-MOSFET,LBSS84LT1G,C8492,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Self-holding master enable switch
-D_OFF_OR,BAW56 dual common anode,BAW56,C181106,Package_TO_SOT_SMD:SOT-23,AUX,1,Extended,Either the starting edge or the feedback transistor pulls down the master gate
-C_OFF_PC_BYP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,Bypass for the timer reset switch
+R_OFF_MOTOR,1Mohm 1%,0603WAF1004T5E,C22935,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Charge the long-press timing capacitor
+Q_OFF_HOLD,MMBT5401 150V PNP,MMBT5401,C8326,Package_TO_SOT_SMD:SOT-23,AUX,1,Basic,"Self-holding master enable switch: emitter on MASTER_SRC, collector on SYS_PWR_EN, base through R_OFF_BASE; R_OFF_GATE returns the base to the emitter. hFE 80 min at 1 mA; base drive gives a forced gain under 15 (D91 Basic parts, 2026-12-07)"
+D_OFF_EDGE,1N4148WS,1N4148WS,C2128,Diode_SMD:D_SOD-323,AUX,1,Basic,The starting edge pulls the hold base resistor down (was half of BAW56 D_OFF_OR)
+D_OFF_HELD,1N4148WS,1N4148WS,C2128,Diode_SMD:D_SOD-323,AUX,1,Basic,The hold comparator pulls the hold base resistor down (was half of BAW56 D_OFF_OR)
+R_OFF_BASE,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,"Q_OFF_HOLD base current, about 50 to 140 uA: limits the draw on the 39 kohm MASTER_SRC feed"
 R_CORE_DAMP,0.05ohm 1W 1%,HoYH1206-1W-50mR-1%,C601088,Resistor_SMD:R_1206_3216Metric,MOTORBUS,1,Extended,D54 series damper for the core reservoir bank
 C_BRAKE_BULK_1,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
 C_BRAKE_BULK_2,22uF 100V polymer 30mohm,PA100V22M6X9,C49233038,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,CHOPPER,1,Extended,D88 brake-loop reservoir downstream of the choke and fuse
@@ -284,6 +285,5 @@ R_BTN_FB,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,B
 C_BTN_EDGE,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,Only the falling edge starts the latch
 R_BTN_BIAS,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Recharge the dry contact between presses
 C_BTN_FILTER,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,AUX,1,Basic,Filter the short-press request
-C_BTN_TIME,4.7uF 35V acrylic 10%,35MU475KC44532,C3778321,Capacitor_SMD:C_1812_4532Metric,AUX,1,Extended,"Long-press time, low-bias acrylic film"
-U_BTN_RESET,TS5A3167 normally closed analog switch,TS5A3167DBVR,C128416,Package_TO_SOT_SMD:SOT-23-5,AUX,1,Extended,Short the timing capacitor through 100 ohms on release
-R_BTN_DIS,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Limit timing capacitor discharge to 25 mA
+C_BTN_TIME,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,AUX,1,Basic,"Long-press time with R_OFF_MOTOR; under 2.4 V on a 50 V part, so little bias loss"
+R_BTN_DIS,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,Limit the timing-capacitor discharge through Q_OFF_SENSE to 25 mA

@@ -6,7 +6,7 @@ import csv, math, os, re, sys, itertools
 import pcbnew
 from collections import Counter
 import distributed_ripple as d88
-from button_timing import limits as button_limits
+from button_timing import limits as button_limits, sink_at as button_sink_at
 from soft_off import held_enable
 from soft_power import (ACTUATOR_IDLE_A, C_MAX, TIMER_C_F, TIMER_CURRENT_A, V_MAX,
                         failed_fet_pulse, healthy_tracking_slope, power_limits,
@@ -455,7 +455,7 @@ openitem('I2C to the sensors must run at 100 kHz: the cable makes 400 kHz too sl
 flag('link in the arm loop, after the zener and before the arm switch',ref_pads['SW_ONBOARD_ARM']['1']=='ESTOP_LOOP_L' and ref_pads['R_LOOP_2']['2']=='ESTOP_LOOP_A' and ref_pads['D_LOOP']['1']=='ESTOP_LOOP_A' and _link['P4']=='ESTOP_LOOP_A' and _link['P3']=='ESTOP_LOOP_L' and sorted(q for q,d in ref_pads.items() if 'ESTOP_LOOP_L' in d.values())==['J_LINK_PWR','SW_ONBOARD_ARM'])
 flag('5 V lost turns the motors off (S3): pair wired gate to 5 V, pull-up from MASTER_SRC, drain on DONE',ref_pads.get('Q_V5_OK')=={'1':'+5V_PRI','2':G,'3':'V5_KILL'} and ref_pads.get('Q_V5_KILL')=={'1':'V5_KILL','2':G,'3':'DONE'} and ref_pads.get('R_V5_KILL')=={'1':'MASTER_SRC','2':'V5_KILL'})
 # AUX_EN drives the high-side buck enable on board 2.
-flag('D85: SYS_PWR_EN feeds the 12 V supply through the held high-side switch',ref_pads.get('Q_OFF_HOLD')=={'1':'OFF_HOLD_GATE','2':'MASTER_SRC','3':'SYS_PWR_EN'} and ref_pads.get('R_AUX_EN')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and ref_pads.get('D_AUX_OFF')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and _link['S1']=='AUX_EN')
+flag('D85: SYS_PWR_EN feeds the 12 V supply through the held high-side switch',ref_pads.get('Q_OFF_HOLD')=={'1':'OFF_HOLD_BASE','2':'MASTER_SRC','3':'SYS_PWR_EN'} and ref_pads.get('R_AUX_EN')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and ref_pads.get('D_AUX_OFF')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and _link['S1']=='AUX_EN')
 flag('G6: only these parts touch AUX_EN',sorted(q for q,d in ref_pads.items() if 'AUX_EN' in d.values())==['D_AUX_OFF','J_LINK_SIG','R_AUX_EN'])
 flag('G6: software can cut 12 V only while the motors are off: DONE pulls the request down',ref_pads.get('Q_PCOFF')=={'1':'PC_OFF_G','2':G,'3':'SYS_PWR_EN'} and ref_pads.get('Q_PCOFF_BLK')=={'1':'DONE','2':G,'3':'PC_OFF_G'} and ref_pads.get('R_PCOFF_S')=={'1':'PC_OFF','2':'PC_OFF_G'} and ref_pads.get('R_PCOFF_PD')=={'1':'PC_OFF_G','2':G})
 ck('G6: blocked request, gate voltage (V; 2N7002 turns on at 1.0)',hi5*8/(R('R_PCOFF_S')*.99+8),None,.5); ck('G6: allowed request, gate voltage (V; 2N7002 fully on 2.5)',lo5*R('R_PCOFF_PD')/(R('R_PCOFF_S')+R('R_PCOFF_PD')),4)
@@ -472,26 +472,29 @@ flag('D91: external button starts the high-side latch only on the falling edge; 
      and pinout('C_BTN_EDGE','BUTTON_SENSE','BUTTON_EDGE')
      and pinout('R_BTN_BIAS','MASTER_SRC','BUTTON_SENSE')
      and pinout('R_OFF_PULL','MASTER_SRC','BUTTON_EDGE')
-     and pinout('R_OFF_GATE','MASTER_SRC','OFF_HOLD_GATE')
-     and pinout('D_OFF_OR','BUTTON_EDGE','BUTTON_HOLD_N','OFF_HOLD_GATE'))
+     and pinout('R_OFF_GATE','MASTER_SRC','OFF_HOLD_BASE') and pinout('R_OFF_BASE','OFF_HOLD_BASE','OFF_HOLD_GATE')
+     and pinout('D_OFF_EDGE','BUTTON_EDGE','OFF_HOLD_GATE') and pinout('D_OFF_HELD','BUTTON_HOLD_N','OFF_HOLD_GATE')
+     and P['Q_OFF_HOLD']['mpn']=='MMBT5401')
 flag('D91: contact level shifter and release filter drive the expander input',
-     pinout('Q_OFF_SENSE',G,'BUTTON_SENSE',G,G,'BUTTON_SENSE','BUTTON_PRESSED')
+     pinout('Q_OFF_SENSE',G,'BUTTON_SENSE','BUTTON_DIS',G,'BUTTON_SENSE','BUTTON_PRESSED')
      and pinout('R_OFF_P6',v5,'BUTTON_PRESSED') and pinout('C_BTN_FILTER','BUTTON_PRESSED',G))
 flag('D91: long-press comparator clears the self-hold feedback; regulators and motor enable follow SYS',
      P['U_OFF_CMP']['mpn']=='LM2903BIDR' and
      pinout('U_OFF_CMP','BUTTON_FB','BUTTON_RC','OFF_REF',G,'OFF_REF','BUTTON_FB','BUTTON_HOLD_N',v5)
      and pinout('R_BTN_FB','SYS_PWR_EN','BUTTON_FB') and pinout('R_OFF_TH_HI',v5,'OFF_REF')
      and pinout('R_OFF_TH_LO','OFF_REF',G) and ref_pads['U_HOTSWAP']['1']==ref_pads['U_BUCK_5V']['3']=='SYS_PWR_EN')
-flag('D91: release discharges the film capacitor through the normally closed analog switch',
+flag('D91: while the button is released, the second MOSFET of Q_OFF_SENSE (gate on the contact) holds the timing capacitor discharged',
      pinout('C_BTN_TIME','BUTTON_RC',G) and pinout('R_OFF_MOTOR',v5,'BUTTON_RC')
-     and pinout('U_BTN_RESET','BUTTON_DIS','BUTTON_RC',G,'BUTTON_PRESSED',v5)
-     and pinout('R_BTN_DIS','BUTTON_DIS',G) and pinout('C_OFF_PC_BYP',v5,G)
-     and P['C_BTN_TIME']['mpn']=='35MU475KC44532' and P['U_BTN_RESET']['mpn']=='TS5A3167DBVR')
-nom, earliest, latest = button_limits(R('R_OFF_MOTOR'),C('C_BTN_TIME'),R('R_OFF_TH_HI'),
-                                      R('R_OFF_TH_LO'),R('R_OFF_P6'),C('C_BTN_FILTER'))
+     and pinout('R_BTN_DIS','BUTTON_RC','BUTTON_DIS') and not {'U_BTN_RESET','C_OFF_PC_BYP','D_OFF_OR'}&P.keys()
+     and P['C_BTN_TIME']['mpn']=='CL31A106KBHNNNE')
+nom, earliest, latest = button_limits(R('R_OFF_MOTOR'),C('C_BTN_TIME'),R('R_OFF_TH_HI'),R('R_OFF_TH_LO'))
+# Upper bound 8.46 s: owner, "8.46s is fine compared to 8s." (2026-12-07, on the Basic-part timer; D91 said 4-8 s)
+D91_LATEST = 8.46
 ck('D91: earliest forced power-off (s)',earliest,4)
-ck('D91: latest forced power-off, including press filter and gate delay (s)',latest,None,8)
-ck('D91: switch reset peak at the latest threshold (mA)',1e3*(5.25*.465+.005)/(R('R_BTN_DIS')*.9835),None,50)
+ck('D91: latest forced power-off, including gate delay (s; owner accepted 8.46)',latest,None,D91_LATEST)
+_sink = button_sink_at(R('R_OFF_MOTOR'),C('C_BTN_TIME'),R('R_OFF_TH_HI'),R('R_OFF_TH_LO'),D91_LATEST)
+print(f'   D91: leakage out of the timing node that still ends a press by {D91_LATEST} s: {_sink*1e9:.0f} nA (allowed for: 160 nA)')
+ck('D91: reset peak through the MOSFET at the latest threshold (mA; 2N7002DW 230 mA continuous)',1e3*(5.25*.465+.005)/(R('R_BTN_DIS')*.9835),None,50)
 print(f'   D91 nominal press {nom:.3f} s, bounds {earliest:.3f} to {latest:.3f} s')
 openitem('D91: qualify timing, leakage, button bounce, startup and lockout with the fitted cable at −40 and 85 °C.')
 power_parts = {p['ref']:p for p in rd('../pdn2/parts.csv')}
@@ -500,9 +503,21 @@ receiver = par(float(power_parts['R_BUCK_EN_PD']['value'].split('kohm')[0])*1e3,
 series = float(power_parts['R_BUCK_EN']['value'].split('kohm')[0])*1.01e3
 _, receiver_load = held_enable(
     28, R('R_MSTR')*1.01, R('R_SYS_EN_PD')*.99, R('R_AUX_EN')*1.01,
-    R('R_LED_MB')*.99, R('R_OFF_GATE')*.99, R('R_OFF_PULL')*.99, receiver+series)
+    R('R_LED_MB')*.99, R('R_OFF_BASE')*.99, R('R_OFF_PULL')*.99, receiver+series)   # the base path draws as R_OFF_BASE to ground would
 ck('D81, D85: board 2 LM5146 enable at 28 V (V; max rising threshold 1.236)',receiver_load*receiver/(receiver+series),1.50)
-ck('D85: P-channel gate voltage at the 15 V zener high end (V; rating 20)',15.8,None,18)
+ck('D85: hold transistor collector-emitter voltage at the 15 V zener high end (V; MMBT5401 150)',15.8,None,100)
+# Q_OFF_HOLD drive (MMBT5401, hFE 80 min at 1 mA and 25 C; about 0.6x at -40 C): held at the lowest pack, the
+# base current through R_OFF_BASE against the SYS_PWR_EN load. Base at MASTER - 0.75 V; R_OFF_BASE's far end at a
+# 1N4148WS (0.75 V cold at 0.1 mA) plus the comparator's 0.4 V; R_OFF_GATE takes 0.75 V / 47 k back.
+_sys28, _ = held_enable(28, R('R_MSTR')*1.01, R('R_SYS_EN_PD')*.99, R('R_AUX_EN')*1.01,
+    R('R_LED_MB')*.99, R('R_OFF_BASE')*.99, R('R_OFF_PULL')*.99, receiver+series)
+_ib = (_sys28 - .75 - .75 - .4)/(R('R_OFF_BASE')*1.01) - .75/(R('R_OFF_GATE')*.99)
+_ic = _sys28*sum(1/x for x in (R('R_SYS_EN_PD')*.99, R('R_LED_MB')*.99, R('R_AUX_EN')*.99 + receiver + series, R('R_BTN_FB')*.99))
+ck('D91: hold transistor forced gain at 28 V (Ic/Ib; under half of the cold hFE 48)',_ic/_ib,None,24)
+# Off at 85 C: collector-base leakage bound from the maker's 0.1 uA at 120 V, 25 C, scaled by the intrinsic carrier
+# density (x51 to 85 C) and depletion width (x0.37 at 15.8 V); it leaves through R_OFF_GATE.
+_icbo = .1e-6*51*.37
+ck('D91: hold transistor base-emitter voltage when off at 85 C (V; conduction starts near 0.35 V)',_icbo*R('R_OFF_GATE')*1.01,None,.15)
 ck('D91: asserted software kill at full pack (SYS V)',58.8*8/(R('R_MSTR')*.99),None,.30)
 print('-- G4, G5: monitors and lights')
 ina=ref_pads['U_PDN_INA238']
