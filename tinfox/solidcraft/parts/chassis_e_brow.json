@@ -5,217 +5,291 @@
   "bodies": [
    "Brow"
   ],
-  "material": "ASA (PLA stand-in)",
-  "process": "FDM, printed on its root face",
-  "setups": "print standing on the root face (x = e_fo); hollow opens downward (+Z tool from below); root holes along X; seat holes along the L2 axis"
+  "material": "ASA or PETG (PLA stand-in)",
+  "process": "FDM, printed on the collar lip face",
+  "setups": "collar lip annulus down, the neck rising along the L2 axis (the root lands over the lip, so the print stands balanced): no visible overhang; support only inside the L2 bore under the seat (about 50 cm2, removed through the bore, breakaway interface on the seat datum); root flange M4 holes and seat M3 holes along the build axis or square to it"
  },
  "commands": [
   {
    "command": "sketch.create",
    "params": {
-    "plane": "XY",
-    "offset": "e_skirt_z",
-    "name": "MasterPlan"
+    "plane": "YZ",
+    "offset": "-173.8 mm",
+    "name": "BodySec0"
    }
   },
   {
    "command": "sketch.line",
    "params": {
-    "closed": true,
     "points": [
      [
-      "e_pack_x1 + e_reveal + 0 mm",
-      "-(e_hw - 0 mm)"
+      0,
+      76.0
      ],
      [
-      "e_flare_x0",
-      "-(e_hw - 0 mm)"
-     ],
-     [
-      "e_flare_x1",
-      "-(e_plan_hw - 0 mm)"
-     ],
-     [
-      "(e_lobe_x1 - 0 mm)",
-      "-(e_plan_hw - 0 mm)"
-     ],
-     [
-      "(e_lobe_x1 - 0 mm)",
-      "-(e_nose_hw0 - 0 mm)"
-     ],
-     [
-      "(e_nose_x1 - 0 mm)",
-      "-(e_nose_hw1 - 0 mm)"
-     ],
-     [
-      "(e_nose_x1 - 0 mm)",
-      "(e_nose_hw1 - 0 mm)"
-     ],
-     [
-      "(e_lobe_x1 - 0 mm)",
-      "(e_nose_hw0 - 0 mm)"
-     ],
-     [
-      "(e_lobe_x1 - 0 mm)",
-      "(e_plan_hw - 0 mm)"
-     ],
-     [
-      "e_flare_x1",
-      "(e_plan_hw - 0 mm)"
-     ],
-     [
-      "e_flare_x0",
-      "(e_hw - 0 mm)"
-     ],
-     [
-      "e_pack_x1 + e_reveal + 0 mm",
-      "(e_hw - 0 mm)"
+      46.0,
+      76.0
      ]
     ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.spline.control_point",
    "params": {
     "points": [
-     {
-      "a": "l1",
-      "b": "l2"
-     }
-    ],
-    "radius": "e_flare_r + 0 mm"
+     [
+      46.0,
+      76.0
+     ],
+     [
+      56.7837706609,
+      76.0
+     ],
+     [
+      64.5423147436,
+      71.609219758
+     ],
+     [
+      67.9967150924,
+      64.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.spline.control_point",
    "params": {
     "points": [
-     {
-      "a": "l2",
-      "b": "l3"
-     }
-    ],
-    "radius": "e_flare_r - 0 mm"
+     [
+      67.9967150924,
+      64.0
+     ],
+     [
+      69.3088735667,
+      61.1096279585
+     ],
+     [
+      70.0,
+      57.7548768942
+     ],
+     [
+      70.0,
+      54.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.spline.control_point",
    "params": {
     "points": [
-     {
-      "a": "l3",
-      "b": "l4"
-     }
-    ],
-    "radius": "e_R1 - 0 mm"
+     [
+      70.0,
+      54.0
+     ],
+     [
+      70.0,
+      29.8
+     ],
+     [
+      70.0,
+      34.2
+     ],
+     [
+      70.0,
+      10.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.line",
    "params": {
     "points": [
-     {
-      "a": "l4",
-      "b": "l5"
-     }
-    ],
-    "radius": "e_root_r + 0 mm"
+     [
+      70.0,
+      10.0
+     ],
+     [
+      70.0,
+      -48.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.spline.control_point",
    "params": {
     "points": [
-     {
-      "a": "l5",
-      "b": "l6"
-     }
-    ],
-    "radius": "e_plan_r - 0 mm"
+     [
+      70.0,
+      -48.0
+     ],
+     [
+      70.0,
+      -61.0
+     ],
+     [
+      65.8,
+      -68.0
+     ],
+     [
+      58.0,
+      -68.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.line",
    "params": {
     "points": [
-     {
-      "a": "l6",
-      "b": "l7"
-     }
-    ],
-    "radius": "e_plan_r - 0 mm"
+     [
+      58.0,
+      -68.0
+     ],
+     [
+      0,
+      -68.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.line",
    "params": {
     "points": [
-     {
-      "a": "l7",
-      "b": "l8"
-     }
-    ],
-    "radius": "e_root_r + 0 mm"
+     [
+      0,
+      -68.0
+     ],
+     [
+      -58.0,
+      -68.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.spline.control_point",
    "params": {
     "points": [
-     {
-      "a": "l8",
-      "b": "l9"
-     }
-    ],
-    "radius": "e_R1 - 0 mm"
+     [
+      -58.0,
+      -68.0
+     ],
+     [
+      -65.8,
+      -68.0
+     ],
+     [
+      -70.0,
+      -61.0
+     ],
+     [
+      -70.0,
+      -48.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.line",
    "params": {
     "points": [
-     {
-      "a": "l9",
-      "b": "l10"
-     }
-    ],
-    "radius": "e_flare_r - 0 mm"
+     [
+      -70.0,
+      -48.0
+     ],
+     [
+      -70.0,
+      10.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.spline.control_point",
    "params": {
     "points": [
-     {
-      "a": "l10",
-      "b": "l11"
-     }
-    ],
-    "radius": "e_flare_r + 0 mm"
+     [
+      -70.0,
+      10.0
+     ],
+     [
+      -70.0,
+      34.2
+     ],
+     [
+      -70.0,
+      29.8
+     ],
+     [
+      -70.0,
+      54.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.spline.control_point",
    "params": {
     "points": [
-     {
-      "a": "l11",
-      "b": "l12"
-     }
-    ],
-    "radius": "e_plan_r - 0 mm"
+     [
+      -70.0,
+      54.0
+     ],
+     [
+      -70.0,
+      57.7548768942
+     ],
+     [
+      -69.3088735667,
+      61.1096279585
+     ],
+     [
+      -67.9967150924,
+      64.0
+     ]
+    ]
    }
   },
   {
-   "command": "sketch.fillet",
+   "command": "sketch.spline.control_point",
    "params": {
     "points": [
-     {
-      "a": "l12",
-      "b": "l1"
-     }
-    ],
-    "radius": "e_plan_r - 0 mm"
+     [
+      -67.9967150924,
+      64.0
+     ],
+     [
+      -64.5423147436,
+      71.609219758
+     ],
+     [
+      -56.7837706609,
+      76.0
+     ],
+     [
+      -46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -46.0,
+      76.0
+     ],
+     [
+      0,
+      76.0
+     ]
+    ]
    }
   },
   {
@@ -223,21 +297,1602 @@
    "params": {}
   },
   {
-   "command": "solid.extrude",
+   "command": "sketch.create",
    "params": {
-    "sketch": "MasterPlan",
-    "distance": "e_roof_c + 1 mm - e_skirt_z",
+    "plane": "YZ",
+    "offset": "-60.0 mm",
+    "name": "BodySec1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      76.0
+     ],
+     [
+      46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      46.0,
+      76.0
+     ],
+     [
+      56.7837706609,
+      76.0
+     ],
+     [
+      64.5423147436,
+      71.609219758
+     ],
+     [
+      67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      67.9967150924,
+      64.0
+     ],
+     [
+      69.3088735667,
+      61.1096279585
+     ],
+     [
+      70.0,
+      57.7548768942
+     ],
+     [
+      70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      70.0,
+      54.0
+     ],
+     [
+      70.0,
+      29.8
+     ],
+     [
+      70.0,
+      34.2
+     ],
+     [
+      70.0,
+      10.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      70.0,
+      10.0
+     ],
+     [
+      70.0,
+      -48.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      70.0,
+      -48.0
+     ],
+     [
+      70.0,
+      -71.4
+     ],
+     [
+      65.8,
+      -84.0
+     ],
+     [
+      58.0,
+      -84.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      58.0,
+      -84.0
+     ],
+     [
+      0,
+      -84.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -84.0
+     ],
+     [
+      -58.0,
+      -84.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -58.0,
+      -84.0
+     ],
+     [
+      -65.8,
+      -84.0
+     ],
+     [
+      -70.0,
+      -71.4
+     ],
+     [
+      -70.0,
+      -48.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -70.0,
+      -48.0
+     ],
+     [
+      -70.0,
+      10.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -70.0,
+      10.0
+     ],
+     [
+      -70.0,
+      34.2
+     ],
+     [
+      -70.0,
+      29.8
+     ],
+     [
+      -70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -70.0,
+      54.0
+     ],
+     [
+      -70.0,
+      57.7548768942
+     ],
+     [
+      -69.3088735667,
+      61.1096279585
+     ],
+     [
+      -67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -67.9967150924,
+      64.0
+     ],
+     [
+      -64.5423147436,
+      71.609219758
+     ],
+     [
+      -56.7837706609,
+      76.0
+     ],
+     [
+      -46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -46.0,
+      76.0
+     ],
+     [
+      0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "60.0 mm",
+    "name": "BodySec2"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      76.0
+     ],
+     [
+      46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      46.0,
+      76.0
+     ],
+     [
+      56.7837706609,
+      76.0
+     ],
+     [
+      64.5423147436,
+      71.609219758
+     ],
+     [
+      67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      67.9967150924,
+      64.0
+     ],
+     [
+      69.3088735667,
+      61.1096279585
+     ],
+     [
+      70.0,
+      57.7548768942
+     ],
+     [
+      70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      70.0,
+      54.0
+     ],
+     [
+      70.0,
+      29.8
+     ],
+     [
+      70.0,
+      34.2
+     ],
+     [
+      70.0,
+      10.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      70.0,
+      10.0
+     ],
+     [
+      70.0,
+      -48.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      70.0,
+      -48.0
+     ],
+     [
+      70.0,
+      -71.4
+     ],
+     [
+      65.8,
+      -84.0
+     ],
+     [
+      58.0,
+      -84.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      58.0,
+      -84.0
+     ],
+     [
+      0,
+      -84.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -84.0
+     ],
+     [
+      -58.0,
+      -84.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -58.0,
+      -84.0
+     ],
+     [
+      -65.8,
+      -84.0
+     ],
+     [
+      -70.0,
+      -71.4
+     ],
+     [
+      -70.0,
+      -48.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -70.0,
+      -48.0
+     ],
+     [
+      -70.0,
+      10.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -70.0,
+      10.0
+     ],
+     [
+      -70.0,
+      34.2
+     ],
+     [
+      -70.0,
+      29.8
+     ],
+     [
+      -70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -70.0,
+      54.0
+     ],
+     [
+      -70.0,
+      57.7548768942
+     ],
+     [
+      -69.3088735667,
+      61.1096279585
+     ],
+     [
+      -67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -67.9967150924,
+      64.0
+     ],
+     [
+      -64.5423147436,
+      71.609219758
+     ],
+     [
+      -56.7837706609,
+      76.0
+     ],
+     [
+      -46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -46.0,
+      76.0
+     ],
+     [
+      0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "173.8 mm",
+    "name": "BodySec3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      76.0
+     ],
+     [
+      46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      46.0,
+      76.0
+     ],
+     [
+      56.7837706609,
+      76.0
+     ],
+     [
+      64.5423147436,
+      71.609219758
+     ],
+     [
+      67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      67.9967150924,
+      64.0
+     ],
+     [
+      69.3088735667,
+      61.1096279585
+     ],
+     [
+      70.0,
+      57.7548768942
+     ],
+     [
+      70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      70.0,
+      54.0
+     ],
+     [
+      70.0,
+      29.8
+     ],
+     [
+      70.0,
+      34.2
+     ],
+     [
+      70.0,
+      10.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      70.0,
+      10.0
+     ],
+     [
+      70.0,
+      -48.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      70.0,
+      -48.0
+     ],
+     [
+      70.0,
+      -68.475
+     ],
+     [
+      65.8,
+      -79.5
+     ],
+     [
+      58.0,
+      -79.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      58.0,
+      -79.5
+     ],
+     [
+      0,
+      -79.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -79.5
+     ],
+     [
+      -58.0,
+      -79.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -58.0,
+      -79.5
+     ],
+     [
+      -65.8,
+      -79.5
+     ],
+     [
+      -70.0,
+      -68.475
+     ],
+     [
+      -70.0,
+      -48.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -70.0,
+      -48.0
+     ],
+     [
+      -70.0,
+      10.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -70.0,
+      10.0
+     ],
+     [
+      -70.0,
+      34.2
+     ],
+     [
+      -70.0,
+      29.8
+     ],
+     [
+      -70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -70.0,
+      54.0
+     ],
+     [
+      -70.0,
+      57.7548768942
+     ],
+     [
+      -69.3088735667,
+      61.1096279585
+     ],
+     [
+      -67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -67.9967150924,
+      64.0
+     ],
+     [
+      -64.5423147436,
+      71.609219758
+     ],
+     [
+      -56.7837706609,
+      76.0
+     ],
+     [
+      -46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -46.0,
+      76.0
+     ],
+     [
+      0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0.0 mm",
+    "name": "BodyTop"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -76.0
+     ],
+     [
+      -60.0,
+      -76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -60.0,
+      -76.0
+     ],
+     [
+      60.0,
+      -76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      60.0,
+      -76.0
+     ],
+     [
+      173.8,
+      -76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0.0 mm",
+    "name": "BodyBottom"
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      68.0
+     ],
+     [
+      -150.0,
+      79.0
+     ],
+     [
+      -110.0,
+      84.0
+     ],
+     [
+      -60.0,
+      84.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -60.0,
+      84.0
+     ],
+     [
+      60.0,
+      84.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      60.0,
+      84.0
+     ],
+     [
+      110.0,
+      84.0
+     ],
+     [
+      150.0,
+      82.5
+     ],
+     [
+      173.8,
+      79.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "BodySideL"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      70.0,
+      54.0
+     ],
+     [
+      -138.8,
+      70.0,
+      54.0
+     ],
+     [
+      -105.0,
+      70.0,
+      54.0
+     ],
+     [
+      -60.0,
+      70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -60.0,
+      70.0,
+      54.0
+     ],
+     [
+      60.0,
+      70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      60.0,
+      70.0,
+      54.0
+     ],
+     [
+      105.0,
+      70.0,
+      54.0
+     ],
+     [
+      138.8,
+      70.0,
+      54.0
+     ],
+     [
+      173.8,
+      70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "BodySideR"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -70.0,
+      54.0
+     ],
+     [
+      -138.8,
+      -70.0,
+      54.0
+     ],
+     [
+      -105.0,
+      -70.0,
+      54.0
+     ],
+     [
+      -60.0,
+      -70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -60.0,
+      -70.0,
+      54.0
+     ],
+     [
+      60.0,
+      -70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      60.0,
+      -70.0,
+      54.0
+     ],
+     [
+      105.0,
+      -70.0,
+      54.0
+     ],
+     [
+      138.8,
+      -70.0,
+      54.0
+     ],
+     [
+      173.8,
+      -70.0,
+      54.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "BodyJunctionL"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      67.9967150924,
+      64.0
+     ],
+     [
+      -135.8666666667,
+      67.9967150934,
+      64.0
+     ],
+     [
+      -97.9333333333,
+      67.9967150924,
+      64.0
+     ],
+     [
+      -60.0,
+      67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -60.0,
+      67.9967150924,
+      64.0
+     ],
+     [
+      60.0,
+      67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      60.0,
+      67.9967150924,
+      64.0
+     ],
+     [
+      97.9333333333,
+      67.9967150924,
+      64.0
+     ],
+     [
+      135.8666666667,
+      67.9967150924,
+      64.0
+     ],
+     [
+      173.8,
+      67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "BodyJunctionR"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -67.9967150924,
+      64.0
+     ],
+     [
+      -135.8666666667,
+      -67.9967150934,
+      64.0
+     ],
+     [
+      -97.9333333333,
+      -67.9967150924,
+      64.0
+     ],
+     [
+      -60.0,
+      -67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -60.0,
+      -67.9967150924,
+      64.0
+     ],
+     [
+      60.0,
+      -67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      60.0,
+      -67.9967150924,
+      64.0
+     ],
+     [
+      97.9333333333,
+      -67.9967150924,
+      64.0
+     ],
+     [
+      135.8666666667,
+      -67.9967150924,
+      64.0
+     ],
+     [
+      173.8,
+      -67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "46.0 mm",
+    "name": "BodyFlatL"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -76.0
+     ],
+     [
+      173.8,
+      -76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-46.0 mm",
+    "name": "BodyFlatR"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -76.0
+     ],
+     [
+      173.8,
+      -76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "70.0 mm",
+    "name": "BodyLowerTopL"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -10.0
+     ],
+     [
+      173.8,
+      -10.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-70.0 mm",
+    "name": "BodyLowerTopR"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -10.0
+     ],
+     [
+      173.8,
+      -10.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "70.0 mm",
+    "name": "BodyLowerBottomL"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      48.0
+     ],
+     [
+      173.8,
+      48.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-70.0 mm",
+    "name": "BodyLowerBottomR"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      48.0
+     ],
+     [
+      173.8,
+      48.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "BodySec0"
+     },
+     {
+      "sketch": "BodySec1"
+     },
+     {
+      "sketch": "BodySec2"
+     },
+     {
+      "sketch": "BodySec3"
+     }
+    ],
+    "rails": [
+     {
+      "sketch": "BodyTop",
+      "curves": [
+       "l1",
+       "l2",
+       "l3"
+      ]
+     },
+     {
+      "sketch": "BodyBottom",
+      "curves": [
+       "s1",
+       "l1",
+       "s2"
+      ]
+     },
+     {
+      "sketch": "BodySideL",
+      "curves": [
+       "w1",
+       "w2",
+       "w3"
+      ]
+     },
+     {
+      "sketch": "BodySideR",
+      "curves": [
+       "w1",
+       "w2",
+       "w3"
+      ]
+     },
+     {
+      "sketch": "BodyJunctionL",
+      "curves": [
+       "w1",
+       "w2",
+       "w3"
+      ]
+     },
+     {
+      "sketch": "BodyJunctionR",
+      "curves": [
+       "w1",
+       "w2",
+       "w3"
+      ]
+     },
+     {
+      "sketch": "BodyFlatL",
+      "curves": [
+       "l1"
+      ]
+     },
+     {
+      "sketch": "BodyFlatR",
+      "curves": [
+       "l1"
+      ]
+     },
+     {
+      "sketch": "BodyLowerTopL",
+      "curves": [
+       "l1"
+      ]
+     },
+     {
+      "sketch": "BodyLowerTopR",
+      "curves": [
+       "l1"
+      ]
+     },
+     {
+      "sketch": "BodyLowerBottomL",
+      "curves": [
+       "l1"
+      ]
+     },
+     {
+      "sketch": "BodyLowerBottomR",
+      "curves": [
+       "l1"
+      ]
+     }
+    ],
     "operation": "new",
-    "body_name": "Brow",
-    "name": "PlanMaster"
+    "body_name": "Skin",
+    "name": "BodyLoft"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [],
+    "body": "Skin",
+    "thickness": "2.4 mm",
+    "name": "BodyHollow"
    }
   },
   {
    "command": "sketch.create",
    "params": {
     "plane": "YZ",
-    "offset": "e_pack_x0 - 10 mm",
-    "name": "MasterSection"
+    "offset": "173.8 mm",
+    "name": "NeckRoot"
    }
   },
   {
@@ -245,338 +1900,2591 @@
    "params": {
     "points": [
      [
-      "-(roll_y + sqrt((e_lobe_r - 0 mm)^2 - (e_skirt_z)^2))",
-      "e_skirt_z"
-     ],
-     [
-      "(roll_y + sqrt((e_lobe_r - 0 mm)^2 - (e_skirt_z)^2))",
-      "e_skirt_z"
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.arc.center_point",
-   "params": {
-    "center": [
-     "roll_y",
-     "0 mm"
-    ],
-    "start": "l1.end",
-    "end": [
-     "(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))",
-     "((e_lobe_r - 0 mm)*cos(e_flank_a))"
-    ],
-    "clockwise": false
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     "a1.end",
-     [
-      "((roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a)) - (-(-(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a)) + sqrt((-(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a))^2 - ((roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))^2 + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)^2 - (e_crown_r - 0 mm)^2)))*cos(e_flank_a))",
-      "(((e_lobe_r - 0 mm)*cos(e_flank_a)) + (-(-(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a)) + sqrt((-(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a))^2 - ((roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))^2 + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)^2 - (e_crown_r - 0 mm)^2)))*sin(e_flank_a))"
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.arc.center_point",
-   "params": {
-    "center": [
-     "0 mm",
-     "e_crn_zc"
-    ],
-    "start": "l2.end",
-    "end": [
-     "-((roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a)) - (-(-(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a)) + sqrt((-(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a))^2 - ((roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))^2 + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)^2 - (e_crown_r - 0 mm)^2)))*cos(e_flank_a))",
-     "(((e_lobe_r - 0 mm)*cos(e_flank_a)) + (-(-(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a)) + sqrt((-(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a))^2 - ((roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))^2 + (((e_lobe_r - 0 mm)*cos(e_flank_a)) - e_crn_zc)^2 - (e_crown_r - 0 mm)^2)))*sin(e_flank_a))"
-    ],
-    "clockwise": false
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     "a2.end",
-     [
-      "-(roll_y + (e_lobe_r - 0 mm)*sin(e_flank_a))",
-      "((e_lobe_r - 0 mm)*cos(e_flank_a))"
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.arc.center_point",
-   "params": {
-    "center": [
-     "-roll_y",
-     "0 mm"
-    ],
-    "start": "l3.end",
-    "end": "l1.start",
-    "clockwise": false
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l2",
-      "b": "a2"
-     }
-    ],
-    "radius": "e_R1 - 0 mm"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "a2",
-      "b": "l3"
-     }
-    ],
-    "radius": "e_R1 - 0 mm"
-   }
-  },
-  {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.extrude",
-   "params": {
-    "sketch": "MasterSection",
-    "distance": "e_nose_x1 + 80 mm - (e_pack_x0 - 10 mm)",
-    "operation": "intersect",
-    "targets": [
-     "Brow"
-    ],
-    "name": "SectionMaster"
-   }
-  },
-  {
-   "command": "sketch.create",
-   "params": {
-    "plane": "XZ",
-    "offset": "-150 mm",
-    "name": "MasterSide"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "closed": true,
-    "points": [
-     [
-      "e_pack_x1 + e_reveal - 2 mm",
-      "-(e_skirt_z - 1 mm)"
-     ],
-     [
-      "e_fo - e_reveal/2",
-      "-(e_skirt_z - 1 mm)"
-     ],
-     [
-      "e_fo - e_reveal/2",
-      "-(e_zup - 1 mm)"
-     ],
-     [
-      "e_fo + 8 mm",
-      "-(e_zup - 1 mm)"
-     ],
-     [
-      "e_fo + 30 mm",
-      "-e_brow_zb"
-     ],
-     [
-      "e_nose_x1 + 60 mm",
-      "-e_brow_zb"
-     ],
-     [
-      "e_nose_x1 + 60 mm",
-      "-(e_roof_c + 2 mm)"
-     ],
-     [
-      "e_pack_x1 + e_reveal - 2 mm",
-      "-(e_roof_c + 2 mm)"
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l3",
-      "b": "l4"
-     }
-    ],
-    "radius": "20 mm"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l4",
-      "b": "l5"
-     }
-    ],
-    "radius": "20 mm"
-   }
-  },
-  {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.extrude",
-   "params": {
-    "sketch": "MasterSide",
-    "distance": "300 mm",
-    "operation": "intersect",
-    "targets": [
-     "Brow"
-    ],
-    "name": "SideMaster"
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "length": "(e_fo) - (e_pack_x1 - 10 mm)",
-    "width": "(150 mm) - (-150 mm)",
-    "height": "(100 mm) - (e_skirt_z - 1 mm)",
-    "corner": [
-     "e_pack_x1 - 10 mm",
-     "-150 mm",
-     "e_skirt_z - 1 mm"
-    ],
-    "operation": "cut",
-    "name": "LidSide"
-   }
-  },
-  {
-   "command": "solid.fillet",
-   "params": {
-    "edges": [
-     [
-      243.8824,
-      37.0179,
-      76.5439
-     ]
-    ],
-    "radius": "e_R1",
-    "name": "PerimeterRound"
-   }
-  },
-  {
-   "command": "sketch.create",
-   "params": {
-    "plane": "XZ",
-    "offset": "0 mm",
-    "name": "CollarSection"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "closed": true,
-    "points": [
-     [
-      "e_l2_x + (-e_col_s0)*cos(e_l2_pitch) + (0 mm)*sin(e_l2_pitch)",
-      "-(e_l2_z - (-e_col_s0)*sin(e_l2_pitch) + (0 mm)*cos(e_l2_pitch))"
-     ],
-     [
-      "e_l2_x + (-e_col_s0)*cos(e_l2_pitch) + (e_col_r)*sin(e_l2_pitch)",
-      "-(e_l2_z - (-e_col_s0)*sin(e_l2_pitch) + (e_col_r)*cos(e_l2_pitch))"
-     ],
-     [
-      "e_l2_x + (e_col_s1)*cos(e_l2_pitch) + (e_col_r)*sin(e_l2_pitch)",
-      "-(e_l2_z - (e_col_s1)*sin(e_l2_pitch) + (e_col_r)*cos(e_l2_pitch))"
-     ],
-     [
-      "e_l2_x + (e_col_s1)*cos(e_l2_pitch) + (e_col_ri)*sin(e_l2_pitch)",
-      "-(e_l2_z - (e_col_s1)*sin(e_l2_pitch) + (e_col_ri)*cos(e_l2_pitch))"
-     ],
-     [
-      "e_l2_x + (0 mm)*cos(e_l2_pitch) + (e_col_ri)*sin(e_l2_pitch)",
-      "-(e_l2_z - (0 mm)*sin(e_l2_pitch) + (e_col_ri)*cos(e_l2_pitch))"
-     ],
-     [
-      "e_l2_x + (0 mm)*cos(e_l2_pitch) + (0 mm)*sin(e_l2_pitch)",
-      "-(e_l2_z - (0 mm)*sin(e_l2_pitch) + (0 mm)*cos(e_l2_pitch))"
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l1",
-      "b": "l2"
-     }
-    ],
-    "radius": "e_R1"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l2",
-      "b": "l3"
-     }
-    ],
-    "radius": "e_R3"
-   }
-  },
-  {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.revolve",
-   "params": {
-    "sketch": "CollarSection",
-    "axis": {
-     "origin": [
-      "e_l2_x",
-      "0 mm",
-      "e_l2_z"
-     ],
-     "dir": [
-      0.9659258262890683,
       0,
-      -0.25881904510252074
+      76.0
+     ],
+     [
+      46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      46.0,
+      76.0
+     ],
+     [
+      56.7837706609,
+      76.0
+     ],
+     [
+      64.5423147436,
+      71.609219758
+     ],
+     [
+      67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      67.9967150924,
+      64.0
+     ],
+     [
+      70.6524725397,
+      58.15
+     ],
+     [
+      52.9967150924,
+      51.0
+     ],
+     [
+      37.9967150924,
+      51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.9967150924,
+      51.0
+     ],
+     [
+      0,
+      51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      51.0
+     ],
+     [
+      -37.9967150924,
+      51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -37.9967150924,
+      51.0
+     ],
+     [
+      -52.9967150924,
+      51.0
+     ],
+     [
+      -70.6524725397,
+      58.15
+     ],
+     [
+      -67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -67.9967150924,
+      64.0
+     ],
+     [
+      -64.5423147436,
+      71.609219758
+     ],
+     [
+      -56.7837706609,
+      76.0
+     ],
+     [
+      -46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -46.0,
+      76.0
+     ],
+     [
+      0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      308.1692663335,
+      0.0,
+      26.6409693683
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0.2588190451,
+      0.0,
+      0.9659258263
      ]
     },
-    "angle": "360 deg",
+    "name": "CollarSec"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      43.5
+     ],
+     [
+      1.0,
+      43.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      1.0,
+      43.5
+     ],
+     [
+      11.536917308,
+      43.5
+     ],
+     [
+      22.6013125191,
+      38.9169774441
+     ],
+     [
+      30.7591449816,
+      30.7591449816
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      30.7591449816,
+      30.7591449816
+     ],
+     [
+      43.6902398612,
+      17.8280501021
+     ],
+     [
+      47.152948249,
+      -1.8099450247
+     ],
+     [
+      39.4243887361,
+      -18.3838943857
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      39.4243887361,
+      -18.3838943857
+     ],
+     [
+      0,
+      -18.3838943857
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -18.3838943857
+     ],
+     [
+      -39.4243887361,
+      -18.3838943857
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -39.4243887361,
+      -18.3838943857
+     ],
+     [
+      -47.152948249,
+      -1.8099450247
+     ],
+     [
+      -43.6902398612,
+      17.8280501021
+     ],
+     [
+      -30.7591449816,
+      30.7591449816
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -30.7591449816,
+      30.7591449816
+     ],
+     [
+      -22.6013125191,
+      38.9169774441
+     ],
+     [
+      -11.536917308,
+      43.5
+     ],
+     [
+      -1.0,
+      43.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -1.0,
+      43.5
+     ],
+     [
+      0,
+      43.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0.0 mm",
+    "name": "NeckTop"
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      173.8,
+      -76.0
+     ],
+     [
+      246.6139473977,
+      -76.0
+     ],
+     [
+      300.2493334231,
+      -73.7976228436
+     ],
+     [
+      319.4278947954,
+      -68.6587428118
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0.0 mm",
+    "name": "NeckBottom"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      173.8,
+      -51.0
+     ],
+     [
+      266.0,
+      -51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      266.0,
+      -51.0
+     ],
+     [
+      282.8350239545,
+      -51.0
+     ],
+     [
+      297.0718904172,
+      -22.4781077989
+     ],
+     [
+      303.4111643433,
+      -8.8834909933
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "NeckSideL"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      173.8,
+      67.9967150924,
+      64.0
+     ],
+     [
+      218.8,
+      67.9967150924,
+      64.0
+     ],
+     [
+      258.1747692884,
+      30.7591449816,
+      71.8811646067
+     ],
+     [
+      316.1303188658,
+      30.7591449816,
+      56.3520219006
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "NeckSideR"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      173.8,
+      -67.9967150924,
+      64.0
+     ],
+     [
+      218.8,
+      -67.9967150924,
+      64.0
+     ],
+     [
+      258.1747692884,
+      -30.7591449816,
+      71.8811646067
+     ],
+     [
+      316.1303188658,
+      -30.7591449816,
+      56.3520219006
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "NeckFlatL"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      173.8,
+      46.0,
+      76.0
+     ],
+     [
+      246.6139473977,
+      46.0,
+      76.0
+     ],
+     [
+      300.2493334231,
+      1.0,
+      73.7976228436
+     ],
+     [
+      319.4278947954,
+      1.0,
+      68.6587428118
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "NeckFlatR"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      173.8,
+      -46.0,
+      76.0
+     ],
+     [
+      246.6139473977,
+      -46.0,
+      76.0
+     ],
+     [
+      300.2493334231,
+      -1.0,
+      73.7976228436
+     ],
+     [
+      319.4278947954,
+      -1.0,
+      68.6587428118
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "NeckRoot"
+     },
+     {
+      "sketch": "CollarSec"
+     }
+    ],
+    "rails": [
+     {
+      "sketch": "NeckTop",
+      "curves": [
+       "s1"
+      ]
+     },
+     {
+      "sketch": "NeckBottom",
+      "curves": [
+       "l1",
+       "s1"
+      ]
+     },
+     {
+      "sketch": "NeckSideL",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "NeckSideR",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "NeckFlatL",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "NeckFlatR",
+      "curves": [
+       "w1"
+      ]
+     }
+    ],
     "operation": "new",
-    "body_name": "Collar",
-    "name": "CollarRevolve"
+    "body_name": "Neck",
+    "name": "NeckLoft"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-173.8 mm",
+    "name": "TailRoot"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      76.0
+     ],
+     [
+      46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      46.0,
+      76.0
+     ],
+     [
+      56.7837706609,
+      76.0
+     ],
+     [
+      64.5423147436,
+      71.609219758
+     ],
+     [
+      67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      67.9967150924,
+      64.0
+     ],
+     [
+      70.6524725397,
+      58.15
+     ],
+     [
+      52.9967150924,
+      51.0
+     ],
+     [
+      37.9967150924,
+      51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.9967150924,
+      51.0
+     ],
+     [
+      0,
+      51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      51.0
+     ],
+     [
+      -37.9967150924,
+      51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -37.9967150924,
+      51.0
+     ],
+     [
+      -52.9967150924,
+      51.0
+     ],
+     [
+      -70.6524725397,
+      58.15
+     ],
+     [
+      -67.9967150924,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -67.9967150924,
+      64.0
+     ],
+     [
+      -64.5423147436,
+      71.609219758
+     ],
+     [
+      -56.7837706609,
+      76.0
+     ],
+     [
+      -46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -46.0,
+      76.0
+     ],
+     [
+      0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-193.0 mm",
+    "name": "TailEnd"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      76.0
+     ],
+     [
+      46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      46.0,
+      76.0
+     ],
+     [
+      56.7837706606,
+      76.0
+     ],
+     [
+      64.5423147431,
+      71.609219758
+     ],
+     [
+      67.9967150918,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      67.9967150918,
+      64.0
+     ],
+     [
+      70.6524725391,
+      58.15
+     ],
+     [
+      52.9967150918,
+      51.0
+     ],
+     [
+      37.9967150918,
+      51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.9967150918,
+      51.0
+     ],
+     [
+      0,
+      51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      51.0
+     ],
+     [
+      -37.9967150918,
+      51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -37.9967150918,
+      51.0
+     ],
+     [
+      -52.9967150918,
+      51.0
+     ],
+     [
+      -70.6524725391,
+      58.15
+     ],
+     [
+      -67.9967150918,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -67.9967150918,
+      64.0
+     ],
+     [
+      -64.5423147431,
+      71.609219758
+     ],
+     [
+      -56.7837706606,
+      76.0
+     ],
+     [
+      -46.0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -46.0,
+      76.0
+     ],
+     [
+      0,
+      76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0.0 mm",
+    "name": "TailTop"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -76.0
+     ],
+     [
+      -193.0,
+      -76.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0.0 mm",
+    "name": "TailBottom"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -51.0
+     ],
+     [
+      -193.0,
+      -51.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "TailSideL"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      67.9967150924,
+      64.0
+     ],
+     [
+      -193.0,
+      67.9967150918,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "TailSideR"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -173.8,
+      -67.9967150924,
+      64.0
+     ],
+     [
+      -193.0,
+      -67.9967150918,
+      64.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "TailRoot"
+     },
+     {
+      "sketch": "TailEnd"
+     }
+    ],
+    "rails": [
+     {
+      "sketch": "TailTop",
+      "curves": [
+       "l1"
+      ]
+     },
+     {
+      "sketch": "TailBottom",
+      "curves": [
+       "l1"
+      ]
+     },
+     {
+      "sketch": "TailSideL",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "TailSideR",
+      "curves": [
+       "w1"
+      ]
+     }
+    ],
+    "operation": "new",
+    "body_name": "Tail",
+    "name": "TailLoft"
    }
   },
   {
    "command": "solid.combine",
    "params": {
-    "target": "Brow",
+    "target": "Skin",
     "tools": [
-     "Collar"
+     "Neck",
+     "Tail"
     ],
     "operation": "join",
-    "name": "NoseCollar"
+    "name": "OneSkin"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "170.4 mm",
+    "name": "NeckCavRoot"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      73.4
+     ],
+     [
+      46.0,
+      73.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      46.0,
+      73.4
+     ],
+     [
+      56.0990839469,
+      73.4
+     ],
+     [
+      62.5248596812,
+      69.7634711831
+     ],
+     [
+      65.6292543178,
+      62.9252304986
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      65.6292543178,
+      62.9252304986
+     ],
+     [
+      67.16482861,
+      59.5427267167
+     ],
+     [
+      52.4902353952,
+      53.6
+     ],
+     [
+      37.9967150924,
+      53.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.9967150924,
+      53.6
+     ],
+     [
+      0,
+      53.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      53.6
+     ],
+     [
+      -37.9967150924,
+      53.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -37.9967150924,
+      53.6
+     ],
+     [
+      -52.4902353952,
+      53.6
+     ],
+     [
+      -67.16482861,
+      59.5427267167
+     ],
+     [
+      -65.6292543178,
+      62.9252304986
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -65.6292543178,
+      62.9252304986
+     ],
+     [
+      -62.5248596812,
+      69.7634711831
+     ],
+     [
+      -56.0990839469,
+      73.4
+     ],
+     [
+      -46.0,
+      73.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -46.0,
+      73.4
+     ],
+     [
+      0,
+      73.4
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      308.6522292466,
+      0.0,
+      26.5115598457
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0.2588190451,
+      0.0,
+      0.9659258263
+     ]
+    },
+    "name": "NeckCavEnd"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      41.1
+     ],
+     [
+      1.0,
+      41.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      1.0,
+      41.1
+     ],
+     [
+      10.9003977324,
+      41.1
+     ],
+     [
+      21.3543435526,
+      36.769833861
+     ],
+     [
+      29.0620887068,
+      29.0620887068
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      29.0620887068,
+      29.0620887068
+     ],
+     [
+      40.8879542252,
+      17.2362231884
+     ],
+     [
+      44.36868537,
+      -0.5761502017
+     ],
+     [
+      37.8645628559,
+      -15.9838943857
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      37.8645628559,
+      -15.9838943857
+     ],
+     [
+      0,
+      -15.9838943857
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -15.9838943857
+     ],
+     [
+      -37.8645628559,
+      -15.9838943857
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -37.8645628559,
+      -15.9838943857
+     ],
+     [
+      -44.36868537,
+      -0.5761502017
+     ],
+     [
+      -40.8879542252,
+      17.2362231884
+     ],
+     [
+      -29.0620887068,
+      29.0620887068
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -29.0620887068,
+      29.0620887068
+     ],
+     [
+      -21.3543435526,
+      36.769833861
+     ],
+     [
+      -10.9003977324,
+      41.1
+     ],
+     [
+      -1.0,
+      41.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -1.0,
+      41.1
+     ],
+     [
+      0,
+      41.1
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0.0 mm",
+    "name": "NeckCavTop"
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      170.4,
+      -73.4
+     ],
+     [
+      243.2139473977,
+      -73.4
+     ],
+     [
+      300.111130628,
+      -71.3499913379
+     ],
+     [
+      319.2896920003,
+      -66.2111113062
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "0.0 mm",
+    "name": "NeckCavBottom"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      170.4,
+      -53.6
+     ],
+     [
+      266.0,
+      -53.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      266.0,
+      -53.6
+     ],
+     [
+      282.8350239545,
+      -53.6
+     ],
+     [
+      298.1760190386,
+      -24.6669202594
+     ],
+     [
+      304.5152929647,
+      -11.0723034539
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "NeckCavSideL"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      170.4,
+      65.6292543178,
+      62.9252304986
+     ],
+     [
+      215.4,
+      65.6292543178,
+      62.9252304986
+     ],
+     [
+      258.218501717,
+      29.0620887068,
+      70.1125245996
+     ],
+     [
+      316.1740512944,
+      29.0620887068,
+      54.5833818935
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "NeckCavSideR"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      170.4,
+      -65.6292543178,
+      62.9252304986
+     ],
+     [
+      215.4,
+      -65.6292543178,
+      62.9252304986
+     ],
+     [
+      258.218501717,
+      -29.0620887068,
+      70.1125245996
+     ],
+     [
+      316.1740512944,
+      -29.0620887068,
+      54.5833818935
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "NeckCavFlatL"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      170.4,
+      46.0,
+      73.4
+     ],
+     [
+      243.2139473977,
+      46.0,
+      73.4
+     ],
+     [
+      300.111130628,
+      1.0,
+      71.3499913379
+     ],
+     [
+      319.2896920003,
+      1.0,
+      66.2111113062
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "NeckCavFlatR"
+   }
+  },
+  {
+   "command": "sketch.spline3d.control_point",
+   "params": {
+    "points": [
+     [
+      170.4,
+      -46.0,
+      73.4
+     ],
+     [
+      243.2139473977,
+      -46.0,
+      73.4
+     ],
+     [
+      300.111130628,
+      -1.0,
+      71.3499913379
+     ],
+     [
+      319.2896920003,
+      -1.0,
+      66.2111113062
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "NeckCavRoot"
+     },
+     {
+      "sketch": "NeckCavEnd"
+     }
+    ],
+    "rails": [
+     {
+      "sketch": "NeckCavTop",
+      "curves": [
+       "s1"
+      ]
+     },
+     {
+      "sketch": "NeckCavBottom",
+      "curves": [
+       "l1",
+       "s1"
+      ]
+     },
+     {
+      "sketch": "NeckCavSideL",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "NeckCavSideR",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "NeckCavFlatL",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "NeckCavFlatR",
+      "curves": [
+       "w1"
+      ]
+     }
+    ],
+    "operation": "new",
+    "body_name": "NeckCav",
+    "name": "NeckCavLoft"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Skin",
+    "tools": [
+     "NeckCav"
+    ],
+    "operation": "cut",
+    "name": "NeckHollow"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      308.1692663335,
+      0.0,
+      26.6409693683
+     ],
+     "x_dir": [
+      0,
+      1,
+      0
+     ],
+     "y_dir": [
+      0.2588190451,
+      0.0,
+      0.9659258263
+     ]
+    },
+    "name": "CollarRingSec"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      43.5
+     ],
+     [
+      1.0,
+      43.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      1.0,
+      43.5
+     ],
+     [
+      11.536917308,
+      43.5
+     ],
+     [
+      22.6013125191,
+      38.9169774441
+     ],
+     [
+      30.7591449816,
+      30.7591449816
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      30.7591449816,
+      30.7591449816
+     ],
+     [
+      43.6902398612,
+      17.8280501021
+     ],
+     [
+      47.152948249,
+      -1.8099450247
+     ],
+     [
+      39.4243887361,
+      -18.3838943857
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      39.4243887361,
+      -18.3838943857
+     ],
+     [
+      32.2798333202,
+      -33.7054429191
+     ],
+     [
+      16.905458336,
+      -43.5
+     ],
+     [
+      1.0,
+      -43.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      1.0,
+      -43.5
+     ],
+     [
+      0,
+      -43.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -43.5
+     ],
+     [
+      -1.0,
+      -43.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -1.0,
+      -43.5
+     ],
+     [
+      -16.905458336,
+      -43.5
+     ],
+     [
+      -32.2798333202,
+      -33.7054429191
+     ],
+     [
+      -39.4243887361,
+      -18.3838943857
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -39.4243887361,
+      -18.3838943857
+     ],
+     [
+      -47.152948249,
+      -1.8099450247
+     ],
+     [
+      -43.6902398612,
+      17.8280501021
+     ],
+     [
+      -30.7591449816,
+      30.7591449816
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.control_point",
+   "params": {
+    "points": [
+     [
+      -30.7591449816,
+      30.7591449816
+     ],
+     [
+      -22.6013125191,
+      38.9169774441
+     ],
+     [
+      -11.536917308,
+      43.5
+     ],
+     [
+      -1.0,
+      43.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -1.0,
+      43.5
+     ],
+     [
+      0,
+      43.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "CollarRingSec",
+    "distance": "18.0 mm",
+    "operation": "join",
+    "targets": [
+     "Skin"
+    ],
+    "name": "CollarRing"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "119.25 mm",
+    "name": "HaunchFrontCanL"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     68.0,
+     0
+    ],
+    "start": [
+     68.0,
+     45.11
+    ],
+    "end": [
+     68.0,
+     -45.11
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      68.0,
+      -45.11
+     ],
+     [
+      170.0,
+      -45.11
+     ],
+     [
+      170.0,
+      45.11
+     ],
+     [
+      68.0,
+      45.11
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HaunchFrontCanL",
+    "distance": "46.55 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "HaunchFrontCanLCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "119.25 mm",
+    "name": "HaunchFrontCanR"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -68.0,
+     0
+    ],
+    "start": [
+     -68.0,
+     45.11
+    ],
+    "end": [
+     -68.0,
+     -45.11
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -68.0,
+      -45.11
+     ],
+     [
+      -170.0,
+      -45.11
+     ],
+     [
+      -170.0,
+      45.11
+     ],
+     [
+      -68.0,
+      45.11
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HaunchFrontCanR",
+    "distance": "46.55 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "HaunchFrontCanRCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "165.8 mm",
+    "name": "HaunchFrontHousingL"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     68.0,
+     0
+    ],
+    "start": [
+     68.0,
+     47.7
+    ],
+    "end": [
+     68.0,
+     -47.7
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      68.0,
+      -47.7
+     ],
+     [
+      170.0,
+      -47.7
+     ],
+     [
+      170.0,
+      47.7
+     ],
+     [
+      68.0,
+      47.7
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HaunchFrontHousingL",
+    "distance": "48.0 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "HaunchFrontHousingLCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "165.8 mm",
+    "name": "HaunchFrontHousingR"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -68.0,
+     0
+    ],
+    "start": [
+     -68.0,
+     47.7
+    ],
+    "end": [
+     -68.0,
+     -47.7
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -68.0,
+      -47.7
+     ],
+     [
+      -170.0,
+      -47.7
+     ],
+     [
+      -170.0,
+      47.7
+     ],
+     [
+      -68.0,
+      47.7
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HaunchFrontHousingR",
+    "distance": "48.0 mm",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "HaunchFrontHousingRCut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "FrameBandFront",
+    "corner": [
+     160.0,
+     -140,
+     -47.3
+    ],
+    "length": "53.8 mm",
+    "width": "280 mm",
+    "height": "90.3 mm",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-119.25 mm",
+    "name": "HaunchRearCanL"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     68.0,
+     0
+    ],
+    "start": [
+     68.0,
+     45.11
+    ],
+    "end": [
+     68.0,
+     -45.11
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      68.0,
+      -45.11
+     ],
+     [
+      170.0,
+      -45.11
+     ],
+     [
+      170.0,
+      45.11
+     ],
+     [
+      68.0,
+      45.11
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HaunchRearCanL",
+    "distance": "46.55 mm",
+    "direction": "negative",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "HaunchRearCanLCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-119.25 mm",
+    "name": "HaunchRearCanR"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -68.0,
+     0
+    ],
+    "start": [
+     -68.0,
+     45.11
+    ],
+    "end": [
+     -68.0,
+     -45.11
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -68.0,
+      -45.11
+     ],
+     [
+      -170.0,
+      -45.11
+     ],
+     [
+      -170.0,
+      45.11
+     ],
+     [
+      -68.0,
+      45.11
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HaunchRearCanR",
+    "distance": "46.55 mm",
+    "direction": "negative",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "HaunchRearCanRCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-165.8 mm",
+    "name": "HaunchRearHousingL"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     68.0,
+     0
+    ],
+    "start": [
+     68.0,
+     47.7
+    ],
+    "end": [
+     68.0,
+     -47.7
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      68.0,
+      -47.7
+     ],
+     [
+      170.0,
+      -47.7
+     ],
+     [
+      170.0,
+      47.7
+     ],
+     [
+      68.0,
+      47.7
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HaunchRearHousingL",
+    "distance": "48.0 mm",
+    "direction": "negative",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "HaunchRearHousingLCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "-165.8 mm",
+    "name": "HaunchRearHousingR"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     -68.0,
+     0
+    ],
+    "start": [
+     -68.0,
+     47.7
+    ],
+    "end": [
+     -68.0,
+     -47.7
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -68.0,
+      -47.7
+     ],
+     [
+      -170.0,
+      -47.7
+     ],
+     [
+      -170.0,
+      47.7
+     ],
+     [
+      -68.0,
+      47.7
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "HaunchRearHousingR",
+    "distance": "48.0 mm",
+    "direction": "negative",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "HaunchRearHousingRCut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "FrameBandRear",
+    "corner": [
+     -213.8,
+     -140,
+     -47.3
+    ],
+    "length": "53.8 mm",
+    "width": "280 mm",
+    "height": "90.3 mm",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "PackPocketL",
+    "corner": [
+     -260,
+     10.0,
+     57.1
+    ],
+    "length": "204.4 mm",
+    "width": "190.0 mm",
+    "height": "120 mm",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "PackPocketR",
+    "corner": [
+     -260,
+     -200,
+     57.1
+    ],
+    "length": "204.4 mm",
+    "width": "190.0 mm",
+    "height": "120 mm",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ]
    }
   },
   {
@@ -584,398 +4492,57 @@
    "params": {
     "name": "L2Bore",
     "base": [
-     "e_l2_x",
-     "0 mm",
-     "e_l2_z"
+     313.9648212912,
+     0.0,
+     25.0880550977
     ],
-    "axis": {
-     "x": 0.9659258262890683,
-     "y": 0,
-     "z": -0.25881904510252074
-    },
-    "diameter": "2*e_col_ri",
-    "height": "e_col_s1 + 20 mm",
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "sketch.create",
-   "params": {
-    "plane": "XY",
-    "offset": "e_skirt_z - 5 mm",
-    "name": "BrowCavityPlan"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "closed": true,
-    "points": [
-     [
-      "e_pack_x1 + e_reveal + e_skin",
-      "-(e_hw - e_skin)"
-     ],
-     [
-      "e_flare_x0",
-      "-(e_hw - e_skin)"
-     ],
-     [
-      "e_flare_x1",
-      "-(e_plan_hw - e_skin)"
-     ],
-     [
-      "(e_lobe_x1 - e_skin)",
-      "-(e_plan_hw - e_skin)"
-     ],
-     [
-      "(e_lobe_x1 - e_skin)",
-      "-(e_nose_hw0 - e_skin)"
-     ],
-     [
-      "(e_nose_x1 - e_skin)",
-      "-(e_nose_hw1 - e_skin)"
-     ],
-     [
-      "(e_nose_x1 - e_skin)",
-      "(e_nose_hw1 - e_skin)"
-     ],
-     [
-      "(e_lobe_x1 - e_skin)",
-      "(e_nose_hw0 - e_skin)"
-     ],
-     [
-      "(e_lobe_x1 - e_skin)",
-      "(e_plan_hw - e_skin)"
-     ],
-     [
-      "e_flare_x1",
-      "(e_plan_hw - e_skin)"
-     ],
-     [
-      "e_flare_x0",
-      "(e_hw - e_skin)"
-     ],
-     [
-      "e_pack_x1 + e_reveal + e_skin",
-      "(e_hw - e_skin)"
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l1",
-      "b": "l2"
-     }
+    "axis": [
+     0.9659258263,
+     0.0,
+     -0.2588190451
     ],
-    "radius": "e_flare_r + e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l2",
-      "b": "l3"
-     }
-    ],
-    "radius": "e_flare_r - e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l3",
-      "b": "l4"
-     }
-    ],
-    "radius": "e_R1 - e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l4",
-      "b": "l5"
-     }
-    ],
-    "radius": "e_root_r + e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l5",
-      "b": "l6"
-     }
-    ],
-    "radius": "e_plan_r - e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l6",
-      "b": "l7"
-     }
-    ],
-    "radius": "e_plan_r - e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l7",
-      "b": "l8"
-     }
-    ],
-    "radius": "e_root_r + e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l8",
-      "b": "l9"
-     }
-    ],
-    "radius": "e_R1 - e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l9",
-      "b": "l10"
-     }
-    ],
-    "radius": "e_flare_r - e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l10",
-      "b": "l11"
-     }
-    ],
-    "radius": "e_flare_r + e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l11",
-      "b": "l12"
-     }
-    ],
-    "radius": "e_plan_r - e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l12",
-      "b": "l1"
-     }
-    ],
-    "radius": "e_plan_r - e_skin"
-   }
-  },
-  {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.extrude",
-   "params": {
-    "sketch": "BrowCavityPlan",
-    "distance": "e_roof_c + 1 mm - (e_skirt_z - 5 mm)",
-    "operation": "new",
-    "body_name": "BrowCavity",
-    "name": "BrowCavityPlanCut"
-   }
-  },
-  {
-   "command": "sketch.create",
-   "params": {
-    "plane": "YZ",
-    "offset": "e_pack_x0 - 10 mm",
-    "name": "BrowCavitySection"
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     [
-      "-(roll_y + sqrt((e_lobe_r - e_skin)^2 - (e_skirt_z - 5 mm)^2))",
-      "e_skirt_z - 5 mm"
-     ],
-     [
-      "(roll_y + sqrt((e_lobe_r - e_skin)^2 - (e_skirt_z - 5 mm)^2))",
-      "e_skirt_z - 5 mm"
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.arc.center_point",
-   "params": {
-    "center": [
-     "roll_y",
-     "0 mm"
-    ],
-    "start": "l1.end",
-    "end": [
-     "(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))",
-     "((e_lobe_r - e_skin)*cos(e_flank_a))"
-    ],
-    "clockwise": false
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     "a1.end",
-     [
-      "((roll_y + (e_lobe_r - e_skin)*sin(e_flank_a)) - (-(-(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a)) + sqrt((-(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a))^2 - ((roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))^2 + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)^2 - (e_crown_r - e_skin)^2)))*cos(e_flank_a))",
-      "(((e_lobe_r - e_skin)*cos(e_flank_a)) + (-(-(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a)) + sqrt((-(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a))^2 - ((roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))^2 + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)^2 - (e_crown_r - e_skin)^2)))*sin(e_flank_a))"
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.arc.center_point",
-   "params": {
-    "center": [
-     "0 mm",
-     "e_crn_zc"
-    ],
-    "start": "l2.end",
-    "end": [
-     "-((roll_y + (e_lobe_r - e_skin)*sin(e_flank_a)) - (-(-(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a)) + sqrt((-(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a))^2 - ((roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))^2 + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)^2 - (e_crown_r - e_skin)^2)))*cos(e_flank_a))",
-     "(((e_lobe_r - e_skin)*cos(e_flank_a)) + (-(-(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a)) + sqrt((-(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))*cos(e_flank_a) + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)*sin(e_flank_a))^2 - ((roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))^2 + (((e_lobe_r - e_skin)*cos(e_flank_a)) - e_crn_zc)^2 - (e_crown_r - e_skin)^2)))*sin(e_flank_a))"
-    ],
-    "clockwise": false
-   }
-  },
-  {
-   "command": "sketch.line",
-   "params": {
-    "points": [
-     "a2.end",
-     [
-      "-(roll_y + (e_lobe_r - e_skin)*sin(e_flank_a))",
-      "((e_lobe_r - e_skin)*cos(e_flank_a))"
-     ]
-    ]
-   }
-  },
-  {
-   "command": "sketch.arc.center_point",
-   "params": {
-    "center": [
-     "-roll_y",
-     "0 mm"
-    ],
-    "start": "l3.end",
-    "end": "l1.start",
-    "clockwise": false
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "l2",
-      "b": "a2"
-     }
-    ],
-    "radius": "e_R1 - e_skin"
-   }
-  },
-  {
-   "command": "sketch.fillet",
-   "params": {
-    "points": [
-     {
-      "a": "a2",
-      "b": "l3"
-     }
-    ],
-    "radius": "e_R1 - e_skin"
-   }
-  },
-  {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.extrude",
-   "params": {
-    "sketch": "BrowCavitySection",
-    "distance": "e_nose_x1 + 80 mm - (e_pack_x0 - 10 mm)",
-    "operation": "intersect",
+    "diameter": "81.0 mm",
+    "height": "30 mm",
+    "operation": "cut",
     "targets": [
-     "BrowCavity"
-    ],
-    "name": "BrowCavitySectionCut"
+     "Skin"
+    ]
    }
   },
   {
    "command": "solid.box",
    "params": {
-    "length": "(e_l2_x - 16 mm) - (e_fo + 8 mm)",
-    "width": "(150 mm) - (-150 mm)",
-    "height": "(e_roof_c + 5 mm) - (e_skirt_z - 5 mm - 1 mm)",
+    "length": "(e_fo) - (-600 mm)",
+    "width": "(200 mm) - (-200 mm)",
+    "height": "(200 mm) - (-200 mm)",
     "corner": [
-     "e_fo + 8 mm",
-     "-150 mm",
-     "e_skirt_z - 5 mm - 1 mm"
+     "-600 mm",
+     "-200 mm",
+     "-200 mm"
     ],
-    "operation": "intersect",
-    "name": "BrowCavitySpan",
+    "operation": "cut",
+    "name": "Body",
     "targets": [
-     "BrowCavity"
+     "Skin"
     ]
    }
   },
   {
-   "command": "solid.combine",
+   "command": "solid.box",
    "params": {
-    "target": "Brow",
-    "tools": [
-     "BrowCavity"
+    "length": "(e_fo + 4 mm) - (e_fo)",
+    "width": "(24 mm) - (-24 mm)",
+    "height": "(61 mm) - (53 mm)",
+    "corner": [
+     "e_fo",
+     "-24 mm",
+     "53 mm"
     ],
-    "operation": "cut",
-    "name": "BrowCavityHollow"
+    "operation": "join",
+    "name": "RootFlange",
+    "targets": [
+     "Skin"
+    ]
    }
   },
   {
@@ -984,12 +4551,12 @@
     "name": "RootHole0",
     "base": [
      "e_fo - 1 mm",
-     "-10 mm",
-     "51 mm"
+     "-16 mm",
+     "57 mm"
     ],
     "axis": "X",
     "diameter": "4.5 mm",
-    "height": "10 mm",
+    "height": "6 mm",
     "operation": "cut"
    }
   },
@@ -999,12 +4566,12 @@
     "name": "RootHole1",
     "base": [
      "e_fo - 1 mm",
-     "10 mm",
-     "51 mm"
+     "-4 mm",
+     "57 mm"
     ],
     "axis": "X",
     "diameter": "4.5 mm",
-    "height": "10 mm",
+    "height": "6 mm",
     "operation": "cut"
    }
   },
@@ -1014,12 +4581,12 @@
     "name": "RootHole2",
     "base": [
      "e_fo - 1 mm",
-     "-10 mm",
+     "4 mm",
      "57 mm"
     ],
     "axis": "X",
     "diameter": "4.5 mm",
-    "height": "10 mm",
+    "height": "6 mm",
     "operation": "cut"
    }
   },
@@ -1029,12 +4596,12 @@
     "name": "RootHole3",
     "base": [
      "e_fo - 1 mm",
-     "10 mm",
+     "16 mm",
      "57 mm"
     ],
     "axis": "X",
     "diameter": "4.5 mm",
-    "height": "10 mm",
+    "height": "6 mm",
     "operation": "cut"
    }
   },
@@ -1043,18 +4610,21 @@
    "params": {
     "name": "CableBore",
     "base": [
-     "e_l2_x - 20*cos(e_l2_pitch)",
+     "e_l2_x - 10*cos(e_l2_pitch)",
      "0 mm",
-     "e_l2_z + 20*sin(e_l2_pitch)"
+     "e_l2_z + 10*sin(e_l2_pitch)"
     ],
     "axis": {
-     "x": 0.9659258262890683,
+     "x": 0.965926,
      "y": 0,
-     "z": -0.25881904510252074
+     "z": -0.258819
     },
     "diameter": "12.7 mm",
-    "height": "21 mm",
-    "operation": "cut"
+    "height": "11 mm",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ]
    }
   },
   {
@@ -1067,13 +4637,16 @@
      "e_l2_z + 10*sin(e_l2_pitch) + (23.5589)*cos(e_l2_pitch)"
     ],
     "axis": {
-     "x": 0.9659258262890683,
+     "x": 0.965926,
      "y": 0,
-     "z": -0.25881904510252074
+     "z": -0.258819
     },
     "diameter": "3.4 mm",
     "height": "11 mm",
-    "operation": "cut"
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ]
    }
   },
   {
@@ -1086,13 +4659,16 @@
      "e_l2_z + 10*sin(e_l2_pitch) + (-9.7584)*cos(e_l2_pitch)"
     ],
     "axis": {
-     "x": 0.9659258262890683,
+     "x": 0.965926,
      "y": 0,
-     "z": -0.25881904510252074
+     "z": -0.258819
     },
     "diameter": "3.4 mm",
     "height": "11 mm",
-    "operation": "cut"
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ]
    }
   },
   {
@@ -1105,13 +4681,16 @@
      "e_l2_z + 10*sin(e_l2_pitch) + (-23.5589)*cos(e_l2_pitch)"
     ],
     "axis": {
-     "x": 0.9659258262890683,
+     "x": 0.965926,
      "y": 0,
-     "z": -0.25881904510252074
+     "z": -0.258819
     },
     "diameter": "3.4 mm",
     "height": "11 mm",
-    "operation": "cut"
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ]
    }
   },
   {
@@ -1124,13 +4703,23 @@
      "e_l2_z + 10*sin(e_l2_pitch) + (9.7584)*cos(e_l2_pitch)"
     ],
     "axis": {
-     "x": 0.9659258262890683,
+     "x": 0.965926,
      "y": 0,
-     "z": -0.25881904510252074
+     "z": -0.258819
     },
     "diameter": "3.4 mm",
     "height": "11 mm",
-    "operation": "cut"
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ]
+   }
+  },
+  {
+   "command": "body.rename",
+   "params": {
+    "body": "Skin",
+    "name": "Brow"
    }
   },
   {
@@ -1149,6 +4738,17 @@
      "Brow"
     ],
     "color": "#e9e2d0"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Brow",
+    "point": [
+     336.4263,
+     0.0,
+     62.5511
+    ]
    }
   }
  ]

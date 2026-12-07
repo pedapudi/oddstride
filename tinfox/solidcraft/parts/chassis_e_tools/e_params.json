@@ -44,8 +44,8 @@
    "command": "parameters.add",
    "params": {
     "name": "e_hw",
-    "expression": "69.4 mm",
-    "comment": "half width: core 130/2 + 2 air + 2.4 skin"
+    "expression": "70 mm",
+    "comment": "half width of the skin (forms/masters.py HW): core 130/2 + 2.6 air + 2.4 skin; the exposed-actuator form keeps it over the whole body"
    }
   },
   {
@@ -54,14 +54,6 @@
     "name": "e_roof",
     "expression": "76 mm",
     "comment": "flat roof: logic parts 60.9 + track boss 3 + dado 9.725 + skin 2.4"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
-    "name": "e_split",
-    "expression": "56 mm",
-    "comment": "lid/tub split, above every board mount and the air path (DFMA study)"
    }
   },
   {
@@ -123,6 +115,46 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "e_split_lo",
+    "expression": "e_belly_in - e_reveal/2",
+    "comment": "lower split (tub/belly and tub/nose): the tub foot lands on the floor sheet top, so its screw blocks print on the bed"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_shoulder_x",
+    "expression": "e_can_x0 - 2 mm",
+    "comment": "start of the can tunnels (haunch openings), 2 inboard of the roll cans: the tub's inner end walls close the body there"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_tub_x",
+    "expression": "e_fi - 0.8 mm",
+    "comment": "tub ends: the frame-band edge of the skin (forms/masters.py FI - 0.8); the tub runs between the end frames, carries the can tunnels, and its length 2*(e_tub_x - e_reveal/2) = 319 fits the H2D's 325"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_deck_hw",
+    "expression": "e_hw - e_skin - 1 mm",
+    "comment": "rear deck half width, 1 inside the skin wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_seat_z",
+    "expression": "e_belly - 30 mm + 2.5 mm",
+    "comment": "head seat of the M3 x 30 screws from below (belly and nose): 2.5 of thread in the floor sheet, tip under its top face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "e_R1",
     "expression": "9 mm",
     "comment": "primary perimeter round: roof shoulder, plan corners, lower body bottom edge, nose; 0.15-0.25 x local depth and the lid is 20 deep, so 9 keeps a flat flank band under the round (12 read as a pillow)"
@@ -179,6 +211,14 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "e_split",
+    "expression": "e_deck_z0 + e_sheet",
+    "comment": "upper split: lid/tub and dock/tub on one plane at the deck top, so every piece has one flat bed face (printability study); the lid and dock drop to the haunch openings over the shoulders"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "e_dock_t",
     "expression": "4.675 mm",
     "comment": "dock tray (receiver) thickness, as chassis D's twin receiver"
@@ -212,8 +252,8 @@
    "command": "parameters.add",
    "params": {
     "name": "e_spine_hy",
-    "expression": "20 mm",
-    "comment": "spine half width between the T-tracks (track edge |y| 22.5)"
+    "expression": "19.05 mm",
+    "comment": "spine half width: 1/4 x 1.5 in 6061 bar stock, cut to length and drilled (no profile cut); between the T-tracks (track edge |y| 22.5)"
    }
   },
   {
@@ -507,9 +547,17 @@
   {
    "command": "parameters.add",
    "params": {
+    "name": "e_head_drop",
+    "expression": "12 mm",
+    "comment": "collar lip top below the roof: the roof falls through the neck into the head (forms/masters.py HEAD_DROP)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
     "name": "e_l2_z",
-    "expression": "e_roof_c - e_R1 - (e_col_r - e_R1)*cos(e_l2_pitch) + (e_R1 - e_col_s0)*sin(e_l2_pitch)",
-    "comment": "L2 seat centre z: the crest of the collar's R1 back round is flush with the crown apex, so the roof runs into the collar"
+    "expression": "e_roof - e_head_drop - e_col_r*cos(e_l2_pitch) + e_col_s1*sin(e_l2_pitch)",
+    "comment": "L2 seat centre z: the collar ring's top at its lip sits e_head_drop under the roof (forms/masters.py l2_frame)"
    }
   },
   {
@@ -651,17 +699,17 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "e_cam_x0",
-    "expression": "e_fo + 0.5 mm",
-    "comment": "stereo camera rear (moved 5.8 forward of the layout so it clears the floor sheet)"
+    "name": "e_cam_l",
+    "expression": "18 mm",
+    "comment": "camera reserve depth"
    }
   },
   {
    "command": "parameters.add",
    "params": {
-    "name": "e_cam_l",
-    "expression": "18 mm",
-    "comment": "camera reserve depth"
+    "name": "e_cam_x0",
+    "expression": "e_fo - e_skin - 1 mm - e_cam_l",
+    "comment": "stereo camera rear: the camera sits in the nose behind its front wall (1 air), under the floor sheet"
    }
   },
   {
@@ -692,8 +740,8 @@
    "command": "parameters.add",
    "params": {
     "name": "e_nose_x0",
-    "expression": "90 mm",
-    "comment": "belly/nose split: belly from the rear frame (x -160) is 250 long, inside a 256 bed"
+    "expression": "78 mm",
+    "comment": "belly/nose split: belly from the rear face (x -173.8) is 252 long; it prints on end (H2D 325 tall)"
    }
   },
   {

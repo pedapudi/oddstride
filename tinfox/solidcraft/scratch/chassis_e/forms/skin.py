@@ -11,6 +11,9 @@ pack seat. No splits, hollowing or detail yet.
 import json, math, subprocess, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import masters as M
+import os
+HOLLOW = bool(os.environ.get("SKIN_HOLLOW"))
+NAME = ("skin" if M.FORM == "arch" else f"skin_{M.FORM}") + ("_hollow" if HOLLOW else "")
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -97,6 +100,8 @@ def build_cmds():
             rails.append({"sketch": f"Body{nm}{'L' if s > 0 else 'R'}", "curves": ids})
     k.append(c("solid.loft", sections=[{"sketch": f"BodySec{i}"} for i in range(len(M.BODY_STATIONS))], rails=rails,
                operation="new", body_name="Skin", name="BodyLoft"))
+    if HOLLOW:      # the body loft takes a closed shell (its end walls stay; the neck cavity opens the front one)
+        k.append(c("solid.shell", faces=[], body="Skin", thickness=f"{M.T_SKIN} mm", name="BodyHollow"))
     # ---- neck loft: from the root (sharing the body's roof and upper shoulder at the front face) to the collar circle
     k += section_cmds("NeckRoot", M.FO, M.root_section(M.FO, M.NECK_UNDER)[0], ["shoulder", "under"])
     k += collar_section("CollarSec")
@@ -120,6 +125,24 @@ def build_cmds():
     k.append(c("solid.loft", sections=[{"sketch": "TailRoot"}, {"sketch": "TailEnd"}], rails=rails, operation="new",
                body_name="Tail", name="TailLoft"))
     k.append(c("solid.combine", target="Skin", tools=["Neck", "Tail"], operation="join", name="OneSkin"))
+    if HOLLOW:      # neck cavity: the neck's own construction offset inward by the skin (masters.neck_inner_rails)
+        t = M.T_SKIN
+        xr = M.FO - t - 1.0
+        k += section_cmds("NeckCavRoot", xr, M.root_inner(t + 0.2), ["shoulder", "under"])   # 0.2 inside the body's inner faces (coincident faces refuse the cut)
+        cb = [M.L2["back"][i] + 0.5 * M.L2["a"][i] for i in range(3)]
+        cs = section_cmds("NeckCavEnd", 0, M.collar_inner(t), ["shoulder", "under"])
+        cs[0] = c("sketch.create", plane={"origin": [R(v) for v in cb], "x_dir": [0, 1, 0], "y_dir": [R(v) for v in M.L2["n"]]}, name="NeckCavEnd")
+        k += cs
+        top, bot, jun, flat = M.neck_inner_rails(t, x_root=xr, t_root=t + 0.2)
+        rails = []
+        for nm, ch in (("NeckCavTop", top), ("NeckCavBottom", bot)):
+            cm, ids = rail2d(nm, ch); k += cm; rails.append({"sketch": nm, "curves": ids})
+        for nm, ch in (("NeckCavSide", jun), ("NeckCavFlat", flat)):
+            for s_ in (1, -1):
+                cm, ids = rail3d(nm + ("L" if s_ > 0 else "R"), ch, s_); k += cm; rails.append({"sketch": nm + ("L" if s_ > 0 else "R"), "curves": ids})
+        k.append(c("solid.loft", sections=[{"sketch": "NeckCavRoot"}, {"sketch": "NeckCavEnd"}], rails=rails, operation="new",
+                   body_name="NeckCav", name="NeckCavLoft"))
+        k.append(c("solid.combine", target="Skin", tools=["NeckCav"], operation="cut", name="NeckHollow"))
     cb, r = M.collar_points(); a = M.L2["a"]
     # ---- collar ring: the full circle from the neck's end face to the lip, cupping the L2's back
     k += [c("sketch.create", plane={"origin": [R(v) for v in cb], "x_dir": [0, 1, 0], "y_dir": [R(v) for v in M.L2["n"]]},
@@ -174,14 +197,14 @@ def build_cmds():
 
 def build():
     cmds = build_cmds()
-    (HERE / "skin.json").write_text(json.dumps({"commands": cmds}, indent=1))
-    r = subprocess.run([SC, "run", str(HERE / "skin.json"), "--save", str(HERE / "skin.sc"), "--quiet",
-                        "--json-out", str(HERE / "skin_results.json"), "--results"], capture_output=True, text=True, cwd=ROOT)
+    (HERE / f"{NAME}.json").write_text(json.dumps({"commands": cmds}, indent=1))
+    r = subprocess.run([SC, "run", str(HERE / f"{NAME}.json"), "--save", str(HERE / f"{NAME}.sc"), "--quiet",
+                        "--json-out", str(HERE / f"{NAME}_results.json"), "--results"], capture_output=True, text=True, cwd=ROOT)
     if r.returncode:
-        err = json.loads((HERE / "skin_results.json").read_text()).get("error") if (HERE / "skin_results.json").exists() else None
+        err = json.loads((HERE / f"{NAME}_results.json").read_text()).get("error") if (HERE / f"{NAME}_results.json").exists() else None
         sys.exit(f"build failed: {err or r.stderr[-2500:]}")
-    exp = {"commands": [c("file.export", path=str(HERE / "skin.stl"), format="stl", bodies=["Skin"], chord=0.2)]}
-    r = subprocess.run([SC, "run", "-", "--in", str(HERE / "skin.sc"), "--quiet"], input=json.dumps(exp),
+    exp = {"commands": [c("file.export", path=str(HERE / f"{NAME}.stl"), format="stl", bodies=["Skin"], chord=0.2)]}
+    r = subprocess.run([SC, "run", "-", "--in", str(HERE / f"{NAME}.sc"), "--quiet"], input=json.dumps(exp),
                        capture_output=True, text=True, cwd=ROOT)
     print("built", r.returncode, r.stderr[-500:])
 

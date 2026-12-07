@@ -28,27 +28,11 @@
       "-e_spine_hy"
      ],
      [
-      "e_trk_x1 + 4 mm",
+      "e_fo",
       "-e_spine_hy"
      ],
      [
-      "e_trk_x1 + 6 mm",
-      "-e_post_hy"
-     ],
-     [
       "e_fo",
-      "-e_post_hy"
-     ],
-     [
-      "e_fo",
-      "e_post_hy"
-     ],
-     [
-      "e_trk_x1 + 6 mm",
-      "e_post_hy"
-     ],
-     [
-      "e_trk_x1 + 4 mm",
       "e_spine_hy"
      ],
      [
@@ -78,7 +62,7 @@
     "name": "PostHole0",
     "base": [
      "e_fi + frame_t/2",
-     "-16 mm",
+     "-13 mm",
      "e_spine_z0 - 1 mm"
     ],
     "axis": "Z",
@@ -123,11 +107,71 @@
     "name": "PostHole3",
     "base": [
      "e_fi + frame_t/2",
-     "16 mm",
+     "13 mm",
      "e_spine_z0 - 1 mm"
     ],
     "axis": "Z",
     "diameter": "4.5 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PostDowel0",
+    "base": [
+     "e_fi + 3.5 mm",
+     "8.5 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PostDowel1",
+    "base": [
+     "e_fo - 3.5 mm",
+     "-8.5 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueDowel0",
+    "base": [
+     "-34.5 mm",
+     "6 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueDowel1",
+    "base": [
+     "-34.5 mm",
+     "-6 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
     "height": "e_spine_t + 2 mm",
     "operation": "cut"
    }

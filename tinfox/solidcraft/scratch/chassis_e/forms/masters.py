@@ -10,7 +10,11 @@ What bounds the form (inner limits, checked by check.py, not copied into the cur
   swept leg envelope, 698 kit poses                   (forms/sweep_cloud.npz)
   leg removal: the leg module slides out +y, falling 0.35 mm per mm (checks/fastcheck.py removal)
 """
-import math
+import math, os
+
+# Form variant: 'arch' (shoulders swell over the roll cans, haunch opening lined as a wheel arch) or 'exposed'
+# (the body side runs straight past the cans; the skin meets each can at a reveal and the cans stay outside it).
+FORM = os.environ.get('CHASSIS_E_FORM', 'arch')
 
 # ------------------------------------------------------------------ fixed interfaces
 FO = 173.8            # end-frame outer face (hip mating face), front; rear is -FO
@@ -20,13 +24,17 @@ FRAME_Z0 = -47.3      # end-frame bottom edge
 FRAME_BAND_Z1 = 43.0  # the end frame shows between the belly and the hood up to here (hood eave 44)
 ROLL_Y = 68.0         # roll axes y
 DRUM_R = 45.7         # roll housing rim radius (largest part of the leg module beside the body)
-REMOVAL_SLOPE = 0.35  # leg module removal path: outward, falling 0.35 mm per mm
+REMOVAL_SLOPE = 0.0   # leg module removal path: straight outward (+y). The 0.35 mm/mm fall came from chassis D's
+                      # integration check (a pad corner there); on E a straight path clears every metal part (min 0.5,
+                      # housing past the frame face), and it lets the can tunnel close under the can (no dust band)
 CAN_X0 = 121.25       # RS06 roll can inboard cap
 CAN_R = 44.11         # RS06 can, largest radius about the roll axis (mesh, x 121..168); the stator is bolted to the end frame
-CAN_GAP = 1.1         # can to haunch-opening edge: static in use (stator), printed-edge tolerance; on removal the can
+CAN_GAP = 1.0         # can to haunch-opening edge: static in use (stator), printed-edge tolerance; on removal the can
                       # leaves with the leg through the removal band, which is built from the same circle
-TUNNEL_T = 2.2        # wall that seals the can tunnel from the body interior (detailing): opening r + 2.2 leaves the
-                      # logic PCB corner (r 48.55 about the roll axis at x 121..159) 1.15 mm of air
+T_SKIN = 2.4          # printed wall
+TUNNEL_T = 2.4        # the can tunnel liner (in the tub) that seals the tunnel from the body interior: the skin wall;
+                      # opening r + 2.4 = 47.51 leaves the logic PCB corner (r 48.55 about the roll axis at x 121..159)
+                      # 1.04 mm of air, and its floor reaches below the tub foot plane, so the foot is cut flat there
 HW = 70.0             # body half width at the waist and lower side: the PDN2 booster (|y| 66.5) and PDN2 (66) + 1 air + 2.4 skin
 ROOF = 76.0           # flat roof: logic parts + track + skin
 PACK_X1, PACK_Z0 = -56.35, 57.1   # pack front face, pack seat
@@ -58,6 +66,10 @@ CHIN_X = 266.0        # neck underside level to here, then the chin curve
 CHIN_A = math.radians(65)  # chin arrival angle at the collar's lower edge
 CHIN_H = 15.0         # chin: last handle length
 NECK_UNDER = 51.0     # neck underside: swept carriers reach z 44 at |y| < 40 (x 230-260) + 5
+if FORM == "exposed":
+    # the plan stays straight at the body half width to both end faces, the eave at the waist height: every body
+    # section is the same section, only the belly line changes; the neck and tail leave it straight along x
+    W_END, END_SLOPE, EAVE_Z = HW, 0.0, WAIST_ZW
 
 
 def l2_frame():
@@ -349,3 +361,83 @@ def haunch_profile(r=DRUM_R + 2.0):
     fu = (far, tu[1] - REMOVAL_SLOPE * (far - tu[0]))
     fl = (far, tl[1] - REMOVAL_SLOPE * (far - tl[0]))
     return dict(r=r, tu=tu, tl=tl, fu=fu, fl=fl)
+
+
+# ------------------------------------------------------------------ inner neck (hollow by an offset pocket)
+# The neck loft does not take a shell (the kernel's offset refuses its faces), so its cavity is a second loft from
+# the same construction offset inward by t: each section curve by the Tiller-Hanson construction (each control-
+# polygon edge moved t along its inward normal; for cubics whose radii are many times t this stays within a few
+# hundredths of the true offset), each rail through the offset section vertices with its handles carried over
+# unchanged. The cavity runs 1 mm past the root (it opens the neck into the body) and 0.5 mm into the collar ring.
+def _isect(p, d, q, e):
+    den = d[0] * e[1] - d[1] * e[0]
+    if abs(den) < 1e-9:
+        return None
+    s = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den
+    return (p[0] + s * d[0], p[1] + s * d[1])
+
+
+def offset_cubic(P, t):
+    """Inward offset of a cubic traversed clockwise (interior on the right of travel)."""
+    def nrm(a, b):
+        d = (b[0] - a[0], b[1] - a[1]); L = math.hypot(*d)
+        return (d[0] / L, d[1] / L) if L > 1e-9 else None
+    ds = [nrm(P[i], P[i + 1]) for i in range(3)]
+    # degenerate edges take their neighbour's direction
+    for i in range(3):
+        if ds[i] is None:
+            ds[i] = ds[i - 1] if i > 0 and ds[i - 1] else ds[i + 1]
+    ns = [(d[1], -d[0]) for d in ds]
+    Q = [(P[i][0] + t * ns[min(i, 2)][0], P[i][1] + t * ns[min(i, 2)][1]) for i in range(4)]
+    out = [(P[0][0] + t * ns[0][0], P[0][1] + t * ns[0][1])]
+    for i in (1, 2):
+        a = (P[i][0] + t * ns[i - 1][0], P[i][1] + t * ns[i - 1][1])
+        b = (P[i][0] + t * ns[i][0], P[i][1] + t * ns[i][1])
+        x = _isect(a, ds[i - 1], b, ds[i])
+        out.append(x if x else a)
+    out.append((P[3][0] + t * ns[2][0], P[3][1] + t * ns[2][1]))
+    return out
+
+
+def root_inner(t):
+    S, _ = root_section(FO, NECK_UNDER)
+    sh, un = offset_cubic(S["shoulder"], t), offset_cubic(S["under"], t)
+    un[0] = sh[3]
+    return dict(top=[(0, ROOF - t), (sh[0][0], ROOF - t)], shoulder=sh, under=un, bottom=[(un[3][0], un[3][1]), (0, un[3][1])])
+
+
+def collar_inner(t):
+    r, e = COL_R - t, 1.0
+    sh = arc(r, math.pi / 2, COL_J); sh[0] = (e, sh[0][1])
+    v = -COL_R * math.sin(COL_CHORD) + t
+    c2 = math.asin(-v / r)
+    un = arc(r, COL_J, -c2)
+    return dict(top=[(0, r), (e, r)], shoulder=sh, under=un, bottom=[un[3], (0, un[3][1])])
+
+
+def neck_inner_rails(t, x_root=FO - 1.0, s_end=0.5, t_root=None):
+    """Inner rails through the inner sections' vertices; returns (top, bottom, junction, flat) in the outer rails'
+    coordinates (2D (x, z) for top and bottom, 3D (x, y, z) for junction and flat, left side)."""
+    a, n, b = L2["a"], L2["n"], L2["back"]
+    Ri, Ci = root_inner(t_root or t), collar_inner(t)
+    def cw(u, v):    # collar-plane point -> world, moved s_end along the axis
+        return (b[0] + v * n[0] + s_end * a[0], u, b[2] + v * n[2] + s_end * a[2])
+    def tr(P, p0, p3):
+        P = [tuple(p) for p in P]
+        return [p0, tuple(p0[i] + P[1][i] - P[0][i] for i in range(len(p0))),
+                tuple(p3[i] + P[2][i] - P[3][i] for i in range(len(p3))), p3]
+    out = []
+    # top
+    Pt = NECK_TOP.segs[0][1]; c = cw(0, Ci["top"][0][1])
+    out.append(Chain([("bez", tr(Pt, (x_root, Ri["top"][0][1]), (c[0], c[2])))]))
+    # bottom: line then chin
+    (_, l0, l1), (_, Pb) = NECK_BOTTOM.segs
+    zb = Ri["bottom"][1][1]; c = cw(0, Ci["bottom"][1][1])
+    out.append(Chain([("line", (x_root, zb), (l1[0], zb)), ("bez", tr(Pb, (l1[0], zb), (c[0], c[2])))]))
+    # junction
+    Pj = NECK_SIDE.segs[0][1]; j = Ri["shoulder"][3]; c = cw(*Ci["shoulder"][3])
+    out.append(Chain([("bez", tr(Pj, (x_root, j[0], j[1]), c))]))
+    # flat edge
+    Pf = NECK_FLAT.segs[0][1]; f = Ri["top"][1]; c = cw(*Ci["top"][1])
+    out.append(Chain([("bez", tr(Pf, (x_root, f[0], f[1]), c))]))
+    return out

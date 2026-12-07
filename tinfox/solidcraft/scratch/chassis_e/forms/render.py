@@ -19,6 +19,9 @@ CAM = {"side": dict(target=[40, 0, -80], distance=12000, yaw=0, pitch=0, fov=.05
        "front": dict(target=[0, 0, -80], distance=12000, yaw=-1.5707963, pitch=0, fov=.058),
        "neck": dict(target=[260, 0, 30], distance=900, yaw=-.35, pitch=-.12, fov=.30),
        "rear": dict(target=[-180, 0, 40], distance=900, yaw=2.5, pitch=.35, fov=.30),
+       "haunch": dict(target=[150, 0, 0], distance=1100, yaw=.55, pitch=.30, fov=.30),
+       "q3front": dict(target=[60, 0, -20], distance=1900, yaw=-.70, pitch=.28, fov=.30),
+       "q3rear": dict(target=[-60, 0, -20], distance=1900, yaw=2.45, pitch=.30, fov=.30),
        "studio": dict(target=[40, 0, -70], distance=2000, yaw=-.62, pitch=.52, fov=.30)}
 
 
@@ -43,7 +46,8 @@ def snap(sc, tag, v):
 if __name__ == "__main__":
     tag = sys.argv[1] if len(sys.argv) > 1 else "skin"
     views = sys.argv[2:] or ["side", "iso", "top", "front"]
-    sc = scene(tag, HERE / "skin.sc")
+    import os
+    sc = scene(tag, HERE / os.environ.get("SKIN_SC", "skin.sc"))
     with ThreadPoolExecutor(4) as ex:
         for v, rc, err in ex.map(lambda v: snap(sc, tag, v), views):
             print(v, rc, err)

@@ -23,11 +23,11 @@
    "params": {
     "p0": [
      "-e_fo",
-     "-e_hw"
+     "-e_deck_hw"
     ],
     "p1": [
      "e_pack_x1",
-     "e_hw"
+     "e_deck_hw"
     ],
     "radius": "e_R2"
    }
@@ -213,6 +213,36 @@
   {
    "command": "solid.cylinder",
    "params": {
+    "name": "FrameDowel0",
+    "base": [
+     "-(e_fi + 3.5 mm)",
+     "-10 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameDowel1",
+    "base": [
+     "-(e_fo - 3.5 mm)",
+     "10 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
     "name": "SpineHole0",
     "base": [
      "-39 mm",
@@ -273,10 +303,40 @@
   {
    "command": "solid.cylinder",
    "params": {
+    "name": "TongueDowel0",
+    "base": [
+     "-34.5 mm",
+     "6 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueDowel1",
+    "base": [
+     "-34.5 mm",
+     "-6 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
     "name": "DockTap0",
     "base": [
      "-150 mm",
-     "-50 mm",
+     "0 mm",
      "e_deck_z0 - 1 mm"
     ],
     "axis": "Z",
@@ -290,38 +350,8 @@
    "params": {
     "name": "DockTap1",
     "base": [
-     "-150 mm",
-     "50 mm",
-     "e_deck_z0 - 1 mm"
-    ],
-    "axis": "Z",
-    "diameter": "2.5 mm",
-    "height": "e_sheet + 2 mm",
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "name": "DockTap2",
-    "base": [
      "-75 mm",
-     "-50 mm",
-     "e_deck_z0 - 1 mm"
-    ],
-    "axis": "Z",
-    "diameter": "2.5 mm",
-    "height": "e_sheet + 2 mm",
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "name": "DockTap3",
-    "base": [
-     "-75 mm",
-     "50 mm",
+     "0 mm",
      "e_deck_z0 - 1 mm"
     ],
     "axis": "Z",

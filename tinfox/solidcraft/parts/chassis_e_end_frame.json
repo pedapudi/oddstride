@@ -626,10 +626,40 @@
   {
    "command": "solid.cylinder",
    "params": {
+    "name": "FloorDowel0",
+    "base": [
+     "e_fi + 3.5 mm",
+     "17 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorDowel1",
+    "base": [
+     "e_fo - 3.5 mm",
+     "-17 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
     "name": "TopTap0",
     "base": [
      "e_fi + frame_t/2",
-     "-16 mm",
+     "-13 mm",
      "e_spine_z0 - 9 mm"
     ],
     "axis": "Z",
@@ -674,7 +704,7 @@
     "name": "TopTap3",
     "base": [
      "e_fi + frame_t/2",
-     "16 mm",
+     "13 mm",
      "e_spine_z0 - 9 mm"
     ],
     "axis": "Z",
@@ -686,11 +716,41 @@
   {
    "command": "solid.cylinder",
    "params": {
+    "name": "TopDowel0",
+    "base": [
+     "e_fi + 3.5 mm",
+     "8.5 mm",
+     "e_spine_z0 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopDowel1",
+    "base": [
+     "e_fo - 3.5 mm",
+     "-8.5 mm",
+     "e_spine_z0 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
     "name": "BrowTap0",
     "base": [
      "e_fo - 9 mm",
-     "-10 mm",
-     "51 mm"
+     "-16 mm",
+     "57 mm"
     ],
     "axis": "X",
     "diameter": "3.3 mm",
@@ -704,8 +764,8 @@
     "name": "BrowTap1",
     "base": [
      "e_fo - 9 mm",
-     "10 mm",
-     "51 mm"
+     "-4 mm",
+     "57 mm"
     ],
     "axis": "X",
     "diameter": "3.3 mm",
@@ -719,7 +779,7 @@
     "name": "BrowTap2",
     "base": [
      "e_fo - 9 mm",
-     "-10 mm",
+     "4 mm",
      "57 mm"
     ],
     "axis": "X",
@@ -734,7 +794,7 @@
     "name": "BrowTap3",
     "base": [
      "e_fo - 9 mm",
-     "10 mm",
+     "16 mm",
      "57 mm"
     ],
     "axis": "X",

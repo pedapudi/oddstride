@@ -1,0 +1,420 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": "fdf72f1e3012db5a90fb305aafa571a1e288b33be2a071913f1c53ca78a37777",
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_E_e/tinfox.sc",
+ "assembly_sha256": "be39d36768c4595d3ee79eaa077888257d7403aff64d1154c137778e25b67b47",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/be39d36768c4595d-chord0.05",
+ "bodies": 103,
+ "triangles": 2126122,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 8.22,
+   "stl": 20.82,
+   "holes": 33.01,
+   "convert": 2.01,
+   "total": 64.07
+  },
+  "load_and_bvh": 3.79,
+  "check": 6.33
+ },
+ "utc": "2026-12-07T16:48:57Z",
+ "check": "access",
+ "pose": "saved",
+ "tool": "straight cylinder \u00d83.5 x 80 from 0.3 mm outside the hole entry",
+ "skipped": [],
+ "holes": 10,
+ "blocked": 10,
+ "rows": [
+  {
+   "hole": "Nose \u00d83.4 at [102.0, -30.0, -42.8]",
+   "entry": [
+    102.0,
+    -30.0,
+    -50.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    102.0,
+    -30.0,
+    -42.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 13.77,
+     "depth_mm": 0.29
+    },
+    {
+     "body": "BreakoutFront",
+     "overlap_mm3": 726.02,
+     "depth_mm": 1.54
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  },
+  {
+   "hole": "Nose \u00d83.4 at [102.0, 30.0, -42.8]",
+   "entry": [
+    102.0,
+    30.0,
+    -50.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    102.0,
+    30.0,
+    -42.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 13.77,
+     "depth_mm": 0.29
+    },
+    {
+     "body": "BreakoutFront",
+     "overlap_mm3": 726.02,
+     "depth_mm": 1.54
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  },
+  {
+   "hole": "Nose \u00d83.4 at [144.4, -50.0, -42.8]",
+   "entry": [
+    144.4,
+    -50.0,
+    -50.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    144.4,
+    -50.0,
+    -42.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 13.77,
+     "depth_mm": 0.29
+    },
+    {
+     "body": "RS06 (4)",
+     "overlap_mm3": 658.9,
+     "depth_mm": 1.69
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  },
+  {
+   "hole": "Nose \u00d83.4 at [144.4, 50.0, -42.8]",
+   "entry": [
+    144.4,
+    50.0,
+    -50.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    144.4,
+    50.0,
+    -42.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 13.77,
+     "depth_mm": 0.29
+    },
+    {
+     "body": "RS06",
+     "overlap_mm3": 662.81,
+     "depth_mm": 1.72
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  },
+  {
+   "hole": "Belly \u00d83.4 at [-100.0, -30.0, -42.8]",
+   "entry": [
+    -100.0,
+    -30.0,
+    -50.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    -100.0,
+    -30.0,
+    -42.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 13.77,
+     "depth_mm": 0.29
+    },
+    {
+     "body": "BreakoutRear",
+     "overlap_mm3": 726.02,
+     "depth_mm": 1.54
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  },
+  {
+   "hole": "Belly \u00d83.4 at [-100.0, 30.0, -42.8]",
+   "entry": [
+    -100.0,
+    30.0,
+    -50.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    -100.0,
+    30.0,
+    -42.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 13.77,
+     "depth_mm": 0.29
+    },
+    {
+     "body": "BreakoutRear",
+     "overlap_mm3": 726.02,
+     "depth_mm": 1.54
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  },
+  {
+   "hole": "Belly \u00d83.4 at [-52.5, -52.5, -67.8]",
+   "entry": [
+    -52.5,
+    -52.5,
+    -75.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    -52.5,
+    -52.5,
+    -67.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 15.2,
+     "depth_mm": 0.26
+    },
+    {
+     "body": "BellyFan",
+     "overlap_mm3": 233.47,
+     "depth_mm": 1.73
+    },
+    {
+     "body": "Core",
+     "overlap_mm3": 280.5,
+     "depth_mm": 1.64
+    },
+    {
+     "body": "PDN2",
+     "overlap_mm3": 184.98,
+     "depth_mm": 1.58
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  },
+  {
+   "hole": "Belly \u00d83.4 at [-52.5, 52.5, -67.8]",
+   "entry": [
+    -52.5,
+    52.5,
+    -75.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    -52.5,
+    52.5,
+    -67.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 15.2,
+     "depth_mm": 0.27
+    },
+    {
+     "body": "BellyFan",
+     "overlap_mm3": 233.47,
+     "depth_mm": 1.73
+    },
+    {
+     "body": "Core",
+     "overlap_mm3": 280.5,
+     "depth_mm": 1.64
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  },
+  {
+   "hole": "Belly \u00d83.4 at [52.5, -52.5, -67.8]",
+   "entry": [
+    52.5,
+    -52.5,
+    -75.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    52.5,
+    -52.5,
+    -67.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 15.2,
+     "depth_mm": 0.26
+    },
+    {
+     "body": "BellyFan",
+     "overlap_mm3": 233.47,
+     "depth_mm": 1.73
+    },
+    {
+     "body": "Core",
+     "overlap_mm3": 280.5,
+     "depth_mm": 1.64
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  },
+  {
+   "hole": "Belly \u00d83.4 at [52.5, 52.5, -67.8]",
+   "entry": [
+    52.5,
+    52.5,
+    -75.5
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    52.5,
+    52.5,
+    -67.8
+   ],
+   "entry_moved_mm": 7.7,
+   "ring_hits": 8,
+   "free": false,
+   "blocked_by": [
+    {
+     "body": "Floor",
+     "overlap_mm3": 15.2,
+     "depth_mm": 0.27
+    },
+    {
+     "body": "BellyFan",
+     "overlap_mm3": 233.47,
+     "depth_mm": 1.73
+    },
+    {
+     "body": "Core",
+     "overlap_mm3": 280.5,
+     "depth_mm": 1.64
+    }
+   ],
+   "clearance_mm": 0.0,
+   "free_tool_radius_mm": 0.0
+  }
+ ],
+ "secs": 6.33
+}

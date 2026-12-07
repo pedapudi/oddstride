@@ -11,11 +11,11 @@
   "procs": 4
  },
  "assembly": "build/asm_lite_E_e/tinfox.sc",
- "assembly_sha256": "b6d69f1b80b22ab6aa7eac0fc21daa1cc93ca7897e5316ecb426689ecd5f6492",
+ "assembly_sha256": "8fa93aa7615fe7dd8dc4117870714d5b2987eb9ff1284bb96b71cd1455660b16",
  "solidcraft_export": "solidcraft-cli 0.55.0",
- "cache": "build/fastcheck_cache/b6d69f1b80b22ab6-chord0.05",
+ "cache": "build/fastcheck_cache/8fa93aa7615fe7dd-chord0.05",
  "bodies": 103,
- "triangles": 2170634,
+ "triangles": 2159996,
  "tolerances": {
   "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
   "overlap_vs_touch_depth_mm": 0.1
@@ -23,16 +23,16 @@
  "timings_s": {
   "export_this_run": null,
   "export_recorded": {
-   "tree": 21.22,
-   "stl": 33.11,
-   "holes": 20.39,
-   "convert": 2.04,
-   "total": 76.76
+   "tree": 10.56,
+   "stl": 24.37,
+   "holes": 32.3,
+   "convert": 2.01,
+   "total": 69.24
   },
-  "load_and_bvh": 3.87,
-  "check": 0.63
+  "load_and_bvh": 3.83,
+  "check": 0.2
  },
- "utc": "2026-12-07T09:54:09Z",
+ "utc": "2026-12-07T17:10:34Z",
  "check": "path",
  "pose": "saved",
  "moved": "0,0,0;0,0,120",
@@ -54,81 +54,57 @@
  "steps": 241,
  "margin_mm": 5.0,
  "overlapping_pairs": 0,
- "touching_pairs": 2,
- "min_clear_mm": 0.325,
+ "touching_pairs": 0,
+ "min_clear_mm": 0.4,
  "pairs": [
   {
    "moving": "Dock",
-   "obstacle": "Tub",
-   "min_clear_mm": 0.325,
-   "at": [
-    0.0,
-    0.0,
-    3.5
-   ],
-   "points": [
-    [
-     -56.35,
-     -69.43,
-     55.925
-    ],
-    [
-     -56.35,
-     -69.43,
-     55.6
-    ]
-   ],
-   "max_depth_mm": 0.0,
-   "touch": [
-    [
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     3.0
-    ],
-    7
-   ],
-   "overlap": null
-  },
-  {
-   "moving": "Dock",
    "obstacle": "Deck",
-   "min_clear_mm": 0.5,
+   "min_clear_mm": 0.4,
    "at": [
     0.0,
     0.0,
-    0.5
+    0.0
    ],
    "points": [
     [
-     -146.313,
-     -69.4,
-     52.925
+     -172.998,
+     -65.3,
+     52.825
     ],
     [
-     -146.313,
-     -69.4,
+     -172.998,
+     -65.3,
      52.425
     ]
    ],
    "max_depth_mm": 0.0,
-   "touch": [
-    [
-     0.0,
-     0.0,
-     0.0
-    ],
-    [
-     0.0,
-     0.0,
-     0.0
-    ],
-    1
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "Tub",
+   "min_clear_mm": 0.8,
+   "at": [
+    0.0,
+    0.0,
+    6.5
    ],
+   "points": [
+    [
+     -160.4,
+     -70.0,
+     51.61
+    ],
+    [
+     -159.6,
+     -70.0,
+     51.61
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
    "overlap": null
   },
   {
@@ -138,68 +114,18 @@
    "at": [
     0.0,
     0.0,
-    16.5
+    23.0
    ],
    "points": [
     [
-     -56.35,
-     -13.362,
-     68.925
+     -56.75,
+     -10.0,
+     75.825
     ],
     [
-     -55.55,
-     -13.362,
-     68.925
-    ]
-   ],
-   "max_depth_mm": 0.0,
-   "touch": null,
-   "overlap": null
-  },
-  {
-   "moving": "Dock",
-   "obstacle": "EndFrame (2)",
-   "min_clear_mm": 3.175,
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "points": [
-    [
-     -170.01,
-     -14.921,
-     52.425
-    ],
-    [
-     -170.01,
-     -14.921,
-     49.25
-    ]
-   ],
-   "max_depth_mm": 0.0,
-   "touch": null,
-   "overlap": null
-  },
-  {
-   "moving": "Dock",
-   "obstacle": "Pdn2Booster",
-   "min_clear_mm": 3.425,
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "points": [
-    [
-     -87.0,
-     -60.108,
-     52.425
-    ],
-    [
-     -87.0,
-     -60.108,
-     49.0
+     -55.95,
+     -10.0,
+     75.825
     ]
    ],
    "max_depth_mm": 0.0,
@@ -209,7 +135,7 @@
   {
    "moving": "Dock",
    "obstacle": "RS06 (10)",
-   "min_clear_mm": 3.655,
+   "min_clear_mm": 1.5582,
    "at": [
     0.0,
     0.0,
@@ -217,14 +143,114 @@
    ],
    "points": [
     [
-     -160.0,
-     -111.992,
-     18.32
+     -164.438,
+     -67.6,
+     45.108
     ],
     [
-     -160.0,
-     -108.616,
-     16.919
+     -164.438,
+     -67.6,
+     43.55
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "EndFrame (2)",
+   "min_clear_mm": 1.82,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -174.3,
+     -16.5,
+     51.0
+    ],
+    [
+     -173.8,
+     -16.5,
+     49.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "RollHousing (3)",
+   "min_clear_mm": 2.8689,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -165.8,
+     67.801,
+     45.109
+    ],
+    [
+     -168.146,
+     67.808,
+     43.458
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "RollHousing (4)",
+   "min_clear_mm": 3.4553,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -173.8,
+     -67.372,
+     47.694
+    ],
+    [
+     -174.326,
+     -67.404,
+     44.279
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Dock",
+   "obstacle": "Pdn2Booster",
+   "min_clear_mm": 3.825,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -78.412,
+     -66.5,
+     52.825
+    ],
+    [
+     -78.412,
+     -66.5,
+     49.0
     ]
    ],
    "max_depth_mm": 0.0,
@@ -234,7 +260,7 @@
   {
    "moving": "Dock",
    "obstacle": "RS06 (7)",
-   "min_clear_mm": 3.6551,
+   "min_clear_mm": 4.1101,
    "at": [
     0.0,
     0.0,
@@ -242,14 +268,14 @@
    ],
    "points": [
     [
-     -160.0,
-     112.059,
-     18.157
+     -163.149,
+     68.094,
+     45.11
     ],
     [
-     -160.0,
-     108.683,
-     16.756
+     -163.149,
+     68.094,
+     41.0
     ]
    ],
    "max_depth_mm": 0.0,
@@ -259,7 +285,7 @@
   {
    "moving": "Dock",
    "obstacle": "PDN2",
-   "min_clear_mm": 4.2573,
+   "min_clear_mm": 4.813,
    "at": [
     0.0,
     0.0,
@@ -267,13 +293,13 @@
    ],
    "points": [
     [
-     -56.35,
-     -65.836,
-     52.425
+     -56.75,
+     -61.25,
+     52.825
     ],
     [
      -54.0,
-     -65.836,
+     -61.25,
      48.875
     ]
    ],
@@ -282,5 +308,5 @@
    "overlap": null
   }
  ],
- "secs": 0.63
+ "secs": 0.2
 }

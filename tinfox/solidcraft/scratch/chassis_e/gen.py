@@ -23,9 +23,8 @@ PARAMS = [
     ("e_fi", "e_fo - frame_t", "end-frame inner face"),
     ("e_can_x0", "e_hip_x - 129 mm", "RS06 roll-motor rear cap, inboard end of the roll can"),
     # ---- section (small-body README)
-    ("e_hw", "69.4 mm", "half width: core 130/2 + 2 air + 2.4 skin"),
+    ("e_hw", "70 mm", "half width of the skin (forms/masters.py HW): core 130/2 + 2.6 air + 2.4 skin; the exposed-actuator form keeps it over the whole body"),
     ("e_roof", "76 mm", "flat roof: logic parts 60.9 + track boss 3 + dado 9.725 + skin 2.4"),
-    ("e_split", "56 mm", "lid/tub split, above every board mount and the air path (DFMA study)"),
     ("e_sheet", "3.175 mm", "1/8 in 6061 sheet: floor and rear deck"),
     ("e_belly", "-50.5 mm", "belly outer face: core parts -45.825 - 1.5 air - sheet"),
     ("e_belly_in", "e_belly + e_sheet", "floor sheet top"),
@@ -33,6 +32,11 @@ PARAMS = [
     ("e_shell_x", "119 mm", "tub ends, 2.25 inboard of the roll cans (can_x0 121.25)"),
     ("e_zup", "47 mm", "lid underside over the cans: can top 45.2 + 1.8"),
     ("e_reveal", "0.8 mm", "reveal between neighbouring printed pieces"),
+    ("e_split_lo", "e_belly_in - e_reveal/2", "lower split (tub/belly and tub/nose): the tub foot lands on the floor sheet top, so its screw blocks print on the bed"),
+    ("e_shoulder_x", "e_can_x0 - 2 mm", "start of the can tunnels (haunch openings), 2 inboard of the roll cans: the tub's inner end walls close the body there"),
+    ("e_tub_x", "e_fi - 0.8 mm", "tub ends: the frame-band edge of the skin (forms/masters.py FI - 0.8); the tub runs between the end frames, carries the can tunnels, and its length 2*(e_tub_x - e_reveal/2) = 319 fits the H2D's 325"),
+    ("e_deck_hw", "e_hw - e_skin - 1 mm", "rear deck half width, 1 inside the skin wall"),
+    ("e_seat_z", "e_belly - 30 mm + 2.5 mm", "head seat of the M3 x 30 screws from below (belly and nose): 2.5 of thread in the floor sheet, tip under its top face"),
     # ---- radius family (look; R2 >= 3 for 6 mm cutters)
     ("e_R1", "9 mm", "primary perimeter round: roof shoulder, plan corners, lower body bottom edge, nose; 0.15-0.25 x local depth and the lid is 20 deep, so 9 keeps a flat flank band under the round (12 read as a pillow)"),
     ("e_R2", "3.5 mm", "feature blends (collar lip, window and slot ends), internal milled corners: >= 3 for a 6 mm cutter"),
@@ -42,12 +46,13 @@ PARAMS = [
     ("e_pack_x0", "e_pack_x1 - 134.6 mm", "pack rear faces"),
     ("e_deck_z0", "frame_z1", "rear deck underside on the rear frame top land"),
     ("e_deck_z1", "e_deck_z0 + e_sheet", "rear deck top"),
+    ("e_split", "e_deck_z0 + e_sheet", "upper split: lid/tub and dock/tub on one plane at the deck top, so every piece has one flat bed face (printability study); the lid and dock drop to the haunch openings over the shoulders"),
     ("e_dock_t", "4.675 mm", "dock tray (receiver) thickness, as chassis D's twin receiver"),
     ("e_pack_z0", "e_deck_z1 + e_dock_t", "pack underside on the dock tray"),
     # ---- frame tie (spine) and its joints
     ("e_spine_z0", "61.4 mm", "spine underside: logic and PDN2 part tops 60.875 + 0.5"),
     ("e_spine_t", "6.35 mm", "1/4 in 6061 plate"),
-    ("e_spine_hy", "20 mm", "spine half width between the T-tracks (track edge |y| 22.5)"),
+    ("e_spine_hy", "19.05 mm", "spine half width: 1/4 x 1.5 in 6061 bar stock, cut to length and drilled (no profile cut); between the T-tracks (track edge |y| 22.5)"),
     ("e_post_hy", "22 mm", "front-frame post half width (spine and brow joints)"),
     ("e_tongue_x0", "-50 mm", "deck tongue riser, ahead of the pack front and the PDN2 start"),
     ("e_tongue_x1", "-25 mm", "deck tongue end (overlap with the spine, four M4)"),
@@ -88,7 +93,8 @@ PARAMS = [
     ("e_col_ri", "40.5 mm", "collar bore: L2 base 37.5 + 3 air (L2 manual: leave air around it)"),
     ("e_col_s0", "6 mm", "collar back disc thickness behind the seat"),
     ("e_col_s1", "12 mm", "collar ring length ahead of the seat"),
-    ("e_l2_z", "e_roof_c - e_R1 - (e_col_r - e_R1)*cos(e_l2_pitch) + (e_R1 - e_col_s0)*sin(e_l2_pitch)", "L2 seat centre z: the crest of the collar's R1 back round is flush with the crown apex, so the roof runs into the collar"),
+    ("e_head_drop", "12 mm", "collar lip top below the roof: the roof falls through the neck into the head (forms/masters.py HEAD_DROP)"),
+    ("e_l2_z", "e_roof - e_head_drop - e_col_r*cos(e_l2_pitch) + e_col_s1*sin(e_l2_pitch)", "L2 seat centre z: the collar ring's top at its lip sits e_head_drop under the roof (forms/masters.py l2_frame)"),
     # ---- upper master layout (plan outline and side profile of lid + brow)
     ("e_lobe_hw", "roll_y + 45.7 mm + 2 mm + e_skin", "shoulder shrouds over the roll drums: roll-housing rim r 45.7 about the roll axis + 2 air + skin; they stop at the end-frame faces, ahead of everything that rolls"),
     ("e_skirt_z", "0 mm", "shoulder skirt lower edge: down to the drum axis, the drum's lower half shows below the shoulder. The skirts cover the drums' sides, so a leg slides out only after its shoulder piece is off (front: lid; rear: packs and dock); checked with the removal path"),
@@ -108,12 +114,12 @@ PARAMS = [
     ("e_nose_hw1", "22 mm", "nose half width at the collar: its R1 top corners then lie on the ring's outer surface (in-plane radius 43.6 against 43.5)"),
     ("e_brow_zb", "e_split", "nose underside over the hip-pitch motors: motor top 47 + 9 at stand; at roll 44 the motor top edge sweeps the line z = |y| - 1.6, 6+ under the nose corner"),
             # ---- camera nose
-    ("e_cam_x0", "e_fo + 0.5 mm", "stereo camera rear (moved 5.8 forward of the layout so it clears the floor sheet)"),
     ("e_cam_l", "18 mm", "camera reserve depth"),
+    ("e_cam_x0", "e_fo - e_skin - 1 mm - e_cam_l", "stereo camera rear: the camera sits in the nose behind its front wall (1 air), under the floor sheet"),
     ("e_cam_hy", "42.5 mm", "camera reserve half width"),
     ("e_cam_z0", "-74.8 mm", "camera reserve bottom"),
     ("e_cam_z1", "-50.8 mm", "camera reserve top (24 tall, under the floor)"),
-    ("e_nose_x0", "90 mm", "belly/nose split: belly from the rear frame (x -160) is 250 long, inside a 256 bed"),
+    ("e_nose_x0", "78 mm", "belly/nose split: belly from the rear face (x -173.8) is 252 long; it prints on end (H2D 325 tall)"),
     ("e_nose_hw", "e_cam_hy + 0.5 mm + e_skin", "nose half width"),
     # ---- boards (merge study pending: switch with e_core_l 116 / 176 and the PDN2 envelope part)
     ("e_core_l", "116 mm", "core power board length (176 if PDN2 merges into it)"),
@@ -186,6 +192,14 @@ def cyl(name, base, axis, d, h, op="cut", targets=None):
     return c("solid.cylinder", **p)
 
 
+def dowels(name, xy, z, h):
+    """Two Ø4 dowel holes (H7, reamed; ISO 2338 m6 x 12 pins) per frame joint: the pins carry the joint's in-plane
+    couple in bearing, which the 4 M4 cannot hold by friction (about 30 N·m at 3.75 kN preload and mu 0.2, against
+    30..48 N·m of chord-end moment at the 33.8 N·m torsion case; NOTES.md, Structure). Placed diagonally across
+    the joint, 18..35 apart."""
+    return [cyl(f"{name}{i}", [x, y, z], "Z", "4 mm", h) for i, (x, y) in enumerate(xy)]
+
+
 def finish(body, color, material="Aluminum"):
     return [c("material.assign", bodies=[body], material=material),
             c("appearance.assign", bodies=[body], color=color)]
@@ -255,12 +269,15 @@ def end_frame(front):
     # floor joint: four M4 taps from below in the bottom bar, spread for moment (spine stiffness check)
     for i, y in enumerate(("-24 mm", "-10 mm", "10 mm", "24 mm")):
         k.append(cyl(f"FloorTap{i}", ["e_fi + frame_t/2", y, "e_belly_in - 1 mm"], "Z", "3.3 mm", "11 mm"))
-    # top joint: four M4 taps in the post (front: spine) or land (rear: deck)
-    for i, y in enumerate(("-16 mm", "-4 mm", "4 mm", "16 mm")):
+    k += dowels("FloorDowel", (("e_fi + 3.5 mm", "17 mm"), ("e_fo - 3.5 mm", "-17 mm")), "e_belly_in - 1 mm", "10 mm")
+    # top joint: four M4 taps in the post (front: spine, inside its 38.1 bar) or land (rear: deck)
+    for i, y in enumerate(("-13 mm", "-4 mm", "4 mm", "13 mm") if front else ("-16 mm", "-4 mm", "4 mm", "16 mm")):
         k.append(cyl(f"TopTap{i}", ["e_fi + frame_t/2", y, f"{top} - 9 mm"], "Z", "3.3 mm", "10 mm"))
+    dy = "8.5 mm" if front else "10 mm"
+    k += dowels("TopDowel", (("e_fi + 3.5 mm", dy), ("e_fo - 3.5 mm", f"-{dy}")), f"{top} - 9 mm", "10 mm")
     if front:
         # brow root: four M4 taps along X in the post's outer face
-        for i, (y, z) in enumerate((("-10 mm", "51 mm"), ("10 mm", "51 mm"), ("-10 mm", "57 mm"), ("10 mm", "57 mm"))):
+        for i, (y, z) in enumerate((("-16 mm", "57 mm"), ("-4 mm", "57 mm"), ("4 mm", "57 mm"), ("16 mm", "57 mm"))):   # brow flange row (split.py), clear of the top dowels
             k.append(cyl(f"BrowTap{i}", ["e_fo - 9 mm", y, z], "X", "3.3 mm", "10 mm"))
     else:
         # brake-resistor land on the inner face (no part yet): four M3 taps
@@ -294,18 +311,20 @@ def floor():
     for sx in (1, -1):
         for i, y in enumerate(("-24 mm", "-10 mm", "10 mm", "24 mm")):
             k.append(cyl(f"FrameHole{sx}{i}", [f"{sx}*(e_fi + frame_t/2)", y, z], "Z", "4.5 mm", h))
+        # dowels matching the frames' (the rear frame is turned 180 deg about Z, so its (x, y) maps to (-x, -y))
+        k += dowels(f"FrameDowel{sx}", ((f"{sx}*(e_fi + 3.5 mm)", f"{sx}*17 mm"), (f"{sx}*(e_fo - 3.5 mm)", f"-{sx}*17 mm")), z, h)
         for sy in (1, -1):
             for xx in ("70 mm", "106 mm"):
-                k.append(cyl(f"TubTap{sx}{sy}{xx[:3]}", [f"{sx}*{xx}", f"{sy}*(e_hw - e_skin - e_lip_w/2)", z], "Z", "2.5 mm", h))
+                k.append(cyl(f"TubTap{sx}{sy}{xx[:3]}", [f"{sx}*{xx}", f"{sy}*(e_floor_hw - 3.5 mm)", z], "Z", "2.5 mm", h))
             k.append(cyl(f"CoreStandoff{sx}{sy}", [f"{sx}*(e_core_l/2 - 4 mm)", f"{sy}*(e_core_w/2 - 4 mm)", z], "Z", "3.4 mm", h))
-            k.append(cyl(f"NoseTap{sx}{sy}", ["e_nose_x0 + 24 mm" if sx > 0 else "e_fo - 12 mm", f"{sy}*30 mm", z], "Z", "2.5 mm", h))
+            k.append(cyl(f"NoseTap{sx}{sy}", ["e_nose_x0 + 24 mm" if sx > 0 else "e_cam_x0 - 8 mm", f"{sy}*" + ("30 mm" if sx > 0 else "50 mm"), z], "Z", "2.5 mm", h))
     for f in FANS["envelopes"]:          # belly fans: M3 taps at the fan's hole pitch (screws come up through belly posts and fan)
         if f["centre"][2] >= _ENV["e_belly"]:
             continue
         hp = HOLE_PITCH[int(f["size"][0])] / 2
         for j, (ux, uy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
             k.append(cyl(f"FanTap{j}", [f"{f['centre'][0] + ux*hp} mm", f"{f['centre'][1] + uy*hp} mm", z], "Z", "2.5 mm", h))
-    for i, (x, y) in enumerate((("-150 mm", "-40 mm"), ("-150 mm", "40 mm"), ("e_nose_x0 - 12 mm", "-40 mm"), ("e_nose_x0 - 12 mm", "40 mm"))):
+    for i, (x, y) in enumerate((("-100 mm", "-30 mm"), ("-100 mm", "30 mm"))):      # belly rear screws (the fan screws hold its middle)
         k.append(cyl(f"BellyTap{i}", [x, y, z], "Z", "2.5 mm", h))
     k.append(cyl("CameraLeadHole", ["e_fo - 20 mm", "0 mm", z], "Z", "12 mm", h))
     k += finish("Floor", AL)
@@ -315,7 +334,7 @@ def floor():
 
 # ---------------------------------------------------------------- rear deck with the tongue that takes the spine
 def deck():
-    k = rrect("DeckPlan", "XY", "e_deck_z0", ["-e_fo", "-e_hw"], ["e_pack_x1", "e_hw"], R2)
+    k = rrect("DeckPlan", "XY", "e_deck_z0", ["-e_fo", "-e_deck_hw"], ["e_pack_x1", "e_deck_hw"], R2)
     k.append(c("solid.extrude", sketch="DeckPlan", distance="e_sheet", operation="new", body_name="Deck", name="DeckSheet"))
     # tongue: flat to the riser, up to the top of the spine, forward over it (side profile, |y| <= e_spine_hy)
     t, tz = "e_sheet", "e_spine_z0 + e_spine_t"
@@ -332,10 +351,12 @@ def deck():
     z, h = "e_deck_z0 - 1 mm", "e_sheet + 2 mm"
     for i, y in enumerate(("-16 mm", "-4 mm", "4 mm", "16 mm")):
         k.append(cyl(f"FrameHole{i}", ["-(e_fi + frame_t/2)", y, z], "Z", "4.5 mm", h))
+    k += dowels("FrameDowel", (("-(e_fi + 3.5 mm)", "-10 mm"), ("-(e_fo - 3.5 mm)", "10 mm")), z, h)
     for i, (x, y) in enumerate((("-39 mm", "-12 mm"), ("-39 mm", "12 mm"), ("-30 mm", "-12 mm"), ("-30 mm", "12 mm"))):
         k.append(cyl(f"SpineHole{i}", [x, y, f"{tz} - 1 mm"], "Z", "4.5 mm", h))
-    for i, (x, y) in enumerate((("-150 mm", "-50 mm"), ("-150 mm", "50 mm"), ("-75 mm", "-50 mm"), ("-75 mm", "50 mm"))):
-        k.append(cyl(f"DockTap{i}", [x, y, z], "Z", "2.5 mm", h))
+    k += dowels("TongueDowel", (("-34.5 mm", "6 mm"), ("-34.5 mm", "-6 mm")), f"{tz} - 1 mm", h)
+    for i, x in enumerate(("-150 mm", "-75 mm")):        # dock screws down the hollow rib between the packs
+        k.append(cyl(f"DockTap{i}", [x, "0 mm", z], "Z", "2.5 mm", h))
     k += finish("Deck", AL)
     write("chassis_e_deck", dict(bodies=["Deck"], material="6061-T6, 3.175 mm", process="Laser cut, two brake bends (R 3.2), tap",
           setups="2D cut; bends; dock-tray M3 taps from +Z"), k)
@@ -344,14 +365,15 @@ def deck():
 # ---------------------------------------------------------------- spine (frame tie)
 def spine():
     k = [c("sketch.create", plane="XY", offset="e_spine_z0", name="SpinePlan"),
-         c("sketch.line", closed=True, points=[["e_tongue_x0 + 2*e_sheet + 0.5 mm", "-e_spine_hy"], ["e_trk_x1 + 4 mm", "-e_spine_hy"],
-                                               ["e_trk_x1 + 6 mm", "-e_post_hy"], ["e_fo", "-e_post_hy"], ["e_fo", "e_post_hy"],
-                                               ["e_trk_x1 + 6 mm", "e_post_hy"], ["e_trk_x1 + 4 mm", "e_spine_hy"], ["e_tongue_x0 + 2*e_sheet + 0.5 mm", "e_spine_hy"]]),
+         c("sketch.line", closed=True, points=[["e_tongue_x0 + 2*e_sheet + 0.5 mm", "-e_spine_hy"], ["e_fo", "-e_spine_hy"],
+                                               ["e_fo", "e_spine_hy"], ["e_tongue_x0 + 2*e_sheet + 0.5 mm", "e_spine_hy"]]),     # bar stock
          c("sketch.finish"),
          c("solid.extrude", sketch="SpinePlan", distance="e_spine_t", operation="new", body_name="Spine", name="Plate")]
     z, h = "e_spine_z0 - 1 mm", "e_spine_t + 2 mm"
-    for i, y in enumerate(("-16 mm", "-4 mm", "4 mm", "16 mm")):
+    for i, y in enumerate(("-13 mm", "-4 mm", "4 mm", "13 mm")):       # inside the 38.1 bar
         k.append(cyl(f"PostHole{i}", ["e_fi + frame_t/2", y, z], "Z", "4.5 mm", h))
+    k += dowels("PostDowel", (("e_fi + 3.5 mm", "8.5 mm"), ("e_fo - 3.5 mm", "-8.5 mm")), z, h)
+    k += dowels("TongueDowel", (("-34.5 mm", "6 mm"), ("-34.5 mm", "-6 mm")), z, h)
     for i, (x, y) in enumerate((("-39 mm", "-12 mm"), ("-39 mm", "12 mm"), ("-30 mm", "-12 mm"), ("-30 mm", "12 mm"))):
         k.append(cyl(f"TongueTap{i}", [x, y, z], "Z", "3.3 mm", h))
     for i, x in enumerate(("-10 mm", "40 mm", "95 mm", "140 mm")):
@@ -885,7 +907,10 @@ def notes_table():
 if __name__ == "__main__":
     (PARTS / "chassis_e_tools").mkdir(exist_ok=True)
     (ROOT / BASE).write_text(json.dumps(params_recipe(), indent=1))
-    end_frame(True); end_frame(False); floor(); deck(); spine(); tub(); lid(); track(); dock(); brow(); belly(); nose()
+    end_frame(True); end_frame(False); floor(); deck(); spine(); track()
+    # the printed pieces are split from the one skin (forms/masters.py); the round-2 builders above (tub, lid, dock,
+    # brow, belly, nose) are kept for reference and no longer called
+    import split; split.write_parts()
     boards(False); boards(True); fans(); l2(); camera()
     notes_table()
     print("written")

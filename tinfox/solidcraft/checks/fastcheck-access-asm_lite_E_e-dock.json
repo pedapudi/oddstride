@@ -1,0 +1,102 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": "fdf72f1e3012db5a90fb305aafa571a1e288b33be2a071913f1c53ca78a37777",
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_E_e/tinfox.sc",
+ "assembly_sha256": "8fa93aa7615fe7dd8dc4117870714d5b2987eb9ff1284bb96b71cd1455660b16",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/8fa93aa7615fe7dd-chord0.05",
+ "bodies": 103,
+ "triangles": 2159996,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 10.56,
+   "stl": 24.37,
+   "holes": 32.3,
+   "convert": 2.01,
+   "total": 69.24
+  },
+  "load_and_bvh": 3.77,
+  "check": 0.02
+ },
+ "utc": "2026-12-07T17:10:58Z",
+ "check": "access",
+ "pose": "saved",
+ "tool": "straight cylinder \u00d83.5 x 80 from 0.3 mm outside the hole entry",
+ "skipped": [
+  "Pack",
+  "Pack (PackRight:2)",
+  "Release-1",
+  "Release-1 (PackRight:2)",
+  "Release1",
+  "Release1 (PackRight:2)",
+  "RubberBase",
+  "RubberBase (PackRight:2)"
+ ],
+ "holes": 2,
+ "blocked": 0,
+ "rows": [
+  {
+   "hole": "Dock \u00d83.4 at [-150.0, 0.0, 76.00014]",
+   "entry": [
+    -150.0,
+    0.0,
+    72.6
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    -150.0,
+    0.0,
+    76.0
+   ],
+   "entry_moved_mm": 3.4,
+   "ring_hits": 8,
+   "free": true,
+   "blocked_by": [],
+   "clearance_mm": 20.475,
+   "free_tool_radius_mm": 10.0
+  },
+  {
+   "hole": "Dock \u00d83.4 at [-75.0, 0.0, 76.000055]",
+   "entry": [
+    -75.0,
+    0.0,
+    72.6
+   ],
+   "tool_dir": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "reported_entry": [
+    -75.0,
+    0.0,
+    76.0
+   ],
+   "entry_moved_mm": 3.4,
+   "ring_hits": 8,
+   "free": true,
+   "blocked_by": [],
+   "clearance_mm": 17.3,
+   "free_tool_radius_mm": 10.0
+  }
+ ],
+ "secs": 0.02
+}

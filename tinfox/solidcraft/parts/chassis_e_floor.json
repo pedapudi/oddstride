@@ -179,10 +179,40 @@
   {
    "command": "solid.cylinder",
    "params": {
+    "name": "FrameDowel10",
+    "base": [
+     "1*(e_fi + 3.5 mm)",
+     "1*17 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameDowel11",
+    "base": [
+     "1*(e_fo - 3.5 mm)",
+     "-1*17 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
     "name": "TubTap1170 ",
     "base": [
      "1*70 mm",
-     "1*(e_hw - e_skin - e_lip_w/2)",
+     "1*(e_floor_hw - 3.5 mm)",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -197,7 +227,7 @@
     "name": "TubTap11106",
     "base": [
      "1*106 mm",
-     "1*(e_hw - e_skin - e_lip_w/2)",
+     "1*(e_floor_hw - 3.5 mm)",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -242,7 +272,7 @@
     "name": "TubTap1-170 ",
     "base": [
      "1*70 mm",
-     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "-1*(e_floor_hw - 3.5 mm)",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -257,7 +287,7 @@
     "name": "TubTap1-1106",
     "base": [
      "1*106 mm",
-     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "-1*(e_floor_hw - 3.5 mm)",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -359,10 +389,40 @@
   {
    "command": "solid.cylinder",
    "params": {
+    "name": "FrameDowel-10",
+    "base": [
+     "-1*(e_fi + 3.5 mm)",
+     "-1*17 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameDowel-11",
+    "base": [
+     "-1*(e_fo - 3.5 mm)",
+     "--1*17 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
     "name": "TubTap-1170 ",
     "base": [
      "-1*70 mm",
-     "1*(e_hw - e_skin - e_lip_w/2)",
+     "1*(e_floor_hw - 3.5 mm)",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -377,7 +437,7 @@
     "name": "TubTap-11106",
     "base": [
      "-1*106 mm",
-     "1*(e_hw - e_skin - e_lip_w/2)",
+     "1*(e_floor_hw - 3.5 mm)",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -406,8 +466,8 @@
    "params": {
     "name": "NoseTap-11",
     "base": [
-     "e_fo - 12 mm",
-     "1*30 mm",
+     "e_cam_x0 - 8 mm",
+     "1*50 mm",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -422,7 +482,7 @@
     "name": "TubTap-1-170 ",
     "base": [
      "-1*70 mm",
-     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "-1*(e_floor_hw - 3.5 mm)",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -437,7 +497,7 @@
     "name": "TubTap-1-1106",
     "base": [
      "-1*106 mm",
-     "-1*(e_hw - e_skin - e_lip_w/2)",
+     "-1*(e_floor_hw - 3.5 mm)",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -466,8 +526,8 @@
    "params": {
     "name": "NoseTap-1-1",
     "base": [
-     "e_fo - 12 mm",
-     "-1*30 mm",
+     "e_cam_x0 - 8 mm",
+     "-1*50 mm",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -541,8 +601,8 @@
    "params": {
     "name": "BellyTap0",
     "base": [
-     "-150 mm",
-     "-40 mm",
+     "-100 mm",
+     "-30 mm",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
@@ -556,38 +616,8 @@
    "params": {
     "name": "BellyTap1",
     "base": [
-     "-150 mm",
-     "40 mm",
-     "e_belly - 1 mm"
-    ],
-    "axis": "Z",
-    "diameter": "2.5 mm",
-    "height": "e_sheet + 2 mm",
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "name": "BellyTap2",
-    "base": [
-     "e_nose_x0 - 12 mm",
-     "-40 mm",
-     "e_belly - 1 mm"
-    ],
-    "axis": "Z",
-    "diameter": "2.5 mm",
-    "height": "e_sheet + 2 mm",
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "name": "BellyTap3",
-    "base": [
-     "e_nose_x0 - 12 mm",
-     "40 mm",
+     "-100 mm",
+     "30 mm",
      "e_belly - 1 mm"
     ],
     "axis": "Z",
