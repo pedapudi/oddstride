@@ -316,7 +316,13 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     tht = [r for r, p in parts.items() if p['populate'] == '1' and fps[p['footprint']].GetAttributes() & pcbnew.FP_THROUGH_HOLE]
     THT64 = {'T508','XT30PW-M30.G.Y','XT30PW-F20.G.Y','KF128-2.54-2P','HX PZ2.54-2x3P ZZ','HX PZ2.54-1x2P ZZ','2.54-1*1PPin','HX PZ2.54-2x4P ZZ','HX PZ2.54-2x5P ZZ','PM2.54-1x7PZZ-H8.5','B2B-XH-A(LF)(SN)','B3B-XH-A(LF)(SN)','470531000'}   # D64: the factory fits the through-hole plugs, fan headers included
     ok(not [r for r in tht if not r.startswith('J_USBC') and parts[r]['mpn'] not in THT64], 'machine-fitted parts are surface mount, except the D64 through-hole plugs', [r for r in tht if not r.startswith('J_USBC') and parts[r]['mpn'] not in THT64])
-    ok(not [r for r, p in parts.items() if r.startswith(('J_','JP_')) and p['mpn'] and p['populate'] != '1'], 'D64: no hand soldering: every plug, header and socket with a part number is factory fitted', [r for r, p in parts.items() if r.startswith(('J_','JP_')) and p['mpn'] and p['populate'] != '1'])
+    # 2026-12-07 (owner: "The extended parts loading fees dominate the costs. This is untenable." and "I can't hand solder
+    # most SMD parts"): D64 amended. A plug or header may be left to the owner only if it is through-hole and listed in
+    # logic/HAND-FIT.md, so JLC never loads its type; every other one with a part number is factory fitted.
+    hand = set(re.findall(r'^\| `([A-Z0-9_]+)`', (SRC/'HAND-FIT.md').read_text(), re.M)) if (SRC/'HAND-FIT.md').exists() else set()
+    left = [r for r, p in parts.items() if r.startswith(('J_','JP_')) and p['mpn'] and p['populate'] != '1']
+    ok(not [r for r in left if r not in hand or not fps[parts[r]['footprint']].GetAttributes() & pcbnew.FP_THROUGH_HOLE] and hand <= set(left),
+       'D64: no hand soldering except the through-hole parts in HAND-FIT.md (amended 2026-12-07); every other plug, header and socket with a part number is factory fitted', sorted(left))
 
     # ---- 1b wiring
     want = {}
@@ -372,7 +378,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     for pats, lo, hi, why in RANGE:
         rs = [r for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)]; ok(rs and all(lo*.999 <= val(r) <= hi*1.001 for r in rs), f'values: {why}', [r for r in rs if not lo*.999 <= val(r) <= hi*1.001] or len(rs))
     # the same maker part where the circuit depends on it
-    KIND = {'U_BUCK_5V_BANK?':'RT6243BGQVF','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','Q_SBCUSB_EN':'AO3400A','U_EFUSE_SBC_*':'TPS259470ARPWR','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TJA1051T/3/1J','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LV1T34DCKR','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_BI_*':'TJ-S1615SW6TGLCRK-A5','POGO_*':'YZ02615125R-01','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_FAN_?_PWM':'AO3400A','J_FAN_?':'470531000','F_FAN_?':'BSMD1812-150-24V','J_UMBILICAL_*':'XT30PW-M30.G.Y','F_AUX_5V':'BSMD1812-150-24V'}
+    KIND = {'U_BUCK_5V_BANK?':'RT6243BGQVF','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','Q_SBCUSB_EN':'AO3400A','U_EFUSE_SBC_*':'TPS259470ARPWR','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TCAN1042HGVDRQ1','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LV1T34DCKR','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_BI_*':'TJ-S1615SW6TGLCRK-A5','POGO_*':'YZ02615125R-01','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_FAN_?_PWM':'AO3400A','J_FAN_?':'470531000','F_FAN_?':'BSMD1812-150-24V','J_UMBILICAL_*':'XT30PW-M30.G.Y','F_AUX_5V':'BSMD1812-150-24V'}
     for pat, m in KIND.items():
         rs = [r for r in parts if fnmatch.fnmatchcase(r, pat)]; ok(rs and all(parts[r]['mpn'] == m for r in rs), f'{pat} is {m}', len(rs))
     unfit = [r for r, p in parts.items() if p['populate'] != '1' and not r.startswith(('J_','JP_','TP_','H_','U_XIAO_'))]
@@ -739,10 +745,10 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     ok([pin['U_SUP_CANFD_PHY',k] for k in ('1','4','6','7')] ==
        ['SUP_TWAI1_TX_NET','SUP_TWAI1_RX_NET','XIAO_INTERNAL_CANFD2_L','XIAO_INTERNAL_CANFD2_H'] and
        pin['U_XIAO_SUP_5','10'] == pin['LED_BI_CANFD_ACT','4'] == 'SUP_TWAI1_TX_NET' and
-       pin['U_XIAO_SUP_5','9'] == 'SUP_TWAI1_RX_NET' and parts['U_SUP_CANFD_PHY']['mpn'] == 'TJA1051T/3/1J' and
+       pin['U_XIAO_SUP_5','9'] == 'SUP_TWAI1_RX_NET' and parts['U_SUP_CANFD_PHY']['mpn'] == 'TCAN1042HGVDRQ1' and
        on('R_SUP_CANFD_TXD_PU') == {V3,'SUP_TWAI1_TX_NET'} and val('R_SUP_CANFD_TXD_PU') == 10e3 and
        all(val(f'R_INT_CANFD_TERM_{i}') == 120 for i in (1,2)),
-       'D109: D9 TX and D8 RX reach the internal bus with two 120 Ω ends; bus speed is a firmware choice (TJA1051T/3 timed for 5 Mbit/s FD data phases; an S3, C6 or C3 supervisor runs it classic)')
+       'D109: D9 TX and D8 RX reach the internal bus with two 120 Ω ends; bus speed is a firmware choice (TCAN1042HGV, the motor-bus type since 2026-12-07, timed for 5 Mbit/s FD data phases; an S3, C6 or C3 supervisor runs it classic)')
     u = 'U_SUP_CANFD_PHY'; ok([pin[u, str(k)] for k in (2,3,5,8)] == [G, V5, V3, G], 'internal transceiver supply pins')
     ok(all(pin[f'POGO_XIAO{n}_CANH','1'] == 'XIAO_INTERNAL_CANFD2_H' and pin[f'POGO_XIAO{n}_CANL','1'] == 'XIAO_INTERNAL_CANFD2_L' for n in '1234'), 'module CAN pads')
     # bus load: 29-bit identifier, 8 data bytes, one command plus one reply; worst-case stuffing. Motors per bus for 12 and 20 motors

@@ -451,7 +451,7 @@ flag('D84: the thermostat stays powered when the buck is off and drops both enab
      and ref_pads['U_OTP']['8']=='PROT_5V' and ref_pads['U_OTP']['1']=='OTP_OFF'
      and ref_pads['U_OVP']['1']==ref_pads['U_BUCK']['1']==ref_pads['Q_OTP']['3']=='BUCK_EN')
 flag('D84: whole-output thermostat uses the precision divider (0.1 %: with 1 % parts the trip window widens from 9.8 to 12.5 K, more than the room between full-load operation and the MOSFET limit)',
-     P['R_STOP_REF']['lcsc']=='C861288' and P['R_STOP_GND']['lcsc']=='C705720')
+     all(P[r]['mpn'].startswith('RT0603BRD07') for r in ('R_STOP_REF','R_STOP_GND')))   # Yageo RT 0.1 % 25 ppm/K (2026-12-07: 6.9k over 28k, the 28k shared with R_BUCK_FB_T)
 trip = thresholds(R,stop_divider_tolerance=.001+25e-6*75+.002)
 print(f"   stage-2 cutoff {trip['all_hot'][0]:.1f} .. {trip['all_hot'][1]:.1f} C, releases {trip['all_cool'][0]:.1f} .. {trip['all_cool'][1]:.1f} C")
 # Mounted thermal model (scratch item-7/item-4 plate model, option F losses, on the re-placed 100 x 64 mm 6-layer board,

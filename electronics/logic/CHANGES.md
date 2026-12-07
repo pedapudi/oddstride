@@ -1,5 +1,19 @@
 # Logic board: changes from v8.6
 
+## 2026-12-07 · Fewer JLC loading fees
+
+Owner: "The extended parts loading fees dominate the costs. This is untenable." and "I can't hand solder most SMD parts." Extended types fall from 27 to 22. Only values, part numbers, populate flags and one pin name changed, so no copper moved. `layout/jlc_fees.py` applies the change. The previous sources are in `superseded/before-jlc-fees/` and the previous outputs in `tools/out/logic/superseded/before-jlc-fees/`.
+
+- **`U_SUP_CANFD_PHY` changes from TJA1051T/3 to TCAN1042HGVDRQ1**, the motor-bus type, so one type goes. The SOIC-8 pin-out is the same. Pin 8 is grounded, which is normal mode on both parts (TJA1051 S, TCAN1042 STB), and the netlist pin name now reads STB. The new part supports 5 Mbit/s FD with a 175 ns maximum loop delay, and draws within the same 70 mA budget. JLC stock behind the type is 2,509 for five per board. The fallback is TJA1051T/3/1J (C38695) for this position.
+- **Hand-fitted through-hole parts.** `J_UMBILICAL_LOGIC`, `J_FAN_1`, `J_FAN_2`, `J_ARGB`, `J_SBC_SYNC` and `J_ARGB_GND` now have `populate` 0 and DNP: 17 joints and four types. [HAND-FIT.md](HAND-FIT.md) lists them for the LCSC cart. This amends D64. The `verify.py` D64 check now accepts an unfitted plug only if it is through-hole and listed in HAND-FIT.md.
+- **Not changed:**
+  - Bank 1's feedback top stays 46.4k (L73). A 47k top would merge it with bank 2's type, but would leave 27 mV under 5.25 V on a reference that is specified only at 25 °C.
+  - The 0.1 % dividers stay. Basic 1 % reaches 5.28 V.
+  - The AMS1117 is not adopted. Its sheet requires a 22 µF tantalum, and the board has a ceramic.
+  - USBLC6-2SC6 is not adopted. No USBLC6 is Basic now (C7519 is Extended).
+  - The PTC, the SN74LV1T34 and the bi-colour LED stay. Basic has no equivalent.
+- DRC: 0 errors, 0 unconnected, 0 parity, 116 warnings as before. `verify.py` passes 545 of 547; the two failures are the existing D40 hand-space items. `sim_can.py` and `sim_chain.py` pass. `sim_surge.py` still stops on the removed `C_ORIN_DVDT`, as before this change.
+
 ## 2026-12-07 · Any XIAO in the supervisor socket; RT6243B 5 V stages; labelled headers
 
 Owner: "i want to be able to switch between different xiao boards. let's make lipo optional. flashing the supervisor from the orange pi or jetson is still desirable." And: "popular, high quality parts are by far the preference. less reliance on extended parts is important. supply is a part of DFMA." Decisions D109, L72, L73.

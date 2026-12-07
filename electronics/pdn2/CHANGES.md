@@ -4,6 +4,23 @@ D81 replaces the isolated supply with a 100 V synchronous buck, an independent h
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
 
+## Fewer JLC loading fees (2026-12-07)
+
+Owner: "The extended parts loading fees dominate the costs. This is untenable." and "I can't hand solder most SMD parts." JLC charges a fee for each Extended type per order. Extended types fall from 29 to 24 here. Only values, part numbers and populate flags changed, so no copper moved. `layout/jlc_fees.py` applies the change. The previous sources are in `superseded/before-jlc-fees/` and the previous outputs in `tools/out/pdn2/superseded/before-jlc-fees/`.
+
+- **Stop divider on one 0.1 % type fewer.** `R_STOP_REF` changes from 29.4k to 6.9k (RT0603BRD076K9L, C861541), and `R_STOP_GND` from 120k to 28k, the `R_BUCK_FB_T` type. The ratio becomes 0.80229, 0.11 % below the old 0.80321. Worst-case stacks from `verify.py`, new against old:
+  - stage-2 cutoff: 90.2–99.3 °C against 90.4–99.6 °C, which leaves 2.1 K above full load and 0.9 K below the junction-limit reading (were 2.3 K and 0.6 K);
+  - output overvoltage trip: 12.37–13.14 V against 12.38–13.16 V, inside the 12.35–13.40 V window;
+  - battery UVLO: 25.75 V on, 24.51 V off (were 25.78 V and 24.54 V).
+
+  The divider now draws 72 µA from the LM4040A, against 17 µA before.
+- **Hand-fitted through-hole parts.** `C_BUCK_IN`, `C_RAW_1`, `C_RAW_2`, `C_RAW_3`, `J_UMBILICAL_PDN`, `J_PDN_EXT_XT30` and `J_LINK_PWR` now have `populate` 0 and DNP: 20 joints and four types. They were the board's only through-hole parts, so JLC's through-hole charge also goes. [HAND-FIT.md](HAND-FIT.md) lists them for the LCSC cart.
+- **Kept:**
+  - `C_BUCK_FF` stays an 8.2 nF C0G. Basic has no C0G near that value. Basic X7R at 4.7, 6.8, 8.2 and 10 nF each fails a `buck_loop.py` corner: a phase margin under 45°, more than one unity crossing, or a crossover above fsw/8.
+  - `R_BUCK_ILIM` 665 Ω stays 0.1 %. The valley window is 12.50 A minimum against 12.5 A, and the first-pulse peak is 28.2 A against a 28.36 A limit.
+  - `R_BUCK_FB_T`/`_B` stay 0.1 %. Feedback plus ripple reaches 12.29 V against a 12.37 V minimum trip.
+- DRC: 0 errors, 0 unconnected, 0 parity, 12 warnings as before. `verify.py` gives the same 4 failures as before this change: the logic-table rows and the TMP1075 thermal limit. `sim.py` passes.
+
 ## Re-placed at 100 × 64 mm (2026-12-07)
 
 The board was re-placed for the 2026-12-07 circuit (owner: PDN2 stands on edge on the right side, so its height is roof height; about 100 mm long or less; plugs on the top edge). `layout/pdn2/replace_150w.py` builds it from the previous board (`layout/pdn2/ref-before-replace/`); the previous outputs are in `tools/out/pdn2/superseded/before-replace-2026-12-07/`.
