@@ -34,7 +34,8 @@ nav.tabs button[aria-selected=true] small{color:inherit;opacity:.75}
 .bar .grow{flex:1 1 auto}
 #stage{display:block;width:100%;height:clamp(440px,calc(100vh - 210px),1400px);background:#141311;touch-action:none;cursor:grab;user-select:none}
 #stage.drag{cursor:grabbing}
-.hs{fill:none;stroke:none;vector-effect:non-scaling-stroke;pointer-events:none}
+.hs{fill:none;stroke:none;vector-effect:non-scaling-stroke;pointer-events:all}
+.cell{fill:transparent;stroke:none;pointer-events:all}   /* invisible 5 mm squares: a comment left on the picture records board, view and place */
 .showall .hs{stroke:rgba(255,255,255,.5);stroke-width:1;stroke-dasharray:4 3}
 .hs.hov{stroke:#fff;stroke-width:1.5;stroke-dasharray:none}
 .hs.sel{stroke:#ff5a3c;stroke-width:3;stroke-dasharray:none;fill:rgba(255,90,60,.12)}
@@ -88,7 +89,7 @@ footer{padding:0 max(2.5vw,12px) 28px;color:var(--mute);font-size:13px}
  <span class="grow"></span>
  <input id="find" type="search" placeholder="Find a part or net" aria-label="Find a part or net" list="findlist"><datalist id="findlist"></datalist>
 </div>
-<svg id="stage" tabindex="0" aria-label="Board picture"><image id="img"/><g id="hsg"></g><g id="netg"></g><g id="ptg"></g></svg>
+<svg id="stage" tabindex="0" aria-label="Board picture"><image id="img"/><g id="cells"></g><g id="hsg"></g><g id="netg"></g><g id="ptg"></g></svg>
 <div class="status"><span id="where">Point at the board.</span><span id="caveat"></span></div>
 </section>
 <div class="below">
@@ -99,7 +100,7 @@ footer{padding:0 max(2.5vw,12px) 28px;color:var(--mute);font-size:13px}
 <p class="count" id="count"></p>
 </section>
 </div>
-<footer>Positions are in millimetres from the board's lower-left corner, as seen from the top. Copper views are seen from the top, not mirrored. Service classes follow D40 (electronics/DECISIONS.md). A net's shortest length is the straight-line tree through its pads: no route can be shorter, so the extra over it measures detours. Nets with a copper pour are marked, because their track length says little.</footer>
+<footer>To comment on a part, a trace or a spot, comment on it in the picture: the comment records the board, the view and the part or the position to within 5 mm. Positions are in millimetres from the board's lower-left corner, as seen from the top. Copper views are seen from the top, not mirrored. Service classes follow D40 (electronics/DECISIONS.md). A net's shortest length is the straight-line tree through its pads: no route can be shorter, so the extra over it measures detours. Nets with a copper pour are marked, because their track length says little.</footer>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -140,9 +141,21 @@ function views(){
 function picture(){
   const b=B(),v=V(),img=$('img');
   img.setAttribute('href',v.src);img.setAttribute('width',v.w);img.setAttribute('height',v.h);
-  stage.setAttribute('aria-label',`${b.name}, ${v.side==='3d'?'3D view':isCu(v)?v.label+' copper, seen from the top':v.side+' view'}`);
+  const vn=vname(v);stage.setAttribute('aria-label',`${b.name}, ${vn}`);img.setAttribute('aria-label',`${b.name}, ${vn}`);
+  document.querySelector('.viewer').setAttribute('aria-label',`Board viewer: ${b.name}, ${vn}`);
+  cells(v);
   $('caveat').textContent=v.side==='3d'?'3D view: picking works in the plan and copper views.':isCu(v)?`${v.label} seen from the top: tracks bright, pours dim, front silkscreen faint.`:`Review 3D models cover ${b.nmod} of ${b.nfp} footprints; user-fitted parts are shown fitted.`;
   overlay();
+}
+const vname=v=>v.side==='3d'?'3D view':isCu(v)?v.label+' copper, seen from the top':v.side+' view';
+const CELL=5;   // mm
+function cells(v){
+  const b=B(),g=$('cells');if(v.side==='3d'){g.innerHTML='';return}
+  const vn=vname(v),vs=sid(v.side);let h='';
+  for(let x=0;x<b.size[0];x+=CELL)for(let y=0;y<b.size[1];y+=CELL){
+    const x1=Math.min(x+CELL,b.size[0]),y1=Math.min(y+CELL,b.size[1]),[a,c]=px(v,x,y),[d,e]=px(v,x1,y1);
+    h+=`<rect class="cell" id="at-${esc(b.id)}-${vs}-${x}-${y}" aria-label="${esc(b.name)}, ${esc(vn)}, near ${f1((x+x1)/2)}, ${f1((y+y1)/2)} mm" x="${Math.min(a,d).toFixed(1)}" y="${Math.min(c,e).toFixed(1)}" width="${Math.abs(d-a).toFixed(1)}" height="${Math.abs(e-c).toFixed(1)}"/>`}
+  g.innerHTML=h;
 }
 function partsHere(v){return v.side==='3d'?[]:B().parts.map((p,i)=>[p,i]).filter(([p])=>isCu(v)||(v.side==='bottom')===(p.s==='B'))}
 function rectOf(v,p){const [a,b]=px(v,p.bx[0],p.bx[1]),[c,d]=px(v,p.bx[2],p.bx[3]);return [Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b)]}
@@ -150,7 +163,7 @@ function overlay(){
   const v=V(),b=B();
   $('hsg').innerHTML=partsHere(v).map(([p,i])=>{const [x,y,w,h]=rectOf(v,p);
     const c=(sel&&sel.k==='part'&&sel.i===i)?' sel':(hov&&hov.k==='part'&&hov.i===i)?' hov':'';
-    return `<rect class="hs${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(3,w).toFixed(1)}" height="${Math.max(3,h).toFixed(1)}"/>`}).join('')+arrow(v);
+    return `<rect class="hs${c}" id="hs-${esc(b.id)}-${esc(sid(p.r))}" aria-label="${esc(b.name)} ${esc(p.r)}${p.v?' ('+esc(p.v)+')':''}, ${esc(vname(v))}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(3,w).toFixed(1)}" height="${Math.max(3,h).toFixed(1)}"/>`}).join('')+arrow(v);
   netDraw();pointDraw();
 }
 function arrow(v){
@@ -169,11 +182,11 @@ function netDraw(){
       else off+=`<path class="nt off" d="M${a.toFixed(1)},${b.toFixed(1)}L${c.toFixed(1)},${d.toFixed(1)}"/>`}}
   for(const s of T.vias)if(s[3]===ni){const [a,b]=px(v,s[0],s[1]);vi+=`<circle class="nv" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${(s[2]/2*v.sx).toFixed(1)}"/>`}
   for(const s of T.pads)if(s[4]===ni){const [a,b]=px(v,s[0],s[1]),w=s[2]*v.sx,h=s[3]*v.sy;pa+=`<rect class="np" x="${(a-w/2).toFixed(1)}" y="${(b-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`}
-  g.innerHTML=off+on+pa+vi;
+  const n=T.nets[ni].n;g.innerHTML=`<g id="net-${esc(B().id)}-${esc(sid(n))}" aria-label="${esc(B().name)} net ${esc(n)}">${off+on+pa+vi}</g>`;
 }
 function pointDraw(){
   const g=$('ptg'),v=V();if(!sel||sel.k!=='pt'||v.side==='3d'){g.innerHTML='';return}
-  const [a,b]=px(v,sel.x,sel.y),r=v.sx*1.5;g.innerHTML=`<circle class="pt" cx="${a}" cy="${b}" r="${r}"/><path class="pt" d="M${a-r*2},${b}H${a+r*2}M${a},${b-r*2}V${b+r*2}"/>`;
+  const [a,b]=px(v,sel.x,sel.y),r=v.sx*1.5;g.innerHTML=`<g id="spot-${esc(B().id)}-${Math.round(sel.x*10)}-${Math.round(sel.y*10)}" aria-label="${esc(B().name)}, ${esc(vname(v))}, ${f1(sel.x)}, ${f1(sel.y)} mm"><circle class="pt" cx="${a}" cy="${b}" r="${r}"/><path class="pt" d="M${a-r*2},${b}H${a+r*2}M${a},${b-r*2}V${b+r*2}"/></g>`;
 }
 // ---------- picking
 function segDist(x,y,s){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy;let t=l?((x-s[0])*dx+(y-s[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-s[0]-t*dx,y-s[1]-t*dy)}
