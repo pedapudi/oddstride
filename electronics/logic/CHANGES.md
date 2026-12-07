@@ -1,5 +1,33 @@
 # Logic board: changes from v8.6
 
+## 2026-12-07 · Any XIAO in the supervisor socket; RT6243B 5 V stages; labelled headers
+
+Owner: "i want to be able to switch between different xiao boards. let's make lipo optional. flashing the supervisor from the orange pi or jetson is still desirable." And: "popular, high quality parts are by far the preference. less reliance on extended parts is important. supply is a part of DFMA." Decisions D109, L72, L73.
+
+**Supervisor socket.** The board now uses only the module's 14 edge pins, so a XIAO ESP32-S3, C5, C6 or C3 fits. No board load holds a boot-strap pin of the S3, C5 or C6 at reset. The pin table and reasons are in `placement_notes.md` "Supervisor module". In short: D0 ARGB data, D1 sync, D2 and D3 on the expansion port only, D4/D5 I2C, D6 fan 2 tach, D7 PWM for both fans, D8/D9 internal CAN RX/TX, D10 fan 1 tach. Expander P6 reads `LOGIC_5V_PGOOD`; P5 moves to `J_EXP_SUP` pin 7. The supervisor's board loads (I2C pull-ups, CAN transceiver I/O, expander, display, power-board link, expansion port) move from the module's 3.3 V to `+3V3_CLEAN`: 0.32 A of the TLV1117LV's 1 A, 0.38 A with the 1.2 factor. The module's 3V3 pin is open.
+
+**Flashing.** `J_USBC_SUP` (TYPE-C-31-M-12, the board's existing USB-C type) sits between the socket rows, mouth toward the module's own USB-C, joined by a short C-to-C loop. D+ and D- come from hub 2 port 2 through `Q_SUP_USB_DM/DP`, so the Orange Pi reaches the module's own USB-Serial/JTAG. VBUS and CC are unconnected (each VBUS pad pair is its own net, `SUP_USBC_VBUS_OPEN1/2`), so neither the cable nor the module can back-feed the board. The reset button is gone; esptool resets the module over USB.
+
+**LiPo optional.** `J_LIPO_UPS_BACKUP`, `C_SUP_VBAT` and the VBAT spring contact are removed. A cell may be soldered to the module's own pads; the board's clean 3.3 V is then off, so in battery mode only the module and its radio run. That narrows D17 (display and telemetry during a battery swap): open for the owner.
+
+**Internal CAN.** The data rate is a firmware choice. The TJA1051T/3 is specified for CAN FD data phases to 5 Mbit/s (NXP TJA1051 data sheet, timing characteristics); the leg transceivers TCAN1042HGV likewise. The C5 has CAN FD controllers; the S3, C6 and C3 run classic CAN to 1 Mbit/s. The TJA1051 stays (141,691 in stock).
+
+**5 V stages.** The TPS56C215 (C473372, 1 in stock) becomes the RT6243BGQVF (C20623218, Extended, 4,540 in stock), same land and pins. Per stage: 100 ohm (`R_BUCK5_Bn_FB_RT`) between the divider and FB, which Richtek requires with a feed-forward capacitor; feed-forward 220 pF X7R becomes 100 pF C0G (C14858, Basic). The B version holds EN low inside, so one divider, `R_BUCK5_EN_T/B` 100 k/22 k from +12V_LOGIC, starts both stages above about 7.2 V input (2.16 V at 12 V, 2.53 V at 14.04 V). Fallbacks in the same land: RTQ2822WGQVF (C5456960) and TPS568215RNNR (C473367). Bank 1 now budgets 6.02 A (supervisor module 0.55 A, ARGB 0.8 A). At the 93 % stage budget that is 2.37 W, 0.36 W over the 2.01 W the sink estimate used; at 2.13 K/W the plate rises about 0.8 K, leaving every part at least 3 K inside its rating. Richtek's 12 V to 5.5 V curve gives about 96.7 % at 6 A, so the real loss is lower.
+
+**Bank 1 setpoint.** Kept at 5.090 V (46.4 k, 0.1 %). L68 set it without a recorded reason. A 47 k top gives 5.074 to 5.223 V over the divider and reference tolerance, 27 mV under the 5.25 V USB ceiling, and the RT6243B's reference is specified only at 25 C. 46.4 k keeps the margin.
+
+**Temperature.** `U_LOGIC_TEMP`, a TMP1075 (C2864807, 22,711 in stock) at 0x49, sits on the top side over the 5 V stage land between the converters. Fan control uses the hottest of it, 0x48 and 0x4A.
+
+**Headers.** `J_SBC_SYNC` (1x2: GND, SYNC) replaces the 2x3 sync header. The RGB header becomes the standard 5 V ARGB header: `J_ARGB` (5V, DATA) and `J_ARGB_GND` (GND) on one 2.54 mm line, position 3 empty as the key. The sync header and `J_ARGB` are the 1x2 header C32713268 (138,349 in stock); `J_ARGB_GND` is the 1x1 pin C81276 (42,863), because a second 1x2 would put its spare pin on the 1 mm +5V_SYS run on In2. The 2x3 type leaves. Silk at every pin: `GND`, `SYNC 1kHz IN`, `SBC SYNC`; `5V`, `DATA`, `KEY`, `GND`, `5V ARGB`; pin-1 marks. ARGB budget 0.8 A: `F_AUX_5V` holds 1.02 A at 55 C (1.28x); 13 LEDs at full white (60 mA each), about 250 at 3 mA status brightness. The RGB header's reset, MTMS and D2 pins are gone.
+
+**Parts swaps from `PARTS-ALTERNATIVES.csv`.** Adopted: `U_SYNC_STAR_BUF` SN74LVC1G17 to SN74LV1T34 (C78541, the `U_RGB_BUF` type): same pins, 5.5 mA drive at 3.0 V over temperature against the 4.5 mA LED, no hysteresis but the sync input has no RC and ground on both sides. Not adopted: AMS1117 for the TLV1117LV (its sheet shows stability only with a 22 uF tantalum, and it draws 5-11 mA quiescent with a 10 mA minimum load); red and green 0805 LEDs for the bicolour LEDs (green Vf reaches 3.1 V at 5 mA, which fails on the 3.3 V and CAN-activity positions, and the split adds three placements). Each part's documented alternative is now in its `parts.csv` note.
+
+**Count.** Removed 17 fitted parts, added 11; Extended types 26 before, 27 after (out: TPS56C215, 2x3 header, SN74LVC1G17; in: RT6243B, the requested TMP1075, 1x2 header, 1x1 pin).
+
+**Layout.** The RT6243B's EN pin, open on the TPS56C215, had no escape between FB, SS and PGOOD at 0.5 mm pitch; `layout/logic/any_xiao_links.py` lays those runs by hand with the reasons and clearances: bank 2's soft-start capacitor turns along its pin's row, its FB resistor sits beside the divider, EN reaches the divider between the converters (bank 2 by a bottom-layer run under the gap-pad land, beneath the mask). Expander P6 (pin 11) escapes under the package to a via. The TMP1075's A0 strap is a small pour, since a 0.55 mm 3.3 V track would come within 0.15 mm of its ground pin. Three ground-pour pieces cut off by the new runs got their own vias (`C_BUCK5_B1_IN4`, `C_USB_HUB2_V5_HF`, the top pour west of bank 1). DRC 0 errors, 0 unconnected, 0 parity. The XIAO4 USB pair, re-routed around the new receptacle, passes either side of `C_USB_HUB2_V5_HF` (1.9 mm apart for about 4 mm); at the module's 12 Mbit/s full speed that split is harmless.
+
+**12 V.** The logic board's 12 V draw rises from 5.61 to 6.02 A (supervisor module and ARGB budgets), the outlet worst case from 7.28 to 7.69 A: 1.11x under PDN2's 8.51 A minimum eFuse limit. The shared worst case is 12.46 A against the 12.50 A supply. The PDN2 copy of the table needs the same figures.
+
 ## 2026-12-06 · Jetson outlet removed; two fan headers added
 
 The owner dropped the Jetson 12 V outlet. A Jetson now takes 12 V from the computer power board's 12V EXT, with an XT30 Y-splitter if a USB-C PD board also needs it. The fans move from the computer power board to this board.
@@ -372,11 +400,12 @@ All chips share the two wires of the display and the power-board cable. Run at 1
 |---|---|---|
 | 0x20 | TCA9534: P2 12 V EXT off request, P3 LTC4368 fault input | 2 |
 | 0x21 | TCA9534: P0 soft disarm, P1 brake, P2 armed, P3 fault, P4 computer power off, P5 battery mode | 1 |
-| 0x22 | TCA9534 recovery. P0–P3 reset limbs 1–4, P4 asserts common BOOT, P5 reaches the supervisor expansion port | logic |
+| 0x22 | TCA9534 recovery. P0–P3 reset limbs 1–4, P4 asserts common BOOT, P5 on the supervisor expansion port pin 7, P6 reads LOGIC_5V_PGOOD | logic |
 | 0x2E | MAX31790 fans | 2 |
 | 0x3C | Display on this board's connector (hand fitted) | logic |
 | 0x40 | INA237 motor current and battery voltage (D99) | 1 |
 | 0x48 | TMP1075 | 1 |
+| 0x49 | TMP1075 `U_LOGIC_TEMP`, over this board's 5 V stage land (A0 at 3.3 V) | logic |
 | 0x4A | TMP1075 `U_BUCK_TEMP`, buck temperature (A1 at 3.3 V) | 2 |
 
 **Telemetry wires.** Board 2 has an I2C buffer, `U_I2C_BUF` (CA-IS3020S), between our plug and its chips 0x20, 0x61, 0x62 and 0x2E. Firmware needs no extra steps for it. When a board 1 or board 2 chip answers, our wires go down only to 0.63 to 0.76 V. The ESP32-S3 reads below 0.82 V as low at 3.29 V; it needs 3.04 V or more.
@@ -412,15 +441,15 @@ Circuit, checks, simulations and a placement that proves the parts fit. No routi
 <!-- 12V-BUDGET START -->
 | Load | A |
 |---|---|
-| Logic board with both 15 W camera ports | 5.61 |
+| Logic board with both 15 W camera ports | 6.02 |
 | Fans on the logic board, four at 5 W (three planned) | 1.67 |
-| Logic outlet worst case | 7.28 |
+| Logic outlet worst case | 7.69 |
 | 12V EXT: Jetson at 45 W and L2 lidar at 10 W, 11.53 V | 4.77 |
-| Worst case, every load at its peak | 12.05 |
+| Worst case, every load at its peak | 12.46 |
 | Supply rating | 12.50 |
 <!-- 12V-BUDGET END -->
 
-`verify.py` computes 5.61 A for the logic board with D81 motor transceiver loads. It uses 91% regulator efficiency and 11.4 V input. The Orin eFuse allows up to 7.02 A.
+`verify.py` computes 6.02 A for the logic board with D81 motor transceiver loads, the supervisor module allowance and the ARGB budget. It uses 91% regulator efficiency and 11.4 V input. The Orin eFuse allows up to 7.02 A.
 
 Real loads, per setup. **Guesses, not measured.** These are the power board's figures.
 

@@ -44,16 +44,20 @@ WIDE_J_RISE = 20.0   # IPC-2221 rise allowed for copper away from pins
 
 # case, net, source, loads (A), optional 'fault'. Every terminal is REF:pins. preflight() compares this list with netlist.csv;
 # verify.py compares the totals with its own load figures.
-LIM5 = 4.56; PTC = 3.0; LIPO_CUTOUT = 1.98  # 5 V eFuses, RGB PTC trip at 25 C; LiPo: XIAO SGM6029C switch limit, maximum (no board fuse)
+LIM5 = 4.56; PTC = 3.0  # 5 V eFuses, ARGB PTC trip at 25 C
+ARGB = .8    # ARGB header continuous budget (placement_notes.md "ARGB header")
+SUPMOD = .55 # supervisor module alone at 5 V: C5 radio peak 408 mA at 3.3 V through its 85 % buck at 4.6 V, plus its 200 mA charger
+SUP3 = {'J_EXP_SUP:2': .05, 'J_LOGIC_OLED_I2C:2': .05, 'J_QWIIC_SUP_PDN:2': .01, 'U_SUP_CANFD_PHY:5': .001, 'U_RECOVERY:16': .001,
+        'U_LOGIC_TEMP:8': .0001, 'R_LED_CANFD1_ACT:1': .004}   # the supervisor's board loads, moved to the clean rail (any-XIAO rework)
 FAN = 10/12; FAN_HOLD = 1.5   # one fan header: two daisy-chained 5 W fans at 12 V; its 1812 PTC holds 1.5 A and trips at PTC (3.0 A) at 25 C
 IOS = 3.64   # TPS25810 OUT current limit maximum, CHG = CHG_HI = high (SLVSCR1C 6.5): camera ports
 LDOMAX = 1.7; INLET_LIMIT = 17.5; RAW5_PEAK = 17.5; VALLEY = 15.87
 CANV = .070; CANIO = .0003  # TCAN1042HGV dominant supply and I/O maxima per chip
 CANCH = (1, 2, 3, 4)
-LDO_LOAD = .202 + len(CANCH)*CANIO
+LDO_LOAD = .202 + sum(SUP3.values()) + len(CANCH)*CANIO
 
 PORTS = {'U_USBC_PORT_1:2,3': 3.0, 'U_USBC_PORT_2:2,3': 3.0}
-BANK1 = {'F_AUX_5V:1': .2, 'U_LDO_3V3_CLEAN:3': LDO_LOAD, 'U_USB_HUB_1:12': .1, 'U_USB_HUB_2:12': .1, 'U_SUP_CANFD_PHY:3': .07, 'D_XIAO_SUP_VBUS:2': .37,
+BANK1 = {'F_AUX_5V:1': ARGB, 'U_LDO_3V3_CLEAN:3': LDO_LOAD, 'U_USB_HUB_1:12': .1, 'U_USB_HUB_2:12': .1, 'U_SUP_CANFD_PHY:3': .07, 'D_XIAO_SUP_VBUS:2': SUPMOD,
    'U_USBC_PORT_1:2,3': PORTS['U_USBC_PORT_1:2,3'],
    **{f'D_XIAO_VBUS_{i}:2': .20 for i in (1,2,3,4)}, **{f'U_CAN_PHY_{i}:3': CANV for i in CANCH}}
 BANK2 = {'U_USBC_PORT_2:2,3': PORTS['U_USBC_PORT_2:2,3'], 'U_EFUSE_SBC_HDR:5': 3.012}
@@ -62,8 +66,8 @@ IN1, IN2 = (math.ceil(amps*5.223/(11.4*.91)*1000)/1000 for amps in (B1,B2))
 VIN = lambda a, b, f1, f2: {'U_BUCK_5V_BANK1:2,11': a, 'U_BUCK_5V_BANK2:2,11': b, 'F_FAN_1:1': f1, 'F_FAN_2:1': f2}
 PGND = '3,4,5,8,9,10,12'
 UPG = 'J_USBC_UPSTREAM_DATA:A1,B1,A12,B12'
-GND_LOADS = {'J_USBC_DATA_15W_1:A1,B1,A12,B12': 3.0, 'J_USBC_DATA_15W_2:A1,B1,A12,B12': 3.0, 'J_SUP_RGB_GPIO:2': .2,
-   'U_USB_HUB_1:14': .1, 'U_USB_HUB_2:14': .1, 'U_SUP_CANFD_PHY:2': .07, 'U_XIAO_SUP_5:13': .37, **{f'U_XIAO_{i}:13': .15 for i in (1,2,3,4)},
+GND_LOADS = {'J_USBC_DATA_15W_1:A1,B1,A12,B12': 3.0, 'J_USBC_DATA_15W_2:A1,B1,A12,B12': 3.0, 'J_ARGB_GND:1': ARGB, 'J_EXP_SUP:1,8': .05, 'J_LOGIC_OLED_I2C:1': .05, 'J_QWIIC_SUP_PDN:1': .01, 'U_LOGIC_TEMP:4,5,6': .0001,
+   'U_USB_HUB_1:14': .1, 'U_USB_HUB_2:14': .1, 'U_SUP_CANFD_PHY:2': .07, 'U_XIAO_SUP_5:13': SUPMOD, **{f'U_XIAO_{i}:13': .15 for i in (1,2,3,4)},
    'U_USBC_UP_CC:12,21': .007, 'R_UP_VBUS_BLEED:2': .0005223, 'LED_BI_PWR_12V_5V:4': .005, 'U_LDO_3V3_CLEAN:1': .001,
    'U_RECOVERY:8': .0004, 'J_FAN_1:1': FAN, 'J_FAN_2:1': FAN,
    **{f'R_XIAO_BOOT0_PD_{i}:2': .0004 for i in range(1,5)},
@@ -77,7 +81,7 @@ CASES = [
  *[(f'fan header {i}, fuse hold', f'FAN{i}_12V', f'F_FAN_{i}:2', {f'J_FAN_{i}:2': FAN_HOLD}) for i in (1, 2)],
  *[(f'fan header {i}, fuse trip', f'FAN{i}_12V', f'F_FAN_{i}:2', {f'J_FAN_{i}:2': PTC}, 'fault') for i in (1, 2)],
  ('5 V bank 1', '+5V_SYS', 'L_BUCK5_B1:2', BANK1),
- ('5 V bank 1, RGB header overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'F_AUX_5V:1': PTC}, 'fault'),
+ ('5 V bank 1, ARGB header overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'F_AUX_5V:1': PTC}, 'fault'),
  ('5 V raw tap short', '+5V_SYS', 'L_BUCK5_B1:2', {'TP_TAP_5V:1': RAW5_PEAK}, 'fault'),
  ('5 V bank 2, Orange Pi USB-C', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', BANK2),
  ('5 V bank 1, PORT_1 overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'U_USBC_PORT_1:2,3': IOS}, 'fault'),
@@ -87,21 +91,17 @@ CASES = [
  ('Orange Pi USB-C, limit', 'USB_HOST_VBUS_RAW', 'U_EFUSE_SBC_HDR:6', {'J_USBC_UPSTREAM_DATA:A4,A9,B4,B9': LIM5}, 'fault'),
  *[(f'camera port {i}', f'USBC_DATA_15W_{i}_VBUS', f'U_USBC_PORT_{i}:14,15', {f'J_USBC_DATA_15W_{i}:A4,A9,B4,B9': 3.0}) for i in (1, 2)],
  *[(f'camera port {i}, limit', f'USBC_DATA_15W_{i}_VBUS', f'U_USBC_PORT_{i}:14,15', {f'J_USBC_DATA_15W_{i}:A4,A9,B4,B9': IOS}, 'fault') for i in (1, 2)],
- ('5 V RGB header', '+5V_AUX', 'F_AUX_5V:2', {'J_SUP_RGB_GPIO:1': .2}),
- ('5 V header, trip current', '+5V_AUX', 'F_AUX_5V:2', {'J_SUP_RGB_GPIO:1': PTC}, 'fault'),
- ('backup battery', 'LIPO_UPS_VBAT_BUS', 'J_LIPO_UPS_BACKUP:1,2', {'POGO_SUP_VBAT:1': .60}),
- ('backup battery, cell cut-out', 'LIPO_UPS_VBAT_BUS', 'J_LIPO_UPS_BACKUP:1,2', {'POGO_SUP_VBAT:1': LIPO_CUTOUT}, 'fault'),
+ ('5 V ARGB header', '+5V_AUX', 'F_AUX_5V:2', {'J_ARGB:1': ARGB}),
+ ('5 V ARGB header, trip current', '+5V_AUX', 'F_AUX_5V:2', {'J_ARGB:1': PTC}, 'fault'),
  ('bank 1 switch node', 'BUCK5_B1_SW', 'U_BUCK_5V_BANK1:6,7', {'L_BUCK5_B1:1': B1}),
  ('bank 1 switch node, limit', 'BUCK5_B1_SW', 'U_BUCK_5V_BANK1:6,7', {'L_BUCK5_B1:1': VALLEY}, 'fault'),
  ('bank 2 switch node', 'BUCK5_B2_SW', 'U_BUCK_5V_BANK2:6,7', {'L_BUCK5_B2:1': B2}),
  ('bank 2 switch node, limit', 'BUCK5_B2_SW', 'U_BUCK_5V_BANK2:6,7', {'L_BUCK5_B2:1': VALLEY}, 'fault'),
- ('3.3 V', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'Q_REC_BOOT:2':.0016, 'R_REC_BOOT_PU:1':.0004, **{f'U_CAN_PHY_{i}:5': CANIO for i in CANCH}, **{f'J_EXP_A_{i}:2': .05 for i in (1,2,3,4)}}),
+ ('3.3 V', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'Q_REC_BOOT:2':.0016, 'R_REC_BOOT_PU:1':.0004, **SUP3, **{f'U_CAN_PHY_{i}:5': CANIO for i in CANCH}, **{f'J_EXP_A_{i}:2': .05 for i in (1,2,3,4)}}),
  ('3.3 V, tap overload (1.7 A model)', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'TP_TAP_3V3:1': LDOMAX}, 'fault'),
  ('ground, all loads, Orange Pi USB-C', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {**GND_LOADS, UPG: 3.0}),
  ('ground, Orange Pi at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {**GND_LOADS, UPG: LIM5}, 'fault'),
  *[(f'wire tap return {i}, 12 V short', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {f'TP_TAP_GND_{i}:1': INLET_LIMIT}, 'fault') for i in (1, 2)],
- ('LiPo return, burst', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': .60}),
- ('LiPo return, cell cut-out', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': LIPO_CUTOUT}, 'fault'),
  *[(f'ground, camera {i} at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2',
    {**GND_LOADS, UPG: 3.0, f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': IOS}, 'fault')
    for i in (1, 2)],

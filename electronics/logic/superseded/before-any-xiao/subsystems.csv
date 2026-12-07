@@ -1,0 +1,19 @@
+subsystem,title,edge,neighbors,notes
+POWER_IN,12 V input and wire taps,N,BUCK1 BUCK2,XT30 input on the north edge; solder-wire taps near west and south edges
+BUCK1,5 V bank 1,N,POWER_IN LDO USB_PORT1,Hot loop tight
+BUCK2,5 V bank 2,N,POWER_IN USB_UP USB_PORT2,Tight input and switch-current loops. 15 mm separation between bucks.
+LDO,3.3 V supply,C,BUCK1 SUP_CAN,Copper area for heat
+USB_UP,Orange Pi one-cable USB-C power and hub data,W,BUCK2 USB_HUBS,"Fixed Rp, attach-gated reverse-blocked 5 V/3 A; sync-only GPIO header"
+USB_PORT1,Downstream USB-C 1,W,BUCK1 USB_HUBS,USB-C on the west edge
+USB_PORT2,Downstream USB-C 2,W,BUCK2 USB_HUBS,USB-C on the west edge
+USB_HUBS,USB hubs,C,USB_UP USB_PORT1 USB_PORT2 SUPERVISOR,
+SUPERVISOR,"Supervisor module, buttons and I2C",S,USB_HUBS SUP_CAN RGB,Supervisor expansion and recovery on SUP_I2C. Buttons and cable access per service geometry.
+RGB,External RGB data buffer,S,SUPERVISOR,
+SUP_CAN,Supervisor internal classic CAN,C,SUPERVISOR SYNC,ESP32-S3 TWAI uses MTDO/MTDI through the existing TJA1051T/3.
+SYNC,1 kHz sync fan-out,C,SUP_CAN LIMB1,
+LIMB1,Limb 1 controller and motor CAN-FD,C,LIMB2 CAN_OUT,Direct TX/RX to TCAN1042HGV and its own two-wire motor bus. Two upright GH8 expansion ports.
+LIMB2,Limb 2 controller and motor CAN-FD,C,LIMB1 LIMB3 CAN_OUT,Direct TX/RX to TCAN1042HGV and its own two-wire motor bus. Two upright GH8 expansion ports.
+LIMB3,Limb 3 controller and motor CAN-FD,C,LIMB2 LIMB4 CAN_OUT,Direct TX/RX to TCAN1042HGV and its own two-wire motor bus. Two upright GH8 expansion ports.
+LIMB4,Limb 4 controller and motor CAN-FD,C,LIMB3 CAN_OUT,Direct TX/RX to TCAN1042HGV and its own two-wire motor bus. Two upright GH8 expansion ports.
+CAN_OUT,Motor CAN connectors,E,LIMB1 LIMB2 LIMB3 LIMB4,Four east-edge two-wire CAN outputs with fixed local termination.
+FANS,Two PWM fan headers,N,POWER_IN SUPERVISOR,One resettable fuse per header; PWM and tach to the supervisor

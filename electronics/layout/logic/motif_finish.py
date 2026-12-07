@@ -220,7 +220,7 @@ def signal(path, nets, keep=''):
             return eng.seeds(pad(e), mask)
         nc = c.classes[name]; code = b.FindNet(name).GetNetCode()
         for mask in (1 | 4, 1 | 4 | 32, 1 | 4 | 8 | 32):
-            path_, why = eng.search(code, nc, ends(ea, mask), ends(eo, mask), mask, deadline=time.monotonic() + 120)
+            path_, why = eng.search(code, nc, ends(ea, mask), ends(eo, mask), mask, deadline=time.monotonic() + float(__import__('os').environ.get('ROUTE_DEADLINE', 120)))   # seconds per try; raise it on a loaded machine
             if path_: route.lay(b, eng, name, nc, path_, added); print('routed', name, 'layers mask', mask, len(path_), 'cells'); break
         else: print('no path', name, why)
     eng.close(); pcb.ZONE_FILLER(b).Fill(b.Zones()); pcb.SaveBoard(path, b); print('items added', len(added))

@@ -14,7 +14,7 @@ A bare hand must pull every plug with the other plugs connected. The numbers are
 | USB-C ports, center to center | 18 mm | yes |
 | Plugs past the board edge: clear height above and below | 20 mm each side | no. **The robot body must keep this** |
 | Upright JST GH plugs: free on the latch side across the actuator (L47) | 4 mm | yes |
-| Other upright plugs, including the power and fan headers: free on two opposite sides across the connector width | 10 mm | yes. `FAN 2` is the exception: `J_SUP_RGB_GPIO` stands 8.5 mm south of it; its north side is the open board edge |
+| Other upright plugs, including the power and fan headers: free on two opposite sides across the connector width | 10 mm | yes. `FAN 2` is the exception: the ARGB header `J_ARGB` stands 8.5 mm south of it; its north side is the open board edge |
 | Each GH8 expansion port, measured from its module centre (L47) | 40 mm maximum | yes |
 | Upright plugs in a row, body to body | 3 mm | yes |
 | Modules: free past both short ends, at module height. Take the strap off first | 10 mm | yes |
@@ -24,7 +24,6 @@ A bare hand must pull every plug with the other plugs connected. The numbers are
 
 All of these are stated assumptions or the arbiter's ruling. Pull forces: USB-C 20 N (datasheets), XT30 60 N (assumed, kept from the XT60), others 30 N (assumed). "Tall" means over 5 mm by the height table in `verify.py`, or any connector with its plug in. Unknown height counts as tall.
 
-- **Battery:** the GH2 plugs directly into the board. Pin 1 is positive and pin 2 is return.
 - **Screws:** seven M3 holes. `H_LOGIC_HS_M3_3` to `_7` are new.
 
 ## Must be close
@@ -47,7 +46,46 @@ The machine-readable list is in the block at the end (`close`, `hot_loops`). In 
 - Each socket has two 5.6 x 2.0 mm slots. A reusable hook-and-loop strap (5 mm wide) goes through both slots and over the module. It opens by hand. The contacts push up with up to 14 N and the sockets promise only 7 N, so the strap is required. Keep the strip under the board between the slots free of tall parts.
 - The space between the two sockets is free for parts up to 5 mm tall. No connectors, buttons, test pads, lights or fuses there.
 - Leave 15 mm clear past the USB end of each module for a plug. Switch off logic power before inserting or removing a limb module. The 1 kΩ CAN RX resistors limit current through an unpowered input during sequencing.
+- The supervisor socket takes any XIAO ESP32 (S3, C5, C6, C3). The board uses only the module's edge pins, so no module's bottom pads are needed. See "Supervisor module" below.
 - Connect the Seeed A-02 2.4 GHz FPC antenna to the supervisor module's U.FL jack. Stick the antenna to the inside of the nonconductive cover above the expansion edge, outside the plug and wire sweep. Keep the antenna at least 10 mm from metal, copper and battery wiring. Restrain the pigtail and check RF coverage with the assembled cover. [Seeed antenna](https://www.seeedstudio.com/2-4GHz-FPC-Antenna-1-16dBi-for-XIAO-ESP32S3-p-6440.html)
+
+## Supervisor module
+
+Owner: "i want to be able to switch between different xiao boards. let's make lipo optional. flashing the supervisor from the orange pi or jetson is still desirable."
+
+The socket fits any XIAO ESP32: the S3, C5, C6 and C3 share the 14 edge pins. The board uses those pins and nothing on the module's underside. Each pin is assigned so that no board load holds a boot-strap pin at reset on any of these modules. Strap pins: S3 GPIO 0, 3, 45, 46; C5 GPIO 2, 3, 7, 25-28; C6 GPIO 8, 9, 15; C3 GPIO 2, 8, 9.
+
+| Pin | S3 / C5 / C6 / C3 GPIO | Board use | Why this pin |
+|---|---|---|---|
+| D0 | 1 / 1 / 0 / 2 | ARGB data through `U_RGB_BUF`; 100 kΩ pull-down | The pull-down only keeps the strip dark at reset. On the C3, GPIO2 is a strap that should be high, so a C3 needs firmware-side care (open item). |
+| D1 | 2 / 0 / 1 / 3 | Sync from the buffered Orange Pi 1 kHz | Not a strap on any module |
+| D2, D3 | 3, 4 / 25, 7 / 2, 21 / 4, 5 | Expansion port only, no board load | D2 is a strap on the S3 and C5 and D3 on the C5, so they carry nothing on the board |
+| D4, D5 | 5, 6 / 23, 24 / 22, 23 / 6, 7 | Supervisor I2C, 2.2 kΩ to clean 3.3 V | Not straps |
+| D6 | 43 / 11 / 16 / 21 | Fan 2 tach input, through 10 kΩ | UART0 TX on every module; an input here never drives the boot log into anything |
+| D7 | 44 / 12 / 17 / 20 | Fan PWM, both fan switches; 2.2 kΩ gate pull-down | UART0 RX on every module. The pull-down holds the gates at 0.35 V or less against a 20 kΩ pin pull-up at reset, so the fans run at full speed until firmware takes over |
+| D8 | 7 / 8 / 19 / 8 | Internal CAN receive | C3 GPIO8 must be high to enter download mode; the transceiver's RXD idles high (recessive) |
+| D9 | 8 / 9 / 20 / 9 | Internal CAN transmit; 10 kΩ pull-up | C3 GPIO9 must be high for normal boot; the pull-up keeps it high and the bus recessive |
+| D10 | 9 / 10 / 18 / 10 | Fan 1 tach input, through 10 kΩ | Not a strap |
+| 3V3 | - | Open | The module's regulator powers only the module |
+| 5V | - | Supervisor 5 V through `D_XIAO_SUP_VBUS` | |
+
+Power: the board loads that used to hang on the module's 3.3 V (I2C pull-ups, the CAN transceiver's I/O side, the expander, the display, the power-board link, the expansion port and `U_LOGIC_TEMP`) run from the board's `+3V3_CLEAN`. The module draws at most 0.55 A at 5 V: the C5's 408 mA radio peak at 3.3 V through an 85 % converter from 4.6 V, plus its 200 mA cell charger. Bank 1 carries that allowance.
+
+Flashing: `J_USBC_SUP` is a USB-C receptacle between the socket rows, mouth toward the module's own USB-C port. A short C-to-C cable (or a right-angle adapter) joins the two. D+ and D- come from hub 2 port 2 through `Q_SUP_USB_DM/DP`, so the Orange Pi (or a Jetson on the hub) sees the module's own USB: USB-Serial/JTAG on the S3, C5, C6 and C3. esptool resets the module over that link, so the board has no reset button. VBUS, CC and SBU on `J_USBC_SUP` are unconnected: the module takes 5 V from its 5V pin and the cable's VBUS goes nowhere, so neither side can back-feed the other. A cable with an e-marker is harmless; CC is open.
+
+LiPo (optional): the board has no LiPo connector. A cell soldered to the module's own BAT pads keeps the module and its radio up without main power; the board's clean 3.3 V is then off, so the module runs alone (no I2C, no CAN). Use a protected 1S cell. Whether the supervisor must reach the power boards in battery mode (D17) is open for the owner.
+
+Internal CAN: the module's controller sets the data rate. On the C5 (CAN FD controllers) the TJA1051T/3 runs CAN FD with data phases up to 5 Mbit/s; the S3, C6 and C3 run classic CAN at 1 Mbit/s or less. The leg transceivers (TCAN1042HGV) are also rated for 5 Mbit/s. The speed is a firmware choice (D109).
+
+## Sync header
+
+`J_SBC_SYNC` is a 1x2 2.54 mm header, ground / sync, printed `GND` and `SYNC 1kHz IN`, with a pin-1 mark and the name `SBC SYNC`. It uses the same header part as the ARGB header. The Orange Pi pin is the firmware's choice: any 3.3 V GPIO on its 40-pin header that can toggle at 1 kHz (a PWM pin is easiest).
+
+## ARGB header
+
+The standard motherboard 5 V addressable-RGB header: four positions on a 2.54 mm line, `5V`, `DATA`, key (no pin), `GND`, printed at each pin with `5V ARGB` and a pin-1 mark. No 1x4 with position 3 removed is stocked, so it is two stocked headers on one line: `J_ARGB`, a 1x2 (the sync header's type), at positions 1-2 and `J_ARGB_GND`, a 1x1, at position 4. Position 3 has no pin and no hole.
+
+Budget: 0.8 A continuous. `F_AUX_5V` (BSMD1812-150) holds 1.02 A at 55 °C, 1.28 times the budget, so it holds the budget with the D3 margin; it trips at 3.0 A at 25 °C. Bank 1 carries the 0.8 A in its load. A WS2812-type LED draws about 60 mA at full white and about 3 mA at a dim status level, so 0.8 A runs 13 LEDs at full white or about 250 at status brightness. Firmware must cap the brightness of a longer strip. The data line comes from `U_RGB_BUF` (3.3 V to 5 V).
 
 ## Ground and telemetry
 
@@ -61,7 +99,7 @@ North: one XT30 input (logic), right-angle, its mating face 0.5 mm past the edge
 
 ## Heat
 
-- The two TPS56C215 stages supply 5.1232 A and 6.012 A. Bank 1 feeds camera port 1. Bank 2 feeds camera port 2 and the Orange Pi. At 5.223 V and 93% efficiency the stages dissipate 2.01 W and 2.36 W, including winding losses. Use thermal vias into both ground planes and keep at least 15 mm between regulators.
+- The two RT6243B stages supply 6.02 A and 6.012 A. Bank 1 feeds camera port 1, the supervisor module and the ARGB header. Bank 2 feeds camera port 2 and the Orange Pi. At 5.223 V and 93% efficiency the stages dissipate 2.37 W and 2.36 W, including winding losses; the sink estimate below used 2.01 W for bank 1, and the extra 0.36 W raises the plate about 0.8 K. Richtek's efficiency curve (about 96.7 % at 6 A) puts the real loss lower. Use thermal vias into both ground planes and keep at least 15 mm between regulators.
 - `U_LDO_3V3_CLEAN`: 0.8 W, 400 mm2 of copper on its tab.
 - `U_EFUSE_*`: 0.03 to 0.4 W each, copper on the input and output pads.
 
@@ -74,7 +112,7 @@ North: one XT30 input (logic), right-angle, its mating face 0.5 mm past the edge
 
 ## Expansion and recovery
 
-All expansion headers use upright JST GH8. The A ports carry clean 3.3 V, the B ports expose the corresponding module’s local 3.3 V, and the supervisor port uses its backup-capable 3.3 V. Port A pins 5 and 6 are D7 and D6. On the factory UART they receive and transmit respectively. D1 carries sync. The supervisor D2 also reaches the RGB/GPIO header. Limb A pin 7 is open and marked NC. Supervisor pins 6 and 7 carry D3 and D6. D7 now reads fan 2's tach; it and expander P5 keep their bare pads beside the connector. Pin 2 retains 3.3 V. The silk must show pin 1 and the full order in the service pin legends below.
+All expansion headers use upright JST GH8. The A ports carry clean 3.3 V, the B ports expose the corresponding module’s local 3.3 V, and the supervisor port carries clean 3.3 V. Port A pins 5 and 6 are D7 and D6. On the factory UART they receive and transmit respectively. D1 carries sync. Limb A pin 7 is open and marked NC. Supervisor port pins 5, 6 and 7 carry D2, D3 and expander P5. The fan PWM (D7) and expander P5 keep their bare pads beside the connector. The silk must show pin 1 and the full order in the service pin legends below.
 
 The four reset branches use the module’s R26 pull-up and a 1 kΩ series resistor. P4 sinks the BOOT MOSFET gate. Release P4 for user flash. Fit the recovery capacitor beside pin 16 and route the gate pull-up to the MOSFET source.
 
@@ -83,29 +121,27 @@ The four reset branches use the module’s R26 pull-up and a 1 kΩ series resist
 The exposed 2 × 3 mm wire pads carry 12 V logic, bank-1 5 V, clean 3.3 V and two logic returns. Each pad is bare copper and mask opening with no solder paste or assembly entry. Use strain relief on the wire harness.
 
 - 12 V. The PDN2 logic eFuse limits at 8.51 to 10.81 A. The logic load with both fan headers is about 7.25 A. A tap load shares that branch.
-- 5 V. TPS56C215 is rated for 12 A. Bank 1 uses 5.123 A before tap loads. The configured valley limit spans 11.73 to 15.87 A, plus inductor ripple. Check the tap path at 10.81 A.
-- 3.3 V. TLV1117LV33 is rated for 1 A, with 1.1 A minimum current limit. Figure 6-8 reaches roughly 1.65 A. The copper calculation uses 1.7 A and the regulator can enter thermal shutdown. Existing loads reserve 0.2032 A. [TI TLV1117LV, §§6.5 and 7.3.1](https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf)
+- 5 V. RT6243B is rated for 12 A. Bank 1 uses 6.02 A before tap loads. The configured valley limit spans 11.73 to 15.87 A, plus inductor ripple. Check the tap path at 10.81 A.
+- 3.3 V. TLV1117LV33 is rated for 1 A, with 1.1 A minimum current limit. Figure 6-8 reaches roughly 1.65 A. The copper calculation uses 1.7 A and the regulator can enter thermal shutdown. Existing loads reserve about 0.32 A, including the supervisor's board loads and its expansion allowance; with the 1.2 D3 factor that is 0.38 A of the 1 A rating. [TI TLV1117LV, §§6.5 and 7.3.1](https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf)
 
-Connect the Orange Pi Zero 3W USB 2.0 power port to SBC using one USB-C cable. Power the Orange Pi exclusively from the logic board (D14). The logic port presents 3 A Rp and sources VBUS through the reverse-blocking eFuse after it detects Rd. Its two data lines go to the hub upstream. The two-MOSFET reset circuit senses the locally switched VBUS. The Pi must retain Rd, keep its own VBUS source disabled and force its USB controller to host in the device tree. Verify simultaneous boot, 3 A operation and hub enumeration on the bench. The old GPIO header carries sync and ground. The Orange Pi is the sole USB host. Develop over Wi-Fi or SSH and flash the modules from the Pi using USB DFU (D82). [Orange Pi Zero 3W user manual](https://cdn.promelec.ru/upload/items/2026/10/22/OrangePi_Zero3W_A733_User%20Manual_v1.0.pdf#page=9)
-
-Use a protected 1S, 100–300 mAh pouch cell rated for at least 100 mA charging, 0.40 A continuous discharge and 0.60 A radio bursts. The standard module's listed fast charge is 50 mA, with 100 mA listed for the Plus. The 0.474 A 3.3 V load takes 0.594 A at 3.1 V after the PTC, assuming 85% conversion efficiency. The 0.75 A PTC holds 0.57 A at 50 °C and 0.49 A at 60 °C. It trips at 1.5 A at 25 °C. Its hot hold rating falls below the burst demand. The 22 µF on the VBAT net filters short edges. Qualify backup with the selected cell at low voltage and 60 °C. The cell protection provides the cell-specific fault cutoff. [Seeed XIAO ESP32-S3 power modes](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) · [BHFUSE derating](https://file.elecfans.com/web2/M00/2B/7A/poYBAGHTw1iAL_4DAAZebH4RYPQ382.pdf#page=3)
+Connect the Orange Pi Zero 3W USB 2.0 power port to SBC using one USB-C cable. Power the Orange Pi exclusively from the logic board (D14). The logic port presents 3 A Rp and sources VBUS through the reverse-blocking eFuse after it detects Rd. Its two data lines go to the hub upstream. The two-MOSFET reset circuit senses the locally switched VBUS. The Pi must retain Rd, keep its own VBUS source disabled and force its USB controller to host in the device tree. Verify simultaneous boot, 3 A operation and hub enumeration on the bench. The old GPIO header carries sync and ground. The Orange Pi is the sole USB host. Develop over Wi-Fi or SSH and flash the modules from the Pi using USB DFU (D82); the supervisor flashes through `J_USBC_SUP` (see "Supervisor module"). [Orange Pi Zero 3W user manual](https://cdn.promelec.ru/upload/items/2026/10/22/OrangePi_Zero3W_A733_User%20Manual_v1.0.pdf#page=9)
 
 ## Fan headers
 
 Two 4-wire fan headers, `FAN 1` (`J_FAN_1`) and `FAN 2` (`J_FAN_2`), take 12 V from the logic input through one 1.5 A PTC each (`F_FAN_1`, `F_FAN_2`). Each header may carry two daisy-chained 5 W fans, 0.83 A; the PTC holds 1.02 A at the 55.5 °C logic ceiling and trips at 3.0 A at 25 °C. A hard short current-limits the computer board's logic outlet until the PTC trips, so this board may brown out and restart; that is accepted for a rare fault.
 
-PWM: the supervisor drives D8 (fan 1) and D9 (fan 2) at 25 kHz into AO3400A switches that pull the fan's PWM input low (open drain; the fan has its own pull-up). A 10 kΩ gate pull-down keeps the switch off while the supervisor is off or in reset, so the fans then run at full speed. Tach: each fan's open-collector output has a 2.2 kΩ pull-up to clean 3.3 V and reaches the supervisor through 10 kΩ, on D10 (fan 1) and D7 (fan 2). The series resistor holds a mis-plugged 12 V under 1 mA into the pin clamp. A daisy-chained pair reports only one fan's tach. D7 is the module's UART0 receive pin: firmware must leave that UART unused.
+PWM: the supervisor drives D7 at 25 kHz into both AO3400A switches, which pull each fan's PWM input low (open drain; the fan has its own pull-up). Both headers get the same duty. A 2.2 kΩ gate pull-down keeps the switches off while the supervisor is off or in reset, so the fans then run at full speed. Tach: each fan's open-collector output has a 2.2 kΩ pull-up to clean 3.3 V and reaches the supervisor through 10 kΩ, on D10 (fan 1) and D6 (fan 2). The series resistor holds a mis-plugged 12 V under 1 mA into the pin clamp. A daisy-chained pair reports only one fan's tach. D6 and D7 are the module's UART0 pins: firmware must leave that UART unused.
 
-Temperature: the supervisor reads TMP1075 sensors at 0x4A (computer power board buck) and 0x48 (motor core) through `J_QWIIC_SUP_PDN`, and its own die sensor. This board has none of its own.
+Temperature: the supervisor reads `U_LOGIC_TEMP`, a TMP1075 at 0x49 on its own I2C, which sits on the top side over the 5 V stage land between the two converters, the hottest region of this board. It also reads TMP1075 sensors at 0x4A (computer power board buck) and 0x48 (motor core) through `J_QWIIC_SUP_PDN`. Fan duty follows the hottest of the three.
 
-Expander `0x22` P6 and P7, which served the old Jetson outlet, are spares: P6 has a 10 kΩ pull-down (`R_REC_P6_PD`) and P7 a 10 kΩ pull-up to supervisor 3.3 V (`R_REC_P7_PU`). P5 remains accessible at its bare tap.
+Expander `0x22`: P6 reads `LOGIC_5V_PGOOD` (both 5 V stages in regulation). P5 is on `J_EXP_SUP` pin 7 and its bare tap. P7 is a spare with a 10 kΩ pull-up to clean 3.3 V (`R_REC_P7_PU`).
 
 ## D85 power sequence
 
 | Start stage | Fitted timing and capacitance | Capacitive inrush |
 |---|---|---|
-| TPS56C215 bank 1 | 100 nF SS, 10 ms nominal, 231.40 µF directly across the rail | 0.119 A nominal, 0.193 A with fast SS and high capacitance |
-| TPS56C215 bank 2 | 100 nF SS, 10 ms nominal, 216.20 µF directly across the rail | 0.111 A nominal, 0.180 A with fast SS and high capacitance |
+| RT6243B bank 1 | 100 nF SS, 10 ms nominal, 231.40 µF directly across the rail | 0.119 A nominal, 0.193 A with fast SS and high capacitance |
+| RT6243B bank 2 | 100 nF SS, 10 ms nominal, 216.20 µF directly across the rail | 0.111 A nominal, 0.180 A with fast SS and high capacitance |
 | TPS259470A on the Orange Pi port | 10 nF DVDT, 0.20 V/ms typical, 4.7 µF fitted | 0.94 mA on the board, plus 0.20 mA per µF in the attached device. At 470 µF total, about 0.094 A typical. |
 | TPS25810 on each camera port (L71) | OUT rise 1.2 ms minimum (0.5 to 4.5 V), 10 µF fitted per port | 33 mA on the board, plus 3.3 mA per µF in the attached device. At 470 µF total, about 1.6 A at the fastest rise, inside the 3.16 A minimum current limit. |
 
@@ -267,26 +303,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     30,
     19.5,
     41.0
-   ]
-  },
-  {
-   "net": "LIPO_UPS_VBAT_BUS",
-   "layer": "F.Cu",
-   "rect_mm": [
-    38.0,
-    59.52,
-    46.77,
-    93.8
-   ]
-  },
-  {
-   "net": "LIPO_IN",
-   "layer": "F.Cu",
-   "rect_mm": [
-    42.28,
-    89.4,
-    70.18,
-    93.8
    ]
   },
   {
@@ -789,40 +805,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
   }
  ],
  "rigid": {
-  "U_XIAO_SUP_5": {
-   "POGO_SUP_MTDI": [
-    8.632,
-    -1.2975
-   ],
-   "POGO_SUP_MTDO": [
-    8.632,
-    1.2425
-   ],
-   "POGO_SUP_EN": [
-    6.092,
-    -1.2975
-   ],
-   "POGO_SUP_MTMS": [
-    3.552,
-    -1.2975
-   ],
-   "POGO_SUP_MTCK": [
-    3.552,
-    1.2425
-   ],
-   "POGO_SUP_USB_DM": [
-    1.012,
-    -1.2975
-   ],
-   "POGO_SUP_USB_DP": [
-    1.012,
-    1.2425
-   ],
-   "POGO_SUP_VBAT": [
-    0.382,
-    -4.4725
-   ]
-  },
   "U_XIAO_1": {
    "POGO_XIAO1_D11_RX": [
     3.862,
@@ -968,8 +950,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
   "USBC_DATA_15W_1_VBUS": 0.2,
   "USBC_DATA_15W_2_VBUS": 0.2,
   "+5V_AUX": 0.2,
-  "LIPO_IN": 0.2,
-  "LIPO_UPS_VBAT_BUS": 0.2,
   "BUCK5_B1_SW": 0.2,
   "BUCK5_B2_SW": 0.2,
   "+3V3_CLEAN": 0.2,
@@ -990,10 +970,8 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
   "+5V_USBC_BANK2": "B.Cu",
   "USBC_DATA_15W_1_VBUS": "B.Cu",
   "USBC_DATA_15W_2_VBUS": "B.Cu",
-  "LIPO_UPS_VBAT_BUS": "B.Cu",
   "+5V_SBC_HDR": "B.Cu",
-  "+5V_AUX": "B.Cu",
-  "LIPO_IN": "B.Cu"
+  "+5V_AUX": "B.Cu"
  },
  "power_vias": [],
  "soft": [],
@@ -1027,9 +1005,9 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "XT": 60,
    "other": 30
   },
-  "exempt": [],
+  "exempt": ["J_USBC_SUP"],
   "screwdriver": [],
-  "labels": {"J_UMBILICAL_LOGIC": {"text": "12V IN", "x": 16.7, "y": 6.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 90}, "J_FAN_1": {"text": "FAN 1", "x": 30.66, "y": 8.35, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_FAN_2": {"text": "FAN 2", "x": 44.85, "y": 8.35, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_USBC_UPSTREAM_DATA": {"text": "SBC", "x": 3.0, "y": 28.4, "w_mm": 3.61, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_1": {"text": "USB 1", "x": 4.16, "y": 64.8, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_2": {"text": "USB 2", "x": 4.16, "y": 47.5, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_1": {"text": "CAN1", "x": 103.4, "y": 18.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_2": {"text": "CAN2", "x": 103.4, "y": 41.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_3": {"text": "CAN3", "x": 101.9, "y": 65.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_4": {"text": "CAN4", "x": 102.9, "y": 94.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_LIPO_UPS_BACKUP": {"text": "BAT", "x": 31.6, "y": 110.15, "w_mm": 3.61, "h_mm": 1.5, "rot": 0}, "J_LOGIC_OLED_I2C": {"text": "OLED", "x": 68.56, "y": 103.485, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_QWIIC_SUP_PDN": {"text": "PDN I2C", "x": 76.0, "y": 103.5, "w_mm": 8.41, "h_mm": 1.5, "rot": 0}, "U_XIAO_SUP_5": {"text": "SUPV", "x": 39.5, "y": 43.6, "w_mm": 4.81, "h_mm": 1.5, "rot": 90}, "U_XIAO_1": {"text": "LIMB 1", "x": 69.6, "y": 12.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_2": {"text": "LIMB 2", "x": 69.6, "y": 36.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_3": {"text": "LIMB 3", "x": 69.6, "y": 59.8, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_4": {"text": "LIMB 4", "x": 69.6, "y": 88.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "J_SBC_GPIO_5V": {"text": "SYNC", "x": 35.29, "y": 106.37, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_SUP_RGB_GPIO": {"text": "RGB IO", "x": 44.9, "y": 20.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 90}, "J_EXP_A_1": {"text": "A", "x": 63.6, "y": 11.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_1": {"text": "B", "x": 63.6, "y": 13.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_2": {"text": "A", "x": 63.6, "y": 34.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_2": {"text": "B", "x": 63.6, "y": 37.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_3": {"text": "A", "x": 63.6, "y": 58.7, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_3": {"text": "B", "x": 63.6, "y": 60.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_4": {"text": "A", "x": 63.6, "y": 87.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_4": {"text": "B", "x": 63.6, "y": 89.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_SUP": {"text": "SUPV", "x": 55.95, "y": 28.8, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}},
+  "labels": {"J_UMBILICAL_LOGIC": {"text": "12V IN", "x": 16.7, "y": 6.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 90}, "J_FAN_1": {"text": "FAN 1", "x": 30.66, "y": 8.35, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_FAN_2": {"text": "FAN 2", "x": 44.85, "y": 8.35, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_USBC_UPSTREAM_DATA": {"text": "SBC", "x": 3.0, "y": 28.4, "w_mm": 3.61, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_1": {"text": "USB 1", "x": 4.16, "y": 64.8, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_2": {"text": "USB 2", "x": 4.16, "y": 47.5, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_1": {"text": "CAN1", "x": 103.4, "y": 18.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_2": {"text": "CAN2", "x": 103.4, "y": 41.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_3": {"text": "CAN3", "x": 101.9, "y": 65.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_4": {"text": "CAN4", "x": 102.9, "y": 94.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_LOGIC_OLED_I2C": {"text": "OLED", "x": 68.56, "y": 103.485, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_QWIIC_SUP_PDN": {"text": "PDN I2C", "x": 76.0, "y": 103.5, "w_mm": 8.41, "h_mm": 1.5, "rot": 0}, "U_XIAO_SUP_5": {"text": "SUPV", "x": 39.5, "y": 43.6, "w_mm": 4.81, "h_mm": 1.5, "rot": 90}, "U_XIAO_1": {"text": "LIMB 1", "x": 69.6, "y": 12.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_2": {"text": "LIMB 2", "x": 69.6, "y": 36.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_3": {"text": "LIMB 3", "x": 69.6, "y": 59.8, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_4": {"text": "LIMB 4", "x": 69.6, "y": 88.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "J_SBC_SYNC": {"text": "SBC SYNC", "x": 50.25, "y": 106.1, "w_mm": 10.98, "h_mm": 1.5, "rot": 90}, "J_ARGB": {"text": "5V ARGB", "x": 51.21, "y": 21.27, "w_mm": 9.28, "h_mm": 1.5, "rot": 90}, "J_EXP_A_1": {"text": "A", "x": 63.6, "y": 11.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_1": {"text": "B", "x": 63.6, "y": 13.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_2": {"text": "A", "x": 63.6, "y": 34.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_2": {"text": "B", "x": 63.6, "y": 37.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_3": {"text": "A", "x": 63.6, "y": 58.7, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_3": {"text": "B", "x": 63.6, "y": 60.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_4": {"text": "A", "x": 63.6, "y": 87.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_4": {"text": "B", "x": 63.6, "y": 89.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_SUP": {"text": "SUPV", "x": 55.95, "y": 28.8, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}},
   "shunt_label_mm": 1.0,
   "marks": {},
   "pin_legends": {
@@ -1120,7 +1098,7 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     "SCL",
     "D2",
     "D3",
-    "D6",
+    "P5",
     "GND"
    ]
   },
@@ -1135,4 +1113,4 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
 - At least 3 m/s of fan air over both faces.
 - A 6061 fin sink pressed through a soft 1.0 mm gap pad onto the 41.5 × 38.5 mm bottom land under both buck stages. The land is board (11.5, 66)–(53, 104.5), marked on B.Fab and kept free of bottom parts.
 
-The sink must give at most 3.67 K/W to air. The estimate is 2.13 K/W, which puts the plate at 69 °C with every part at least 4 K inside its rating. At 2 m/s the board fails. The backup connector is a GH4 with two contacts per pole, and the board has no LiPo fuse: the protected cell limits the line (F_LIPO removed). [Thermal design](../layout/logic/airflow.md#conducted-cooling-design-2026-12-05)
+The sink must give at most 3.67 K/W to air. The estimate is 2.13 K/W, which puts the plate at 69 °C with every part at least 4 K inside its rating. At 2 m/s the board fails. [Thermal design](../layout/logic/airflow.md#conducted-cooling-design-2026-12-05)

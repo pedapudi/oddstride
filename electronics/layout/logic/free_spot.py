@@ -29,7 +29,8 @@ def courtyard(f):
 def blocked(b, skip, texts=True):
     g = [courtyard(f) for f in b.GetFootprints() if f.GetReference() not in skip]
     for z in b.Zones():
-        if z.GetIsRuleArea() and z.GetDoNotAllowFootprints(): g.append(poly_set(z.Outline()))
+        # a keep-out only bars top-side parts when it is on the top layer (the bottom sink land is B.Cu only)
+        if z.GetIsRuleArea() and z.GetDoNotAllowFootprints() and z.IsOnLayer(pcb.F_Cu): g.append(poly_set(z.Outline()))
     if texts:   # board labels and the other parts' visible marks (a plug's + and -), which a part would hide
         marks = [d for d in b.GetDrawings() if isinstance(d, pcb.PCB_TEXT) and d.GetLayer() == pcb.F_SilkS]
         marks += [t for f in b.GetFootprints() if f.GetReference() not in skip for t in f.GraphicalItems()

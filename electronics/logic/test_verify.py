@@ -38,7 +38,7 @@ NAMED = [
   ('F07: fan case names a pin on another net', [('power_check.py', ("f'F_FAN_{i}:2', {f'J_FAN_{i}:2': FAN_HOLD}", "f'F_FAN_{i}:1', {f'J_FAN_{i}:2': FAN_HOLD}"))], 'F07: every terminal'),
  ('L59: CAN1 PHY disconnected from its direct bus', [setn('U_CAN_PHY_1','7','CAN1_H_RAW')], 'L59: motor CAN1 transceiver directly'),
  ('L60: upstream eFuse leaves the Rd detector', [setn('Q_SBCUSB_EN','1','LOGIC_GND')], 'L60: Rp source enables the eFuse only on Rd'),
- ('A4: external RGB disconnected', [setn('J_SUP_RGB_GPIO','3','')], 'light data: one 3.3 V to 5 V buffer'),
+ ('A4: external RGB disconnected', [setn('J_ARGB','2','')], 'light data: one 3.3 V to 5 V buffer'),
  ('A5: missing second positive contact', [setn('J_CAN5V_IN','3','')], 'CAN 5 V plug: pin 1'),
  ('H8: expander back at the fan board expander address', [pset('netlist.csv','U_PDN_IO_EXP','1','PWR_GND')], 'H8: no two chips share'),
  ('H8: battery monitor at 0x40', [pset('netlist.csv','U_BAT_MON','2','PWR_GND')], 'H8: no two chips share'),
@@ -50,7 +50,7 @@ NAMED = [
  ('buck coil 4.7 to 0.47 uH', [setp('L_BUCK5_B1', value='0.47uH 13.5A/28A', mpn='SRP1265A-0R47M')], 'bank 1 inductor'),
  ('SPI data pins 11 and 12 swapped', [swap('U_SUP_CANFD_CTRL','11','12')], 'net SUP_D10_SPI_MOSI'),
  ('data port 1 switched off at EN', [setn('U_USBC_PORT_1','6','LOGIC_GND')], 'F3: both data ports'),
- ('backup fuse 0.05 A', [setp('F_LIPO', value='PTC 0.05 A hold 24 V', mpn='BSMD1812-005-24V')], 'rating F_LIPO'),
+ ('ARGB fuse 0.05 A', [setp('F_AUX_5V', value='PTC 0.05 A hold 24 V', mpn='BSMD1812-005-24V')], 'rating F_AUX_5V'),
  ('F1: a second 12 V input comes back', [('parts.csv', lambda r: r.append(dict(next(x for x in r if x['ref'] == 'J_UMBILICAL_LOGIC'), ref='J_UMBILICAL_AUX')) or 1)], 'F1: one 12 V input'),
  ('F3: port 2 offers 1.5 A', [setn('U_USBC_PORT_2','8','LOGIC_GND')], 'F3: both data ports'),
  ('F3: port 1 power moved to bank 2', [setn('U_USBC_PORT_1','2','+5V_USBC_BANK2')], 'F3: both data ports'),
@@ -139,7 +139,7 @@ NAMED += [
  ('D40: free side distance weakened', [('placement_notes.md', 'CLEAR')], 'D40: the shared numbers'),
  ('D40: a hand plug declared exempt', [('placement_notes.md', 'BENCH')], 'D40: only jumpers'),
  ('D40: Orange Pi power header back on the exempt list', [('placement_notes.md', 'EXEMPT2')], 'D40: only jumpers'),
- ('D40: RGB/GPIO header back beside the module', [mvp('J_SUP_RGB_GPIO', x=66.8, y=11.2), mvp('J_EXP_B_2', x=79.5, y=74)], 'D40/L47: upright hand space'),
+ ('D40: RGB/GPIO header back beside the module', [mvp('J_ARGB', x=66.8, y=11.2), mvp('J_EXP_B_2', x=79.5, y=74)], 'D40/L47: upright hand space'),
  ('D40: part shape without a height', [setp('R_SYNC_1', footprint='Resistor_SMD:R_0402_1005Metric')], 'D40: every part shape has a height'),
  ('F07: bank 2 tested at 5 A', [('power_check.py', ("PORTS = {'U_USBC_PORT_1:2,3': 3.0, 'U_USBC_PORT_2:2,3': 3.0}", "PORTS = {'U_USBC_PORT_1:2,3': 1.0, 'U_USBC_PORT_2:2,3': 1.0}"))], 'F07: steady copper cases'),
  ('F07: isolator left out of the CAN copper case', [('power_check.py', ("(f'U_CAN_ISO_{i}:14', CANI)", "(f'U_CAN_PHY_{i}:3', CANI)"))], 'F07: every CAN supply pin'),
@@ -183,7 +183,7 @@ def run(job):
             elif isinstance(fn, tuple):
                 t_ = (d/f).read_text(); assert fn[0] in t_, 'the break changed nothing'; (d/f).write_text(t_.replace(fn[0], fn[1], 1))
             elif fn == 'EXEMPT2':
-                t_ = (d/f).read_text(); n = t_.replace('"exempt": [', '"exempt": [\n   "J_SBC_GPIO_5V",'); assert n != t_; (d/f).write_text(n)
+                t_ = (d/f).read_text(); n = t_.replace('"exempt": [', '"exempt": [\n   "J_SBC_SYNC",'); assert n != t_; (d/f).write_text(n)
             elif fn in ('LABEL','SMALL','CLEAR','BENCH'):
                 s = (d/f).read_text()
                 n = {'LABEL': lambda: re.sub(r'("J_USBC_UPSTREAM_DATA": \{\s*"text": "[^"]*",\s*"x": )[\d.]+(,\s*"y": )[\d.]+', r'\g<1>4.6\g<2>36.0', s), 'SMALL': lambda: s.replace('"h_mm": 1.5', '"h_mm": 1.2', 1), 'CLEAR': lambda: s.replace('"upright_mm": 10', '"upright_mm": 5'), 'BENCH': lambda: s.replace('"exempt": [', '"exempt": [\n   "J_QWIIC_SUP_PDN",')}[fn]()
