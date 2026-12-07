@@ -2,7 +2,7 @@
 
 ## Power and interfaces
 
-The board fits a 146 × 76 mm outline. The power stage occupies the former isolated-supply area. The former USB-C port area holds the 12V EXT XT30PW-F outlet (`ext_outlet.py`); the PD ports moved to the usbpd board. IPC-4761 Type VII filled and capped vias are required at every drill that intersects an SMD land under L1.
+The board fits a 124 × 76 mm outline (146 × 76 before 2026-12-06; see [Outline shrink](#outline-shrink-2026-12-06)). The power stage occupies the former isolated-supply area. The former USB-C port area holds the 12V EXT XT30PW-F outlet (`ext_outlet.py`); the PD ports moved to the usbpd board. IPC-4761 Type VII filled and capped vias are required at every drill that intersects an SMD land under L1.
 
 Place all surface-mount components on the front. The rear copper openings sit against the dielectric thermal pads. Keep the area beneath the spreader free of components. Expander P3 reads the active-low LTC4368 fault indication. A TMP1075 at 0x4A (U_BUCK_TEMP) on the ground pour north of the buck input bank reports board temperature for fan control; its ALERT is open. [Changes](../../pdn2/CHANGES.md#board-temperature-sensor-for-fan-control-2026-12-05)
 
@@ -83,3 +83,29 @@ The 42 V, 20 A model gives 118.65 °C board surface, 115.46 °C hottest MOSFET j
 - **Shed threshold.** The USB-C shed falls to 14.75–16.17 A. R_TOTAL_GND changes to 8.2k (C25981) and R_TOTAL_HYS to 5.6k (C23189), both Basic.
 - **Guaranteed load.** It falls from 16.63 A to 14.65 A, because the Orin eFuse maximum is now 5.04 A.
 - **Checks.** `verify.py` passes, and DRC is 0/0/0. [Changes](../../pdn2/CHANGES.md#45-w-jetson-cap-usb-c-shed-threshold-2026-12-05)
+
+## Outline shrink (2026-12-06)
+
+Owner: "PDN2: yes shrink the space." The outline goes from 146 × 76 mm to 124 × 76 mm. `shrink.py` rebuilds the board from `ref-before-shrink/` and records the derivation. Everything west of x 92.5 is unchanged.
+
+- **What set the length.** The XT30 and XT60 keep their east-facing mating and stack along the new east edge, north of the output cluster. That cluster (output switches, shunt, clamp window, H_THERM_3/4) does not move. The XT60's 23.5 mm service courtyard is 18.6 mm deep and must clear U_OVP, whose courtyard ends at x 105.12. That gives x_E ≥ 123.76, so the edge goes at 124.0.
+- **What moved.**
+  - The plugs went to x 109.45 and 108.15.
+  - The 12V EXT eFuse group moved to x 97–106, y 3–22.
+  - The logic eFuse moved 1.5 mm west. Its 17.5 A output runs north in a 4.7 mm F/B/In3 strip east of the shunt, then through 21 vias to XT60 pin 1.
+  - LED_12V, TP_12V_LOGIC, TP_GND and two fiducials also moved.
+  - The 12V EXT input is fed from the In3 +12V_SUP band through a new In3 pour at x 91–106. The +12V_EXT pour on F.Cu lies north of the eFuse, so pad 5 can only be fed from its south end, through four 0.8/0.4 vias.
+- **Holes.** All six M3 holes stay inside the outline.
+  - H5 moved from (114.0, 4.0) to (97.0, 4.5).
+  - H6 moved from (142.0, 46.8) to (98.5, 29.5).
+  - H1 (4, 4), H2 (4, 72), H3 (84, 3.5) and H4 (119, 72.5) are unchanged.
+- **Checks.**
+  - KiCad DRC with schematic parity: 0 errors, 0 unconnected, 0 parity, 22 warnings (25 before).
+  - `verify.py` M4 hand space passes.
+  - post (`tools/out/pdn2/shrink-work/post/post.json`): 0 errors and 0 over-limit vias. Logic fuse to XT60 measures 0.64 mΩ, previously 0.29 mΩ, so the drop at 17.5 A rises from 5.1 mV to 11.1 mV. Supply to the 12V EXT fuse measures 6.5 mΩ, previously 1.4 mΩ, a 54 mV drop at 5.17 A, because the eFuse now sits about 40 mm from the shunt. Supply to the fan fuses improves from 34 and 29 mΩ to 21 and 17 mΩ.
+  - Mounted thermal check with `bay_thermal.py` at a 35 °C inlet (`tools/out/pdn2/thermal.json`, board 87f701b4): all checks pass. The governing case is rated load before the 12V EXT shed, with the maximum-Miller-charge corner:
+    - Board hot spot: 111.45 °C, previously 110.47 °C.
+    - Q_BUCK_HS: 107.72 °C, previously 106.83 °C.
+    - Plate: 65.60 °C, previously 64.82 °C.
+    - The 58.8 V brake upper bound reaches 139.4 °C, previously 138.3 °C. It is still excluded from the steady-state checks.
+  - Renders are in `tools/out/pdn2/shrink-work/renders/final-{top,bottom,iso}.png`. The previous board and its outputs are in `tools/out/pdn2/superseded/before-shrink/`.

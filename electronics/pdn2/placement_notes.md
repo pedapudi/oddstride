@@ -1,6 +1,6 @@
 # Computer power placement
 
-- The board outline is 146 × 76 mm. The left-edge link and the right-edge 12 V plug and the 12V EXT XT30PW-F outlet (J_PDN_EXT_XT30, at the former USB-C edge) preserve the installed mating directions. Keep all six M3 mounting holes and the plug access in `service.csv`.
+- The board outline is 124 × 76 mm (146 × 76 before the 2026-12-06 shrink; see `../layout/pdn2/NOTES.md`). The left-edge link and the right-edge 12 V plug and the 12V EXT XT30PW-F outlet (J_PDN_EXT_XT30, at the former USB-C edge) preserve the installed mating directions. Keep all six M3 mounting holes and the plug access in `service.csv`.
 - The five J_LINK ground contacts enter the same return planes and lead to one connection at the motor core. Keep continuous reference planes on In1.Cu and In4.Cu and keep the buck's pulsed return local to its input ceramics and low-side shunt.
 - Keep the two output MOSFETs beside the total-current shunt and preserve their filled thermal vias, the clamp window and the direct shunt sense routes. The battery UVLO divider starts on the back of the board outside the plate contact. The USB-C shutdown command crosses on In1.Cu.
 - Use the existing VBAT_AUX clearances. The outer-layer battery-net spacing is 0.60 mm. Route battery input and raw and protected 12 V paths in wide copper with parallel vias where current changes layers.
