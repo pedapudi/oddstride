@@ -8,7 +8,7 @@ import re, json, math, csv
 from pathlib import Path
 E = Path('/home/sunil/git/oddstride/electronics')
 OUT = Path(__file__).resolve().parent
-BOARDS = {'pdn': 'pdn', 'logic': 'logic', 'pdn2': 'pdn2', 'breakout6': 'pdn/breakout6'}
+BOARDS = {'pdn': 'pdn', 'logic': 'logic', 'pdn2': 'pdn2', 'breakout6': 'pdn/breakout6', 'usbpd': 'usbpd'}
 # package heights above the board, mm (catalogue/JEDEC nominal maxima)
 H = [(r'R_0603|C_0603|LED_0603', .9), (r'R_0805|LED_0805', .7), (r'C_0805', 1.35), (r'R_1206', .7), (r'C_1206', 1.8),
      (r'C_1210', 2.7), (r'C_1812|Fuse_1812', 2.0), (r'R_2512|SHUNT|Kelvin', .9), (r'SOT-23|SOT-353|SOT-363|TSOT', 1.2),

@@ -6,17 +6,18 @@ G=A+'iso/'
 B=json.load(open('/home/sunil/git/oddstride/tinfox/solidcraft/scratch/layout_2deck/boards.json'))
 L=json.load(open('/home/sunil/git/oddstride/tinfox/solidcraft/scratch/layout_2deck/layout_compact.json'))
 M=json.load(open(A+'map.json'))
-CU={k:json.load(open(A+f'copper_{k}.json')) for k in ['logic','pdn','pdn2','breakout6'] if os.path.exists(A+f'copper_{k}.json')}
+CU={k:json.load(open(A+f'copper_{k}.json')) for k in ['logic','pdn','pdn2','breakout6','usbpd'] if os.path.exists(A+f'copper_{k}.json')}
 RULES=[(re.compile(r['match']),r['cls'],r['why']) for r in L['service_rules']]
-NAMES={'logic':'Logic board','pdn':'PDN core','pdn2':'PDN2','breakout6':'Leg breakout'}
+NAMES={'logic':'Logic board','pdn':'PDN core','pdn2':'PDN2','breakout6':'Leg breakout','usbpd':'USB-PD board'}
 NOTE={'logic':'One per robot. Leg CAN, USB, controller sockets and peripheral plugs.',
       'pdn':'One per robot. Battery input, master switching, brake and 58 V distribution.',
       'pdn2':'One per robot. Low-voltage rails; sits on its finned plate.',
-      'breakout6':'Two per robot, one beside each leg pair. Six leg XT30s with fuses.'}
+      'breakout6':'Two per robot, one beside each leg pair. Six leg XT30s with fuses.',
+      'usbpd':'Optional. Two USB-C Power Delivery ports, fed from the PDN2 12V EXT outlet.'}
 KEY=re.compile(r'^(J|F|SW|U|XF|P|Q|LED|BT|K|Y)_')
 MAR=90
 out=[]
-for k in ['logic','pdn','pdn2','breakout6']:
+for k in ['logic','pdn','pdn2','breakout6','usbpd']:
     b=B[k]; W,H=b['size']; parts=b['parts']
     views=[]
     for side in ['top','bottom']:
@@ -36,7 +37,7 @@ for k in ['logic','pdn','pdn2','breakout6']:
         name=f"{k}:{p['ref']}"; cls,why='',''
         for rx,c,w in RULES:
             if rx.search(name): cls,why=c,w; break
-        ps.append(dict(s=p.get('side','F'),r=p['ref'],v=p.get('value',''),fp=p['fp'].split(':')[-1],c=[round(v,2) for v in p['c']],
+        ps.append(dict(s='B' if p.get('side')=='bottom' else 'F',r=p['ref'],v=p.get('value',''),fp=p['fp'].split(':')[-1],c=[round(v,2) for v in p['c']],
                        bx=[round(v,2) for v in p['box']],h=p.get('h'),m=p.get('mate_hint'),cls=cls,why=why,
                        pop=p.get('populate','1')))
     ORD=['J','P','F','XF','SW','U','Q','LED','BT','K','Y']

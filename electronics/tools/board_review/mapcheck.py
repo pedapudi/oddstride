@@ -10,7 +10,7 @@ def bbox(path):
             if b<110 and g>=b: xs.append(x); ys.append(y)
     return min(xs),min(ys),max(xs),max(ys),im
 out={}
-for k in ['logic','pdn','pdn2','breakout6']:
+for k in ['logic','pdn','pdn2','breakout6','usbpd']:
     W,Hb=B[k]['size']
     for side in ['top','bottom']:
         x0,y0,x1,y1,im=bbox(f'img/{k}_plan_{side}.png')
