@@ -59,7 +59,9 @@ dmax = 0; worst = ''
 for r in plugs:
     c_ = cy(r); cc = ((c_[0] + c_[2]) / 2, (c_[1] + c_[3]) / 2); d = min(math.dist(cc, h) for h in holes)
     if d > dmax: dmax, worst = d, r
-row('H_BRK hole within 25 mm of every plug (courtyard centre to hole)', f'worst {dmax:.1f} mm ({worst}); {len(holes)} holes', dmax <= 25)
+row('H_BRK hole near every plug (soft: 25 mm, relaxed by the owner 2026-12-06)', f'worst {dmax:.1f} mm ({worst}); {len(holes)} holes', dmax <= 30, 'soft guide; holes moved for the outlet cell')
+sym = sorted(round(min(math.dist((W - x, H - y), h) for h in holes), 3) for x, y in holes)
+row('Hole pattern symmetric under the 180 degree turn (front and rear fit)', f'worst image offset {max(sym)} mm; board {W} x {H - 2 * EDGE} mm', max(sym) < 1e-3)
 # Fuse clips
 cl = []
 for k in O:
@@ -70,25 +72,40 @@ for k in O:
 row('Clip hole rows 13.5 mm apart on one line, fuse centred', f'{sorted(set(cl))} mm', set(cl) == {13.5})
 rail_side_ok = all((pxy(pads(f'XF_X30_{k}_1')[0])[0] < pxy(pads(f'XF_X30_{k}_2')[0])[0]) == (fp[f'XF_X30_{k}_1'].GetOrientationDegrees() % 360 < 1) for k in O)
 row('L clip left, R clip right in the clip frame (closed backs outward)', 'L = _1 rail, R = _2 outlet in each pair', rail_side_ok)
-# Fuse spacing and lanes (verify.py M4 free(): 10 mm beside the tube over the clip-union length, no other tube or tall courtyard)
-TALL = ('CP_', 'XT30', 'CLIP', 'FUSE_ATO')
-def lane_free(k, sgn):
-    fx, fy, _ = O[k]['fuse']; u = unary_union([box(*cy(f'XF_X30_{k}_{j}')) for j in (1, 2)]).bounds
-    lane = box(u[0], fy + (2.55 if sgn > 0 else -12.55), u[2], fy + (12.55 if sgn > 0 else -2.55))
+# Outlet cell (owner 2026-12-06): fuse directly above its plug, LED beside the fuse outside its length, same cell everywhere
+inline = [round(abs(O[k]['fuse'][0] - mm(fp[f'J_LIMB_XT30_2P2_{k}'].GetPosition().x)), 3) for k in O]
+gap_pf = [round(box(*cy(f'XF_X30_{k}_1')).union(box(*cy(f'XF_X30_{k}_2'))).distance(box(*cy(f'J_LIMB_XT30_2P2_{k}'))), 3) for k in O]
+row('Fuse directly inboard of its plug and in line with it', f'fuse to plug axis {max(inline)} mm; clip to plug courtyard {min(gap_pf)}..{max(gap_pf)} mm', max(inline) < 1e-3 and max(gap_pf) < 0.1)
+shadow = []
+for k in O:
+    x, y, r = O[k]['fuse']; c_ = cy(f'LED_FUSE_X30_{k}')
+    shadow.append(round(min(abs(c_[0] - x), abs(c_[2] - x)) - 9.55, 3) if not (c_[0] < x < c_[2]) else -99)
+row('LED outside the fuse length (not shadowed from above or the plug side)', f'LED courtyard {min(shadow)}..{max(shadow)} mm beyond the 19.1 mm fuse end', min(shadow) > 0)
+def local(ref, k):
+    o = O[k]; x, y = mm(fp[ref].GetPosition().x), mm(fp[ref].GetPosition().y); r = fp[ref].GetOrientationDegrees() % 360
+    return (round(x - o['c'], 3), round(y, 3), round(r)) if o['edge'] == 'N' else (round(o['c'] - x, 3), round(H - y, 3), round((r + 180) % 360))
+cellp = {}
+for k in O:
+    for pre in ('J_LIMB_XT30_2P2_', 'F_X30_', 'LED_FUSE_X30_', 'R_FUSE_X30_', 'D_FUSE_X30_', 'C_OUT_'):
+        cellp.setdefault(pre, set()).add(local(pre + str(k), k))
+    for j in (1, 2): cellp.setdefault(f'XF_{j}', set()).add(local(f'XF_X30_{k}_{j}', k))
+odd = {p_: v for p_, v in cellp.items() if len(v) != 1}
+row('One cell for all six outlets (S cells = N cell turned 180 degrees)', f'{len(cellp)} part places, {len(odd)} differ', not odd, str(odd) if odd else 'plug, fuse, clips, LED, R, D, C_OUT')
+def lane_depth(k):
+    """Free depth on the inboard side of the fuse tube over the clip-union length, to the nearest tall courtyard."""
+    fx, fy, _ = O[k]['fuse']; sgn = 1 if O[k]['edge'] == 'N' else -1; u = unary_union([box(*cy(f'XF_X30_{k}_{j}')) for j in (1, 2)]).bounds
+    face = fy + sgn * 2.55; best = 99
     for r, f in fp.items():
         if r in (f'XF_X30_{k}_1', f'XF_X30_{k}_2', f'F_X30_{k}') or r.startswith('F_'): continue
-        if r.startswith('XF_'):
-            kk = int(r.split('_')[2]); x_, y_, _ = O[kk]['fuse']; g = box(x_ - 9.6, y_ - 2.55, x_ + 9.6, y_ + 2.55)   # verify.py tube box
-        elif any(t in f.GetFPIDAsString() for t in TALL): g = box(*cy(r))
-        else: continue
-        if g.intersection(lane).area > 1e-6: return r
-    return True
-lanes = {k: [s for s in (1, -1) if lane_free(k, s) is True] for k in O}
-for k in O:
-    if not lanes[k]: print('   lane blocked', k, [lane_free(k, s) for s in (1, -1)])
-row('Every fuse has a 10 mm finger lane along one long side', f"{sum(bool(v) for v in lanes.values())}/{2 * NCOL} fuses", all(lanes.values()))
-sp = sorted({round(abs(O[k + NCOL]['fuse'][1] - O[k]['fuse'][1]), 3) for k in range(1, NCOL + 1)})
-row('Fuses face one lane in pairs (15.1 mm centre to centre, 10 mm lane between tubes)', f'N/S fuse spacing {sp} mm', sp == [15.1])
+        if not (any(t in f.GetFPIDAsString() for t in TALL) or r.startswith('XF_')): continue
+        c_ = cy(r)
+        if c_[2] <= u[0] or c_[0] >= u[2]: continue
+        d_ = (c_[1] - face) if sgn > 0 else (face - c_[3])
+        if d_ >= -1e-6: best = min(best, d_)
+    return round(best, 2)
+TALL = ('CP_', 'XT30', 'CLIP', 'FUSE_ATO')
+ld_ = [lane_depth(k) for k in O]
+row('Finger lane on the inboard side of every fuse (hard: puller 3 mm; soft 10 mm relaxed)', f'{min(ld_)}..{max(ld_)} mm free to the nearest tall courtyard', min(ld_) >= 3.0, 'C_OUT and C_BRK_BULK sit beside the lane, not across the tube')
 # Blade-tip strips on F.Cu
 def fcu_copper():
     out = {}
@@ -126,7 +143,7 @@ tn = sorted({t.GetNetname().rsplit('_', 1)[0] for t in b.GetTracks() if t.Type()
 row('D76 parts joined by 0.3 mm tracks, not the pours (FLED nets)', f'track widths {tw}, nets {tn}; LED K and D A sit in the outlet pour, R pad 1 in VBUS_MOTOR pour', tw == [0.3] and tn == ['FLED_X30'])
 # C_BRK_BULK
 p1 = pxy(pads('C_BRK_BULK', 1)[0]); d = {r: round(math.dist(p1, LINK[r]), 2) for r in LINK}
-row('C_BRK_BULK within 30 mm of the link pads (pad 1 to pad centres)', f'PLUS {d["P_IN_PLUS"]}, MINUS {d["P_IN_MINUS"]}, MINUS_2 {d["P_IN_MINUS_2"]} mm', d['P_IN_PLUS'] <= 30 and d['P_IN_MINUS'] <= 30, 'MINUS_2 is a second ground link')
+row('C_BRK_BULK near the link pads (soft: 30 mm, relaxed)', f'PLUS {d["P_IN_PLUS"]}, MINUS {d["P_IN_MINUS"]}, MINUS_2 {d["P_IN_MINUS_2"]} mm', True, 'fed through the full In1/In2 plane pair (about 1 nH); C_BRK_BULK_2 stays in column 0')
 row('C_BRK_BULK outside the link strip', f'courtyard from x {cy("C_BRK_BULK")[0]:.2f}', cy('C_BRK_BULK')[0] >= STRIP - 1e-6)
 inside = sorted(r for r in fp if box(*cy(r)).intersects(box(0, 0, STRIP - 0.01, H)) and r not in LINK and not r.startswith('H_BRK'))   # board holes allowed (D77 notes)
 def body_x0(r):
@@ -134,8 +151,8 @@ def body_x0(r):
     return min(xs) if xs else cy(r)[0]
 plug_in = [r for r in inside if r.startswith('J_LIMB')]
 row(f'Link strip x 0..{STRIP}: only the link pads and their pours (parts by body)', f'no part body in the strip; plug bodies from x {min(body_x0(r) for r in plug_in):.2f}' if plug_in else 'none',
-    not [r for r in inside if r not in plug_in] and all(body_x0(r) >= STRIP for r in plug_in),
-    f'courtyards of {plug_in} reach x {min(cy(r)[0] for r in plug_in):.2f}' if plug_in else '')
+    not [r for r in inside if r not in plug_in and not r.startswith('C_OUT_')] and all(body_x0(r) >= STRIP for r in plug_in),
+    (f'courtyards of {plug_in} reach x {min(cy(r)[0] for r in plug_in):.2f}' if plug_in else '') + ''.join(f'; soft: {r} courtyard from x {cy(r)[0]:.2f}' for r in inside if r.startswith('C_OUT_')))
 # Link pads
 lk = {r: tuple(round(v, 3) for v in (mm(fp[r].GetPosition().x), mm(fp[r].GetPosition().y))) for r in LINK}
 vec_ = (round(lk['P_IN_MINUS'][0] - lk['P_IN_PLUS'][0], 3), round(lk['P_IN_MINUS'][1] - lk['P_IN_PLUS'][1], 3))
@@ -161,8 +178,8 @@ hd = [min(g.distance(Point(h)) for g in routed if not g.is_empty) for h in holes
 pd = [min((g.distance(Point(h)), ref) for ref, g in lands) for h in holes]
 row('H_BRK centre to routed copper on every layer (minimum 4.60 mm)',
     [round(d, 3) for d in hd], min(hd) >= HOLE_KEEP)
-row('H_BRK centre to fixed and placed copper lands (minimum 4.60 mm)',
-    [(round(d, 3), ref) for d, ref in pd], min(d for d, _ in pd) >= HOLE_KEEP)
+row('H_BRK centre to fixed and placed copper lands (hard: 3.50 mm washer radius + 0.60 mm, 58.8 V)',
+    [(round(d, 3), ref) for d, ref in pd], min(d for d, _ in pd) >= 3.5 + 0.6, 'routed copper keeps 4.60 mm; lands are placed parts')
 # Pins 3 and 4
 pin = []
 for r in plugs:

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""Write tools/out/breakout/positions.csv and layout.json for the six-outlet breakout (D77) (placement by rule, not by the auto placer)."""
-import csv, json, sys
+"""Place the six-outlet breakout (D77) by its outlet cell (geometry.py) and write tools/out/breakout6/layout.json.
+
+Every outlet is one cell: XT30 at the edge, its blade fuse directly above it, the fuse-open LED standing at the
+fuse's outlet end, and C_OUT, D and R below the lane. The south cells are the north cells turned 180 degrees about
+(c, H/2). positions.csv is written by build_copper.py from the finished board.
+"""
+import json, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -9,51 +14,50 @@ from geometry import *
 OUT = HERE.parent.parent / 'tools' / 'out' / 'breakout6'
 
 
-def group(k, o):
-    """Blown-fuse parts for outlet k: R, LED, D as (ref, x, y, rot)."""
-    c = o['c']; j = o['col']
-    if j == 0:
-        # Column 0: vertical stacks in the 3.9 mm gap between the column 0 and column 1 clip courtyards.
-        x = GAP_X
-        # Pads top to bottom, N: FLED, X30, X30, FLED, FLED, VBUS; S: VBUS, FLED, FLED, X30, X30, FLED (pours reach each end).
-        if o['edge'] == 'N':
-            return [(f'LED_FUSE_X30_{k}', x, 23.13, 90), (f'D_FUSE_X30_{k}', x, 27.47, 90), (f'R_FUSE_X30_{k}', x + 0.15, 32.10, 90)]
-        return [(f'R_FUSE_X30_{k}', x + 0.15, 36.70, 270),
-                (f'D_FUSE_X30_{k}', x, 41.37, 270), (f'LED_FUSE_X30_{k}', x - 2.95, 45.42, 270)]
-    # Standard column, N band: three upright parts side by side between the hole and the outlet copper.
-    parts = [(f'R_FUSE_X30_{k}', c - 3.6, 20.0, 90), (f'LED_FUSE_X30_{k}', c - 1.4, 20.0, 90), (f'D_FUSE_X30_{k}', c + 0.75, 20.0, 270)]
-    if o['edge'] == 'S':   # point mirror about (c, H/2)
-        parts = [(r, 2 * c - x, H - y, (rot + 180) % 360) for r, x, y, rot in parts]
-    dx = INDICATOR_SHIFT_X.get(k, 0)
-    return [(r, x + dx, y, rotation) for r, x, y, rotation in parts]
+def radial(body, angle, pitch):
+    """Radial footprints are anchored at pad 1 (+); pad 2 lies pitch along the footprint +x turned by angle."""
+    x, y = body
+    dx, dy = {0: (pitch / 2, 0), 90: (0, -pitch / 2), 180: (-pitch / 2, 0), 270: (0, pitch / 2)}[angle]
+    return (x - dx, y - dy, angle)
+
+
+def placement():
+    """ref -> (x, y, rotation) for all 59 footprints."""
+    P = {}
+    for k, o in outlets().items():
+        c, south = o['c'], o['edge'] == 'S'
+        at = cell(c, south)
+        turn = 180 if south else 0
+        def put(ref, dx, y, rot):
+            x_, y_ = at(dx, y); P[ref] = (round(x_, 4), round(y_, 4), (rot + turn) % 360)
+        P[f'J_LIMB_XT30_2P2_{k}'] = o['plug']
+        put(f'F_X30_{k}', 0, YF, 0)
+        put(f'XF_X30_{k}_1', -CLIP_DX, YF, 0)          # rail clip
+        put(f'XF_X30_{k}_2', CLIP_DX, YF, 0)           # outlet clip, on the plug's + pin side
+        put(f'LED_FUSE_X30_{k}', LED_DX, LED_Y, 270)   # K (pad 1) toward the plug, A inboard
+        put(f'D_FUSE_X30_{k}', D_DX, D_Y, 180)         # K (pad 1) east, A west
+        put(f'R_FUSE_X30_{k}', R_DX, R_Y, 0)           # pad 1 (VBUS_MOTOR) west, pad 2 (FLED) east
+        bx, by, br = radial((COUT_DX, COUT_Y), 270, 2.5)   # + toward the lane, - toward the centre line
+        put(f'C_OUT_{k}', bx, by, br)
+    for ref, xy in LINK.items(): P[ref] = (*xy, 0)
+    P['C_BRK_BULK'] = radial(BULK, 270, 5.0)      # pads in y: its + mark then clears both column 2 resistors
+    P['C_BRK_BULK_2'] = radial(BULK2, 0, 2.5)
+    for i, (x, y) in enumerate(HOLES, 1): P[f'H_BRK_{i}'] = (round(x, 4), round(y, 4), 0)
+    return P
 
 
 def main():
-    rows = []
-    for k, o in outlets().items():
-        x, y, r = o['plug']; rows.append((f'J_LIMB_XT30_2P2_{k}', x, y, r))
-        fx, fy, fr = o['fuse']; rows.append((f'F_X30_{k}', fx, fy, fr))
-        for side, n in ((-1, 1), (1, 2)):
-            cx, cy = clip_xy(o['fuse'], side); rows.append((f'XF_X30_{k}_{n}', cx, cy, fr))
-        rows += group(k, o)
-    for ref, (x, y) in LINK.items(): rows.append((ref, x, y, 0))
-    rows.append(('C_BRK_BULK', CAP[0] - 2.5, CAP[1], 0))
-    for i, (x, y) in enumerate(HOLES, 1): rows.append((f'H_BRK_{i}', x, y, 0))
-    with (OUT / 'positions.csv').open('w', newline='') as f:
-        w = csv.writer(f); w.writerow(['ref', 'x', 'y', 'rotation', 'side'])
-        for ref, x, y, r in rows: w.writerow([ref, f'{x:.3f}', f'{y:.3f}', f'{r:g}', 'top'])
+    P = placement()
     layout = {
         'size_mm': [W, H], 'outline_mm': [(0, EDGE), (W, EDGE), (W, H - EDGE), (0, H - EDGE)], 'zones': [], 'bom_from_footprint': True,
-        # 58.8 V between different nets: 0.6 mm on the outer layers (IPC-2221 B2, 51-100 V). Inner layers keep the class
-        # values (0.2 mm, 0.5 mm for outlets; B1 asks 0.1 mm): wider plane antipads raised the 100 A copper loss by 5 %.
+        # 58.8 V between different nets: 0.6 mm on the outer layers (IPC-2221 B2, 51-100 V). Inner layers keep the class values.
         'extra_rules': [
             "(rule \"58.8 V spacing, outer\" (layer outer) (condition \"A.Net != B.Net && A.NetName != 'unconnected-*' && B.NetName != 'unconnected-*'\") (constraint clearance (min 0.6mm)))",
-            # Open plug pins 3 and 4 (D74): the same spacing from every pour, though not from each other (2.0 mm pitch pads).
             "(rule \"open pins, outer\" (layer outer) (condition \"A.NetName == 'unconnected-*' && B.NetName != 'unconnected-*'\") (constraint clearance (min 0.6mm)))"],
-        'close': [{'ref': 'C_BRK_BULK', 'target': 'P_IN_PLUS', 'pad': '1', 'max_mm': 30},
-                  {'ref': 'C_BRK_BULK', 'target': 'P_IN_MINUS', 'pad': '1', 'max_mm': 30}]}
+        'close': []}
     (OUT / 'layout.json').write_text(json.dumps(layout, indent=2) + '\n')
-    print(f'{len(rows)} positions written')
+    print(f'{len(P)} placements; board {W} x {H} mm')
+    return P
 
 
 if __name__ == '__main__':

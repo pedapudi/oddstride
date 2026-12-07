@@ -1,0 +1,852 @@
+{
+ "board": "out/breakout6/breakout6.kicad_pcb",
+ "board_sha256": "56f73ca675985530a1a305f7eb2bc2460543896a833910fe00337237f3f4163f",
+ "spec": "/home/sunil/git/oddstride/electronics/layout/breakout6/post-spec-far30.json",
+ "spec_sha256": "6e01a33af27ce519c47d93837397ba19fd8dc7b8fcf2f06747512fee961c2678",
+ "contract_stale": null,
+ "zone_fill_seconds": 1.0,
+ "assumptions": {
+  "rho20_ohm_m": 1.72e-08,
+  "alpha_per_k": 0.0039,
+  "temperature_c": 100.0,
+  "rho_ohm_m": 2.25664e-08,
+  "plating_um": 18.000000000000004,
+  "stackup_source": "board file, four copper layers",
+  "copper_um": [
+   70.0,
+   35.0,
+   35.0,
+   0.0,
+   0.0,
+   70.0
+  ],
+  "dielectric_mm": [
+   0.2104,
+   0.95,
+   0.0,
+   0.0,
+   0.2104
+  ],
+  "dielectric_er": [
+   4.4,
+   4.4,
+   4.4,
+   4.4,
+   4.4
+  ],
+  "cell_mm": 0.25,
+  "contact": "terminal pads and via rings are equipotential contacts (20 squares^-1 per cell)",
+  "dc_limits": "2-D sheet per layer (current uniform through copper thickness), cell-averaged coverage; tracks narrower than ~2 cells and diagonal tracks are approximate; current density peaks at re-entrant corners are grid dependent; cells under terminal pads are excluded from the peak; 45-degree tracks read high (+7 % resistance at 5 cells per width, +20 % at 2.5); non-terminal plated holes are modelled as bare plating (pins ignored)."
+ },
+ "dc": [
+  {
+   "net": "VBUS_MOTOR",
+   "errors": [],
+   "cell_mm": 0.25,
+   "copper_cells": 153693,
+   "nodes": 154016,
+   "total_loss_w": 0.7279,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "peak_a_mm2": 56.14,
+     "at_mm": [
+      21.62,
+      37.38
+     ],
+     "p99_a_mm2": 20.87,
+     "copper_cells": 30584,
+     "loss_w": 0.0651
+    },
+    {
+     "layer": "In1.Cu",
+     "peak_a_mm2": 7.13,
+     "at_mm": [
+      28.38,
+      33.62
+     ],
+     "p99_a_mm2": 0.06,
+     "copper_cells": 4296,
+     "loss_w": 0.0
+    },
+    {
+     "layer": "In2.Cu",
+     "peak_a_mm2": 96.02,
+     "at_mm": [
+      25.88,
+      54.88
+     ],
+     "p99_a_mm2": 31.57,
+     "copper_cells": 83108,
+     "loss_w": 0.522
+    },
+    {
+     "layer": "B.Cu",
+     "peak_a_mm2": 89.28,
+     "at_mm": [
+      20.12,
+      38.88
+     ],
+     "p99_a_mm2": 19.71,
+     "copper_cells": 35705,
+     "loss_w": 0.1292
+    }
+   ],
+   "vias": {
+    "count": 80,
+    "carrying": 67,
+    "max_a": 1.817,
+    "mean_a": 0.465,
+    "p90_a": 0.935,
+    "top": [
+     {
+      "label": "via@60.00,28.50",
+      "amps": 1.817,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@28.50,40.50",
+      "amps": 1.472,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@16.50,43.50",
+      "amps": 1.285,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@69.00,24.00",
+      "amps": 1.243,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@34.50,52.50",
+      "amps": 1.223,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@69.00,19.50",
+      "amps": 0.995,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@33.00,28.50",
+      "amps": 0.947,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@42.00,46.50",
+      "amps": 0.927,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@31.50,40.50",
+      "amps": 0.83,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "XF_X30_5_1.2",
+      "amps": 0.813,
+      "drill_mm": 1.7,
+      "limit_a": 3.0
+     }
+    ],
+    "histogram_a": [
+     22,
+     20,
+     20,
+     4,
+     1,
+     0,
+     0,
+     0
+    ],
+    "histogram_edges_a": [
+     0,
+     0.25,
+     0.5,
+     1,
+     1.5,
+     2,
+     3,
+     5,
+     "inf"
+    ],
+    "over_limit": []
+   },
+   "paths": [
+    {
+     "name": "bus-to-fuse-3",
+     "amps": 15.0,
+     "resistance_mohm": 0.8462,
+     "resistance_20c_mohm": 0.645,
+     "drop_alone_mv": 12.693,
+     "drop_combined_mv": 23.601,
+     "loss_alone_w": 0.1901,
+     "sink_terminal_mv": [
+      23.601
+     ],
+     "narrowest": {
+      "area_mm2": 1.0729,
+      "at_mm": [
+       22.23,
+       46.48
+      ],
+      "level_fraction": 0.796,
+      "by_layer": {
+       "F.Cu": {
+        "area_mm2": 0.1445,
+        "amps": 2.443,
+        "width_mm": 2.065,
+        "ipc2221_rise_c": 1.01,
+        "ipc2152_fit_rise_c": 3.26
+       },
+       "In2.Cu": {
+        "area_mm2": 0.846,
+        "amps": 10.581,
+        "width_mm": 24.173,
+        "ipc2221_rise_c": 7.46,
+        "ipc2152_fit_rise_c": 8.57
+       },
+       "B.Cu": {
+        "area_mm2": 0.0824,
+        "amps": 1.977,
+        "width_mm": 1.177,
+        "ipc2221_rise_c": 1.58,
+        "ipc2152_fit_rise_c": 3.87
+       }
+      },
+      "method": "minimum over 241 isopotential levels (2-98 % of the terminal span) of the copper cross-section crossing the level",
+      "ipc2221_rise_c": 7.46,
+      "ipc2152_fit_rise_c": 8.57,
+      "ipc_note": "per-layer share of the cut current and copper area treated as one isolated conductor; equivalent-width screening only, the grid thermal model is the board estimate"
+     }
+    },
+    {
+     "name": "bus-to-fuse-6",
+     "amps": 15.0,
+     "resistance_mohm": 0.9387,
+     "resistance_20c_mohm": 0.7155,
+     "drop_alone_mv": 14.081,
+     "drop_combined_mv": 24.989,
+     "loss_alone_w": 0.2109,
+     "sink_terminal_mv": [
+      24.989
+     ],
+     "narrowest": {
+      "area_mm2": 1.0792,
+      "at_mm": [
+       22.49,
+       46.43
+      ],
+      "level_fraction": 0.808,
+      "by_layer": {
+       "F.Cu": {
+        "area_mm2": 0.1492,
+        "amps": 2.416,
+        "width_mm": 2.132,
+        "ipc2221_rise_c": 0.94,
+        "ipc2152_fit_rise_c": 3.09
+       },
+       "In2.Cu": {
+        "area_mm2": 0.8334,
+        "amps": 10.631,
+        "width_mm": 23.811,
+        "ipc2221_rise_c": 7.73,
+        "ipc2152_fit_rise_c": 8.77
+       },
+       "B.Cu": {
+        "area_mm2": 0.0966,
+        "amps": 1.953,
+        "width_mm": 1.38,
+        "ipc2221_rise_c": 1.18,
+        "ipc2152_fit_rise_c": 3.19
+       }
+      },
+      "method": "minimum over 241 isopotential levels (2-98 % of the terminal span) of the copper cross-section crossing the level",
+      "ipc2221_rise_c": 7.73,
+      "ipc2152_fit_rise_c": 8.77,
+      "ipc_note": "per-layer share of the cut current and copper area treated as one isolated conductor; equivalent-width screening only, the grid thermal model is the board estimate"
+     }
+    }
+   ],
+   "seconds": 3.4
+  },
+  {
+   "net": "PWR_GND",
+   "errors": [],
+   "cell_mm": 0.25,
+   "copper_cells": 165908,
+   "nodes": 166363,
+   "total_loss_w": 0.4102,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "peak_a_mm2": 31.52,
+     "at_mm": [
+      76.88,
+      12.62
+     ],
+     "p99_a_mm2": 13.33,
+     "copper_cells": 36987,
+     "loss_w": 0.0922
+    },
+    {
+     "layer": "In1.Cu",
+     "peak_a_mm2": 42.39,
+     "at_mm": [
+      23.62,
+      39.38
+     ],
+     "p99_a_mm2": 20.3,
+     "copper_cells": 85204,
+     "loss_w": 0.2216
+    },
+    {
+     "layer": "In2.Cu",
+     "peak_a_mm2": 2.98,
+     "at_mm": [
+      34.12,
+      55.88
+     ],
+     "p99_a_mm2": 0.0,
+     "copper_cells": 6486,
+     "loss_w": 0.0
+    },
+    {
+     "layer": "B.Cu",
+     "peak_a_mm2": 27.35,
+     "at_mm": [
+      77.38,
+      58.88
+     ],
+     "p99_a_mm2": 12.71,
+     "copper_cells": 37231,
+     "loss_w": 0.0947
+    }
+   ],
+   "vias": {
+    "count": 113,
+    "carrying": 76,
+    "max_a": 0.948,
+    "mean_a": 0.137,
+    "p90_a": 0.303,
+    "top": [
+     {
+      "label": "via@24.00,60.00",
+      "amps": 0.948,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "J_LIMB_XT30_2P2_4.2",
+      "amps": 0.905,
+      "drill_mm": 2.0,
+      "limit_a": 3.0
+     },
+     {
+      "label": "J_LIMB_XT30_2P2_5.2",
+      "amps": 0.488,
+      "drill_mm": 2.0,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@10.50,43.50",
+      "amps": 0.425,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "J_LIMB_XT30_2P2_2.2",
+      "amps": 0.396,
+      "drill_mm": 2.0,
+      "limit_a": 3.0
+     },
+     {
+      "label": "J_LIMB_XT30_2P2_1.2",
+      "amps": 0.373,
+      "drill_mm": 2.0,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@37.50,55.50",
+      "amps": 0.327,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@34.50,55.50",
+      "amps": 0.308,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@40.50,7.50",
+      "amps": 0.298,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     },
+     {
+      "label": "via@24.00,64.50",
+      "amps": 0.279,
+      "drill_mm": 0.4,
+      "limit_a": 3.0
+     }
+    ],
+    "histogram_a": [
+     63,
+     11,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "histogram_edges_a": [
+     0,
+     0.25,
+     0.5,
+     1,
+     1.5,
+     2,
+     3,
+     5,
+     "inf"
+    ],
+    "over_limit": []
+   },
+   "paths": [
+    {
+     "name": "return-3",
+     "amps": 15.0,
+     "resistance_mohm": 0.5715,
+     "resistance_20c_mohm": 0.4356,
+     "drop_alone_mv": 8.572,
+     "drop_combined_mv": 12.256,
+     "loss_alone_w": 0.1283,
+     "sink_terminal_mv": [
+      12.256
+     ],
+     "narrowest": {
+      "area_mm2": 1.664,
+      "at_mm": [
+       78.01,
+       11.87
+      ],
+      "level_fraction": 0.98,
+      "by_layer": {
+       "F.Cu": {
+        "area_mm2": 0.433,
+        "amps": 4.315,
+        "width_mm": 6.186,
+        "ipc2221_rise_c": 0.61,
+        "ipc2152_fit_rise_c": 3.21
+       },
+       "In1.Cu": {
+        "area_mm2": 0.56,
+        "amps": 6.177,
+        "width_mm": 16.0,
+        "ipc2221_rise_c": 4.33,
+        "ipc2152_fit_rise_c": 4.85
+       },
+       "B.Cu": {
+        "area_mm2": 0.6709,
+        "amps": 4.508,
+        "width_mm": 9.585,
+        "ipc2221_rise_c": 0.33,
+        "ipc2152_fit_rise_c": 2.26
+       }
+      },
+      "method": "minimum over 241 isopotential levels (2-98 % of the terminal span) of the copper cross-section crossing the level",
+      "ipc2221_rise_c": 4.33,
+      "ipc2152_fit_rise_c": 4.85,
+      "ipc_note": "per-layer share of the cut current and copper area treated as one isolated conductor; equivalent-width screening only, the grid thermal model is the board estimate"
+     }
+    },
+    {
+     "name": "return-6",
+     "amps": 15.0,
+     "resistance_mohm": 0.7644,
+     "resistance_20c_mohm": 0.5826,
+     "drop_alone_mv": 11.466,
+     "drop_combined_mv": 15.149,
+     "loss_alone_w": 0.1716,
+     "sink_terminal_mv": [
+      15.149
+     ],
+     "narrowest": {
+      "area_mm2": 1.7259,
+      "at_mm": [
+       79.91,
+       57.32
+      ],
+      "level_fraction": 0.98,
+      "by_layer": {
+       "F.Cu": {
+        "area_mm2": 0.5276,
+        "amps": 4.163,
+        "width_mm": 7.537,
+        "ipc2221_rise_c": 0.4,
+        "ipc2152_fit_rise_c": 2.46
+       },
+       "In1.Cu": {
+        "area_mm2": 0.595,
+        "amps": 6.565,
+        "width_mm": 17.0,
+        "ipc2221_rise_c": 4.5,
+        "ipc2152_fit_rise_c": 5.11
+       },
+       "B.Cu": {
+        "area_mm2": 0.5797,
+        "amps": 4.096,
+        "width_mm": 8.281,
+        "ipc2221_rise_c": 0.33,
+        "ipc2152_fit_rise_c": 2.17
+       },
+       "barrels": {
+        "area_mm2": 0.0236,
+        "amps": 0.175,
+        "count": 1
+       }
+      },
+      "method": "minimum over 241 isopotential levels (2-98 % of the terminal span) of the copper cross-section crossing the level",
+      "ipc2221_rise_c": 4.5,
+      "ipc2152_fit_rise_c": 5.11,
+      "ipc_note": "per-layer share of the cut current and copper area treated as one isolated conductor; equivalent-width screening only, the grid thermal model is the board estimate"
+     }
+    }
+   ],
+   "seconds": 3.2
+  },
+  {
+   "net": "VBUS_X30_3",
+   "errors": [],
+   "cell_mm": 0.25,
+   "copper_cells": 5482,
+   "nodes": 5500,
+   "total_loss_w": 0.0217,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "peak_a_mm2": 39.53,
+     "at_mm": [
+      84.12,
+      14.12
+     ],
+     "p99_a_mm2": 25.13,
+     "copper_cells": 2461,
+     "loss_w": 0.0084
+    },
+    {
+     "layer": "In1.Cu",
+     "peak_a_mm2": 0.0,
+     "at_mm": [
+      88.12,
+      29.12
+     ],
+     "p99_a_mm2": 0.0,
+     "copper_cells": 337,
+     "loss_w": 0.0
+    },
+    {
+     "layer": "In2.Cu",
+     "peak_a_mm2": 0.0,
+     "at_mm": [
+      88.12,
+      29.12
+     ],
+     "p99_a_mm2": 0.0,
+     "copper_cells": 337,
+     "loss_w": 0.0
+    },
+    {
+     "layer": "B.Cu",
+     "peak_a_mm2": 36.97,
+     "at_mm": [
+      84.88,
+      13.88
+     ],
+     "p99_a_mm2": 26.51,
+     "copper_cells": 2347,
+     "loss_w": 0.0133
+    }
+   ],
+   "vias": {
+    "count": 4,
+    "carrying": 3,
+    "max_a": 0.03,
+    "mean_a": 0.021,
+    "p90_a": 0.03,
+    "top": [
+     {
+      "label": "XF_X30_3_2.1",
+      "amps": 0.03,
+      "drill_mm": 1.7,
+      "limit_a": 3.0
+     },
+     {
+      "label": "J_LIMB_XT30_2P2_3.1",
+      "amps": 0.03,
+      "drill_mm": 2.0,
+      "limit_a": 3.0
+     },
+     {
+      "label": "XF_X30_3_2.2",
+      "amps": 0.003,
+      "drill_mm": 1.7,
+      "limit_a": 3.0
+     }
+    ],
+    "histogram_a": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "histogram_edges_a": [
+     0,
+     0.25,
+     0.5,
+     1,
+     1.5,
+     2,
+     3,
+     5,
+     "inf"
+    ],
+    "over_limit": []
+   },
+   "paths": [
+    {
+     "name": "outlet-3",
+     "amps": 15.0,
+     "resistance_mohm": 0.0968,
+     "resistance_20c_mohm": 0.0738,
+     "drop_alone_mv": 1.453,
+     "drop_combined_mv": 1.453,
+     "loss_alone_w": 0.0217,
+     "sink_terminal_mv": [
+      1.453
+     ],
+     "narrowest": {
+      "area_mm2": 0.7727,
+      "at_mm": [
+       84.01,
+       13.24
+      ],
+      "level_fraction": 0.068,
+      "by_layer": {
+       "F.Cu": {
+        "area_mm2": 0.2495,
+        "amps": 5.786,
+        "width_mm": 3.564,
+        "ipc2221_rise_c": 2.93,
+        "ipc2152_fit_rise_c": 9.68
+       },
+       "B.Cu": {
+        "area_mm2": 0.5232,
+        "amps": 9.214,
+        "width_mm": 7.475,
+        "ipc2221_rise_c": 2.49,
+        "ipc2152_fit_rise_c": 10.75
+       }
+      },
+      "method": "minimum over 241 isopotential levels (2-98 % of the terminal span) of the copper cross-section crossing the level",
+      "ipc2221_rise_c": 2.93,
+      "ipc2152_fit_rise_c": 10.75,
+      "ipc_note": "per-layer share of the cut current and copper area treated as one isolated conductor; equivalent-width screening only, the grid thermal model is the board estimate"
+     }
+    }
+   ],
+   "seconds": 0.0
+  },
+  {
+   "net": "VBUS_X30_6",
+   "errors": [],
+   "cell_mm": 0.25,
+   "copper_cells": 5973,
+   "nodes": 5991,
+   "total_loss_w": 0.0209,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "peak_a_mm2": 43.54,
+     "at_mm": [
+      73.88,
+      54.88
+     ],
+     "p99_a_mm2": 24.58,
+     "copper_cells": 2692,
+     "loss_w": 0.0082
+    },
+    {
+     "layer": "In1.Cu",
+     "peak_a_mm2": 0.0,
+     "at_mm": [
+      73.12,
+      57.12
+     ],
+     "p99_a_mm2": 0.0,
+     "copper_cells": 350,
+     "loss_w": 0.0
+    },
+    {
+     "layer": "In2.Cu",
+     "peak_a_mm2": 0.0,
+     "at_mm": [
+      73.12,
+      55.38
+     ],
+     "p99_a_mm2": 0.0,
+     "copper_cells": 350,
+     "loss_w": 0.0
+    },
+    {
+     "layer": "B.Cu",
+     "peak_a_mm2": 36.1,
+     "at_mm": [
+      73.38,
+      55.12
+     ],
+     "p99_a_mm2": 24.96,
+     "copper_cells": 2581,
+     "loss_w": 0.0127
+    }
+   ],
+   "vias": {
+    "count": 4,
+    "carrying": 3,
+    "max_a": 0.029,
+    "mean_a": 0.021,
+    "p90_a": 0.029,
+    "top": [
+     {
+      "label": "J_LIMB_XT30_2P2_6.1",
+      "amps": 0.029,
+      "drill_mm": 2.0,
+      "limit_a": 3.0
+     },
+     {
+      "label": "XF_X30_6_2.1",
+      "amps": 0.029,
+      "drill_mm": 1.7,
+      "limit_a": 3.0
+     },
+     {
+      "label": "XF_X30_6_2.2",
+      "amps": 0.004,
+      "drill_mm": 1.7,
+      "limit_a": 3.0
+     }
+    ],
+    "histogram_a": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "histogram_edges_a": [
+     0,
+     0.25,
+     0.5,
+     1,
+     1.5,
+     2,
+     3,
+     5,
+     "inf"
+    ],
+    "over_limit": []
+   },
+   "paths": [
+    {
+     "name": "outlet-6",
+     "amps": 15.0,
+     "resistance_mohm": 0.0936,
+     "resistance_20c_mohm": 0.0713,
+     "drop_alone_mv": 1.404,
+     "drop_combined_mv": 1.404,
+     "loss_alone_w": 0.0209,
+     "sink_terminal_mv": [
+      1.404
+     ],
+     "narrowest": {
+      "area_mm2": 0.7791,
+      "at_mm": [
+       74.17,
+       55.79
+      ],
+      "level_fraction": 0.072,
+      "by_layer": {
+       "F.Cu": {
+        "area_mm2": 0.2628,
+        "amps": 5.886,
+        "width_mm": 3.755,
+        "ipc2221_rise_c": 2.79,
+        "ipc2152_fit_rise_c": 9.48
+       },
+       "B.Cu": {
+        "area_mm2": 0.5162,
+        "amps": 9.114,
+        "width_mm": 7.375,
+        "ipc2221_rise_c": 2.48,
+        "ipc2152_fit_rise_c": 10.68
+       }
+      },
+      "method": "minimum over 241 isopotential levels (2-98 % of the terminal span) of the copper cross-section crossing the level",
+      "ipc2221_rise_c": 2.79,
+      "ipc2152_fit_rise_c": 10.68,
+      "ipc_note": "per-layer share of the cut current and copper area treated as one isolated conductor; equivalent-width screening only, the grid thermal model is the board estimate"
+     }
+    }
+   ],
+   "seconds": 0.0
+  }
+ ],
+ "series": [],
+ "thermal": {
+  "cell_mm": 0.5,
+  "h_w_m2k": 10.0,
+  "k_fr4": 0.3,
+  "k_cu": 385.0,
+  "total_heat_w": 1.1806,
+  "copper_loss_w": 1.1806,
+  "sources": [],
+  "heatsinks": [],
+  "peak_rise_c": 10.06,
+  "at_mm": [
+   24.0,
+   45.5
+  ],
+  "mean_rise_c": 9.179,
+  "limits": "Steady state, one temperature per cell through the board thickness (copper and FR4 lumped); lateral conductance = k_FR4 x dielectric thickness + k_Cu x copper thickness x local coverage of all copper per layer; convection h on both faces, no radiation, no airflow, no enclosure; parts are heat sources only (their bodies do not spread or sink heat); copper loss taken from the DC solve at the stated resistivity temperature (not iterated); still-air h=10 W/m2K is conservative for small rises.",
+  "ambient_c": 40.0,
+  "hot_copper_c": 50.1,
+  "resistivity_temperature_conservative": true,
+  "pass": true,
+  "map_png": "/home/sunil/git/oddstride/electronics/layout/breakout6/motif-checks/far30/post-thermal.png"
+ },
+ "isolation": [],
+ "loops": [],
+ "rails": [],
+ "pairs": [],
+ "seconds": 8.0
+}

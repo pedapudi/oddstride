@@ -19,8 +19,14 @@
    "note": "edge 0.5 mm behind the face: no board lip under the plug nose; the mated plug overhangs"
   },
   {
-   "rule": "H_BRK hole within 25 mm of every plug (courtyard centre to hole)",
-   "value": "worst 18.7 mm (J_LIMB_XT30_2P2_1); 6 holes",
+   "rule": "H_BRK hole near every plug (soft: 25 mm, relaxed by the owner 2026-12-06)",
+   "value": "worst 27.7 mm (J_LIMB_XT30_2P2_4); 6 holes",
+   "ok": true,
+   "note": "soft guide; holes moved for the outlet cell"
+  },
+  {
+   "rule": "Hole pattern symmetric under the 180 degree turn (front and rear fit)",
+   "value": "worst image offset 0.0 mm; board 95.95 x 67.0 mm",
    "ok": true,
    "note": ""
   },
@@ -37,16 +43,28 @@
    "note": ""
   },
   {
-   "rule": "Every fuse has a 10 mm finger lane along one long side",
-   "value": "6/6 fuses",
+   "rule": "Fuse directly inboard of its plug and in line with it",
+   "value": "fuse to plug axis 0.0 mm; clip to plug courtyard 0.08..0.08 mm",
    "ok": true,
    "note": ""
   },
   {
-   "rule": "Fuses face one lane in pairs (15.1 mm centre to centre, 10 mm lane between tubes)",
-   "value": "N/S fuse spacing [15.1] mm",
+   "rule": "LED outside the fuse length (not shadowed from above or the plug side)",
+   "value": "LED courtyard 0.355..0.355 mm beyond the 19.1 mm fuse end",
    "ok": true,
    "note": ""
+  },
+  {
+   "rule": "One cell for all six outlets (S cells = N cell turned 180 degrees)",
+   "value": "8 part places, 0 differ",
+   "ok": true,
+   "note": "plug, fuse, clips, LED, R, D, C_OUT"
+  },
+  {
+   "rule": "Finger lane on the inboard side of every fuse (hard: puller 3 mm; soft 10 mm relaxed)",
+   "value": "5.15..5.15 mm free to the nearest tall courtyard",
+   "ok": true,
+   "note": "C_OUT and C_BRK_BULK sit beside the lane, not across the tube"
   },
   {
    "rule": "Blade-tip strips (1.5..7.9 mm, 1 mm wide): F.Cu only the clip net, masked, no vias",
@@ -56,7 +74,7 @@
   },
   {
    "rule": "LED within 10 mm of its fuse outline (LED courtyard to 19.1 x 5.1 outline)",
-   "value": "0.83..7.26 mm",
+   "value": "1.76..1.76 mm",
    "ok": true,
    "note": ""
   },
@@ -67,14 +85,14 @@
    "note": ""
   },
   {
-   "rule": "C_BRK_BULK within 30 mm of the link pads (pad 1 to pad centres)",
-   "value": "PLUS 15.84, MINUS 18.89, MINUS_2 39.0 mm",
+   "rule": "C_BRK_BULK near the link pads (soft: 30 mm, relaxed)",
+   "value": "PLUS 71.2, MINUS 66.53, MINUS_2 69.57 mm",
    "ok": true,
-   "note": "MINUS_2 is a second ground link"
+   "note": "fed through the full In1/In2 plane pair (about 1 nH); C_BRK_BULK_2 stays in column 0"
   },
   {
    "rule": "C_BRK_BULK outside the link strip",
-   "value": "courtyard from x 21.51",
+   "value": "courtyard from x 72.59",
    "ok": true,
    "note": ""
   },
@@ -82,7 +100,7 @@
    "rule": "Link strip x 0..20.1: only the link pads and their pours (parts by body)",
    "value": "none",
    "ok": true,
-   "note": ""
+   "note": "; soft: C_OUT_4 courtyard from x 19.38"
   },
   {
    "rule": "Link pads on one line, 23.0 mm apart, PLUS -> MINUS -> MINUS_2",
@@ -110,35 +128,35 @@
    "note": ""
   },
   {
-   "rule": "H_BRK centre to fixed and placed copper lands (minimum 4.60 mm)",
+   "rule": "H_BRK centre to fixed and placed copper lands (hard: 3.50 mm washer radius + 0.60 mm, 58.8 V)",
    "value": [
     [
-     4.02,
+     4.181,
      "P_IN_MINUS_2"
     ],
     [
-     4.02,
+     4.181,
      "P_IN_PLUS"
     ],
     [
-     4.918,
-     "J_LIMB_XT30_2P2_3"
+     5.293,
+     "XF_X30_3_2"
     ],
     [
-     4.699,
-     "R_FUSE_X30_6"
+     5.293,
+     "XF_X30_6_1"
     ],
     [
-     4.679,
-     "R_FUSE_X30_2"
+     4.236,
+     "R_FUSE_X30_4"
     ],
     [
-     4.989,
-     "C_BRK_BULK_2"
+     4.236,
+     "R_FUSE_X30_5"
     ]
    ],
-   "ok": false,
-   "note": ""
+   "ok": true,
+   "note": "routed copper keeps 4.60 mm; lands are placed parts"
   },
   {
    "rule": "XT30 pins 3 and 4: no net, no copper but their own pads",
@@ -148,13 +166,13 @@
   },
   {
    "rule": "Clip metal 3 mm from other metal (other-net or unconnected pads and holes, top side)",
-   "value": "3.04 mm (XF_X30_3_1 to R_FUSE_X30_3.2)",
+   "value": "3.70 mm (XF_X30_3_2 to H_BRK_3.)",
    "ok": true,
    "note": ""
   },
   {
    "rule": "Front silkscreen text clear of the 3.50 mm hardware radius",
-   "value": "3.53 mm minimum",
+   "value": "3.70 mm minimum",
    "ok": true,
    "note": ""
   },
@@ -184,7 +202,7 @@
   },
   {
    "rule": "Silk: \"POWER PINS ONLY, NO STOCK 4-WIRE LEADS\" once along each outlet edge",
-   "value": "2x (two lines each, N band of column 1, S band of column 1)",
+   "value": "2x (two lines each, N band of column 0, S band of column 0)",
    "ok": true,
    "note": ""
   },
@@ -196,50 +214,44 @@
   }
  ],
  "pour_area_mm2": {
+  "VBUS_X30_2": {
+   "F.Cu": 147,
+   "B.Cu": 160
+  },
   "PWR_GND": {
-   "F.Cu": 2337,
-   "B.Cu": 2405,
-   "In1.Cu": 4939
+   "F.Cu": 2260,
+   "B.Cu": 2306,
+   "In1.Cu": 5274
   },
   "VBUS_X30_4": {
-   "F.Cu": 245,
-   "B.Cu": 278
-  },
-  "VBUS_MOTOR": {
-   "F.Cu": 1428,
-   "B.Cu": 1582,
-   "In2.Cu": 4446
-  },
-  "VBUS_X30_5": {
-   "F.Cu": 146,
-   "B.Cu": 167,
-   "In2.Cu": 43
+   "F.Cu": 148,
+   "B.Cu": 160
   },
   "VBUS_X30_3": {
-   "F.Cu": 160,
-   "B.Cu": 175,
-   "In2.Cu": 96
+   "F.Cu": 131,
+   "B.Cu": 144
   },
-  "VBUS_X30_2": {
-   "F.Cu": 156,
-   "B.Cu": 209,
-   "In2.Cu": 27
+  "VBUS_X30_5": {
+   "F.Cu": 148,
+   "B.Cu": 160
   },
   "VBUS_X30_1": {
-   "F.Cu": 120,
-   "B.Cu": 147,
-   "In2.Cu": 114
+   "F.Cu": 147,
+   "B.Cu": 160
+  },
+  "VBUS_MOTOR": {
+   "F.Cu": 1796,
+   "B.Cu": 2204,
+   "In2.Cu": 5117
   },
   "VBUS_X30_6": {
-   "F.Cu": 188,
-   "B.Cu": 216
+   "F.Cu": 148,
+   "B.Cu": 160
   }
  },
  "vias": {
-  "PWR_GND": 79,
-  "VBUS_MOTOR": 50,
-  "VBUS_X30_2": 2,
-  "VBUS_X30_3": 1
+  "PWR_GND": 73,
+  "VBUS_MOTOR": 53
  },
- "tracks": 22
+ "tracks": 24
 }

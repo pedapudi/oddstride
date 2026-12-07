@@ -1,9 +1,64 @@
 # breakout6 (six-outlet breakout, D77): copper, DRC, heat
 
-Board 91.0 x 69.0 mm, four layers (JLC04161H-7628, 1.6 mm, 2 oz outer, 1 oz inner), one design fitted twice. Project: tools/out/breakout6. Scripts here: place_breakout.py, build_copper.py, four_layer.py, measure.py, make_specs.py, trunk_section.py; results in four-layer-checks/, post-*.json, renders/. The six-layer board and its results are kept in tools/out/breakout6/superseded/six-layer/ and superseded/six-layer/ here; check/ and the sections below marked six-layer describe that board.
-State on 2026-12-05. KiCad DRC with schematic parity reports zero errors, unconnected items and parity issues.
+Board 95.95 x 67.0 mm (outline x 0..95.95, y 1..68), four layers (JLC04161H-7628, 1.6 mm, 2 oz outer, 1 oz inner), one design fitted twice. Project: tools/out/breakout6. State on 2026-12-06: KiCad DRC with schematic parity reports 0 errors, 0 unconnected items and 0 parity issues.
 
-For a clean build, run `place_breakout.py`, `gen.py`, `place.py --no-auto`, `build_copper.py` and `fix_silk.py` to get the routed six-layer board, then `four_layer.py <six-layer board>` (from tools/) to write the four-layer board, positions.csv and the manifest stackup. Run KiCad DRC with schematic parity and `measure.py` on the filled board.
+For a clean build, run `build_copper.py` from tools/ with the tool environment (`.venv/bin/python ../layout/breakout6/build_copper.py`). It takes footprints, nets and the stackup from `ref-before-motif/breakout6.kicad_pcb` and regenerates the outline, placement, pours, planes, tracks, vias and legends from `geometry.py` and `place_breakout.py`. Then run KiCad DRC with schematic parity and `measure.py`.
+
+## Outlet-cell layout (2026-12-06)
+
+Owner: "can the fuse be located above the xt30 connector with the LED next to the fuse in a way that the fuse holder doesn't block the LED? can you make that a consistent pattern across the whole PCB?" Every outlet is now one cell, and the south cells are the north cell turned 180 degrees about (c, 34.5). In the north frame, with c the plug column:
+
+- The fuse sits at (c, 18.70), directly inboard of its plug and in line with it. The clip courtyards meet the plug courtyard.
+- The LED stands at (c+10.85, 24.65). This is beyond the outlet end of the 19.1 mm fuse, so the fuse does not hide it from above or from the plug side. Its pads stay 3 mm from the clip pads.
+- C_OUT is at (c+9.30, 29.80), D at (c-7.00, 27.55) and R at (c-8.18, 30.00). All three sit below a 5.15 mm finger lane on the fuse's inboard side.
+- The tick boxes and "LIT = FUSE OPEN" sit in that lane. The diode anode joins the outlet pour through a 1.0 mm pour strip, because the outlet class asks 2.9 mm of any track.
+- C_BRK_BULK takes the column 2 middle at (79.08, 34.5). C_BRK_BULK_2 takes the column 0 middle at (29.18, 34.5).
+- The rating legend stays once, in the column 1 middle.
+
+No parts changed (59 footprints). The previous board is kept in `ref-before-motif/`, with a SHA256 file. Its scripts (`four_layer.py`, `fix_silk.py`, `trunk_section.py`, the old geometry, placement, copper and measure scripts, and ENVELOPE.txt) are in `superseded/pre-motif/`.
+
+The cell cannot fit beside the old holes H5 and H6. Following the owner's decision, the board widened by 4.95 mm, and the hole pattern was redrawn and stays 180-degree symmetric about (47.975, 34.5). See [ENVELOPE.txt](ENVELOPE.txt).
+
+| Hole | New | Old |
+|---|---|---|
+| H1, H2 | (3.50, 18.0), (3.50, 51.0) | (3.70, 18.0), (3.70, 51.0) |
+| H3, H4 | (92.45, 18.0), (92.45, 51.0) | (87.30, 18.0), (87.30, 51.0) |
+| H5, H6 | (36.225, 34.5), (59.725, 34.5) | (47.38, 18.0), (43.62, 51.0) |
+
+The east holes set the width: they must clear the column 2 outlet clip courtyard and keep 3.5 mm to the edge. H1 and H2 are now 11.18 mm from the link pad centres. That leaves 0.68 mm past a 3.5 mm washer radius, so the nylon-washer rule at H_BRK_2 is withdrawn.
+
+Soft rules relaxed (owner, 2026-12-06: "don't be so rigid about made-up rules like the 25mm"):
+- The worst plug-to-hole distance is 27.7 mm against the 25 mm guide.
+- The finger lane is 5.15 mm against the 10 mm guide; a puller needs about 3 mm.
+- C_BRK_BULK is about 67 mm from the link pads against the 30 mm guide. It is fed through the full In1/In2 plane pair, about 1 nH.
+- C_OUT_4's courtyard reaches x 19.38 inside the link strip. The 7.5 mm keep-free round each link pad still holds.
+- The fuses no longer face each other in pairs 15.1 mm apart.
+
+Hard rules hold:
+- Clip metal is at least 3.70 mm from other metal.
+- Routed copper keeps 4.60 mm from every hole.
+- Placed lands keep at least 4.18 mm from hole centres, which is the washer radius plus 0.6 mm or more at 58.8 V.
+- Outer spacing is 0.6 mm.
+- XT30 pins 3 and 4 have only their pads.
+- The blade-tip strips carry only their clip net.
+
+measure.py passes 30 of 30 rows (motif-checks/measure.txt).
+
+The outlet 4 cell closes the link strip's east side on the outer layers. The rail therefore reaches the column 0 middle band through a corridor east of the MINUS land. The corridor keeps 0.6 mm from the land and lies east of the land centre, so the lug and cable, which leave westward, lie over ground.
+
+Heat was modelled with the same post.py and specs as before (motif-checks/), acceptance 20 K:
+
+| Case | Peak rise K | Before | VBUS / GND loss W |
+|---|---|---|---|
+| even30 | 6.75 at (19.5, 42.0) | 5.98 | 0.427 / 0.231 |
+| far30 | 10.06 at (24.0, 45.5) | 11.46 | 0.728 / 0.410 |
+| even50 | 18.74 at (19.5, 42.0) | 16.6 | 1.187 / 0.640 |
+
+The even cases run hotter because all rail current now passes the corridor and In2 near P_IN_PLUS. even50 holds 1.3 K of margin as a steady-state model of a 10-second rating. Without the corridor the figures were 8.54 K (even30) and 11.88 K (far30).
+
+The DRC leaves 12 silk warnings, the same as before, all on the six XT30 body rectangles that overhang the edge by design. Renders are in renders/motif-review/: motif-v1 is the first placement, and motif-v4 is the final top, bottom and iso.
+
+The sections below describe the previous 91.0 mm board (2026-12-05) and are kept for its history.
 
 ## Four-layer stack (2026-12-05)
 
@@ -85,7 +140,7 @@ Owner decision D79: main path 60 A continuous / 100 A for 10 s on the motor boar
 ## Owner items
 1. Check plastic fuse-puller access at outlets 1 and 4 on the first board. Resolved in layout: the minimum clip-to-other-metal gap is now 3.04 mm (target 3.00 mm).
 2. Measure pin and spoke temperatures at 25.7 to 30 A on a first article. The front relief remains part of the current path even with the solid back join. The 15 A model omits heat spreading into the plug and joint.
-3. Assembly rule — **nylon washer, or no washer under the screw head at H_BRK_2**. The hole and positive link pad centres are 11.02 mm apart. Subtracting the 7.00 mm pad radius and 3.50 mm washer radius leaves 0.52 mm, below the 0.60 mm metal-to-live-pad clearance. The comparable H_BRK_1 link land is grounded.
+3. (Withdrawn 2026-12-06: H1/H2 moved, 0.68 mm past the washer.) Assembly rule — nylon washer, or no washer under the screw head at H_BRK_2. The hole and positive link pad centres are 11.02 mm apart. Subtracting the 7.00 mm pad radius and 3.50 mm washer radius leaves 0.52 mm, below the 0.60 mm metal-to-live-pad clearance. The comparable H_BRK_1 link land is grounded.
 
 ## Pre-fab audit: silk legends (2026-12-05)
 
