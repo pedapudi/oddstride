@@ -131,3 +131,51 @@ report found a single 120 × 15 gives 5.5 L/s in its duct; a high-speed 120 × 2
 - Logic board orientation and its sink, the 6.5 offset between the paired breakouts, and PDN2's final
   length (121 costs 15 of roof).
 - Choose a fan option with the owner: belly 120 (deeper) or the two 60s.
+
+## Build and assembly (DFMA review of the studio renders)
+
+The studio renders read every form the same way: a light lid carrying the flat top, a dark lower tub, a dock
+tray under the packs, a centred brow and collar, and a camera nose. Their shoulder extension is symmetric, so
+it shares the crown's head and load path. This review takes the forms as rendered, built on this body
+(`dfma_study.py` → `dfma.json`; sequence sheet `assembly_shoulder.svg`).
+
+Assumed: a 256 × 256 × 256 mm printer bed; metal frame set common to all forms (two end frames, the 1/8 in
+floor sheet that is the belly, the rear deck); printed shells; ISO 4762 M3, M4 for the head.
+
+| | Shoulder extension | Continuous keel | Crowned shoulders | Tube, outer-half tubes |
+|---|---|---|---|---|
+| Split, lid / tub (M) | level, z 56; lid 20 deep, tub 106.5 | sloped plane z 16 to 38; lid 38 to 60 deep | level, z 30; lid 46 deep | z 46.6; tub widest at z 0, below the split |
+| Fans, duct, board mounts | all inside the tub, below the split | split crosses both fans and grilles | split crosses both fans and grilles | inside, but the tub must split |
+| Print support, per side (M, best face) | lid 5.3, tub 5.5 | lid 10.5, tub 5.3 | lid 10.1, tub 4.2 | lid 13; one-piece tub 90 |
+| Undercuts | none; widest line on the split | none | none | one-piece tub traps the tube's inner wall; split into two flanks (each reachable from ±y) |
+| Printed pieces (E) | 6 + belly hatch | 6 + hatch, + logic and PDN2 supports above the rim | as keel | 8 + hatch |
+| Body screws (E) | about 32, 3 variants | about 36–40 | about 36–40 | about 42 |
+| Interior / free volume (M) | 3.50 / 2.02 L | 3.53 / 2.02 L | 3.50 / 2.02 L | 5.16 / 3.62 L |
+| Leg sweep, body (M) | 18.8 (symmetric) | 20.2 | 20.1 | 6.4 |
+
+All pieces fit the 256 bed: lid 230 × 139, tub 238 × 139, dock tray 135 × 200, brow 154 long; the tube
+flanks (242 long) print on end. Pieces: lid, tub, dock tray, brow with collar, nose, rear closure; the
+belly hatch is in the floor sheet.
+
+**Ranking.** 1 shoulder extension, 2 continuous keel, 3 crowned shoulders, 4 tube. The owner's read
+holds, for a reason beyond its flat faces: the level split at z 56 sits above every board mount, both fans
+and the whole sealed air path. The tub is then one carrier that locates the core, PDN2, breakouts, logic
+ledge, fans and filters, and the lid is a 20-deep cover that carries only the tracks. In the crown and keel
+the split crosses both fan grilles, so the duct seals across a joint, and the logic board and PDN2 top
+need supports above the tub rim. Confidence: high that the shoulder beats the crown and keel and that the
+tube is last; low between keel and crown (the keel's flat faces against the crown's level split). The
+tube gives 1.6 L more space (room for 80 mm fans) at the cost of two more pieces, two long joints and 229 mm
+width.
+
+**Usable volume.** The three tray forms leave the same 2.02 L free; the bay ahead of the packs has 0.59 L.
+A 100 × 79 Jetson carrier fits there above the Orange Pi, about 33 under the track bosses (module height
+not checked). It blocks withdrawal of the PDN2 plugs, so it comes out first, or those plugs move to the
+PDN2 top edge.
+
+**Load paths.** Head: brow and collar to the metal front-frame land (4 M4) in every form, ahead of the lid
+edge, so lifting the lid leaves the L2 aligned. T-track: track into the lid, lid to the deck front edge and
+the front-frame land (4 M3). The 20-deep lid is the least stiff of the lids; anyone lifting the robot by a
+track would load it, so tie the track ends to metal (estimate, not calculated). End frames: tied only by
+the floor sheet and the rear deck. Ahead of the deck nothing metal joins the tops of the frames, because
+the PDN2 and logic board rise above the deck plane. This is common to all forms and is the main open
+structural item.
