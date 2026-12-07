@@ -1,8 +1,45 @@
 # Computer power board changes
 
-D81 replaces the isolated supply with a 100 V synchronous buck, an independent high-side overvoltage disconnect and a power-off high-impedance I²C translator. J_LINK retains its existing pinout. Five ground contacts connect the board return to the motor-core star point. AUX_EN enables the buck and the output switch. The MPQ4242B USB-C converters and the downstream branch limiters remain in the design.
+D81 replaces the isolated supply with a 100 V synchronous buck, an independent high-side overvoltage disconnect and a power-off high-impedance I²C translator. J_LINK retained its pinout until D102 (2026-12-06), which replaced it with J_LINK_PWR and J_LINK_SIG. Five ground contacts connect the board return to the motor-core star point. AUX_EN enables the buck and the output switch. The MPQ4242B USB-C converters and the downstream branch limiters remain in the design.
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
+
+## D102 link, and XT60 leaves Tinfox (2026-12-06)
+
+Owner: "sure, switch to XT30 2+2 and JST GH"; and, for the logic feed, "proceed".
+
+The board-to-board link moves from one 16-pin Mini-Fit Jr (DLL-5569-16AW, C22365661) to two plugs, the same parts on both boards, wired pin n to pin n:
+
+| Plug | Pins | Why this order |
+|---|---|---|
+| `J_LINK_PWR` XT30PW(2+2)-M.G.B, C19268030, Extended, 68,250 in stock | 1 VBAT_AUX, 2 ground, 3 and 4 the arm loop out and back | The pin roles are fixed by the part: plus, minus, and two signal contacts beside the minus. A shorted loop pin touches only ground or the other loop pin, which opens the loop (motors off). |
+| `J_LINK_SIG` JST GH 5, SM05B-GHS-TB(LF)(SN), C189896, Extended, 22,541 in stock | 1 AUX_EN, 2 ground, 3 SDA, 4 SCL, 5 +5V_LINK | AUX_EN has only ground beside it: a short there turns the computer supply off (obvious), never on. A short to 5 V or a pulled-up bus line could back-feed SYS_PWR_EN through D_AUX_OFF. +5V_LINK is at the end, beside SCL only; its 100 ohm feed limits that short to 54 mA and stops the bus (obvious, harmless). |
+
+Gender: VBAT_AUX is live whenever the pack is connected, master on or off (LM5050 OFF pin grounded, fuse feed unswitched). The live end would normally take the female, but no right-angle female XT30(2+2) board part is sold, so both boards carry the male (the leg-outlet part). The pins sit inside the XT30 shroud; undo the link with the battery out.
+
+Cable (buy or make): two Amass XT30(2+2)-F.G.B plugs (C19268028), 16 AWG 200 C silicone on pins 1 and 2 (one wire per pole: about 104 C at 27 A, 1.35 x the 20 A F_AUX, by the D45 wire model; 16 AWG is the largest the XT30 cup takes), 24 AWG on pins 3 and 4. GH: a same-direction 5-way GH cable, 30 AWG. Its ground wire parallels the 16 AWG return and takes at most R16/(R16+R_GH) of it: 3.7 % (0.56 A at 15 A) at 30 AWG, against 9 % (1.34 A, over the 1 A GH contact) at 26 AWG.
+
+Soft rules relaxed, with reasons: the D3 2x connector target is not met by one XT30 contact per pole (owner's choice of part); the link plugs keep the LINK service rule (40 mm screw, rarely undone, battery out) instead of the 25 mm XT rule; the GH signal ground is a second board-to-board ground path beside the power return (D81 asks for one), carrying at most 3.7 % of it.
+
+Logic feed: `J_UMBILICAL_PDN_XT60` is now an XT30PW-F (XT30PW-F20.G.Y, C2913282, Extended, 78,363 in stock), the same part as `J_PDN_EXT_XT30`, on the same east edge with the same mating direction. It is rated 15 A against the 10.7 A logic load, which is below the D3 2x target (owner's choice). The reference keeps its XT60 name because `logic/verify.py` looks it up by name. The logic board's mating XT60PW-M is unchanged until the logic agent finishes.
+
+Results: DRC with schematic parity gives 0 errors, 0 unconnected and 0 parity. There are 16 warnings, against 22 before. Post check (`tools/out/pdn2/post.json`):
+- Link to buck: 1.41 mΩ, previously 1.26 mΩ; 13.4 mV at 9.5 A.
+- Buck to link return: 0.22 mΩ, previously 0.14 mΩ.
+- Logic fuse to the XT30 (the 17.5 A strip): 0.620 mΩ, previously 0.635 mΩ; 10.8 mV.
+- No via is over its limit. The copper peak rise is 14.2 K, previously 14.3 K.
+
+Space freed:
+- Link: the courtyards drop from 796.2 to 394.7 mm², freeing 401.5 mm².
+- Logic outlet: 30.6 mm² of courtyard. The 23.5 mm service pitch sets that courtyard, so most of the smaller body's saving stays as hand room.
+
+The link label now reads "LINK PWR  20 A". The longer "LINK TO BOARD 1" text read as "1+" against the plug's pin-1 mark.
+
+Files:
+- Script: `layout/pdn2/link_xt30.py pdn2`.
+- Previous board: `layout/pdn2/ref-before-link/`.
+- Previous sources: `superseded/before-link-xt30/`.
+- Renders: `layout/pdn2/renders/link/`.
 
 ## D81 parts availability before the 240 W revision
 

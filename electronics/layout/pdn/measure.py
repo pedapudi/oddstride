@@ -159,7 +159,7 @@ def paths(b):
         ('BRAKE_DRAIN', 27.3, 'J_BRAKE_DUMP.2 -> D_BRAKE_FREEWHEEL anodes', pads_of(b, 'J_BRAKE_DUMP', ['2']), pads_of(b, 'D_BRAKE_FREEWHEEL', ['1', '3'])),
         ('PWR_GND', 27.3, 'Q_CHOP source -> P_OUT_MINUS (brake return)', pads_of(b, 'Q_CHOP', ['2']), pads_of(b, 'P_OUT_MINUS') + pads_of(b, 'P_OUT_MINUS_2')),
         ('VBAT_PROT', 30, 'R_SHUNT pad 1 -> XF_AUX_1 (link feed)', pads_of(b, 'R_SHUNT', ['1']), pads_of(b, 'XF_AUX_1')),
-        ('VBAT_AUX', 30, 'XF_AUX_2 -> J_LINK VBAT_AUX pins', pads_of(b, 'XF_AUX_2'), pads_of(b, 'J_LINK', ['1', '2', '3', '9', '10'])),
+        ('VBAT_AUX', 30, 'XF_AUX_2 -> J_LINK_PWR VBAT_AUX pin', pads_of(b, 'XF_AUX_2'), pads_of(b, 'J_LINK_PWR', ['1'])),
         *precharge_paths(b),
     ]
 

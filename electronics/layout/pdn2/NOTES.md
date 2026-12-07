@@ -1,12 +1,16 @@
 # Computer power layout
 
+## D102 link and logic XT30 (2026-12-06)
+
+`link_xt30.py pdn2` (and `pdn` for the core) replaces the Mini-Fit link with J_LINK_PWR (XT30(2+2), west edge, face 0.5 mm past the edge) and J_LINK_SIG (GH 5, face 0.6 mm inside the edge, north of it). It also replaces the east-edge XT60PW-F with an XT30PW-F on the same pin row. The script keeps the cut route stubs until the finisher has joined the new pads to them, then removes what is left dangling. It adds a via where a cut inner-layer route used to end on a Mini-Fit pin, and a ground via for any fill island left without one. Results, pinout and cable are in [the change record](../../pdn2/CHANGES.md). Renders: `renders/link/`.
+
 ## Power and interfaces
 
 The board fits a 124 × 76 mm outline (146 × 76 before 2026-12-06; see [Outline shrink](#outline-shrink-2026-12-06)). The power stage occupies the former isolated-supply area. The former USB-C port area holds the 12V EXT XT30PW-F outlet (`ext_outlet.py`); the PD ports moved to the usbpd board. IPC-4761 Type VII filled and capped vias are required at every drill that intersects an SMD land under L1.
 
 Place all surface-mount components on the front. The rear copper openings sit against the dielectric thermal pads. Keep the area beneath the spreader free of components. Expander P3 reads the active-low LTC4368 fault indication. A TMP1075 at 0x4A (U_BUCK_TEMP) on the ground pour north of the buck input bank reports board temperature for fan control; its ALERT is open. [Changes](../../pdn2/CHANGES.md#board-temperature-sensor-for-fan-control-2026-12-05)
 
-The board uses one ground plane system. The five J_LINK returns lead to the motor-core star connection. The two inner ground planes carry returns across the area previously occupied by the isolation keepout. The logic board grounds pin 1 of its telemetry connector locally. The computer power board leaves pin 1 open. Use a three-conductor telemetry cable and the return through the XT60 harness. Connect battery and logic loads to the board at J_LINK and the protected 12 V outlet respectively.
+The board uses one ground plane system. The link returns (D102: J_LINK_PWR pin 2, the power return, and J_LINK_SIG pin 2, the signal ground) lead to the motor-core star connection. The two inner ground planes carry returns across the area previously occupied by the isolation keepout. The logic board grounds pin 1 of its telemetry connector locally. The computer power board leaves pin 1 open. Use a three-conductor telemetry cable and the return through the XT60 harness. Connect battery and logic loads to the board at J_LINK and the protected 12 V outlet respectively.
 
 The LM5146-Q1 drives 100 V MOSFETs at 110 kHz, set by the 90.9 kΩ timing resistor. The Coilcraft SER2918H-682KL supplies 6.8 µH with 2.86 mΩ maximum DCR at room temperature. The 976 Ω current-limit resistor and 5 mΩ Kelvin shunt give a modeled 20.22 A minimum average trip at 30 V and a 45.14 A coincident first-pulse peak using the 25 °C inductance data. Coilcraft gives a typical 45.9 A threshold for 30% inductance loss. Confirm hot saturation and switch-node ringing on the first assembly. An LP2951 derives the external gate-bias rail from the protected 12 V output. The LM5146 starts from its internal regulator. [Controller datasheet](https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf), [Inductor datasheet](https://www.coilcraft.com/getmedia/a2805f49-c9b8-42c0-9939-b2d75eed7288/ser2900.pdf)
 
@@ -20,7 +24,7 @@ The first-order calculation with an 80 V input, 792 µF raw capacitance at initi
 
 ## Motor-core feed requirements
 
-Enable VBAT_AUX after J_LINK is fully mated. Ramp the computer input from zero at no more than **2.0 V/ms**. Hold AUX_EN low throughout the ramp and for at least 1 ms after the rail settles. A 42 V ramp takes at least 21 ms and a 58.8 V ramp takes at least 29.4 ms.
+Enable VBAT_AUX after both link plugs (J_LINK_PWR and J_LINK_SIG) are fully mated. Ramp the computer input from zero at no more than **2.0 V/ms**. Hold AUX_EN low throughout the ramp and for at least 1 ms after the rail settles. A 42 V ramp takes at least 21 ms and a 58.8 V ramp takes at least 29.4 ms.
 
 The computer board presents 253 µF nominal at zero bias and **306 µF maximum**. The model gives **0.612 A** maximum total charging current and **0.528 A** into the 220 µF reservoir. The total input peaks at 58.82 V for a 58.8 V source. The two 220 mΩ resistors are in series with the reservoir and dissipate at most 0.123 W combined during the ramp. [Ramp calculation](../../tools/out/pdn2/ramped/check_ramp.json)
 

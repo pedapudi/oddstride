@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn2.kicad_sch</source>
-    <date>2026-12-05T23:35:14-0800</date>
+    <date>2026-12-06T18:28:02-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -860,19 +860,33 @@
       <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
       <tstamps>119c7e40-3338-5e21-b4f3-0540cc2f8554</tstamps>
     </comp>
-    <comp ref="J_LINK">
-      <value>2x8 latched link to the other power board</value>
-      <footprint>Connector_Molex:Molex_Mini-Fit_Jr_5569-16A2_2x08_P4.20mm_Horizontal</footprint>
+    <comp ref="J_LINK_PWR">
+      <value>XT30PW(2+2)-M link power and arm loop, right angle</value>
+      <footprint>board:XT30PW-2P2-M</footprint>
       <fields>
-        <field name="Footprint">Connector_Molex:Molex_Mini-Fit_Jr_5569-16A2_2x08_P4.20mm_Horizontal</field>
+        <field name="Footprint">board:XT30PW-2P2-M</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="" part="Part_J_LINK" description=""/>
+      <libsource lib="" part="Part_J_LINK_PWR" description=""/>
       <property name="Sheetname" value="Battery buck, overvoltage protection and link"/>
       <property name="Sheetfile" value="sheet_1.kicad_sch"/>
       <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
-      <tstamps>6c141e69-113a-5b5e-9ab1-5dc0358277fc</tstamps>
+      <tstamps>b8901a14-5756-5b3a-986f-8f5144f5165e</tstamps>
+    </comp>
+    <comp ref="J_LINK_SIG">
+      <value>JST GH 5 link signals, right angle</value>
+      <footprint>Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_J_LINK_SIG" description=""/>
+      <property name="Sheetname" value="Battery buck, overvoltage protection and link"/>
+      <property name="Sheetfile" value="sheet_1.kicad_sch"/>
+      <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
+      <tstamps>ce3cbfe8-4447-5efb-b710-0451c44760f7</tstamps>
     </comp>
     <comp ref="J_PDN_TELEM_QWIIC">
       <value>JST GH 4</value>
@@ -889,10 +903,10 @@
       <tstamps>04910526-ce21-50cd-b6f3-e99397a9449c</tstamps>
     </comp>
     <comp ref="J_UMBILICAL_PDN_XT60">
-      <value>XT60PW-F 12 V to logic, right angle</value>
-      <footprint>board:XT60PW-F</footprint>
+      <value>XT30PW-F 12 V to logic, right angle</value>
+      <footprint>board:XT30PW-F</footprint>
       <fields>
-        <field name="Footprint">board:XT60PW-F</field>
+        <field name="Footprint">board:XT30PW-F</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -3598,32 +3612,36 @@
         <pin num="" name="mechanical" type="no_connect"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_J_LINK">
+    <libpart lib="" part="Part_J_LINK_PWR">
       <fields>
-        <field name="Reference">J_LINK</field>
-        <field name="Value">2x8 latched link to the other power board</field>
-        <field name="Footprint">Connector_Molex:Molex_Mini-Fit_Jr_5569-16A2_2x08_P4.20mm_Horizontal</field>
+        <field name="Reference">J_LINK_PWR</field>
+        <field name="Value">XT30PW(2+2)-M link power and arm loop, right angle</field>
+        <field name="Footprint">board:XT30PW-2P2-M</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
-        <pin num="" name="hole" type="no_connect"/>
         <pin num="1" name="VBAT" type="passive"/>
-        <pin num="2" name="VBAT" type="passive"/>
-        <pin num="3" name="VBAT" type="passive"/>
-        <pin num="4" name="GND" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="LOOP_B" type="passive"/>
+        <pin num="4" name="LOOP_A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_J_LINK_SIG">
+      <fields>
+        <field name="Reference">J_LINK_SIG</field>
+        <field name="Value">JST GH 5 link signals, right angle</field>
+        <field name="Footprint">Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="AUX_EN" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="SDA" type="passive"/>
+        <pin num="4" name="SCL" type="passive"/>
         <pin num="5" name="5V" type="passive"/>
-        <pin num="6" name="SDA" type="passive"/>
-        <pin num="7" name="GND" type="passive"/>
-        <pin num="8" name="LOOP_B" type="passive"/>
-        <pin num="9" name="VBAT" type="passive"/>
-        <pin num="10" name="VBAT" type="passive"/>
-        <pin num="11" name="GND" type="passive"/>
-        <pin num="12" name="GND" type="passive"/>
-        <pin num="13" name="SCL" type="passive"/>
-        <pin num="14" name="AUX_EN" type="passive"/>
-        <pin num="15" name="GND" type="passive"/>
-        <pin num="16" name="LOOP_A" type="passive"/>
+        <pin num="MP" name="mount" type="no_connect"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_J_PDN_EXT_XT30">
@@ -3691,15 +3709,15 @@
     <libpart lib="" part="Part_J_UMBILICAL_PDN_XT60">
       <fields>
         <field name="Reference">J_UMBILICAL_PDN_XT60</field>
-        <field name="Value">XT60PW-F 12 V to logic, right angle</field>
-        <field name="Footprint">board:XT60PW-F</field>
+        <field name="Value">XT30PW-F 12 V to logic, right angle</field>
+        <field name="Footprint">board:XT30PW-F</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
         <pin num="1" name="+" type="passive"/>
         <pin num="2" name="-" type="passive"/>
-        <pin num="MP" name="tab" type="no_connect"/>
+        <pin num="MP" name="peg" type="no_connect"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_LED_12V">
@@ -5244,7 +5262,7 @@
     </net>
     <net code="2" name="+5V_LINK" class="Default">
       <node ref="C_LINK_5V" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="J_LINK" pin="5" pinfunction="5V" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="5" pinfunction="5V" pintype="passive"/>
       <node ref="R_PROT_FEED" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_LINK_I2C" pin="5" pinfunction="EN" pintype="passive"/>
       <node ref="U_LINK_I2C" pin="8" pinfunction="VCCB" pintype="passive"/>
@@ -5291,7 +5309,7 @@
       <node ref="U_USBC_EFUSE" pin="5" pinfunction="IN" pintype="passive"/>
     </net>
     <net code="6" name="AUX_EN" class="Default">
-      <node ref="J_LINK" pin="14" pinfunction="AUX_EN" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="1" pinfunction="AUX_EN" pintype="passive"/>
       <node ref="R_BUCK_EN" pin="1" pinfunction="1" pintype="passive"/>
     </net>
     <net code="7" name="BRAKE_REF" class="Default">
@@ -5590,11 +5608,8 @@
       <node ref="C_USB_IOX" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="D_EXT_CLAMP" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="D_LOGIC_OUT" pin="2" pinfunction="A" pintype="passive"/>
-      <node ref="J_LINK" pin="11" pinfunction="GND" pintype="passive"/>
-      <node ref="J_LINK" pin="12" pinfunction="GND" pintype="passive"/>
-      <node ref="J_LINK" pin="15" pinfunction="GND" pintype="passive"/>
-      <node ref="J_LINK" pin="4" pinfunction="GND" pintype="passive"/>
-      <node ref="J_LINK" pin="7" pinfunction="GND" pintype="passive"/>
+      <node ref="J_LINK_PWR" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="J_PDN_EXT_XT30" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="J_PDN_NOCTUA_FAN_1" pin="1" pinfunction="GND" pintype="passive"/>
       <node ref="J_PDN_NOCTUA_FAN_2" pin="1" pinfunction="GND" pintype="passive"/>
@@ -5681,8 +5696,8 @@
       <node ref="R_LED_12V" pin="2" pinfunction="2" pintype="passive"/>
     </net>
     <net code="53" name="LINK_LOOP" class="Default">
-      <node ref="J_LINK" pin="16" pinfunction="LOOP_A" pintype="passive"/>
-      <node ref="J_LINK" pin="8" pinfunction="LOOP_B" pintype="passive"/>
+      <node ref="J_LINK_PWR" pin="3" pinfunction="LOOP_B" pintype="passive"/>
+      <node ref="J_LINK_PWR" pin="4" pinfunction="LOOP_A" pintype="passive"/>
     </net>
     <net code="54" name="LOGIC_DVDT" class="Default">
       <node ref="C_LOGIC_DVDT" pin="1" pinfunction="1" pintype="passive"/>
@@ -5777,11 +5792,11 @@
       <node ref="U_USB_IOX" pin="15" pinfunction="SDA" pintype="passive"/>
     </net>
     <net code="72" name="PDN_PRI_I2C_SCL" class="Default">
-      <node ref="J_LINK" pin="13" pinfunction="SCL" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="U_LINK_I2C" pin="7" pinfunction="SCLB" pintype="passive"/>
     </net>
     <net code="73" name="PDN_PRI_I2C_SDA" class="Default">
-      <node ref="J_LINK" pin="6" pinfunction="SDA" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="U_LINK_I2C" pin="6" pinfunction="SDAB" pintype="passive"/>
     </net>
     <net code="74" name="PROT_5V" class="Default">
@@ -5878,11 +5893,7 @@
       <node ref="C_BUCK_IN" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="D_BUCK_VIN" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="D_RAW_CLAMP" pin="2" pinfunction="K" pintype="passive"/>
-      <node ref="J_LINK" pin="1" pinfunction="VBAT" pintype="passive"/>
-      <node ref="J_LINK" pin="10" pinfunction="VBAT" pintype="passive"/>
-      <node ref="J_LINK" pin="2" pinfunction="VBAT" pintype="passive"/>
-      <node ref="J_LINK" pin="3" pinfunction="VBAT" pintype="passive"/>
-      <node ref="J_LINK" pin="9" pinfunction="VBAT" pintype="passive"/>
+      <node ref="J_LINK_PWR" pin="1" pinfunction="VBAT" pintype="passive"/>
       <node ref="Q_BUCK_HS" pin="5" pinfunction="D" pintype="passive"/>
       <node ref="R_BRAKE_T" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_VBAT_UV_T" pin="1" pinfunction="1" pintype="passive"/>
@@ -5926,8 +5937,8 @@
     <net code="98" name="unconnected-(H_THERM_4-mechanical-Pad)" class="Default">
       <node ref="H_THERM_4" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="99" name="unconnected-(J_LINK-hole-Pad)" class="Default">
-      <node ref="J_LINK" pin="" pinfunction="hole" pintype="no_connect"/>
+    <net code="99" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
+      <node ref="J_LINK_SIG" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
     <net code="100" name="unconnected-(J_PDN_EXT_XT30-peg-PadMP)" class="Default">
       <node ref="J_PDN_EXT_XT30" pin="MP" pinfunction="peg" pintype="no_connect"/>
@@ -5944,8 +5955,8 @@
     <net code="104" name="unconnected-(J_PDN_TELEM_QWIIC-PadMP)" class="Default">
       <node ref="J_PDN_TELEM_QWIIC" pin="MP" pinfunction="MP" pintype="no_connect"/>
     </net>
-    <net code="105" name="unconnected-(J_UMBILICAL_PDN_XT60-tab-PadMP)" class="Default">
-      <node ref="J_UMBILICAL_PDN_XT60" pin="MP" pinfunction="tab" pintype="no_connect"/>
+    <net code="105" name="unconnected-(J_UMBILICAL_PDN_XT60-peg-PadMP)" class="Default">
+      <node ref="J_UMBILICAL_PDN_XT60" pin="MP" pinfunction="peg" pintype="no_connect"/>
     </net>
     <net code="106" name="unconnected-(L_BUCK-Mounting-Pad3)" class="Default">
       <node ref="L_BUCK" pin="3" pinfunction="Mounting" pintype="no_connect"/>

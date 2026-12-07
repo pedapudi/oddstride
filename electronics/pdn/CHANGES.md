@@ -2,6 +2,25 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## D102 link: XT30(2+2) and JST GH replace the Mini-Fit (2026-12-06)
+
+Owner: "sure, switch to XT30 2+2 and JST GH."
+
+The board-to-board link moves from one 16-pin Mini-Fit Jr (DLL-5569-16AW, C22365661) to two plugs, the same parts on both boards, wired pin n to pin n:
+
+| Plug | Pins | Why this order |
+|---|---|---|
+| `J_LINK_PWR` XT30PW(2+2)-M.G.B, C19268030, Extended, 68,250 in stock | 1 VBAT_AUX, 2 ground, 3 and 4 the arm loop out and back | The pin roles are fixed by the part: plus, minus, and two signal contacts beside the minus. A shorted loop pin touches only ground or the other loop pin, which opens the loop (motors off). |
+| `J_LINK_SIG` JST GH 5, SM05B-GHS-TB(LF)(SN), C189896, Extended, 22,541 in stock | 1 AUX_EN, 2 ground, 3 SDA, 4 SCL, 5 +5V_LINK | AUX_EN has only ground beside it: a short there turns the computer supply off (obvious), never on. A short to 5 V or a pulled-up bus line could back-feed SYS_PWR_EN through D_AUX_OFF. +5V_LINK is at the end, beside SCL only; its 100 ohm feed limits that short to 54 mA and stops the bus (obvious, harmless). |
+
+Gender: VBAT_AUX is live whenever the pack is connected, master on or off (LM5050 OFF pin grounded, fuse feed unswitched). The live end would normally take the female, but no right-angle female XT30(2+2) board part is sold, so both boards carry the male (the leg-outlet part). The pins sit inside the XT30 shroud; undo the link with the battery out.
+
+Cable (buy or make): two Amass XT30(2+2)-F.G.B plugs (C19268028), 16 AWG 200 C silicone on pins 1 and 2 (one wire per pole: about 104 C at 27 A, 1.35 x the 20 A F_AUX, by the D45 wire model; 16 AWG is the largest the XT30 cup takes), 24 AWG on pins 3 and 4. GH: a same-direction 5-way GH cable, 30 AWG. Its ground wire parallels the 16 AWG return and takes at most R16/(R16+R_GH) of it: 3.7 % (0.56 A at 15 A) at 30 AWG, against 9 % (1.34 A, over the 1 A GH contact) at 26 AWG.
+
+Soft rules relaxed, with reasons: the D3 2x connector target is not met by one XT30 contact per pole (owner's choice of part); the link plugs keep the LINK service rule (40 mm screw, rarely undone, battery out) instead of the 25 mm XT rule; the GH signal ground is a second board-to-board ground path beside the power return (D81 asks for one), carrying at most 3.7 % of it.
+
+Layout: both plugs sit in the Mini-Fit's space on the east edge (XT30 face 0.5 mm past the edge as on breakout6, GH face 0.6 mm inside it). The link courtyards drop from 796.2 to 394.7 mm², freeing 401.5 mm². The VBAT_AUX pour from XF_AUX_2 now ends at J_LINK_PWR pin 1: `measure.py` gives 11.2 mm equivalent against 10.7 mm needed (13.8 mm before). The `star_offset.py` link ground offset at 60 A is 52.69–52.81 mV, previously 52.52–52.61 mV. DRC with schematic parity: 0 errors, 0 unconnected, 0 parity. There are 24 warnings, against 23 before; the new one is the XT30 silk outline clipped by the edge it overhangs. Script: `layout/pdn2/link_xt30.py pdn`. Previous board: `layout/pdn/ref-before-link/`. Previous sources: `superseded/before-link-xt30/`. Renders: `layout/pdn/renders/link/`.
+
 ## Rear XT30_6 finger room in the Tinfox two-deck layout: candidate held (2026-12-06)
 
 **Not applied. The board file is unchanged.** The Tinfox two-deck layout puts the core and the rear breakout face down, side by side, 3 mm apart. C_BRAKE_BULK_1 and _2 leave 6.86 mm of finger room beside breakout plug XT30_6, from 9.75 to 23.75 mm along its pull path; D40 needs 10 mm. Moving both capacitors 3.2 mm toward the board centre (KiCad +y) gives 10.06 mm. The same arrangement would help any robot that mounts the core and breakout this way. The candidate is `tools/out/pdn/.work/xt30-6-brake-west/`, built by `layout/pdn/move_brake_west.py`:
@@ -1311,16 +1330,17 @@ When split, both boards together had 280 fitted parts, 44 Extended, 40 Basic and
 
 **Moved:** the capacitor C_PE_YCAP stays on board 1 (its two ends, motor ground and the heatsink holes, are here). The two test pads for 12 V and logic ground moved to board 2. The on/off signal starts here, so board 2 cannot turn itself on.
 
-**The link** is one 16-pin latched plug on each board (DLL-5569-16AW) and one straight cable. Pin n goes to pin n.
+**The link** (D102, 2026-12-06; it was one 16-pin Mini-Fit Jr plug, DLL-5569-16AW, until then): two plugs on each board, the same parts on both, and two straight cables. Pin n goes to pin n on each cable.
 
-| Pins | Net | Notes |
-|---|---|---|
-| 1, 2, 3, 9, 10 | VBAT_AUX | five contacts, 18 AWG, after the 20 A fuse F_AUX (in clips) on this board |
-| 4, 7, 11, 12, 15 | PWR_GND | five contacts, 18 AWG |
-| 5 | +5V_LINK | through four 100 ohm resistors, 100 ohm in all |
-| 6, 13 | SDA, SCL | 24 AWG |
-| 14 | AUX_EN | turns the 12 V supply on when high (it drives a transistor on board 2) |
-| 8, 16 | arm loop out and back | joined together on board 2 |
+| Plug | Pin | Net | Notes |
+|---|---|---|---|
+| J_LINK_PWR, XT30PW(2+2)-M | 1 | VBAT_AUX | one contact, 16 AWG, after the 20 A fuse F_AUX (in clips) on this board |
+| | 2 | PWR_GND | one contact, 16 AWG; the computer power return |
+| | 3, 4 | arm loop out and back | 24 AWG; joined together on board 2 |
+| J_LINK_SIG, JST GH 5 (SM05B-GHS-TB) | 1 | AUX_EN | turns the 12 V supply on when high (it drives a transistor on board 2); only ground beside it |
+| | 2 | PWR_GND | signal ground for the I2C and AUX_EN |
+| | 3, 4 | SDA, SCL | the GH cable is 30 AWG: its ground wire parallels the 16 AWG return and takes at most 3.7 % of it (9 % with 26 AWG, over the 1 A GH contact at 15 A) |
+| | 5 | +5V_LINK | through four 100 ohm resistors, 100 ohm in all; beside SCL only |
 
 **What a fault does**
 
@@ -1328,7 +1348,7 @@ When split, both boards together had 280 fitted parts, 44 Extended, 40 Basic and
 - 5 V wire shorted to ground: 54 mA, 0.07 W in each resistor (limit 0.1 W). The motor-side 5 V stays up.
 - Battery wire shorted to ground: F_AUX blows. The 5 V rail then dies. **The first simulation of this found a real fault: the LM393 chips go dead and "motors on" stayed high.** Three parts (Q_V5_OK, Q_V5_KILL, R_V5_KILL) now pull it low. They add to the part count because the fault is proven.
 - No contact with a battery wire next to a signal: the checks refuse it.
-- The two ends use the same plug, so a cable swapped end for end is still correct. Do not use XT60 or XT30 here: the robot already has them on other cables.
+- The two ends use the same plug, so a cable swapped end for end is still correct. (D27 kept XT60 and XT30 off this link because the robot has them on other cables. D102 uses the XT30(2+2) anyway, by owner decision, so a leg cable and the link power cable now fit each other's plugs. Power and ground keep their pins either way (pin 1 plus, pin 2 minus on every 2+2 in the robot), so no mix-up reverses the battery. What a mix-up does: a leg cable on the core's link plug feeds that motor from the 20 A link fuse and puts the arm-loop wires on its CAN pins; the link cable on a leg outlet back-feeds board 2 from the armed motor rail through that outlet's fuse (the outlet's pins 3 and 4 are not connected, D74, so nothing else joins). Both boards label the link plug; cable labels are an open item.)
 
 **New in the checks:** `cross_check.py` reads both boards. 23 broken copies, and the 29 older faults, are all caught; an unchanged copy passes.
 

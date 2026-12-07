@@ -25,7 +25,7 @@ Small capacitors only set the ramp time: a soft-start capacitor on a buck conver
 
 | Step | Board | Stage | How the ramp is made | Value |
 |---|---|---|---|---|
-| 1 | Motor core | Battery protection and the computer-power feed (VBAT_AUX) | Diode FETs and a 20 A fuse feed J_LINK, with AUX_EN controlling the 12 V stage on pdn2 | VBAT_AUX is live whenever the pack is connected. A starting button press latches AUX_EN on. |
+| 1 | Motor core | Battery protection and the computer-power feed (VBAT_AUX) | Diode FETs and a 20 A fuse feed the link power plug J_LINK_PWR; AUX_EN, on the link signal plug J_LINK_SIG, controls the 12 V stage on pdn2 | VBAT_AUX is live whenever the pack is connected, master on or off: the LM5050 ideal diode has its OFF pin grounded and nothing switches the fuse feed. A starting button press latches AUX_EN on. |
 | 2 | Computer power | 12 V buck (LM5146) | The 100 nF soft-start capacitor limits the raw 12 V rise. | 8.0 ms nominal, 4.95–12.25 ms calculated. Up to 2.80 A charges the raw capacitors. |
 | 3 | Computer power | 12 V output switch (LTC4368) and the branch eFuses | The gate capacitor limits the main rail. The fans and logic stage wait at least 148 ms from the start of the rail rise. Each eFuse has a slew capacitor. | Maximum capacitor current is 2.15 A at the main switch, 55 mA per fan, 73 mA at the logic eFuse and 33 mA at the USB-C eFuse. The logic-board Orin eFuse charges its 1,000 µF design load at up to 2.26 A. |
 | 4 | Logic | Both 5 V bucks, three USB-C eFuses and Orin eFuse | 100 nF buck SS, 10 nF USB DVDT, 3.3 nF Orin DVDT | 10 ms and 0.109/0.122 A nominal into the fitted buck rails. Each USB port draws 2 mA into its fitted 10 µF plus 0.20 mA per µF attached. Orin draws about 1.0 A into the 1,000 µF design load. |
@@ -33,13 +33,13 @@ Small capacitors only set the ramp time: a soft-start capacitor on a buck conver
 
 The motor rail charges last, and only when the robot is armed, so the computers are up before any actuator has power.
 
-**Open interface.** Mate J_LINK before connecting the battery, as required by the fitted fuse-only feed. A high-side switch trial gives 0.94 V/ms nominal and at most 1.57 V/ms. The computer board's fitted input is 253.1 µF nominal and 305.9 µF maximum, giving 0.481 A peak during a controlled start. The two existing loop contacts can close before the feed contacts seat. A pause during insertion can therefore leave the computer board facing a live feed when a power contact closes. The trial is unfitted. [Computer power input requirements](layout/pdn2/NOTES.md#motor-core-feed-requirements) · [Trial and mating analysis](layout/pdn/NOTES.md#computer-feed-ramp-trial)
+**Open interface.** Mate both link plugs (J_LINK_PWR and J_LINK_SIG) before connecting the battery, as required by the fitted fuse-only feed. A high-side switch trial gives 0.94 V/ms nominal and at most 1.57 V/ms. The computer board's fitted input is 253.1 µF nominal and 305.9 µF maximum, giving 0.481 A peak during a controlled start. On the XT30(2+2) the loop contacts and the feed contacts mate in the same push, and the maker gives no mating order, so a live feed contact can still close after the loop during a slow insertion. The trial is unfitted. [Computer power input requirements](layout/pdn2/NOTES.md#motor-core-feed-requirements) · [Trial and mating analysis](layout/pdn/NOTES.md#computer-feed-ramp-trial)
 
 **Open item (bench):** RobStride does not publish the actuators' input capacitance. The motor-rail ramp is designed for a stated upper bound; measure the real value on the bench.
 
 ## Power button and shutdown (D91)
 
-The external button closes J_MASTER_PWR_SCREW pin 2 to ground on pin 1. The motor-core latch drives SYS_PWR_EN, which enables the motor hot-swap controller and sends AUX_EN to the computer board. Its 12 V converter switches the computer power. Disconnect the battery before servicing J_LINK because its fused VBAT_AUX contacts stay live. [D89 and D91](DECISIONS.md)
+The external button closes J_MASTER_PWR_SCREW pin 2 to ground on pin 1. The motor-core latch drives SYS_PWR_EN, which enables the motor hot-swap controller and sends AUX_EN to the computer board. Its 12 V converter switches the computer power. Disconnect the battery before servicing the link because the fused VBAT_AUX contact of J_LINK_PWR stays live. Both boards carry the male XT30(2+2) (no right-angle female 2+2 board part is sold), so the core's live pin is exposed when its cable end is off; its pins sit inside the XT30 shroud. [D89 and D91](DECISIONS.md)
 
 | Event | Fitted behavior |
 |---|---|
@@ -48,7 +48,7 @@ The external button closes J_MASTER_PWR_SCREW pin 2 to ground on pin 1. The moto
 | Supervisor completes shutdown | Command zero motor current over the four limb buses, assert P0 to disarm, shed USB charging at 0x20 P2 and stop the heartbeat. Request Orange Pi shutdown over USB CDC and installed Jetson shutdown over local Wi-Fi. After acknowledgment and DONE low, assert 0x21 P4 to clear the latch. |
 | Hold the button continuously | The hardware opens the motor hot-swap and releases AUX_EN after 5.73 s nominal, calculated 4.122–7.945 s over −40 to 85 °C. With software stopped, a short press leaves power on and a long press still turns it off. Release and press again to restart. |
 | Service switch in LOCK | The switch grounds SYS_PWR_EN and overrides the latch and button. Return to RUN with the button released, then press to start. |
-| E-stop or J_LINK removal | The arm loop opens the motor hot-swap immediately. Removing the cable also disconnects computer power and I²C. |
+| E-stop or removal of the link power plug J_LINK_PWR | The arm loop runs through the XT30(2+2) signal pins, so pulling that plug opens the motor hot-swap immediately and also disconnects computer power. Pulling only the GH signal plug J_LINK_SIG drops AUX_EN (pdn2's 12 V turns off) and the I²C bus, but leaves the arm loop closed. The motor rail stays armed with the supervisor unpowered; the motors' own CAN timeout (a firmware setting, not checked here) and the e-stop are then the only stops. |
 
 The 42 V motor-core standby budget is 4.592 mA. The latch starts from the existing clamped MASTER_SRC node. Its comparator and reset switch use switched 5 V. Hot and cold timing, leakage and button bounce still require a bench check. [Fitted circuit, stock and test results](layout/pdn/report-4.md#d91-fitted-power-button)
 

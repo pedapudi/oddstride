@@ -1,0 +1,182 @@
+ref,value,mpn,lcsc,footprint,subsystem,populate,class,notes
+C_LINK_5V,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,
+C_LINK_3V3,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,
+C_BUCK_IN,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,POWER,1,Extended,Input reservoir behind 0.44 ohm damping.
+C_12V_1,22uF 25V X5R,CL31A226KAHNNNE,C12891,Capacitor_SMD:C_1206_3216Metric,POWER,1,Basic,
+C_12V_2,22uF 25V X5R,CL31A226KAHNNNE,C12891,Capacitor_SMD:C_1206_3216Metric,POWER,1,Basic,
+C_12V_B,220uF 35V polymer,MA35V220M8X9,C46550469,board:CP_D8_H9,POWER,1,Extended,
+C_12V_C,220uF 35V polymer,MA35V220M8X9,C46550469,board:CP_D8_H9,POWER,1,Extended,
+C_12V_D,220uF 35V polymer,MA35V220M8X9,C46550469,board:CP_D8_H9,POWER,1,Extended,
+U_FAN_EFUSE_1,TPS259470A eFuse,TPS259470ARPWR,C3662799,board:VQFN-HR-10_RPW0010A_2x2mm,FANS,1,Extended,"One eFuse per fan header. AUXOFF, FLT and ITIMER open."
+R_FAN_ILM_1,1.2kohm 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+C_FAN_1,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,FANS,1,Basic,
+U_FAN_EFUSE_2,TPS259470A eFuse,TPS259470ARPWR,C3662799,board:VQFN-HR-10_RPW0010A_2x2mm,FANS,1,Extended,"One eFuse per fan header. AUXOFF, FLT and ITIMER open."
+R_FAN_ILM_2,1.2kohm 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+C_FAN_2,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,FANS,1,Basic,
+R_FAN_EN_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_EN_B,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+U_PDN_FAN_CTRL,MAX31790 6-fan chip (2 used),MAX31790ATI+T,C570996,board:QFN-28-1EP_4x4mm_P0.4mm_MAX31790,FANS,1,Extended,"address 0x2E (ADD1 at 3.3 V, ADD0 at SDA); not inverted; starts at 100 % and 25 kHz; full speed after 30 s without I2C"
+C_EMC2302_DEC,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,FANS,1,Basic,
+R_FAN_TACH_PU_1,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_B_1,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_BPD_1,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+Q_FAN_1,MMBT5551 NPN,MMBT5551(RANGE:200-300),C2145,Package_TO_SOT_SMD:SOT-23,FANS,1,Basic,open-collector PWM; off means full speed
+R_FAN_PU_1,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+Q_FAN_I_1,MMBT5551 NPN,MMBT5551(RANGE:200-300),C2145,Package_TO_SOT_SMD:SOT-23,FANS,1,Basic,turns Q_FAN_1 the right way round: pin high or chip off means full speed
+Q_FAN_T_1,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,FANS,1,Preferred,"keeps the speed signal under the fan chip supply, on or off"
+R_FAN_PU_2,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+Q_FAN_I_2,MMBT5551 NPN,MMBT5551(RANGE:200-300),C2145,Package_TO_SOT_SMD:SOT-23,FANS,1,Basic,turns Q_FAN_2 the right way round: pin high or chip off means full speed
+Q_FAN_T_2,BSS138,BSS138,C7420339,Package_TO_SOT_SMD:SOT-23,FANS,1,Preferred,"keeps the speed signal under the fan chip supply, on or off"
+J_PDN_NOCTUA_FAN_1,4-pin fan header,470531000,C240840,board:FanPinHeader_1x04_P2.54mm_Vertical,FANS,1,Extended,2 A continuous for daisy-chained fans
+R_FAN_TACH_PU_2,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_B_2,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_BPD_2,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+Q_FAN_2,MMBT5551 NPN,MMBT5551(RANGE:200-300),C2145,Package_TO_SOT_SMD:SOT-23,FANS,1,Basic,open-collector PWM; off means full speed
+J_PDN_NOCTUA_FAN_2,4-pin fan header,470531000,C240840,board:FanPinHeader_1x04_P2.54mm_Vertical,FANS,1,Extended,2 A continuous for daisy-chained fans
+J_PDN_TELEM_QWIIC,JST GH 4,BM04B-GHS-TBT(LF)(SN),C161692,Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,POWER,1,Extended,
+J_UMBILICAL_PDN_XT60,"XT60PW-F 12 V to logic, right angle",XT60PW-F,C428722,board:XT60PW-F,POWER,1,Extended,any brand with the same shape; the Amass part is the reference (D46)
+U_USBC_EFUSE,TPS25970A eFuse,TPS25970ARPWR,C5219036,board:VQFN-HR-10_RPW0010A_2x2mm,EXT12,1,Extended,"12V EXT outlet limit 4.34-5.17 A (active current limit, auto-retry); pin 3 may float; FLT, ITIMER open"
+R_USBC_ILM,1.2kohm 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,EXT12,1,Basic,TPS2597 eq. 7: 5747/1200 = 4.79 A nominal; 4.34-5.17 A with the 1.65k corners and 1 %; top <= 20 - 14.65 = 5.35 A
+C_USBC_DVDT,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,EXT12,1,Basic,
+R_USBC_EN_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,EXT12,1,Basic,
+R_USBC_EN_B,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,EXT12,1,Basic,
+TP_12V_LOGIC,test pad,,,TestPoint:TestPoint_Pad_D1.5mm,POWER,0,none,
+TP_GND,test pad,,,TestPoint:TestPoint_Pad_D1.5mm,POWER,0,none,
+J_LINK,2x8 latched link to the other power board,DLL-5569-16AW,C22365661,Connector_Molex:Molex_Mini-Fit_Jr_5569-16A2_2x08_P4.20mm_Horizontal,POWER,1,Extended,"same plug on both boards; straight cable, pin n to pin n; 16 AWG 200 C silicone (contact Molex 39-00-0077 type) on VBAT and GND pins, 24 AWG on the rest; substitute Molex 39301160"
+H_MOUNT_1,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"board mounting, unplated"
+H_MOUNT_2,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"board mounting, unplated"
+H_MOUNT_3,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"board mounting, unplated"
+H_MOUNT_4,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"board mounting, unplated"
+R_FAN_ILM_B_1,220ohm 1%,0603WAF2200T5E,C22962,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+R_FAN_ILM_B_2,220ohm 1%,0603WAF2200T5E,C22962,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,
+U_USB_IOX,TCA9534 I2C 8-bit,TCA9534PWR,C783615,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,EXT12,1,Extended,"Address 0x20. P2 12V EXT off request, P3 LTC4368 fault input. P0, P1 and P4-P7 are unused: firmware drives them as outputs, low."
+C_USB_IOX,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,EXT12,1,Basic,
+U_LOGIC_EFUSE,"TPS259827O electronic fuse, 13.8 to 17.5 A, retries",TPS259827ONRGER,C2155761,board:VQFN-24_RGE0024M,POWER,1,Extended,
+R_LOGIC_ILM,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_LOGIC_ILM_B,1.2kohm 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,in parallel: 92.3 ohm
+C_LOGIC_DVDT,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,Sets output voltage rise during startup
+C_LOGIC_RTRY,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,retry after about 0.4 s
+D_LOGIC_OUT,SS210 100V 2A,SS210,C14996,Diode_SMD:D_SMA,POWER,1,Basic,holds the outlet above ground when the cable current is cut
+U_USB_CUT,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,EXT12,1,Extended,Compare total current and the first over-temperature threshold; sheds the 12V EXT outlet
+U_CUT_REF,LM4040A 2.5V 0.1%,LM4040AIM3X-2.5/NOPB,C111866,Package_TO_SOT_SMD:SOT-23,EXT12,1,Extended,
+R_CUT_REF,1.2kohm 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,EXT12,1,Basic,References and open-collector pull-ups are powered before the buck starts
+R_IMON_S,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,EXT12,1,Basic,Isolates the current monitor from the 470 pF filter
+C_IMON,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,EXT12,1,Basic,4.7 us
+C_USB_CUT,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,EXT12,1,Basic,
+H_MOUNT_5,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"beside the USB-C and XT60 plugs, unplated"
+H_MOUNT_6,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MOUNT,0,none,"beside the USB-C and XT60 plugs, unplated"
+C_USBC_EN,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,EXT12,1,Basic,"The outlet comes back slowly, so it cannot flutter at the cut"
+R_LED_12V,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+LED_12V,Red LED,KT-0603R,C2286,LED_SMD:LED_0603_1608Metric,POWER,1,Basic,label 12 V
+U_LINK_I2C,TCA9517DR,TCA9517DR,C182421,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,POWER,1,Extended,A side faces the 3.3 V supervisor. B side faces the 5 V link.
+U_BUCK,LM5146QRGYRQ1 100V synchronous buck,LM5146QRGYRQ1,C1850329,board:VQFN-20_RGY0020G,POWER,1,Extended,
+R_BUCK_EN,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_BUCK_EN_PD,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_BUCK_RT,90.9kohm 1%,RC0603FR-0790K9L,C185305,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+C_BUCK_SS,100nF 50V,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,
+R_BUCK_FB_T,28kohm 0.1%,RT0603BRD0728KL,C705756,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BUCK_FB_B,2kohm 0.1%,RP0603BRD072KL,C6277173,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BUCK_COMP,1.2kohm 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+C_BUCK_COMP_Z,220nF 25V X7R,CL10B224KA8NNNC,C21120,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,
+C_BUCK_COMP_P,1.2nF 50V C0G,GRM1885C1H122JA01D,C97876,Capacitor_SMD:C_0603_1608Metric,POWER,1,Extended,
+R_BUCK_FF,220ohm 1%,0603WAF2200T5E,C22962,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+C_BUCK_FF,8.2nF 50V C0G,GRM1885C1H822JA01D,C162249,Capacitor_SMD:C_0603_1608Metric,POWER,1,Extended,
+R_BUCK_ILIM,976ohm 0.1% 25ppm/K,RT0603BRD07976RL,C861607,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+C_BUCK_VIN,100nF 100V,CL10B104KC8NNNC,C15725,Capacitor_SMD:C_0603_1608Metric,POWER,1,Extended,
+C_BUCK_BST,100nF 50V,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,
+C_BUCK_VCC,4.7uF 25V X7R,CL21B475KAFNNNE,C98195,Capacitor_SMD:C_0805_2012Metric,POWER,1,Extended,
+R_BUCK_HG,0.22ohm 5%,0603WAJ022KT5E,C247020,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BUCK_LG,2.2ohm 1%,0603WAF220KT5E,C22939,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+Q_BUCK_HS,BSC070N10NS5 100V,BSC070N10NS5,C534364,Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm,POWER,1,Extended,
+Q_BUCK_LS,BSC027N10NS5 100V,BSC027N10NS5,C534315,Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm,POWER,1,Extended,
+R_BUCK_CS,5mohm 3W,HoYLR2512-3W-5mR-1%,C5375461,board:R_2512_Kelvin_Dual,POWER,1,Extended,Kelvin sense at the shunt lands
+C_BUCK_HF_1,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,
+C_BUCK_HF_2,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,
+C_BUCK_HF_3,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,
+C_BUCK_HF_4,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,
+C_BUCK_HF_5,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,
+C_BUCK_HF_6,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,
+C_RAW_1,330uF 100V,LKML2502A331MF,C443153,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,POWER,1,Extended,
+C_RAW_2,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,POWER,1,Extended,Low-ESR part of the raw output bank.
+C_RAW_3,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,POWER,1,Extended,Low-ESR part of the raw output bank.
+C_RAW_4,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,POWER,1,Extended,Low-ESR part of the raw output bank.
+C_RAW_HF,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,
+L_BUCK,6.8uH 28A,SER2918H-682KL,C3911802,board:IND_SER2918H,POWER,1,Extended,6.8 µH ±10%; 28 A at 40 °C rise; typical 45.9 A at 30% inductance loss; pin 3 mounting only
+D_RAW_CLAMP,VS-MBRB20100CT-M3 100V,VS-MBRB20100CT-M3,C3757120,Package_TO_SOT_SMD:TO-263-3_TabPin2,POWER,1,Extended,Returns raw-rail LC overshoot to the input
+U_OVP,LTC4368IMS-2#PBF,LTC4368IMS-2#PBF,C688402,board:MSOP-10_3x3mm_P0.5mm_Narrow,POWER,1,Extended,Independent output disconnect with two common-source MOSFETs.
+Q_OVP,BSC010N04LS 40V,BSC010N04LS,C501508,Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm,POWER,1,Extended,Reverse blocking on the protected side of the 100 V forward disconnect
+R_OVP_CS,1mohm 3W,HoSS2512-3W-1mR-1%,C5336184,board:R_2512_Kelvin_Single,POWER,1,Extended,Kelvin sense at the shunt lands
+R_OVP_UV_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_OVP_UV_B,4.99kohm 1%,0603WAF4991T5E,C23046,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_OVP_OV_T,124kohm 0.1%,RT0603BRD07124KL,C861097,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_OVP_OV_B,4.99kohm 1%,0603WAF4991T5E,C23046,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_OVP_SLEW,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+C_OVP_SLEW,47nF 50V X7R,CL10B473KB8NNNC,C1622,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,Sets output voltage rise during startup
+C_OVP_IN,100nF 100V,CL10B104KC8NNNC,C15725,Capacitor_SMD:C_0603_1608Metric,POWER,1,Extended,
+C_BUCK_HOT,100nF 100V,CL10B104KC8NNNC,C15725,Capacitor_SMD:C_0603_1608Metric,POWER,1,Extended,Lowest-inductance bypass at the half bridge
+U_OUT_SENSE,INA190A3 total current,INA190A3IDCKR,C2058578,Package_TO_SOT_SMD:SOT-363_SC-70-6,POWER,1,Extended,
+C_OUT_SENSE,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,
+R_PROT_FEED,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_TOTAL_REF,10kohm 0.1%,RT0603BRD0710KL,C95204,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_TOTAL_GND,8.2kohm 1%,0603WAF8201T5E,C25981,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_TOTAL_HYS,5.6kohm 1%,0603WAF5601T5E,C23189,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_TOTAL_PU,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+RT_BUCK,10kohm 1% NTC,NCP18XH103F03RB,C13564,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,Sense the PCB adjacent to the high-side MOSFET drain
+R_THERM_GND,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_SHED_REF,39kohm 1%,0603WAF3902T5E,C23153,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_SHED_GND,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_SHED_HYS,470kohm 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_SHED_PU,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+D_USB_SHED,BAT54A common anode,BAT54A,C2826572,Package_TO_SOT_SMD:SOT-23,POWER,1,Extended,
+U_OTP,LM2903B hardware shutdown,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,POWER,1,Extended,
+C_OTP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,
+R_STOP_REF,33kohm 0.1% 25ppm/K,AR03BTCX3302,C2828650,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_STOP_GND,120kohm 0.1% 25ppm/K,ERA3AEB124V,C473256,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_STOP_IN,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_STOP_HYS,470kohm 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_STOP_PU,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+Q_OTP,AO3400A enable pull-down,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,POWER,1,Basic,Opens the 12 V disconnect and disables the buck on thermal shutdown
+H_THERM_1,M2 insulated thermal clamp,,,MountingHole:MountingHole_2.2mm_M2,POWER,0,none,Non-plated. Fit dielectric shoulder washer and align with chassis hard stop.
+H_THERM_2,M2 insulated thermal clamp,,,MountingHole:MountingHole_2.2mm_M2,POWER,0,none,Non-plated. Fit dielectric shoulder washer and align with chassis hard stop.
+H_THERM_3,M2 insulated thermal clamp,,,MountingHole:MountingHole_2.2mm_M2,POWER,0,none,Non-plated. Fit dielectric shoulder washer and align with chassis hard stop.
+H_THERM_4,M2 insulated thermal clamp,,,MountingHole:MountingHole_2.2mm_M2,POWER,0,none,Non-plated. Fit dielectric shoulder washer and align with chassis hard stop.
+C_FAN_DVDT_1,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,EXT12,1,Basic,Limit the fan header startup slew
+C_FAN_DVDT_2,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,EXT12,1,Basic,Limit the fan header startup slew
+Q_OVP_FWD,BSC027N10NS5 100V,BSC027N10NS5,C534315,Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm,POWER,1,Extended,Blocks buck overvoltage with the series gate off
+R_VBAT_UV_T,120kohm 1%,0805W8F1203T5E,C17436,Resistor_SMD:R_0805_2012Metric,POWER,1,Extended,150 V working voltage and 125 mW
+R_VBAT_UV_B,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,Battery undervoltage divider
+R_VBAT_UV_H,470kohm 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,Battery undervoltage positive feedback
+C_FAN_EN,22uF 25V X5R,CL31A226KAHNNNE,C12891,Capacitor_SMD:C_1206_3216Metric,FANS,1,Basic,Delay fan and logic eFuses until the main series switch has ramped
+Q_USB_SEQUENCE_OFF,AO3400A 12V EXT off pull-down,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,EXT12,1,Basic,"P2 high turns off the 12V EXT outlet (soft-off request, P28)"
+R_USB_SEQUENCE_PD,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,EXT12,1,Basic,12V EXT off command defaults inactive at reset
+D_BUCK_VIN,BAV21W 250V,BAV21W,C108807,Diode_SMD:D_SOD-123,POWER,1,Extended,Blocks the external gate bias from energizing the battery input on shutdown
+D_GATE_BIAS,B5819W SL 40V,B5819W SL,C8598,Diode_SMD:D_SOD-123,POWER,1,Basic,ORs the protected bias supply into the LM5146 VCC
+U_GATE_BIAS,LP2951CDR2G,LP2951CDR2G,C7987,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,POWER,1,Extended,Regulates the protected 12 V rail to 9.63 V for gate bias
+R_GATE_BIAS_TOP,6.8kohm 1%,0603WAF6801T5E,C23212,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+R_GATE_BIAS_BOTTOM,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+C_GATE_BIAS_IN,100nF 50V,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,Local input bypass
+C_GATE_BIAS_OUT,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,POWER,1,Basic,Output stability capacitor
+U_BRAKE_SHED,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,POWER,1,Extended,Channel 1 sheds USB-C at the brake threshold. Channel 2 is parked.
+R_BRAKE_T,120kohm 1%,0805W8F1203T5E,C17436,Resistor_SMD:R_0805_2012Metric,POWER,1,Extended,
+R_BRAKE_B_HI,100kohm 0.1%,RT0603BRD07100KL,C122538,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BRAKE_B,3.6kohm 0.1%,RT0603BRD073K6L,C728590,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BRAKE_RT,10kohm 0.1%,RT0603BRD0710KL,C95204,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BRAKE_RB,10kohm 0.1%,RT0603BRD0710KL,C95204,Resistor_SMD:R_0603_1608Metric,POWER,1,Extended,
+R_BRAKE_H,470kohm 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,
+C_BRAKE,100nF 50V,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,POWER,1,Basic,
+R_OVP_FAULT_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,POWER,1,Basic,Pull up the open-drain FAULT output to the telemetry supply.
+C_BUCK_HF_7,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,DC-bias derated input bank.
+C_BUCK_HF_8,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,DC-bias derated input bank.
+C_BUCK_HF_9,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,DC-bias derated input bank.
+C_BUCK_HF_10,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,DC-bias derated input bank.
+C_BUCK_HF_11,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,DC-bias derated input bank.
+C_BUCK_HF_12,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,DC-bias derated input bank.
+C_BUCK_HF_13,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,DC-bias derated input bank.
+C_BUCK_HF_14,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,DC-bias derated input bank.
+C_BUCK_HF_15,2.2uF 100V X7R,GRM32ER72A225KA35L,C86054,Capacitor_SMD:C_1210_3225Metric,POWER,1,Extended,DC-bias derated input bank.
+R_BUCK_DAMP_1,0.22ohm 3W 1%,HoJLR2512-3W-220mR-1%,C2903478,Resistor_SMD:R_2512_6332Metric,POWER,1,Extended,Two in series with the input reservoir.
+R_BUCK_DAMP_2,0.22ohm 3W 1%,HoJLR2512-3W-220mR-1%,C2903478,Resistor_SMD:R_2512_6332Metric,POWER,1,Extended,Two in series with the input reservoir.
+J_PDN_EXT_XT30,"XT30PW-F 12V EXT outlet, right angle",XT30PW-F20.G.Y,C2913282,board:XT30PW-F,EXT12,1,Extended,"female source side, touch-safe; 15 A, 500 V (Amass sheet V1.2); limited to 5.17 A by U_USBC_EFUSE"
+D_EXT_CLAMP,B5819W 40 V 1 A Schottky,B5819W SL,C8598,Diode_SMD:D_SOD-123,EXT12,1,Basic,outlet to ground at the eFuse output: clamps the negative spike when the fast-trip interrupts cable current (TPS2597 layout guidance)
+U_BUCK_TEMP,TMP1075 board temperature,TMP1075DGKR,C2864807,board:VSSOP-8_3x3mm_P0.65mm_DGK,FANS,1,Extended,"Address 0x4A (A1 at 3.3 V, A2 and A0 at GND). Senses the ground pour north of the buck input bank for fan control. ALERT open."
+C_BUCK_TEMP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,FANS,1,Basic,

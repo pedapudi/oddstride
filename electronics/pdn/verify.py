@@ -238,7 +238,7 @@ flag('D42, D45: one legend on each board, no ampere value at any clip: core "58 
 flag('D42: no board text limits a motor in firmware',not any(re.search(r'firmware (is )?held|firmware holds|cap (the )?(RS0\d )?firmware',x['notes']) for x in P.values()))
 # Link wires behind the link fuse (20 A since D72; checked at 30 A, the safe side). One wire carries the whole fuse current if it is pinched at the board 1 end. 1.35 x the fuse is the most it may hold for long. Bare length in still air: 0.2 W/K per metre (guess). Ohm per metre at 20 C: 18 AWG 0.021, 16 AWG 0.0132
 _hot=lambda ohm,i: (lambda b:40+b*(1+.0039*20)/(.2-b*.0039))(i*i*ohm) if i*i*ohm*.0039<.2 else 9e9
-ck('D45: one 16 AWG link wire carrying 30 A (C; 200 C silicone)',_hot(.0132,30),None,200); flag('D45: 18 AWG would pass 200 C, so the link cable is 16 AWG on both boards notes',_hot(.021,30)>200 and all('16 AWG 200 C silicone' in x for x in(P['J_LINK']['notes'],next(q['notes'] for q in csv.DictReader(open(f'{HERE}/../pdn2/parts.csv')) if q['ref']=='J_LINK'),NOTES)))
+ck('D45, D102: the one 16 AWG link wire per pole carrying 30 A (C; 200 C silicone)',_hot(.0132,30),None,200); flag('D45, D102: 18 AWG would pass 200 C, so the XT30(2+2) link cable is 16 AWG on both boards notes',_hot(.021,30)>200 and all('16 AWG 200 C silicone' in x for x in(P['J_LINK_PWR']['notes'],next(q['notes'] for q in csv.DictReader(open(f'{HERE}/../pdn2/parts.csv')) if q['ref']=='J_LINK_PWR'),NOTES)))
 ck('D45: one 16 AWG link wire shorted hard: what it takes to 200 C (A2s) over a 30 A blade fuse (2000, guess; the ATOF 32 V sheet says 1510)',1.31**2*226**2*math.log((234.5+200)/(234.5+60)),2*2000)
 openitem(f'D45: at 1.35 x 30 A one 16 AWG link wire would reach {_hot(.0132,40.5):.0f} C by this rough model. Link fuse melting energy and the wire heat are not measured')
 ck('D45, D72: AUX pour on both boards is not below the 20 A fuse (A)',min(float(_c['current_a']) for b_ in('pdn','pdn2') for _c in csv.DictReader(open(f'{HERE}/../{b_}/netclasses.csv')) if 'VBAT_AUX' in _c['nets'].split()),20)
@@ -436,10 +436,10 @@ LOCAL5=65+1e3*(hi5-1.8)/R('R_LED_5V')+.9   # local logic, 5 V indicator and batt
 ck('LM5017 on-time at 58.8 V (ns, min 100)',9e-11*R('R_RON')/58.8*1e9,100)
 ck('LM5017 inductor peak at 0.6 A, 100 uH (A)',.6+(5.06*(1-5.06/58.8)/(100e-6*5.06/(9e-11*R('R_RON')))/2),None,1.3)
 print('-- AUX feed and link to board 2')
-_link={n['pad']:n['net'] for n in nets if n['ref']=='J_LINK'}
+_link={**{'P'+n['pad']:n['net'] for n in nets if n['ref']=='J_LINK_PWR'},**{'S'+n['pad']:n['net'] for n in nets if n['ref']=='J_LINK_SIG' and n['pad']!='MP'}}   # D102: P = XT30(2+2), S = GH 5
 ck('F_AUX at 28 V, all 12 V loads at the 25 A supply limit, 93 %, plus the 5 V supply (A; 15 A usable on the 20 A blade, D72)',25*12/.93/28+3/28,None,.75*20)
 RL5=[R(f'R_LINK5_{k}') for k in (1,2,3,4)]; R5=(RL5[0]+RL5[1])*(RL5[2]+RL5[3])/sum(RL5)
-flag('5 V wire to board 2 goes through the four resistors only',all(ref_pads[f'R_LINK5_{k}']==d for k,d in ((1,{'1':'+5V_PRI','2':'LINK5_M1'}),(2,{'1':'LINK5_M1','2':'+5V_LINK'}),(3,{'1':'+5V_PRI','2':'LINK5_M2'}),(4,{'1':'LINK5_M2','2':'+5V_LINK'}))) and sorted(q for q,d in ref_pads.items() if '+5V_LINK' in d.values())==['J_LINK','R_LINK5_2','R_LINK5_4','R_PDN_PRI_SCL_PU','R_PDN_PRI_SDA_PU'])
+flag('5 V wire to board 2 goes through the four resistors only',all(ref_pads[f'R_LINK5_{k}']==d for k,d in ((1,{'1':'+5V_PRI','2':'LINK5_M1'}),(2,{'1':'LINK5_M1','2':'+5V_LINK'}),(3,{'1':'+5V_PRI','2':'LINK5_M2'}),(4,{'1':'LINK5_M2','2':'+5V_LINK'}))) and sorted(q for q,d in ref_pads.items() if '+5V_LINK' in d.values())==['J_LINK_SIG','R_LINK5_2','R_LINK5_4','R_PDN_PRI_SCL_PU','R_PDN_PRI_SDA_PU'])
 ck('5 V wire shorted to ground: heat in each resistor (W; 0603 limit 0.1)',((hi5)/(R5*.99)/2)**2*100*1.01,None,.1)
 ck('5 V link wire shorted: motor-side 5 V supply load (mA; 600 mA supply)',hi5/(R5*.99)*1e3+LOCAL5,None,600)
 LINK_I=4.7e-3; PU=2*hi5/4700   # retained interface load allowance, with both bus lines held low
@@ -447,11 +447,11 @@ V5L=lo5-(LINK_I+PU)*R5*1.01; ck('5 V at the board 2 interface (V; minimum 3.0)',
 flag('Both I2C pull-ups use the resistor-fed link 5 V',ref_pads['R_PDN_PRI_SDA_PU']['1']==ref_pads['R_PDN_PRI_SCL_PU']['1']=='+5V_LINK')
 CB=.5*100+10*5+3+20; ck('I2C rise time over 0.5 m of cable (ns; 1000 at 100 kHz; not enough for 400 kHz)',.8473*4700*1.01*CB*1e-12*1e9,None,1000)
 openitem('I2C to the sensors must run at 100 kHz: the cable makes 400 kHz too slow')
-flag('link in the arm loop, after the zener and before the arm switch',ref_pads['SW_ONBOARD_ARM']['1']=='ESTOP_LOOP_L' and ref_pads['R_LOOP_2']['2']=='ESTOP_LOOP_A' and ref_pads['D_LOOP']['1']=='ESTOP_LOOP_A' and _link['16']=='ESTOP_LOOP_A' and _link['8']=='ESTOP_LOOP_L' and sorted(q for q,d in ref_pads.items() if 'ESTOP_LOOP_L' in d.values())==['J_LINK','SW_ONBOARD_ARM'])
+flag('link in the arm loop, after the zener and before the arm switch',ref_pads['SW_ONBOARD_ARM']['1']=='ESTOP_LOOP_L' and ref_pads['R_LOOP_2']['2']=='ESTOP_LOOP_A' and ref_pads['D_LOOP']['1']=='ESTOP_LOOP_A' and _link['P4']=='ESTOP_LOOP_A' and _link['P3']=='ESTOP_LOOP_L' and sorted(q for q,d in ref_pads.items() if 'ESTOP_LOOP_L' in d.values())==['J_LINK_PWR','SW_ONBOARD_ARM'])
 flag('5 V lost turns the motors off (S3): pair wired gate to 5 V, pull-up from MASTER_SRC, drain on DONE',ref_pads.get('Q_V5_OK')=={'1':'+5V_PRI','2':G,'3':'V5_KILL'} and ref_pads.get('Q_V5_KILL')=={'1':'V5_KILL','2':G,'3':'DONE'} and ref_pads.get('R_V5_KILL')=={'1':'MASTER_SRC','2':'V5_KILL'})
 # AUX_EN drives the high-side buck enable on board 2.
-flag('D85: SYS_PWR_EN feeds the 12 V supply through the held high-side switch',ref_pads.get('Q_OFF_HOLD')=={'1':'OFF_HOLD_GATE','2':'MASTER_SRC','3':'SYS_PWR_EN'} and ref_pads.get('R_AUX_EN')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and ref_pads.get('D_AUX_OFF')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and _link['14']=='AUX_EN')
-flag('G6: only these parts touch AUX_EN',sorted(q for q,d in ref_pads.items() if 'AUX_EN' in d.values())==['D_AUX_OFF','J_LINK','R_AUX_EN'])
+flag('D85: SYS_PWR_EN feeds the 12 V supply through the held high-side switch',ref_pads.get('Q_OFF_HOLD')=={'1':'OFF_HOLD_GATE','2':'MASTER_SRC','3':'SYS_PWR_EN'} and ref_pads.get('R_AUX_EN')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and ref_pads.get('D_AUX_OFF')=={'1':'SYS_PWR_EN','2':'AUX_EN'} and _link['S1']=='AUX_EN')
+flag('G6: only these parts touch AUX_EN',sorted(q for q,d in ref_pads.items() if 'AUX_EN' in d.values())==['D_AUX_OFF','J_LINK_SIG','R_AUX_EN'])
 flag('G6: software can cut 12 V only while the motors are off: DONE pulls the request down',ref_pads.get('Q_PCOFF')=={'1':'PC_OFF_G','2':G,'3':'SYS_PWR_EN'} and ref_pads.get('Q_PCOFF_BLK')=={'1':'DONE','2':G,'3':'PC_OFF_G'} and ref_pads.get('R_PCOFF_S')=={'1':'PC_OFF','2':'PC_OFF_G'} and ref_pads.get('R_PCOFF_PD')=={'1':'PC_OFF_G','2':G})
 ck('G6: blocked request, gate voltage (V; 2N7002 turns on at 1.0)',hi5*8/(R('R_PCOFF_S')*.99+8),None,.5); ck('G6: allowed request, gate voltage (V; 2N7002 fully on 2.5)',lo5*R('R_PCOFF_PD')/(R('R_PCOFF_S')+R('R_PCOFF_PD')),4)
 x_=ref_pads['U_PDN_IO_EXP']; flag('G6, D85: expander at 0x21 has reset inhibit on P0, latch clear on P4 and pressed-high button on P6',P['U_PDN_IO_EXP']['mpn']=='TCA9534PWR' and (x_['1'],x_['2'],x_['3'])==('+5V_PRI',G,G) and (x_['4'],x_['5'],x_['6'],x_['7'],x_['9'],x_['10'])==('PDN_SOFT_DISARM_GATE','CHOP_LED_SINK','DONE_SNS','FAULT_N','PC_OFF','MODE14') and (x_['11'],x_['12'],x_['8'],x_['16'])==('BUTTON_PRESSED',G,G,'+5V_PRI') and ref_pads['R_SOFT_DISARM_PU']=={'1':'PDN_SOFT_DISARM_GATE','2':'+5V_PRI'})
@@ -517,7 +517,7 @@ for n_,i_ in D_: print(f'   {n_}: {i_*1e3:.2f} mA')
 IST=sum(i_ for _,i_ in D_); ck('G9: board 1 drain with the master off (mA)',IST*1e3,None,5.0); print(f'   an 8 Ah pack lasts {8/IST/24:.0f} days, a 12 Ah pack {12/IST/24:.0f} days; with the 12 V supply still connected (100 mA maximum) {8/(IST+.1)/24:.1f} days')
 openitem('G9: the LM5050 and controller drain figures are allowances, not measured; unplug packs for storage over a few weeks')
 openitem('a 12 V supply overload of 26 to 34 A would draw up to 15.7 A at 28 V through F_AUX (20 A blade, D72: 78 %, it holds); no longer a fuse matter')
-flag('G20: the link fuse sits in two clips a person can open: clips carry the nets, the fuse is loose and only bridges them',ref_pads['XF_AUX_1']=={'1':'VBAT_PROT','2':'VBAT_PROT'} and ref_pads['XF_AUX_2']=={'1':'VBAT_AUX','2':'VBAT_AUX'} and P['F_AUX']['populate']=='0' and P['F_AUX']['mpn']=='ATO-58V-20A' and 'F_AUX' not in ref_pads and {q for q,d in ref_pads.items() if 'VBAT_AUX' in d.values()}=={'XF_AUX_2','J_LINK','U_BUCK_5V','C_AUX_1','C_AUX_2','C_AUX_HF','R_RON'})
+flag('G20: the link fuse sits in two clips a person can open: clips carry the nets, the fuse is loose and only bridges them',ref_pads['XF_AUX_1']=={'1':'VBAT_PROT','2':'VBAT_PROT'} and ref_pads['XF_AUX_2']=={'1':'VBAT_AUX','2':'VBAT_AUX'} and P['F_AUX']['populate']=='0' and P['F_AUX']['mpn']=='ATO-58V-20A' and 'F_AUX' not in ref_pads and {q for q,d in ref_pads.items() if 'VBAT_AUX' in d.values()}=={'XF_AUX_2','J_LINK_PWR','U_BUCK_5V','C_AUX_1','C_AUX_2','C_AUX_HF','R_RON'})
 ck('D45: fuse voltage rating (58 V DC) vs the highest brake start with two M18 packs (V)',58-TRK(42)[1],0); openitem('D45: the fuses are 58 V parts. A full 14S pack (58.8 V) is over that and needs other fuses. With two M18 packs the rail passes 58 V when more than about 26 A comes back while braking. The rating rows are judged at 58 V')
 openitem('G20: a 32 V blade also fits the clips; only the printed label and the spare fuse prevent it. Clip grip under vibration and a cover need a bench test')
 openitem('D45: fuse questions left for the bench: see the bench list in CHANGES.md')
@@ -530,8 +530,8 @@ vpk=math.sqrt(v0**2+2*e/Cc); ck('breaker peak at the overload trip, ceramics onl
 ck('LM5050 and FET rating against that peak (V)',100-vpk,10)
 CB_=C('C_PROT_BULK')*.8; I8=vmax/SH[0]; v8=math.sqrt(v0**2+1.5e-6*I8**2/(CB_+Cc))+I8*.03; ck('P08: cut at the highest current, 1.5 uH, bulk capacitor -20 % and its 30 mohm (V): below the lowest clamp voltage 66.7 V at 25 C would mean the clamp is not needed; INA237 limit',v8,None,85)
 pdn2_pins=rd('../pdn2/netlist.csv')
-pdn2_link={n['pad']:n['net'] for n in pdn2_pins if n['ref']=='J_LINK'}
-pdn2_aux_return=pdn2_link.get('4')
+pdn2_link={**{'P'+n['pad']:n['net'] for n in pdn2_pins if n['ref']=='J_LINK_PWR'},**{'S'+n['pad']:n['net'] for n in pdn2_pins if n['ref']=='J_LINK_SIG' and n['pad']!='MP'}}
+pdn2_aux_return=pdn2_link.get('P2')
 pdn2_supply_pins={}
 for n in pdn2_pins:
     if n['pad']:
@@ -617,7 +617,7 @@ flag('D74, L46, L68: four fitted JST GH3 motor CAN headers have H/open/L '
      'and both mechanical tabs bonded to local logic ground',
      all(motor_headers) and 'J_CAN_BRIDGE_OUT' not in _LP)
 
-openitem('link plug: 5 A per contact (11.5 A over 5) is a guess; the maker gives 9 A for one contact. Measure temperature')
+openitem('D102: the link power plug has one XT30 contact per pole (15 A drawing, 20 A catalogue) at up to 11.5 A; a failed 16 AWG return wire or joint moves the return to the 30 AWG GH ground wire (1 A contact). Inspect both solder cups; measure plug heat at full load')
 print('-- ratings file')
 sw={r for r in P if r.startswith(('Q_','SW_','F_','J_ESTOP','J_MASTER','J_BAT','P_BAT_PLUS','J_LIMB','J_BRAKE','J_UMBILICAL','J_LINK')) and r not in('J_BAT_QS8','J_BAT_MID')}
 rows={x['ref']:x for x in rd('switch_ratings.csv')}
@@ -794,8 +794,8 @@ flag('D81: the logic board has no dedicated bus-side 5 V input',
 _pd2={n['net'] for n in pdn2_pins}
 computer_return=next((n['net'] for n in pdn2_pins if n['ref']=='J_UMBILICAL_PDN_XT60' and n['pad']=='2'),None)
 link_grounds={pad for pad,net in pdn2_link.items() if net==computer_return}
-flag('D81: J_LINK carries the five computer power ground contacts to the motor-core star',
-     computer_return in (G,'GND') and link_grounds=={pad for pad,net in _link.items() if net==G}=={'4','7','11','12','15'},
+flag('D81, D102: the link carries the computer power return (XT30(2+2) pin 2) and the signal ground (GH pin 2) to the motor-core star',
+     computer_return in (G,'GND') and link_grounds=={pad for pad,net in _link.items() if net==G}=={'P2','S2'},
      str(sorted(link_grounds)))
 flag('D74: no CAN on the power boards: no CAN pair on the core, breakout or board 2, no data plug or far-end resistor on the breakout, and every outlet pin 3 and 4 unconnected',
   not set(_CANN)&(_cn|_bn|_pd2) and not [n_ for n_ in _cn|_bn|_pd2 if re.fullmatch(r'CAN\d_[HL](_PDN|_OUT)?',n_)] and not [r for r in _bp if r.startswith(('J_CAN','R_CAN'))]

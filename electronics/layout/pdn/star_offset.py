@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the motor-current component of the J_LINK ground offset."""
+"""Measure the motor-current component of the link ground offset (D102: J_LINK_PWR pin 2 and J_LINK_SIG pin 2)."""
 import argparse
 from pathlib import Path
 
@@ -10,7 +10,7 @@ from post import Board, Network
 
 def offset(path, cell):
     board = Board(path, cell)
-    contacts = [f'J_LINK.{pin}' for pin in (4, 7, 11, 12, 15)]
+    contacts = ['J_LINK_PWR.2', 'J_LINK_SIG.2']
     terminals = {name: board.pad_list([name]) for name in contacts}
     for name in ('P_BAT_MINUS', 'P_OUT_MINUS', 'P_OUT_MINUS_2'):
         terminals[name] = board.pad_list([f'{name}.*'])

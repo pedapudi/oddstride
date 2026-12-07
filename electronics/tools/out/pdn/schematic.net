@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn.kicad_sch</source>
-    <date>2026-12-05T23:08:24-0800</date>
+    <date>2026-12-06T18:32:05-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -3011,19 +3011,33 @@
       <sheetpath names="/5 V buck, master switch, link to board 2/" tstamps="/c2a73842-bac1-593c-b59b-4bbbebb339c9/"/>
       <tstamps>51bd92e5-b606-574d-8642-73ae418da805</tstamps>
     </comp>
-    <comp ref="J_LINK">
-      <value>2x8 latched link to the other power board</value>
-      <footprint>Connector_Molex:Molex_Mini-Fit_Jr_5569-16A2_2x08_P4.20mm_Horizontal</footprint>
+    <comp ref="J_LINK_PWR">
+      <value>XT30PW(2+2)-M link power and arm loop, right angle</value>
+      <footprint>board:XT30PW-2P2-M</footprint>
       <fields>
-        <field name="Footprint">Connector_Molex:Molex_Mini-Fit_Jr_5569-16A2_2x08_P4.20mm_Horizontal</field>
+        <field name="Footprint">board:XT30PW-2P2-M</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="" part="Part_J_LINK" description=""/>
+      <libsource lib="" part="Part_J_LINK_PWR" description=""/>
       <property name="Sheetname" value="5 V buck, master switch, link to board 2"/>
       <property name="Sheetfile" value="sheet_8.kicad_sch"/>
       <sheetpath names="/5 V buck, master switch, link to board 2/" tstamps="/c2a73842-bac1-593c-b59b-4bbbebb339c9/"/>
-      <tstamps>645de602-b6c0-5c0d-bfbd-2f9fe0a078af</tstamps>
+      <tstamps>9e0c5534-3444-5f05-9838-85f952aa6873</tstamps>
+    </comp>
+    <comp ref="J_LINK_SIG">
+      <value>JST GH 5 link signals, right angle</value>
+      <footprint>Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_J_LINK_SIG" description=""/>
+      <property name="Sheetname" value="5 V buck, master switch, link to board 2"/>
+      <property name="Sheetfile" value="sheet_8.kicad_sch"/>
+      <sheetpath names="/5 V buck, master switch, link to board 2/" tstamps="/c2a73842-bac1-593c-b59b-4bbbebb339c9/"/>
+      <tstamps>2b6b683d-f2a2-57b0-b57c-4a75475d8b62</tstamps>
     </comp>
     <comp ref="J_MASTER_PWR_SCREW">
       <value>External momentary power button</value>
@@ -5568,32 +5582,36 @@
         <pin num="2" name="ESTOP_OUT" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_J_LINK">
+    <libpart lib="" part="Part_J_LINK_PWR">
       <fields>
-        <field name="Reference">J_LINK</field>
-        <field name="Value">2x8 latched link to the other power board</field>
-        <field name="Footprint">Connector_Molex:Molex_Mini-Fit_Jr_5569-16A2_2x08_P4.20mm_Horizontal</field>
+        <field name="Reference">J_LINK_PWR</field>
+        <field name="Value">XT30PW(2+2)-M link power and arm loop, right angle</field>
+        <field name="Footprint">board:XT30PW-2P2-M</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
-        <pin num="" name="hole" type="no_connect"/>
         <pin num="1" name="VBAT" type="passive"/>
-        <pin num="2" name="VBAT" type="passive"/>
-        <pin num="3" name="VBAT" type="passive"/>
-        <pin num="4" name="GND" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="LOOP_B" type="passive"/>
+        <pin num="4" name="LOOP_A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_J_LINK_SIG">
+      <fields>
+        <field name="Reference">J_LINK_SIG</field>
+        <field name="Value">JST GH 5 link signals, right angle</field>
+        <field name="Footprint">Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="AUX_EN" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="SDA" type="passive"/>
+        <pin num="4" name="SCL" type="passive"/>
         <pin num="5" name="5V" type="passive"/>
-        <pin num="6" name="SDA" type="passive"/>
-        <pin num="7" name="GND" type="passive"/>
-        <pin num="8" name="LOOP_B" type="passive"/>
-        <pin num="9" name="VBAT" type="passive"/>
-        <pin num="10" name="VBAT" type="passive"/>
-        <pin num="11" name="GND" type="passive"/>
-        <pin num="12" name="GND" type="passive"/>
-        <pin num="13" name="SCL" type="passive"/>
-        <pin num="14" name="AUX_EN" type="passive"/>
-        <pin num="15" name="GND" type="passive"/>
-        <pin num="16" name="LOOP_A" type="passive"/>
+        <pin num="MP" name="mount" type="no_connect"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_J_MASTER_PWR_SCREW">
@@ -8124,7 +8142,7 @@
   <libraries/>
   <nets>
     <net code="1" name="+5V_LINK" class="Default">
-      <node ref="J_LINK" pin="5" pinfunction="5V" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="5" pinfunction="5V" pintype="passive"/>
       <node ref="R_LINK5_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_LINK5_4" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_PDN_PRI_SCL_PU" pin="1" pinfunction="1" pintype="passive"/>
@@ -8185,7 +8203,7 @@
     </net>
     <net code="4" name="AUX_EN" class="Default">
       <node ref="D_AUX_OFF" pin="2" pinfunction="A" pintype="passive"/>
-      <node ref="J_LINK" pin="14" pinfunction="AUX_EN" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="1" pinfunction="AUX_EN" pintype="passive"/>
       <node ref="R_AUX_EN" pin="2" pinfunction="2" pintype="passive"/>
     </net>
     <net code="5" name="BAT_ID" class="Default">
@@ -8378,11 +8396,11 @@
     </net>
     <net code="37" name="ESTOP_LOOP_A" class="Default">
       <node ref="D_LOOP" pin="1" pinfunction="K" pintype="passive"/>
-      <node ref="J_LINK" pin="16" pinfunction="LOOP_A" pintype="passive"/>
+      <node ref="J_LINK_PWR" pin="4" pinfunction="LOOP_A" pintype="passive"/>
       <node ref="R_LOOP_2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
     <net code="38" name="ESTOP_LOOP_L" class="Default">
-      <node ref="J_LINK" pin="8" pinfunction="LOOP_B" pintype="passive"/>
+      <node ref="J_LINK_PWR" pin="3" pinfunction="LOOP_B" pintype="passive"/>
       <node ref="SW_ONBOARD_ARM" pin="1" pinfunction="ARMED" pintype="passive"/>
     </net>
     <net code="39" name="FAULT_N" class="Default">
@@ -8683,14 +8701,14 @@
       <node ref="R_PCOFF_S" pin="2" pinfunction="2" pintype="passive"/>
     </net>
     <net code="96" name="PDN_PRI_I2C_SCL" class="Default">
-      <node ref="J_LINK" pin="13" pinfunction="SCL" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="R_PDN_PRI_SCL_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PDN_INA238" pin="5" pinfunction="SCL" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="14" pinfunction="SCL" pintype="passive"/>
       <node ref="U_PDN_TEMP" pin="2" pinfunction="SCL" pintype="passive"/>
     </net>
     <net code="97" name="PDN_PRI_I2C_SDA" class="Default">
-      <node ref="J_LINK" pin="6" pinfunction="SDA" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="R_PDN_PRI_SDA_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PDN_INA238" pin="4" pinfunction="SDA" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="15" pinfunction="SDA" pintype="passive"/>
@@ -8773,11 +8791,8 @@
       <node ref="D_VBUS_NEG" pin="1" pinfunction="A" pintype="passive"/>
       <node ref="D_VBUS_NEG" pin="3" pinfunction="A" pintype="passive"/>
       <node ref="D_VCHOP" pin="2" pinfunction="A" pintype="passive"/>
-      <node ref="J_LINK" pin="11" pinfunction="GND" pintype="passive"/>
-      <node ref="J_LINK" pin="12" pinfunction="GND" pintype="passive"/>
-      <node ref="J_LINK" pin="15" pinfunction="GND" pintype="passive"/>
-      <node ref="J_LINK" pin="4" pinfunction="GND" pintype="passive"/>
-      <node ref="J_LINK" pin="7" pinfunction="GND" pintype="passive"/>
+      <node ref="J_LINK_PWR" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="J_LINK_SIG" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="J_MASTER_PWR_SCREW" pin="1" pinfunction="GROUND" pintype="passive"/>
       <node ref="LED_5V" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="LED_VBUS" pin="1" pinfunction="K" pintype="passive"/>
@@ -8909,11 +8924,7 @@
       <node ref="C_AUX_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_AUX_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_AUX_HF" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="J_LINK" pin="1" pinfunction="VBAT" pintype="passive"/>
-      <node ref="J_LINK" pin="10" pinfunction="VBAT" pintype="passive"/>
-      <node ref="J_LINK" pin="2" pinfunction="VBAT" pintype="passive"/>
-      <node ref="J_LINK" pin="3" pinfunction="VBAT" pintype="passive"/>
-      <node ref="J_LINK" pin="9" pinfunction="VBAT" pintype="passive"/>
+      <node ref="J_LINK_PWR" pin="1" pinfunction="VBAT" pintype="passive"/>
       <node ref="R_RON" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_BUCK_5V" pin="2" pinfunction="VIN" pintype="passive"/>
       <node ref="XF_AUX_2" pin="1" pinfunction="1" pintype="passive"/>
@@ -9093,8 +9104,8 @@
     <net code="132" name="unconnected-(H_MOUNT_8-hole-Pad)" class="Default">
       <node ref="H_MOUNT_8" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="133" name="unconnected-(J_LINK-hole-Pad)" class="Default">
-      <node ref="J_LINK" pin="" pinfunction="hole" pintype="no_connect"/>
+    <net code="133" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
+      <node ref="J_LINK_SIG" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
     <net code="134" name="unconnected-(SW_ONBOARD_MASTER_PWR-RUN-Pad1)" class="Default">
       <node ref="SW_ONBOARD_MASTER_PWR" pin="1" pinfunction="RUN" pintype="no_connect"/>

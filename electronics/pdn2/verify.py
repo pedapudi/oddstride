@@ -230,8 +230,7 @@ ck('12V EXT: clamp diode rating over the 13.2 V rail (V; B5819W 40 V)',40,13.2*2
 openitem('12V EXT: a load plugged onto the live outlet trips the eFuse fast path (about 2x limit, 550 ns) and then charges in current limit; scope a hot-plug of the usbpd board')
 openitem('12V EXT: XT30PW-F and XT30PW-M pin order (which pin is plus) is taken from the KiCad mated pair; confirm on the first parts')
 _um=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_UMBILICAL_PDN_XT60'); IST=ILOG+1.64     # logic board maximum plus half of one 3.25 A USB-C port on an accessory such as the usbpd board, shared by two good ground wires (estimate, agreed with the logic board)
-openitem('F05: 12 V plug ground is below the 2x rule with a broken charging-cable ground: 1.85x for one, 1.54x for two (30 A plug)')
-openitem('XT60PW-F sheet has no board drawing; its tab slots are copied from XT60PW-M (C98732 p2). Fit a first part before ordering')
+openitem(f'F05: 12 V plug (XT30PW-F, 15 A drawing) ground with a broken charging-cable ground: {15/(ILOG+3.3):.2f}x for one, {15/(ILOG+6.6):.2f}x for two (logic board {ILOG:.2f} A plus 3.3 and 6.6 A)')
 # Standard-mode I2C, split by the translator. The pull-ups are on the two adjacent boards.
 bus=lambda net: {q for q,d in ref_pads.items() if net in d.values()}
 flag('D81: translator pinout, two supplies and common ground',
@@ -241,7 +240,7 @@ for signal in ('SDA','SCL'):
     flag(f'D81: {signal} local bus reaches the supervisor, fan controller, expander and board temperature sensor',
          bus(f'PDN_I2C_{signal}')=={'U_LINK_I2C','J_PDN_TELEM_QWIIC','U_PDN_FAN_CTRL','U_USB_IOX','U_BUCK_TEMP'})
     flag(f'D81: {signal} link-side bus reaches only the translator and link on pdn2',
-         bus(f'PDN_PRI_I2C_{signal}')=={'U_LINK_I2C','J_LINK'})
+         bus(f'PDN_PRI_I2C_{signal}')=={'U_LINK_I2C','J_LINK_SIG'})
 def remote_resistor(which, ref):
     with open(f'{HERE}/../{which}/parts.csv') as stream:
         value = next(row['value'] for row in csv.DictReader(stream) if row['ref']==ref)
@@ -282,7 +281,7 @@ COUT=[C(q) for q,d in ref_pads.items() if d.get('1')=='+12V_SUP' and d.get('2')=
 ck('supply output capacitance, -20 % (uF; needs 470)',sum(COUT)*.8*1e6,470)
 openitem('D81: confirm that the branch limiters coordinate with the buck hiccup protection during overload')
 openitem('electronic-fuse heat at the outlet limit is modeled in layout/pdn2/bay_thermal.py, not measured; bench test')
-openitem('right-angle plug pads: XT60PW-F has no maker board layout; XT30PW-F pegs and holes follow the Amass V1.2 sheet; XT30 CAN hole order (H or L) is not verified; check the first parts')
+openitem('right-angle plug pads: XT30PW-F pegs and holes follow the Amass V1.2 sheet; the XT30(2+2) signal hole order is not verified (the link joins both loop pins, so either order works); check the first parts')
 # D47: MAX31790 (19-6540 rev 3). Open-drain pins, 0.4 V at 3 mA; pins take VCC + 0.3 V, 5 mA; addresses 0x20 to 0x2F; start pins at VCC: 100 %, 25 kHz, 30 s watchdog
 _mx=ref_pads['U_PDN_FAN_CTRL']; _V='+3V3_TELEM'
 flag('D47: fan chip is MAX31790: address 0x2E (ADD1 at VCC, ADD0 at SDA), full speed at start, 25 kHz, 30 s watchdog, full-speed pin off, supply, ground and crystal pins',P['U_PDN_FAN_CTRL']['mpn']=='MAX31790ATI+T' and all(_mx[p]==_V for p in('1','2','3','5','21','25','26','27')) and _mx['4']==_mx['22']=='PDN_I2C_SDA' and _mx['23']=='PDN_I2C_SCL' and all(_mx[p]==LG for p in('7','8','9','11','13','15','29')) and not any(_mx.get(p) for p in('6','10','12','14','16','24','28')))
@@ -298,9 +297,14 @@ for k in '12':
 _ep=[float(m) for m in re.findall(r'\(pad "29" smd rect\s+\(at 0 0\)\s+\(size ([\d.]+) ',open(f'{HERE}/lib.pretty/QFN-28-1EP_4x4mm_P0.4mm_MAX31790.kicad_mod').read())]
 flag('Round 12 review: fan chip middle pad is inside the maker outline for T2844-1 (2.5 to 2.7 mm)',len(_ep)==1 and 2.5<=_ep[0]<=2.7,str(_ep))
 openitem('D47: the MAX31790 pad drawing (21-0139) was not opened (outline numbers come from a maker sheet that copies the T2844-1 table); check the pads against the first part. Transistor switching at 25 kHz moves the fan setting a few percent (guess)')
-_j={n['pad']:n['net'] for n in nets if n['ref']=='J_LINK'}
-flag('link pins as agreed',[_j[str(k)] for k in range(1,17)]==['VBAT_AUX']*3+[G,'+5V_LINK','PDN_PRI_I2C_SDA',G,'LINK_LOOP']+['VBAT_AUX']*2+[G]*2+['PDN_PRI_I2C_SCL','AUX_EN',G,'LINK_LOOP'])
-flag('the arm loop is only joined at the link plug (one wire on this board)',sorted(q for q,d in ref_pads.items() if 'LINK_LOOP' in d.values())==['J_LINK'])
+# D102 link: XT30(2+2) carries the feed, its return and the arm loop (pulling the power plug opens the loop);
+# GH 5 carries AUX_EN, ground, SDA, SCL and +5V_LINK. AUX_EN has only ground beside it (a short to +5V_LINK or a
+# pulled-up bus line could back-feed SYS_PWR_EN through D_AUX_OFF on the core); +5V_LINK sits at the end beside SCL.
+_jp={n['pad']:n['net'] for n in nets if n['ref']=='J_LINK_PWR'}; _js={n['pad']:n['net'] for n in nets if n['ref']=='J_LINK_SIG' and n['pad']!='MP'}
+flag('D102: link pins as agreed (XT30(2+2): 1 VBAT_AUX, 2 ground, 3 and 4 the loop; GH 5: AUX_EN, ground, SDA, SCL, +5V_LINK)',
+     _jp=={'1':'VBAT_AUX','2':G,'3':'LINK_LOOP','4':'LINK_LOOP'} and _js=={'1':'AUX_EN','2':G,'3':'PDN_PRI_I2C_SDA','4':'PDN_PRI_I2C_SCL','5':'+5V_LINK'}
+     and P['J_LINK_PWR']['mpn']=='XT30PW(2+2)-M.G.B' and P['J_LINK_SIG']['mpn']=='SM05B-GHS-TB(LF)(SN)')
+flag('the arm loop is only joined at the link power plug (one wire on this board)',sorted(q for q,d in ref_pads.items() if 'LINK_LOOP' in d.values())==['J_LINK_PWR'])
 flag('D81: AUX_EN controls both high-side stages',
      ref_pads['R_BUCK_EN']=={'1':'AUX_EN','2':'BUCK_EN'}
      and ref_pads['R_BUCK_EN_PD']=={'1':'BUCK_EN','2':G}
@@ -488,7 +492,7 @@ flag('telemetry pinout matches the logic board, with pin 1 open on this board',
      (t['1'],t['2'],t['3'],t['4'])==('','+3V3_TELEM','PDN_I2C_SDA','PDN_I2C_SCL')
      and (tl['1'],tl['2'],tl['3'],tl['4'])==('LOGIC_GND','XIAO_SUP_3V3_LOCAL','SUP_I2C_SDA','SUP_I2C_SCL'))
 umb=[x for x in LN if x['ref']=='J_UMBILICAL_LOGIC_XT60' and x['pad']=='1'][0]['net']; flag('12 V plug pin 1 is +12 V on both',umb=='+12V_LOGIC' and [x['net'] for x in nets if x['ref']=='J_UMBILICAL_PDN_XT60' and x['pad']=='1']==['+12V_LOGIC'])
-openitem('link plug: 5 A per contact (about 11 A over 5) is a guess; the maker gives 9 A for one contact. Measure temperature')
+openitem('D102: one XT30 contact per pole carries the feed (15 A drawing, 20 A catalogue); and if the 16 AWG return wire or its joint fails, the return shifts to the 30 AWG GH ground wire (1 A contact). Inspect both solder cups; measure plug heat at full load')
 print('-- ratings file')
 sw={r for r in P if r.startswith(('Q_','SW_','F_','J_UMBILICAL','J_LINK','J_PDN_NOCTUA','U_USBC_EFUSE','U_FAN_EFUSE')) and r not in('J_BAT_QS8','J_BAT_MID')}
 rows={x['ref']:x for x in rd('switch_ratings.csv')}
@@ -524,7 +528,7 @@ for r in sv:
 NH=sum(r.startswith('H_') for r in P); flag(f'M4: enough mounting holes for the plugs ({NH})',NH>=6)
 TALL=re.compile(r'CP_|MPQ0125|IND_|R_AXIAL|XT[36]0|KF\d|SK12|Mini-Fit|GH_BM|FanPin|TO-263|MPN?_?ISO|CLIP|FUSE_3AB|CHB|QUARTER')   # over 5 mm, or assumed to be
 flag('F10: every part over 5 mm is treated as an obstacle, with the converter',all(TALL.search(x) for x in(P['L_BUCK']['footprint'],P['C_BUCK_IN']['footprint'],P['J_UMBILICAL_PDN_XT60']['footprint'])))
-for _n in ('XT60PW-F',):
+for _n in ():   # XT60PW-F left the board (D102 follow-up, 2026-12-06); its slot check retired with it
     _s=open(f'{HERE}/lib.pretty/{_n}.kicad_mod').read(); _mp=[m for m in re.findall(r'\(pad "MP" thru_hole rect \(at ([-\d.]+) ([-\d.]+)\) \(size ([\d.]+) ([\d.]+)\) \(drill oval ([\d.]+) ([\d.]+)\)',_s)]
     flag(f'pin check: {_n} tabs sit in 0.8 x 1.9 mm slots, 13.5 mm apart, 6 mm ahead of the pins (Amass XT60PW-M drawing, C98732 p2)',len(_mp)==2 and {float(m[0]) for m in _mp}=={-6.75,6.75} and all(float(m[1])==-6 and float(m[4])==.8 and float(m[5])==1.9 and float(m[2])>=1.3 and float(m[3])>=2.3 for m in _mp))
 # LAY-1 to LAY-3: layout rules against the real pads (smallest pad gap and pad width per footprint, measured in KiCad, mm)
