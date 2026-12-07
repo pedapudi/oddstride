@@ -348,10 +348,20 @@ def style(name, g):
         m.prism(rect(cx, cy, 1.6, 1.5), 0, 0.4, 'white')
         m.prism(rect(cx, cy, 1.3, 1.2), 0.4, 0.6, 'lens', alpha=0.4)
     elif name.startswith('USB_C'):
+        # Top-mount 16-pin receptacle (HRO TYPE-C-31-M-12 drawing): a stadium-section steel shell 8.94 wide,
+        # 3.26 high and 7.35 long, extruded along the mating axis; the 8.34 x 2.56 mouth and the 6.69 x 0.7
+        # tongue show on the front face.
         side = g.mating_side()
-        m.prism(rrect(cx, cy, 8.94, 7.35, 1.2), 0, 3.26, 'tin')
-        fy = cy - 7.35 / 2 if side == '-y' else cy + 7.35 / 2
-        m.prism(rrect(cx, 1.63, 7.0, 1.6, 0.7), fy - 0.05, fy + 0.05, 'dark', axis='y')
+        L, W, H = 7.35, 8.94, 3.26
+        out = -1 if side == '-y' else 1                 # direction from the shell towards the plug
+        fy, by = cy + out * L / 2, cy - out * L / 2
+        m.prism(rrect(cx, H / 2, W, H, H / 2, 10), min(fy, by), max(fy, by), 'tin', axis='y')
+        m.prism(rrect(cx, H / 2, 8.34, 2.56, 1.28, 10), min(fy, fy + out * 0.03), max(fy, fy + out * 0.03), 'dark', axis='y')
+        m.prism(rect(cx, H / 2, 6.69, 0.7), min(fy, fy + out * 0.06), max(fy, fy + out * 0.06), 'black', axis='y')
+        for k in range(12):                             # contact rows on the tongue
+            u = cx + (k - 5.5) * 0.5
+            for zc in (H / 2 + 0.36, H / 2 - 0.36):
+                m.prism(rect(u, zc, 0.25, 0.04), min(fy, fy + out * 0.07), max(fy, fy + out * 0.07), 'gold', axis='y')
     elif name.startswith('Fuse_1812'):
         m.prism(rect(cx, cy, 3.2, 3.2), 0, 1.2, 'ptc')
         for s in (-1, 1):
