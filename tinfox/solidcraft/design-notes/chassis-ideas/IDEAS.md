@@ -46,7 +46,7 @@ With the 15° L2 pitch the theoretical lowest ray in −6° mode crosses stand g
 
 ## Exterior form
 
-Keep the rounded-tray internals, 60 × 25 fans, pack receivers and belly camera. The drawings retain DL = 56.7 and the stand geometry. Where a fan reaches |y| = 97.9, the shell still needs about 200.6 overall width. The upper flanks and the area below the fans provide room to change the silhouette. All four tops carry the same flush tracks. The exposed packs step down to the flat roof at z = 88. Both neck rails and the collar crown are designed around a descending upper line from that roof.
+Keep the rounded-tray internals, 60 × 25 fans, pack receivers and belly camera. The drawings retain DL = 56.7 and the stand geometry. Where a fan reaches |y| = 97.9, the shell still needs about 200.6 overall width. The upper flanks and the area below the fans provide room to change the silhouette. All four tops carry the same flush tracks. The exposed packs step down to the flat roof at z = 88. The upper neck rail descends from the roof to the collar crown. Each collar supports the L2 base only and leaves a 3 mm radial air gap around it.
 
 ### Continuous keel
 
@@ -87,7 +87,7 @@ The centered neck bolts into a metal-backed front-frame land. Its broad root put
 | 3 | Shoulder extension | Continuous keel | Pack dock and foredeck |
 | 4 | Pack dock and foredeck | Shoulder extension | Shoulder extension |
 
-**Choose crowned shoulders with the centered neck.** The shoulder rounds the fixed width into a single readable section while leaving both tracks accessible. The keel has simpler side tooling. The pack collar adds latch access work and two trim pieces. The offset saddle adds tooling and a torsional load case. Use open cutter setups at the split faces and keep the centered module independent of the lid.
+**Choose crowned shoulders with the centered neck.** The shoulder rounds the fixed width into a single section while leaving both tracks accessible. Estimate eight primary fabricated pieces for the keel, crown and shoulder L2 builds, with one piece per side. The pack dock adds two trim pieces and latch access work. The keel has simpler side tooling. The crown lid prints from its flat rim with support inside the shoulder if needed. Machine the offset saddle from the front and top and check its torsional load. Use straight-tool access from the split faces and keep the neck independent of the lid.
 
 | Parameter | Starting value in mm and basis |
 |---|---|
@@ -97,4 +97,4 @@ The centered neck bolts into a metal-backed front-frame land. Its broad root put
 | Left neck sections | (162,38,52,56,87), (213,21,44,62,86), (267,3,36,57,85), (296,0,58,40,84). Start both roots with four ISO 4762 M4 screws into a frame-backed land. |
 | L2 and C1 | `L2_seat=(322,0,42)` at 15° down. Ø87 crowned collar, Ø81 opening around the Ø75 base, with the rim at most 12 forward of the seat. The window starts 24 forward and stays clear. `C1_seat=(145,−42,88)`, level, with a flush front blank. |
 
-Check the loft and collar against the 5.25 sweep clearance, and ray-check the lowered L2 and both belly camera lenses. Verify hot-swap clearance, track screw depth and air paths with the shell installed.
+In the coarse `free9.npz` screen, the centered neck and collar sampled about 8 mm minimum and the left neck about 7 mm near its root. The map ends at x = 326. Check the complete loft, collar and sensor against the continuous 5.25 sweep requirement. Ray-check the lowered L2 and both belly camera lenses. Verify hot-swap clearance, track screw depth and air paths with the shell installed.
