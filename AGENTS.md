@@ -36,7 +36,7 @@ Solve problems from their underlying structure. Do not brute-force a result.
 
 ## Requirements carry their reasons
 
-A requirement, limit, margin or rule of thumb exists for a purpose. Keep that purpose with it wherever it is copied. A value that cannot say where it comes from is a guess, not a requirement. When a rule gets in the way, go back to its purpose and judge from there, rather than designing around the rule or nudging it. This applies to the rules in this file too.
+A requirement, limit, margin or rule of thumb exists for a purpose; keep the purpose with it wherever it is copied. Where a value is uncertain, say so and how sure you are. Do not write a cautious bound that the next reader will take as fact. A constraint costs whoever designs under it, so add one only when its purpose needs it, and remove it when that purpose no longer applies. When a rule gets in the way, go back to its purpose and judge from there. This applies to the rules in this file too.
 
 ## Keep robot modeling central
 
