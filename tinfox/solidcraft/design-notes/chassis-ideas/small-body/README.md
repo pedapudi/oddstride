@@ -148,6 +148,70 @@ exhausting by flank slots. It is the only option that meets the need with margin
 is 33 of depth. The two 60s are the fallback only if that depth is unacceptable. They must then both
 blow in, and their margin to the logic board's rating is about 5 %, below our 10 to 20 % rule.
 
+### Air paths in chassis E (2026-12-07; `fans_e.py` → `fans_e.json`)
+
+The owner doubts one fan reaches every part. They are right: traced on chassis E (shoulder extension,
+120 belly inlet, PDN2 upright), three places get no through-flow from the belly fan alone.
+- **PDN2 fins.** The core plate closes the bottom of the fin channel (1 mm gap) and the flank slots cover
+  only part of it.
+- **Logic 5 V sink.** It hangs under the logic board, and the board and the front breakout shadow it.
+- **Logic top face.** It sits in a pocket closed by the lid and the front frame.
+
+The core sink sits low while the flank slots sit high, so most air passes over it.
+
+**The path.** The 120 blows in through a filtered pod under the belly into the core's face-down parts layer.
+From there:
+- The air leaves at both ends of the core board and rises past each breakout's part face.
+- It crosses the bay and leaves by windows below the lid split.
+- Two small internal boosters turn the dead zones into through-flow.
+
+Fans (E = lumped estimate, basis in the JSON):
+
+| Fan | Model | Where (centre x, y, z; axis) | Job | Flow |
+|---|---|---|---|---|
+| Belly | NF-F12 industrialPPC-3000 PWM, 120 × 25 | 0, 0, −63; up | filtered inlet | 12.1 L/s at 67 % speed, 21.9 Pa; bay at 8.3 Pa |
+| PDN2 booster | NF-A6x25 PWM, 60 × 25 | −74.5, −36.5, 19; +x, in a tub pocket under the deck | blows the rear-rise air along the PDN2 fins and parts side | 3.8 L/s: fins 1.6 L/s (2.2 m/s), parts side 2.2 L/s |
+| Logic sink | NF-A4x20 PWM, 40 × 20, screwed to the sink's fin tips | 69.5, −23, 21.3; up | impinges on the 5 V sink; air leaves both fin ends | 1.5 L/s, 2.3 m/s at the fin exits |
+
+A 60 cannot reach the logic sink. Under the sink the room runs only from the PDN2 front end (x 45.5) to
+the front breakout (x 90), 44 mm.
+
+Windows replace the nine slots per flank. Open area is gross × 0.9 ribs × 0.6 insect mesh.
+
+| Window | Size | Flow (E) |
+|---|---|---|
+| Left mid | x −44..40, z 0..48 | 5.3 L/s |
+| Left front and right front | x 50..118, z 31..54, each | 2.0 L/s each |
+| Right, over the PDN2 fins | x −44..40, z −10..50 | 1.6 L/s, fed only through the fins |
+| Lid front, beside the brow root | 2 × 23 × 20 | 1.2 L/s |
+| Belly pod inlet | 120 × 120, behind a woven filter | about 6,500 mm² open |
+
+What each heat source sees (E; inlet 35 °C, bay air out 39.7 °C):
+
+| Source | Air |
+|---|---|
+| Core parts layer | 3.0 m/s at the board ends, 36.4 °C |
+| Core sink | about 1.0 m/s (needs 0.46) |
+| PDN2 | 1.6 L/s on the plate at 36.7 °C. It needs 1.24 L/s at 40 °C bay air; about 46 °C is allowed at this flow |
+| Logic 5 V sink | 2.3 m/s at 36.4 °C. **Short of the stated 3 m/s.** By `layout/logic/airflow.md` its ceiling falls from 55.5 to about 46 °C (interpolated), still above the 35 °C inlet. A 40 × 28 high-speed fan (Sunon or Delta class) or confirmed impingement data would close it |
+| Logic underside | about 1.9 m/s toward the front windows |
+| Logic top face | about 0.7 m/s to the lid front windows (weak) |
+| Breakouts and their fuses | 1.4 m/s rising past their part faces |
+| Orange Pi | its own fan, in bay air |
+| Future Jetson | its own fan; above the Orange Pi, exhausting at the left mid window |
+
+CAN PHYs follow whichever board they sit on.
+
+**Electrical.**
+- FAN 1: the belly fan alone (0.30 A), leaving one place free for a later Jetson-bay fan.
+- FAN 2: the two boosters at full speed (0.08 A and about 0.05 A).
+- Both headers are well under the 1.02 A hold.
+- The belly fan runs throttled while the boosters run at full speed, which is why they are on separate headers.
+
+**Confidence.** Moderate for the arrangement and which zones are dead. Low for the numbers, which are
+lumped estimates with assumed fin gaps, part blockage and mesh. The board teams' sink and fin geometry and
+a smoke or anemometer test on the first print will settle them.
+
 ### If PDN2 merges into the core (not drawn)
 
 - The right-side bay, x −55 to 45 and |y| 25 to 66, from z −15 to 61 (0.31 L), becomes free, along with

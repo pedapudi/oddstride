@@ -1,0 +1,187 @@
+{
+ "belly fan": {
+  "model": "NF-F12 industrialPPC-3000 PWM",
+  "speed_fraction": 0.67,
+  "flow_L_s": 12.14,
+  "pressure_Pa": 21.9,
+  "bay_pressure_Pa": 8.3
+ },
+ "pdn2 booster": {
+  "model": "NF-A6x25 PWM",
+  "flow_L_s": 3.83,
+  "pressure_Pa": 4.3,
+  "fin_flow_L_s": 1.61,
+  "fin_speed_m_s": 2.23,
+  "parts_side_L_s": 2.22
+ },
+ "logic sink fan": {
+  "model": "NF-A4x20 PWM",
+  "flow_L_s": 1.48,
+  "pressure_Pa": 9.6,
+  "fin_exit_speed_m_s": 2.31
+ },
+ "outlet flows_L_s": {
+  "left mid window": 5.26,
+  "left front window": 2.04,
+  "right front window": 2.04,
+  "lid front windows": 1.2,
+  "right PDN2 window": 1.61
+ },
+ "air": {
+  "core parts layer, at the board ends (m/s)": 3.03,
+  "rear and front rise past the breakouts (m/s)": 1.42,
+  "core sink, bay above the core (m/s)": 1.02,
+  "logic underside, front windows (m/s)": 1.87,
+  "logic top face, to the lid front windows (m/s)": 0.73
+ },
+ "temperatures_C": {
+  "inlet": 35.0,
+  "core_parts": 36.4,
+  "pdn2_air": 36.7,
+  "logic_air": 36.4,
+  "bay_mixed_out": 39.7
+ },
+ "ceilings_C": {
+  "logic": 55.5,
+  "pdn": 51.4,
+  "pdn2": 50.3,
+  "note": "D92 ceilings are outside-air limits at the specified cooling; compared here with each board's own local air, which is the stricter reading"
+ },
+ "basis": "lumped estimate: bay one pressure node; outlets open area = gross x 0.9 ribs x 0.6 insect mesh, Cd 0.65; inlet woven filter 45 % open K 5; core parts layer 30 % blocked, K 2; PDN2 fins 2.5 mm gap, 50 % open; heat logic 16.6, core 20.8, PDN2 19.0, Orange Pi 7.0 W plus the fans at their maker power",
+ "headers": {
+  "FAN 1": [
+   "belly 120 (0.30 A)"
+  ],
+  "FAN 2": [
+   "PDN2 booster 60 (0.08 A)",
+   "logic sink 40 (about 0.05 A, E)"
+  ],
+  "hold_A": 1.02,
+  "spare": "FAN 1 second position (a future Jetson bay fan)"
+ },
+ "envelopes": [
+  {
+   "name": "Belly fan",
+   "model": "NF-F12 industrialPPC-3000 PWM",
+   "size": [
+    120,
+    120,
+    25
+   ],
+   "centre": [
+    0,
+    0,
+    -63.0
+   ],
+   "axis": "+z",
+   "flow": "in: up through the floor opening into the core parts layer",
+   "grille": "pod underside, 120 x 120 behind a woven filter, about 6,500 mm2 open",
+   "header": "FAN 1"
+  },
+  {
+   "name": "PDN2 booster",
+   "model": "NF-A6x25 PWM",
+   "size": [
+    25,
+    60,
+    60
+   ],
+   "centre": [
+    -74.5,
+    -36.5,
+    19.0
+   ],
+   "axis": "+x",
+   "flow": "booster: draws from the rear rise under the deck, blows along the PDN2 fins (y -67..-47) and parts side (y -47..-25)",
+   "grille": "none (internal); held in a pocket moulded into the tub rear-right corner, inserted from above before the deck; shroud lip from y -6.5 to the PDN2 parts face at y -25",
+   "header": "FAN 2"
+  },
+  {
+   "name": "Logic sink fan",
+   "model": "NF-A4x20 PWM",
+   "size": [
+    40,
+    40,
+    20
+   ],
+   "centre": [
+    69.5,
+    -23.0,
+    21.3
+   ],
+   "axis": "+z",
+   "flow": "booster: draws from the front rise, blows up into the logic 5 V sink fins (x 54.5..93, y -43.5..-2, z 31.3..46.8); screwed to the fin tips so it comes out with the logic board; air leaves both fin ends",
+   "grille": "none (internal)",
+   "header": "FAN 2"
+  }
+ ],
+ "outlets": {
+  "left mid window": {
+   "gross_mm2": 4032,
+   "open_mm2": 2177,
+   "x": [
+    -44,
+    40
+   ],
+   "z": [
+    0,
+    48
+   ],
+   "side": "+y"
+  },
+  "left front window": {
+   "gross_mm2": 1564,
+   "open_mm2": 845,
+   "x": [
+    50,
+    118
+   ],
+   "z": [
+    31,
+    54
+   ],
+   "side": "+y"
+  },
+  "right front window": {
+   "gross_mm2": 1564,
+   "open_mm2": 845,
+   "x": [
+    50,
+    118
+   ],
+   "z": [
+    31,
+    54
+   ],
+   "side": "-y"
+  },
+  "lid front windows": {
+   "gross_mm2": 920,
+   "open_mm2": 497,
+   "x": [
+    161,
+    174
+   ],
+   "y": "|y| 46..69",
+   "z": [
+    50,
+    72
+   ],
+   "side": "+x"
+  },
+  "right PDN2 window": {
+   "gross_mm2": 5040,
+   "open_mm2": 2722,
+   "x": [
+    -44,
+    40
+   ],
+   "z": [
+    -10,
+    50
+   ],
+   "side": "-y"
+  },
+  "replaces": "e_vent slots (9 x 4 x 22 per flank)"
+ }
+}
