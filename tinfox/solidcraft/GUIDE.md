@@ -15,6 +15,10 @@ optimisers), stop and find the underlying structure. This applies to shape and l
 equally to board placement and harness routing: derive positions from the rules and envelopes;
 do not search exhaustively.
 
+## Standing rule (owner): requirements carry their reasons
+
+Every value and limit in a brief, in `INTERFACES.md` or in this guide exists for a purpose. Where a value has no stated basis, or is marked provisional, treat it as a starting point. If it gets in the way, judge from its purpose and report what you relaxed and why. Do not add margins or limits of your own without a reason you can state. See "Requirements carry their reasons" in the project's AGENTS.md.
+
 ## Tool
 
 - SolidCraft CLI 0.55.0, always called as `/home/sunil/git/oddstride/tinfox/solidcraft/bin/sc`
@@ -141,5 +145,5 @@ Do not write extra markdown reports; reply with the report text.
   `/home/sunil/git/oddstride/tinfox/proposals/sculpted/model/fusion_native/exports/fusion11_*.png`
   (read-only). Precision-instrument look: restrained continuous surfaces, crisp consistent radii,
   legible labels, colour used for function. Never name design brands.
-- Shape work uses the skill's fast loop. One agent owns a whole part family (for example, the leg's thigh, shin and foot) from one master layout. Each loop: build only the changed part, make one coarse render from the reference view beside the reference, look, edit; target under 2 minutes. No plots, stress, sweeps, hole audits or `.bak` copies in the loop. Re-run stress only when walls, plates, the spine, seats or the load path change; clearance only when an interface or the envelope moves. The review gate runs once per candidate (reference views, neighbours at the poses, a full-boundary overlay, the static check, one parameter edit); the orchestrator then runs one integration pass. At most 6 worker processes per agent.
+- Shape work uses the skill's fast loop. One agent owns a whole part family (for example, the leg's thigh, shin and foot) from one master layout. Each loop: build only the changed part, make one coarse render from the reference view beside the reference, look, edit; each loop should take minutes, so a change is seen quickly. Keep slow checks out of the loop unless a specific doubt needs one. Re-run stress only when walls, plates, the spine, seats or the load path change; clearance only when an interface or the envelope moves. The review gate runs once per candidate (reference views, neighbours at the poses, a full-boundary overlay, the static check, one parameter edit); the orchestrator then runs one integration pass. Size parallel work to the machine's free memory and cores.
 - After your parts pass, write before/after snapshots to `scratch/<yours>/` and list them.
