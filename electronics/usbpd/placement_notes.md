@@ -1,5 +1,6 @@
 # USB-C PD accessory placement
 
+- **Status (owner, 2026-12-06): not optimized, and no intended use yet.** "no, just make a note that the USB-PD board is unoptimized. there is no intended use for this board yet." The adopted board is 114.5 × 52 mm (the line below gives the 96 mm it was planned at; nothing records why it grew), parts cover about 48 % of it, and it keeps pdn2's 6 copper layers. Shrinking it and checking whether 4 layers carry its heat wait until it has a use.
 - The board is 96 × 52 mm, 6 layers like pdn2. The right 54 mm is the pdn2 USB-C power section moved 50 mm left with its footprints, copper, pours, thermal-pad mask windows and silk unchanged (`layout/usbpd/build.py` copies them from `layout/pdn2/ref-before-ext`). The two USB-C ports keep their right-edge position and 0.5 mm overhang.
 - The left edge carries the XT30 12 V input (mating face toward −x, 0.5 mm inside the edge, like the pdn2 outlet) and the PROG USB-C. The input reverse-polarity PMOS and the 220 µF bulk sit behind the input plug; the protected 12 V reaches the PD stages on an In3.Cu pour along the bottom edge.
 - The ESP32-C3-MINI-1 antenna faces the top edge with no copper under it on any layer. The radio stays off; the keepout follows the module datasheet anyway.

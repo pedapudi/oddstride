@@ -13,7 +13,7 @@ NOTE={'logic':'One per robot. Leg CAN, USB, controller sockets and peripheral pl
       'pdn':'One per robot. Battery input, master switching, brake and 58 V distribution.',
       'pdn2':'One per robot. Low-voltage rails; sits on its finned plate.',
       'breakout6':'Two per robot, one beside each leg pair. Six leg XT30s with fuses.',
-      'usbpd':'Optional. Two USB-C Power Delivery ports, fed from the PDN2 12V EXT outlet.'}
+      'usbpd':'Not optimized, and no intended use yet. Two USB-C Power Delivery ports, fed from the PDN2 12V EXT outlet.'}
 KEY=re.compile(r'^(J|F|SW|U|XF|P|Q|LED|BT|K|Y)_')
 MAR=90
 out=[]
