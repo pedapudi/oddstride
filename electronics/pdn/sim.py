@@ -38,8 +38,12 @@ bad=0
 def ck(name,v,lo=None,hi=None):
     global bad; ok=math.isfinite(v) and (lo is None or v>=lo) and (hi is None or v<=hi); bad+=not ok
     print(f"{'ok  ' if ok else 'FAIL'} {name}: {v:.4g} [{'' if lo is None else lo}..{'' if hi is None else hi}]")
-# max transient thermal impedance, K/W, single pulse: IPT015N10N5 diagram 4, read by eye and rounded UP. IPB017N10N5LF diagram 4 is the same or lower.
-ZT=[(1e-6,.0018),(1e-5,.008),(1e-4,.031),(1e-3,.11),(1e-2,.21),(1e-1,.39),(10,.40)]
+# max transient thermal impedance, K/W, single pulse, the higher of two curves read by eye and rounded UP:
+# IPT015N10N5 diagram 4 (the part fitted until 2026-12-07) and HYG015N10NS1TA figure 4 (fitted now; 0.35 K/W x normalised
+# curve: 0.0037 at 10 us, 0.019 at 100 us, 0.07 at 1 ms, 0.23 at 10 ms, 0.33 at 100 ms). The HYG curve sits below the
+# Infineon one under 3 ms although the dies are alike (Ciss 12.3 vs 12 nF), so the Infineon curve stays there.
+# IPB017N10N5LF diagram 4 is the same or lower.
+ZT=[(1e-6,.0018),(1e-5,.008),(1e-4,.031),(1e-3,.11),(1e-2,.23),(1e-1,.39),(10,.40)]
 def Z(t):
     t=max(t,1e-6); 
     for (a,x),(b,y) in zip(ZT,ZT[1:]):
@@ -64,7 +68,13 @@ sense_network = tuple(val(r) for r in ('R_PCH_CS','R_PCH_SENSE_TOP','R_PCH_SENSE
 RP = sense_network[0]
 i_lo, i_nom, i_hi = regulated_current(*sense_network)
 RG=val("R_HS_G1")
-MOS="VDMOS(nchan Vto=2.7 Kp=270 Rd=0.27m Rs=0.133m Cgdmin=0.24n Cgdmax=6n Cgs=36n Lambda=0.001 Rds=1e7)"   # three IPT015N10N5
+MOS="VDMOS(nchan Vto=3.0 Kp=150 Rd=0.27m Rs=0.133m Cgdmin=0.24n Cgdmax=6n Cgs=36n Lambda=0.001 Rds=1e7)"   # three HYG015N10NS1TA: threshold 3 V typical, 5 V plateau at 100 A (figure 10) gives Kp 50 each; 1.5 mohm max; Qgs 60 nC, Qgd 50 nC at 80 V (the IPT015N10N5 values were Vto 2.7, Kp 90 each)
+# C_PROT_DAMP: 330 uF 100 V electrolytic on VBAT_AUX behind F_AUX (about 4 mohm and 10 nH more), damping the input ring.
+# Its lowest capacitance and the cold ESR are the least damping: -20 % and 0.45 ohm at -25 C (0.11 ohm max at 20 C,
+# 100 kHz by the Aishi RE sheet; about 3x when cold, an estimate). The diode model DX is D_VBUS_NEG, MBRB30150CT: Is is
+# 9x lower than for the MBRB30100CT fitted before, so the forward drop is 60 mV higher (0.93 V against 0.87 V at 15 A).
+CE_DAMP = .8*val('C_PROT_DAMP') if P.get('C_PROT_DAMP',{}).get('populate')=='1' else 1e-12
+RE_DAMP = .45+.004
 def power(vb,Rb,Lb,evt,rl_on,t_stop,trip=None,tstep='20n',cbus=CB_,vbus0=None,start_on=True,hold=0,esr=.01,ecb=.03,esl=0,lsh=100e-9,i0=0,tsh='20u'):
     """evt: 'short' puts rl_on ohm across the rail at 20 us. trip=(time the gate is pulled)"""
     g=('VG gx s PULSE(11.7 0 %g 10n 10n 1 2)'%trip if start_on else 'VG gx s PWL(0 0 20u 0 20.1u 11.7 %g 11.7 %g 0)'%(trip,trip+1e-8)) if trip else ('VG gx s 11.7' if start_on else 'VG gx s PULSE(0 11.7 20u 100n 100n 1 2)')
@@ -78,6 +88,9 @@ CB c cb 220u IC={vb}
 RCB cb cbl {ecb}
 LCBL cbl 0 {esl+1e-12} IC=0
 CC c cc1 9.4u IC={vb}
+CE c ce1 {CE_DAMP} IC={vb}
+RCE ce1 ce2 {RE_DAMP}
+LCE ce2 0 30n IC=0
 RCC cc1 cc2 0.004
 LCC cc2 0 10n IC=0
 BTV c 0 I={{V(c)>81.1 ? (V(c)-81.1)/0.2235 : 0}}
@@ -96,7 +109,7 @@ RCO co col {esr}
 LCOL col 0 {esl/3+1e-12} IC=0
 BH s 0 I={hold}*(V(s)>5?1:V(s)>0?V(s)/5:0)
 DN 0 s DX
-.model DX D(Is=1e-6 Rs=4m N=1.05)
+.model DX D(Is=1.1e-7 Rs=4m N=1.05)
 {sw}
 .options reltol=2e-3 abstol=1e-6 vntol=1e-4 itl4=200 gmin=1e-9 method=gear
 .tran {tstep} {t_stop} UIC
@@ -431,7 +444,7 @@ for c in(.1e-3,.4e-3,1e-3,2e-3,4e-3):
     x=[pre(vb,c,.48,k) for vb in VB for k in(.95,1.10)]; print(f'   {c*1e3:.1f} mF: rail at 12 V after {min(y[0] for y in x)*1e3:.1f} to {max(y[0] for y in x)*1e3:.1f} ms, 24 V after {max(y[1] for y in x)*1e3:.1f} ms, ready after {max(y[2] for y in x)*1e3:.0f} ms')
 print('   the maker never says how slow a rise breaks the first enable, so no board change can prove it safe; software must send enable again after 1 s and check')
 print('-- J2: brake against energy coming back. Brake starts at the lower of (battery x 1.0187) and the fixed level. Rail 0.44 mF + 0.22 mF in front, -20 %, and 4 mF of motors')
-FIXHI=59.85
+FIXHI=59.90   # verify.py J2 highest fixed level with the ADR02A reference (59.85 with the REF5050I)
 RTB=val('R_CB_T1')+val('R_CB_T2'); RBB=1/(1/val('R_CB_B')+1/val('R_CHOP_HYS')); FIX=5*(1+RTB/RBB); KT=(val('R_CR_B')/(val('R_CR_T')+val('R_CR_T2')+val('R_CR_B')))/(RBB/(RTB+RBB))
 HYST=14.3*RTB/val('R_CHOP_HYS')
 BRAKE_RC = val('C_CB') / (1/RTB + 1/RBB)

@@ -14,7 +14,8 @@ Worst case (report-4.md, pdn/NOTES.md, D79): 60 A continuous, 45 C air, 3.9 W pe
 (30 A x 1.3 share, 2.55 mOhm hot); the sink held at the 82.5 C heat-soak bound (20.82 W of
 60 A drive heat x 1.8 K/W + 45 C). Burst: 100 A for 10 s, 10.8 W per FET, sink +6.4 K
 adiabatic (pdn/NOTES.md). The tab-to-sink rise is solved at each power (linear network).
-Junction = sink bound + (tab - sink) + RthJC x P, RthJC 0.4 K/W max (IPT015N10N5 datasheet).
+Junction = sink bound + (tab - sink) + RthJC x P, RthJC 0.4 K/W max (IPT015N10N5 datasheet; the HYG015N10NS1TA
+fitted since 2026-12-07 gives 0.35 K/W max, so 0.4 stays as the bound).
 Tj limit 175 C (datasheet maximum).
 
 Counterfactual "150 vias": the in-tab barrel conductance scaled by 150/80, all else equal.
@@ -37,7 +38,7 @@ FETS = ('Q_ID_1', 'Q_ID_2', 'Q_HS_1', 'Q_HS_2')
 SINK_BOX = (24.5, 23.5, 85.5, 81.5)     # heatsink contact outline used by pisi_brake_thermal.py
 SINK_BOUND = 45 + 20.82 * 1.8           # 82.5 C, report-4.md heat-soak bound
 BURST_SINK = 6.4                        # K, 43.2 W x 10 s / 67 J/K (pdn/NOTES.md)
-RTH_JC = .4                             # K/W max, IPT015N10N5
+RTH_JC = .4                             # K/W max, IPT015N10N5 (HYG015N10NS1TA: 0.35)
 TJ_MAX = 175
 CASES = {'60 A continuous': 3.9, '100 A, 10 s': 10.8}
 

@@ -10,10 +10,11 @@ R_ID_VS,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,BATIN,1,B
 C_ID_VS,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,BATIN,1,Basic,
 D_ID_GND,SS210 100V 2A,SS210,C14996,Diode_SMD:D_SMA,BATIN,1,Basic,
 R_ID_G1,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,BATIN,1,Basic,
-Q_ID_1,IPT015N10N5 100V 1.5mohm,IPT015N10N5,C108964,board:Infineon_PG-HSOF-8-1,BATIN,1,Extended,
+Q_ID_1,HYG015N10NS1TA 100V 1.5mohm,HYG015N10NS1TA,C2979263,board:Infineon_PG-HSOF-8-1,BATIN,1,Extended,"TOLL (JEDEC MO-299), same land pattern as the IPT015N10N5 (0 at JLC 2026-12-07). Second source in the same land pattern: HYG016N10NS1TA (C6851451)."
 R_ID_G2,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,BATIN,1,Basic,
-Q_ID_2,IPT015N10N5 100V 1.5mohm,IPT015N10N5,C108964,board:Infineon_PG-HSOF-8-1,BATIN,1,Extended,
+Q_ID_2,HYG015N10NS1TA 100V 1.5mohm,HYG015N10NS1TA,C2979263,board:Infineon_PG-HSOF-8-1,BATIN,1,Extended,"TOLL (JEDEC MO-299), same land pattern as the IPT015N10N5 (0 at JLC 2026-12-07). Second source in the same land pattern: HYG016N10NS1TA (C6851451)."
 C_PROT_BULK,220uF 100V polymer 30mohm,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,BATIN,1,Extended,low resistance: the brake current steps through it (B1-2)
+C_PROT_DAMP,330uF 100V electrolytic 0.11ohm,ERE1KM331W25OT,C383057,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,AUX,1,Extended,"Input damper (Neon review, 2026-12-07): its 0.05 to 0.15 ohm (0.11 ohm max at 20 C, 100 kHz; Aishi RE 12.5 x 25 mm, 950 mA at 105 C) damps the battery-lead ring with C_PROT_BULK (Z0 about 0.09 ohm). On VBAT_AUX behind F_AUX, so a shorted can opens the 20 A fuse. 25 mm tall."
 C_PROT_1,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,BATIN,1,Extended,
 C_PROT_2,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,BATIN,1,Extended,
 C_PROT_3,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,BATIN,1,Extended,
@@ -31,10 +32,10 @@ C_HS_TMR_3,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric
 C_HS_TMR_4,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,D42: four 125 C X7R capacitors in parallel on the overload timer
 C_HS_BST,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,HOTSWAP,1,Basic,
 R_HS_G1,22ohm 1%,0603WAF220JT5E,C23345,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,
-Q_HS_1,IPT015N10N5 100V 1.5mohm,IPT015N10N5,C108964,board:Infineon_PG-HSOF-8-1,HOTSWAP,1,Extended,
+Q_HS_1,HYG015N10NS1TA 100V 1.5mohm,HYG015N10NS1TA,C2979263,board:Infineon_PG-HSOF-8-1,HOTSWAP,1,Extended,"TOLL (JEDEC MO-299), same land pattern as the IPT015N10N5 (0 at JLC 2026-12-07). Second source in the same land pattern: HYG016N10NS1TA (C6851451)."
 R_HS_G2,22ohm 1%,0603WAF220JT5E,C23345,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,
-Q_HS_2,IPT015N10N5 100V 1.5mohm,IPT015N10N5,C108964,board:Infineon_PG-HSOF-8-1,HOTSWAP,1,Extended,
-D_VBUS_NEG,MBRB30100CT,MBRB30100CT,C2942719,board:TO-263-3_TabPin2,HOTSWAP,1,Extended,carries harness current after a trip; was a 2 A diode
+Q_HS_2,HYG015N10NS1TA 100V 1.5mohm,HYG015N10NS1TA,C2979263,board:Infineon_PG-HSOF-8-1,HOTSWAP,1,Extended,"TOLL (JEDEC MO-299), same land pattern as the IPT015N10N5 (0 at JLC 2026-12-07). Second source in the same land pattern: HYG016N10NS1TA (C6851451)."
+D_VBUS_NEG,MBRB30150CT 150V 30A,MBRB30150CT,C3874016,board:TO-263-3_TabPin2,HOTSWAP,1,Extended,"same part as D_BRAKE_FREEWHEEL (one type fewer); 150 V, 0.93 V at 15 A"
 R_LOOP_1,9.1kohm 1%,0603WAF9101T5E,C23260,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
 R_LOOP_2,9.1kohm 1%,0603WAF9101T5E,C23260,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
 D_LOOP,15V 1W zener,1SMA4744A,C19077482,Diode_SMD:D_SMA,SEQ,1,Preferred,
@@ -211,7 +212,7 @@ Q_UV_14SB,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,SEQ,1,Basic,
 Q_MID_OFF,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,SEQ,1,Basic,
 C_HS_BST2,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,HOTSWAP,1,Basic,three FETs need 828 nC
 R_CR_T2,6.8kohm 1%,0603WAF6801T5E,C23212,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,tracking level 2 % over the battery
-U_CHOP_REF,REF5050 5.0V 0.05%,REF5050IDR,C24696,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,CHOPPER,1,Extended,fixed brake level; substitute REF5050AIDR only with the checks rerun
+U_CHOP_REF,ADR02A 5.0V 0.1%,ADR02ARZ-REEL7,C34740,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,CHOPPER,1,Extended,"REF5050 pinout (2 VIN, 4 GND, 6 VOUT; 1, 3, 5, 7, 8 open). 7 to 36 V input, -40 to 125 C; 0.1 % initial, 10 ppm/K, 50 ppm/1000 h, 70 ppm hysteresis (ADI sheet Rev. R table 3). Stable without capacitors; 1 to 10 uF on the output allowed. Replaces REF5050IDR (268 at JLC 2026-12-07)."
 C_CHOP_REF,4.7uF 16V X5R,CL10A475KO8NNNC,C19666,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,REF5050 output bypass with 1 ohm ESR resistor
 C_CHOP_REFIN,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,CHOPPER,1,Basic,REF5050 input bypass
 Q_LED_CHOP,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,CHOPPER,1,Basic,brake light and expander input; on when the driver output is high

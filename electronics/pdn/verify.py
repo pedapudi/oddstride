@@ -329,7 +329,8 @@ OFF=lambda vb:VIO/(vb*kr)   # over temperature, at the real sense voltage
 hys=14.3*(par(tb,bb)/(R('R_CHOP_HYS')))*(tb+bb)/bb
 hys_max=(15.8-.7)*tb*(1+TP)/(HB*(1-HBTOL))
 RBI=par(R('R_CB_T1')+R('R_CB_T2'),par(R('R_CB_B'),HB)); BIAS=2*IBI*RBI   # two inputs on the node; current flows out of the pins, so it lowers the level
-FX=[(5.0*(1+d*.001)+d*VIO-(BIAS if d<0 else 0))*(1+((R('R_CB_T1')*(1+a*TP)+R('R_CB_T2')*(1+b*TP))/par(R('R_CB_B')*(1+c_*TP),HB*(1+e*HBTOL)))) for a,b,c_,d,e in itertools.product((-1,1),repeat=5)]   # REF5050I: 0.05 %, 3 ppm/K, hysteresis and ageing, rounded to 0.1 %; comparator offset and input current
+REF_TOL=.0018   # ADR02A (U_CHOP_REF): 0.1 % initial + 10 ppm/K over 60 K + 50 ppm/1000 h + 70 ppm hysteresis (ADI sheet Rev. R table 3); the REF5050I it replaces was 0.1 %
+FX=[(5.0*(1+d*REF_TOL)+d*VIO-(BIAS if d<0 else 0))*(1+((R('R_CB_T1')*(1+a*TP)+R('R_CB_T2')*(1+b*TP))/par(R('R_CB_B')*(1+c_*TP),HB*(1+e*HBTOL)))) for a,b,c_,d,e in itertools.product((-1,1),repeat=5)]   # reference tolerance REF_TOL; comparator offset and input current
 FXL,FXH=min(FX),max(FX); FXN=5*(1+tb/bb); print(f'   input current shifts the fixed level down by {BIAS*(1+tb/bb)*1e3:.0f} mV at the rail'); print(f'   fixed brake level {FXL:.2f} to {FXH:.2f} V, nominal {FXN:.2f}')
 print(f'   chopper turn-on = battery x ({rlo:.4f} .. {rhi:.4f}); hysteresis {hys:.2f} V')
 ck('lowest turn-on above battery at 30 V (V) beats hysteresis',30*(rlo-OFF(30)-1)-hys_max,0.0)
@@ -341,15 +342,15 @@ ck('J2: tracking level, highest, over the battery (ratio)',rhi,None,1.03)
 ck('J2: nominal order: brake, then cutoff (V between them)',ovn-FXN,.4)
 for v in(42.0,50.4,54.6,56.4,58.8): print(f'   pack {v} V: brake starts at {min(FXL,TRK(v)[0]):.2f} to {min(FXH,TRK(v)[1]):.2f} V')
 flag('J2: brake wiring: either comparator half pulls CHOP_N low; the driver inverts it; hysteresis comes from the driver output',{k:v for k,v in ref_pads['U_CHOP_COMP'].items()}=={'1':'CHOP_N','2':'VBUS_SNS','3':'VRAW_SNS','4':G,'5':'REF_CHOP','6':'VBUS_SNS','7':'CHOP_N','8':'VCHOP'} and ref_pads['U_CHOP_DRV']=={'1':'VCHOP','2':G,'3':'VCHOP','4':'CHOP_N','5':'CHOP_DRV_OUT'} and ref_pads['R_CHOP_HYS']=={'1':'CHOP_DRV_OUT','2':'VBUS_SNS'} and ref_pads['R_CHOP_PULLUP']=={'1':'VCHOP','2':'CHOP_N'} and sorted(q for q,d in ref_pads.items() if 'CHOP_N' in d.values())==['R_CHOP_PULLUP','U_CHOP_COMP','U_CHOP_DRV'])
-flag('J2: fixed level reference and the two dividers',P['U_CHOP_REF']['mpn']=='REF5050IDR' and ref_pads['U_CHOP_REF']=={'1':'','2':'VCHOP','3':'','4':G,'5':'','6':'REF_CHOP','7':'','8':''} and ref_pads['C_CHOP_REF']=={'1':'REF_CHOP','2':'CHOP_REF_ESR'} and ref_pads['R_CHOP_REF_ESR']=={'1':'CHOP_REF_ESR','2':G} and R('R_CHOP_REF_ESR')==1 and cnt['CHOP_REF_ESR']==2 and ref_pads['R_CB_T1']=={'1':'VBUS_MOTOR','2':'CB_A'} and ref_pads['R_CB_T2']=={'1':'CB_A','2':'VBUS_SNS'} and ref_pads['R_CB_B']=={'1':'VBUS_SNS','2':G} and ref_pads['R_CR_T']=={'1':'VBAT_RAW','2':'VRAW_M'} and ref_pads['R_CR_T2']=={'1':'VRAW_M','2':'VRAW_SNS'} and ref_pads['R_CR_B']=={'1':'VRAW_SNS','2':G})
+flag('J2: fixed level reference and the two dividers',P['U_CHOP_REF']['mpn']=='ADR02ARZ-REEL7' and ref_pads['U_CHOP_REF']=={'1':'','2':'VCHOP','3':'','4':G,'5':'','6':'REF_CHOP','7':'','8':''} and ref_pads['C_CHOP_REF']=={'1':'REF_CHOP','2':'CHOP_REF_ESR'} and ref_pads['R_CHOP_REF_ESR']=={'1':'CHOP_REF_ESR','2':G} and R('R_CHOP_REF_ESR')==1 and cnt['CHOP_REF_ESR']==2 and ref_pads['R_CB_T1']=={'1':'VBUS_MOTOR','2':'CB_A'} and ref_pads['R_CB_T2']=={'1':'CB_A','2':'VBUS_SNS'} and ref_pads['R_CB_B']=={'1':'VBUS_SNS','2':G} and ref_pads['R_CR_T']=={'1':'VBAT_RAW','2':'VRAW_M'} and ref_pads['R_CR_T2']=={'1':'VRAW_M','2':'VRAW_SNS'} and ref_pads['R_CR_B']=={'1':'VRAW_SNS','2':G})
 flag('J2: fast brake bypass lies across the diode cathode rail after the fuse and power ground',
      all(ref_pads[f'C_BRAKE_HF_{i}']=={'1':'BRAKE_POS','2':G}
          and C(f'C_BRAKE_HF_{i}')>=4.7e-6 and '100V X7R' in P[f'C_BRAKE_HF_{i}']['value']
          for i in (1,2)) and ref_pads['D_BRAKE_FREEWHEEL']['2']=='BRAKE_POS'
      and set(ref_pads['XF_BRAKE_2'].values())=={'BRAKE_POS'})
 flag('J2: brake light and expander input follow the driver output',ref_pads['Q_LED_CHOP']=={'1':'CHOP_DRV_OUT','2':G,'3':'CHOP_LED_SINK'} and sorted(q for q,d in ref_pads.items() if 'CHOP_LED_SINK' in d.values())==['LED_CHOP','Q_LED_CHOP','R_CHOP_LEDPU','U_PDN_IO_EXP'])
-ck('J2: comparator sink current at 15.8 V (mA; 0.4 V is promised at 4 mA)',15.8/R('R_CHOP_PULLUP')*1e3,None,4); ck('J2: reference capacitor nominal (uF; REF5050I datasheet 1 to 50)',C('C_CHOP_REF')*1e6,1,50)
-flag('Round 2: REF5050 has an input bypass to ground at its supply',
+ck('J2: comparator sink current at 15.8 V (mA; 0.4 V is promised at 4 mA)',15.8/R('R_CHOP_PULLUP')*1e3,None,4); ck('J2: reference capacitor nominal (uF; ADR02 sheet: stable with none, 1 to 10 uF allowed)',C('C_CHOP_REF')*1e6,1,10)
+flag('Round 2: the reference has an input bypass to ground at its supply',
      ref_pads['C_CHOP_REFIN']=={'1':'VCHOP','2':G} and 1e-6<=C('C_CHOP_REFIN')<=10e-6)
 ck('K2: the brake always starts before the cutoff, worst parts (V between)',OV14[0]-FXH,.1); ck('K2: 10S: the same, at a full 42 V pack (V)',OV10[0]-TRK(42)[1],.1)
 openitem('J2: the tolerance of the motors own 60.0 V trip is not published; a motor that reads 1 % high trips at 59.4 V, at or before our brake')
@@ -521,7 +522,7 @@ for n_,i_ in D_: print(f'   {n_}: {i_*1e3:.2f} mA')
 IST=sum(i_ for _,i_ in D_); ck('G9: board 1 drain with the master off (mA)',IST*1e3,None,5.0); print(f'   an 8 Ah pack lasts {8/IST/24:.0f} days, a 12 Ah pack {12/IST/24:.0f} days; with the 12 V supply still connected (100 mA maximum) {8/(IST+.1)/24:.1f} days')
 openitem('G9: the LM5050 and controller drain figures are allowances, not measured; unplug packs for storage over a few weeks')
 openitem('a 12 V supply overload of 26 to 34 A would draw up to 15.7 A at 28 V through F_AUX (20 A blade, D72: 78 %, it holds); no longer a fuse matter')
-flag('G20: the link fuse sits in two clips a person can open: clips carry the nets, the fuse is loose and only bridges them',ref_pads['XF_AUX_1']=={'1':'VBAT_PROT','2':'VBAT_PROT'} and ref_pads['XF_AUX_2']=={'1':'VBAT_AUX','2':'VBAT_AUX'} and P['F_AUX']['populate']=='0' and P['F_AUX']['mpn']=='ATO-58V-20A' and 'F_AUX' not in ref_pads and {q for q,d in ref_pads.items() if 'VBAT_AUX' in d.values()}=={'XF_AUX_2','J_LINK_PWR','U_BUCK_5V','C_AUX_1','C_AUX_2','C_AUX_HF','R_RON'})
+flag('G20: the link fuse sits in two clips a person can open: clips carry the nets, the fuse is loose and only bridges them',ref_pads['XF_AUX_1']=={'1':'VBAT_PROT','2':'VBAT_PROT'} and ref_pads['XF_AUX_2']=={'1':'VBAT_AUX','2':'VBAT_AUX'} and P['F_AUX']['populate']=='0' and P['F_AUX']['mpn']=='ATO-58V-20A' and 'F_AUX' not in ref_pads and {q for q,d in ref_pads.items() if 'VBAT_AUX' in d.values()}=={'XF_AUX_2','J_LINK_PWR','U_BUCK_5V','C_AUX_1','C_AUX_2','C_AUX_HF','R_RON','C_PROT_DAMP'})
 ck('D45: fuse voltage rating (58 V DC) vs the highest brake start with two M18 packs (V)',58-TRK(42)[1],0); openitem('D45: the fuses are 58 V parts. A full 14S pack (58.8 V) is over that and needs other fuses. With two M18 packs the rail passes 58 V when more than about 26 A comes back while braking. The rating rows are judged at 58 V')
 openitem('G20: a 32 V blade also fits the clips; only the printed label and the spare fuse prevent it. Clip grip under vibration and a cover need a bench test')
 openitem('D45: fuse questions left for the bench: see the bench list in CHANGES.md')
@@ -560,11 +561,16 @@ link_reservoir = input_capacitance('C_BUCK_IN') * .8
 link_damping = sum(float(power_parts[ref]['value'].split('ohm')[0])*.99
                    for ref in ('R_BUCK_DAMP_1','R_BUCK_DAMP_2'))
 
-def plug_in(esr,vbr,R_=.031,L_=1.5e-6,rt=.447/2,link_c=0.,link_l=0.,link_esr=.03):
-    """Core clamp at battery insertion, including the optional damped link."""
-    i=vc=vn=vl=vr=il=pk=0.
+# C_PROT_DAMP: electrolytic damper on VBAT_AUX behind F_AUX. ESR 0.05 ohm (hot) to 0.15 ohm (20 C, 10 to 100 kHz;
+# the RE sheet gives 0.11 ohm max at 100 kHz), about 0.45 ohm at -25 C (estimate, 3x); capacitance -20 % to +20 %.
+DAMP_C=C('C_PROT_DAMP') if P.get('C_PROT_DAMP',{}).get('populate')=='1' else 0.
+DAMP_WARM=(.05,.15); DAMP_COLD=.45
+def plug_in(esr,vbr,R_=.031,L_=1.5e-6,rt=.447/2,link_c=0.,link_l=0.,link_esr=.03,dc=0.,desr=.15):
+    """Core clamp at battery insertion, including the optional damped link and the damper (dc, desr; 4 mohm and 10 nH of fuse,
+    20 nH of can in series)."""
+    i=vc=vn=vl=vr=il=pk=0.; ie=ve=0.
     dt=1e-8
-    for _ in range(12000):
+    for _ in range(40000):
         it=max(0,vn-vbr)/rt
         ib=(vn-vc)/esr
         i=max(0,i+dt*(v0-.7-(R_+.004)*i-vn)/L_)
@@ -573,20 +579,27 @@ def plug_in(esr,vbr,R_=.031,L_=1.5e-6,rt=.447/2,link_c=0.,link_l=0.,link_esr=.03
             reservoir_current=(vl-vr)/(link_damping+link_esr)
             vl+=(il-reservoir_current)/link_c*dt
             vr+=reservoir_current/link_reservoir*dt
-        vn+=(i-it-ib-il)/Cc*dt
+        if dc:
+            ie+=dt*(vn-ve-(desr+.004)*ie)/30e-9
+            ve+=ie/dc*dt
+        vn+=(i-it-ib-il-ie)/Cc*dt
         vc+=ib/CB_*dt
         pk=max(pk,vn)
     return pk
-VPI=[plug_in(e_,vb_) for e_ in(.03,.015) for vb_ in(66.7,73.7,81.1)]; print('   P08: battery plugged in bare, peak on the battery side:',[round(x_,1) for x_ in VPI])
+_DC=[(DAMP_C*k_,d_) for k_ in(.8,1.2) for d_ in DAMP_WARM]+[(DAMP_C*.8,DAMP_COLD)] if DAMP_C else [(0.,.15)]
+VPI=[plug_in(e_,vb_,dc=c_,desr=d_) for e_ in(.03,.015) for vb_ in(66.7,73.7,81.1) for c_,d_ in _DC]; print('   P08: battery plugged in, damper fitted, peak on the battery side (V): highest',round(max(VPI),1),'; without the damper it was',round(max(plug_in(e_,vb_) for e_ in(.03,.015) for vb_ in(66.7,73.7,81.1)),1))
+VPW=max(plug_in(e_,vb_,R_=r_,L_=l_,dc=c_,desr=d_) for e_ in(.03,.015) for vb_ in(66.7,73.7,81.1) for c_,d_ in _DC for r_ in(.005,.02,.031,.06) for l_ in(.5e-6,1.5e-6,2e-6))
+ck('P08: battery plugged in, any lead from 5 to 60 mohm and 0.5 to 2 uH, damper warm or at -25 C (V; computer board 100 V parts)',VPW,None,90)
+ck('Neon review: the damper lowers the plug-in peak at the rule corners (V below the undamped model)',max(plug_in(e_,vb_) for e_ in(.03,.015) for vb_ in(66.7,73.7,81.1))-max(VPI),5)
 ck('P08: battery plugged in bare: highest voltage on the INA237 pins (V; limit 85)',max(VPI),None,85)
 ck('P08: ... on the 12 V supply input (100 V for 100 ms by its sheet) and the 5 V converter (100) (V)',max(VPI),None,90)
 # Use the pdn2 58.8 V ceramic bias factor at the low capacitance corner.
 link_cases = itertools.product((.015,.03),(.4*.85*.9,1.1*1.15),(0.,.50e-6,2.30e-6),(.010,.030))
-link_peak = max(plug_in(e,81.1,R_=.02,L_=2e-6,link_c=link_caps*cap_scale,link_l=inductance,link_esr=esr)
-                for e,cap_scale,inductance,esr in link_cases)
+link_peak = max(plug_in(e,81.1,R_=.02,L_=2e-6,link_c=link_caps*cap_scale,link_l=inductance,link_esr=esr,dc=c_,desr=d_)
+                for e,cap_scale,inductance,esr in link_cases for c_,d_ in _DC)
 ck('F4: 2 uH battery loop and mated, fused, damped computer link (INA237 peak V)',link_peak,None,85)
 flag('F4: both rules are in the notes',all(w_ in NOTES for w_ in('link plugged in, with its fuse, before a 12S to 14S battery','2 uH or less')))
-openitem('P08: bare plug-in assumes 31 mohm or more of battery, contacts and cable, 1.5 uH and 15 mohm or more in the bulk capacitor. At 5 mohm it would reach 86 V. Scope the first plug-in; keep the battery wires short and twisted')
+openitem('P08: plug-in assumes the damper ESR range (0.05 to 0.15 ohm warm, 0.45 ohm at -25 C, an estimate: the sheet gives only 0.11 ohm at 20 C, 100 kHz). Below -25 C (about 1.2 ohm at -40 C) the rule-corner peak rises to about 78 V. Scope the first plug-in cold and warm; keep the battery wires short and twisted')
 ICL=(85-81.1)/(.447/2); openitem(f'P08: motor rail with the brake dead: returned current above {ICL:.0f} A (clamps fully hot) or {(85-73.7)/(.447/2):.0f} A (25 C) would lift the INA237 pins over 85 V. The motors trip at 60 V long before')
 print('-- power board against logic board')
 LN=rd('../logic/netlist.csv'); _LP={x['ref']:x for x in rd('../logic/parts.csv')}

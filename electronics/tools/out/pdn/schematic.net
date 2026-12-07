@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn.kicad_sch</source>
-    <date>2026-12-06T21:28:33-0800</date>
+    <date>2026-12-07T00:40:50-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -403,7 +403,7 @@
       <tstamps>f4003a8e-1de5-52a2-84ed-86ccbed6013a</tstamps>
     </comp>
     <comp ref="Q_ID_1">
-      <value>IPT015N10N5 100V 1.5mohm</value>
+      <value>HYG015N10NS1TA 100V 1.5mohm</value>
       <footprint>board:Infineon_PG-HSOF-8-1</footprint>
       <fields>
         <field name="Footprint">board:Infineon_PG-HSOF-8-1</field>
@@ -417,7 +417,7 @@
       <tstamps>901d2468-0012-5989-9c73-1c012c8bc569</tstamps>
     </comp>
     <comp ref="Q_ID_2">
-      <value>IPT015N10N5 100V 1.5mohm</value>
+      <value>HYG015N10NS1TA 100V 1.5mohm</value>
       <footprint>board:Infineon_PG-HSOF-8-1</footprint>
       <fields>
         <field name="Footprint">board:Infineon_PG-HSOF-8-1</field>
@@ -585,7 +585,7 @@
       <tstamps>6dd43daa-2f59-536c-885e-849713d72aa0</tstamps>
     </comp>
     <comp ref="D_VBUS_NEG">
-      <value>MBRB30100CT</value>
+      <value>MBRB30150CT 150V 30A</value>
       <footprint>board:TO-263-3_TabPin2</footprint>
       <fields>
         <field name="Footprint">board:TO-263-3_TabPin2</field>
@@ -599,7 +599,7 @@
       <tstamps>589ada1f-e794-56b8-87f0-c688d9b8e1b9</tstamps>
     </comp>
     <comp ref="Q_HS_1">
-      <value>IPT015N10N5 100V 1.5mohm</value>
+      <value>HYG015N10NS1TA 100V 1.5mohm</value>
       <footprint>board:Infineon_PG-HSOF-8-1</footprint>
       <fields>
         <field name="Footprint">board:Infineon_PG-HSOF-8-1</field>
@@ -613,7 +613,7 @@
       <tstamps>604cbee5-949e-54b6-b0ca-7aadea92094b</tstamps>
     </comp>
     <comp ref="Q_HS_2">
-      <value>IPT015N10N5 100V 1.5mohm</value>
+      <value>HYG015N10NS1TA 100V 1.5mohm</value>
       <footprint>board:Infineon_PG-HSOF-8-1</footprint>
       <fields>
         <field name="Footprint">board:Infineon_PG-HSOF-8-1</field>
@@ -2717,7 +2717,7 @@
       <tstamps>92ecb0d4-0738-5963-88f9-c5c4d37a206d</tstamps>
     </comp>
     <comp ref="U_CHOP_REF">
-      <value>REF5050 5.0V 0.05%</value>
+      <value>ADR02A 5.0V 0.1%</value>
       <footprint>Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</footprint>
       <fields>
         <field name="Footprint">Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</field>
@@ -2925,6 +2925,20 @@
       <property name="Sheetfile" value="sheet_8.kicad_sch"/>
       <sheetpath names="/5 V buck, master switch, link to board 2/" tstamps="/c2a73842-bac1-593c-b59b-4bbbebb339c9/"/>
       <tstamps>f422b022-88c8-533f-8582-ec99b4d971ea</tstamps>
+    </comp>
+    <comp ref="C_PROT_DAMP">
+      <value>330uF 100V electrolytic 0.11ohm</value>
+      <footprint>Capacitor_THT:CP_Radial_D12.5mm_P5.00mm</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_THT:CP_Radial_D12.5mm_P5.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_PROT_DAMP" description=""/>
+      <property name="Sheetname" value="5 V buck, master switch, link to board 2"/>
+      <property name="Sheetfile" value="sheet_8.kicad_sch"/>
+      <sheetpath names="/5 V buck, master switch, link to board 2/" tstamps="/c2a73842-bac1-593c-b59b-4bbbebb339c9/"/>
+      <tstamps>26204f96-5782-5c6f-ac13-8c8421d4c068</tstamps>
     </comp>
     <comp ref="C_RAC">
       <value>100nF 50V X7R</value>
@@ -4975,6 +4989,19 @@
         <pin num="2" name="-" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_C_PROT_DAMP">
+      <fields>
+        <field name="Reference">C_PROT_DAMP</field>
+        <field name="Value">330uF 100V electrolytic 0.11ohm</field>
+        <field name="Footprint">Capacitor_THT:CP_Radial_D12.5mm_P5.00mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="passive"/>
+        <pin num="2" name="-" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_C_PROT_HF">
       <fields>
         <field name="Reference">C_PROT_HF</field>
@@ -5357,7 +5384,7 @@
     <libpart lib="" part="Part_D_VBUS_NEG">
       <fields>
         <field name="Reference">D_VBUS_NEG</field>
-        <field name="Value">MBRB30100CT</field>
+        <field name="Value">MBRB30150CT 150V 30A</field>
         <field name="Footprint">board:TO-263-3_TabPin2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -5829,7 +5856,7 @@
     <libpart lib="" part="Part_Q_HS_1">
       <fields>
         <field name="Reference">Q_HS_1</field>
-        <field name="Value">IPT015N10N5 100V 1.5mohm</field>
+        <field name="Value">HYG015N10NS1TA 100V 1.5mohm</field>
         <field name="Footprint">board:Infineon_PG-HSOF-8-1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -5843,7 +5870,7 @@
     <libpart lib="" part="Part_Q_HS_2">
       <fields>
         <field name="Reference">Q_HS_2</field>
-        <field name="Value">IPT015N10N5 100V 1.5mohm</field>
+        <field name="Value">HYG015N10NS1TA 100V 1.5mohm</field>
         <field name="Footprint">board:Infineon_PG-HSOF-8-1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -5857,7 +5884,7 @@
     <libpart lib="" part="Part_Q_ID_1">
       <fields>
         <field name="Reference">Q_ID_1</field>
-        <field name="Value">IPT015N10N5 100V 1.5mohm</field>
+        <field name="Value">HYG015N10NS1TA 100V 1.5mohm</field>
         <field name="Footprint">board:Infineon_PG-HSOF-8-1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -5871,7 +5898,7 @@
     <libpart lib="" part="Part_Q_ID_2">
       <fields>
         <field name="Reference">Q_ID_2</field>
-        <field name="Value">IPT015N10N5 100V 1.5mohm</field>
+        <field name="Value">HYG015N10NS1TA 100V 1.5mohm</field>
         <field name="Footprint">board:Infineon_PG-HSOF-8-1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7813,7 +7840,7 @@
     <libpart lib="" part="Part_U_CHOP_REF">
       <fields>
         <field name="Reference">U_CHOP_REF</field>
-        <field name="Value">REF5050 5.0V 0.05%</field>
+        <field name="Value">ADR02A 5.0V 0.1%</field>
         <field name="Footprint">Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -8773,6 +8800,7 @@
       <node ref="C_PROT_3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_PROT_4" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_PROT_BULK" pin="2" pinfunction="-" pintype="passive"/>
+      <node ref="C_PROT_DAMP" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C_PROT_HF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_RAW_HF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_SOFT_BYP" pin="2" pinfunction="2" pintype="passive"/>
@@ -8930,6 +8958,7 @@
       <node ref="C_AUX_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_AUX_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_AUX_HF" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C_PROT_DAMP" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="J_LINK_PWR" pin="1" pinfunction="VBAT" pintype="passive"/>
       <node ref="R_RON" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_BUCK_5V" pin="2" pinfunction="VIN" pintype="passive"/>

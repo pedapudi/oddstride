@@ -2,6 +2,41 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Neon review: stock-led part swaps and an input damper (2026-12-07)
+
+Owner, on parts: "popular, high quality parts are by far the preference. less reliance on extended parts is important. supply is a part of DFMA." Every change below was checked against the datasheet and the board's own models before it was applied. Stock is the JLC figure on 2026-12-07.
+
+| Ref | Was (stock) | Now (LCSC, class, stock) | Why it holds |
+|---|---|---|---|
+| `Q_ID_1/2`, `Q_HS_1/2` | IPT015N10N5 (0) | HYG015N10NS1TA (C2979263, Extended, 7,385); second source HYG016N10NS1TA (C6851451, 8,917) | JEDEC TOLL, same land pattern. 1.5 mΩ max at 25 °C, 1.6x at 125 °C (the 1.7x hot factor holds to about 135 °C; the modelled junction is 95 °C at 60 A and 123 °C in the 100 A, 10 s burst). RthJC 0.35 K/W (0.4 kept as the bound). Pulse 1,200 A. Qg 205 nC against 169-211 nC: the TPS48111 and LM5050 drive is unchanged |
+| `U_CHOP_REF` | REF5050IDR (268) | ADR02ARZ-REEL7 (C34740, Extended, 3,025) | Same pins (2 VIN, 4 GND, 6 VOUT). 7-36 V input, -40 to 125 °C, stable with 1-10 µF. Tolerance 0.18 % (0.1 % initial, 10 ppm/K over 60 K, 50 ppm ageing, 70 ppm hysteresis) against 0.1 %: fixed brake level 59.14-59.90 V (limits 59.10 / 59.95), release 58.87 V (limit 58.8) |
+| `D_VBUS_NEG` | MBRB30100CT (820) | MBRB30150CT (C3874016, Extended, 1,114), the `D_BRAKE_FREEWHEEL` part | Same TO-263. One type fewer. 60 mV more drop: rail undershoot -5.38 V (was -5.34; limit -30), TPS2490 OUT clamp 9.70 mA (was 9.62; limit 10) |
+| `C_PROT_DAMP` (new) | none | 330 µF 100 V electrolytic, Aishi ERE1KM331W25OT (C383057, Extended, 10,678), 12.5 x 25 mm, on VBAT_AUX behind F_AUX | Damps the battery-lead ring with C_PROT_BULK (Z0 about 0.09 Ω; ESR 0.05-0.15 Ω warm). On VBAT_AUX so a shorted can opens the 20 A fuse. Branch I²t per plug-in at most 12 A²s, about 2 % of the fuse's melting I²t (estimate) |
+
+Plug-in surge, battery side, model in `verify.py` (damper -20 %, ESR 0.05-0.15 Ω warm and 0.45 Ω at -25 °C):
+
+| Case | Before | After |
+|---|---|---|
+| Rule corners (31 mΩ, 1.5 µH) | 82.3 V | 72.5 V |
+| Any lead 5-60 mΩ, 0.5-2 µH | 95.4 V | 87.6 V (new check, limit 90) |
+| F4 linked computer board, 2 µH | 81.8 V | 74.4 V |
+| Cut-off at the trip current, sim hot clamps | 64.6 V | 63.6 V |
+
+The cold ESR is an estimate (about 3x at -25 °C); at -40 °C (about 1.2 Ω) the rule-corner peak is about 78 V. The P08 cut energy formula ignores the damper, which is conservative.
+
+Models: `sim.py` takes the HYG thermal curve where it is higher (0.23 K/W at 10 ms against 0.21), a 5 V plateau and 3 V threshold, the damper branch at its cold ESR, the MBRB30150CT diode, and the new highest fixed brake level 59.90 V. The largest change is the short at turn-on: 51.5 K of FET heat (was 42.4; limit 57), because the higher plateau keeps the FETs linear longer. Results: `verify.py` 0 NOT MET, 49 OPEN; `sim.py` all cases pass.
+
+Layout (`layout/pdn/neon_review.py`, rebuilt from `superseded/before-neon-review/`): value-only changes for the six swapped parts. `C_PROT_DAMP` sits at (110.0, 92.5) between the link fuse clips and J_LINK_PWR, pin 1 in the VBAT_AUX pours on F.Cu, In3 and B.Cu, pin 2 in the PWR_GND planes; no track added. The vertical `LINK PWR` label moved under the plug. DRC 0 errors, 0 unconnected, 0 parity; warnings 19 (was 19). The F_AUX west finger lane and J_LINK_PWR's sides are unchanged. The can is 25 mm tall above the board; the enclosure must clear it.
+
+Left as they are, with reasons:
+
+- `R_PCH_CS` PAC05 1 Ω (98): no stocked 1 % 1 Ω part publishes a pulse rating (RS02B, 829, publishes none), and 5 % breaks the 1.15 precharge SOA margin (now 1.152). Two to four boards need two to four parts. Removed only if the precharge is redesigned.
+- `Q_PCH` IPB017N10N5LF (842): the precharge SOA margin rests on its curves; a TOLL swap changes footprint and needs the SOA rederived.
+- `L_BRAKE_FEED` TMPC1265 (320): every 1.5 µH, 27 A part on this land pattern has under 650 in stock; fallback GSSM12501R5M2AU (C2928320, 638).
+- Neon #3 (D91 button to Basic transistors): its own hold range, 4.36-8.46 s, passes the 8 s limit of D91. Not applied.
+- Neon #4 and #5 (chopper passives, core 4 x 22 µF, 2S2P bleed): each trades one type for more parts in the dense chopper and D91 area, and #5 changes the D88 ripple basis. Not applied.
+- `L_BUCK5` SMDRH105R (1,494): Neon's SWPA6045 saturates at 1 A against the LM5017's 1.2 A limit.
+
 ## D104 south-edge screw terminals become JST GH plugs (2026-12-06)
 
 Owner, on J_BAT_MID: "yes, proceed with the screw terminal swap for this and the neighboring two screw terminals to be JST."
