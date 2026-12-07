@@ -34,6 +34,7 @@ M = dict(
     sleeve=((0.34, 0.20, 0.46), 0.4, 0.4), pcb_x=((0.10, 0.12, 0.16), 0.3, 0.3),
     white=((0.95, 0.95, 0.94), 0.2, 0.3), lens=((0.85, 0.95, 0.85), 0.9, 0.9),
     ptc=((0.78, 0.74, 0.36), 0.2, 0.3), grey=((0.55, 0.55, 0.56), 0.3, 0.3),
+    module_pcb=((0.08, 0.30, 0.20), 0.2, 0.3),
 )
 # ATO blade fuse body colours by rating (SAE J1284 / ISO 8820 convention)
 ATO = {5: (0.82, 0.66, 0.42), 7.5: (0.45, 0.25, 0.12), 10: (0.85, 0.10, 0.10), 15: (0.15, 0.35, 0.85),
@@ -252,6 +253,8 @@ def style(name, g):
     cx, cy, w, l = g.wh()
     if name in ('XT60PW-F', 'XT60PW-M'):
         connector(g, m, 8.1 if name.endswith('F') else 8.4, 'nylon_y', 2, 3.6, pitch=7.2, male=name.endswith('M'))
+    elif name == 'XT30PW-M':
+        connector(g, m, 5.2, 'nylon_y', 2, 2.0, pitch=5.0, male=True)            # height est. from XT30PW-M
     elif name == 'XT30PW-F':
         connector(g, m, 5.2, 'nylon_y', 2, 2.0, pitch=5.0)                       # height est. from XT30PW-M
     elif name.startswith('XT30PW-2P2'):
@@ -265,8 +268,23 @@ def style(name, g):
         ato_clip(g, m, name.endswith('L'))
     elif name == 'IND_SER2918H':
         inductor(g, m, 18.0, 'copper')                                        # est. height
-    elif name in ('IND_CDRH105', 'IND_SRP1265_Border025', 'L_TaiTech_TMPC1265_13.5x12.5mm'):
-        inductor(g, m, {'IND_CDRH105': 5.0, 'IND_SRP1265_Border025': 6.5}.get(name, 6.2))
+    elif name in ('IND_CDRH105', 'IND_SRP1265_Border025', 'IND_SRP1265', 'L_TaiTech_TMPC1265_13.5x12.5mm'):
+        inductor(g, m, {'IND_CDRH105': 5.0, 'IND_SRP1265_Border025': 6.5, 'IND_SRP1265': 6.5}.get(name, 6.2))
+    elif name.startswith('ESP32-C3-MINI-1') or name.startswith('ESP32-S3-MINI-1'):
+        # 13.2 x 16.6 x 2.4 mm module (Espressif datasheet): green carrier, tin shield over the RF section,
+        # bare carrier over the antenna end (the end nearest the board edge keepout, i.e. away from the pad mass)
+        x0, y0, x1, y1 = g.body
+        pys = [p[2] for p in g.pads]; ant_top = (sum(pys) / len(pys)) < (y0 + y1) / 2   # antenna opposite the pad centroid (footprint y down)
+        m.prism(rect(cx, cy, x1 - x0, y1 - y0), 0, 0.8, 'module_pcb')
+        ant = 4.0
+        sy0, sy1 = (y0, y1 - ant) if ant_top else (y0 + ant, y1)
+        m.prism(rect(cx, (sy0 + sy1) / 2, x1 - x0 - 0.8, sy1 - sy0 - 0.8), 0.8, 2.4, 'tin')
+    elif name.startswith('QFN'):
+        chip(g, m, 0.9)
+    elif name.startswith('R_2512'):
+        for n, x, y, pw, ph in g.pads:
+            m.prism(rect(x, y, pw, ph), 0, 0.45, 'tin')
+        m.prism(rect(cx, cy, 6.3, 3.2), 0.1, 0.65, 'alloy')
     elif name == 'Infineon_PG-TDSON-8_6.15x5.15mm':
         chip(g, m, 1.0, body=(cx - 2.6, cy - 3.0, cx + 2.6, cy + 3.0))
         m.prism(rect(cx + 2.0, cy, 1.4, 4.2), 0, 0.25, 'tin')                # drain tab side
