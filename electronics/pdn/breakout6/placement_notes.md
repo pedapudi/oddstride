@@ -21,7 +21,7 @@ Board 1 is the core (`../`) and two copies of this six-outlet breakout, front an
 - C_BRK_BULK: within 30 mm of the link pads, outside their 7.5 mm keep-free. It holds the rail at this end when a motor current stops fast (D54).
 - Print once along each outlet edge: "POWER PINS ONLY, NO STOCK 4-WIRE LEADS" (Round 14: pins 3 and 4 are open, so a stock 4-wire lead would leave its CAN pair as an open stub on the motor bus).
 - No CAN on this board (D74): pins 3 and 4 of every XT30(2+2) outlet stay unconnected, with no copper but their own pads. CAN chains through the motors from the logic board headers; the harness table is in CHANGES.md (D74).
-- Keep the H_BRK holes out of the 100 A copper. Put one within 25 mm of every plug.
+- Keep the H_BRK holes out of the 100 A copper. Put one near every plug (soft guide, about 25 mm; relaxed by the owner 2026-12-06, the motif board has 27.7 mm).
 
 ## Hand space (D40)
 

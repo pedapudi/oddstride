@@ -3,7 +3,7 @@
 - The board is 96 × 52 mm, 6 layers like pdn2. The right 54 mm is the pdn2 USB-C power section moved 50 mm left with its footprints, copper, pours, thermal-pad mask windows and silk unchanged (`layout/usbpd/build.py` copies them from `layout/pdn2/ref-before-ext`). The two USB-C ports keep their right-edge position and 0.5 mm overhang.
 - The left edge carries the XT30 12 V input (mating face toward −x, 0.5 mm inside the edge, like the pdn2 outlet) and the PROG USB-C. The input reverse-polarity PMOS and the 220 µF bulk sit behind the input plug; the protected 12 V reaches the PD stages on an In3.Cu pour along the bottom edge.
 - The ESP32-C3-MINI-1 antenna faces the top edge with no copper under it on any layer. The radio stays off; the keepout follows the module datasheet anyway.
-- Two M3 holes: one at the former pdn2 H_MOUNT_5 position and one within 25 mm of the input plug, so plug forces go straight into a screw.
+- Two M3 holes: one at the former pdn2 H_MOUNT_5 position and one near the input plug (soft guide, about 25 mm), so plug forces go straight into a screw.
 - The heartbeat cutoff and the port thermistor comparator moved from pdn2 sit between the buck and the PD stages; the two port NTCs keep their places at the converters.
 
 ```json
