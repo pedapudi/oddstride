@@ -1,0 +1,394 @@
+{
+ "check": "core service from below, belly and nose off",
+ "assembly": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm_lite_E_e/tinfox.sc",
+ "assembly_sha256": "e2e2199e45edde7c0d095d8951ae5350b450104bf09ce550b8d072e62ca57f33",
+ "mapping": "body x = 65 - board x, body y = 58 - board y; parts face -z",
+ "method": "Core service from below with the belly and nose off: every connector, post, fuse, switch and the brake terminal.\n\nFor each item (positions from core_map.json, body coordinates) it checks boxes that must be free of every other body\nin the assembly (fastcheck cache of build/asm_lite_E_e): the plug or lug itself where it mates, its withdrawal\ntravel along the real mating direction, and the room the hand or tool needs, which comes up from below through the\nfloor windows. The core's own envelope (Core, CoreCap) is the item's board and is not an obstacle; the belly, its fan\nand the nose are off. Writes checks/fastcheck-core-access-asm_lite_E_e.json.\nHeights: PCB underside z -25.33 (e_core_top - plate - gap - PCB); posts 14 tall (lug face -39.3, M5 x 8 head to -47.5);\nhorizontal GH plugs and switches 6 below the PCB; the XT30 (2+2) plug 10 below; KF950 10 below. Tool and hand sizes:\nthe M5 lug (ring OD 12) and the 4 mm hex bit in its holder in a 12 mm cylinder on the post axis; fuse puller jaws 2 mm\non each broad face; a fingertip 10 wide under a GH latch or switch. The XT30 link plug is taken as 16 mm long (body\nand solder cups, from the receptacle face; an assumption, the cable plug is not modelled): reported is how far it\nwithdraws before it meets anything, and whether it then drops out through the floor window.\nThe core's own envelope (Core) is the board the item sits on and is not an obstacle; CoreCap (the damping capacitor\nhanging through the floor) is.",
+ "all_ok": true,
+ "items": [
+  {
+   "item": "P_BAT_PLUS",
+   "what": "lug on the post end, M5 x 8 and 4 mm hex bit from below",
+   "shape": "cyl",
+   "centre": [
+    56.0,
+    -31.0
+   ],
+   "d": 12.0,
+   "z": [
+    -140.0,
+    -39.3
+   ],
+   "clear_mm": 5.0,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "P_BAT_MINUS",
+   "what": "lug on the post end, M5 x 8 and 4 mm hex bit from below",
+   "shape": "cyl",
+   "centre": [
+    56.0,
+    14.0
+   ],
+   "d": 12.0,
+   "z": [
+    -140.0,
+    -39.3
+   ],
+   "clear_mm": 7.0,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "P_OUT_PLUS",
+   "what": "lug on the post end, M5 x 8 and 4 mm hex bit from below",
+   "shape": "cyl",
+   "centre": [
+    -53.5,
+    43.0
+   ],
+   "d": 12.0,
+   "z": [
+    -140.0,
+    -39.3
+   ],
+   "clear_mm": 4.5,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "P_OUT_MINUS",
+   "what": "lug on the post end, M5 x 8 and 4 mm hex bit from below",
+   "shape": "cyl",
+   "centre": [
+    -53.5,
+    20.0
+   ],
+   "d": 12.0,
+   "z": [
+    -140.0,
+    -39.3
+   ],
+   "clear_mm": 4.5,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "P_OUT_MINUS_2",
+   "what": "lug on the post end, M5 x 8 and 4 mm hex bit from below",
+   "shape": "cyl",
+   "centre": [
+    -53.5,
+    -3.0
+   ],
+   "d": 12.0,
+   "z": [
+    -140.0,
+    -39.3
+   ],
+   "clear_mm": 4.5,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "F_BRAKE",
+   "what": "fuse pulled straight down, puller jaws on the broad faces, full length",
+   "shape": "box",
+   "box": [
+    11.4,
+    20.6,
+    35.65,
+    54.85,
+    -140.0,
+    -45.8
+   ],
+   "clear_mm": 3.95,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "F_AUX",
+   "what": "fuse pulled straight down, puller jaws on the broad faces, full length",
+   "shape": "box",
+   "box": [
+    -37.05,
+    -27.85,
+    -40.6,
+    -21.4,
+    -140.0,
+    -45.8
+   ],
+   "required": false,
+   "clear_mm": 0.0,
+   "nearest": "CoreCap",
+   "ok": false
+  },
+  {
+   "item": "F_AUX",
+   "what": "puller jaws on the fuse's +y end, beyond the capacitor",
+   "shape": "box",
+   "box": [
+    -37.05,
+    -27.85,
+    -27.5,
+    -21.4,
+    -140.0,
+    -45.8
+   ],
+   "clear_mm": 0.4,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "J_BRAKE_DUMP",
+   "what": "terminal screw from below (3.5 blade)",
+   "shape": "cyl",
+   "centre": [
+    57.5,
+    34.5
+   ],
+   "d": 6.0,
+   "z": [
+    -140.0,
+    -35.3
+   ],
+   "clear_mm": 11.5,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "J_BRAKE_DUMP",
+   "what": "terminal screw from below (3.5 blade)",
+   "shape": "cyl",
+   "centre": [
+    57.5,
+    44.5
+   ],
+   "d": 6.0,
+   "z": [
+    -140.0,
+    -35.3
+   ],
+   "clear_mm": 3.0,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "J_BRAKE_DUMP",
+   "what": "wires fed in along -x at the board edge",
+   "shape": "box",
+   "box": [
+    64.53,
+    84.53,
+    33,
+    46,
+    -35.3,
+    -25.33
+   ],
+   "clear_mm": 5.47,
+   "nearest": "BreakoutFront",
+   "ok": true
+  },
+  {
+   "item": "J_BAT_MID",
+   "what": "plug (or actuator) and its withdrawal along -y",
+   "shape": "box",
+   "box": [
+    47.25,
+    56.76,
+    -66.0,
+    -58.1,
+    -31.3,
+    -25.33
+   ],
+   "clear_mm": 10.28,
+   "nearest": "PDN2",
+   "ok": true
+  },
+  {
+   "item": "J_BAT_MID",
+   "what": "fingertip from below on the latch (or switch)",
+   "shape": "box",
+   "box": [
+    47.004999999999995,
+    57.004999999999995,
+    -64.0,
+    -58.1,
+    -140.0,
+    -31.3
+   ],
+   "clear_mm": 0.5,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "J_ESTOP",
+   "what": "plug (or actuator) and its withdrawal along -y",
+   "shape": "box",
+   "box": [
+    38.88,
+    47.12,
+    -66.0,
+    -58.1,
+    -31.3,
+    -25.33
+   ],
+   "clear_mm": 10.2,
+   "nearest": "PDN2",
+   "ok": true
+  },
+  {
+   "item": "J_ESTOP",
+   "what": "fingertip from below on the latch (or switch)",
+   "shape": "box",
+   "box": [
+    38.0,
+    48.0,
+    -64.0,
+    -58.1,
+    -140.0,
+    -31.3
+   ],
+   "clear_mm": 9.5,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "J_MASTER_PWR",
+   "what": "plug (or actuator) and its withdrawal along -y",
+   "shape": "box",
+   "box": [
+    -2.97,
+    4.03,
+    -66.0,
+    -58.1,
+    -31.3,
+    -25.33
+   ],
+   "clear_mm": 10.2,
+   "nearest": "PDN2",
+   "ok": true
+  },
+  {
+   "item": "J_MASTER_PWR",
+   "what": "fingertip from below on the latch (or switch)",
+   "shape": "box",
+   "box": [
+    -4.47,
+    5.53,
+    -64.0,
+    -58.1,
+    -140.0,
+    -31.3
+   ],
+   "clear_mm": 2.53,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "SW_ONBOARD_ARM",
+   "what": "plug (or actuator) and its withdrawal along -y",
+   "shape": "box",
+   "box": [
+    26.02,
+    37.98,
+    -66.0,
+    -58.1,
+    -31.3,
+    -25.33
+   ],
+   "clear_mm": 10.2,
+   "nearest": "PDN2",
+   "ok": true
+  },
+  {
+   "item": "SW_ONBOARD_ARM",
+   "what": "fingertip from below on the latch (or switch)",
+   "shape": "box",
+   "box": [
+    27.0,
+    37.0,
+    -64.0,
+    -58.1,
+    -140.0,
+    -31.3
+   ],
+   "clear_mm": 1.5,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "SW_ONBOARD_MASTER_PWR",
+   "what": "plug (or actuator) and its withdrawal along -y",
+   "shape": "box",
+   "box": [
+    5.02,
+    16.98,
+    -66.0,
+    -58.1,
+    -31.3,
+    -25.33
+   ],
+   "clear_mm": 10.2,
+   "nearest": "PDN2",
+   "ok": true
+  },
+  {
+   "item": "SW_ONBOARD_MASTER_PWR",
+   "what": "fingertip from below on the latch (or switch)",
+   "shape": "box",
+   "box": [
+    6.0,
+    16.0,
+    -64.0,
+    -58.1,
+    -140.0,
+    -31.3
+   ],
+   "clear_mm": 1.5,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "J_LINK_SIG",
+   "what": "GH5 plug and 8 mm withdrawal along -x",
+   "shape": "box",
+   "box": [
+    -79.0,
+    -65.1,
+    -56.38,
+    -45.62,
+    -31.3,
+    -25.33
+   ],
+   "clear_mm": 11.63,
+   "nearest": "Booster",
+   "ok": true
+  },
+  {
+   "item": "J_LINK_SIG",
+   "what": "fingertip from below on the latch",
+   "shape": "box",
+   "box": [
+    -74.0,
+    -66.0,
+    -56.38,
+    -45.62,
+    -140.0,
+    -31.3
+   ],
+   "clear_mm": 1.0,
+   "nearest": "Floor",
+   "ok": true
+  },
+  {
+   "item": "J_LINK_PWR",
+   "what": "XT30 (2+2) plug, 16 mm: free withdrawal along -x, then dropped 100 mm after 7 mm",
+   "withdrawal_free_mm": 7.75,
+   "drop_clear_mm": 1.0,
+   "drop_nearest": "BreakoutRear",
+   "ok": true
+  }
+ ]
+}

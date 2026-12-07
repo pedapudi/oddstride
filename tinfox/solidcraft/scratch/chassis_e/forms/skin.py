@@ -93,8 +93,7 @@ def build_cmds():
         cm, ids = rail2d(nm, M.TOP, s * M.FLAT_Y); k += cm; rails.append({"sketch": nm, "curves": ids})
     # the straight lower side: rails at its top (tuck end) and bottom (start of the bottom round), so the loft keeps it
     # at the full half width between the sections
-    for z, nm in ((M.TUCK_Z, "LowerTop"), (M.SIDE_Z, "LowerBottom")):
-        line = M.Chain([("line", (-M.FO, z), (M.FO, z))])
+    for nm, line in (("LowerTop", M.Chain([("line", (-M.FO, M.TUCK_Z), (M.FO, M.TUCK_Z))])), ("LowerBottom", M.LOWER_SIDE)):
         for s in (1, -1):
             cm, ids = rail2d(f"Body{nm}{'L' if s > 0 else 'R'}", line, s * M.HW); k += cm
             rails.append({"sketch": f"Body{nm}{'L' if s > 0 else 'R'}", "curves": ids})

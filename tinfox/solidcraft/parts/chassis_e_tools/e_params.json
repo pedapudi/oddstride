@@ -93,7 +93,7 @@
    "params": {
     "name": "e_shell_x",
     "expression": "119 mm",
-    "comment": "tub ends, 2.25 inboard of the roll cans (can_x0 121.25)"
+    "comment": "shell ends of the earlier parametric lower body (form reference for the lobe flare), 2.25 inboard of the roll cans (can_x0 121.25)"
    }
   },
   {
@@ -117,7 +117,7 @@
    "params": {
     "name": "e_split_lo",
     "expression": "e_belly_in - e_reveal/2",
-    "comment": "lower split (tub/belly and tub/nose): the tub foot lands on the floor sheet top, so its screw blocks print on the bed"
+    "comment": "lower split at the floor top: tunnel ends above, belly bottom and nose below; the tunnel ends' foot blocks land on the floor sheet"
    }
   },
   {
@@ -125,7 +125,7 @@
    "params": {
     "name": "e_shoulder_x",
     "expression": "e_can_x0 - 2 mm",
-    "comment": "start of the can tunnels (haunch openings), 2 inboard of the roll cans: the tub's inner end walls close the body there"
+    "comment": "start of the can tunnels (haunch openings), 2 inboard of the roll cans: the tunnel ends' walls close the body there"
    }
   },
   {
@@ -133,15 +133,15 @@
    "params": {
     "name": "e_tub_x",
     "expression": "e_fi - 0.8 mm",
-    "comment": "tub ends: the frame-band edge of the skin (forms/masters.py FI - 0.8); the tub runs between the end frames, carries the can tunnels, and its length 2*(e_tub_x - e_reveal/2) = 319 fits the H2D's 325"
+    "comment": "outer ends of the tunnel ends: the frame-band edge of the skin (forms/masters.py FI - 0.8)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "e_deck_hw",
-    "expression": "e_hw - e_skin - 1 mm",
-    "comment": "rear deck half width, 1 inside the skin wall"
+    "expression": "e_hw - e_skin - 2.8 mm",
+    "comment": "rear deck half width: 0.4 inside the belly flank's top tongue (y 65.2..67.2), which drops past the deck edge when the belly comes off"
    }
   },
   {
@@ -213,7 +213,7 @@
    "params": {
     "name": "e_split",
     "expression": "e_deck_z0 + e_sheet",
-    "comment": "upper split: lid/tub and dock/tub on one plane at the deck top, so every piece has one flat bed face (printability study); the lid and dock drop to the haunch openings over the shoulders"
+    "comment": "upper split: lid and dock above, belly flanks and tunnel ends below, on one plane at the deck top, so every piece has one flat bed face (printability study); the lid and dock drop to the haunch openings over the shoulders"
    }
   },
   {
@@ -293,7 +293,7 @@
    "params": {
     "name": "e_tub_fz",
     "expression": "45.2 mm",
-    "comment": "tub front wall top: logic PCB underside 46.775 - 1.5"
+    "comment": "front tunnel end's wall top: logic PCB underside 46.775 - 1.5"
    }
   },
   {
@@ -301,7 +301,7 @@
    "params": {
     "name": "e_lip_w",
     "expression": "7 mm",
-    "comment": "tub floor lip width (screw land, outboard of the breakouts)"
+    "comment": "floor lip width of the earlier parametric lower body (kept for its generator; the split pieces do not use it)"
    }
   },
   {
@@ -309,7 +309,7 @@
    "params": {
     "name": "e_floor_hw",
     "expression": "64 mm",
-    "comment": "floor sheet half width: under the tub lip, inset from the flank"
+    "comment": "floor sheet half width: 3.6 inside the belly flank (inner face 67.6), so the belly drops past it"
    }
   },
   {
@@ -349,7 +349,7 @@
    "params": {
     "name": "e_bar_r",
     "expression": "700 mm",
-    "comment": "lower-body flank: one large arc from (e_hw, split) to (e_bot_hw, belly line), a slight barrel (about 2 mm) on the dark sides; it meets the lid at e_hw so lid and tub share the plan at the split"
+    "comment": "lower-body flank: one large arc from (e_hw, split) to (e_bot_hw, belly line), a slight barrel (about 2 mm) on the dark sides; used by the earlier parametric lower body; the split pieces take their section from the master skin (forms/masters.py)"
    }
   },
   {
@@ -382,22 +382,6 @@
     "name": "e_bar_cz",
     "expression": "(e_split + e_bot_z)/2 - e_bar_h*(e_bot_hw - e_hw)/e_bar_L",
     "comment": "flank arc centre z"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
-    "name": "e_open_hx",
-    "expression": "58 mm",
-    "comment": "floor opening half length (core plugs and fan air)"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
-    "name": "e_open_hy",
-    "expression": "45 mm",
-    "comment": "floor opening half width: keeps 19 mm floor strips for the tie"
    }
   },
   {
@@ -581,7 +565,7 @@
    "params": {
     "name": "e_flare_x0",
     "expression": "e_shell_x - (e_lobe_hw + e_R1 + 1 mm - e_hw)*tan(30 deg)",
-    "comment": "lobe S-flare start, so the flare (60 deg to the axis) ends at the tub end"
+    "comment": "lobe S-flare start, so the flare (60 deg to the axis) ends at e_shell_x"
    }
   },
   {
@@ -589,7 +573,7 @@
    "params": {
     "name": "e_flare_x1",
     "expression": "e_shell_x",
-    "comment": "lobe S-flare end at the tub end: the whole flare lies over the tub, where the lid stops at the split, so its round ends on the split face; the lobes run full width from the tub end over the drums"
+    "comment": "lobe S-flare end at the tub end: the whole flare lies below the lid, which stops at the split, so its round ends on the split face; the lobes run full width from e_shell_x over the drums"
    }
   },
   {
@@ -740,8 +724,8 @@
    "command": "parameters.add",
    "params": {
     "name": "e_nose_x0",
-    "expression": "78 mm",
-    "comment": "belly/nose split: belly from the rear face (x -173.8) is 252 long; it prints on end (H2D 325 tall)"
+    "expression": "e_shoulder_x - e_skin",
+    "comment": "belly/nose split, on the front tunnel end's inner face: the belly (bottom from the rear face, flanks between the tunnel ends) is 290.6 long and prints on end (H2D 325); the nose is the bottom under the front tunnel end and frame"
    }
   },
   {
@@ -756,16 +740,16 @@
    "command": "parameters.add",
    "params": {
     "name": "e_core_l",
-    "expression": "116 mm",
-    "comment": "core power board length (176 if PDN2 merges into it)"
+    "expression": "130 mm",
+    "comment": "core power board along body x (board x 0..130 -> body x 65..-65; scratch/chassis_e/lower/core_map.py)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "e_core_w",
-    "expression": "130 mm",
-    "comment": "core width"
+    "expression": "116 mm",
+    "comment": "core power board along body y (board y 0..116 -> body y 58..-58)"
    }
   },
   {
@@ -789,7 +773,7 @@
    "params": {
     "name": "e_pdn2_y0",
     "expression": "-66 mm",
-    "comment": "PDN2 fin face, 1 from the tub wall"
+    "comment": "PDN2 fin face, 1.6 inside the belly flank (67.6)"
    }
   },
   {
@@ -876,15 +860,15 @@
    "command": "parameters.add",
    "params": {
     "name": "e_cap_x",
-    "expression": "34.5 mm",
-    "comment": "core C_PROT_DAMP (330 uF, 12.5 x 25) at board (107.5, 92.5): body x = board y - 58, body y = 65 - board x (mapping from the main-MOSFET heatsink patch); it hangs 25 below the PCB, 4.5 below the other core parts"
+    "expression": "-42.5 mm",
+    "comment": "core C_PROT_DAMP (330 uF, 12.5 x 25) at board (107.5, 92.5): body x = 65 - board x, body y = 58 - board y (lower/core_map.py, checked against the layout); it hangs 25 below the PCB, 4.5 below the other core parts"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "e_cap_y",
-    "expression": "-42.5 mm",
+    "expression": "-34.5 mm",
     "comment": "see e_cap_x"
    }
   },
@@ -901,7 +885,7 @@
    "params": {
     "name": "e_cap_z0",
     "expression": "e_core_z0 + 20.5 mm - 25 mm",
-    "comment": "C_PROT_DAMP bottom: PCB underside -25.3 minus 25 = -50.3; passes through a floor-opening notch and sits 0.2 over the belly fan frame top (-50.5)"
+    "comment": "C_PROT_DAMP bottom: PCB underside -25.3 minus 25 = -50.3; passes through the floor's link-fuse window and sits 0.2 over the belly fan frame top (-50.5)"
    }
   }
  ]

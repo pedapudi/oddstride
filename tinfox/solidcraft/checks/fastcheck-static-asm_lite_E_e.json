@@ -11,11 +11,11 @@
   "procs": 4
  },
  "assembly": "build/asm_lite_E_e/tinfox.sc",
- "assembly_sha256": "8fa93aa7615fe7dd8dc4117870714d5b2987eb9ff1284bb96b71cd1455660b16",
+ "assembly_sha256": "e2e2199e45edde7c0d095d8951ae5350b450104bf09ce550b8d072e62ca57f33",
  "solidcraft_export": "solidcraft-cli 0.55.0",
- "cache": "build/fastcheck_cache/8fa93aa7615fe7dd-chord0.05",
- "bodies": 103,
- "triangles": 2159996,
+ "cache": "build/fastcheck_cache/e2e2199e45edde7c-chord0.05",
+ "bodies": 109,
+ "triangles": 2171972,
  "tolerances": {
   "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
   "overlap_vs_touch_depth_mm": 0.1
@@ -23,22 +23,22 @@
  "timings_s": {
   "export_this_run": null,
   "export_recorded": {
-   "tree": 10.56,
-   "stl": 24.37,
-   "holes": 32.3,
-   "convert": 2.01,
-   "total": 69.24
+   "tree": 8.08,
+   "stl": 20.28,
+   "holes": 28.55,
+   "convert": 2.07,
+   "total": 58.98
   },
-  "load_and_bvh": 3.78,
-  "check": 9.36
+  "load_and_bvh": 3.92,
+  "check": 11.61
  },
- "utc": "2026-12-07T17:06:57Z",
+ "utc": "2026-12-07T23:10:15Z",
  "check": "static",
  "pose": "saved",
  "joint_values_sc": {},
  "clamped": {},
  "loop_closure_mm": 0.0,
- "aabb_pairs": 275,
+ "aabb_pairs": 311,
  "near_mm": 1.0,
  "overlaps": {
   "other": [],
@@ -143,6 +143,16 @@
     "overlap_mm3": 20545.082,
     "depth_mm": 1.933,
     "grid_mm": 0.26,
+    "kind": "overlap"
+   },
+   {
+    "a": "Belly",
+    "b": "BellyFan",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 142.866,
+    "depth_mm": 1.41,
+    "grid_mm": 0.262,
     "kind": "overlap"
    }
   ],
@@ -264,6 +274,66 @@
     "kind": "touch"
    },
    {
+    "a": "Skin (1)",
+    "b": "Skin (1) (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 8.644,
+    "depth_mm": 0.029,
+    "grid_mm": 0.029,
+    "kind": "touch"
+   },
+   {
+    "a": "Skin (2)",
+    "b": "Skin (2) (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 8.644,
+    "depth_mm": 0.029,
+    "grid_mm": 0.029,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "Skin (1)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 3.24,
+    "depth_mm": 0.026,
+    "grid_mm": 0.026,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame",
+    "b": "Skin (1) (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 3.24,
+    "depth_mm": 0.026,
+    "grid_mm": 0.026,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (2)",
+    "b": "Skin (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 3.24,
+    "depth_mm": 0.026,
+    "grid_mm": 0.026,
+    "kind": "touch"
+   },
+   {
+    "a": "EndFrame (2)",
+    "b": "Skin (2) (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 3.24,
+    "depth_mm": 0.026,
+    "grid_mm": 0.026,
+    "kind": "touch"
+   },
+   {
     "a": "EndFrame",
     "b": "Floor",
     "mm": 0.0,
@@ -290,7 +360,7 @@
     "relation": "same occurrence",
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
-    "grid_mm": 0.923,
+    "grid_mm": 0.897,
     "kind": "touch"
    },
    {
@@ -315,7 +385,57 @@
    },
    {
     "a": "Floor",
-    "b": "Tub",
+    "b": "TunnelFront",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "Skin (1)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "Skin (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "TunnelRear",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "Skin (1) (2)",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
+    "kind": "touch"
+   },
+   {
+    "a": "Floor",
+    "b": "Skin (2) (2)",
     "mm": 0.0,
     "relation": "same occurrence",
     "overlap_mm3": 0.0,
@@ -330,7 +450,7 @@
     "relation": "same occurrence",
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
-    "grid_mm": 0.459,
+    "grid_mm": 0.386,
     "kind": "touch"
    },
    {
@@ -340,7 +460,7 @@
     "relation": "same occurrence",
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
-    "grid_mm": 0.634,
+    "grid_mm": 0.733,
     "kind": "touch"
    },
    {
@@ -365,12 +485,22 @@
    },
    {
     "a": "Deck",
-    "b": "Tub",
+    "b": "TunnelRear",
     "mm": 0.0,
     "relation": "same occurrence",
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
-    "grid_mm": 0.549,
+    "grid_mm": 0.37,
+    "kind": "touch"
+   },
+   {
+    "a": "Deck",
+    "b": "Booster",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": null,
     "kind": "touch"
    },
    {
@@ -381,6 +511,16 @@
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
     "grid_mm": 0.559,
+    "kind": "touch"
+   },
+   {
+    "a": "Dock",
+    "b": "Belly",
+    "mm": 0.0,
+    "relation": "same occurrence",
+    "overlap_mm3": 0.0,
+    "depth_mm": 0.0,
+    "grid_mm": 0.787,
     "kind": "touch"
    },
    {
@@ -411,16 +551,6 @@
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
     "grid_mm": 0.872,
-    "kind": "touch"
-   },
-   {
-    "a": "Belly",
-    "b": "BellyFan",
-    "mm": 0.0,
-    "relation": "same occurrence",
-    "overlap_mm3": 0.0,
-    "depth_mm": 0.0,
-    "grid_mm": 1.063,
     "kind": "touch"
    },
    {
@@ -792,7 +922,7 @@
     "relation": "same rigid set",
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
-    "grid_mm": 0.685,
+    "grid_mm": 0.662,
     "kind": "touch"
    },
    {
@@ -802,7 +932,7 @@
     "relation": "same rigid set",
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
-    "grid_mm": 0.685,
+    "grid_mm": 0.662,
     "kind": "touch"
    },
    {
@@ -812,7 +942,7 @@
     "relation": "same rigid set",
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
-    "grid_mm": 0.685,
+    "grid_mm": 0.662,
     "kind": "touch"
    },
    {
@@ -822,7 +952,7 @@
     "relation": "same rigid set",
     "overlap_mm3": 0.0,
     "depth_mm": 0.0,
-    "grid_mm": 0.685,
+    "grid_mm": 0.662,
     "kind": "touch"
    }
   ]
@@ -1452,13 +1582,13 @@
     "relation": "same occurrence",
     "points": [
      [
-      30.074,
-      -46.902,
+      -46.872,
+      -38.966,
       -50.5
      ],
      [
-      30.074,
-      -46.902,
+      -46.872,
+      -38.966,
       -50.325
      ]
     ]
@@ -1538,17 +1668,17 @@
    {
     "a": "EndFrame",
     "b": "Lid",
-    "mm": 0.2,
+    "mm": 0.1985,
     "relation": "same occurrence",
     "points": [
      [
-      173.0,
-      -46.0,
-      42.8
+      171.4,
+      25.476,
+      42.803
      ],
      [
-      173.0,
-      -46.0,
+      171.4,
+      25.5,
       43.0
      ]
     ]
@@ -1669,12 +1799,12 @@
     "points": [
      [
       -87.0,
-      -54.894,
+      -58.689,
       49.25
      ],
      [
       -87.0,
-      -54.894,
+      -58.689,
       49.0
      ]
     ]
@@ -1722,32 +1852,68 @@
     "relation": "same occurrence",
     "points": [
      [
-      152.6,
-      -37.72,
+      157.124,
+      -42.3,
       -50.5
      ],
      [
-      152.6,
-      -37.72,
+      157.124,
+      -42.3,
       -50.8
      ]
     ]
    },
    {
-    "a": "Tub",
+    "a": "Booster",
     "b": "Pdn2Booster",
     "mm": 0.3,
     "relation": "same occurrence",
     "points": [
      [
       -61.7,
-      -66.5,
-      -10.129
+      -66.0,
+      -11.0
      ],
      [
       -62.0,
-      -66.5,
-      -10.129
+      -66.0,
+      -11.0
+     ]
+    ]
+   },
+   {
+    "a": "Booster",
+    "b": "BreakoutRear",
+    "mm": 0.3,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -89.7,
+      -40.0,
+      -13.7
+     ],
+     [
+      -90.0,
+      -40.0,
+      -13.7
+     ]
+    ]
+   },
+   {
+    "a": "Lid",
+    "b": "Belly",
+    "mm": 0.3983,
+    "relation": "same occurrence",
+    "points": [
+     [
+      111.072,
+      -67.598,
+      54.045
+     ],
+     [
+      111.072,
+      -67.2,
+      54.025
      ]
     ]
    },
@@ -1758,14 +1924,32 @@
     "relation": "same occurrence",
     "points": [
      [
-      -172.998,
-      -65.3,
+      -173.8,
+      -61.3,
       52.425
      ],
      [
-      -172.998,
-      -65.3,
+      -173.8,
+      -61.3,
       52.825
+     ]
+    ]
+   },
+   {
+    "a": "Deck",
+    "b": "Belly",
+    "mm": 0.4,
+    "relation": "same occurrence",
+    "points": [
+     [
+      -114.064,
+      -64.8,
+      49.25
+     ],
+     [
+      -114.064,
+      -65.2,
+      49.25
      ]
     ]
    },
@@ -1794,13 +1978,13 @@
     "relation": "same occurrence",
     "points": [
      [
-      -45.922,
-      -1.5,
+      -46.825,
+      -0.17,
       70.925
      ],
      [
-      -45.922,
-      -1.5,
+      -46.825,
+      -0.17,
       71.425
      ]
     ]
@@ -1903,31 +2087,31 @@
     "points": [
      [
       47.0,
-      -2.085,
+      -14.266,
       61.4
      ],
      [
       47.0,
-      -2.085,
+      -14.266,
       60.875
      ]
     ]
    },
    {
-    "a": "Tub",
-    "b": "BreakoutRear",
+    "a": "Nose",
+    "b": "StereoCamera",
     "mm": 0.7,
     "relation": "same occurrence",
     "points": [
      [
-      -89.3,
-      -40.0,
-      -42.257
+      151.9,
+      -25.5,
+      -74.516
      ],
      [
-      -90.0,
-      -40.0,
-      -42.257
+      152.6,
+      -25.5,
+      -74.516
      ]
     ]
    },
@@ -1968,73 +2152,91 @@
     ]
    },
    {
-    "a": "Tub",
+    "a": "TunnelFront",
     "b": "Lid",
     "mm": 0.8,
     "relation": "same occurrence",
     "points": [
      [
       159.6,
-      -70.0,
-      48.967
+      -68.0,
+      45.11
      ],
      [
       160.4,
-      -70.0,
-      48.967
+      -68.0,
+      45.11
      ]
     ]
    },
    {
-    "a": "Tub",
+    "a": "TunnelFront",
+    "b": "Nose",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      117.25,
+      -67.6,
+      -47.325
+     ],
+     [
+      117.25,
+      -67.6,
+      -48.125
+     ]
+    ]
+   },
+   {
+    "a": "TunnelFront",
+    "b": "Belly",
+    "mm": 0.8,
+    "relation": "same occurrence",
+    "points": [
+     [
+      117.25,
+      -68.371,
+      -47.325
+     ],
+     [
+      116.45,
+      -68.371,
+      -47.325
+     ]
+    ]
+   },
+   {
+    "a": "TunnelRear",
     "b": "Dock",
     "mm": 0.8,
     "relation": "same occurrence",
     "points": [
      [
       -159.6,
-      -67.6,
-      47.037
+      -68.0,
+      45.11
      ],
      [
       -160.4,
-      -67.6,
-      47.037
+      -68.0,
+      45.11
      ]
     ]
    },
    {
-    "a": "Tub",
-    "b": "Nose",
-    "mm": 0.8,
-    "relation": "same occurrence",
-    "points": [
-     [
-      78.4,
-      -70.0,
-      -47.325
-     ],
-     [
-      78.4,
-      -70.0,
-      -48.125
-     ]
-    ]
-   },
-   {
-    "a": "Tub",
+    "a": "TunnelRear",
     "b": "Belly",
     "mm": 0.8,
     "relation": "same occurrence",
     "points": [
      [
       -159.6,
-      -67.815,
+      -70.0,
       -47.325
      ],
      [
       -159.6,
-      -67.815,
+      -70.0,
       -48.125
      ]
     ]
@@ -2082,14 +2284,14 @@
     "relation": "same occurrence",
     "points": [
      [
-      78.4,
-      -63.466,
-      -80.89
+      117.25,
+      -60.132,
+      -76.291
      ],
      [
-      77.6,
-      -63.466,
-      -80.89
+      116.45,
+      -60.132,
+      -76.291
      ]
     ]
    },
@@ -2166,20 +2368,20 @@
     ]
    },
    {
-    "a": "Floor",
-    "b": "CoreCap",
+    "a": "Belly",
+    "b": "PDN2",
     "mm": 1.0,
     "relation": "same occurrence",
     "points": [
      [
-      34.499,
-      -49.75,
-      -49.575
+      47.0,
+      -66.0,
+      48.875
      ],
      [
-      34.499,
-      -48.75,
-      -49.575
+      46.0,
+      -66.0,
+      48.875
      ]
     ]
    },
@@ -2190,13 +2392,13 @@
     "relation": "same occurrence",
     "points": [
      [
-      -27.0,
-      -16.781,
+      0.563,
+      -23.5,
       -16.125
      ],
      [
-      -27.0,
-      -16.781,
+      0.563,
+      -23.5,
       -15.125
      ]
     ]
@@ -2209,12 +2411,12 @@
     "points": [
      [
       -54.0,
-      -65.0,
+      -58.0,
       -16.125
      ],
      [
       -54.0,
-      -65.0,
+      -58.0,
       -15.125
      ]
     ]
@@ -2240,74 +2442,74 @@
   ],
   "same rigid set": [
    {
-    "a": "Tub",
+    "a": "TunnelRear",
     "b": "RS06 (7)",
-    "mm": 0.9613,
+    "mm": 0.9734,
     "relation": "same rigid set",
     "points": [
      [
-      -143.784,
-      60.847,
-      -44.499
+      -142.208,
+      60.825,
+      -44.508
      ],
      [
-      -143.784,
+      -142.208,
       61.0,
       -43.55
      ]
     ]
    },
    {
-    "a": "Tub",
-    "b": "RS06 (4)",
-    "mm": 0.9664,
-    "relation": "same rigid set",
-    "points": [
-     [
-      158.855,
-      -60.83,
-      -44.501
-     ],
-     [
-      158.855,
-      -61.0,
-      -43.55
-     ]
-    ]
-   },
-   {
-    "a": "Tub",
-    "b": "RS06",
-    "mm": 0.9757,
-    "relation": "same rigid set",
-    "points": [
-     [
-      139.073,
-      60.839,
-      44.512
-     ],
-     [
-      139.073,
-      61.0,
-      43.55
-     ]
-    ]
-   },
-   {
-    "a": "Tub",
+    "a": "TunnelRear",
     "b": "RS06 (10)",
-    "mm": 0.982,
+    "mm": 0.9734,
     "relation": "same rigid set",
     "points": [
      [
-      -142.129,
-      -60.838,
-      44.519
+      -142.208,
+      -60.825,
+      44.508
      ],
      [
-      -142.129,
+      -142.208,
       -61.0,
       43.55
+     ]
+    ]
+   },
+   {
+    "a": "TunnelFront",
+    "b": "RS06",
+    "mm": 0.9737,
+    "relation": "same rigid set",
+    "points": [
+     [
+      147.552,
+      60.845,
+      44.511
+     ],
+     [
+      147.552,
+      61.0,
+      43.55
+     ]
+    ]
+   },
+   {
+    "a": "TunnelFront",
+    "b": "RS06 (4)",
+    "mm": 0.9737,
+    "relation": "same rigid set",
+    "points": [
+     [
+      147.552,
+      -60.845,
+      -44.511
+     ],
+     [
+      147.552,
+      -61.0,
+      -43.55
      ]
     ]
    }

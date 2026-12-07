@@ -1,0 +1,156 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "Booster"
+  ],
+  "material": "PETG or ASA (PLA stand-in)",
+  "process": "FDM, printed on its side",
+  "setups": "its -y edges on the bed: tab, cheeks and ledge are walls along the build axis, the fan bores are round holes in walls (their crowns bridge); 2 M3 x 10 up through the tab into deck taps (fitted to the deck on the bench)"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-87.30 mm) - (-89.70 mm)",
+    "width": "(-4.50 mm) - (-66.00 mm)",
+    "height": "(49.25 mm) - (-13.70 mm)",
+    "corner": [
+     "-89.70 mm",
+     "-66.00 mm",
+     "-13.70 mm"
+    ],
+    "operation": "new",
+    "name": "RearCheek",
+    "body_name": "Booster"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-89.60 mm) - (-97.70 mm)",
+    "width": "(-20.50 mm) - (-52.50 mm)",
+    "height": "(49.25 mm) - (46.25 mm)",
+    "corner": [
+     "-97.70 mm",
+     "-52.50 mm",
+     "46.25 mm"
+    ],
+    "operation": "join",
+    "name": "Tab",
+    "targets": [
+     "Booster"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-59.30 mm) - (-89.70 mm)",
+    "width": "(-4.50 mm) - (-66.00 mm)",
+    "height": "(-11.30 mm) - (-13.70 mm)",
+    "corner": [
+     "-89.70 mm",
+     "-66.00 mm",
+     "-13.70 mm"
+    ],
+    "operation": "join",
+    "name": "Ledge",
+    "targets": [
+     "Booster"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-59.30 mm) - (-61.70 mm)",
+    "width": "(-4.50 mm) - (-66.00 mm)",
+    "height": "(43.00 mm) - (-13.70 mm)",
+    "corner": [
+     "-61.70 mm",
+     "-66.00 mm",
+     "-13.70 mm"
+    ],
+    "operation": "join",
+    "name": "FrontCheek",
+    "targets": [
+     "Booster"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FanBore",
+    "base": [
+     "-90.70 mm",
+     "-36.5 mm",
+     "19.0 mm"
+    ],
+    "axis": "X",
+    "diameter": "56 mm",
+    "height": "32.40 mm",
+    "operation": "cut",
+    "targets": [
+     "Booster"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TabHole0",
+    "base": [
+     "-93.70 mm",
+     "-46.5 mm",
+     "45.25 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut",
+    "targets": [
+     "Booster"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TabHole1",
+    "base": [
+     "-93.70 mm",
+     "-26.5 mm",
+     "45.25 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "5 mm",
+    "operation": "cut",
+    "targets": [
+     "Booster"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Booster"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Booster"
+    ],
+    "color": "#2a2d2b"
+   }
+  }
+ ]
+}

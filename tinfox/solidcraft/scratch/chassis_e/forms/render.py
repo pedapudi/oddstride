@@ -10,7 +10,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SC = str(ROOT / "bin" / "sc")
 ASM = ROOT / "build/asm_lite_E_e/tinfox.sc"
-HIDE = ["Deck", "Spine", "Tub", "Lid", "TTrack", "TTrack (TrackLeft:2)", "Dock", "Brow", "Nose", "Belly", "BellyFan", "Pdn2Booster",
+HIDE = ["Deck", "Spine", "TunnelFront", "TunnelRear", "BoosterBracket", "Booster", "Lid", "TTrack", "TTrack (TrackLeft:2)", "Dock", "Brow", "Nose", "Belly", "BellyFan", "Pdn2Booster",
         "LogicSinkFan", "Core", "CoreCap", "CoreSink", "PDN2", "Logic", "LogicSink", "OrangePi", "BreakoutRear", "BreakoutFront", "L2",
         "StereoCamera", "Floor"]
 CAM = {"side": dict(target=[40, 0, -80], distance=12000, yaw=0, pitch=0, fov=.058),

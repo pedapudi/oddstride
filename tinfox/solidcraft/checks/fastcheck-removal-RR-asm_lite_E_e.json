@@ -11,11 +11,11 @@
   "procs": 4
  },
  "assembly": "build/asm_lite_E_e/tinfox.sc",
- "assembly_sha256": "8fa93aa7615fe7dd8dc4117870714d5b2987eb9ff1284bb96b71cd1455660b16",
+ "assembly_sha256": "af8559edcf51fcc4fca2012d29c37554e320f2bbe5e8d25ae70b159c875893bc",
  "solidcraft_export": "solidcraft-cli 0.55.0",
- "cache": "build/fastcheck_cache/8fa93aa7615fe7dd-chord0.05",
- "bodies": 103,
- "triangles": 2159996,
+ "cache": "build/fastcheck_cache/af8559edcf51fcc4-chord0.05",
+ "bodies": 109,
+ "triangles": 2171974,
  "tolerances": {
   "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
   "overlap_vs_touch_depth_mm": 0.1
@@ -23,16 +23,16 @@
  "timings_s": {
   "export_this_run": null,
   "export_recorded": {
-   "tree": 10.56,
-   "stl": 24.37,
-   "holes": 32.3,
-   "convert": 2.01,
-   "total": 69.24
+   "tree": 8.03,
+   "stl": 21.0,
+   "holes": 31.85,
+   "convert": 2.05,
+   "total": 62.93
   },
-  "load_and_bvh": 3.79,
-  "check": 0.49
+  "load_and_bvh": 3.87,
+  "check": 0.53
  },
- "utc": "2026-12-07T17:10:01Z",
+ "utc": "2026-12-07T20:02:06Z",
  "check": "removal-RR",
  "leg_pose_kit": [
   0.0,
@@ -49,7 +49,7 @@
   "RR_thigh:1"
  ],
  "moving_bodies": 17,
- "obstacles": 86,
+ "obstacles": 92,
  "skipped": [],
  "steps": 454,
  "margin_mm": 5.0,
@@ -69,13 +69,13 @@
    "points": [
     [
      -174.3,
-     -32.694,
-     -28.678
+     -15.845,
+     -18.556
     ],
     [
      -173.8,
-     -32.694,
-     -28.678
+     -15.845,
+     -18.556
     ]
    ],
    "max_depth_mm": 0.0,
@@ -96,23 +96,23 @@
   },
   {
    "moving": "RS06 (10)",
-   "obstacle": "Tub",
-   "min_clear_mm": 0.982,
+   "obstacle": "TunnelRear",
+   "min_clear_mm": 0.9734,
    "at": [
-    -1.5,
+    0.0,
     0.0,
     0.0
    ],
    "points": [
     [
-     -142.129,
+     -142.208,
      -61.0,
      43.55
     ],
     [
-     -142.129,
-     -60.838,
-     44.519
+     -142.208,
+     -60.825,
+     44.508
     ]
    ],
    "max_depth_mm": 0.0,
@@ -147,7 +147,7 @@
   {
    "moving": "RS06 (10)",
    "obstacle": "EndFrame (2)",
-   "min_clear_mm": 1.4821,
+   "min_clear_mm": 1.4715,
    "at": [
     0.0,
     0.0,
@@ -155,14 +155,14 @@
    ],
    "points": [
     [
-     -169.857,
-     -27.354,
-     -16.851
+     -164.028,
+     -27.384,
+     -16.919
     ],
     [
-     -169.855,
-     -25.984,
-     -17.414
+     -164.028,
+     -26.035,
+     -17.507
     ]
    ],
    "max_depth_mm": 0.0,
@@ -207,12 +207,12 @@
     [
      -208.201,
      -21.311,
-     0.513
+     -0.513
     ],
     [
      -205.25,
      -20.823,
-     0.534
+     -0.534
     ]
    ],
    "max_depth_mm": 0.0,
@@ -222,7 +222,7 @@
   {
    "moving": "RollHousing (4)",
    "obstacle": "Dock",
-   "min_clear_mm": 3.4553,
+   "min_clear_mm": 3.4523,
    "at": [
     0.0,
     0.0,
@@ -236,8 +236,58 @@
     ],
     [
      -173.8,
-     -67.372,
-     47.694
+     -67.356,
+     47.691
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RollHousing (4)",
+   "obstacle": "Skin (2)",
+   "min_clear_mm": 3.458,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -174.329,
+     -62.259,
+     -43.909
+    ],
+    [
+     -173.8,
+     -61.836,
+     -47.3
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RollHousing (4)",
+   "obstacle": "Skin (2) (2)",
+   "min_clear_mm": 3.458,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -174.329,
+     -62.259,
+     -43.909
+    ],
+    [
+     -173.8,
+     -61.836,
+     -47.3
     ]
    ],
    "max_depth_mm": 0.0,
@@ -293,7 +343,32 @@
    "max_depth_mm": 0.0,
    "touch": null,
    "overlap": null
+  },
+  {
+   "moving": "RS06 (10)",
+   "obstacle": "Belly",
+   "min_clear_mm": 4.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -121.25,
+     -70.0,
+     0.055
+    ],
+    [
+     -116.45,
+     -70.0,
+     0.055
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
   }
  ],
- "secs": 0.48
+ "secs": 0.52
 }

@@ -59,7 +59,23 @@ FLAT_Y = 46.0         # flat roof band half width (tracks to 41.5)
 WAIST_X = (-60.0, 60.0)  # waist straight over the core (x -58..58) and the PDN2 (x -54..46, full half width up to z 49)
 WAIST_ZW = 54.0       # waist widest point height: PDN2 top corner 48.9 + air + skin under the shoulder round
 TUCK_Z = 10.0         # where the shoulder's under-curve meets the straight lower side
-SIDE_Z = -48.0        # lower side stays at HW down past the core corner (-45.8)
+FAN_EDGE = (60.0, -75.5)   # the 120 belly fan's lower outer edge at the body centre (fans_e.json): the only obstacle
+                      # the lower round can touch (above it the flank stays at HW past the floor sheet, |y| 64)
+BELLY_Z = -84.0       # belly line under the fan (bottom_rail)
+
+
+def _r_low(clear=T_SKIN + 1.0):
+    """Lower round radius: the largest circle tangent to the flank (y = HW) and the belly line that keeps skin + air
+    outside the fan edge. With c = (HW - R, BELLY_Z + R): |edge - c| <= R - clear, a quadratic in R."""
+    ey, ez = FAN_EDGE
+    dy, dz = HW - ey, ez - BELLY_Z                 # the edge's inset from the flank and height over the belly line
+    # (R - dy)^2 + (R - dz)^2 = (R - clear)^2  ->  R^2 - 2(dy + dz - clear) R + dy^2 + dz^2 - clear^2 = 0
+    b_ = dy + dz - clear
+    return b_ + math.sqrt(b_ * b_ - (dy * dy + dz * dz - clear * clear))
+
+
+R_LOW = math.floor(_r_low() * 2) / 2   # 23.0 (limit 23.3): was a 12 x 36 corner from z -48
+LOWER_K = 0.5523      # cubic handle ratio of a circular quarter
 NECK_HOLD = 45.0      # neck junction rail: first handle length (leaves the root along the body taper)
 NECK_ARRIVE = 60.0    # neck junction rail: last handle length (arrives along the L2 axis)
 CHIN_X = 266.0        # neck underside level to here, then the chin curve
@@ -217,6 +233,7 @@ def side_rail():
 
 TOP, NECK_TOP, TAIL_TOP = top_rails()
 BOTTOM = bottom_rail()
+LOWER_SIDE = Chain([(k_, *([[(p[0], p[1] + R_LOW) for p in g[0]]] if k_ == 'bez' else [(g[0][0], g[0][1] + R_LOW), (g[1][0], g[1][1] + R_LOW)])) for k_, *g in BOTTOM.segs])   # where the flank meets the lower round
 NECK_BOTTOM = neck_bottom_rail()
 SIDE = side_rail()
 
@@ -229,13 +246,13 @@ def body_section(x):
     zt = ROOF
     _, w, zw = SIDE.at_x(x)
     zb = BOTTOM.at_x(x)[1]
-    y0, yb = FLAT_Y, 58.0
+    y0, yb = FLAT_Y, HW - R_LOW
     sh = [(y0, zt), (y0 + .62 * (w - y0), zt), (w, zw + .62 * (zt - zw)), (w, zw)]
     tz = min(TUCK_Z, zw - 1)
     tk = [(w, zw), (w, zw - .55 * (zw - tz)), (HW, tz + .55 * (zw - tz)), (HW, tz)]
-    zl = max(SIDE_Z, zb + 8)
+    zl = zb + R_LOW
     side = [(HW, tz), (HW, zl)]
-    br = [(HW, zl), (HW, zl - .65 * (zl - zb)), (yb + .65 * (HW - yb), zb), (yb, zb)]
+    br = [(HW, zl), (HW, zl - LOWER_K * R_LOW), (yb + LOWER_K * R_LOW, zb), (yb, zb)]
     up, lo = split(sh, t_at_x(sh, J_Z, 1))      # split at the junction height: the neck and tail share the upper part
     return dict(top=[(0, zt), (y0, zt)], shoulder=up, shoulder2=lo, tuck=tk, side=side, round=br, bottom=[(yb, zb), (0, zb)])
 

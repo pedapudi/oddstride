@@ -29,13 +29,13 @@ PARAMS = [
     ("e_belly", "-50.5 mm", "belly outer face: core parts -45.825 - 1.5 air - sheet"),
     ("e_belly_in", "e_belly + e_sheet", "floor sheet top"),
     ("e_skin", "2.4 mm", "printed wall (soft, practice)"),
-    ("e_shell_x", "119 mm", "tub ends, 2.25 inboard of the roll cans (can_x0 121.25)"),
+    ("e_shell_x", "119 mm", "shell ends of the earlier parametric lower body (form reference for the lobe flare), 2.25 inboard of the roll cans (can_x0 121.25)"),
     ("e_zup", "47 mm", "lid underside over the cans: can top 45.2 + 1.8"),
     ("e_reveal", "0.8 mm", "reveal between neighbouring printed pieces"),
-    ("e_split_lo", "e_belly_in - e_reveal/2", "lower split (tub/belly and tub/nose): the tub foot lands on the floor sheet top, so its screw blocks print on the bed"),
-    ("e_shoulder_x", "e_can_x0 - 2 mm", "start of the can tunnels (haunch openings), 2 inboard of the roll cans: the tub's inner end walls close the body there"),
-    ("e_tub_x", "e_fi - 0.8 mm", "tub ends: the frame-band edge of the skin (forms/masters.py FI - 0.8); the tub runs between the end frames, carries the can tunnels, and its length 2*(e_tub_x - e_reveal/2) = 319 fits the H2D's 325"),
-    ("e_deck_hw", "e_hw - e_skin - 1 mm", "rear deck half width, 1 inside the skin wall"),
+    ("e_split_lo", "e_belly_in - e_reveal/2", "lower split at the floor top: tunnel ends above, belly bottom and nose below; the tunnel ends' foot blocks land on the floor sheet"),
+    ("e_shoulder_x", "e_can_x0 - 2 mm", "start of the can tunnels (haunch openings), 2 inboard of the roll cans: the tunnel ends' walls close the body there"),
+    ("e_tub_x", "e_fi - 0.8 mm", "outer ends of the tunnel ends: the frame-band edge of the skin (forms/masters.py FI - 0.8)"),
+    ("e_deck_hw", "e_hw - e_skin - 2.8 mm", "rear deck half width: 0.4 inside the belly flank's top tongue (y 65.2..67.2), which drops past the deck edge when the belly comes off"),
     ("e_seat_z", "e_belly - 30 mm + 2.5 mm", "head seat of the M3 x 30 screws from below (belly and nose): 2.5 of thread in the floor sheet, tip under its top face"),
     # ---- radius family (look; R2 >= 3 for 6 mm cutters)
     ("e_R1", "9 mm", "primary perimeter round: roof shoulder, plan corners, lower body bottom edge, nose; 0.15-0.25 x local depth and the lid is 20 deep, so 9 keeps a flat flank band under the round (12 read as a pillow)"),
@@ -46,7 +46,7 @@ PARAMS = [
     ("e_pack_x0", "e_pack_x1 - 134.6 mm", "pack rear faces"),
     ("e_deck_z0", "frame_z1", "rear deck underside on the rear frame top land"),
     ("e_deck_z1", "e_deck_z0 + e_sheet", "rear deck top"),
-    ("e_split", "e_deck_z0 + e_sheet", "upper split: lid/tub and dock/tub on one plane at the deck top, so every piece has one flat bed face (printability study); the lid and dock drop to the haunch openings over the shoulders"),
+    ("e_split", "e_deck_z0 + e_sheet", "upper split: lid and dock above, belly flanks and tunnel ends below, on one plane at the deck top, so every piece has one flat bed face (printability study); the lid and dock drop to the haunch openings over the shoulders"),
     ("e_dock_t", "4.675 mm", "dock tray (receiver) thickness, as chassis D's twin receiver"),
     ("e_pack_z0", "e_deck_z1 + e_dock_t", "pack underside on the dock tray"),
     # ---- frame tie (spine) and its joints
@@ -58,21 +58,19 @@ PARAMS = [
     ("e_tongue_x1", "-25 mm", "deck tongue end (overlap with the spine, four M4)"),
     ("e_ef_top", "42.8 mm", "end-frame top edge outboard of the post: lead gate floor (chassis D)"),
     # ---- tub
-    ("e_tub_fz", "45.2 mm", "tub front wall top: logic PCB underside 46.775 - 1.5"),
-    ("e_lip_w", "7 mm", "tub floor lip width (screw land, outboard of the breakouts)"),
-    ("e_floor_hw", "64 mm", "floor sheet half width: under the tub lip, inset from the flank"),
+    ("e_tub_fz", "45.2 mm", "front tunnel end's wall top: logic PCB underside 46.775 - 1.5"),
+    ("e_lip_w", "7 mm", "floor lip width of the earlier parametric lower body (kept for its generator; the split pieces do not use it)"),
+    ("e_floor_hw", "64 mm", "floor sheet half width: 3.6 inside the belly flank (inner face 67.6), so the belly drops past it"),
     # ---- belly and fans (fan set: FANS_FILE envelopes; the 120 x 25 belly inlet is the first entry)
     ("e_fan_d", "25 mm", "belly fan depth (NF-F12 industrialPPC-3000, 120 x 25; fans_e.json)"),
     ("e_plenum", "5.8 mm", "inlet plenum and woven filter under the belly fan (fans.json belly_z -83.7)"),
     ("e_bot_z", "e_belly - e_fan_d - e_plenum - e_skin", "belly line: the body deepens by the belly fan (33.2) instead of gaining a pod"),
     ("e_bot_hw", "66 mm", "belly-line half width: slight inward chamfer of the lower flank; the R1 bottom round must clear the fan corners (inner R9.6 holds the 120 fan corner at 7.6 from its centre)"),
-    ("e_bar_r", "700 mm", "lower-body flank: one large arc from (e_hw, split) to (e_bot_hw, belly line), a slight barrel (about 2 mm) on the dark sides; it meets the lid at e_hw so lid and tub share the plan at the split"),
+    ("e_bar_r", "700 mm", "lower-body flank: one large arc from (e_hw, split) to (e_bot_hw, belly line), a slight barrel (about 2 mm) on the dark sides; used by the earlier parametric lower body; the split pieces take their section from the master skin (forms/masters.py)"),
     ("e_bar_L", "sqrt((e_bot_hw - e_hw)^2 + (e_bot_z - e_split)^2)", "flank arc chord"),
     ("e_bar_h", "sqrt(e_bar_r^2 - (e_bar_L/2)^2)", "flank arc centre distance from the chord"),
     ("e_bar_cy", "(e_hw + e_bot_hw)/2 + e_bar_h*(e_bot_z - e_split)/e_bar_L", "flank arc centre y (+y side)"),
     ("e_bar_cz", "(e_split + e_bot_z)/2 - e_bar_h*(e_bot_hw - e_hw)/e_bar_L", "flank arc centre z"),
-    ("e_open_hx", "58 mm", "floor opening half length (core plugs and fan air)"),
-    ("e_open_hy", "45 mm", "floor opening half width: keeps 19 mm floor strips for the tie"),
     # ---- tracks
     ("e_trk_y", "32 mm", "T-track centre lines (owner: flush track on a flat top)"),
     ("e_trk_x0", "-49 mm", "track run ahead of the packs"),
@@ -98,8 +96,8 @@ PARAMS = [
     # ---- upper master layout (plan outline and side profile of lid + brow)
     ("e_lobe_hw", "roll_y + 45.7 mm + 2 mm + e_skin", "shoulder shrouds over the roll drums: roll-housing rim r 45.7 about the roll axis + 2 air + skin; they stop at the end-frame faces, ahead of everything that rolls"),
     ("e_skirt_z", "0 mm", "shoulder skirt lower edge: down to the drum axis, the drum's lower half shows below the shoulder. The skirts cover the drums' sides, so a leg slides out only after its shoulder piece is off (front: lid; rear: packs and dock); checked with the removal path"),
-    ("e_flare_x0", "e_shell_x - (e_lobe_hw + e_R1 + 1 mm - e_hw)*tan(30 deg)", "lobe S-flare start, so the flare (60 deg to the axis) ends at the tub end"),
-    ("e_flare_x1", "e_shell_x", "lobe S-flare end at the tub end: the whole flare lies over the tub, where the lid stops at the split, so its round ends on the split face; the lobes run full width from the tub end over the drums"),
+    ("e_flare_x0", "e_shell_x - (e_lobe_hw + e_R1 + 1 mm - e_hw)*tan(30 deg)", "lobe S-flare start, so the flare (60 deg to the axis) ends at e_shell_x"),
+    ("e_flare_x1", "e_shell_x", "lobe S-flare end at the tub end: the whole flare lies below the lid, which stops at the split, so its round ends on the split face; the lobes run full width from e_shell_x over the drums"),
     ("e_lobe_r", "e_lobe_hw - roll_y", "shoulder lobe outer radius about the roll axis: the lobes are shells concentric with the drums (rim 45.7 + 2 running gap + skin)"),
     ("e_flank_a", "50 deg", "shoulder flank angle below horizontal (section master; look): tangent from the crown's R1 shoulder onto the drum-concentric lobe, so the shoulder wraps the drum over its upper 40 deg"),
     ("e_T_y", "roll_y + e_lobe_r*sin(e_flank_a)", "flank-to-lobe tangent point y"),
@@ -119,14 +117,14 @@ PARAMS = [
     ("e_cam_hy", "42.5 mm", "camera reserve half width"),
     ("e_cam_z0", "-74.8 mm", "camera reserve bottom"),
     ("e_cam_z1", "-50.8 mm", "camera reserve top (24 tall, under the floor)"),
-    ("e_nose_x0", "78 mm", "belly/nose split: belly from the rear face (x -173.8) is 252 long; it prints on end (H2D 325 tall)"),
+    ("e_nose_x0", "e_shoulder_x - e_skin", "belly/nose split, on the front tunnel end's inner face: the belly (bottom from the rear face, flanks between the tunnel ends) is 290.6 long and prints on end (H2D 325); the nose is the bottom under the front tunnel end and frame"),
     ("e_nose_hw", "e_cam_hy + 0.5 mm + e_skin", "nose half width"),
     # ---- boards (merge study pending: switch with e_core_l 116 / 176 and the PDN2 envelope part)
-    ("e_core_l", "116 mm", "core power board length (176 if PDN2 merges into it)"),
-    ("e_core_w", "130 mm", "core width"),
+    ("e_core_l", "130 mm", "core power board along body x (board x 0..130 -> body x 65..-65; scratch/chassis_e/lower/core_map.py)"),
+    ("e_core_w", "116 mm", "core power board along body y (board y 0..116 -> body y 58..-58)"),
     ("e_core_z0", "e_belly_in + 1.5 mm", "core face-down parts bottom"),
     ("e_core_top", "e_core_z0 + 29.7 mm", "core plate top (parts 20.5 + PCB 1.6 + gap 6 + plate 1.6)"),
-    ("e_pdn2_y0", "-66 mm", "PDN2 fin face, 1 from the tub wall"),
+    ("e_pdn2_y0", "-66 mm", "PDN2 fin face, 1.6 inside the belly flank (67.6)"),
     ("e_pdn2_d", "41 mm", "PDN2 depth: parts 20.5 + PCB 1.6 + fins 19"),
     ("e_pdn2_h", "64 mm", "PDN2 height on edge: 100 x 64 board (pdn2.kicad_pcb, 2026-12-07 re-placement)"),
     ("e_pdn2_z0", "-15.125 mm", "PDN2 bottom edge: kept where it was so the fin band covers the booster's 60 face (z -11..49); the top (48.9) is now under the split and 2 under the logic PCB"),
@@ -137,10 +135,10 @@ PARAMS = [
     ("e_pdn2_l", "100 mm", "PDN2 board length (100 x 64)"),
     ("e_pdn2_x0", "e_logic_x0 - 1 mm - e_pdn2_l", "PDN2 rear edge: front edge 1 behind the logic board (the PDN2 top at 48.9 is above the logic PCB underside 46.8, so they must not overlap in x); 7.5 ahead of the booster fan face (x -62) for the shroud"),
     ("e_pdn2_plug", "e_roof - e_skin - (e_pdn2_z0 + e_pdn2_h)", "room above the PDN2 top edge for the five upward plugs (XT30 x 3, GH x 2) and their cable bends, to the lid ceiling near |y| 45..66; the lid comes off for plug service"),
-    ("e_cap_x", "34.5 mm", "core C_PROT_DAMP (330 uF, 12.5 x 25) at board (107.5, 92.5): body x = board y - 58, body y = 65 - board x (mapping from the main-MOSFET heatsink patch); it hangs 25 below the PCB, 4.5 below the other core parts"),
-    ("e_cap_y", "-42.5 mm", "see e_cap_x"),
+    ("e_cap_x", "-42.5 mm", "core C_PROT_DAMP (330 uF, 12.5 x 25) at board (107.5, 92.5): body x = 65 - board x, body y = 58 - board y (lower/core_map.py, checked against the layout); it hangs 25 below the PCB, 4.5 below the other core parts"),
+    ("e_cap_y", "-34.5 mm", "see e_cap_x"),
     ("e_cap_d", "12.5 mm", "C_PROT_DAMP can diameter"),
-    ("e_cap_z0", "e_core_z0 + 20.5 mm - 25 mm", "C_PROT_DAMP bottom: PCB underside -25.3 minus 25 = -50.3; passes through a floor-opening notch and sits 0.2 over the belly fan frame top (-50.5)"),
+    ("e_cap_z0", "e_core_z0 + 20.5 mm - 25 mm", "C_PROT_DAMP bottom: PCB underside -25.3 minus 25 = -50.3; passes through the floor's link-fuse window and sits 0.2 over the belly fan frame top (-50.5)"),
 ]
 
 R1, R2, R3 = "e_R1", "e_R2", "e_R3"
@@ -215,25 +213,47 @@ def end_frame(front):
     back to the lead-gate floor, the bottom bar reaches the floor sheet, and the centre column rises
     to a post (front: spine and brow joint, top e_spine_z0) or to the deck land (rear: frame_z1)."""
     top = "e_spine_z0" if front else "frame_z1"
-    gy, gz, rc = "30 mm", "-34 mm", "3 mm"
-    wy = "(roll_y - sqrt(frame_window_r^2 - 34^2))"          # window edge at the bottom gate height
-    ty = "46 mm"                                            # gate outer edge (chassis D top gate)
-    tz = "sqrt(frame_window_r^2 - (roll_y - 46 mm)^2)"      # window height at the gate edge
+    # Profile (traversed counter-clockwise, material on the left). Every corner is rounded from the one radius family:
+    # convex corners R2 (bottom bar, gate top where the window meets the top line, post or land top), inside corners
+    # R2 (>= 3 for a 6 mm cutter), and the narrow tip where the bottom-gate ledge meets the window R3 (an R2 there
+    # would consume the 4.8 ledge). The profile cut runs round the outline, so the rounds cost no operation.
+    gy, gz, rc, R, r3 = "30 mm", "-34 mm", "e_R2", "e_R2", "e_R3"
+    W = "frame_window_r"
     ph = "e_post_hy"
+    # tip fillet (r3) between the gate ledge z = gz and the window circle (centre (roll_y, 0)), outside the circle
+    t1y = f"(roll_y - sqrt(({W} + {r3})^2 - ({gz} + {r3})^2))"
+    t2 = lambda s_: [f"{s_}(roll_y + ({W})/({W} + {r3})*({t1y} - roll_y))", f"({W})/({W} + {r3})*({gz} + {r3})"]
+    # gate-top fillet (R) between the window circle and the top line z = e_ef_top
+    t4y = f"(roll_y - sqrt(({W} + {R})^2 - (e_ef_top - {R})^2))"
+    t3 = lambda s_: [f"{s_}(roll_y + ({W})/({W} + {R})*({t4y} - roll_y))", f"({W})/({W} + {R})*(e_ef_top - {R})"]
     k = []
     k.append(c("sketch.create", plane="YZ", offset="e_fi", name="FrameProfile"))
-    k.append(c("sketch.line", points=[[f"-{gy}", f"{gz} - {rc}"], [f"-{gy}", "e_belly_in"], [gy, "e_belly_in"], [gy, f"{gz} - {rc}"]]))
-    k.append(c("sketch.arc.center_point", center=[f"{gy} + {rc}", f"{gz} - {rc}"], start="l3.end", end=[f"{gy} + {rc}", gz], clockwise=True))
-    k.append(c("sketch.line", points=["a1.end", [wy, gz]]))
-    k.append(c("sketch.arc.center_point", center=["roll_y", "0 mm"], start="l4.end", end=[ty, tz], clockwise=True))
-    k.append(c("sketch.line", points=["a2.end", [ty, "e_ef_top"], [f"{ph} + {rc}", "e_ef_top"]]))
-    k.append(c("sketch.arc.center_point", center=[f"{ph} + {rc}", f"e_ef_top + {rc}"], start="l6.end", end=[ph, f"e_ef_top + {rc}"], clockwise=True))
-    k.append(c("sketch.line", points=["a3.end", [ph, top], [f"-{ph}", top], [f"-{ph}", f"e_ef_top + {rc}"]]))
-    k.append(c("sketch.arc.center_point", center=[f"-{ph} - {rc}", f"e_ef_top + {rc}"], start="l9.end", end=[f"-{ph} - {rc}", "e_ef_top"], clockwise=True))
-    k.append(c("sketch.line", points=["a4.end", [f"-{ty}", "e_ef_top"], [f"-{ty}", tz]]))
-    k.append(c("sketch.arc.center_point", center=["-roll_y", "0 mm"], start="l11.end", end=[f"-{wy}", gz], clockwise=True))
-    k.append(c("sketch.line", points=["a5.end", [f"-{gy} - {rc}", gz]]))
-    k.append(c("sketch.arc.center_point", center=[f"-{gy} - {rc}", f"{gz} - {rc}"], start="l12.end", end="l1.start", clockwise=True))
+    L = lambda p0, p1: c("sketch.line", points=[p0, p1])
+    A = lambda cen, p0, p1, cw: c("sketch.arc.center_point", center=cen, start=p0, end=p1, clockwise=cw)
+    k += [L([f"-{gy} + {R}", "e_belly_in"], [f"{gy} - {R}", "e_belly_in"]),
+          A([f"{gy} - {R}", f"e_belly_in + {R}"], [f"{gy} - {R}", "e_belly_in"], [gy, f"e_belly_in + {R}"], False),
+          L([gy, f"e_belly_in + {R}"], [gy, f"{gz} - {rc}"]),
+          A([f"{gy} + {rc}", f"{gz} - {rc}"], [gy, f"{gz} - {rc}"], [f"{gy} + {rc}", gz], True),
+          L([f"{gy} + {rc}", gz], [t1y, gz]),
+          A([t1y, f"{gz} + {r3}"], [t1y, gz], t2(""), False),
+          A(["roll_y", "0 mm"], t2(""), t3(""), True),
+          A([t4y, f"e_ef_top - {R}"], t3(""), [t4y, "e_ef_top"], False),
+          L([t4y, "e_ef_top"], [f"{ph} + {rc}", "e_ef_top"]),
+          A([f"{ph} + {rc}", f"e_ef_top + {rc}"], [f"{ph} + {rc}", "e_ef_top"], [ph, f"e_ef_top + {rc}"], True),
+          L([ph, f"e_ef_top + {rc}"], [ph, f"{top} - {R}"]),
+          A([f"{ph} - {R}", f"{top} - {R}"], [ph, f"{top} - {R}"], [f"{ph} - {R}", top], False),
+          L([f"{ph} - {R}", top], [f"-{ph} + {R}", top]),
+          A([f"-{ph} + {R}", f"{top} - {R}"], [f"-{ph} + {R}", top], [f"-{ph}", f"{top} - {R}"], False),
+          L([f"-{ph}", f"{top} - {R}"], [f"-{ph}", f"e_ef_top + {rc}"]),
+          A([f"-{ph} - {rc}", f"e_ef_top + {rc}"], [f"-{ph}", f"e_ef_top + {rc}"], [f"-{ph} - {rc}", "e_ef_top"], True),
+          L([f"-{ph} - {rc}", "e_ef_top"], [f"-{t4y}", "e_ef_top"]),
+          A([f"-{t4y}", f"e_ef_top - {R}"], [f"-{t4y}", "e_ef_top"], t3("-"), False),
+          A(["-roll_y", "0 mm"], t3("-"), t2("-"), True),
+          A([f"-{t1y}", f"{gz} + {r3}"], t2("-"), [f"-{t1y}", gz], False),
+          L([f"-{t1y}", gz], [f"-{gy} - {rc}", gz]),
+          A([f"-{gy} - {rc}", f"{gz} - {rc}"], [f"-{gy} - {rc}", gz], [f"-{gy}", f"{gz} - {rc}"], True),
+          L([f"-{gy}", f"{gz} - {rc}"], [f"-{gy}", f"e_belly_in + {R}"]),
+          A([f"-{gy} + {R}", f"e_belly_in + {R}"], [f"-{gy}", f"e_belly_in + {R}"], [f"-{gy} + {R}", "e_belly_in"], False)]
     k.append(c("sketch.finish"))
     k.append(c("solid.extrude", sketch="FrameProfile", distance="frame_t", operation="new", body_name="EndFrame", name="Plate"))
     # roll-stop bar: chassis D construction, carried with the hip (stop faces 20.05 / 31.45 beyond the frame face)
@@ -279,8 +299,8 @@ def end_frame(front):
         # brow root: four M4 taps along X in the post's outer face
         for i, (y, z) in enumerate((("-16 mm", "57 mm"), ("-4 mm", "57 mm"), ("4 mm", "57 mm"), ("16 mm", "57 mm"))):   # brow flange row (split.py), clear of the top dowels
             k.append(cyl(f"BrowTap{i}", ["e_fo - 9 mm", y, z], "X", "3.3 mm", "10 mm"))
-    else:
-        # brake-resistor land on the inner face (no part yet): four M3 taps
+        # brake-resistor land on the inner face (no part yet): four M3 taps. On the front frame because the core's
+        # brake terminal sits at the board's front edge (lower/core_map.json); the wire runs about 0.25 m.
         for i, (y, z) in enumerate((("-10 mm", "-30 mm"), ("10 mm", "-30 mm"), ("-10 mm", "-12 mm"), ("10 mm", "-12 mm"))):
             k.append(cyl(f"ResistorTap{i}", ["e_fi - 1 mm", y, z], "X", "2.5 mm", "9 mm"))
     # upper roll lead reliefs (chassis D)
@@ -299,14 +319,46 @@ def end_frame(front):
 
 
 # ---------------------------------------------------------------- floor sheet (belly, bottom chord)
+# Floor access windows (x0, x1, y0, y1 in mm; corners R2). The floor is the bottom torsion chord, so instead of one
+# long opening (whose two side strips were the chord's weak point) it has a window under each group of core service
+# items, sized for the tool or fingers that reach them from below with the belly off, with floor left between
+# them and round the eight core standoffs. Items and their body positions: lower/core_map.json (board x 0..130 ->
+# body x 65..-65, board y 0..116 -> body y 58..-58, parts down). Stiffness: lower/floor_fe.py (2,170 N/mm against
+# 929 for the old opening). Access: lower/core_access.py.
+# battery lead passes through the deck and the dock tray (lower/route_check.py): each lead rises from the core's posts
+# beside the body wall and passes up into the dock under its pack's front end, where the pack adapter sits (not yet
+# modelled). Left lead (battery -) at y 59 behind the core; right lead (battery +) at y -61.5 in the column behind the
+# PDN2 booster. Slots x c +- 8, from 4.5 inboard of the lead to the deck edge (an open notch in the 2D cut).
+LEAD_PASSES = [(-68.0, 59.0), (-106.0, -61.5)]
+def gen_hw_deck():
+    return _ENV['e_deck_hw']
+
+
+FLOOR_WINDOWS = [
+    ("Link", -92, -65, -60, -18),          # link XT30 (2+2) and GH5 plugs pull out along -x (the XT30 withdraws 7.75 before
+                                           # the rear breakout face at -90) and then drop out: plug x -73..-89 after 7 mm,
+                                           # 3 mm each side; courtyards y -56.4..-21.7 + 3.5
+    ("PostsOut", -64, -43, -14, 54),       # P_OUT +, -, -2 posts at x -53.5, y 43 / 20 / -3: lug, M5 x 8 key and fingers,
+                                           # +-10.5 in x (the standoffs at x -37.9 / -37.1 keep 3 mm of land)
+    ("FuseAux", -50, -23, -45, -21),       # link fuse F_AUX (x -32.5, y -40.6..-21.4) pulled straight down, puller or
+                                           # fingers either side; also passes C_PROT_DAMP (Ø12.5 at -42.5, -34.5)
+    ("FuseBrake", 6.9, 25.1, 31.7, 59),    # brake fuse F_BRAKE (x 16, y 35.7..54.9), as above
+    ("BatMinusBrake", 43, 80, 1, 50.5),    # BAT- post (56, 14) and the brake terminal's two screws (57.5, 34.5 / 44.5),
+                                           # with its wire entry at the board edge (x 65): wire fed in along -x
+    ("BatPlus", 43, 69, -42, -20),         # BAT+ post (56, -31)
+    ("EdgeA", -7, 17.5, -70, -47.7),       # power-button GH2 and master switch at the right edge (y -58): latch and pull -y
+    ("EdgeB", 25.5, 57.5, -70, -47.7),     # arm switch, e-stop GH3, pack-mid GH4 (standoff land at x 21.5 between A and B)
+    ("Air", -30, 38, -14, 24),             # belly-fan air into the core parts layer where no service item needs a window
+]
+CORE_MOUNTS = [(61.5, -54.5), (-37.1, 32.2), (-25.5, -54.5), (21.5, -54.5), (28.5, 54.5), (-38.7, -15.8), (61.5, 54.5), (-37.9, 8.5)]  # H_MOUNT 1..8
+
+
 def floor():
     k = rrect("FloorPlan", "XY", "e_belly", ["-e_fo", "-e_floor_hw"], ["e_fo", "e_floor_hw"], R2)
     k.append(c("solid.extrude", sketch="FloorPlan", distance="e_sheet", operation="new", body_name="Floor", name="Sheet"))
-    k += rrect("OpeningPlan", "XY", "e_belly - 1 mm", ["-e_open_hx", "-e_open_hy"], ["e_open_hx", "e_open_hy"], "8 mm")
-    k.append(c("solid.extrude", sketch="OpeningPlan", distance="e_sheet + 2 mm", operation="cut", name="FanAndHatchOpening"))
-    # notch for the core's tall C_PROT_DAMP can (Ø12.5 + 1 air), open into the main opening (straight cut)
-    k += rrect("CapNotch", "XY", "e_belly - 1 mm", ["e_cap_x - e_cap_d/2 - 1.5 mm", "e_cap_y - e_cap_d/2 - 1 mm"], ["e_cap_x + e_cap_d/2 + 1.5 mm", "e_cap_y + 5 mm"], R2)
-    k.append(c("solid.extrude", sketch="CapNotch", distance="e_sheet + 2 mm", operation="cut", name="CapNotchCut"))
+    for n, x0, x1, y0, y1 in FLOOR_WINDOWS:
+        k += rrect(f"Win{n}", "XY", "e_belly - 1 mm", [f"{x0} mm", f"{y0} mm"], [f"{x1} mm", f"{y1} mm"], R2)
+        k.append(c("solid.extrude", sketch=f"Win{n}", distance="e_sheet + 2 mm", operation="cut", name=f"Win{n}Cut"))
     z = "e_belly - 1 mm"; h = "e_sheet + 2 mm"
     for sx in (1, -1):
         for i, y in enumerate(("-24 mm", "-10 mm", "10 mm", "24 mm")):
@@ -314,22 +366,24 @@ def floor():
         # dowels matching the frames' (the rear frame is turned 180 deg about Z, so its (x, y) maps to (-x, -y))
         k += dowels(f"FrameDowel{sx}", ((f"{sx}*(e_fi + 3.5 mm)", f"{sx}*17 mm"), (f"{sx}*(e_fo - 3.5 mm)", f"-{sx}*17 mm")), z, h)
         for sy in (1, -1):
-            for xx in ("70 mm", "106 mm"):
-                k.append(cyl(f"TubTap{sx}{sy}{xx[:3]}", [f"{sx}*{xx}", f"{sy}*(e_floor_hw - 3.5 mm)", z], "Z", "2.5 mm", h))
-            k.append(cyl(f"CoreStandoff{sx}{sy}", [f"{sx}*(e_core_l/2 - 4 mm)", f"{sy}*(e_core_w/2 - 4 mm)", z], "Z", "3.4 mm", h))
-            k.append(cyl(f"NoseTap{sx}{sy}", ["e_nose_x0 + 24 mm" if sx > 0 else "e_cam_x0 - 8 mm", f"{sy}*" + ("30 mm" if sx > 0 else "50 mm"), z], "Z", "2.5 mm", h))
-    for f in FANS["envelopes"]:          # belly fans: M3 taps at the fan's hole pitch (screws come up through belly posts and fan)
-        if f["centre"][2] >= _ENV["e_belly"]:
-            continue
-        hp = HOLE_PITCH[int(f["size"][0])] / 2
-        for j, (ux, uy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
-            k.append(cyl(f"FanTap{j}", [f"{f['centre'][0] + ux*hp} mm", f"{f['centre'][1] + uy*hp} mm", z], "Z", "2.5 mm", h))
-    for i, (x, y) in enumerate((("-100 mm", "-30 mm"), ("-100 mm", "30 mm"))):      # belly rear screws (the fan screws hold its middle)
+            # tunnel ends: one M3 x 10 down through each end's foot block into the floor, between the two tunnels
+            k.append(cyl(f"TunnelTap{sx}{sy}", [f"{sx}*(e_shoulder_x + 4 mm)", f"{sy}*11 mm", z], "Z", "2.5 mm", h))
+    # core: eight M3 screws up through the floor into the M3 x 22 F-F hex standoffs at the board's H_MOUNT holes
+    for i, (x, y) in enumerate(CORE_MOUNTS):
+        k.append(cyl(f"CoreStandoff{i + 1}", [f"{x} mm", f"{y} mm", z], "Z", "3.4 mm", h))
+    # belly and nose posts (M3 x 30 from below). The belly fan no longer screws into the floor: three of its corner
+    # holes fall under core service windows, so it is held to the belly (M3 x 30 and a nut on its top flange)
+    for i, (x, y) in enumerate(BELLY_SCREWS + NOSE_SCREWS):
         k.append(cyl(f"BellyTap{i}", [x, y, z], "Z", "2.5 mm", h))
     k.append(cyl("CameraLeadHole", ["e_fo - 20 mm", "0 mm", z], "Z", "12 mm", h))
     k += finish("Floor", AL)
     write("chassis_e_floor", dict(bodies=["Floor"], material="6061-T6, 3.175 mm", process="Laser or waterjet, tap",
-          setups="2D cut; taps from -Z; the opening is the core-plug hatch and the belly-fan air inlet (covered by the fan pod)"), k)
+          setups="2D cut; taps from -Z; the windows are the core service openings (reached from below with the belly off) "
+                 "and the belly fan's air inlet"), k)
+
+
+BELLY_SCREWS = [("-110 mm", "-35 mm"), ("-110 mm", "35 mm"), ("100 mm", "-30 mm"), ("100 mm", "30 mm")]   # outside the fan (|x| > 60)
+NOSE_SCREWS = [("e_nose_x0 + 10 mm", "-30 mm"), ("e_nose_x0 + 10 mm", "30 mm"), ("e_cam_x0 - 8 mm", "-40 mm"), ("e_cam_x0 - 8 mm", "40 mm")]   # on the flat bottom (|y| <= 47), behind the camera
 
 
 # ---------------------------------------------------------------- rear deck with the tongue that takes the spine
@@ -355,6 +409,16 @@ def deck():
     for i, (x, y) in enumerate((("-39 mm", "-12 mm"), ("-39 mm", "12 mm"), ("-30 mm", "-12 mm"), ("-30 mm", "12 mm"))):
         k.append(cyl(f"SpineHole{i}", [x, y, f"{tz} - 1 mm"], "Z", "4.5 mm", h))
     k += dowels("TongueDowel", (("-34.5 mm", "6 mm"), ("-34.5 mm", "-6 mm")), f"{tz} - 1 mm", h)
+    # PDN2 booster bracket (split.booster_bracket): two M3 taps behind the fan, the bracket screwed up from below on the bench
+    f = next(e for e in FANS["envelopes"] if "pocket" in e.get("grille", ""))
+    xb = f["centre"][0] - f["size"][0] / 2 - 0.3 - 2.4 - 4.0
+    for i, yy in enumerate((f["centre"][1] - 10.0, f["centre"][1] + 10.0)):
+        k.append(cyl(f"BoosterTap{i}", [f"{xb:.2f} mm", f"{yy} mm", "e_deck_z0 - 1 mm"], "Z", "2.5 mm", "e_sheet + 2 mm"))
+    for i, (x, y) in enumerate(LEAD_PASSES):
+        s_ = 1 if y > 0 else -1
+        y0, y1 = sorted((y - s_ * 4.5, s_ * (gen_hw_deck() + 1.0)))
+        k += rrect(f"LeadNotch{i}", "XY", "e_deck_z0 - 1 mm", [f"{x - 8} mm", f"{y0} mm"], [f"{x + 8} mm", f"{y1} mm"], R2)
+        k.append(c("solid.extrude", sketch=f"LeadNotch{i}", distance="e_sheet + 2 mm", operation="cut", name=f"LeadNotch{i}Cut"))
     for i, x in enumerate(("-150 mm", "-75 mm")):        # dock screws down the hollow rib between the packs
         k.append(cyl(f"DockTap{i}", [x, "0 mm", z], "Z", "2.5 mm", h))
     k += finish("Deck", AL)
@@ -365,8 +429,7 @@ def deck():
 # ---------------------------------------------------------------- spine (frame tie)
 def spine():
     k = [c("sketch.create", plane="XY", offset="e_spine_z0", name="SpinePlan"),
-         c("sketch.line", closed=True, points=[["e_tongue_x0 + 2*e_sheet + 0.5 mm", "-e_spine_hy"], ["e_fo", "-e_spine_hy"],
-                                               ["e_fo", "e_spine_hy"], ["e_tongue_x0 + 2*e_sheet + 0.5 mm", "e_spine_hy"]]),     # bar stock
+         c("sketch.rectangle.rounded", p0=["e_tongue_x0 + 2*e_sheet + 0.5 mm", "-e_spine_hy"], p1=["e_fo", "e_spine_hy"], radius=R2),   # cut from 1/4 plate
          c("sketch.finish"),
          c("solid.extrude", sketch="SpinePlan", distance="e_spine_t", operation="new", body_name="Spine", name="Plate")]
     z, h = "e_spine_z0 - 1 mm", "e_spine_t + 2 mm"
@@ -379,8 +442,8 @@ def spine():
     for i, x in enumerate(("-10 mm", "40 mm", "95 mm", "140 mm")):
         k.append(cyl(f"LidTap{i}", [x, "0 mm", z], "Z", "2.5 mm", h))
     k += finish("Spine", AL)
-    write("chassis_e_spine", dict(bodies=["Spine"], material="6061-T6 plate 6.35", process="Laser or waterjet, drill and tap",
-          setups="2D cut; holes and taps from +Z"), k)
+    write("chassis_e_spine", dict(bodies=["Spine"], material="6061-T6 plate 6.35 (1/4 in)", process="Laser or waterjet with the floor and deck, tap",
+          setups="2D cut (R2 corners and every hole in the same program); taps from +Z; dowel holes reamed through the frame at first assembly"), k)
 
 
 # ---------------------------------------------------------------- master layout of the body chain
@@ -844,7 +907,7 @@ def boards(merged):
     b("Core", "-e_core_l/2", "e_core_l/2", "-e_core_w/2", "e_core_w/2", "e_core_z0", "e_core_top")
     k.append(cyl("CoreCapX", ["e_cap_x", "e_cap_y", "e_cap_z0"], "Z", "e_cap_d", "e_core_z0 - e_cap_z0", op="new"))   # the part below the core envelope
     k[-1]["params"]["body_name"] = "CoreCap"; k.append(c("appearance.assign", bodies=["CoreCap"], color="#2d5a3a"))
-    b("CoreSink", "-27 mm", "31 mm", "-21 mm", "40 mm", "e_core_top + 1 mm", "e_core_top + 17.4 mm", col="#8c9196")
+    b("CoreSink", "-20.5 mm", "40.5 mm", "-23.5 mm", "34.5 mm", "e_core_top + 1 mm", "e_core_top + 17.4 mm", col="#8c9196")   # 61 x 58 on the patch holes, board (55, 52.5)
     if not merged:
         b("PDN2", "e_pdn2_x0", "e_pdn2_x0 + e_pdn2_l", "e_pdn2_y0", "e_pdn2_y0 + e_pdn2_d", "e_pdn2_z0", "e_pdn2_z0 + e_pdn2_h")
     b("Logic", "e_logic_x0", "e_logic_x0 + e_logic_l", "-e_logic_hw", "e_logic_hw", "e_logic_z0", "e_spine_z0 - 0.525 mm")
@@ -879,7 +942,7 @@ def camera():
 
 WAITS = {
     "e_head_dx": "head position from the plans study (current: dome front 126.5 ahead of the front hip axis)",
-    "e_core_l": "PDN2/core merge decision (176 if merged; then drop the PDN2 envelope: chassis_e_boards_merged)",
+    "e_core_l": "PDN2/core merge decision (then drop the PDN2 envelope: chassis_e_boards_merged)",
     "e_pdn2_l": "PDN2/core merge decision (drop the envelope if merged)",
     "e_pdn2_d": "PDN2 back-plate fin height (19 assumed)", "e_cap_x": "core layout (C_PROT_DAMP position)", "e_cap_y": "core layout",
     "e_logic_x0": "logic board layout", "e_logic_l": "logic board layout", "e_logic_hw": "logic board layout",

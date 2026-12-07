@@ -24,20 +24,12 @@
    "params": {
     "points": [
      [
-      "-30 mm",
-      "-34 mm - 3 mm"
-     ],
-     [
-      "-30 mm",
+      "-30 mm + e_R2",
       "e_belly_in"
      ],
      [
-      "30 mm",
+      "30 mm - e_R2",
       "e_belly_in"
-     ],
-     [
-      "30 mm",
-      "-34 mm - 3 mm"
      ]
     ]
    }
@@ -46,12 +38,48 @@
    "command": "sketch.arc.center_point",
    "params": {
     "center": [
-     "30 mm + 3 mm",
-     "-34 mm - 3 mm"
+     "30 mm - e_R2",
+     "e_belly_in + e_R2"
     ],
-    "start": "l3.end",
+    "start": [
+     "30 mm - e_R2",
+     "e_belly_in"
+    ],
     "end": [
-     "30 mm + 3 mm",
+     "30 mm",
+     "e_belly_in + e_R2"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "30 mm",
+      "e_belly_in + e_R2"
+     ],
+     [
+      "30 mm",
+      "-34 mm - e_R2"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "30 mm + e_R2",
+     "-34 mm - e_R2"
+    ],
+    "start": [
+     "30 mm",
+     "-34 mm - e_R2"
+    ],
+    "end": [
+     "30 mm + e_R2",
      "-34 mm"
     ],
     "clockwise": true
@@ -61,12 +89,33 @@
    "command": "sketch.line",
    "params": {
     "points": [
-     "a1.end",
      [
-      "(roll_y - sqrt(frame_window_r^2 - 34^2))",
+      "30 mm + e_R2",
+      "-34 mm"
+     ],
+     [
+      "(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
       "-34 mm"
      ]
     ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+     "-34 mm + e_R3"
+    ],
+    "start": [
+     "(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+     "-34 mm"
+    ],
+    "end": [
+     "(roll_y + (frame_window_r)/(frame_window_r + e_R3)*((roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R3)*(-34 mm + e_R3)"
+    ],
+    "clockwise": false
    }
   },
   {
@@ -76,25 +125,45 @@
      "roll_y",
      "0 mm"
     ],
-    "start": "l4.end",
+    "start": [
+     "(roll_y + (frame_window_r)/(frame_window_r + e_R3)*((roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R3)*(-34 mm + e_R3)"
+    ],
     "end": [
-     "46 mm",
-     "sqrt(frame_window_r^2 - (roll_y - 46 mm)^2)"
+     "(roll_y + (frame_window_r)/(frame_window_r + e_R2)*((roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R2)*(e_ef_top - e_R2)"
     ],
     "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+     "e_ef_top - e_R2"
+    ],
+    "start": [
+     "(roll_y + (frame_window_r)/(frame_window_r + e_R2)*((roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R2)*(e_ef_top - e_R2)"
+    ],
+    "end": [
+     "(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+     "e_ef_top"
+    ],
+    "clockwise": false
    }
   },
   {
    "command": "sketch.line",
    "params": {
     "points": [
-     "a2.end",
      [
-      "46 mm",
+      "(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
       "e_ef_top"
      ],
      [
-      "e_post_hy + 3 mm",
+      "e_post_hy + e_R2",
       "e_ef_top"
      ]
     ]
@@ -104,13 +173,16 @@
    "command": "sketch.arc.center_point",
    "params": {
     "center": [
-     "e_post_hy + 3 mm",
-     "e_ef_top + 3 mm"
+     "e_post_hy + e_R2",
+     "e_ef_top + e_R2"
     ],
-    "start": "l6.end",
+    "start": [
+     "e_post_hy + e_R2",
+     "e_ef_top"
+    ],
     "end": [
      "e_post_hy",
-     "e_ef_top + 3 mm"
+     "e_ef_top + e_R2"
     ],
     "clockwise": true
    }
@@ -119,18 +191,13 @@
    "command": "sketch.line",
    "params": {
     "points": [
-     "a3.end",
      [
       "e_post_hy",
-      "e_spine_z0"
+      "e_ef_top + e_R2"
      ],
      [
-      "-e_post_hy",
-      "e_spine_z0"
-     ],
-     [
-      "-e_post_hy",
-      "e_ef_top + 3 mm"
+      "e_post_hy",
+      "e_spine_z0 - e_R2"
      ]
     ]
    }
@@ -139,12 +206,81 @@
    "command": "sketch.arc.center_point",
    "params": {
     "center": [
-     "-e_post_hy - 3 mm",
-     "e_ef_top + 3 mm"
+     "e_post_hy - e_R2",
+     "e_spine_z0 - e_R2"
     ],
-    "start": "l9.end",
+    "start": [
+     "e_post_hy",
+     "e_spine_z0 - e_R2"
+    ],
     "end": [
-     "-e_post_hy - 3 mm",
+     "e_post_hy - e_R2",
+     "e_spine_z0"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "e_post_hy - e_R2",
+      "e_spine_z0"
+     ],
+     [
+      "-e_post_hy + e_R2",
+      "e_spine_z0"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-e_post_hy + e_R2",
+     "e_spine_z0 - e_R2"
+    ],
+    "start": [
+     "-e_post_hy + e_R2",
+     "e_spine_z0"
+    ],
+    "end": [
+     "-e_post_hy",
+     "e_spine_z0 - e_R2"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-e_post_hy",
+      "e_spine_z0 - e_R2"
+     ],
+     [
+      "-e_post_hy",
+      "e_ef_top + e_R2"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-e_post_hy - e_R2",
+     "e_ef_top + e_R2"
+    ],
+    "start": [
+     "-e_post_hy",
+     "e_ef_top + e_R2"
+    ],
+    "end": [
+     "-e_post_hy - e_R2",
      "e_ef_top"
     ],
     "clockwise": true
@@ -154,16 +290,33 @@
    "command": "sketch.line",
    "params": {
     "points": [
-     "a4.end",
      [
-      "-46 mm",
+      "-e_post_hy - e_R2",
       "e_ef_top"
      ],
      [
-      "-46 mm",
-      "sqrt(frame_window_r^2 - (roll_y - 46 mm)^2)"
+      "-(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+      "e_ef_top"
      ]
     ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+     "e_ef_top - e_R2"
+    ],
+    "start": [
+     "-(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+     "e_ef_top"
+    ],
+    "end": [
+     "-(roll_y + (frame_window_r)/(frame_window_r + e_R2)*((roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R2)*(e_ef_top - e_R2)"
+    ],
+    "clockwise": false
    }
   },
   {
@@ -173,21 +326,45 @@
      "-roll_y",
      "0 mm"
     ],
-    "start": "l11.end",
+    "start": [
+     "-(roll_y + (frame_window_r)/(frame_window_r + e_R2)*((roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R2)*(e_ef_top - e_R2)"
+    ],
     "end": [
-     "-(roll_y - sqrt(frame_window_r^2 - 34^2))",
-     "-34 mm"
+     "-(roll_y + (frame_window_r)/(frame_window_r + e_R3)*((roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R3)*(-34 mm + e_R3)"
     ],
     "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+     "-34 mm + e_R3"
+    ],
+    "start": [
+     "-(roll_y + (frame_window_r)/(frame_window_r + e_R3)*((roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R3)*(-34 mm + e_R3)"
+    ],
+    "end": [
+     "-(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+     "-34 mm"
+    ],
+    "clockwise": false
    }
   },
   {
    "command": "sketch.line",
    "params": {
     "points": [
-     "a5.end",
      [
-      "-30 mm - 3 mm",
+      "-(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+      "-34 mm"
+     ],
+     [
+      "-30 mm - e_R2",
       "-34 mm"
      ]
     ]
@@ -197,12 +374,51 @@
    "command": "sketch.arc.center_point",
    "params": {
     "center": [
-     "-30 mm - 3 mm",
-     "-34 mm - 3 mm"
+     "-30 mm - e_R2",
+     "-34 mm - e_R2"
     ],
-    "start": "l12.end",
-    "end": "l1.start",
+    "start": [
+     "-30 mm - e_R2",
+     "-34 mm"
+    ],
+    "end": [
+     "-30 mm",
+     "-34 mm - e_R2"
+    ],
     "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-30 mm",
+      "-34 mm - e_R2"
+     ],
+     [
+      "-30 mm",
+      "e_belly_in + e_R2"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-30 mm + e_R2",
+     "e_belly_in + e_R2"
+    ],
+    "start": [
+     "-30 mm",
+     "e_belly_in + e_R2"
+    ],
+    "end": [
+     "-30 mm + e_R2",
+     "e_belly_in"
+    ],
+    "clockwise": false
    }
   },
   {
@@ -800,6 +1016,66 @@
     "axis": "X",
     "diameter": "3.3 mm",
     "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ResistorTap0",
+    "base": [
+     "e_fi - 1 mm",
+     "-10 mm",
+     "-30 mm"
+    ],
+    "axis": "X",
+    "diameter": "2.5 mm",
+    "height": "9 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ResistorTap1",
+    "base": [
+     "e_fi - 1 mm",
+     "10 mm",
+     "-30 mm"
+    ],
+    "axis": "X",
+    "diameter": "2.5 mm",
+    "height": "9 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ResistorTap2",
+    "base": [
+     "e_fi - 1 mm",
+     "-10 mm",
+     "-12 mm"
+    ],
+    "axis": "X",
+    "diameter": "2.5 mm",
+    "height": "9 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ResistorTap3",
+    "base": [
+     "e_fi - 1 mm",
+     "10 mm",
+     "-12 mm"
+    ],
+    "axis": "X",
+    "diameter": "2.5 mm",
+    "height": "9 mm",
     "operation": "cut"
    }
   },

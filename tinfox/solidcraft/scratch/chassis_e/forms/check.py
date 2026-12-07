@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "checks"))
 import fastcheck_kernels as K
 import masters as M
 
-CACHE = ROOT / "build/fastcheck_cache/b6d69f1b80b22ab6-chord0.05"
+CACHE = ROOT / "build/fastcheck_cache/e2e2199e45edde7c-chord0.05"
 INSIDE = ["Floor", "Deck", "Spine", "BellyFan", "Pdn2Booster", "LogicSinkFan", "Core", "CoreCap", "CoreSink", "PDN2", "Logic",
           "LogicSink", "OrangePi", "BreakoutRear", "BreakoutFront", "EndFrame", "EndFrame (2)"]
 DRUMS = ["RollHousing", "RollRetainer", "RS06"]

@@ -12,40 +12,44 @@ The earlier two rounds (blocky extrusions, then section-swept lobes that wrapped
 
 **Form datums and language.**
 - Flat roof at z 76 (logic parts + track + skin), flat band |y| ≤ 46 carrying the flush T-tracks.
-- Waist widest at z 54, a shoulder under-curve tucking to the straight lower side at z 10, the lower side straight to z −48, and the belly rising to both hips.
+- Waist widest at z 54, a shoulder under-curve tucking to the straight flank at z 10, the flank straight at |y| 70 down to one R 23 lower round into the flat belly (|y| ≤ 47), and the belly rising to both hips. The round's tangent line follows the belly line R 23 above it (z −61 under the fan). R 23 is the largest round tangent to the flank and the belly that keeps the skin plus 1 mm of air outside the belly fan's lower outer edge (y 60, z −75.5): `masters.R_LOW`, solved from that edge (limit 23.3). Above the round the flank must stay at full width: the core plate, PDN2 (|y| 66) and the booster fan (66.5) stand there. The core board's corners are not binding (they sit 12 inside the round), so no core corner radius is asked of the board. The round replaced a 12 × 36 corner below a flat flank to z −48.
 - The roof falls 12 through the neck into the head (no saddle); the collar is pitched 15° with the L2.
 - Metal stays inside the skin. Piece colours in the renders only tell the pieces apart; colour is not a design choice.
 
 **Split (H2D-driven, every piece has one flat bed face).**
-- One horizontal plane at the deck top, z = `e_split` 52.4: lid and dock above, tub below.
-- One horizontal plane at the floor top, z = `e_split_lo` −47.7: tub above, belly and nose below.
-- The tub runs end frame to end frame (x ±159.6, 319 long, on the H2D's 325 axis) and carries the four can tunnels; above the frame band the lid (front) and dock (rear) keep a short eave down to z 43.
+- One horizontal plane at the deck top, z = `e_split` 52.4: lid and dock above, the lower body below.
+- The lower body is split by where each part can go. A piece that wraps a roll can above and below can leave only inboard, so the four can tunnels stay on two fixed **tunnel ends** (x ±116.85..159.6, between the split planes), one per end frame, fitted before the legs and never removed in service. Everything between them comes off downward as one piece, the **belly**: its bottom from the rear face to x 116.45, and both flanks between the tunnel ends, cut from the skin as one U. The **nose** is the bottom ahead of x 117.25 (below the floor top, z `e_split_lo` −47.7), with the camera.
+- Above the frame band the lid (front) and dock (rear) keep a short eave down to z 43.
 - **Every piece is the master skin cut at these planes, then hollowed and detailed**: nothing is rebuilt from an outline, so the pieces together are the form-stage skin with 0.8 reveals (`renders/chassisE_vs_form_*.png`).
 
-**Can tunnels (the haunch reveal).** Each roll can sits in a tunnel lined by the tub: a half pipe the skin's thickness (2.4), concentric with the can at a 1.0 gap, closed above and below the can and capped at its inboard end by the body's end wall (x ±116.85..119.25). From the side the flank stops 1.0 above and below the can; from the front quarter the liner shows as a ring concentric with the can. The leg slides out straight (+y), so the liner can close under the can: there is no removal band and no dust path into the body. Each tunnel has a lead passage at its frame end, where the roll leads rise along the frame's lead relief (|y| 35..47).
-- Vertical planes: x = `e_fo` (lid | brow, brow root on the post), x = `e_pack_x1` (lid | dock), x = 78 (belly | nose).
+**Can tunnels (the haunch reveal).** Each roll can sits in a tunnel lined by its tunnel end piece: a half pipe the skin's thickness (2.4), concentric with the can at a 1.0 gap, closed above and below the can and capped at its inboard end by the piece's end wall (x ±116.85..119.65). From the side the flank stops 1.0 above and below the can; from the front quarter the liner shows as a ring concentric with the can. The leg slides out straight (+y), so the liner can close under the can: there is no removal band and no dust path into the body at the cans. The new vertical seams at the belly flanks' ends (x ±116.45..117.25) are ordinary 0.8 reveals, like every other piece joint; they are not at the cans. Each tunnel has a lead passage at its frame end, where the roll leads rise along the frame's lead relief (|y| 35..47).
+- Vertical planes: x = `e_fo` (lid | brow, brow root on the post), x = `e_pack_x1` (lid | dock), x = ±`e_nose_x0` 116.85 (belly flanks | tunnel ends; belly | nose).
 - Every split is a flat plane with a 0.8 reveal.
 
 **Inner bounds the skin is checked against** (`forms/check.py`, `forms/removal_cloud.py`): boards, fans, packs, camera, frames, spine and tracks; the RS06 cans and roll housings; the 698-pose leg sweep cloud; the leg-removal path (legs slide straight out along +y; the 0.35 mm/mm fall inherited from chassis D's check is not needed on E, where the straight path clears every metal part by 0.5 or more).
 
 ## Structure and the frame-top tie
 
-**The frame-top tie is the spine.** It is 1/4 × 1.5 in 6061 bar (6.35 × 38.1), cut to length and drilled, with no profile cut. It runs under the lid between the T-tracks, at z 61.4..67.75, from the deck tongue to the front-frame outer face.
+**The frame-top tie is the spine.** It is cut from 1/4 in 6061 plate (6.35 thick, 38.1 wide) in the same 2D order as the floor and deck, with R 3.5 corners and every hole in the cutting program. Its purpose is the top chord's lateral stiffness (width 38.1, thickness irrelevant to it) and flat seats for the dowels; a sawn bar gives the same section but its corners stay square and its 10 holes are drilled by hand, so plate is chosen: rounds and hole positions come free with the cut, at about the same price as a shop sawing and drilling a bar. It runs under the lid between the T-tracks, at z 61.4..67.75, from the deck tongue to the front-frame outer face.
 - It bolts to the front-frame post with 4 M4 and 2 dowels.
 - It bolts to the deck's bent riser tongue with 4 M4 from above and 2 dowels.
 - The lid takes it with 4 M3 through flat-land counterbores.
 
-**Assembly order.** Frames and floor, then the tub (its 8 M3 go down into the floor; the rear four sit under the deck and one under the PDN2 booster, so the tub precedes them), the legs (each can slides into its tunnel along −y), the deck, the boards and fans, the spine, the belly and nose from below, the lid (tracks fitted to it first), the brow with the L2, the dock and the packs. **The tub comes off only after all four legs**, because its tunnels close under the cans; it is a closure piece and every board is serviced from above with the lid off.
+**Assembly order.** Frames and floor; the two tunnel ends (2 M3 × 10 each, down through foot blocks between the tunnels into floor taps); the legs (each can slides into its tunnel along ∓y); the deck, with the booster bracket screwed under it on the bench (2 M3 × 10); the boards and fans (the core hangs parts-down on 8 M3 standoffs from the floor; the PDN2 booster fan slides into its bracket from the right); the spine; the belly with its fan from below (4 M3 × 30) and the nose with the camera (4 M3 × 30); the lid (tracks fitted to it first); the brow with the L2; the dock and the packs.
+
+**Service from below (the lower body).** Take out the belly's 4 M3 × 30 (at x −110, y ±35 and x 100, y ±30) and it drops straight down with its fan, both flanks and all four legs on; the flank tops slide out of the tongue grooves in the lid and dock (checked to 170 down, no contact). The nose's 4 M3 × 30 drop it the same way. Nothing else moves: no board, frame, leg or other skin piece. With them off, every core connector, post, fuse, switch and the brake terminal faces down through a floor window (Core, below). PDN2's top plugs, the logic board and the computer are still serviced from above with the lid off.
 
 **The cost.** The spine covers the logic board's centre 38 mm. To remove the logic board, take the spine off first. Keep the logic top plugs out of |y| < 22.
 
-**Stiffness check (E: hand estimate, beam model, not FE).**
+**Stiffness check (beam model with a plane-stress model of the floor).**
 - Torsion of the frame pair is carried by lateral bending of two chords between the end frames:
   - the top chord is the spine;
-  - the bottom chord is the floor sheet: two 19 mm strips beside the 116 × 90 opening.
+  - the bottom chord is the floor sheet, now a full-width sheet with windows under the core's service items instead of one 116 × 90 opening with two 19 mm strips beside it.
 - Both chords are fixed at both ends, h ≈ 112 apart: k_t = (k_s k_f / (k_s + k_f)) h².
-- The bar spine over about 200 gives about 3,000 N/mm (the 40-wide plate gave 3,500; stiffness goes with width cubed). The floor strips give about 800 N/mm.
-- Together that is about 140 N·m/deg: 0.24° at the 33.8 N·m torsion case, against the 0.5° limit (frame A torsion model).
+- The spine over about 200 gives about 3,000 N/mm (hand estimate, unchanged).
+- The floor's lateral stiffness k_f comes from `lower/floor_fe.py`: a 1 mm grid of plane-stress quads (6061, E 69 GPa, ν 0.33, 3.175 thick), the frame lap (|x| ≥ 160.8, |y| ≤ 30) held at one end and moved sideways at the other. On the old sheet it gives 929 N/mm against the 800 hand estimate, so the hand model was slightly conservative. On the new sheet (windows of `gen.FLOOR_WINDOWS`, R 3.5 corners, the 8 core standoff holes) it gives 2,158 N/mm: the strips were the weak link, and the sheet now carries shear across its middle.
+- Together: 1/(1/3,000 + 1/2,158) = 1,255 N/mm, × 112² = 275 N·m/deg: **0.12° at the 33.8 N·m case**, against the 0.5° limit (0.24° before). Confidence: medium. The floor number is good to about 10 % for the sheet itself; the spine figure and the joint compliance (below) are the uncertain part. Even with k_f halved the result stays under 0.2°.
+- The chord-end moment does not change with the sheet's stiffness (V = T/h ≈ 302 N, × L/2 ≈ 48 N·m), and the frame joints are unchanged, so the dowel analysis below still holds. The new joints (tunnel ends, belly, nose, booster bracket) are skin joints outside the torsion path.
 - This assumes moment-rigid joints. A 4-M4 group alone holds about 30–50 N·m by friction (3.75 kN preload each, μ 0.2, bolt radius 10–17 mm), against chord-end moments of 30–48 N·m, so it could slip at the design torque.
 - **Each frame joint therefore has 2 Ø4 dowels** (ISO 8734 hardened, m6, in H7 reamed holes), placed diagonally 12–35 apart. In bearing (about 2.5 kN per pin on the 3.175 sheet and 5 kN on the 6.35 bar, at 200 MPa, a conservative bearing stress for 6061-T6) a pair holds 30–90 N·m on its own. Friction plus dowels give 60–140 N·m per joint against at most 48: 1.4× at the tongue joint (dowels 12 apart inside the 38 tongue), 2× or more elsewhere. Confidence: medium on the demand, medium on the bearing allowable; an FE run or a twist test should settle it.
 - The dowel holes are reamed in the CNC frames. In the sheets and the bar they are drilled and reamed through the frame at first assembly (the frame is the jig), so no positional tolerance stacks between laser and CNC parts.
@@ -60,7 +64,31 @@ The earlier two rounds (blocky extrusions, then section-swept lobes that wrapped
 
 They are two different machined parts, a stated DFMA trade: a post on the rear frame would hit the packs. They share stock, profile and most of the program; the rear skips the post.
 
-**Brake resistor.** The rear frame's inner face carries 4 M3 taps as a land; there is no part yet.
+**Brake resistor.** The front frame's inner face carries 4 M3 taps as a land (y ±10, z −30 and −12), between the front cans inside the front tunnel end; there is no part yet. It moved from the rear frame because the core's brake terminal sits at the board's front (Core, below). Its leads pass the tunnel end's wall through a 10 mm grommet hole at y 10, z 38, over the front breakout and under the logic board.
+
+## Core (power board, parts down)
+
+**Mapping, checked against the layout** (`lower/core_map.py` reads `electronics/tools/out/pdn/pdn.kicad_pcb`): body x = 65 − board x, body y = 58 − board y, parts facing −z. This is a rotation, not a mirror (the parts-side normal maps to −z). Of the two rotations that put the parts down, this one keeps the heatsink clear of PDN2's tall lower band; the other overlaps it. The mapping NOTES used before (body x = board y − 58) put the link plug facing the tub wall 2.6 mm away and is withdrawn. `lower/core_map.json` holds every courtyard in body coordinates with each service item's mating or tool direction.
+
+**What faces down, where** (body x, y):
+- battery posts BAT+ (56, −31) and BAT− (56, 14); output posts at x −53.5, y 43, 20, −3 (M5, lug on the post end, M5 × 8 from below);
+- brake terminal (KF950) x 50.5..64.5, y 29..50, screws facing down, wires entering along −x from the board's front edge;
+- fuses F_BRAKE (16, 45) and F_AUX, the link fuse (−32.5, −31), each pulled straight down;
+- link plugs at the rear edge: XT30 (2+2) at x −66, y −45..−22 and GH5 at (−62, −51), both mating along −x;
+- the right edge (y −58): power-button GH2, master and arm slide switches, e-stop GH3 and the pack-midpoint GH4, all mating along −y.
+
+**Floor windows** (`gen.FLOOR_WINDOWS`, R 3.5 corners) open under each of them with room for the hand or tool, and one air window under the core's middle; the 8 core standoffs keep 3 mm of land. The core hangs on 8 M3 female-female standoffs, 22 long (the floor-to-PCB gap), screwed into the floor's clearance holes and the board.
+
+**Reach from below** (`lower/core_access.py`, belly and nose off): the five M5 posts keep 4.5–7 mm around a 12 mm lug-and-bit cylinder; F_BRAKE pulls down with 4 mm beside the puller jaws; the KF950's two screws and its wire entry are clear; every right-edge GH latch and switch takes a fingertip from below (0.5–9.5 mm) and its plug withdraws along −y with 10 mm to PDN2; the GH5 withdraws 8 mm along −x and its latch is reachable. The XT30 link plug (taken as 16 mm long) withdraws 7.75 mm along −x before it meets the rear breakout, past the 6 mm its contacts need, and then drops out through its window. F_AUX: the damping capacitor (Ø12.5, 25 tall) stands 1.2 mm from the fuse's broad face over its middle, so puller jaws grip the fuse's outer 6 mm (y −27.5..−21.4), which is clear.
+
+**Cables** (`lower/route_check.py`, closed body; `renders/chassisE_core_from_below_plan.png`). Each thick cable is a centre line with rounded bends, checked against every body and the core's underside parts (courtyards hung to their part heights):
+- battery − (8 AWG): lug toward the board's front-left corner, out under the KF950 into the free corner beside the front breakout, up, back along the left wall above the plate (outboard of the Orange Pi) and up through the deck's left notch at x −68 into the dock; bends 4.5–5 × OD, about 250 long;
+- battery + (8 AWG): lug toward −x, an S-bend under the board's right half (only low parts there) to the right channel below the plate, back past the link plugs and up the column behind the booster through the deck's right notch at x −106; bends 5 × OD, about 245 long;
+- outputs (10 AWG, one lug pair per post): to the rear breakout straight along −x (12 long); to the front breakout, the − and −2 leads under the board between the tall parts (the − lead steps up over the BAT− lug), the + lead out past the board's left edge, forward, up above the plate and over to the breakout's +y end; bends 3.6–5 × OD;
+- link to PDN2 (2 × 16 AWG with the GH5 lead): the rear breakout stands 8 mm behind the plug's back, so the lead turns at once (5 mm radius, about 2 × a 16 AWG wire's diameter), then runs out past the GH5, up the column beside battery +, across under the deck over the rear breakout, forward beside the booster and up past the deck's front edge to PDN2's top; about 270 long;
+- brake (2 × 12 AWG): out of the KF950 along +x, up before the front breakout, over it under the logic board, through the front tunnel end's grommet and down to the resistor land; bends 3.9–5 × OD, about 205 long.
+
+The pack adapters, the breakouts' input posts and PDN2's link plug are not modelled, so those routes end at the dock tray, at each breakout's face and over PDN2's top edge.
 
 ## Changes from the small-body layout (and why)
 
@@ -70,12 +98,14 @@ They are two different machined parts, a stated DFMA trade: a post on the rear f
   - Its bottom stays at z −15.1, so the fin band still covers the booster fan's 60 mm face (z −11..49). The fin channel has not moved and the fan pocket is unchanged.
   - Its top is at 48.9, below the split. Its front edge is 1 mm behind the logic board (x 46), because its top is above the logic PCB underside. Its rear edge is then at x −54, 8 mm ahead of the booster face, which leaves room for the shroud.
   - The five plugs mate upward and have 24.7 mm to the lid ceiling, which is room for XT30 grip and cable bends. Plug service is with the lid off.
-- **Core C_PROT_DAMP** (330 µF, Ø12.5 × 25) sits at body (34.5, −42.5). This uses the board-to-body mapping from the heatsink patch; **verify it against the core layout.**
+- **Core C_PROT_DAMP** (330 µF, Ø12.5 × 25) sits at body (−45, −34.5) by the checked mapping (Core).
   - It hangs 4.5 below the other core parts, to z −50.3, which is 0.2 above the belly-fan frame.
-  - It passes through a notch in the floor opening, |y| to 49.75 over 15.5 mm. That leaves a 14 mm floor strip locally and has a negligible effect on the tie.
+  - It passes through the floor's link-fuse window.
   - It is modelled as `CoreCap` in both board sets.
-- **The rear closure is dropped.** The region behind the rear frame holds the stop bar, the hip ears and the carrier fingers. The channel ahead of it is closed by the belly, deck, tub and dock.
-- **Belly pod → belly.** The lower body deepens to z −83.7 with the 120 fan inside; the belly and nose hang from the floor sheet on M3 × 30 from below (heads seated at z −78, 2.5 of thread, about 5 turns, in the 3.175 sheet: enough for skin loads, short of full screw strength).
+- **The rear closure is dropped.** The region behind the rear frame holds the stop bar, the hip ears and the carrier fingers. The channel ahead of it is closed by the belly, deck, rear tunnel end and dock.
+- **Belly pod → belly.** The lower body deepens to z −83.7 with the 120 fan inside; the belly (with both flanks) and the nose hang from the floor sheet on M3 × 30 from below (heads seated at z −78, 2.5 of thread, about 5 turns, in the 3.175 sheet: enough for skin loads, short of full screw strength). The fan sits on four corner seats in the belly with pins in its holes and is held against the floor sheet by the belly; it has no screws of its own (0 to about 0.3 of play from print tolerance; a 0.5 foam pad on its top takes that up if it rattles).
+- **Belly flank tongues.** Each flank's top edge carries a 2 × 2 tongue standing 0.4 inside the lid wall and in a groove under the dock tray, so the flank tops cannot spring outward; the belly slides down out of them. The right tongue skips PDN2 and the booster bracket, which stand 1.1 inside the flank there. The deck is narrowed to |y| 64.8 to clear the tongues.
+- **PDN2 booster fan in a bracket.** The fan's pocket was moulded into the tub; with the flank now leaving downward, a small printed bracket hung under the deck (2 M3 × 10, fitted on the bench) carries it: rear cheek, ledge and front cheek, each bored for the air. The fan slides in from the right with the belly off; the belly flank keeps it there.
 - **Shoulders: exposed actuators.** The roll cans stay outside the skin (Form, above), so **every leg slides out with all the skin on**; no shoulder piece comes off for a leg.
 - **Lid/brow split kept, at x = e_fo with the 0.8 reveal**, on a flat plane:
   - The lid lifts for board and plug service without disconnecting the L2 or its cable.
@@ -83,44 +113,48 @@ They are two different machined parts, a stated DFMA trade: a post on the rear f
   - The brow prints best lip-down along the L2 axis; joined to the lid it would print badly in any orientation.
 - **Head.** The collar lip top sits 12 below the roof (`e_head_drop`); the L2 seat follows from it at the 15° pitch.
 - **Outlets are louvre fields**, not windows (`split.louvre_band`): slots running along x that climb 45° inward through the wall, 1.8 tall at a 3.5 pitch, on a land recessed 0.5 with R3 corners and ribs every 28. No horizontal or downward line of sight passes through, so the boards do not show. Open area normal to the flow is 36 % of the slotted area (the study's windows with ribs and insect mesh were 54 %).
-  - Tub: one field per flank, x −56..110, z −14..47, covering the study's flank windows: 3,375 mm² open per side, 6,750 in all against the study's 6,589.
+  - Belly flanks: one field per flank, x −56..110, z −14..47, covering the study's flank windows: 3,375 mm² open per side, 6,750 in all against the study's 6,589.
   - Lid: a two-row band per flank just above the split (x 50..155, z 54.6..60), level with the logic top-face air (PCB top 48.4, part tops 60.9): 252 mm² open per side, 504 in all against the study's 497 for the logic top. This replaces the front-face windows (the face beside the neck root is too small) and the leg slots.
   - Louvres have a lower discharge coefficient than plain windows; the areas match the study, the flow resistance is somewhat higher (not re-run).
 
-## DFMA count (E, after the split and the DFMA pass)
+## DFMA count (E, after the lower-body split)
 
-Before = the round-2 arch layout (lobe shoulders, z 56 split); after = the exposed-actuator split.
+Before = the exposed-actuator split with one tub; after = the lower body split by removal direction (Split, above).
 
 | | Before | After |
 |---|---|---|
-| Fabricated metal | 5: 2 CNC frames, floor (laser), deck (laser, 2 bends), spine (CNC profile plate) | 5: same, spine now bar stock cut and drilled |
-| Printed | 6: lid, brow, tub, belly, nose, dock | 6: same names, new split |
-| Purchased | 2 T-tracks, 3 fans, inlet filter | same, + 10 Ø4 dowels (8 × 12, 2 × 8) |
-| Screws | 60 in 3 variants | 56 in 3 variants (+ the L2's own 4 M3) |
-| Printed pieces needing support | lid (crown pad), brow (chin, visible) | brow (inside the L2 bore) and tub (inside the can tunnels), all hidden |
-| Skin pieces off to remove a leg | lid + tracks (front), packs + dock (rear) | none |
-| Inserts in plastic | 0 | 0 (every skin screw goes into a metal tap or the L2) |
+| Fabricated metal | 5: 2 CNC frames, floor (laser), deck (laser, 2 bends), spine (bar, sawn and drilled) | 5: same; spine cut from 1/4 plate with the floor and deck |
+| Printed | 6: lid, brow, tub, belly, nose, dock | 8: lid, brow, dock, belly (with the flanks), nose, 2 tunnel ends, booster bracket |
+| Purchased | 2 T-tracks, 3 fans, inlet filter, 10 Ø4 dowels | same, + 8 M3 × 22 F-F core standoffs (the core's own mounting holes) |
+| Skin screws | 56 in 3 variants | 52 in 3 variants (+ the L2's own 4 M3) |
+| Fan screws | belly fan 4 (through the belly posts) | 0 (fan captured by the belly) |
+| Printed pieces needing support | brow (inside the L2 bore), tub (inside the can tunnels) | brow (inside the L2 bore), belly (its flanks' rear seam faces), nose (two post faces): all hidden |
+| Pieces off to remove a leg | none | none |
+| Pieces off to remove the lower body | all four legs, then the tub (8 screws) | the belly: 4 screws, one move down, legs on |
+| Pieces off to reach the core's plugs from below | not reachable (floor strips over the posts; link plug against the tub wall) | belly (4 screws), nose (4) if the front is wanted |
+
+The two extra printed pieces are what the removal directions cost: the tunnels must stay fixed (each wraps a can) and the flanks must leave downward, so they cannot be one piece; and the booster fan's pocket cannot stay in a flank that drops away. Merging the booster bracket into the rear tunnel end was weighed: the arm would cross the cable column behind the booster (battery + and the link), so it stays separate.
 
 **Screws after:**
 
 | Variant | Count | Joints |
 |---|---|---|
 | M4 × 12 | 24 | frame–floor 8, front post–spine 4, rear frame–deck 4, tongue–spine 4, brow root 4 |
-| M3 × 10 | 20 | lid–spine 4, tracks 8, tub–floor 8 |
-| M3 × 30 | 12 | belly 6 (4 through the fan corners), nose 4, dock 2 |
+| M3 × 10 | 18 | lid–spine 4, tracks 8, tunnel ends 4, booster bracket 2 |
+| M3 × 30 | 10 | belly 4, nose 4, dock 2 |
 
-**Assembly operations (after), 11 stages:** frames + floor (8 M4, 4 dowels); tub (8 M3); deck (4 M4, 2 dowels); boards and fans; spine (8 M4, 4 dowels); belly with fan (6 M3); nose with camera (4 M3); tracks onto the lid (8 M3) and the lid (4 M3); brow and L2 (4 M4 + 4 M3); dock (2 M3); packs (tool-less). Dowel holes in the sheets and bar are reamed through the frames at first assembly.
+**Assembly operations (after), 11 stages and one bench sub-assembly:** frames + floor (8 M4, 4 dowels); tunnel ends (4 M3); deck (4 M4, 2 dowels), with the booster bracket screwed under it on the bench (2 M3); boards and fans (core on 8 standoffs, booster fan slid into its bracket); spine (8 M4, 4 dowels); belly with fan (4 M3); nose with camera (4 M3); tracks onto the lid (8 M3) and the lid (4 M3); brow and L2 (4 M4 + 4 M3); dock (2 M3); packs (tool-less). Dowel holes in the sheets and the spine are reamed through the frames at first assembly.
 
 **Mass: about 2.10 kg (PLA for the printed pieces).**
-- Metal 1,055 g: front frame 249, rear frame 231, floor 288, deck 148, spine 139.
+- Metal about 1,070 g: front frame 249, rear frame 231, floor 300, deck about 148, spine about 139.
 - Tracks 98 g.
-- Printed 943 g (PLA; ASA 813, PETG 965): lid 139, brow 160, tub 278 (now end frame to end frame, with the can tunnels), dock 133, belly 146, nose 87.
+- Printed 933 g (PLA; ASA 805): lid 139, brow 160, dock 131, belly 288 (now with the flanks), nose 56, tunnel ends 72 + 74, booster bracket 13.
 
 **DFMA options weighed (metal):**
 
 | Option | Verdict | Reason |
 |---|---|---|
-| Spine from 1/4 × 1.5 in bar | **Done** | No profile cut; 38.1 wide costs 14 % of the spine's lateral stiffness, 3 % of body torsion stiffness (0.24° at 33.8 N·m, limit 0.5°) |
+| Spine from 1/4 × 1.5 in bar | Superseded by plate | A bar saves the profile cut but leaves square corners and 10 hand-drilled holes; cut from 1/4 plate in the floor and deck order it gets R 3.5 corners and programmed holes for about the same price. Width 38.1 kept (lateral stiffness is what the chord needs) |
 | End frame as laser-cut and bent sheet | Rejected | The frame is the hip mating face: hip taps with sleeve counterbores and the roll-stop bar need the 13 thickness for thread depth and bearing; a sheet frame needs a doubler or nuts, adding pieces |
 | End frame 2D (waterjet profile from plate, stop bar bolted on) | Not now | Saves CNC setups, adds a stop block and 2 screws per frame; worth quoting against CNC at volume |
 | One common frame | Rejected as one part; shared program kept | A front-style post on the rear frame hits the packs; a rear-style frame at the front needs a 12 spacer under the spine (a piece) |
@@ -135,7 +169,7 @@ Before = the round-2 arch layout (lobe shoulders, z 56 split); after = the expos
 | End frame (×2) | CNC 6061, 3 setups | $90–180 (CNC); a 2D waterjet + drill version about $60–80 plus the stop block |
 | Floor | Laser 1/8 6061, tapped holes | $30–45 |
 | Deck | Laser 1/8 6061, 2 bends, tapped holes | $30–45 |
-| Spine | Bar 1/4 × 1.5 6061, saw and drill | $5 material by hand, about $20 by a shop (was $40–70 as a CNC profile) |
+| Spine | 1/4 6061 plate, laser or waterjet, tap | about $20–30 in the same order as the floor and deck |
 | Printed set | H2D, about 0.94 kg | about $20 of filament, about 21 h of printing |
 | Dowels | ISO 8734 Ø4 | a pack, about $10–15 |
 
@@ -149,11 +183,12 @@ Measured on the built pieces by `forms/print_pieces.py` (results in `forms/print
 | Piece | Orientation | Extent (mm) | Support | Stair-stepping at 0.2 | Mass PLA / ASA (g) | Hours |
 |---|---|---|---|---|---|---|
 | Lid | on end, front face down | 140 × 33 × 229 | none (trough ends and boss gussets at 45°; louvre slots run along the build axis) | none visible: the section is in the layer plane | 139 / 120 | 3.1 |
-| Tub | foot down | 319 × 140 × 99 | hidden only: each can tunnel's ceiling (about 15 cm², behind the can, reached from the open outboard side) and the underside of each liner inside the body (about 12 cm²); about 107 cm² in all. Louvre roofs lean 45° | none | 278 / 240 | 6.2 |
-| Dock | on end, front face down | 140 × 31 × 136 | none (two < 1 cm² boss undersides) | none | 133 / 114 | 3.0 |
+| Tunnel end (×2) | on end, the end wall's inboard face down | 140 × 99 × 42 | none (0.3 cm² hidden) | none | 72 + 74 / 63 + 63 | 1.6 each |
+| Dock | on end, front face down | 140 × 31 × 136 | none (boss undersides, hidden) | none | 131 / 113 | 2.9 |
 | Brow | collar lip face down, along the L2 axis | 137 × 87 × 161 | inside the L2 bore under the seat disc (about 50 cm², covered by the L2) | none | 160 / 138 | 3.6 |
-| Belly | on end, rear face down | 140 × 37 × 251 | none (post gussets at 45°) | 0.2 cm² | 146 / 126 | 3.3 |
-| Nose | on end, front face down | 140 × 36 × 95 | none (post gussets at 45°) | none | 87 / 75 | 2.0 |
+| Belly | on end, rear face down (290 tall) | 140 × 138 × 290 | hidden: each flank's rear seam face (2.4 × 100, it starts over air at x −116.45) and post and seat undersides, about 35 cm²; 0.7 cm² touches the outer edge of those seam faces | 0.2 cm² | 288 / 248 | 6.5 |
+| Nose | on end, front face down | 140 × 35 × 57 | hidden: the two plain posts just behind the camera and the 10 tall end faces of the rear pair's gussets, which stop 0.5 short of the camera | none | 55 / 48 | 1.2 |
+| Booster bracket | on its side, every plate a wall | 63 × 38 × 62 | none (the fan bores' crowns bridge) | none | 13 / 11 | 0.3 |
 
 **Why it prints well.** The exposed-actuator skin has a constant section along x over most of its length, so four pieces stand on end with the section in the layer plane: the outer curves are drawn by the nozzle, not stepped by layers, and nothing visible faces down. The split planes are the bed faces. The brow is the one piece whose form turns through the print axis; lip-down puts its only downward face inside the L2 bore.
 
@@ -161,19 +196,24 @@ Measured on the built pieces by `forms/print_pieces.py` (results in `forms/print
 
 **Warping.**
 - PLA: low risk for all pieces.
-- PETG: low; the tub (319 long) wants a brim.
-- ASA: real for the tub (319 long on 40 cm² of foot) and moderate for the tall on-end pieces; print in the closed, heated chamber with a brim. The on-end pieces (lid 229 tall on 12 cm², belly 251 on 24 cm²) need a brim or mouse ears mainly for stability, not warp.
+- PETG: low; the belly (290 tall on end) wants a brim.
+- ASA: moderate for the tall on-end pieces; print in the closed, heated chamber with a brim. The on-end pieces (lid 229 tall on 14 cm², belly 290 on 22 cm²) need a brim or mouse ears mainly for stability, not warp.
 - Creep: the skin carries no structural load, and every screw clamps printed material against metal over a counterbore land, so creep only relaxes skin-screw preload; recheck after the first warm runs.
 
 **How screws are held.** No heat-set inserts: every skin screw goes into a tap in the metal (spine, floor, deck, front-frame post) or into the L2's own threads. The printed side has a through hole (3.4 / 4.5) and a counterbore on a flat land.
 
 **Post-processing.** Remove the brow bore support; clear the elephant's foot on the bed faces (they are the reveal faces); deburr holes; optional light sanding of seam lines on the light pieces.
 
-**Total:** about 0.94 kg PLA (0.81 kg ASA), about 21 h of printing, 6 plates; supports only on hidden faces (brow bore, tub tunnels).
+**Total:** about 0.93 kg PLA (0.81 kg ASA), about 21 h of printing, 7 plates (the two tunnel ends and the bracket share one); supports only on hidden faces (brow bore, belly seam faces, nose posts).
 
 ## Open items and limits
 
-- **Tub removal needs the legs off.** The tunnels close under the cans (the dust seal), so the tub lifts out only with all four legs removed. Boards, fans and plugs are serviced from above with the lid off, so this only matters if the tub itself is damaged.
+- **Core standoffs 22 long.** The floor-to-PCB gap makes them M3 × 22 F-F hex, a less common length than 20 or 25; check stock, or a 20 plus a 2 washer stack.
+- **Post hex hold.** The electronics notes ask for an 8 mm spanner on each M5 post's hex while the lug screw is torqued. From below the spanner has to swing in the 22 mm gap between floor and board among the core's parts; this has not been checked, and the front posts sit 25 mm from the front breakout.
+- **Link cable bend.** The rear breakout stands 8 mm behind the XT30 link plug's back, so the link wires turn at about 2 × their diameter there (D41 assumes 5 ×). A right-angle cable plug, if one exists for the (2+2), would remove it.
+- **F_AUX puller.** The damping capacitor stands 1.2 mm from F_AUX's broad face over the fuse's middle; a puller grips the fuse's outer 6 mm. Fine for a narrow-jaw puller; a board-side note, not a body change.
+- **Unmodelled cable ends.** The pack adapters, the breakouts' input posts and PDN2's link plug are not placed; the routes end at each pack's underside (through the deck notch and dock lead hole), the breakout faces and over PDN2. The battery+ lead passes 0.45 from the belly flank where it rises past the deck edge.
+- **Thin GH leads** (e-stop, power button, pack midpoint) leave the core's right edge along −y into the right channel below the plate; their far ends (switch positions on the body) are not placed yet.
 - **Louvre flow resistance.** Louvre open areas match the air study's (flank 6,750 against 6,589 mm²; logic top 504 against 497), but 45° slots discharge less freely than the study's ribbed windows; the air model has not been re-run with them.
 - **Brow seat support.** The L2 seat disc inside the bore is printed on support (Printability). Verify flatness on the first print.
 - **Camera mounting.** The camera reserve has a window in the nose face but no mount yet.
@@ -183,15 +223,15 @@ Measured on the built pieces by `forms/print_pieces.py` (results in `forms/print
 - **Colour.** Render colours only separate the pieces for review; there is no colour decision to make. `renders/chassisE_colour_*.png` are two render palettes, not options.
 - **Fillet picks are numbers taken at the default parameters** in a few places; a large parameter edit may need them re-read.
 
-## Review gate (2026-12-07, after the form-faithful split)
+## Review gate (2026-12-07, after the lower-body split)
 
-Assembly `build/asm_lite_E_e/tinfox.sc` (`TINFOX_ASM_TAG=e ./assemble.py --lite --frame=E all`), checks by `checks/fastcheck.py` through `scratch/chassis_e/integration.sh`; results in `checks/fastcheck-*-asm_lite_E_e*.json`.
+Assembly `build/asm_lite_E_e/tinfox.sc` (`TINFOX_ASM_TAG=e ./assemble.py --lite --frame=E all`, fastcheck cache `e2e2199e45edde7c`), checks by `checks/fastcheck.py` and the two core scripts in `lower/`, all run by `scratch/chassis_e/integration.sh`; results in `checks/fastcheck-*-asm_lite_E_e*.json`. The core outline is the committed one with rounded corners (R3, R2 at the corner by the link plug); it sits well inside the R 23 lower round, so it sets nothing in the body.
 
-**Static:** no overlaps between body parts (the leg-internal carrier, retainer and RS06 fits are also present in D). Closest body pairs: lid–T-track 0.15 (the track sits in its dado), belly fan–core cap 0.175, end frame–lid 0.2, tub–PDN2 booster 0.3, tub–RS06 cans 0.96–0.98 (the 1.0 tunnel gap on the mesh).
+**Static:** no overlaps between body parts (the leg-internal carrier, retainer and RS06 fits are as in D; the fan sits in the belly's seats by design). Closest pairs: lid–T-track 0.15 (the track sits in its dado), belly–booster 0.175, end frame–lid 0.2.
 
-**Sweep** of 698 kit poses: no non-adjacent contacts; no skin piece within the 5 mm sweep margin.
+**Sweep** of 698 kit poses: no non-adjacent contacts; the closest skin is 5.87 from any swept leg, above the 5 mm margin. Run on cache `af8559edcf51fcc4`, before the last nose change (gussets inside the nose bottom, away from every leg).
 
-**Leg removal, all skin on, straight out along ±y after 1.5 off the frame:** FL, FR, RL, RR all clear, minimum 0.5 (roll housing past the end-frame face); the cans leave their tunnels with no contact.
+**Leg removal, all skin on, straight out along ±y after 1.5 off the frame:** FL, FR, RL, RR all clear, minimum 0.5 (roll housing past the end-frame face); the cans leave their tunnels with no contact. Same cache as the sweep.
 
 **Service paths**, all with no overlap:
 
@@ -199,16 +239,24 @@ Assembly `build/asm_lite_E_e/tinfox.sc` (`TINFOX_ASM_TAG=e ./assemble.py --lite 
 |---|---|
 | Packs (rear 60, then up 150), each | 0.5 |
 | Lid with its tracks, up 120 | 0.2 |
-| Belly with its fan, down 120 | 0.175 |
+| Belly with its fan, down 170, all four legs on | 0.175 |
 | Nose, down 120 | 0.5 |
 | Brow, forward 60 (L2 with it) | 0.4 |
-| Dock, up 120, packs off | 0.4 |
+| Dock, up 120, packs off | 0.3 |
 
-**Tool access** (straight Ø3.5 driver, 80 long): hip bolts 8 of 8; lid 12 of 12; belly and nose 10 of 10 from below; dock 2 of 2 with the packs off; tub 7 of 8 in the finished body (the eighth is under the PDN2 booster, which goes in after the tub).
+**Tool access** (straight Ø3.5 driver, 80 long): hip bolts 8 of 8; lid 12 of 12; tunnel-end foot screws 4 of 4; dock 2 of 2 with the packs off; belly 4 of 4 and nose 4 of 4 from below.
 
-**Parameter edits on the saved pieces** (`bin/sc run --in build/chassis_e_<part>.sc --param ...`): tub `e_tub_x` 158 (ends move to ±157.6), lid `e_split` 55, dock `e_reveal` 1.2, and from the previous gate nose and belly `e_seat_z` −77: each rebuilds to one watertight body.
+**Core from below, belly and nose off** (`lower/core_access.py`, `checks/fastcheck-core-access-asm_lite_E_e.json`): every post, fuse, switch, plug and the brake terminal clear; smallest margins F_AUX 0.4 (puller on its +y end, beyond the capacitor), J_BAT_MID latch 0.5, link plug 7.75 free withdrawal and 1.0 from the rear breakout as it drops.
 
-**Views:** split against the form stage `renders/chassisE_vs_form_{q3front,side,haunch}.png`; the two colour splits `renders/chassisE_colour_{q3front,side,q3rear}.png`; `renders/chassisE_{side,top,front,q3front,q3rear,haunch,under}.png`; exploded `renders/chassisE_exploded_{a,b}.png` (`forms/explode.json`).
+**Thick cables** (`lower/route_check.py`, `checks/fastcheck-core-routes-asm_lite_E_e.json`): battery −/+, three rear and three front outputs, link and brake all routed with clearance; smallest battery+ 0.45 to the belly, link 0.5 to the rear breakout (bend about 2 × diameter there, Open items), out− front 0.81.
+
+**Printability:** all eight pieces fit the H2D; supports only on hidden faces except about 0.7 cm² at the edge of the belly's seam faces (Printability).
+
+**Views:**
+- underside with the belly and nose off: `renders/chassisE_core_from_below.png` (3D, rendered before the PCB corner rounding) and `renders/chassisE_core_from_below_plan.png`;
+- exploded lower body: `renders/chassisE_exploded_lower.png` (`forms/explode_lower.json`);
+- the rounder lower half beside the previous body: `renders/chassisE_lower_round_vs_before_{q3front,side,front}.png`;
+- current views `renders/chassisE_{side,top,front,q3front,q3rear,haunch,under}.png`.
 
 ## Fans
 
@@ -218,9 +266,9 @@ The fan set and the outlets are read from one place, `design-notes/chassis-ideas
 
 The generator makes these from it:
 - `chassis_e_fans` holds one envelope per fan.
-- A fan below the belly line gets 4 belly posts at its hole pitch, 4 M3 taps in the floor sheet and a slotted grille under its disc. The woven filter sits in the 5.8 plenum.
-- A fan whose grille note says "pocket" gets two ribs with the fan bore and a ledge in the tub. It drops in from above after the tub and before the deck.
-- The flank windows are ribbed slots with R2 ends in the tub's straight flank, clipped to the tub between the split planes.
+- A fan below the belly line gets 4 corner seats with pins at its hole pitch in the belly, which hold it against the floor sheet, and a slotted grille under its disc. The woven filter sits in the 5.8 plenum.
+- A fan whose grille note says "pocket" gets the booster bracket under the deck: two cheeks with the fan bore and a ledge. It slides in from the right with the belly off.
+- The flank outlets are the belly flanks' louvre fields (Changes).
 - The lid outlets are the two front-face windows beside the neck root and the two slots per side over the cans (Changes).
 
 The first entry is the 120 × 25 belly fan.
@@ -242,13 +290,13 @@ Generated by `gen.py` from PARAMS (values in mm unless noted; angles in deg).
 | `e_belly` | `-50.5 mm` | -50.50 | belly outer face: core parts -45.825 - 1.5 air - sheet |  |
 | `e_belly_in` | `e_belly + e_sheet` | -47.33 | floor sheet top |  |
 | `e_skin` | `2.4 mm` | 2.40 | printed wall (soft, practice) |  |
-| `e_shell_x` | `119 mm` | 119.00 | tub ends, 2.25 inboard of the roll cans (can_x0 121.25) |  |
+| `e_shell_x` | `119 mm` | 119.00 | shell ends of the earlier parametric lower body (form reference for the lobe flare), 2.25 inboard of the roll cans (can_x0 121.25) |  |
 | `e_zup` | `47 mm` | 47.00 | lid underside over the cans: can top 45.2 + 1.8 |  |
 | `e_reveal` | `0.8 mm` | 0.80 | reveal between neighbouring printed pieces |  |
-| `e_split_lo` | `e_belly_in - e_reveal/2` | -47.73 | lower split (tub/belly and tub/nose): the tub foot lands on the floor sheet top, so its screw blocks print on the bed |  |
-| `e_shoulder_x` | `e_can_x0 - 2 mm` | 119.25 | start of the can tunnels (haunch openings), 2 inboard of the roll cans: the tub's inner end walls close the body there |  |
-| `e_tub_x` | `e_fi - 0.8 mm` | 160.00 | tub ends: the frame-band edge of the skin (forms/masters.py FI - 0.8); the tub runs between the end frames, carries the can tunnels, and its length 2*(e_tub_x - e_reveal/2) = 319 fits the H2D's 325 |  |
-| `e_deck_hw` | `e_hw - e_skin - 1 mm` | 66.60 | rear deck half width, 1 inside the skin wall |  |
+| `e_split_lo` | `e_belly_in - e_reveal/2` | -47.73 | lower split at the floor top: tunnel ends above, belly bottom and nose below; the tunnel ends' foot blocks land on the floor sheet |  |
+| `e_shoulder_x` | `e_can_x0 - 2 mm` | 119.25 | start of the can tunnels (haunch openings), 2 inboard of the roll cans: the tunnel ends' walls close the body there |  |
+| `e_tub_x` | `e_fi - 0.8 mm` | 160.00 | outer ends of the tunnel ends: the frame-band edge of the skin (forms/masters.py FI - 0.8) |  |
+| `e_deck_hw` | `e_hw - e_skin - 2.8 mm` | 64.80 | rear deck half width: 0.4 inside the belly flank's top tongue (y 65.2..67.2), which drops past the deck edge when the belly comes off |  |
 | `e_seat_z` | `e_belly - 30 mm + 2.5 mm` | -78.00 | head seat of the M3 x 30 screws from below (belly and nose): 2.5 of thread in the floor sheet, tip under its top face |  |
 | `e_R1` | `9 mm` | 9.00 | primary perimeter round: roof shoulder, plan corners, lower body bottom edge, nose; 0.15-0.25 x local depth and the lid is 20 deep, so 9 keeps a flat flank band under the round (12 read as a pillow) |  |
 | `e_R2` | `3.5 mm` | 3.50 | feature blends (collar lip, window and slot ends), internal milled corners: >= 3 for a 6 mm cutter |  |
@@ -257,7 +305,7 @@ Generated by `gen.py` from PARAMS (values in mm unless noted; angles in deg).
 | `e_pack_x0` | `e_pack_x1 - 134.6 mm` | -190.95 | pack rear faces |  |
 | `e_deck_z0` | `frame_z1` | 49.25 | rear deck underside on the rear frame top land |  |
 | `e_deck_z1` | `e_deck_z0 + e_sheet` | 52.42 | rear deck top |  |
-| `e_split` | `e_deck_z0 + e_sheet` | 52.42 | upper split: lid/tub and dock/tub on one plane at the deck top, so every piece has one flat bed face (printability study); the lid and dock drop to the haunch openings over the shoulders |  |
+| `e_split` | `e_deck_z0 + e_sheet` | 52.42 | upper split: lid and dock above, belly flanks and tunnel ends below, on one plane at the deck top, so every piece has one flat bed face (printability study); the lid and dock drop to the haunch openings over the shoulders |  |
 | `e_dock_t` | `4.675 mm` | 4.67 | dock tray (receiver) thickness, as chassis D's twin receiver |  |
 | `e_pack_z0` | `e_deck_z1 + e_dock_t` | 57.10 | pack underside on the dock tray |  |
 | `e_spine_z0` | `61.4 mm` | 61.40 | spine underside: logic and PDN2 part tops 60.875 + 0.5 |  |
@@ -267,20 +315,18 @@ Generated by `gen.py` from PARAMS (values in mm unless noted; angles in deg).
 | `e_tongue_x0` | `-50 mm` | -50.00 | deck tongue riser, ahead of the pack front and the PDN2 start |  |
 | `e_tongue_x1` | `-25 mm` | -25.00 | deck tongue end (overlap with the spine, four M4) |  |
 | `e_ef_top` | `42.8 mm` | 42.80 | end-frame top edge outboard of the post: lead gate floor (chassis D) |  |
-| `e_tub_fz` | `45.2 mm` | 45.20 | tub front wall top: logic PCB underside 46.775 - 1.5 |  |
-| `e_lip_w` | `7 mm` | 7.00 | tub floor lip width (screw land, outboard of the breakouts) |  |
-| `e_floor_hw` | `64 mm` | 64.00 | floor sheet half width: under the tub lip, inset from the flank |  |
+| `e_tub_fz` | `45.2 mm` | 45.20 | front tunnel end's wall top: logic PCB underside 46.775 - 1.5 |  |
+| `e_lip_w` | `7 mm` | 7.00 | floor lip width of the earlier parametric lower body (kept for its generator; the split pieces do not use it) |  |
+| `e_floor_hw` | `64 mm` | 64.00 | floor sheet half width: 3.6 inside the belly flank (inner face 67.6), so the belly drops past it |  |
 | `e_fan_d` | `25 mm` | 25.00 | belly fan depth (NF-F12 industrialPPC-3000, 120 x 25; fans_e.json) | owner's yes on the 120 belly fan (fallback 2 x 60 would drop the belly line by 33 less) |
 | `e_plenum` | `5.8 mm` | 5.80 | inlet plenum and woven filter under the belly fan (fans.json belly_z -83.7) | owner's yes on the belly fan |
 | `e_bot_z` | `e_belly - e_fan_d - e_plenum - e_skin` | -83.70 | belly line: the body deepens by the belly fan (33.2) instead of gaining a pod | owner's yes on the belly fan |
 | `e_bot_hw` | `66 mm` | 66.00 | belly-line half width: slight inward chamfer of the lower flank; the R1 bottom round must clear the fan corners (inner R9.6 holds the 120 fan corner at 7.6 from its centre) |  |
-| `e_bar_r` | `700 mm` | 700.00 | lower-body flank: one large arc from (e_hw, split) to (e_bot_hw, belly line), a slight barrel (about 2 mm) on the dark sides; it meets the lid at e_hw so lid and tub share the plan at the split |  |
+| `e_bar_r` | `700 mm` | 700.00 | lower-body flank: one large arc from (e_hw, split) to (e_bot_hw, belly line), a slight barrel (about 2 mm) on the dark sides; used by the earlier parametric lower body; the split pieces take their section from the master skin (forms/masters.py) |  |
 | `e_bar_L` | `sqrt((e_bot_hw - e_hw)^2 + (e_bot_z - e_split)^2)` | 136.18 | flank arc chord |  |
 | `e_bar_h` | `sqrt(e_bar_r^2 - (e_bar_L/2)^2)` | 696.68 | flank arc centre distance from the chord |  |
 | `e_bar_cy` | `(e_hw + e_bot_hw)/2 + e_bar_h*(e_bot_z - e_split)/e_bar_L` | -628.38 | flank arc centre y (+y side) |  |
 | `e_bar_cz` | `(e_split + e_bot_z)/2 - e_bar_h*(e_bot_hw - e_hw)/e_bar_L` | 4.83 | flank arc centre z |  |
-| `e_open_hx` | `58 mm` | 58.00 | floor opening half length (core plugs and fan air) |  |
-| `e_open_hy` | `45 mm` | 45.00 | floor opening half width: keeps 19 mm floor strips for the tie |  |
 | `e_trk_y` | `32 mm` | 32.00 | T-track centre lines (owner: flush track on a flat top) |  |
 | `e_trk_x0` | `-49 mm` | -49.00 | track run ahead of the packs |  |
 | `e_trk_x1` | `110 mm` | 110.00 | track run end |  |
@@ -303,8 +349,8 @@ Generated by `gen.py` from PARAMS (values in mm unless noted; angles in deg).
 | `e_l2_z` | `e_roof - e_head_drop - e_col_r*cos(e_l2_pitch) + e_col_s1*sin(e_l2_pitch)` | 25.09 | L2 seat centre z: the collar ring's top at its lip sits e_head_drop under the roof (forms/masters.py l2_frame) |  |
 | `e_lobe_hw` | `roll_y + 45.7 mm + 2 mm + e_skin` | 118.10 | shoulder shrouds over the roll drums: roll-housing rim r 45.7 about the roll axis + 2 air + skin; they stop at the end-frame faces, ahead of everything that rolls |  |
 | `e_skirt_z` | `0 mm` | 0.00 | shoulder skirt lower edge: down to the drum axis, the drum's lower half shows below the shoulder. The skirts cover the drums' sides, so a leg slides out only after its shoulder piece is off (front: lid; rear: packs and dock); checked with the removal path |  |
-| `e_flare_x0` | `e_shell_x - (e_lobe_hw + e_R1 + 1 mm - e_hw)*tan(30 deg)` | 85.46 | lobe S-flare start, so the flare (60 deg to the axis) ends at the tub end |  |
-| `e_flare_x1` | `e_shell_x` | 119.00 | lobe S-flare end at the tub end: the whole flare lies over the tub, where the lid stops at the split, so its round ends on the split face; the lobes run full width from the tub end over the drums |  |
+| `e_flare_x0` | `e_shell_x - (e_lobe_hw + e_R1 + 1 mm - e_hw)*tan(30 deg)` | 85.46 | lobe S-flare start, so the flare (60 deg to the axis) ends at e_shell_x |  |
+| `e_flare_x1` | `e_shell_x` | 119.00 | lobe S-flare end at the tub end: the whole flare lies below the lid, which stops at the split, so its round ends on the split face; the lobes run full width from e_shell_x over the drums |  |
 | `e_lobe_r` | `e_lobe_hw - roll_y` | 50.10 | shoulder lobe outer radius about the roll axis: the lobes are shells concentric with the drums (rim 45.7 + 2 running gap + skin) |  |
 | `e_flank_a` | `50 deg` | 0.87 | shoulder flank angle below horizontal (section master; look): tangent from the crown's R1 shoulder onto the drum-concentric lobe, so the shoulder wraps the drum over its upper 40 deg |  |
 | `e_T_y` | `roll_y + e_lobe_r*sin(e_flank_a)` | 106.38 | flank-to-lobe tangent point y |  |
@@ -323,13 +369,13 @@ Generated by `gen.py` from PARAMS (values in mm unless noted; angles in deg).
 | `e_cam_hy` | `42.5 mm` | 42.50 | camera reserve half width | stereo camera choice |
 | `e_cam_z0` | `-74.8 mm` | -74.80 | camera reserve bottom | stereo camera choice |
 | `e_cam_z1` | `-50.8 mm` | -50.80 | camera reserve top (24 tall, under the floor) |  |
-| `e_nose_x0` | `78 mm` | 78.00 | belly/nose split: belly from the rear face (x -173.8) is 252 long; it prints on end (H2D 325 tall) |  |
+| `e_nose_x0` | `e_shoulder_x - e_skin` | 116.85 | belly/nose split, on the front tunnel end's inner face: the belly (bottom from the rear face, flanks between the tunnel ends) is 290.6 long and prints on end (H2D 325); the nose is the bottom under the front tunnel end and frame |  |
 | `e_nose_hw` | `e_cam_hy + 0.5 mm + e_skin` | 45.40 | nose half width |  |
-| `e_core_l` | `116 mm` | 116.00 | core power board length (176 if PDN2 merges into it) | PDN2/core merge decision (176 if merged; then drop the PDN2 envelope: chassis_e_boards_merged) |
-| `e_core_w` | `130 mm` | 130.00 | core width |  |
+| `e_core_l` | `130 mm` | 130.00 | core power board along body x (board x 0..130 -> body x 65..-65; scratch/chassis_e/lower/core_map.py) | PDN2/core merge decision (then drop the PDN2 envelope: chassis_e_boards_merged) |
+| `e_core_w` | `116 mm` | 116.00 | core power board along body y (board y 0..116 -> body y 58..-58) |  |
 | `e_core_z0` | `e_belly_in + 1.5 mm` | -45.83 | core face-down parts bottom |  |
 | `e_core_top` | `e_core_z0 + 29.7 mm` | -16.13 | core plate top (parts 20.5 + PCB 1.6 + gap 6 + plate 1.6) |  |
-| `e_pdn2_y0` | `-66 mm` | -66.00 | PDN2 fin face, 1 from the tub wall |  |
+| `e_pdn2_y0` | `-66 mm` | -66.00 | PDN2 fin face, 1.6 inside the belly flank (67.6) |  |
 | `e_pdn2_d` | `41 mm` | 41.00 | PDN2 depth: parts 20.5 + PCB 1.6 + fins 19 | PDN2 back-plate fin height (19 assumed) |
 | `e_pdn2_h` | `64 mm` | 64.00 | PDN2 height on edge: 100 x 64 board (pdn2.kicad_pcb, 2026-12-07 re-placement) |  |
 | `e_pdn2_z0` | `-15.125 mm` | -15.12 | PDN2 bottom edge: kept where it was so the fin band covers the booster's 60 face (z -11..49); the top (48.9) is now under the split and 2 under the logic PCB |  |
@@ -340,9 +386,9 @@ Generated by `gen.py` from PARAMS (values in mm unless noted; angles in deg).
 | `e_pdn2_l` | `100 mm` | 100.00 | PDN2 board length (100 x 64) | PDN2/core merge decision (drop the envelope if merged) |
 | `e_pdn2_x0` | `e_logic_x0 - 1 mm - e_pdn2_l` | -54.00 | PDN2 rear edge: front edge 1 behind the logic board (the PDN2 top at 48.9 is above the logic PCB underside 46.8, so they must not overlap in x); 7.5 ahead of the booster fan face (x -62) for the shroud |  |
 | `e_pdn2_plug` | `e_roof - e_skin - (e_pdn2_z0 + e_pdn2_h)` | 24.72 | room above the PDN2 top edge for the five upward plugs (XT30 x 3, GH x 2) and their cable bends, to the lid ceiling near |y| 45..66; the lid comes off for plug service |  |
-| `e_cap_x` | `34.5 mm` | 34.50 | core C_PROT_DAMP (330 uF, 12.5 x 25) at board (107.5, 92.5): body x = board y - 58, body y = 65 - board x (mapping from the main-MOSFET heatsink patch); it hangs 25 below the PCB, 4.5 below the other core parts | core layout (C_PROT_DAMP position) |
-| `e_cap_y` | `-42.5 mm` | -42.50 | see e_cap_x | core layout |
+| `e_cap_x` | `-42.5 mm` | -42.50 | core C_PROT_DAMP (330 uF, 12.5 x 25) at board (107.5, 92.5): body x = 65 - board x, body y = 58 - board y (lower/core_map.py, checked against the layout); it hangs 25 below the PCB, 4.5 below the other core parts | core layout (C_PROT_DAMP position) |
+| `e_cap_y` | `-34.5 mm` | -34.50 | see e_cap_x | core layout |
 | `e_cap_d` | `12.5 mm` | 12.50 | C_PROT_DAMP can diameter |  |
-| `e_cap_z0` | `e_core_z0 + 20.5 mm - 25 mm` | -50.33 | C_PROT_DAMP bottom: PCB underside -25.3 minus 25 = -50.3; passes through a floor-opening notch and sits 0.2 over the belly fan frame top (-50.5) |  |
+| `e_cap_z0` | `e_core_z0 + 20.5 mm - 25 mm` | -50.33 | C_PROT_DAMP bottom: PCB underside -25.3 minus 25 = -50.3; passes through the floor's link-fuse window and sits 0.2 over the belly fan frame top (-50.5) |  |
 
 Fan set and outlets: `design-notes/chassis-ideas/small-body/fans_e.json` (envelopes: Belly fan, PDN2 booster, Logic sink fan); waits on the owner's yes to the belly fan and on the air-path study.

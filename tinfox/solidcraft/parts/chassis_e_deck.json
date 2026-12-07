@@ -333,6 +333,106 @@
   {
    "command": "solid.cylinder",
    "params": {
+    "name": "BoosterTap0",
+    "base": [
+     "-93.70 mm",
+     "-46.5 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BoosterTap1",
+    "base": [
+     "-93.70 mm",
+     "-26.5 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_deck_z0 - 1 mm",
+    "name": "LeadNotch0"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-76.0 mm",
+     "54.5 mm"
+    ],
+    "p1": [
+     "-60.0 mm",
+     "65.8 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeadNotch0",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "LeadNotch0Cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_deck_z0 - 1 mm",
+    "name": "LeadNotch1"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-114.0 mm",
+     "-65.8 mm"
+    ],
+    "p1": [
+     "-98.0 mm",
+     "-57.0 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeadNotch1",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "LeadNotch1Cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
     "name": "DockTap0",
     "base": [
      "-150 mm",

@@ -5,9 +5,9 @@
   "bodies": [
    "Spine"
   ],
-  "material": "6061-T6 plate 6.35",
-  "process": "Laser or waterjet, drill and tap",
-  "setups": "2D cut; holes and taps from +Z"
+  "material": "6061-T6 plate 6.35 (1/4 in)",
+  "process": "Laser or waterjet with the floor and deck, tap",
+  "setups": "2D cut (R2 corners and every hole in the same program); taps from +Z; dowel holes reamed through the frame at first assembly"
  },
  "commands": [
   {
@@ -19,27 +19,17 @@
    }
   },
   {
-   "command": "sketch.line",
+   "command": "sketch.rectangle.rounded",
    "params": {
-    "closed": true,
-    "points": [
-     [
-      "e_tongue_x0 + 2*e_sheet + 0.5 mm",
-      "-e_spine_hy"
-     ],
-     [
-      "e_fo",
-      "-e_spine_hy"
-     ],
-     [
-      "e_fo",
-      "e_spine_hy"
-     ],
-     [
-      "e_tongue_x0 + 2*e_sheet + 0.5 mm",
-      "e_spine_hy"
-     ]
-    ]
+    "p0": [
+     "e_tongue_x0 + 2*e_sheet + 0.5 mm",
+     "-e_spine_hy"
+    ],
+    "p1": [
+     "e_fo",
+     "e_spine_hy"
+    ],
+    "radius": "e_R2"
    }
   },
   {

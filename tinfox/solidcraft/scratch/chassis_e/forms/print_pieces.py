@@ -14,14 +14,18 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 OUT = HERE / "pieces"
 p15 = math.radians(15)
-ORIENT = {"lid": ((-1, 0, 0), "on end, front face down"), "tub": ((0, 0, 1), "foot down"),
+ORIENT = {"lid": ((-1, 0, 0), "on end, front face down"),
+          "tunnel_front": ((1, 0, 0), "on end, the end wall's inboard face down"),
+          "tunnel_rear": ((-1, 0, 0), "on end, the end wall's inboard face down"),
           "dock": ((-1, 0, 0), "on end, front face down"), "brow": ((-math.cos(p15), 0, math.sin(p15)), "collar lip face down"),
-          "belly": ((1, 0, 0), "on end, rear face down"), "nose": ((-1, 0, 0), "on end, front face down")}
+          "belly": ((1, 0, 0), "on end, rear face down"), "nose": ((-1, 0, 0), "on end, front face down"),
+          "booster_bracket": ((0, 1, 0), "on its side: the -y edges down, every plate a vertical wall")}
+BODY = {"tunnel_front": "TunnelFront", "tunnel_rear": "TunnelRear", "booster_bracket": "Booster"}
 
 
 def export(p):
     OUT.mkdir(exist_ok=True)
-    cmd = {"commands": [{"command": "file.export", "params": {"path": str(OUT / f"{p}.stl"), "format": "stl", "bodies": [p.capitalize()], "chord": 0.2}}]}
+    cmd = {"commands": [{"command": "file.export", "params": {"path": str(OUT / f"{p}.stl"), "format": "stl", "bodies": [BODY.get(p, p.capitalize())], "chord": 0.2}}]}
     subprocess.run([str(ROOT / "bin/sc"), "run", "-", "--in", str(ROOT / f"build/chassis_e_{p}.sc"), "--quiet"], input=json.dumps(cmd),
                    text=True, capture_output=True, cwd=ROOT, check=True)
 

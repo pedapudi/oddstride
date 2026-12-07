@@ -11,11 +11,11 @@
   "procs": 4
  },
  "assembly": "build/asm_lite_E_e/tinfox.sc",
- "assembly_sha256": "8fa93aa7615fe7dd8dc4117870714d5b2987eb9ff1284bb96b71cd1455660b16",
+ "assembly_sha256": "e2e2199e45edde7c0d095d8951ae5350b450104bf09ce550b8d072e62ca57f33",
  "solidcraft_export": "solidcraft-cli 0.55.0",
- "cache": "build/fastcheck_cache/8fa93aa7615fe7dd-chord0.05",
- "bodies": 103,
- "triangles": 2159996,
+ "cache": "build/fastcheck_cache/e2e2199e45edde7c-chord0.05",
+ "bodies": 109,
+ "triangles": 2171972,
  "tolerances": {
   "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
   "overlap_vs_touch_depth_mm": 0.1
@@ -23,31 +23,68 @@
  "timings_s": {
   "export_this_run": null,
   "export_recorded": {
-   "tree": 10.56,
-   "stl": 24.37,
-   "holes": 32.3,
-   "convert": 2.01,
-   "total": 69.24
+   "tree": 8.08,
+   "stl": 20.28,
+   "holes": 28.55,
+   "convert": 2.07,
+   "total": 58.98
   },
-  "load_and_bvh": 3.78,
-  "check": 0.31
+  "load_and_bvh": 3.92,
+  "check": 3.27
  },
- "utc": "2026-12-07T17:10:21Z",
+ "utc": "2026-12-07T23:11:14Z",
  "check": "path",
  "pose": "saved",
- "moved": "0,0,0;0,0,-120",
+ "moved": "0,0,0;0,0,-170",
  "moving": [
   "Body:1"
  ],
  "moving_bodies": 2,
- "obstacles": 101,
+ "obstacles": 107,
  "skipped": [],
- "steps": 241,
+ "steps": 341,
  "margin_mm": 5.0,
  "overlapping_pairs": 0,
- "touching_pairs": 2,
+ "touching_pairs": 3,
  "min_clear_mm": 0.175,
  "pairs": [
+  {
+   "moving": "Belly",
+   "obstacle": "Dock",
+   "min_clear_mm": 0.3,
+   "at": [
+    0.0,
+    0.0,
+    -1.5
+   ],
+   "points": [
+    [
+     -91.7,
+     -65.2,
+     52.525
+    ],
+    [
+     -91.7,
+     -65.2,
+     52.825
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    3
+   ],
+   "overlap": null
+  },
   {
    "moving": "Belly",
    "obstacle": "Floor",
@@ -59,13 +96,13 @@
    ],
    "points": [
     [
-     -173.8,
-     -60.5,
+     -173.554,
+     -61.788,
      -51.0
     ],
     [
-     -173.8,
-     -60.5,
+     -173.554,
+     -61.788,
      -50.5
     ]
    ],
@@ -96,13 +133,13 @@
    ],
    "points": [
     [
-     -60.0,
-     -59.24,
+     -49.076,
+     -46.473,
      -51.0
     ],
     [
-     -60.0,
-     -59.24,
+     -49.076,
+     -46.473,
      -50.5
     ]
    ],
@@ -133,13 +170,13 @@
    ],
    "points": [
     [
-     30.074,
-     -46.902,
+     -46.872,
+     -38.966,
      -50.5
     ],
     [
-     30.074,
-     -46.902,
+     -46.872,
+     -38.966,
      -50.325
     ]
    ],
@@ -149,7 +186,82 @@
   },
   {
    "moving": "Belly",
-   "obstacle": "Tub",
+   "obstacle": "Lid",
+   "min_clear_mm": 0.3983,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     111.072,
+     -67.2,
+     54.025
+    ],
+    [
+     111.072,
+     -67.598,
+     54.045
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Deck",
+   "min_clear_mm": 0.4,
+   "at": [
+    0.0,
+    0.0,
+    -4.5
+   ],
+   "points": [
+    [
+     -113.911,
+     -65.2,
+     49.525
+    ],
+    [
+     -113.911,
+     -64.8,
+     49.525
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "TunnelFront",
+   "min_clear_mm": 0.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     116.45,
+     -68.371,
+     -47.325
+    ],
+    [
+     117.25,
+     -68.371,
+     -47.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "TunnelRear",
    "min_clear_mm": 0.8,
    "at": [
     0.0,
@@ -159,12 +271,12 @@
    "points": [
     [
      -159.6,
-     -67.815,
+     -70.0,
      -48.125
     ],
     [
      -159.6,
-     -67.815,
+     -70.0,
      -47.325
     ]
    ],
@@ -183,14 +295,139 @@
    ],
    "points": [
     [
-     77.6,
-     -63.466,
-     -80.89
+     116.45,
+     -60.132,
+     -76.291
     ],
     [
-     78.4,
-     -63.466,
-     -80.89
+     117.25,
+     -60.132,
+     -76.291
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "PDN2",
+   "min_clear_mm": 1.0,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     47.0,
+     -66.0,
+     48.875
+    ],
+    [
+     46.0,
+     -66.0,
+     48.875
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Pdn2Booster",
+   "min_clear_mm": 1.1,
+   "at": [
+    0.0,
+    0.0,
+    -63.0
+   ],
+   "points": [
+    [
+     -83.06,
+     -67.6,
+     -11.0
+    ],
+    [
+     -83.06,
+     -66.5,
+     -11.0
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Booster",
+   "min_clear_mm": 1.6,
+   "at": [
+    0.0,
+    0.0,
+    -65.5
+   ],
+   "points": [
+    [
+     -89.638,
+     -67.6,
+     -13.7
+    ],
+    [
+     -89.638,
+     -66.0,
+     -13.7
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Pack",
+   "min_clear_mm": 3.075,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -111.767,
+     -67.2,
+     54.025
+    ],
+    [
+     -111.767,
+     -67.2,
+     57.1
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Pack (PackRight:2)",
+   "min_clear_mm": 3.075,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -115.85,
+     67.2,
+     54.025
+    ],
+    [
+     -115.85,
+     67.2,
+     57.1
     ]
    ],
    "max_depth_mm": 0.0,
@@ -208,38 +445,13 @@
    ],
    "points": [
     [
-     -173.8,
-     -30.0,
+     -171.4,
+     -26.317,
      -50.5
     ],
     [
-     -173.8,
-     -30.0,
-     -47.325
-    ]
-   ],
-   "max_depth_mm": 0.0,
-   "touch": null,
-   "overlap": null
-  },
-  {
-   "moving": "BellyFan",
-   "obstacle": "Tub",
-   "min_clear_mm": 3.175,
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "points": [
-    [
-     -59.7,
-     -16.331,
-     -50.5
-    ],
-    [
-     -59.7,
-     -16.331,
+     -171.4,
+     -26.317,
      -47.325
     ]
    ],
@@ -249,8 +461,8 @@
   },
   {
    "moving": "Belly",
-   "obstacle": "Core",
-   "min_clear_mm": 3.4713,
+   "obstacle": "Skin (2)",
+   "min_clear_mm": 3.175,
    "at": [
     0.0,
     0.0,
@@ -258,14 +470,39 @@
    ],
    "points": [
     [
-     -54.416,
-     -67.6,
-     -48.125
+     -171.4,
+     -52.726,
+     -50.5
     ],
     [
-     -54.416,
-     -65.0,
-     -45.825
+     -171.4,
+     -52.726,
+     -47.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Skin (2) (2)",
+   "min_clear_mm": 3.175,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -171.4,
+     -52.726,
+     -50.5
+    ],
+    [
+     -171.4,
+     -52.726,
+     -47.325
     ]
    ],
    "max_depth_mm": 0.0,
@@ -333,12 +570,12 @@
    ],
    "points": [
     [
-     -155.93,
+     -147.68,
      67.6,
      -48.125
     ],
     [
-     -155.93,
+     -147.68,
      67.6,
      -43.55
     ]
@@ -358,13 +595,38 @@
    ],
    "points": [
     [
-     -95.5,
-     -26.98,
+     -110.0,
+     -39.5,
      -50.5
     ],
     [
-     -95.5,
-     -26.98,
+     -110.0,
+     -39.5,
+     -45.825
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "BreakoutFront",
+   "min_clear_mm": 4.675,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     104.5,
+     -29.75,
+     -50.5
+    ],
+    [
+     104.5,
+     -29.75,
      -45.825
     ]
    ],
@@ -383,14 +645,89 @@
    ],
    "points": [
     [
+     -60.0,
      -58.0,
-     -58.309,
      -50.5
     ],
     [
+     -60.0,
      -58.0,
-     -58.309,
      -45.825
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "RS06",
+   "min_clear_mm": 4.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     116.45,
+     67.997,
+     -32.166
+    ],
+    [
+     121.25,
+     67.997,
+     -32.166
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "RS06 (4)",
+   "min_clear_mm": 4.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     116.45,
+     -70.0,
+     -32.166
+    ],
+    [
+     121.25,
+     -70.0,
+     -32.166
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "RS06 (10)",
+   "min_clear_mm": 4.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -116.45,
+     -70.0,
+     0.055
+    ],
+    [
+     -121.25,
+     -70.0,
+     0.055
     ]
    ],
    "max_depth_mm": 0.0,
@@ -398,5 +735,5 @@
    "overlap": null
   }
  ],
- "secs": 0.3
+ "secs": 3.26
 }
