@@ -2,6 +2,26 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Parts alternatives applied (2026-12-07)
+
+From `electronics/PARTS-ALTERNATIVES.csv`. Board script `layout/pdn/alternatives.py`; sources and board before the change in `superseded/before-alternatives/`.
+
+| Ref | Was | Now (LCSC, class) | Check |
+|---|---|---|---|
+| `Q_LED_M` | MMBTA42 300 V (C20069138, Preferred) | MMBT5551 160 V (C2145, Basic) | Same SOT-23. Collector sees at most 75 V (switch_ratings.csv); 0.6 A rating against 1.7 mA. Forced gain 25 check unchanged (1.18 ≥ 1.0) |
+| `R_VZ` | one 22 kΩ 1206 (C25830, Extended) | two 10 kΩ 1206 in series, `R_VZ` + new `R_VZ2` (C17902, Basic) | New net `VZ_MID`. At 60 V: 22.5 V and 51 mW per part (0.25 W, 200 V parts; was 92 mW in one). Zener feed 2.05 → 2.25 mA at 60 V, 15.75 V zener 35 mW. `R_VZ2` stands upright in the ground pour west of `Q_VCHOP`: the brake drain corridor north of `R_VZ` forbids tracks. It takes about 2.3 × 4.7 mm of F.Cu ground pour 5 mm from `P_BAT_MINUS`; the five ground planes below are unbroken apart from one via |
+| `D_PCH_OUT` | BAT46WS SOD-323 (C42394245, Extended, 8,731) | BAT46W SOD-123 (C7420332, Preferred, 626,405) | Same BAT46 ratings: 100 V, 150 mA, 450 mV at 10 mA. Moved 0.8 mm east so its courtyard clears `C_PCH_TIMER`; the ground via moved east of the anode pad. Clamp current bound 9.70 mA (limit 10), unchanged: it is the -5.38 V rail undershoot over 560 Ω |
+
+Extended types 54 → 52, Preferred 3 → 3 (BAT46W in, MMBTA42 out), Basic 40 → 42; part types 97 → 97; fitted parts 260 → 261. DRC 0 errors, 0 unconnected, 0 parity; the 19 warnings are the same as before. `verify.py`: 0 NOT MET, 49 OPEN. `sim.py`: all cases pass, unchanged from before (worst FET heat 13.92 K, G7 first start 12-14 s).
+
+Every fitted part's note in `parts.csv` now ends with its fallback: alt1 and alt2 from PARTS-ALTERNATIVES.csv, with class, stock and the check. Four parts have no usable row there, so their fallbacks come from the JLC catalogue (2026-12-07) and are marked as such: C132649 RC1206FR-0710KL for `R_VZ`/`R_VZ2`, C83152 BAT46W-7-F (same SOD-123) for `D_PCH_OUT`, the previous MMBTA42 for `Q_LED_M`, and C137684 RC0603FR-07750KL for `R_CW_T` (its row only says keep 750k).
+
+Not applied:
+
+- **`R_CW_T` 750 kΩ → 1 MΩ.** C2 holds: the worst-case re-arm wait goes from 3.20 to 4.25 s, against 3 s or more. G7 fails. `R_CW_T` also sets how fast the window capacitor charges after power-on. With 1 MΩ, the precharge window after a 14 s wait is 422 / 461 / 441 ms at capacitor ×0.7 / ×1.0 / ×1.2. The slowest start needs 469 ms. With 750 kΩ it was 483 / 575 / 575 ms. 750 kΩ is the narrow value between the two: 680 kΩ gave 2.9 s for C2. It stays, and it is Preferred, so it carries no fee.
+- **`Q_OV_14S` 2N7002DW → two 2N7002.** Two SOT-23s do not fit between `U_CMP_C`, `R_DONE`, `Q_V5_OK` and `U_CHOP_COMP` without moving them and rerouting that block. `Q_OFF_SENSE` is the same 2N7002DW, so changing `Q_OV_14S` alone removes no part type. Both have to change for a gain of one Extended type, and `Q_OFF_SENSE` would then need room for a second SOT-23 in the D91 area.
+- **`U_SOFT_CMP` TLV1702 → LM2903B.** The common-mode range is not the obstacle. The healthy rail keeps the timer below the score, and the score stays at or below 2.70 V up to a 60 V rail, inside VCC − 2 V = 2.75 V at 4.75 V. TI SLCS005AH, note 1: "only one input needs to be in the valid common mode range". The blocker is input current. Up to 50 nA flows out of IN− (25 nA at 25 °C) into the 52 kΩ score source and raises the stall threshold by up to 2.6 mV. That lengthens the D85 stalled-rail cutoff from 9.91 ms to 12.14 ms (11.02 ms at 25 nA), past the 10 ms pulse that the Q_PCH SOA check is built on. Dividing the inputs raises the source impedance and makes this worse. A lower-impedance score network would load the 0.1 % `VBUS_DIV` divider shared with `U_CMP_B`. That makes it a D85 redesign, not a part swap.
+
 ## D91 power button on Basic parts (2026-12-07)
 
 Owner: "8.46s is fine compared to 8s." (on Neon review #3; D91 said 4-8 s over tolerance.)

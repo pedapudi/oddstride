@@ -272,7 +272,7 @@ flag('D85: TPS2490 senses the divided shunt drop and owns the gate',
      and ref_pads['R_PCH_SENSE'] == {'1':'PCH_DRAIN','2':'PCH_SENSE'}
      and ref_pads['R_PCH_G'] == {'1':'PCH_GATE','2':'PCH_GATE_Q'})
 flag('D85: TPS2490 OUT has a local 100 V negative-transient clamp',
-     P['D_PCH_OUT']['lcsc']=='C42394245' and R('R_PCH_OUT')==560
+     P['D_PCH_OUT']['mpn'] in ('BAT46W','BAT46WS') and R('R_PCH_OUT')==560
      and ref_pads['R_PCH_OUT']=={'1':'VBUS_MOTOR','2':'PCH_OUT'}
      and ref_pads['D_PCH_OUT']=={'1':'PCH_OUT','2':G})
 flag('D85: the ramp comparator can discharge the existing precharge window and latch the stall',
@@ -360,7 +360,8 @@ openitem(f'J4: the brake resistor takes {FXN/2.2:.0f} A at {FXN:.1f} V (2.2 ohm)
 ck('brake current at 2.2 ohm and 60 V (A; transistor, terminal 32)',60/2.2,None,30)
 ck('brake fuse 30 A x0.75 vs current at 42 V/2.2 ohm',30*.75-42/2.2,0)
 Vz_=15.8; ck('chopper supply for the gate (V)',Vz_-.7,10,18)
-ck('B1-8: chopper supply resistor heat at 60 V (W) as part of its 0.25 W',(60-15)**2/R('R_VZ')/(.25 if P['R_VZ']['footprint'].endswith('1206_3216Metric') else .1),None,.6)
+_RVZ=('R_VZ','R_VZ2'); flag('B1-8: chopper zener feed is two 1206 resistors in series (VBUS_MOTOR, VZ_MID, VCHOP_Z)',ref_pads['R_VZ']=={'1':'VBUS_MOTOR','2':'VZ_MID'} and ref_pads['R_VZ2']=={'1':'VZ_MID','2':'VCHOP_Z'} and all(P[r_]['footprint'].endswith('1206_3216Metric') for r_ in _RVZ))
+for r_ in _RVZ: ck(f'B1-8: chopper supply resistor {r_} heat at 60 V (W) as part of its 0.25 W',((60-15)/sum(R(x) for x in _RVZ))**2*R(r_)/.25,None,.6); ck(f'B1-8: {r_} voltage at 60 V (V; 200 V part)',(60-15)*R(r_)/sum(R(x) for x in _RVZ),None,200)
 ck('B1-8: bleed resistor heat at 60 V, each (W; 1 W part, 0.6 W allowed)',60**2/R('R_BLEED_1'),None,.6)
 ck('B1-2: chopper supply transistor, power rating in watts at 25 C (SOT-223)',1.5 if P['Q_VCHOP']['footprint'].endswith('SOT-223-3_TabPin2') else .35,1.5)
 flag('Brake margin uses the specified 150 V switch and freewheel diode',

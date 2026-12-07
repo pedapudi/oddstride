@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn.kicad_sch</source>
-    <date>2026-12-07T01:06:11-0800</date>
+    <date>2026-12-07T01:29:09-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -1747,10 +1747,10 @@
       <tstamps>262e5fab-edb3-5dc0-a64e-de852bb9f750</tstamps>
     </comp>
     <comp ref="D_PCH_OUT">
-      <value>BAT46WS 100V Schottky</value>
-      <footprint>Diode_SMD:D_SOD-323</footprint>
+      <value>BAT46W 100V Schottky</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
       <fields>
-        <field name="Footprint">Diode_SMD:D_SOD-323</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -2675,7 +2675,7 @@
       <tstamps>6b105e2b-0606-563c-89e5-6c8883505284</tstamps>
     </comp>
     <comp ref="R_VZ">
-      <value>22kohm 1%</value>
+      <value>10kohm 1%</value>
       <footprint>Resistor_SMD:R_1206_3216Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_1206_3216Metric</field>
@@ -2687,6 +2687,20 @@
       <property name="Sheetfile" value="sheet_7.kicad_sch"/>
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
       <tstamps>6fdf70f9-e1da-57d9-b262-7a0a3a822c42</tstamps>
+    </comp>
+    <comp ref="R_VZ2">
+      <value>10kohm 1%</value>
+      <footprint>Resistor_SMD:R_1206_3216Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_1206_3216Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_VZ2" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>f7989646-da25-5f96-a1a7-010f4b7901d3</tstamps>
     </comp>
     <comp ref="U_CHOP_COMP">
       <value>LM2903B dual comparator</value>
@@ -3670,7 +3684,7 @@
       <tstamps>20ac5c92-3dc5-5c35-a617-54b081b23e07</tstamps>
     </comp>
     <comp ref="Q_LED_M">
-      <value>MMBTA42 300V NPN</value>
+      <value>MMBT5551 160V NPN</value>
       <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
       <fields>
         <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
@@ -5305,8 +5319,8 @@
     <libpart lib="" part="Part_D_PCH_OUT">
       <fields>
         <field name="Reference">D_PCH_OUT</field>
-        <field name="Value">BAT46WS 100V Schottky</field>
-        <field name="Footprint">Diode_SMD:D_SOD-323</field>
+        <field name="Value">BAT46W 100V Schottky</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -5925,7 +5939,7 @@
     <libpart lib="" part="Part_Q_LED_M">
       <fields>
         <field name="Reference">Q_LED_M</field>
-        <field name="Value">MMBTA42 300V NPN</field>
+        <field name="Value">MMBT5551 160V NPN</field>
         <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7617,7 +7631,20 @@
     <libpart lib="" part="Part_R_VZ">
       <fields>
         <field name="Reference">R_VZ</field>
-        <field name="Value">22kohm 1%</field>
+        <field name="Value">10kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_1206_3216Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_VZ2">
+      <fields>
+        <field name="Reference">R_VZ2</field>
+        <field name="Value">10kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_1206_3216Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -9055,7 +9082,7 @@
     <net code="115" name="VCHOP_Z" class="Default">
       <node ref="D_VCHOP" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_VCHOP" pin="1" pinfunction="B" pintype="passive"/>
-      <node ref="R_VZ" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_VZ2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
     <net code="116" name="VCW" class="Default">
       <node ref="C_WIN" pin="1" pinfunction="1" pintype="passive"/>
@@ -9103,91 +9130,95 @@
       <node ref="R_VW_M" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_MID" pin="2" pinfunction="IN1-" pintype="passive"/>
     </net>
-    <net code="125" name="WIN" class="Default">
+    <net code="125" name="VZ_MID" class="Default">
+      <node ref="R_VZ" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_VZ2" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="126" name="WIN" class="Default">
       <node ref="R_RUNB_PU" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_WIN_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_A" pin="7" pinfunction="OUT2" pintype="passive"/>
       <node ref="U_PCH_LIMIT" pin="1" pinfunction="EN" pintype="passive"/>
     </net>
-    <net code="126" name="unconnected-(H_MOUNT_1-hole-Pad)" class="Default">
+    <net code="127" name="unconnected-(H_MOUNT_1-hole-Pad)" class="Default">
       <node ref="H_MOUNT_1" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="127" name="unconnected-(H_MOUNT_2-hole-Pad)" class="Default">
+    <net code="128" name="unconnected-(H_MOUNT_2-hole-Pad)" class="Default">
       <node ref="H_MOUNT_2" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="128" name="unconnected-(H_MOUNT_3-hole-Pad)" class="Default">
+    <net code="129" name="unconnected-(H_MOUNT_3-hole-Pad)" class="Default">
       <node ref="H_MOUNT_3" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="129" name="unconnected-(H_MOUNT_4-hole-Pad)" class="Default">
+    <net code="130" name="unconnected-(H_MOUNT_4-hole-Pad)" class="Default">
       <node ref="H_MOUNT_4" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="130" name="unconnected-(H_MOUNT_5-hole-Pad)" class="Default">
+    <net code="131" name="unconnected-(H_MOUNT_5-hole-Pad)" class="Default">
       <node ref="H_MOUNT_5" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="131" name="unconnected-(H_MOUNT_6-hole-Pad)" class="Default">
+    <net code="132" name="unconnected-(H_MOUNT_6-hole-Pad)" class="Default">
       <node ref="H_MOUNT_6" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="132" name="unconnected-(H_MOUNT_7-hole-Pad)" class="Default">
+    <net code="133" name="unconnected-(H_MOUNT_7-hole-Pad)" class="Default">
       <node ref="H_MOUNT_7" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="133" name="unconnected-(H_MOUNT_8-hole-Pad)" class="Default">
+    <net code="134" name="unconnected-(H_MOUNT_8-hole-Pad)" class="Default">
       <node ref="H_MOUNT_8" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="134" name="unconnected-(J_BAT_MID-NC-Pad3)" class="Default">
+    <net code="135" name="unconnected-(J_BAT_MID-NC-Pad3)" class="Default">
       <node ref="J_BAT_MID" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="135" name="unconnected-(J_BAT_MID-NC-Pad4)" class="Default">
+    <net code="136" name="unconnected-(J_BAT_MID-NC-Pad4)" class="Default">
       <node ref="J_BAT_MID" pin="4" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="136" name="unconnected-(J_BAT_MID-mount-PadMP)" class="Default">
+    <net code="137" name="unconnected-(J_BAT_MID-mount-PadMP)" class="Default">
       <node ref="J_BAT_MID" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="137" name="unconnected-(J_ESTOP-NC-Pad3)" class="Default">
+    <net code="138" name="unconnected-(J_ESTOP-NC-Pad3)" class="Default">
       <node ref="J_ESTOP" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="138" name="unconnected-(J_ESTOP-mount-PadMP)" class="Default">
+    <net code="139" name="unconnected-(J_ESTOP-mount-PadMP)" class="Default">
       <node ref="J_ESTOP" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="139" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
+    <net code="140" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
       <node ref="J_LINK_SIG" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="140" name="unconnected-(J_MASTER_PWR-mount-PadMP)" class="Default">
+    <net code="141" name="unconnected-(J_MASTER_PWR-mount-PadMP)" class="Default">
       <node ref="J_MASTER_PWR" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="141" name="unconnected-(SW_ONBOARD_MASTER_PWR-RUN-Pad1)" class="Default">
+    <net code="142" name="unconnected-(SW_ONBOARD_MASTER_PWR-RUN-Pad1)" class="Default">
       <node ref="SW_ONBOARD_MASTER_PWR" pin="1" pinfunction="RUN" pintype="no_connect"/>
     </net>
-    <net code="142" name="unconnected-(U_CHOP_REF-DNC-Pad1)" class="Default">
+    <net code="143" name="unconnected-(U_CHOP_REF-DNC-Pad1)" class="Default">
       <node ref="U_CHOP_REF" pin="1" pinfunction="DNC" pintype="no_connect"/>
     </net>
-    <net code="143" name="unconnected-(U_CHOP_REF-DNC-Pad8)" class="Default">
+    <net code="144" name="unconnected-(U_CHOP_REF-DNC-Pad8)" class="Default">
       <node ref="U_CHOP_REF" pin="8" pinfunction="DNC" pintype="no_connect"/>
     </net>
-    <net code="144" name="unconnected-(U_CHOP_REF-NC-Pad7)" class="Default">
+    <net code="145" name="unconnected-(U_CHOP_REF-NC-Pad7)" class="Default">
       <node ref="U_CHOP_REF" pin="7" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="145" name="unconnected-(U_CHOP_REF-TEMP-Pad3)" class="Default">
+    <net code="146" name="unconnected-(U_CHOP_REF-TEMP-Pad3)" class="Default">
       <node ref="U_CHOP_REF" pin="3" pinfunction="TEMP" pintype="no_connect"/>
     </net>
-    <net code="146" name="unconnected-(U_CHOP_REF-TRIM-Pad5)" class="Default">
+    <net code="147" name="unconnected-(U_CHOP_REF-TRIM-Pad5)" class="Default">
       <node ref="U_CHOP_REF" pin="5" pinfunction="TRIM" pintype="no_connect"/>
     </net>
-    <net code="147" name="unconnected-(U_HOTSWAP-FLT_T-Pad4)" class="Default">
+    <net code="148" name="unconnected-(U_HOTSWAP-FLT_T-Pad4)" class="Default">
       <node ref="U_HOTSWAP" pin="4" pinfunction="FLT_T" pintype="no_connect"/>
     </net>
-    <net code="148" name="unconnected-(U_HOTSWAP-G-Pad11)" class="Default">
+    <net code="149" name="unconnected-(U_HOTSWAP-G-Pad11)" class="Default">
       <node ref="U_HOTSWAP" pin="11" pinfunction="G" pintype="no_connect"/>
     </net>
-    <net code="149" name="unconnected-(U_PCH_LIMIT-PG-Pad6)" class="Default">
+    <net code="150" name="unconnected-(U_PCH_LIMIT-PG-Pad6)" class="Default">
       <node ref="U_PCH_LIMIT" pin="6" pinfunction="PG" pintype="no_connect"/>
     </net>
-    <net code="150" name="unconnected-(U_PDN_IO_EXP-INT-Pad13)" class="Default">
+    <net code="151" name="unconnected-(U_PDN_IO_EXP-INT-Pad13)" class="Default">
       <node ref="U_PDN_IO_EXP" pin="13" pinfunction="INT" pintype="no_connect"/>
     </net>
-    <net code="151" name="unconnected-(U_REF-NC-Pad3)" class="Default">
+    <net code="152" name="unconnected-(U_REF-NC-Pad3)" class="Default">
       <node ref="U_REF" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="152" name="unconnected-(U_SOFT_CMP-OUT2-Pad7)" class="Default">
+    <net code="153" name="unconnected-(U_SOFT_CMP-OUT2-Pad7)" class="Default">
       <node ref="U_SOFT_CMP" pin="7" pinfunction="OUT2" pintype="no_connect"/>
     </net>
   </nets>

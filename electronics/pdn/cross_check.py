@@ -46,10 +46,10 @@ input_caps = ceramics | {'C_BUCK_HOT'}
 battery_loads = ({('J_LINK_PWR', '1')}
                  | {(ref, '1') for ref in input_caps}
                  | {('C_BUCK_IN', '1'), ('Q_BUCK_HS', '5'), ('D_RAW_CLAMP', '2'), ('D_BUCK_VIN', '2'),
-                    ('R_VBAT_UV_T', '1'), ('R_BRAKE_T', '1')})
+                    ('R_VBAT_UV_T', '1')})  # D107 removed the brake shed (R_BRAKE_T)
 flag('D81: battery input reaches the buck, input bypass, voltage sense and clamp',
      {pad for pad, net in NB.items() if net == 'VBAT_AUX'} == battery_loads
-     and len(ceramics) >= 15
+     and len(ceramics) >= 7  # D107: seven input ceramics; their ripple rating is checked in pdn2/verify.py
      and all(NB.get((ref, '2')) == 'GND' for ref in input_caps)
      and NB.get(('C_BUCK_IN', '2')) == NB.get(('R_BUCK_DAMP_1', '1')) == 'BUCK_DAMP_LOW'
      and NB.get(('R_BUCK_DAMP_1', '2')) == NB.get(('R_BUCK_DAMP_2', '1')) == 'BUCK_DAMP_A'
@@ -59,8 +59,7 @@ flag('D81: battery input reaches the buck, input bypass, voltage sense and clamp
      and all(NB.get(('Q_BUCK_HS', pin)) == 'BUCK_SW' for pin in ('1', '2', '3'))
      and NB.get(('D_RAW_CLAMP', '1')) == NB.get(('D_RAW_CLAMP', '3')) == 'BUCK_RAW'
      and NB.get(('D_BUCK_VIN', '1')) == 'BUCK_VIN_BIAS'
-     and NB.get(('R_VBAT_UV_T', '2')) == 'VBAT_UV_SENSE'
-     and NB.get(('R_BRAKE_T', '2')) == 'BRAKE_SENSE')
+     and NB.get(('R_VBAT_UV_T', '2')) == 'VBAT_UV_SENSE')
 
 flag('D81: link data wires reach the B side of the grounded level shifter',
      PB.get('U_LINK_I2C', {}).get('mpn') == 'TCA9517DR'
