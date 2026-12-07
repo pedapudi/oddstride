@@ -21,7 +21,7 @@ TOOLS = E / 'tools'
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(TOOLS))
 from geometry import *
 from place_breakout import placement, main as write_layout
-from common import Contract, nm, mm, vec, fill, render
+from common import Contract, nm, mm, vec, fill, render, rounded_outline
 import pcbnew as pcb
 from shapely.geometry import box, Point, Polygon, LineString
 from shapely.ops import unary_union
@@ -220,8 +220,7 @@ def main():
     for t in list(brd.GetTracks()): brd.RemoveNative(t)
     for d in list(brd.GetDrawings()): brd.RemoveNative(d)
     # Outline.
-    s = pcb.PCB_SHAPE(brd); s.SetShape(pcb.SHAPE_T_RECT); s.SetStart(vec(0, EDGE)); s.SetEnd(vec(W, H - EDGE))
-    s.SetLayer(pcb.Edge_Cuts); s.SetWidth(nm(0.1)); brd.Add(s)
+    rounded_outline(brd, (0, EDGE, W, H - EDGE), CORNER_R, width=0.1)
     # Placement.
     if set(P) != {f.GetReference() for f in brd.GetFootprints()}: raise ValueError('placement does not cover the 59 footprints')
     for f in brd.GetFootprints():

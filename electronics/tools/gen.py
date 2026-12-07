@@ -179,10 +179,14 @@ def pcb_board(c,root_uuid,metadata):
             p.SetNet(b.FindNet(net))
         fp.Reference().SetVisible(False); fp.Value().SetVisible(False)
     w,h=c.config['size_mm']
-    pts=c.config.get('outline_mm',[(0,0),(w,0),(w,h),(0,h)])
-    for a,d in zip(pts,pts[1:]+pts[:1]):
-        line=pcb.PCB_SHAPE(b); line.SetShape(pcb.SHAPE_T_SEGMENT); line.SetStart(vec(*a)); line.SetEnd(vec(*d))
-        line.SetLayer(pcb.Edge_Cuts); line.SetWidth(nm(.05)); b.Add(line)
+    rect,radii=rect_outline(c.config),corner_radii(c.config)
+    if rect is not None: rounded_outline(b,rect,radii)
+    else:
+        if any(radii.values()): raise ValueError('corner_radius_mm needs a rectangular outline')
+        pts=c.config['outline_mm']
+        for a,d in zip(pts,pts[1:]+pts[:1]):
+            line=pcb.PCB_SHAPE(b); line.SetShape(pcb.SHAPE_T_SEGMENT); line.SetStart(vec(*a)); line.SetEnd(vec(*d))
+            line.SetLayer(pcb.Edge_Cuts); line.SetWidth(nm(.05)); b.Add(line)
     for i,gap in enumerate(c.gaps):
         z=pcb.ZONE(b); z.SetIsRuleArea(True); z.SetZoneName(f'Isolation {i+1}')
         ls=pcb.LSET()

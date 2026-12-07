@@ -51,6 +51,10 @@ W = round(COLS[-1] + CLIP_DX + CLIP_CRT_BACK + HOLE_R + 0.03 + HOLE_EDGE, 2)    
 HOLE_DX = round((W - COLS[0] - COLS[1]) / 2, 3)                                       # 4.145
 HOLES = [(HOLE_EDGE, 18.0), (HOLE_EDGE, 51.0), (W - HOLE_EDGE, 18.0), (W - HOLE_EDGE, 51.0),
          (COLS[0] + HOLE_DX, MID), (COLS[1] + HOLE_DX, MID)]
+# Outline corner radii by corner (KiCad axes: top is the north edge). For handling (no sharp corner against hands or cable
+# insulation) and the fit inside the rounded body. 3 mm on all four: the nearest copper, a via 6.4 mm from the SW corner,
+# and the corner plugs' courtyards (5.0 mm) allow more (layout/round_corners.py measures the limits).
+CORNER_R = {'top_left': 3.0, 'top_right': 3.0, 'bottom_left': 3.0, 'bottom_right': 3.0}
 
 # C_OUT: below the lane on the outlet side, clear of the LED, and clear of the inner hole at (HOLE_DX, MID).
 COUT_Y = 29.80                                            # LED courtyard bottom 26.375 + 3.40 (circle to corner)

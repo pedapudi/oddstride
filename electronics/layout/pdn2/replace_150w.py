@@ -25,7 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 E = HERE.parents[1]
 sys.path[:0] = [str(E / 'tools'), str(HERE)]
-from common import Contract, pcb, LAYERS, dump, pad_shape, shape
+from common import Contract, pcb, LAYERS, dump, pad_shape, shape, rounded_outline, corner_radii
 from gen import schematic
 from shapely.geometry import Point, LineString, box, Polygon
 from shapely.ops import unary_union
@@ -151,9 +151,7 @@ def stage1():
     # The new 0805 bias-input capacitor is longer than the old one; shift it clear of the 1210 input ceramic.
     b.FindFootprintByReference('C_BUCK_VIN').SetPosition(V(15.0, 39.0))
     # Outline
-    for (x0, y0), (x1, y1) in (((0, 0), (L, 0)), ((L, 0), (L, H)), ((L, H), (0, H)), ((0, H), (0, 0))):
-        s = pcb.PCB_SHAPE(b); s.SetShape(pcb.SHAPE_T_SEGMENT); s.SetStart(V(x0, y0)); s.SetEnd(V(x1, y1))
-        s.SetLayer(pcb.Edge_Cuts); s.SetWidth(nm(.05)); b.Add(s)
+    rounded_outline(b, (0, 0, L, H), corner_radii(c.config))   # corner_radius_mm in tools/out/pdn2/layout.json
     pcb.SaveBoard(str(WORK / 'stage1.kicad_pcb'), b)
     print('stage1 saved', len(list(b.GetFootprints())), 'footprints', len(list(b.GetTracks())), 'tracks/vias', len(list(b.Zones())), 'zones')
 

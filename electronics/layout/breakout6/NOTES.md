@@ -4,6 +4,10 @@ Board 95.95 x 67.0 mm (outline x 0..95.95, y 1..68), four layers (JLC04161H-7628
 
 For a clean build, run `build_copper.py` from tools/ with the tool environment (`.venv/bin/python ../layout/breakout6/build_copper.py`). It takes footprints, nets and the stackup from `ref-before-motif/breakout6.kicad_pcb` and regenerates the outline, placement, pours, planes, tracks, vias and legends from `geometry.py` and `place_breakout.py`. Then run KiCad DRC with schematic parity and `measure.py`.
 
+## Rounded outline corners (2026-12-07)
+
+R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body: `CORNER_R` in `geometry.py`, written to layout.json by `place_breakout.py` and drawn by `build_copper.py`; `layout/round_corners.py` applied it to the committed board with no part, hole, track or via moved and the pours refilled. DRC with parity 0/0/0, 12 warnings as before. The nearest copper (a via 6.4 mm from the south-west corner) and the corner plug courtyards (5.0 mm) allow more (`tools/out/breakout6/corners.json`). Previous board: `tools/out/breakout6/superseded/before-round-corners/`.
+
 ## Outlet-cell layout (2026-12-06)
 
 Owner: "can the fuse be located above the xt30 connector with the LED next to the fuse in a way that the fuse holder doesn't block the LED? can you make that a consistent pattern across the whole PCB?" Every outlet is now one cell, and the south cells are the north cell turned 180 degrees about (c, 34.5). In the north frame, with c the plug column:

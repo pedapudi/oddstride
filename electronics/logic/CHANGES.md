@@ -1,5 +1,9 @@
 # Logic board: changes from v8.6
 
+## 2026-12-07 · Rounded outline corners
+
+R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body (`corner_radius_mm` beside `size_mm` in `placement_notes.md`, applied by `layout/round_corners.py`): no part, hole, track or via moved, pours refilled, DRC with parity 0/0/0 and 116 warnings as before. At top-left the arc passes 0.2 mm under the north-west corner of `J_UMBILICAL_LOGIC`'s body, which already stands 0.55 mm past the north edge (D103); its pads allow 6.5 mm (`tools/out/logic/corners.json`). Previous board: `tools/out/logic/superseded/before-round-corners/`.
+
 ## 2026-12-07 · Fewer JLC loading fees
 
 Owner: "The extended parts loading fees dominate the costs. This is untenable." and "I can't hand solder most SMD parts." Extended types fall from 27 to 22. Only values, part numbers, populate flags and one pin name changed, so no copper moved. `layout/jlc_fees.py` applies the change. The previous sources are in `superseded/before-jlc-fees/` and the previous outputs in `tools/out/logic/superseded/before-jlc-fees/`.

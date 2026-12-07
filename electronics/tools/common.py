@@ -212,6 +212,55 @@ def overlaps(board):
 def fill(board):
     pcb.ZONE_FILLER(board).Fill(board.Zones())
 
+# Board outline corners, named in board coordinates (KiCad y down: top is the smaller y).
+CORNERS = ('top_left', 'top_right', 'bottom_left', 'bottom_right')
+
+def corner_radii(config):
+    """Outline corner radii (mm) from the board config's corner_radius_mm: a number for all four corners or a dict by
+    corner name. Missing corners are square (0). Rounded corners are for handling (no sharp corner against hands or
+    cable insulation) and the fit inside a rounded body; each corner is limited by the pads, copper and courtyards near it."""
+    r = config.get('corner_radius_mm', 0)
+    if not isinstance(r, dict): r = {k: r for k in CORNERS}
+    if set(r) - set(CORNERS): raise ValueError(f'unknown corner names {sorted(set(r) - set(CORNERS))}')
+    return {k: float(r.get(k, 0)) for k in CORNERS}
+
+def rect_outline(config):
+    """(x0, y0, x1, y1) of a rectangular outline: outline_mm if it is an axis-aligned rectangle, else size_mm from 0, 0.
+    None for any other outline_mm polygon."""
+    pts = config.get('outline_mm')
+    if pts is None:
+        w, h = config['size_mm']; return (0, 0, w, h)
+    xs, ys = sorted({p[0] for p in pts}), sorted({p[1] for p in pts})
+    return (xs[0], ys[0], xs[1], ys[1]) if len(pts) == 4 and len(xs) == 2 and len(ys) == 2 else None
+
+def rounded_outline(board, rect, radii, width=.05):
+    """Draw rect (x0, y0, x1, y1) on Edge.Cuts with a tangent arc of radii[corner] mm at each corner (0: square)."""
+    x0, y0, x1, y1 = rect
+    if any(v < 0 for v in radii.values()) or radii['top_left'] + radii['top_right'] > x1 - x0 \
+            or radii['bottom_left'] + radii['bottom_right'] > x1 - x0 or radii['top_left'] + radii['bottom_left'] > y1 - y0 \
+            or radii['top_right'] + radii['bottom_right'] > y1 - y0:
+        raise ValueError(f'corner radii do not fit the outline: {radii}')
+    def add(kind, *pts):
+        s = pcb.PCB_SHAPE(board); s.SetShape(kind); s.SetLayer(pcb.Edge_Cuts); s.SetWidth(nm(width))
+        if kind == pcb.SHAPE_T_ARC: s.SetArcGeometry(*(vec(*p) for p in pts))
+        else: s.SetStart(vec(*pts[0])); s.SetEnd(vec(*pts[1]))
+        board.Add(s); return s
+    # Clockwise on screen: each corner is entered on one edge and left on the next.
+    ends = []
+    for name, (cx, cy), (sx, sy), vertical_first in (('top_left', (x0, y0), (1, 1), True), ('top_right', (x1, y0), (-1, 1), False),
+                                                     ('bottom_right', (x1, y1), (-1, -1), True), ('bottom_left', (x0, y1), (1, -1), False)):
+        r = radii[name]; on_v, on_h = (cx, cy + sy * r), (cx + sx * r, cy)
+        a, b = (on_v, on_h) if vertical_first else (on_h, on_v)
+        if r > 0:
+            k = r / 2 ** .5
+            add(pcb.SHAPE_T_ARC, a, (cx + sx * (r - k), cy + sy * (r - k)), b)
+        ends.append((a, b))
+    shapes = []
+    for i, (_, leave) in enumerate(ends):
+        enter = ends[(i + 1) % 4][0]
+        if leave != enter: shapes.append(add(pcb.SHAPE_T_SEGMENT, leave, enter))
+    return shapes
+
 def render(c):
     for side,layers in [('top','F.Cu,F.Silkscreen,Edge.Cuts'),('bottom','B.Cu,B.Silkscreen,Edge.Cuts'),('assembly','F.Fab,F.CrtYd,Edge.Cuts')]:
         target=output(c.out/f'{side}.svg')

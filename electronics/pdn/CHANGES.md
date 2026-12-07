@@ -2,6 +2,10 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Rounded outline corners (2026-12-07)
+
+The outline corners are tangent arcs, for handling and the fit inside the rounded body: R3 at top-left, top-right and bottom-left, R2 at bottom-right, where `J_LINK_SIG`'s mounting pad sits 0.4 mm from the east edge (R3 would bring it to 0.27 mm, under the 0.3 mm copper-to-edge rule; 2.37 mm is the most that keeps its 0.4 mm). The radii are `corner_radius_mm` in `tools/out/pdn/layout.json`. `layout/round_corners.py` applied them with no part, hole, track or via moved, and refilled the pours; DRC with parity 0/0/0, 19 warnings as before; per-corner limits in `tools/out/pdn/corners.json`; the breakout6 board has R3 on all four corners (`layout/breakout6/NOTES.md`). Previous board: `tools/out/pdn/superseded/before-round-corners/`.
+
 ## Fewer JLC loading fees (2026-12-07)
 
 Owner: "The extended parts loading fees dominate the costs. This is untenable." and "I can't hand solder most SMD parts." JLC charges $3 for each Extended type per order. The charged Extended types fall from 52 to 44, or $156 to $132 per order. `layout/pdn/hand_fit.py` makes the change: `--sources` edits `parts.csv`, a plain run builds and checks the board in `tools/out/pdn/handfit-work/`, and `--adopt` copies it into place. The previous sources, board, checks and images are in `superseded/before-jlc-fees/`.

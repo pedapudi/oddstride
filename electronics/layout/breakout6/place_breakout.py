@@ -49,7 +49,7 @@ def placement():
 def main():
     P = placement()
     layout = {
-        'size_mm': [W, H], 'outline_mm': [(0, EDGE), (W, EDGE), (W, H - EDGE), (0, H - EDGE)], 'zones': [], 'bom_from_footprint': True,
+        'size_mm': [W, H], 'outline_mm': [(0, EDGE), (W, EDGE), (W, H - EDGE), (0, H - EDGE)], 'corner_radius_mm': CORNER_R, 'zones': [], 'bom_from_footprint': True,
         # 58.8 V between different nets: 0.6 mm on the outer layers (IPC-2221 B2, 51-100 V). Inner layers keep the class values.
         'extra_rules': [
             "(rule \"58.8 V spacing, outer\" (layer outer) (condition \"A.Net != B.Net && A.NetName != 'unconnected-*' && B.NetName != 'unconnected-*'\") (constraint clearance (min 0.6mm)))",

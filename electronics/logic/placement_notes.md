@@ -160,6 +160,12 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
   110,
   112
  ],
+ "corner_radius_mm": {
+  "top_left": 3,
+  "top_right": 3,
+  "bottom_left": 3,
+  "bottom_right": 3
+ },
  "layers": 6,
  "zones": [
   {

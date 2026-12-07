@@ -4,6 +4,10 @@ D81 replaces the isolated supply with a 100 V synchronous buck, an independent h
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
 
+## Rounded outline corners (2026-12-07)
+
+R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body (`corner_radius_mm` in `tools/out/pdn2/layout.json`, applied by `layout/round_corners.py`): no part, hole, track or via moved, pours refilled, DRC with parity 0/0/0 and 12 warnings as before. The nearest pads allow 8.6 mm (H_MOUNT_1); the top plug courtyards reach the corners only through their hand-room margin, the plug bodies stay 4.2 mm and more inside (`tools/out/pdn2/corners.json`). Previous board: `tools/out/pdn2/superseded/before-round-corners/`.
+
 ## Fewer JLC loading fees (2026-12-07)
 
 Owner: "The extended parts loading fees dominate the costs. This is untenable." and "I can't hand solder most SMD parts." JLC charges a fee for each Extended type per order. Extended types fall from 29 to 24 here. Only values, part numbers and populate flags changed, so no copper moved. `layout/jlc_fees.py` applies the change. The previous sources are in `superseded/before-jlc-fees/` and the previous outputs in `tools/out/pdn2/superseded/before-jlc-fees/`.
