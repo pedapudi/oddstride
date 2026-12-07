@@ -283,7 +283,7 @@ The placement, rule and thermal tables below record the adopted closing trial an
 
 | Cluster | Parts | Position (mm from NW) | Nets leaving it |
 |---|---|---|---|
-| Battery ID and E-stop | J_BAT_MID, J_ESTOP_SCREW, SW_ONBOARD_ARM, R_ID_*, D_IDZ, C_ID, R_LOOP_*, D_LOOP, R_ARM_PD | W and SW, x 13–34, y 92–113 | BAT_MID_IN, ID_OPEN, LOOP_SENSE, ARM_LOOP_B, ESTOP_LOOP_A/L, VBAT_PROT |
+| Battery ID and E-stop | J_BAT_MID, J_ESTOP, SW_ONBOARD_ARM, R_ID_*, D_IDZ, C_ID, R_LOOP_*, D_LOOP, R_ARM_PD | W and SW, x 13–34, y 92–113 | BAT_MID_IN, ID_OPEN, LOOP_SENSE, ARM_LOOP_B, ESTOP_LOOP_A/L, VBAT_PROT |
 | Midpoint window | U_CMP_MID, C_CMP_MID, Q_MID_OFF, R_MID_*, R_MIDOK_PU, R_VW_*, C_VW | x 35–56, y 104–110, with a VBAT_PROT divider feed from the north | MID_OK, BAT_MID_IN, ID_OPEN, VBAT_PROT |
 | Chopper, reference and overvoltage | U_REF, R_REF, U_CHOP_REF, U_CHOP_COMP, R_CHOP_HYS, R_CHOP_PULLUP, C_CHOP_REF, C_CHOP_REFIN, R_CR_*, C_CR, R_CB_*, C_CB, U_CMP_C, R_OV_*, C_OV, Q_OV_14S, R_M14_PU, TP_MODE14 | x 30–52, y 92–106, south of the FETs and outside the brake loop | REF25, MODE14, MID_OK, FAULT_N, DONE, VCHOP, CHOP_N, CHOP_DRV_OUT, VBAT_RAW, VBAT_PROT, VBUS_MOTOR |
 | UV, arm timing and fault | U_CMP_A, C_CMP_A, Q_UV_14S*, R_UV_*, Q_ARM, R_CW_*, C_WIN, R_FAULT_PU, R_WIN_PU, R_RUNB_PU | x 48–65, y 91–104. UV links face the overvoltage cluster, and WIN/RUN_B face the latch | MODE14, REF25, LOOP_SENSE, ARM_LOOP_B, HS_UVLO_NODE, FAULT_N, RUN_B |

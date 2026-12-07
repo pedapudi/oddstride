@@ -133,8 +133,12 @@ ck('H6: middle wire present but identity wire open: a full 10S battery (42.0 V) 
 ck('H6: 10S battery in an adapter wired for 12S/13S (needs up to this to start; a full pack is 42.0): runs only near full, harmless',UVR['13S'][3],None,42.0)
 flag('H6: cutoff wiring: 12S/13S leg on without a middle wire; 14S leg on while the identity wire is open',ref_pads['R_UV_14S']=={'1':'HS_UVLO_NODE','2':'UV_14S_SW'} and ref_pads['Q_UV_14S']=={'1':'MODE14','2':G,'3':'UV_14S_SW'} and ref_pads['R_UV_14SB']=={'1':'HS_UVLO_NODE','2':'UV_14SB_SW'} and ref_pads['Q_UV_14SB']=={'1':'ID_OPEN','2':G,'3':'UV_14SB_SW'})
 flag('H6: the middle wire is ignored while the identity wire is open',ref_pads['Q_MID_OFF']=={'1':'ID_OPEN','2':G,'3':'MID_SNS'})
-flag('H6: identity input',ref_pads['J_BAT_MID']=={'1':'BAT_MID_IN','2':'BAT_ID'} and ref_pads['R_ID_PU']=={'1':'+5V_PRI','2':'BAT_ID'} and ref_pads['R_ID_G']=={'1':'BAT_ID','2':'ID_OPEN'} and ref_pads['D_IDZ']=={'1':'ID_OPEN','2':G} and ref_pads['C_ID']=={'1':'ID_OPEN','2':G})
+flag('H6: identity input',ref_pads['J_BAT_MID']=={'1':'BAT_MID_IN','2':'BAT_ID','3':'','4':'','MP':''} and ref_pads['R_ID_PU']=={'1':'+5V_PRI','2':'BAT_ID'} and ref_pads['R_ID_G']=={'1':'BAT_ID','2':'ID_OPEN'} and ref_pads['D_IDZ']=={'1':'ID_OPEN','2':G} and ref_pads['C_ID']=={'1':'ID_OPEN','2':G})
 flag('H6: no cell-count switch a person can set wrong','SW_CELLS' not in P)
+_gh=lambda r:sum(k.isdigit() for k in ref_pads[r])
+flag('D104: E-stop, power button and battery leads are GH plugs with different pin counts; the battery socket has the most, so the battery lead (pin 1 about 21 V) fits neither other socket nor the 5-pin link socket',
+     all('JST_GH_' in P[r]['footprint'] for r in ('J_BAT_MID','J_ESTOP','J_MASTER_PWR')) and _gh('J_BAT_MID')>_gh('J_ESTOP')>_gh('J_MASTER_PWR') and _gh('J_BAT_MID')!=_gh('J_LINK_SIG')
+     and ref_pads['J_ESTOP']=={'1':'ARM_LOOP_B','2':'LOOP_SENSE','3':'','MP':''})
 ck('H6: identity wire open: gate (V; 2N7002 turns on at up to 2.5; zener leak 5 uA at 25 C)',4.9-5e-6*(R('R_ID_PU')+R('R_ID_G')),3.5); ck('H6: identity wire on battery + at 58.8 V: gate (V; limit 20)',15.8,None,20); ck('H6: ... current pushed into the 5 V rail (mA)',1e3*(58.8-5)/R('R_ID_PU'),None,.57); ck('H6: ... heat in the pull-up (mW; 100)',1e3*(58.8-5)**2/R('R_ID_PU'),None,60)
 print('-- overvoltage')
 ov=lambda a,b:2.5*(a+b)/b
@@ -461,7 +465,7 @@ v5 = '+5V_PRI'
 def pinout(ref, *nets):
     return ref_pads.get(ref) == {str(i):net for i,net in enumerate(nets,1)}
 flag('D91: external button starts the high-side latch only on the falling edge; service OFF grounds SYS',
-     pinout('J_MASTER_PWR_SCREW',G,'MASTER_CONTACT')
+     ref_pads['J_MASTER_PWR']=={'1':G,'2':'MASTER_CONTACT','MP':''}
      and ref_pads['SW_ONBOARD_MASTER_PWR']=={'1':'','2':'SYS_PWR_EN','3':G,'SH':G}
      and pinout('R_OFF_RESET','MASTER_CONTACT','BUTTON_SENSE')
      and pinout('C_BTN_EDGE','BUTTON_SENSE','BUTTON_EDGE')
@@ -634,7 +638,7 @@ for r,x in rows.items():
     if want!=x['result']: flag('rating recompute',False,r)
     if abs(mg-float(x['margin']))>.011: flag('margin arithmetic',False,r)
     if float(x['target'])!={'contact':2,'fet':1.5,'connector':2,'fuse':1,'signal':1.5}[x['kind']]: flag('target is the D3 target',False,r)
-for ref in ('SW_ONBOARD_MASTER_PWR','J_MASTER_PWR_SCREW'):
+for ref in ('SW_ONBOARD_MASTER_PWR','J_MASTER_PWR'):
     row=rows[ref]
     ck(f'D91: {ref} contact peak margin (×)',
        float(row['rating_a'])/float(row['i_peak_a']),2)
@@ -682,7 +686,7 @@ import fnmatch as _fm, glob as _gl
 _NC=list(csv.DictReader(open(f'{HERE}/netclasses.csv')))
 def _cls(net):
     m=[c for c in _NC if any(_fm.fnmatchcase(net,p) for p in c['nets'].split())]; return ([c for c in m if c['nets']!='*'] or m)[0]
-PADGAP={'Infineon_PG-HSOF-8-1': 0.4, 'KF128-2.54-2P': 0.54, 'SHUNT_ASR5_KELVIN': 0.4, 'SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm': 0.35, 'SOT-23-5': 0.35, 'SOT-23-6': 0.35, 'SOT-363_SC-70-6': 0.25, 'TO-263-7_TabPin8': 0.47, 'TSOT-23-6': 0.35, 'TSSOP-16_4.4x5mm_P0.65mm': 0.25, 'VSSOP-10_3x3mm_P0.5mm': 0.2, 'VSSOP-19_DGX0019A': 0.2, 'VSSOP-8_3x3mm_P0.65mm_DGK': 0.2, 'SK12D07VG3': 0.35}
+PADGAP={'Infineon_PG-HSOF-8-1': 0.4, 'KF128-2.54-2P': 0.54, 'JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal': 0.65, 'JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal': 0.65, 'JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal': 0.65, 'SHUNT_ASR5_KELVIN': 0.4, 'SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm': 0.35, 'SOT-23-5': 0.35, 'SOT-23-6': 0.35, 'SOT-363_SC-70-6': 0.25, 'TO-263-7_TabPin8': 0.47, 'TSOT-23-6': 0.35, 'TSSOP-16_4.4x5mm_P0.65mm': 0.25, 'VSSOP-10_3x3mm_P0.5mm': 0.2, 'VSSOP-19_DGX0019A': 0.2, 'VSSOP-8_3x3mm_P0.65mm_DGK': 0.2, 'SK12D07VG3': 0.35}
 _bad=sorted({(net,P[r]['footprint'].split(':')[1]) for r,d in ref_pads.items() for net in d.values() if net and P[r]['footprint'].split(':')[1] in PADGAP and float(_cls(net)['clearance_mm'])>PADGAP[P[r]['footprint'].split(':')[1]]+1e-9})
 flag(f'LAY-2: no net class asks for more spacing than its parts have {_bad[:3]}',not _bad)
 PADW={'VBAT_RAW': 0.6, 'VBAT_PROT': 0.3, 'HS_DRAIN_NODE': 2.7, 'VBUS_MOTOR': 0.3, 'PWR_GND': 0.25, 'VBUS_X30_1': 2.9, 'BRAKE_POS': 1.1, 'BRAKE_DRAIN': 0.8, 'VBAT_AUX': 0.6, 'PCH_DRAIN': 0.8, '+5V_PRI': 0.25}

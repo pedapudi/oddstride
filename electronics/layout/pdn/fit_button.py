@@ -34,7 +34,7 @@ def prepare(board, contract):
             legend = {'MASTER': 'RUN  LOCK', 'MASTER PWR': 'PWR BTN'}.get(label.GetText())
             if legend:
                 label.SetText(legend)
-    for ref in ('SW_ONBOARD_MASTER_PWR', 'J_MASTER_PWR_SCREW'):
+    for ref in ('SW_ONBOARD_MASTER_PWR', 'J_MASTER_PWR'):
         footprint = next(f for f in board.GetFootprints() if f.GetReference()==ref)
         for pad in footprint.Pads():
             pad.SetPinFunction(contract.pins[ref,pad.GetNumber()]['pin_name'])

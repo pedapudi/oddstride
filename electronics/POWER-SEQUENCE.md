@@ -39,7 +39,7 @@ The motor rail charges last, and only when the robot is armed, so the computers 
 
 ## Power button and shutdown (D91)
 
-The external button closes J_MASTER_PWR_SCREW pin 2 to ground on pin 1. The motor-core latch drives SYS_PWR_EN, which enables the motor hot-swap controller and sends AUX_EN to the computer board. Its 12 V converter switches the computer power. Disconnect the battery before servicing the link because the fused VBAT_AUX contact of J_LINK_PWR stays live. Both boards carry the male XT30(2+2) (no right-angle female 2+2 board part is sold), so the core's live pin is exposed when its cable end is off; its pins sit inside the XT30 shroud. [D89 and D91](DECISIONS.md)
+The external button closes J_MASTER_PWR (a JST GH 2-pin plug, D104) pin 2 to ground on pin 1. The motor-core latch drives SYS_PWR_EN, which enables the motor hot-swap controller and sends AUX_EN to the computer board. Its 12 V converter switches the computer power. Disconnect the battery before servicing the link because the fused VBAT_AUX contact of J_LINK_PWR stays live. Both boards carry the male XT30(2+2) (no right-angle female 2+2 board part is sold), so the core's live pin is exposed when its cable end is off; its pins sit inside the XT30 shroud. [D89 and D91](DECISIONS.md)
 
 | Event | Fitted behavior |
 |---|---|

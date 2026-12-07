@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn.kicad_sch</source>
-    <date>2026-12-06T18:32:05-0800</date>
+    <date>2026-12-06T21:28:33-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -359,10 +359,10 @@
       <tstamps>56274dcc-4ca3-535d-8a05-2e914ebe403e</tstamps>
     </comp>
     <comp ref="J_BAT_MID">
-      <value>KF128-2.54-2P: middle wire and battery identity, both from the adapter</value>
-      <footprint>board:KF128-2.54-2P</footprint>
+      <value>JST GH 4 right angle: battery middle wire and identity, both from the adapter</value>
+      <footprint>Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal</footprint>
       <fields>
-        <field name="Footprint">board:KF128-2.54-2P</field>
+        <field name="Footprint">Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -934,19 +934,19 @@
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>2aefe00f-d420-50d9-a968-b10fe24b8772</tstamps>
     </comp>
-    <comp ref="J_ESTOP_SCREW">
-      <value>E-stop terminal (signal only)</value>
-      <footprint>board:KF128-2.54-2P</footprint>
+    <comp ref="J_ESTOP">
+      <value>JST GH 3 right angle: E-stop loop</value>
+      <footprint>Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal</footprint>
       <fields>
-        <field name="Footprint">board:KF128-2.54-2P</field>
+        <field name="Footprint">Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="" part="Part_J_ESTOP_SCREW" description=""/>
+      <libsource lib="" part="Part_J_ESTOP" description=""/>
       <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
       <property name="Sheetfile" value="sheet_3.kicad_sch"/>
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>5eaaf13c-5480-5237-98cb-f003c8e60cab</tstamps>
+      <tstamps>fd43b9e5-4ab1-59e7-ac28-a7804f7b04c4</tstamps>
     </comp>
     <comp ref="Q_ARM">
       <value>2N7002 60V</value>
@@ -3039,19 +3039,19 @@
       <sheetpath names="/5 V buck, master switch, link to board 2/" tstamps="/c2a73842-bac1-593c-b59b-4bbbebb339c9/"/>
       <tstamps>2b6b683d-f2a2-57b0-b57c-4a75475d8b62</tstamps>
     </comp>
-    <comp ref="J_MASTER_PWR_SCREW">
-      <value>External momentary power button</value>
-      <footprint>board:KF128-2.54-2P</footprint>
+    <comp ref="J_MASTER_PWR">
+      <value>JST GH 2 right angle (GH-compatible): external momentary power button</value>
+      <footprint>Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal</footprint>
       <fields>
-        <field name="Footprint">board:KF128-2.54-2P</field>
+        <field name="Footprint">Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="" part="Part_J_MASTER_PWR_SCREW" description=""/>
+      <libsource lib="" part="Part_J_MASTER_PWR" description=""/>
       <property name="Sheetname" value="5 V buck, master switch, link to board 2"/>
       <property name="Sheetfile" value="sheet_8.kicad_sch"/>
       <sheetpath names="/5 V buck, master switch, link to board 2/" tstamps="/c2a73842-bac1-593c-b59b-4bbbebb339c9/"/>
-      <tstamps>c694e012-4637-5d74-87f8-a9399b0a67e0</tstamps>
+      <tstamps>b94b4b32-9470-556e-8db7-f456cc924f95</tstamps>
     </comp>
     <comp ref="L_BUCK5">
       <value>100uH 1.35A</value>
@@ -5546,14 +5546,17 @@
     <libpart lib="" part="Part_J_BAT_MID">
       <fields>
         <field name="Reference">J_BAT_MID</field>
-        <field name="Value">KF128-2.54-2P: middle wire and battery identity, both from the adapter</field>
-        <field name="Footprint">board:KF128-2.54-2P</field>
+        <field name="Value">JST GH 4 right angle: battery middle wire and identity, both from the adapter</field>
+        <field name="Footprint">Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
         <pin num="1" name="BAT_MID" type="passive"/>
         <pin num="2" name="BAT_ID" type="passive"/>
+        <pin num="3" name="NC" type="no_connect"/>
+        <pin num="4" name="NC" type="no_connect"/>
+        <pin num="MP" name="mount" type="no_connect"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_J_BRAKE_DUMP">
@@ -5569,17 +5572,19 @@
         <pin num="2" name="-" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_J_ESTOP_SCREW">
+    <libpart lib="" part="Part_J_ESTOP">
       <fields>
-        <field name="Reference">J_ESTOP_SCREW</field>
-        <field name="Value">E-stop terminal (signal only)</field>
-        <field name="Footprint">board:KF128-2.54-2P</field>
+        <field name="Reference">J_ESTOP</field>
+        <field name="Value">JST GH 3 right angle: E-stop loop</field>
+        <field name="Footprint">Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
         <pin num="1" name="ESTOP_IN" type="passive"/>
         <pin num="2" name="ESTOP_OUT" type="passive"/>
+        <pin num="3" name="NC" type="no_connect"/>
+        <pin num="MP" name="mount" type="no_connect"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_J_LINK_PWR">
@@ -5614,17 +5619,18 @@
         <pin num="MP" name="mount" type="no_connect"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_J_MASTER_PWR_SCREW">
+    <libpart lib="" part="Part_J_MASTER_PWR">
       <fields>
-        <field name="Reference">J_MASTER_PWR_SCREW</field>
-        <field name="Value">External momentary power button</field>
-        <field name="Footprint">board:KF128-2.54-2P</field>
+        <field name="Reference">J_MASTER_PWR</field>
+        <field name="Value">JST GH 2 right angle (GH-compatible): external momentary power button</field>
+        <field name="Footprint">Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
         <pin num="1" name="GROUND" type="passive"/>
         <pin num="2" name="PUSH" type="passive"/>
+        <pin num="MP" name="mount" type="no_connect"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_LED_5V">
@@ -8196,7 +8202,7 @@
       <node ref="U_SOFT_CMP" pin="8" pinfunction="VCC" pintype="passive"/>
     </net>
     <net code="3" name="ARM_LOOP_B" class="Default">
-      <node ref="J_ESTOP_SCREW" pin="1" pinfunction="ESTOP_IN" pintype="passive"/>
+      <node ref="J_ESTOP" pin="1" pinfunction="ESTOP_IN" pintype="passive"/>
       <node ref="Q_ARM" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_ARM_PD" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="SW_ONBOARD_ARM" pin="2" pinfunction="COM" pintype="passive"/>
@@ -8576,13 +8582,13 @@
       <node ref="R_LOOP_2" pin="1" pinfunction="1" pintype="passive"/>
     </net>
     <net code="73" name="LOOP_SENSE" class="Default">
-      <node ref="J_ESTOP_SCREW" pin="2" pinfunction="ESTOP_OUT" pintype="passive"/>
+      <node ref="J_ESTOP" pin="2" pinfunction="ESTOP_OUT" pintype="passive"/>
       <node ref="R_DONE" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_LOOP_WET" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_UV_SER" pin="1" pinfunction="1" pintype="passive"/>
     </net>
     <net code="74" name="MASTER_CONTACT" class="Default">
-      <node ref="J_MASTER_PWR_SCREW" pin="2" pinfunction="PUSH" pintype="passive"/>
+      <node ref="J_MASTER_PWR" pin="2" pinfunction="PUSH" pintype="passive"/>
       <node ref="R_OFF_RESET" pin="1" pinfunction="1" pintype="passive"/>
     </net>
     <net code="75" name="MASTER_SRC" class="Default">
@@ -8793,7 +8799,7 @@
       <node ref="D_VCHOP" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="J_LINK_PWR" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="J_LINK_SIG" pin="2" pinfunction="GND" pintype="passive"/>
-      <node ref="J_MASTER_PWR_SCREW" pin="1" pinfunction="GROUND" pintype="passive"/>
+      <node ref="J_MASTER_PWR" pin="1" pinfunction="GROUND" pintype="passive"/>
       <node ref="LED_5V" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="LED_VBUS" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="P_BAT_MINUS" pin="1" pinfunction="1" pintype="passive"/>
@@ -9104,43 +9110,61 @@
     <net code="132" name="unconnected-(H_MOUNT_8-hole-Pad)" class="Default">
       <node ref="H_MOUNT_8" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="133" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
+    <net code="133" name="unconnected-(J_BAT_MID-NC-Pad3)" class="Default">
+      <node ref="J_BAT_MID" pin="3" pinfunction="NC" pintype="no_connect"/>
+    </net>
+    <net code="134" name="unconnected-(J_BAT_MID-NC-Pad4)" class="Default">
+      <node ref="J_BAT_MID" pin="4" pinfunction="NC" pintype="no_connect"/>
+    </net>
+    <net code="135" name="unconnected-(J_BAT_MID-mount-PadMP)" class="Default">
+      <node ref="J_BAT_MID" pin="MP" pinfunction="mount" pintype="no_connect"/>
+    </net>
+    <net code="136" name="unconnected-(J_ESTOP-NC-Pad3)" class="Default">
+      <node ref="J_ESTOP" pin="3" pinfunction="NC" pintype="no_connect"/>
+    </net>
+    <net code="137" name="unconnected-(J_ESTOP-mount-PadMP)" class="Default">
+      <node ref="J_ESTOP" pin="MP" pinfunction="mount" pintype="no_connect"/>
+    </net>
+    <net code="138" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
       <node ref="J_LINK_SIG" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="134" name="unconnected-(SW_ONBOARD_MASTER_PWR-RUN-Pad1)" class="Default">
+    <net code="139" name="unconnected-(J_MASTER_PWR-mount-PadMP)" class="Default">
+      <node ref="J_MASTER_PWR" pin="MP" pinfunction="mount" pintype="no_connect"/>
+    </net>
+    <net code="140" name="unconnected-(SW_ONBOARD_MASTER_PWR-RUN-Pad1)" class="Default">
       <node ref="SW_ONBOARD_MASTER_PWR" pin="1" pinfunction="RUN" pintype="no_connect"/>
     </net>
-    <net code="135" name="unconnected-(U_CHOP_REF-DNC-Pad1)" class="Default">
+    <net code="141" name="unconnected-(U_CHOP_REF-DNC-Pad1)" class="Default">
       <node ref="U_CHOP_REF" pin="1" pinfunction="DNC" pintype="no_connect"/>
     </net>
-    <net code="136" name="unconnected-(U_CHOP_REF-DNC-Pad8)" class="Default">
+    <net code="142" name="unconnected-(U_CHOP_REF-DNC-Pad8)" class="Default">
       <node ref="U_CHOP_REF" pin="8" pinfunction="DNC" pintype="no_connect"/>
     </net>
-    <net code="137" name="unconnected-(U_CHOP_REF-NC-Pad7)" class="Default">
+    <net code="143" name="unconnected-(U_CHOP_REF-NC-Pad7)" class="Default">
       <node ref="U_CHOP_REF" pin="7" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="138" name="unconnected-(U_CHOP_REF-TEMP-Pad3)" class="Default">
+    <net code="144" name="unconnected-(U_CHOP_REF-TEMP-Pad3)" class="Default">
       <node ref="U_CHOP_REF" pin="3" pinfunction="TEMP" pintype="no_connect"/>
     </net>
-    <net code="139" name="unconnected-(U_CHOP_REF-TRIM-Pad5)" class="Default">
+    <net code="145" name="unconnected-(U_CHOP_REF-TRIM-Pad5)" class="Default">
       <node ref="U_CHOP_REF" pin="5" pinfunction="TRIM" pintype="no_connect"/>
     </net>
-    <net code="140" name="unconnected-(U_HOTSWAP-FLT_T-Pad4)" class="Default">
+    <net code="146" name="unconnected-(U_HOTSWAP-FLT_T-Pad4)" class="Default">
       <node ref="U_HOTSWAP" pin="4" pinfunction="FLT_T" pintype="no_connect"/>
     </net>
-    <net code="141" name="unconnected-(U_HOTSWAP-G-Pad11)" class="Default">
+    <net code="147" name="unconnected-(U_HOTSWAP-G-Pad11)" class="Default">
       <node ref="U_HOTSWAP" pin="11" pinfunction="G" pintype="no_connect"/>
     </net>
-    <net code="142" name="unconnected-(U_PCH_LIMIT-PG-Pad6)" class="Default">
+    <net code="148" name="unconnected-(U_PCH_LIMIT-PG-Pad6)" class="Default">
       <node ref="U_PCH_LIMIT" pin="6" pinfunction="PG" pintype="no_connect"/>
     </net>
-    <net code="143" name="unconnected-(U_PDN_IO_EXP-INT-Pad13)" class="Default">
+    <net code="149" name="unconnected-(U_PDN_IO_EXP-INT-Pad13)" class="Default">
       <node ref="U_PDN_IO_EXP" pin="13" pinfunction="INT" pintype="no_connect"/>
     </net>
-    <net code="144" name="unconnected-(U_REF-NC-Pad3)" class="Default">
+    <net code="150" name="unconnected-(U_REF-NC-Pad3)" class="Default">
       <node ref="U_REF" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="145" name="unconnected-(U_SOFT_CMP-OUT2-Pad7)" class="Default">
+    <net code="151" name="unconnected-(U_SOFT_CMP-OUT2-Pad7)" class="Default">
       <node ref="U_SOFT_CMP" pin="7" pinfunction="OUT2" pintype="no_connect"/>
     </net>
   </nets>

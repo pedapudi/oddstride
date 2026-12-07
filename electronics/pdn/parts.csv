@@ -4,7 +4,7 @@ P_BAT_MINUS,battery lead post PWR_GND,,,board:LINK_M5_STANDOFF,BATIN,0,none,"Bat
 D_TVS_IN_1,5.0SMDJ60CA bidirectional,5.0SMDJ60CA,C42371726,Diode_SMD:D_SMC,BATIN,1,Extended,
 D_TVS_IN_2,5.0SMDJ60CA bidirectional,5.0SMDJ60CA,C42371726,Diode_SMD:D_SMC,BATIN,1,Extended,
 C_RAW_HF,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,BATIN,1,Basic,
-J_BAT_MID,"KF128-2.54-2P: middle wire and battery identity, both from the adapter",KF128-2.54-2P,C474920,board:KF128-2.54-2P,BATIN,1,Extended,"middle wire: 1 kohm 1 % 1 W resistor inside the adapter, at the pack joint (no fuse). Pin 2 is the identity wire"
+J_BAT_MID,"JST GH 4 right angle: battery middle wire and identity, both from the adapter",SM04B-GHS-TB(LF)(SN),C189895,Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal,BATIN,1,Extended,"pin 1 middle wire, up to about 21 V, through a 1 kohm 1 % 1 W resistor inside the adapter, at the pack joint (no fuse); pin 2 the battery identity wire BAT_ID; pins 3 and 4 unconnected (pads only). Four pins so the battery lead fits neither the 3-pin E-stop nor the 2-pin button socket (D104). Mating face at the board edge; print beside it: BATT MID/ID. JLC stock 46,991 on 2026-12-06. Lead: owner-made from pre-crimped GH 1.25 wires and a GHR-04V-S housing (kits such as elechawk GH1.25, Amazon B07PBHN7TM; Prime listing not verified)"
 U_IDEAL_DIODE,LM5050-1,LM5050MKX-1/NOPB,C473393,Package_TO_SOT_SMD:TSOT-23-6,BATIN,1,Extended,
 R_ID_VS,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,BATIN,1,Basic,
 C_ID_VS,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,BATIN,1,Basic,
@@ -39,7 +39,7 @@ R_LOOP_1,9.1kohm 1%,0603WAF9101T5E,C23260,Resistor_SMD:R_0603_1608Metric,SEQ,1,B
 R_LOOP_2,9.1kohm 1%,0603WAF9101T5E,C23260,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
 D_LOOP,15V 1W zener,1SMA4744A,C19077482,Diode_SMD:D_SMA,SEQ,1,Preferred,
 SW_ONBOARD_ARM,Arm switch SK12D07VG3 (signal only),SK12D07VG3,C431547,board:SK12D07VG3,SEQ,1,Extended,
-J_ESTOP_SCREW,E-stop terminal (signal only),KF128-2.54-2P,C474920,board:KF128-2.54-2P,SEQ,1,Extended,
+J_ESTOP,JST GH 3 right angle: E-stop loop,SM03B-GHS-TB(LF)(SN),C514175,Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal,SEQ,1,Extended,"pin 1 ARM_LOOP_B, pin 2 LOOP_SENSE, about 3 mA; pin 3 unconnected (pads only). Any open in the loop stops the motors. Three pins so the 4-pin battery lead does not fit (D104). Mating face at the board edge; print beside it: E-STOP. JLC stock 16,118 on 2026-12-06. Lead: pre-crimped GH 1.25 wires in a GHR-03V-S housing"
 R_LOOP_WET,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
 R_ARM_PD,1Mohm 1%,0603WAF1004T5E,C22935,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
 R_UV_SER,24kohm 1%,0603WAF2402T5E,C23352,Resistor_SMD:R_0603_1608Metric,SEQ,1,Basic,
@@ -121,7 +121,7 @@ F_AUX,"20A 58V ATO blade fuse, user fitted",ATO-58V-20A,,board:FUSE_ATO_BODY,AUX
 R_MSTR,39kohm 1%,0603WAF3902T5E,C23153,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 D_MSTR,15V 1W zener,1SMA4744A,C19077482,Diode_SMD:D_SMA,AUX,1,Preferred,
 SW_ONBOARD_MASTER_PWR,Service lockout slide switch,SK12D07VG3,C431547,board:SK12D07VG3,AUX,1,Extended,Latching service lockout. OFF grounds SYS_PWR_EN.
-J_MASTER_PWR_SCREW,External momentary power button,KF128-2.54-2P,C474920,board:KF128-2.54-2P,AUX,1,Extended,External momentary normally open power button to ground
+J_MASTER_PWR,JST GH 2 right angle (GH-compatible): external momentary power button,HC-GH-2PWT,C2845397,Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal,AUX,1,Extended,"pin 1 ground, pin 2 MASTER_CONTACT: external momentary normally open power button to ground. HCTL GH-compatible header: JLC had 3 of the JST SM02B-GHS-TB (C189893) on 2026-12-06 and 3,276 of this one. The HCTL drawing (HC-GH-NPWT) land pattern equals the JST footprint: signal pads 0.6 x 1.7 mm at 1.25 mm, mounting pads 1.0 x 2.7 mm 1.85 mm past the end pin, 5.4 mm overall. Mating with a JST GHR-02V-S housing is by the maker's GH claim, not tried. Two pins (D104). Mating face at the board edge; print beside it: POWER BTN. Lead: pre-crimped GH 1.25 wires in a GHR-02V-S housing"
 R_SYS_EN_PD,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,AUX,1,Basic,
 U_BUCK_5V,LM5017,LM5017MRX/NOPB,C34355,board:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm,AUX,1,Extended,
 C_AUX_1,4.7uF 100V X7R,FS32X475K101EGG,C381466,Capacitor_SMD:C_1210_3225Metric,AUX,1,Extended,

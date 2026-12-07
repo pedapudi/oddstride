@@ -1,8 +1,8 @@
 ref,part,kind,switches,i_cont_a,i_peak_a,t_peak_s,v_max_v,rating_a,rating_v,rating_note,margin,target,heat_w,heat_note,evidence,result
 SW_ONBOARD_ARM,SK12D07VG3,contact,E-stop loop signal only,0.0032,0.004,0.01,15.8,0.3,50,300 mA at 50 VDC,93.75,2,0.0,mA signal,SK12D07VG3 datasheet C431547,PASS
 SW_ONBOARD_MASTER_PWR,SK12D07VG3,contact,Grounds SYS for service lockout,.00153,.00153,0.016,15.8,0.3,50,Full pack through 39 kohm,196.08,2,0.0,Held contact current below 1.53 mA,SK12D07VG3 datasheet C431547,PASS
-J_ESTOP_SCREW,KF128-2.54-2P,contact,E-stop loop signal only,0.0032,0.004,0.01,15.8,8,130,8 A 130 V terminal,2500.0,2,0.0,mA signal,C474920 LCSC page,PASS
-J_MASTER_PWR_SCREW,KF128-2.54-2P,contact,Momentary button signal,0.00032,.160,0.016,15.8,8,130,15.8 V across 100 ohm bounds the starting pulse,25000.00,2,0.0,1 uF contact coupling,C474920 LCSC page,PASS
+J_ESTOP,SM03B-GHS-TB(LF)(SN),contact,E-stop loop signal only,0.0032,0.004,0.01,15.8,1,50,1 A 50 V per contact (JST GH),312.5,2,0.0,mA signal,JST GH sheet (C514175),PASS
+J_MASTER_PWR,HC-GH-2PWT,contact,Momentary button signal,0.00032,.160,0.016,15.8,1,50,1 A 50 V per contact (HCTL GH drawing); 15.8 V across 100 ohm bounds the starting pulse,3125.0,2,0.0,1 uF contact coupling,HCTL HC-GH-NPWT drawing (C2845397),PASS
 Q_OFF_HOLD,LBSS84LT1G,signal,14 V limited enable feed,0.001,0.001,1,15.8,0.130,50,130 mA drain and 20 V gate rating,130.00,1.5,0.00001,sub-milliamp signal,LBSS84LT1G datasheet C8492,PASS
 Q_OFF_SENSE,2N7002DW-7-F,signal,Button P6 level shifter,0.001,0.001,1,15.8,0.115,60,115 mA per transistor and 20 V gate rating,115.00,1.5,0.00001,each clamp sinks less than 1 mA,Diodes 2N7002DW datasheet C83571,PASS
 Q_ID_1,IPT015N10N5,fet,main battery current; 60 A continuous and 100 A for 10 s bursts (D79); one FET assumed to carry all 60 A,60,242,6.2,75,243,100,243 A at Tc 100 C (needs a heatsink); pulse 1200 A,4.05,1.5,3.9,30 A share at 1.3x uneven share and 1.7x hot resistance: 3.9 W at 60 A; about 11 W each in the 100 A 10 s burst (D79),C108964 datasheet p3,PASS

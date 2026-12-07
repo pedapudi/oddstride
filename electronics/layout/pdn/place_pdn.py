@@ -134,9 +134,9 @@ for r, x, y, a in [('C_AUX_1', 88.0, 100.5, 90), ('C_AUX_2', 91.0, 100.5, 90), (
 put('LED_5V', 97.0, 115.2, 0)
 
 # ---- south edge: battery ID, E-stop, arm, master ------------------------------------
-put('H_MOUNT_3', 3.5, 112.5); put('J_BAT_MID', 13.0, 111.8, 0); put('J_ESTOP_SCREW', 22.0, 111.8, 0)
+put('H_MOUNT_3', 3.5, 112.5); put('J_BAT_MID', 13.0, 112.9, 0); put('J_ESTOP', 22.0, 112.9, 0)   # GH side entry, face 0.6 mm inside the edge (D104)
 put('SW_ONBOARD_ARM', 33.0, 113.2, 0); put('H_MOUNT_5', 43.5, 112.5)
-put('SW_ONBOARD_MASTER_PWR', 54.0, 113.2, 0); put('J_MASTER_PWR_SCREW', 64.5, 111.8, 0)
+put('SW_ONBOARD_MASTER_PWR', 54.0, 113.2, 0); put('J_MASTER_PWR', 64.47, 112.9, 0)
 put('LED_MASTER', 69.8, 115.0, 0)
 for r, x, y in [('R_LED_M1', 69.0, 111.0), ('R_LED_M2', 69.0, 109.0), ('R_LED_MB', 66.0, 106.0), ('Q_LED_M', 69.5, 106.0),
                 ('TP_SYS_PWR_EN', 60.0, 106.0), ('R_SYS_EN_PD', 57.0, 106.0), ('R_MSTR', 62.0, 104.0), ('D_MSTR', 57.0, 103.0)]:

@@ -403,9 +403,10 @@ def build(board):
     return set(made)
 
 
-def attach(board, names):
-    """Insert a model reference into each footprint block that has no resolvable model (text edit, minimal diff)."""
-    path = E / 'tools/out' / board / f'{board}.kicad_pcb'
+def attach(board, names, path=None, prefix=REF):
+    """Insert a model reference into each footprint block that has no resolvable model (text edit, minimal diff).
+    path and prefix let review_copy attach to its copy (absolute model paths) without touching the adopted board."""
+    path = Path(path) if path else E / 'tools/out' / board / f'{board}.kicad_pcb'
     t = path.read_text()
     b = pcbnew.LoadBoard(str(path))
     want = {}
@@ -430,7 +431,7 @@ def attach(board, names):
         blk = t[s:j]
         u = re.search(r'\n\t\t\(uuid "([^"]+)"\)', blk)
         if u and u.group(1) in want and 'tinfox.3dshapes' not in blk:
-            out += [t[i:j], f'\t(model "{REF}{want[u.group(1)]}.wrl"\n\t\t\t(offset\n\t\t\t\t(xyz 0 0 0)\n\t\t\t)\n'
+            out += [t[i:j], f'\t(model "{prefix}{want[u.group(1)]}.wrl"\n\t\t\t(offset\n\t\t\t\t(xyz 0 0 0)\n\t\t\t)\n'
                     f'\t\t\t(scale\n\t\t\t\t(xyz 1 1 1)\n\t\t\t)\n\t\t\t(rotate\n\t\t\t\t(xyz 0 0 0)\n\t\t\t)\n\t\t)\n\t']
             i, added = j, added + 1
     out.append(t[i:])
@@ -446,6 +447,7 @@ def review_copy(board, folder):
     dst = Path(folder) / f'{board}.kicad_pcb'
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(t)
+    attach(board, build(board), dst, str(OUT) + '/')   # parts on a board adopted before its models were attached still show
     print(dst)
 
 

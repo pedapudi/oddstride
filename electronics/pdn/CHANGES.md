@@ -2,6 +2,24 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## D104 south-edge screw terminals become JST GH plugs (2026-12-06)
+
+Owner, on J_BAT_MID: "yes, proceed with the screw terminal swap for this and the neighboring two screw terminals to be JST."
+
+| Ref (was) | Was | Now | Pins | LCSC, class, JLC stock 2026-12-06 |
+|---|---|---|---|---|
+| `J_BAT_MID` | KF128-2.54-2P | JST SM04B-GHS-TB, GH 4 right angle | 1 BAT_MID_IN (about 21 V through 1 kΩ in the adapter), 2 BAT_ID, 3-4 open | C189895, Extended, 46,991 |
+| `J_ESTOP` (`J_ESTOP_SCREW`) | KF128-2.54-2P | JST SM03B-GHS-TB, GH 3 right angle | 1 ARM_LOOP_B, 2 LOOP_SENSE, 3 open | C514175, Extended, 16,118 |
+| `J_MASTER_PWR` (`J_MASTER_PWR_SCREW`) | KF128-2.54-2P | HCTL HC-GH-2PWT, GH 2 right angle | 1 ground, 2 MASTER_CONTACT | C2845397, Extended, 3,276 |
+
+Different pin counts, with the most on the battery socket, so the lead that carries the middle wire fits neither the E-stop nor the button input. The counts follow the room at the edge: the button plug has 8.3 mm between the master switch and LED_MASTER, enough only for a 2-pin without moving other parts. JLC held 3 of the JST 2-pin (C189893), so the 2-pin is the HCTL part; its drawing's land pattern is the JST footprint's (pads 0.6 x 1.7 mm at 1.25 mm, mounting pads 1.0 x 2.7 mm 1.85 mm past the end pin). It is sold as GH-compatible; latching with a JST GHR-02V-S housing has not been tried.
+
+Leads: the owner makes them from pre-crimped GH 1.25 wires and GHR housings, sold as kits on Amazon (for example the elechawk GH1.25 kit, B07PBHN7TM; its Prime status was not read, Amazon refused the page).
+
+Layout (`layout/pdn/gh_signals.py`, rebuilt from `superseded/before-gh-signals/`): each plug sits where its terminal was, mating face 0.6 mm inside the south edge as `J_LINK_SIG`. `J_MASTER_PWR` is at x 64.47, the 0.01 mm window between C_VW's courtyard and the LED_M_K via. The power copper is untouched: 8 signal tracks removed, 18 added, 5 vias added (one per net that reached its old through-hole pad on an inner or bottom layer, and a ground stitch beside the button's ground pad), 2 ground stitch vias moved 1.75 mm north out from under the battery plug's mounting pads; pours refilled with the same outlines. Silk: BATT MID/ID, E-STOP, POWER BTN (moved off the TP_MODE14 circle the old label overlapped).
+
+Checks: DRC 0 errors, 0 unconnected, 0 parity, 18 warnings (23 before; no new item). `verify.py` and `cross_check.py` pass. Hand rule: the plugs sit 1.4 mm apart, under the 3 mm row rule for upright plugs; edge plugs are gripped from above and below past the edge, so that rule does not apply to them.
+
 ## D102 link: XT30(2+2) and JST GH replace the Mini-Fit (2026-12-06)
 
 Owner: "sure, switch to XT30 2+2 and JST GH."

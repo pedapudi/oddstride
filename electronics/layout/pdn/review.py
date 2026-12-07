@@ -166,7 +166,7 @@ def rules(c, b):
     # Edge items.
     def edge_of(r):
         x0, y0, x1, y1 = cy[r].bounds; return dict(W=x0, N=y0, E=W-x1, S=H-y1)
-    for r, e in [('J_BRAKE_DUMP', 'W'), ('J_LINK', 'E'), ('J_BAT_MID', None), ('J_ESTOP_SCREW', None), ('J_MASTER_PWR_SCREW', None),
+    for r, e in [('J_BRAKE_DUMP', 'W'), ('J_LINK', 'E'), ('J_BAT_MID', None), ('J_ESTOP', None), ('J_MASTER_PWR', None),
                  ('SW_ONBOARD_ARM', None), ('SW_ONBOARD_MASTER_PWR', None), ('LED_MASTER', None), ('LED_5V', None), ('J_CAN5V_OUT', None)]:
         if r == 'J_CAN5V_OUT' and r not in fps:
             continue
@@ -182,7 +182,7 @@ def rules(c, b):
             add(f'J_CAN5V_OUT: 10 mm hand space at {side} body face', not blocked, blocked)
     # Mounting holes: screw within 40 mm of each plug/terminal, 25 mm of none here.
     mounts = [xy(fps[f'H_MOUNT_{i}']) for i in range(1, 9)]
-    for r in ['J_BRAKE_DUMP', 'J_LINK', 'J_BAT_MID', 'J_ESTOP_SCREW', 'J_MASTER_PWR_SCREW', 'J_CAN5V_OUT']:
+    for r in ['J_BRAKE_DUMP', 'J_LINK', 'J_BAT_MID', 'J_ESTOP', 'J_MASTER_PWR', 'J_CAN5V_OUT']:
         if r == 'J_CAN5V_OUT' and r not in fps:
             continue
         dd = min(math.dist(xy(fps[r]), m) for m in mounts)

@@ -190,7 +190,7 @@ def route(c):
     drop('R_OFF_RESET.1', (85.15, 77.85))
     wire('MASTER_CONTACT', 2, 'SW_ONBOARD_MASTER_PWR.2', (54.3, 112.19),
          (54.91, 111.58), (58.91, 111.58), (59.19, 111.3), (60.20, 111.3), (61.35, 110.15),
-         (64.12, 110.15), 'J_MASTER_PWR_SCREW.2')
+         (64.12, 110.15), 'J_MASTER_PWR.2')   # the KF128 pad of that time; D104 moved the pad, see gh_signals.py
     c.via('MASTER_CONTACT', (60.20, 111.3))
     c.via('MASTER_CONTACT', (66.15, 104.3))
     wire('MASTER_CONTACT', 4, (60.2, 111.3), (60.2, 109.5), (62.45, 109.5),
