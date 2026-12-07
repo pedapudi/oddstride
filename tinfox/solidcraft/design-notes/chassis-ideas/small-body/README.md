@@ -99,8 +99,18 @@ drums.
 
 The neck is now a short broad brow (68 wide, 11 deep) whose top continues the roof, landing on a
 flat-backed collar. The dome front sits 126.5 ahead of the front hip axis, down from 134.5. The limit is
-the collar's lower rear edge against the front thigh at full forward swing: seat x 313.6 gives 5.43, at 5.25
-required. Raising the head buys little (z 46: 312.8; z 58: 308.9) and would rise above the roof. The
+the collar's rear edge against the front hip-pitch motors: seat x 313.6 gives 5.43, at 5.25 required.
+
+The owner asked whether the full-tuck roll limits would let the head come back. They would not (M,
+`rollprobe.py`, on the leg cloud the sweep uses). The full tuck is roll ±62 at hip 80,
+knee −150 (`../../../REPORT.md` harness tables; `scratch/rs06_fit/cloud_variant.py` uses −62). That is
+wider than the −45 to +60 already swept. The contact also happens at roll 0. The leg part nearest the
+collar is the hip-pitch motor, a body of radius about 47 about the hip axis. Its front reaches x 297 and
+its inner face sits at |y| 23 to 26 in every pose, standing included. The distance grows with roll either
+way: 6 at roll 0, 9 at −35, 11 at +35. No roll limit and no pitch limit moves the head back. Tucking the
+dome between the hip drums, as in the studio render, would need it in the 46 to 52 gap between the two
+motors, against an 87 collar and a 75 lidar base. The only ways back are a collar above the motors (seat
+about z 95, roughly 20 above the roof, which is a saddle) or a smaller sensor. Raising the head buys little (z 46: 312.8; z 58: 308.9) and would rise above the roof. The
 lidar's view is not the limit: its lowest ray (6° past its base plane, from the window centre) meets the
 ground at x 235.5, 20.8 behind the front toes (was 239.7). The camera is now the face of a nose lofted out of
 the belly under the front frame.
@@ -108,20 +118,47 @@ the belly under the front frame.
 ## Fans (`fans_study.py` → `fans.svg`, `fans.json`)
 
 Air needed (method of `../../scratch/cooling/REPORT.md`, flow from heat at a 10 K rise): 63.4 W of boards
-plus 5 W per fan gives 5.7 L/s with one fan, 6.1 with two, 6.5 with three (M from the stated heats). That
-report found a single 120 × 15 gives 5.5 L/s in its duct; a high-speed 120 × 25 should exceed the need
-(E, check the fan sheet).
+plus 5 W per fan gives 5.7 L/s with one fan, 6.1 with two, 6.5 with three (M from the stated heats).
 
+Where they fit (M, from the layout boxes and sections):
 - **Two 140 × 25: no home.** Inner width 134, inner height 121; a belly pod would widen the body and fails
   the sweep (0.2).
 - **Three 120 × 25: no home.** Only one fits on any face.
-- One 120 under the belly, centred: sweep 6.6, no wider, **33 deeper** (height 160). Air runs under the
-  face-down core, rises at both ends, crosses the boards and leaves by flank slots. Belly service gains a
-  fan cover.
-- One 120 on the roof: roof rises 13 to z 89, and it takes 120 of track and 144 cm² of the top.
-- One 120 standing in a flank: width 166 (194 with both) and it fails the sweep (1.4).
-- **Without a real cost: the present two 60 × 25 remain the largest that fit.** An 80 mm inlet beside the
-  logic sink may fit; not checked.
+- **One 120 under the belly, centred:** sweep 6.6, no wider, **33 deeper** (height 160). Air runs under the
+  face-down core, rises at both ends, crosses the boards and leaves by flank slots.
+- One 120 on the roof: roof rises 13 and takes 120 of track. One per flank: width 166, fails the sweep (1.4).
+- **80 × 25: no home without growing the body.** Above the 30-deep core layer an 80 needs z −15 to 65. Under
+  the logic board there is 62.9; on the flanks the shoulder corner and the track bosses (z 60.9 at
+  |y| 22 to 42) stop it at about 60. This holds even if PDN2 goes. The outer-half tubes take a 60, not an
+  80: an 80 square needs Ø113 and the tube is Ø93.
+- **60 × 25:** two fit (present slots).
+
+Airflow (E: linear fan curves from the makers' maximum flow and pressure; duct taken as the earlier
+cooling study's, 10.8 Pa at 5.06 L/s, so k = 0.42 Pa per (L/s)²):
+
+| Fans | Max flow, pressure | Operating point | Against 5.7 to 6.1 L/s |
+|---|---|---|---|
+| 2 × NF-A6x25 PWM, both blowing in (parallel) | 17.1 m³/h, 2.28 mmH2O each | 5.0 L/s, 10.6 Pa | short; 12.1 K rise at 5 W per fan, about 11 K at the fans' real draw (about 1 W each, E), against the logic board's 12.8 K allowance |
+| 2 × NF-A6x25, inlet and exhaust (series, as drawn) | same | 4.0 L/s | short |
+| 2 × NF-A8 PWM (2200 rpm), if there were room | 55.5 m³/h, 2.37 mmH2O | 6.6 (parallel), 7.5 (series) | enough |
+| 1 × NF-F12 industrialPPC-3000 PWM, belly | 186.7 m³/h, 7.63 mmH2O, 3.6 W | about 11.7 L/s at full speed | ample; can run slow |
+
+**Recommendation:** one NF-F12 industrialPPC-3000 in the belly pod, blowing in through the filter and
+exhausting by flank slots. It is the only option that meets the need with margin in this body. Its cost
+is 33 of depth. The two 60s are the fallback only if that depth is unacceptable. They must then both
+blow in, and their margin to the logic board's rating is about 5 %, below our 10 to 20 % rule.
+
+### If PDN2 merges into the core (not drawn)
+
+- The right-side bay, x −55 to 45 and |y| 25 to 66, from z −15 to 61 (0.31 L), becomes free, along with
+  PDN2's 47 of plug room.
+- The rear-corner conflict and the Jetson's block on PDN2 plug withdrawal both go.
+- A core 176 × 130 (x ±88, up to the breakouts) fits the same floor. It adds about as much board area as
+  PDN2 had (7,800 against 7,600 mm²).
+- The roof stays at 76; the logic board's tall fuse and the head still set it. The width stays 138.8,
+  set by the core.
+- The duct loses PDN2's fins as its right wall, so the tub wall takes that job.
+- It does not make room for an 80 mm fan.
 
 ## Open items
 
@@ -164,7 +201,7 @@ ledge, fans and filters, and the lid is a 20-deep cover that carries only the tr
 the split crosses both fan grilles, so the duct seals across a joint, and the logic board and PDN2 top
 need supports above the tub rim. Confidence: high that the shoulder beats the crown and keel and that the
 tube is last; low between keel and crown (the keel's flat faces against the crown's level split). The
-tube gives 1.6 L more space (room for 80 mm fans) at the cost of two more pieces, two long joints and 229 mm
+tube gives 1.6 L more space (room for 60 mm fans, not 80) at the cost of two more pieces, two long joints and 229 mm
 width.
 
 **Usable volume.** The three tray forms leave the same 2.02 L free; the bay ahead of the packs has 0.59 L.
