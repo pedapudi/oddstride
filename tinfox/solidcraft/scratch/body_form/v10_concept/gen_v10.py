@@ -411,10 +411,8 @@ else:
             [(1, 9.0), (2, R1), (3, R1), (4, 9.0)])
     extrude('NeckCapSk', 10.0, 'NoseCapFull', taper=-8.0)
     fillet('NoseCapFull', [(X_MNT + REV + 10.0, 0.0, ZT - 1.4)], 4.5, 'NeckCapR')
-    box('NoseCapSplit', X_MNT, X_MNT + 20.0, -90.0, 90.0, ZSK, ZSB)
-    cut('NoseCapFull', ['NoseCapSplit'])
-    extract('NoseCapLow', 'NoseCapFull', [(-100, 300, -100, 100, 0, ZSK + 0.01)], keep=True)
-    extract('Cowl', 'NoseCapFull', [(-100, 300, -100, 100, ZSB - 0.01, 200)], keep=False)
+    extract('NoseCapLow', 'NoseCapFull', [(100, 300, -100, 100, 0, ZSK)], keep=True)
+    extract('Cowl', 'NoseCapFull', [(100, 300, -100, 100, ZSB, 200)], keep=False)
 
 # ======================================= accurate Unitree 4D LiDAR L2 model (Item 4) + standalone l2_only.json ========
 def build_l2_cmds(target_list):
