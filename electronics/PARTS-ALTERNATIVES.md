@@ -11,23 +11,36 @@ Counts reflect the last read; the boards were being edited.
 
 ## Counts
 
-On these boards, 107 of the 171 part numbers are Extended. Four of the 107 are Preferred, which carries no fee. The earlier figure of 123 of 192 included the USB PD board.
+Counts are distinct LCSC numbers that JLC fits (`populate` 1), from each board's `parts.csv` on 2026-12-07. "Extended" includes Preferred parts, which are Extended in the catalogue but carry no fee. The charged count, in brackets, is what JLC bills at $3 per type per order.
 
-| Board | Extended now (charged) | After the replacements below |
+| Board | Before the 2026-12-07 fee pass | Now |
 |---|---|---|
-| pdn | 57 (54) | 53 (51) |
-| pdn2 | 31 (31) | 29 (29) |
-| logic | 30 (29) | 25 (24) |
+| pdn | 55 (52) | 47 (44) |
+| pdn2 | 29 (29) | 24 (24) |
+| logic | 28 (27) | 23 (22) |
 | breakout6 | 4 (4) | 4 (4) |
-| All four | 107 (103) | 96 (93) |
+| All four, distinct | 101 (97) | 88 (84) |
 
-Six changes were adopted while this was being written:
+The fee pass removed types in two ways:
+- **Hand fitting.** The owner solders through-hole parts with few joints, so JLC never loads their types. Each board lists them in its `HAND-FIT.md`, and their rows below are marked "User fitted, no JLC fee (HAND-FIT.md)".
+  - pdn: eight types, 34 joints.
+  - pdn2: four types, 20 joints.
+  - logic: four types, 17 joints.
+- **Merges into a type the board already uses, or into a Basic part.** On pdn, `R_CHOP_HYS` 10M Basic was tried and reverted; see its row.
+  - pdn2: the stop divider moves to 6.9k on the 28k type.
+  - logic: the supervisor CAN transceiver moves to TCAN1042HGV.
+
+Rows whose part no longer fits on any board are marked SUPERSEDED and have empty `refs`; they are kept for their alternatives.
+
+Three hand-fitted types on pdn and pdn2 are still loaded by JLC on breakout6: the 220 µF polymer, the XT30 2+2 and the fuse clip.
+
+Six changes were adopted while the first version of this file was being written:
 - BAW56 to 1N4148WS
 - LBSS84 to MMBT5401
 - TS5A3167 removed
 - film capacitor to Basic X5R
 - TPS56C215 to RT6243B
-- R_STOP_GND to C705720
+- R_STOP_GND to C705720, since superseded by the 28k type
 
 ## Replacements
 

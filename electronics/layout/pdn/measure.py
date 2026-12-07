@@ -133,17 +133,22 @@ def grow(t, d):
     return [(li, g.buffer(d)) for li, g in t]
 
 
+# Brake path current: 27.3 A into the 2.2 ohm resistor at 60 V, plus the D3 margin of 10 % (a fixed, well-known load)
+# = 30 A, the brake fuse rating (was 27.3 A here before 2026-12-07).
+BRAKE_A = 30.0
+
+
 def paths(b):
     q = lambda refs, nums: sum((pads_of(b, r, nums) for r in refs), [])
     QID = ['Q_ID_1', 'Q_ID_2']; QHS = ['Q_HS_1', 'Q_HS_2']
     brake_feed = [
-        ('VBUS_MOTOR', 27.3, 'Q_HS sources -> XF_BRAKE_1 (brake feed)', q(QHS, ['2']), pads_of(b, 'XF_BRAKE_1')),
+        ('VBUS_MOTOR', BRAKE_A, 'Q_HS sources -> XF_BRAKE_1 (brake feed)', q(QHS, ['2']), pads_of(b, 'XF_BRAKE_1')),
     ]
     if b.FindFootprintByReference('L_BRAKE_FEED'):
         brake_feed = [
-            ('VBUS_MOTOR', 27.3, 'Q_HS sources -> brake choke pad 1', q(QHS, ['2']),
+            ('VBUS_MOTOR', BRAKE_A, 'Q_HS sources -> brake choke pad 1', q(QHS, ['2']),
              pads_of(b, 'L_BRAKE_FEED', ['1'])),
-            ('BRAKE_FEED', 27.3, 'Brake choke pad 2 -> XF_BRAKE_1',
+            ('BRAKE_FEED', BRAKE_A, 'Brake choke pad 2 -> XF_BRAKE_1',
              pads_of(b, 'L_BRAKE_FEED', ['2']), pads_of(b, 'XF_BRAKE_1')),
         ]
     return [
@@ -153,11 +158,11 @@ def paths(b):
         ('VBUS_MOTOR', 60, 'Q_HS sources -> P_OUT_PLUS', q(QHS, ['2']), pads_of(b, 'P_OUT_PLUS')),
         ('PWR_GND', 60, 'P_OUT_MINUS + _2 -> P_BAT_MINUS', pads_of(b, 'P_OUT_MINUS') + pads_of(b, 'P_OUT_MINUS_2'), pads_of(b, 'P_BAT_MINUS')),
         *brake_feed,
-        ('BRAKE_POS', 27.3, 'XF_BRAKE_2 -> J_BRAKE_DUMP.1', pads_of(b, 'XF_BRAKE_2'), pads_of(b, 'J_BRAKE_DUMP', ['1'])),
-        ('BRAKE_DRAIN', 27.3, 'J_BRAKE_DUMP.2 -> Q_CHOP tab', pads_of(b, 'J_BRAKE_DUMP', ['2']), pads_of(b, 'Q_CHOP', ['3'])),
-        ('BRAKE_POS', 27.3, 'D_BRAKE_FREEWHEEL tab -> J_BRAKE_DUMP.1', pads_of(b, 'D_BRAKE_FREEWHEEL', ['2']), pads_of(b, 'J_BRAKE_DUMP', ['1'])),
-        ('BRAKE_DRAIN', 27.3, 'J_BRAKE_DUMP.2 -> D_BRAKE_FREEWHEEL anodes', pads_of(b, 'J_BRAKE_DUMP', ['2']), pads_of(b, 'D_BRAKE_FREEWHEEL', ['1', '3'])),
-        ('PWR_GND', 27.3, 'Q_CHOP source -> P_OUT_MINUS (brake return)', pads_of(b, 'Q_CHOP', ['2']), pads_of(b, 'P_OUT_MINUS') + pads_of(b, 'P_OUT_MINUS_2')),
+        ('BRAKE_POS', BRAKE_A, 'XF_BRAKE_2 -> J_BRAKE_DUMP.1', pads_of(b, 'XF_BRAKE_2'), pads_of(b, 'J_BRAKE_DUMP', ['1'])),
+        ('BRAKE_DRAIN', BRAKE_A, 'J_BRAKE_DUMP.2 -> Q_CHOP tab', pads_of(b, 'J_BRAKE_DUMP', ['2']), pads_of(b, 'Q_CHOP', ['3'])),
+        ('BRAKE_POS', BRAKE_A, 'D_BRAKE_FREEWHEEL tab -> J_BRAKE_DUMP.1', pads_of(b, 'D_BRAKE_FREEWHEEL', ['2']), pads_of(b, 'J_BRAKE_DUMP', ['1'])),
+        ('BRAKE_DRAIN', BRAKE_A, 'J_BRAKE_DUMP.2 -> D_BRAKE_FREEWHEEL anodes', pads_of(b, 'J_BRAKE_DUMP', ['2']), pads_of(b, 'D_BRAKE_FREEWHEEL', ['1', '3'])),
+        ('PWR_GND', BRAKE_A, 'Q_CHOP source -> P_OUT_MINUS (brake return)', pads_of(b, 'Q_CHOP', ['2']), pads_of(b, 'P_OUT_MINUS') + pads_of(b, 'P_OUT_MINUS_2')),
         ('VBAT_PROT', 30, 'R_SHUNT pad 1 -> XF_AUX_1 (link feed)', pads_of(b, 'R_SHUNT', ['1']), pads_of(b, 'XF_AUX_1')),
         ('VBAT_AUX', 30, 'XF_AUX_2 -> J_LINK_PWR VBAT_AUX pin', pads_of(b, 'XF_AUX_2'), pads_of(b, 'J_LINK_PWR', ['1'])),
         *precharge_paths(b),

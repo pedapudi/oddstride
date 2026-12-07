@@ -2,6 +2,75 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Fewer JLC loading fees (2026-12-07)
+
+Owner: "The extended parts loading fees dominate the costs. This is untenable." and "I can't hand solder most SMD parts." JLC charges $3 for each Extended type per order. The charged Extended types fall from 52 to 44, or $156 to $132 per order. `layout/pdn/hand_fit.py` makes the change: `--sources` edits `parts.csv`, a plain run builds and checks the board in `tools/out/pdn/handfit-work/`, and `--adopt` copies it into place. The previous sources, board, checks and images are in `superseded/before-jlc-fees/`.
+
+- **Hand-fitted through-hole parts: eight types and 34 joints.** These 13 parts have `populate` 0, DNP and exclude-from-position. [HAND-FIT.md](HAND-FIT.md) lists them for the LCSC cart:
+  - `C_PROT_BULK` (C54915544) and `C_PROT_DAMP` (C383057);
+  - `C_VBUS_BULK_1` and `_2` (C49233039);
+  - `R_PCH_CS` (C1366639);
+  - both SK12D07 switches (C431547);
+  - `J_LINK_PWR` (C19268030);
+  - the four T508 fuse clips (C41355742);
+  - `J_BRAKE_DUMP` (C475106).
+
+  Only the eleven 22 µF polymer capacitors remain as through-hole parts at JLC. A new `hand_fit.py` beside `verify.py` reads each board's HAND-FIT.md. `verify.py`, `sim.py` and `cross_check.py` count the listed parts as fitted. `verify.py` checks that the parts left out are exactly those listed and are all through-hole. This also cleared the D81 and F4 failures that PDN2's hand-fitted `C_BUCK_IN` had caused.
+- **Pad connections.** These pads now have 0.6 mm spokes and a 0.5 mm gap, so an ordinary iron can heat them:
+  - `C_PROT_BULK`, `C_PROT_DAMP` and `R_PCH_CS`;
+  - the switches' ground pins.
+
+  Each keeps 2.4 mm equivalent of copper or more against at most 0.63 mm needed (`tools/out/pdn/hand-fit-pads.json`). The slide-switch ground pins may resolve one inner spoke: they carry signal current only, and a DRU rule allows it.
+
+  The 30 A pads stay solid: the brake terminal, the clips and the link plug. Their spokes would need 10.7 mm of 2 oz copper, and a relieved trial cut the brake and link paths below that. HAND-FIT.md gives the iron and preheat advice for them.
+
+  Three same-net vias inside the relieved pads joined nothing else once the gap opened, so they were removed: two in `R_PCH_CS` and one in `C_PROT_DAMP`.
+- **Brake path at 30 A.** `measure.py` now measures the brake rows at 30 A: 27.3 A at 60 V into 2.2 Ω, plus the D3 10 %. The required width is 10.73 mm of 2 oz equivalent. Before and after:
+
+  | Path | Before | After |
+  |---|---|---|
+  | Fuse to terminal | 10.2 mm | 11.2 mm |
+  | Terminal to `Q_CHOP` | 9.8 mm | 13.2 mm |
+  | Choke to fuse | 10.6 mm | 11.4 mm |
+  | Link feed, `XF_AUX_2` to `J_LINK_PWR` | 8.1 mm | 11.9 mm |
+  | 60 A return | 28.0 mm | 28.0 mm |
+
+  The 60 A return keeps 28.0 mm against 28.0 mm needed. It has two equal 28.0 mm cuts, and one runs through the clip column at x 51–53, using the brake corner's B.Cu and In4 ground. Each copper change was chosen to leave that cut whole:
+  - A `BRAKE_POS` strip on In4 runs from `XF_BRAKE_2` pad 1 to the via cluster at x 23–28 (y 7–10).
+  - The `BRAKE_POS` via at (52.95, 10.55) in the clip column was removed. `XF_BRAKE_2` pad 2 joins the same layers.
+  - `BRAKE_DRAIN`'s B.Cu strip now meets the `Q_CHOP` field over 6 mm instead of 1.7 mm.
+  - Three `PWR_GND` stitch vias inside the brake feed neck, at (61–62, 13–14), were removed.
+  - The `PWR_GND` via at (112.95, 96.95) in the `VBAT_AUX` link pour was removed.
+
+  Rejected options, each measured:
+  - BRAKE_POS on B.Cu across the brake corner left the return at 21.0–23.5 mm.
+  - An In4 bay up to the board edge left it at 27.1 mm.
+  - Narrowing `H_MOUNT_6`'s 4.6 mm keep-out was not tried, because that keep-out is a placement rule.
+
+  No part or track moved.
+- **Merges rejected, with the evidence in `PARTS-ALTERNATIVES.csv`:**
+  - **`R_CHOP_HYS` 6.2 MΩ to 10 MΩ Basic (C7250): tried, then reverted.** It passed every check, but it saved only $3 per order, about $0.60 per robot at 5 sets. The costs:
+    - the worst-case fixed brake level became 59.11–59.86 V against the 59.10 V limit, so the margin fell from 0.04 V to 0.01 V (an earlier review rejected the same swap for this);
+    - the hysteresis fell to 0.16 V, so the chopper switched at up to 22 kHz and the hottest case rose from 5.6 W to 8.6 W.
+
+    The 6.2 MΩ part stays, with `FIXHI` 59.90. The 5.1 MΩ Preferred part fails the 30 V tracking check.
+  - **2N7002DW to two 2N7002:** no room for two SOT-23 sites without re-placing.
+  - **0.1 % resistors:** at 1 %, `R_CB_T2` 8.87k spreads the brake level outside 59.10–59.95 V, and `R_OV_BOT` puts the OV cutoff at 62.33 V against 62.0 V.
+  - **CRGP 10 Ω:** the Basic 0603 derates to 55 mW at 108 °C against about 46 mW, and it has no pulse curve.
+  - **39 Ω:** with 33 Ω the SOA margin is about 0.98.
+  - **1k 2512 on the 6.8k type:** the precharge ramp limit fails.
+  - **47 MΩ:** Basic stops at 10 MΩ, and the stalled cutoff is already 9.91 ms against 10 ms.
+  - **Capacitors:** none of the Basic choices meets the requirement.
+    - 820 pF C0G: Basic has no C0G at this value.
+    - 47 µF X7R: no Basic part meets the 125 °C rating that D42 requires.
+    - 10 µF: the Basic part falls below the 7.2 µF floor.
+- **Checks:**
+  - DRC with schematic parity: 0 errors, 0 unconnected, 0 parity, 19 warnings (19 before).
+  - `verify.py`: 0 not met, 49 open; the same results as before apart from the new hand-fit check.
+  - `cross_check.py` and `sim.py` pass.
+  - `measure.py`: all 16 rows pass.
+- **Images:** new `top.png`, `bottom.png` and `assembly.png`, plus `render3d_top.png` and `render3d_bottom.png` with the hand-fitted parts shown fitted.
+
 ## Parts alternatives applied (2026-12-07)
 
 From `electronics/PARTS-ALTERNATIVES.csv`. Board script `layout/pdn/alternatives.py`; sources and board before the change in `superseded/before-alternatives/`.

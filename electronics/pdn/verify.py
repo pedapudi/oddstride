@@ -13,7 +13,9 @@ from soft_power import (ACTUATOR_IDLE_A, C_MAX, TIMER_C_F, TIMER_CURRENT_A, V_MA
                         ramp_duration, regulated_current, stalled_cutoff_s, tracking_bias)
 from pisi_ratings import (TIMER_CAP_RATIO, TIMER_HOT_INSULATION_OHM, TIMER_RES_TOL,
                           gate_parallel, timer_bounds, timer_seconds)
+from hand_fit import listed as hand_listed, fitted
 HERE=os.path.dirname(os.path.abspath(__file__))
+HAND=hand_listed(HERE); HAND2=hand_listed(f'{HERE}/../pdn2')   # parts the owner solders (HAND-FIT.md): populate 0, but on the board
 rd=lambda f:list(csv.DictReader(open(f'{HERE}/{f}')))
 BRK=f'{HERE}/breakout'; rdb=lambda f:list(csv.DictReader(open(f'{BRK}/{f}'))) if os.path.exists(f'{BRK}/{f}') else []
 CP_,CN_=rd('parts.csv'),rd('netlist.csv'); BP_,BN_=rdb('parts.csv'),rdb('netlist.csv')   # D49: board 1 is the core plus the breakout; most checks see both
@@ -45,12 +47,14 @@ def lohi(f,*rs):
     v=[f(*[r*(1+s*TOL) for r,s in zip(rs,sg)]) for sg in itertools.product((-1,1),repeat=len(rs))]
     return min(v),max(v)
 # ---------- 1 structure
+THT_REFS=set()
 ref_pads={}
 for n in nets: ref_pads.setdefault(n['ref'],{})[n['pad']]=n['net']
 for p in parts:
     lib,nm=p['footprint'].split(':'); d=f'{HERE}/lib.pretty' if lib=='board' else f'/usr/share/kicad/footprints/{lib}.pretty'
     f=pcbnew.FootprintLoad(d,nm)
     if not f: flag('footprint',False,p['ref']+' '+p['footprint']); continue
+    if f.GetAttributes()&pcbnew.FP_THROUGH_HOLE: THT_REFS.add(p['ref'])
     real={q.GetNumber() for q in f.Pads()}   # '' = unplated holes or nothing else
     bad_un=[1 for q in f.Pads() if not q.GetNumber() and q.GetAttribute()!=pcbnew.PAD_ATTRIB_NPTH]
     if bad_un: flag('unnumbered pad that is not a hole',False,p['ref'])
@@ -60,6 +64,9 @@ dup=[k for k,v in Counter((n['ref'],n['pad']) for n in nets).items() if v>1]
 flag('each pad listed exactly once',not dup,f'{len(parts)} parts, {len(nets)} pads {dup}')
 flag('no netlist row for an unknown part',not(set(ref_pads)-set(P)))
 flag('no duplicate refs',len(P)==len(parts))
+_left=sorted(r for r,p in P.items() if p['lcsc'] and p['populate']!='1' and r in {q['ref'] for q in CP_})
+flag('Hand fit (2026-12-07): every core part with a part number that JLC does not fit is through-hole and listed in HAND-FIT.md, and every listed part is left to the owner (owner: "I can\'t hand solder most SMD parts")',
+     _left==sorted(HAND) and all(r in THT_REFS for r in HAND),str(_left))
 cnt=Counter(n['net'] for n in nets if n['net'])
 single=[k for k,v in cnt.items() if v==1 ]
 flag('no single-pin nets',not single,str(single))
@@ -563,13 +570,13 @@ def input_capacitance(ref):
 
 link_caps = sum(input_capacitance(ref) for ref, part in power_parts.items()
                 if (ref=='C_BUCK_HOT' or re.fullmatch(r'C_BUCK_HF_\d+',ref))
-                and part['populate']=='1'
+                and fitted(part,HAND2)
                 and pdn2_supply_pins.get(ref)=={'1':'VBAT_AUX','2':pdn2_aux_return})
 link_has_damping = (
     pdn2_supply_pins.get('C_BUCK_IN')=={'1':'VBAT_AUX','2':'BUCK_DAMP_LOW'}
     and pdn2_supply_pins.get('R_BUCK_DAMP_1')=={'1':'BUCK_DAMP_LOW','2':'BUCK_DAMP_A'}
     and pdn2_supply_pins.get('R_BUCK_DAMP_2')=={'1':'BUCK_DAMP_A','2':pdn2_aux_return}
-    and all(power_parts[ref]['populate']=='1'
+    and all(fitted(power_parts[ref],HAND2)
             for ref in ('C_BUCK_IN','R_BUCK_DAMP_1','R_BUCK_DAMP_2')))
 flag('F4: the computer link has the fitted ceramic bypass and damped polymer input',
      link_caps>0 and link_has_damping)
@@ -579,7 +586,7 @@ link_damping = sum(float(power_parts[ref]['value'].split('ohm')[0])*.99
 
 # C_PROT_DAMP: electrolytic damper on VBAT_AUX behind F_AUX. ESR 0.05 ohm (hot) to 0.15 ohm (20 C, 10 to 100 kHz;
 # the RE sheet gives 0.11 ohm max at 100 kHz), about 0.45 ohm at -25 C (estimate, 3x); capacitance -20 % to +20 %.
-DAMP_C=C('C_PROT_DAMP') if P.get('C_PROT_DAMP',{}).get('populate')=='1' else 0.
+DAMP_C=C('C_PROT_DAMP') if 'C_PROT_DAMP' in P and fitted(P['C_PROT_DAMP'],HAND) else 0.
 DAMP_WARM=(.05,.15); DAMP_COLD=.45
 def plug_in(esr,vbr,R_=.031,L_=1.5e-6,rt=.447/2,link_c=0.,link_l=0.,link_esr=.03,dc=0.,desr=.15):
     """Core clamp at battery insertion, including the optional damped link and the damper (dc, desr; 4 mohm and 10 nH of fuse,

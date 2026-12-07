@@ -3,10 +3,11 @@
 import csv,os,re,sys
 H=os.path.dirname(os.path.abspath(__file__)); A,B=(sys.argv[1:3]+[H,os.path.join(H,'..','pdn2')])[:2] if len(sys.argv)>2 else (H,os.path.join(H,'..','pdn2'))
 rd=lambda d,f:list(csv.DictReader(open(os.path.join(d,f))))
+sys.path.insert(0,H); from hand_fit import listed as hand_listed, fitted   # parts the owner solders (HAND-FIT.md) count as fitted
 bad=0
 def flag(n,c,d=''):
     global bad; bad+=not c; print(('ok  ' if c else 'FAIL'),n,d)
-PA,PB=({p['ref']:p for p in rd(d,'parts.csv')} for d in (A,B)); NA,NB=({(n['ref'],n['pad']):n['net'] for n in rd(d,'netlist.csv')} for d in (A,B))
+PA,PB=({p['ref']:p for p in rd(d,'parts.csv')} for d in (A,B)); HAND_B=hand_listed(B); NA,NB=({(n['ref'],n['pad']):n['net'] for n in rd(d,'netlist.csv')} for d in (A,B))
 # D102 link: XT30(2+2) J_LINK_PWR (keys P1-P4) and JST GH 5 J_LINK_SIG (keys S1-S5), the same parts on both boards.
 link=lambda N:{**{'P'+p:n for (r,p),n in N.items() if r=='J_LINK_PWR' and p},**{'S'+p:n for (r,p),n in N.items() if r=='J_LINK_SIG' and p and p!='MP'}}
 la,lb=link(NA),link(NB)
@@ -41,7 +42,7 @@ flag('D91: AUX_EN reaches only the link receiver on the computer board',
 # The input ceramics bypass the battery directly. The polymer reservoir
 # returns through two damping resistors in series.
 ceramics = {ref for ref, part in PB.items()
-            if re.fullmatch(r'C_BUCK_HF_\d+', ref) and part['populate'] == '1'}
+            if re.fullmatch(r'C_BUCK_HF_\d+', ref) and fitted(part, HAND_B)}
 input_caps = ceramics | {'C_BUCK_HOT'}
 battery_loads = ({('J_LINK_PWR', '1')}
                  | {(ref, '1') for ref in input_caps}
@@ -54,7 +55,7 @@ flag('D81: battery input reaches the buck, input bypass, voltage sense and clamp
      and NB.get(('C_BUCK_IN', '2')) == NB.get(('R_BUCK_DAMP_1', '1')) == 'BUCK_DAMP_LOW'
      and NB.get(('R_BUCK_DAMP_1', '2')) == NB.get(('R_BUCK_DAMP_2', '1')) == 'BUCK_DAMP_A'
      and NB.get(('R_BUCK_DAMP_2', '2')) == 'GND'
-     and all(PB.get(ref, {}).get('populate') == '1'
+     and all(ref in PB and fitted(PB[ref], HAND_B)
              for ref in ('C_BUCK_HOT', 'C_BUCK_IN', 'R_BUCK_DAMP_1', 'R_BUCK_DAMP_2'))
      and all(NB.get(('Q_BUCK_HS', pin)) == 'BUCK_SW' for pin in ('1', '2', '3'))
      and NB.get(('D_RAW_CLAMP', '1')) == NB.get(('D_RAW_CLAMP', '3')) == 'BUCK_RAW'

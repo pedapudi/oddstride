@@ -14,8 +14,10 @@ from soft_power import (ACTUATOR_IDLE_A, FAILED_FET_TRANSIENT_S, TIMER_C_F, TIME
 from soft_power_round2 import START_DELAY_S
 import distributed_ripple as d88
 from distributed_brake import circuit as brake_circuit
+from hand_fit import listed as hand_listed, fitted
 HERE=os.path.dirname(os.path.abspath(__file__))
 P={p['ref']:p for p in csv.DictReader(open(f'{HERE}/parts.csv'))}
+HAND=hand_listed(HERE)   # parts the owner solders (HAND-FIT.md): populate 0, but on the board
 _BK=f'{HERE}/breakout/parts.csv'; CB_=660e-6+((220e-6*sum(p['ref']=='C_BRK_BULK' for p in csv.DictReader(open(_BK))) if os.path.exists(_BK) else 0.))   # core 3 x 220 uF; D54: the breakout's far-end 220 uF also charges at start
 D88_FITTED = 'L_BRAKE_FEED' in P
 if D88_FITTED:
@@ -73,7 +75,7 @@ MOS="VDMOS(nchan Vto=3.0 Kp=150 Rd=0.27m Rs=0.133m Cgdmin=0.24n Cgdmax=6n Cgs=36
 # Its lowest capacitance and the cold ESR are the least damping: -20 % and 0.45 ohm at -25 C (0.11 ohm max at 20 C,
 # 100 kHz by the Aishi RE sheet; about 3x when cold, an estimate). The diode model DX is D_VBUS_NEG, MBRB30150CT: Is is
 # 9x lower than for the MBRB30100CT fitted before, so the forward drop is 60 mV higher (0.93 V against 0.87 V at 15 A).
-CE_DAMP = .8*val('C_PROT_DAMP') if P.get('C_PROT_DAMP',{}).get('populate')=='1' else 1e-12
+CE_DAMP = .8*val('C_PROT_DAMP') if 'C_PROT_DAMP' in P and fitted(P['C_PROT_DAMP'],HAND) else 1e-12
 RE_DAMP = .45+.004
 def power(vb,Rb,Lb,evt,rl_on,t_stop,trip=None,tstep='20n',cbus=CB_,vbus0=None,start_on=True,hold=0,esr=.01,ecb=.03,esl=0,lsh=100e-9,i0=0,tsh='20u'):
     """evt: 'short' puts rl_on ohm across the rail at 20 us. trip=(time the gate is pulled)"""
@@ -149,7 +151,7 @@ with open(f'{HERE}/breakout6/parts.csv') as breakout_file:
                          if p['ref'] == 'C_BRK_BULK' and p['populate'] == '1')
 motor_cap = 4e-3
 board_bulk = sum(val(r) for r, p in P.items()
-                 if r.startswith('C_VBUS_BULK_') and p['populate'] == '1')
+                 if r.startswith('C_VBUS_BULK_') and fitted(p, HAND))
 breakout_cap = float(re.match(r'([\d.]+)uF', breakout_bulk['value'])[1])*1e-6
 board_cap_max = 1.2*(board_bulk + 2*breakout_cap)
 if D88_FITTED:
@@ -264,7 +266,7 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
     for r,p in P.items():
         c=NL.get(r,{}); u=[nm(c.get(str(a),'')) for a in range(1,9)]
         use=p['subsystem']=='SEQ' and r not in('C_CMP_MID','C_CMP_A') or r in ('R_DONE_T','R_DONE_B','R_DONE_PU','Q_DONE_SNS','R_SOFT_DISARM_PU','Q_SOFT_DISARM') or r in aux_control or r in master_feed or (button is not None and ('_OFF_' in r or '_BTN_' in r))
-        if not use or p['populate']!='1': continue
+        if not use or not fitted(p,HAND): continue
         if r[0]=='R': L.append(f'{r} {u[0]} {u[1]} {val(r)*(k if r=="R_CW_DIS" else 1)}')   # k also scales C_WIN; kd scales C_WIN alone
         elif r[0]=='C' and r!='C_CMP_MID' and r!='C_CMP_A': L.append(f'{r} {u[0]} {u[1]} {val(r)*(k*kd if r=="C_WIN" else 1)}'+(f' IC={vcw0}' if r=='C_WIN' else ''))
         elif r in('D_SET','D_CLR','D_AUX_OFF'): L.append(f'{r} {u[1]} {u[0]} D4')

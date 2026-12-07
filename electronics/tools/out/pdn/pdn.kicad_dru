@@ -213,3 +213,6 @@
 (rule "class WIN" (condition "A.NetName == 'WIN'")
           (constraint track_width (min 0.2mm)) (constraint clearance (min 0.2mm)))
 (rule "pour 58.8 V spacing" (condition "A.Type == 'Zone' && A.Net != B.Net") (constraint clearance (min 0.5mm)))
+(rule "hand-fit slide switch ground pins: one inner spoke carries their signal current"
+  (condition "A.memberOfFootprint('SW_ONBOARD_*') || B.memberOfFootprint('SW_ONBOARD_*')")
+  (constraint min_resolved_spokes 1))
