@@ -25,6 +25,27 @@ bearing for a crossed-roller bearing. Keep the previous crossed-roller layout
 as a reference; access to that part in the future does not justify retaining it
 as a dependency in the current design.
 
+## Engineering from fundamentals
+
+Solve problems from their underlying structure. Do not brute-force a result.
+
+- Start from the requirements, constraints, interfaces and the governing principles of the domain. In mechanical and electrical design those are geometry, physics, loads and manufacturing. In software they are the data model, invariants, algorithms and abstractions. Derive the solution from them so that every decision has a reason you can state.
+- Do not reproduce a target by fitting, sampling, exhaustive search or retrying until it matches. Examples: point tables fitted to a reference, optimisers tuned to reference outputs, special cases added until tests pass, settings swept until a number appears. Use references and tests to check a result, not to generate it.
+- Prefer the smallest construction that expresses the intent: a few named parameters, a clear model, simple composable parts. When a solution keeps growing, stop and find the structure it is missing.
+- Brief delegated agents with the method and the reasoning, not only targets they can game.
+
+## Requirements and limits
+
+Every requirement states its value, its source and its scope. Hard requirements come from physics, electrical or manufacturing limits, safety, a maker's datasheet, or the owner's own words. Our heuristics, working assumptions and rules of thumb are soft. A requirement with no source is soft.
+
+- Set each limit where the physics fails, and record its basis. Do not set it at what the current design happens to need. Lead lengths, spacings and margins are design outputs unless a real requirement binds them.
+- A provisional value stays labelled provisional in every brief, decision and check that copies it. Do not promote a working assumption to a requirement.
+- Apply a requirement only within the scope its source gives. For example, a rule for frequently serviced items does not cover every plug.
+- Add margin once, at the end, against a named failure mode. Do not stack margins on inputs, such as ambient temperature, current basis or clearances.
+- Do not cap the robot's capability to make a part or a rule pass. That includes actuator current, power offers and joint range.
+- When a rule blocks the design, trace it to its source before designing around it. Relax a soft rule and report which rule, by how much and why. Re-derive a hard bound once from its failure mechanism. Escalate only when hard requirements or the owner's words conflict.
+- When the owner withdraws or amends a rule, update every copy of it in the same pass. Copies live in rules files, briefs, notes and decision rows.
+
 ## Keep robot modeling central
 
 Prioritize successfully modeling buildable robots. Do not add process layers,
