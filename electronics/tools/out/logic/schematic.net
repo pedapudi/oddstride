@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <export version="E">
   <design>
-    <source>logic.kicad_sch</source>
-    <date>2026-12-05T23:50:03-0800</date>
+    <source>/home/sunil/git/oddstride/electronics/logic.kicad_sch</source>
+    <date>2026-12-06T21:37:07-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -527,33 +527,33 @@
       <sheetpath names="/12 V input, Orin output and wire taps/" tstamps="/7696cdd6-02a8-585b-ad6f-a39f1ffe834b/"/>
       <tstamps>218e3d84-06f0-5042-8ee3-cee61cfc2190</tstamps>
     </comp>
-    <comp ref="J_ORIN_12V_XT60">
-      <value>XT60PW-F right angle</value>
-      <footprint>board:XT60PW-F</footprint>
+    <comp ref="J_ORIN_12V">
+      <value>XT30PW-F 12 V computer output, right angle</value>
+      <footprint>board:XT30PW-F</footprint>
       <fields>
-        <field name="Footprint">board:XT60PW-F</field>
+        <field name="Footprint">board:XT30PW-F</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="" part="Part_J_ORIN_12V_XT60" description=""/>
+      <libsource lib="" part="Part_J_ORIN_12V" description=""/>
       <property name="Sheetname" value="12 V input, Orin output and wire taps"/>
       <property name="Sheetfile" value="sheet_1.kicad_sch"/>
       <sheetpath names="/12 V input, Orin output and wire taps/" tstamps="/7696cdd6-02a8-585b-ad6f-a39f1ffe834b/"/>
-      <tstamps>b76833ac-d6b3-5475-b131-b314ada6b6eb</tstamps>
+      <tstamps>1a02d5db-c373-5d20-97d9-5e0d0ce5d495</tstamps>
     </comp>
-    <comp ref="J_UMBILICAL_LOGIC_XT60">
-      <value>XT60PW-M right angle</value>
-      <footprint>board:XT60PW-M</footprint>
+    <comp ref="J_UMBILICAL_LOGIC">
+      <value>XT30PW-M 12 V input, right angle</value>
+      <footprint>board:XT30PW-M</footprint>
       <fields>
-        <field name="Footprint">board:XT60PW-M</field>
+        <field name="Footprint">board:XT30PW-M</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="" part="Part_J_UMBILICAL_LOGIC_XT60" description=""/>
+      <libsource lib="" part="Part_J_UMBILICAL_LOGIC" description=""/>
       <property name="Sheetname" value="12 V input, Orin output and wire taps"/>
       <property name="Sheetfile" value="sheet_1.kicad_sch"/>
       <sheetpath names="/12 V input, Orin output and wire taps/" tstamps="/7696cdd6-02a8-585b-ad6f-a39f1ffe834b/"/>
-      <tstamps>2df5c04e-3150-5749-881c-d31bc9ebdb0d</tstamps>
+      <tstamps>ce394d82-7935-51b4-8562-75441ab32a30</tstamps>
     </comp>
     <comp ref="LED_BI_PWR_12V_5V">
       <value>red/green LED</value>
@@ -6056,11 +6056,11 @@
         <pin num="MP" name="MP" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_J_ORIN_12V_XT60">
+    <libpart lib="" part="Part_J_ORIN_12V">
       <fields>
-        <field name="Reference">J_ORIN_12V_XT60</field>
-        <field name="Value">XT60PW-F right angle</field>
-        <field name="Footprint">board:XT60PW-F</field>
+        <field name="Reference">J_ORIN_12V</field>
+        <field name="Value">XT30PW-F 12 V computer output, right angle</field>
+        <field name="Footprint">board:XT30PW-F</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -6210,11 +6210,11 @@
         <pin num="6" name="NRST" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_J_UMBILICAL_LOGIC_XT60">
+    <libpart lib="" part="Part_J_UMBILICAL_LOGIC">
       <fields>
-        <field name="Reference">J_UMBILICAL_LOGIC_XT60</field>
-        <field name="Value">XT60PW-M right angle</field>
-        <field name="Footprint">board:XT60PW-M</field>
+        <field name="Reference">J_UMBILICAL_LOGIC</field>
+        <field name="Value">XT30PW-M 12 V input, right angle</field>
+        <field name="Footprint">board:XT30PW-M</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -8974,7 +8974,7 @@
       <node ref="C_BUCK5_B2_IN4" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_BUCK5_B2_IN_HF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_BUCK5_B2_IN_HF2" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="J_UMBILICAL_LOGIC_XT60" pin="1" pinfunction="POS" pintype="passive"/>
+      <node ref="J_UMBILICAL_LOGIC" pin="1" pinfunction="POS" pintype="passive"/>
       <node ref="R_LED_LOGIC_12V" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP_12V_LOGIC" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP_TAP_12V" pin="1" pinfunction="WIRE" pintype="passive"/>
@@ -8995,7 +8995,7 @@
     <net code="7" name="+12V_ORIN_OUT" class="Default">
       <node ref="C_ORIN_OUT" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="D_ORIN_OUT" pin="1" pinfunction="K" pintype="passive"/>
-      <node ref="J_ORIN_12V_XT60" pin="1" pinfunction="POS" pintype="passive"/>
+      <node ref="J_ORIN_12V" pin="1" pinfunction="POS" pintype="passive"/>
       <node ref="U_EFUSE_ORIN" pin="6" pinfunction="OUT" pintype="passive"/>
     </net>
     <net code="8" name="BUCK5_B1_BOOT" class="Default">
@@ -9342,13 +9342,13 @@
       <node ref="J_LIPO_UPS_BACKUP" pin="MP" pinfunction="MP" pintype="passive"/>
       <node ref="J_LOGIC_OLED_I2C" pin="1" pinfunction="GND" pintype="passive"/>
       <node ref="J_LOGIC_OLED_I2C" pin="MP" pinfunction="MP" pintype="passive"/>
-      <node ref="J_ORIN_12V_XT60" pin="2" pinfunction="NEG" pintype="passive"/>
+      <node ref="J_ORIN_12V" pin="2" pinfunction="NEG" pintype="passive"/>
       <node ref="J_QWIIC_SUP_PDN" pin="1" pinfunction="GND" pintype="passive"/>
       <node ref="J_QWIIC_SUP_PDN" pin="MP" pinfunction="MP" pintype="passive"/>
       <node ref="J_SBC_GPIO_5V" pin="3" pinfunction="GND" pintype="passive"/>
       <node ref="J_SBC_GPIO_5V" pin="4" pinfunction="GND" pintype="passive"/>
       <node ref="J_SUP_RGB_GPIO" pin="2" pinfunction="GND" pintype="passive"/>
-      <node ref="J_UMBILICAL_LOGIC_XT60" pin="2" pinfunction="NEG" pintype="passive"/>
+      <node ref="J_UMBILICAL_LOGIC" pin="2" pinfunction="NEG" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_1" pin="A1" pinfunction="GND" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_1" pin="A12" pinfunction="GND" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_1" pin="B1" pinfunction="GND" pintype="passive"/>
@@ -10128,8 +10128,8 @@
     <net code="207" name="unconnected-(J_EXP_A_4-NC-Pad7)" class="Default">
       <node ref="J_EXP_A_4" pin="7" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="208" name="unconnected-(J_ORIN_12V_XT60-mechanical-PadMP)" class="Default">
-      <node ref="J_ORIN_12V_XT60" pin="MP" pinfunction="mechanical" pintype="no_connect"/>
+    <net code="208" name="unconnected-(J_ORIN_12V-mechanical-PadMP)" class="Default">
+      <node ref="J_ORIN_12V" pin="MP" pinfunction="mechanical" pintype="no_connect"/>
     </net>
     <net code="209" name="unconnected-(J_SBC_GPIO_5V-NC-Pad1)" class="Default">
       <node ref="J_SBC_GPIO_5V" pin="1" pinfunction="NC" pintype="no_connect"/>
@@ -10140,8 +10140,8 @@
     <net code="211" name="unconnected-(J_SBC_GPIO_5V-NC-Pad6)" class="Default">
       <node ref="J_SBC_GPIO_5V" pin="6" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="212" name="unconnected-(J_UMBILICAL_LOGIC_XT60-mechanical-PadMP)" class="Default">
-      <node ref="J_UMBILICAL_LOGIC_XT60" pin="MP" pinfunction="mechanical" pintype="no_connect"/>
+    <net code="212" name="unconnected-(J_UMBILICAL_LOGIC-mechanical-PadMP)" class="Default">
+      <node ref="J_UMBILICAL_LOGIC" pin="MP" pinfunction="mechanical" pintype="no_connect"/>
     </net>
     <net code="213" name="unconnected-(J_USBC_DATA_15W_1-SBU1-PadA8)" class="Default">
       <node ref="J_USBC_DATA_15W_1" pin="A8" pinfunction="SBU1" pintype="no_connect"/>

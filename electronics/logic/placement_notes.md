@@ -10,7 +10,7 @@ A bare hand must pull every plug with the other plugs connected. The numbers are
 
 | Rule | Number | Checked here |
 |---|---|---|
-| XT60 plugs, body to body | 8 mm or more | yes |
+| 12 V XT30 plugs, body to body | 8 mm or more | yes |
 | USB-C ports, center to center | 18 mm | yes |
 | Plugs past the board edge: clear height above and below | 20 mm each side | no. **The robot body must keep this** |
 | Upright JST GH plugs: free on the latch side across the actuator (L47) | 4 mm | yes |
@@ -20,11 +20,11 @@ A bare hand must pull every plug with the other plugs connected. The numbers are
 | Modules: free past both short ends, at module height. Take the strap off first | 10 mm | yes |
 | Jetson fuse: for a puller, two sides / for a finger, one side | 8 / 10 mm | yes |
 | Jetson fuse: clear above | 20 mm | no. The robot body must keep this |
-| Screw, from the plug's center | XT60 25, USB-C 30, others 40 mm | yes |
-| Cable bend room past the plug | XT60 15, USB-C 25, JST GH 10 mm | no |
+| Screw, from the plug's center | XT30 25, USB-C 30, others 40 mm | yes |
+| Cable bend room past the plug | XT30 15, USB-C 25, JST GH 10 mm | no |
 | Label letters | 1.5 mm, clear of parts, near the plug | yes |
 
-All of these are stated assumptions or the arbiter's ruling. Pull forces: USB-C 20 N (datasheets), XT60 60 N, others 30 N (assumed). "Tall" means over 5 mm by the height table in `verify.py`, or any connector with its plug in. Unknown height counts as tall.
+All of these are stated assumptions or the arbiter's ruling. Pull forces: USB-C 20 N (datasheets), XT30 60 N (assumed, kept from the XT60), others 30 N (assumed). "Tall" means over 5 mm by the height table in `verify.py`, or any connector with its plug in. Unknown height counts as tall.
 
 - **Battery:** the GH2 plugs directly into the board. Pin 1 is positive and pin 2 is return.
 - **Screws:** seven M3 holes. `H_LOGIC_HS_M3_3` to `_7` are new.
@@ -53,13 +53,13 @@ The machine-readable list is in the block at the end (`close`, `hot_loops`). In 
 
 ## Ground and telemetry
 
-In1 and In4 carry one continuous logic ground. The computer power board provides the only return to the motor-core star through the logic XT60. The telemetry GH4 carries 3.3 V, SDA and SCL. Pin 1 connects directly to logic ground at this end and is open on the power board. The motor CAN harness carries H and L only.
+In1 and In4 carry one continuous logic ground. The computer power board provides the only return to the motor-core star through the logic XT30. The telemetry GH4 carries 3.3 V, SDA and SCL. Pin 1 connects directly to logic ground at this end and is open on the power board. The motor CAN harness carries H and L only.
 
 ## Edges
 
-North: one XT60 input (logic) and the computer output. Both are right-angle and hang past the edge: the input by 8.4 mm, the output by 7.6 mm. Leave 33 mm past the edge for the mated plug and wire (the last 15 mm is bend room). West: three USB-C connectors and the 12 V wire tap. The USB-C mouths must reach the board edge; `positions.csv` leaves them 0.5 mm inside because the checker wants the courtyard on the board. South: battery, display, power-board I2C and 5 V/3.3 V taps. East: the four GH3 CAN ports.
+North: one XT30 input (logic) and the computer output (D103). Both are right-angle at the edge: the input's mating face 0.5 mm past it, the output's 0.5 mm inside. Leave 33 mm past the edge for the mated plug and wire (the last 15 mm is bend room). West: three USB-C connectors and the 12 V wire tap. The USB-C mouths must reach the board edge; `positions.csv` leaves them 0.5 mm inside because the checker wants the courtyard on the board. South: battery, display, power-board I2C and 5 V/3.3 V taps. East: the four GH3 CAN ports.
 
-**Upright mounting:** upright works only if the bottom (south) edge stays clear, so the buttons and upright sockets there can be reached. The east edge may face down: no plug passes it. Its motor plugs still need their hand room and cable bend room. Do not put the north edge (XT60) or the west edge (USB-C) down: their plugs pass the edge. Heat and cable pull when upright are not checked.
+**Upright mounting:** upright works only if the bottom (south) edge stays clear, so the buttons and upright sockets there can be reached. The east edge may face down: no plug passes it. Its motor plugs still need their hand room and cable bend room. Do not put the north edge (XT30) or the west edge (USB-C) down: their plugs pass the edge. Heat and cable pull when upright are not checked.
 
 ## Heat
 
@@ -70,7 +70,7 @@ North: one XT60 input (logic) and the computer output. Both are right-angle and 
 ## Stay apart
 
 - Regulators and inductors: 10 mm from USB pairs and hub crystals.
-- XT60 and 12 V copper: not under modules. `F_ORIN` (10 A 58 V ATO blade, D69) sits in clips `XF_ORIN_1` (+12V_LOGIC, left) and `XF_ORIN_2` (+12V_ORIN_IN, right), hole rows 13.5 mm apart on one line, closed backs outward, blade centred between them, as on board 1. Only the clip's own net under each blade tip. Leave 20 mm above it so a person can pull the blade.
+- XT30 and 12 V copper: not under modules. `F_ORIN` (10 A 58 V ATO blade, D69) sits in clips `XF_ORIN_1` (+12V_LOGIC, left) and `XF_ORIN_2` (+12V_ORIN_IN, right), hole rows 13.5 mm apart on one line, closed backs outward, blade centred between them, as on board 1. Only the clip's own net under each blade tip. Leave 20 mm above it so a person can pull the blade.
 - Spring contacts: no silkscreen or via in the pad.
 - Mounting holes are bare and touch no net; keep copper 3 mm from them.
 
@@ -1017,7 +1017,7 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
   "upright_mm": 10,
   "low_part_mm": 5,
   "row_gap_mm": 3,
-  "xt60_body_gap_mm": 8,
+  "xt_body_gap_mm": 8,
   "usbc_center_mm": 18,
   "module_end_mm": 10,
   "edge_clear_mm": 20,
@@ -1027,257 +1027,24 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "one_side": 10
   },
   "support_mm": {
-   "XT60": 25,
+   "XT": 25,
    "USBC": 30,
    "other": 40
   },
   "label_mm": 1.5,
   "cable_room_mm": {
-   "XT60": 15,
+   "XT": 15,
    "USBC": 25,
    "GH": 10
   },
   "pull_n": {
    "USBC": 20,
-   "XT60": 60,
+   "XT": 60,
    "other": 30
   },
   "exempt": [],
   "screwdriver": [],
-  "labels": {
-   "J_UMBILICAL_LOGIC_XT60": {
-    "text": "12V IN",
-    "x": 22.408,
-    "y": 12.0,
-    "w_mm": 7.8,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_ORIN_12V_XT60": {
-    "text": "JETSON",
-    "x": 20.9,
-    "y": 8.88,
-    "w_mm": 7.8,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_USBC_UPSTREAM_DATA": {
-    "text": "SBC",
-    "x": 3,
-    "y": 28.4,
-    "w_mm": 3.9,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_USBC_DATA_15W_1": {
-    "text": "USB 1",
-    "x": 4.16,
-    "y": 65.5,
-    "w_mm": 6.55,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_USBC_DATA_15W_2": {
-    "text": "USB 2",
-    "x": 4.16,
-    "y": 47.5,
-    "w_mm": 6.55,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "F_ORIN": {
-    "text": "10A JETSON",
-    "x": 31.9,
-    "y": 38.8,
-    "w_mm": 12.8,
-    "h_mm": 1.5,
-    "rot": 90
-   },
-   "J_CAN_BUS_1": {
-    "text": "CAN1",
-    "x": 102.5,
-    "y": 23.9,
-    "w_mm": 5.0,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_CAN_BUS_2": {
-    "text": "CAN2",
-    "x": 103.9,
-    "y": 47.9,
-    "w_mm": 5.0,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_CAN_BUS_3": {
-    "text": "CAN3",
-    "x": 109.105,
-    "y": 58.695,
-    "w_mm": 5.0,
-    "h_mm": 1.5,
-    "rot": 90
-   },
-   "J_CAN_BUS_4": {
-    "text": "CAN4",
-    "x": 101.7,
-    "y": 90.6,
-    "w_mm": 5.0,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_LIPO_UPS_BACKUP": {
-    "text": "BAT",
-    "x": 31.6,
-    "y": 108.75,
-    "w_mm": 4,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_LOGIC_OLED_I2C": {
-    "text": "OLED",
-    "x": 68.56,
-    "y": 103.485,
-    "w_mm": 5.3,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_QWIIC_SUP_PDN": {
-    "text": "PDN I2C",
-    "x": 76.0,
-    "y": 103.5,
-    "w_mm": 9.05,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "U_XIAO_SUP_5": {
-    "text": "SUPV",
-    "x": 35.6,
-    "y": 62.12,
-    "w_mm": 5.3,
-    "h_mm": 1.5,
-    "rot": 90
-   },
-   "U_XIAO_1": {
-    "text": "LIMB 1",
-    "x": 58.995,
-    "y": 19.495,
-    "w_mm": 7.8,
-    "h_mm": 1.5,
-    "rot": 90
-   },
-   "U_XIAO_2": {
-    "text": "LIMB 2",
-    "x": 58.695,
-    "y": 40.529,
-    "w_mm": 7.8,
-    "h_mm": 1.5,
-    "rot": 90
-   },
-   "U_XIAO_3": {
-    "text": "LIMB 3",
-    "x": 62.845,
-    "y": 35.769,
-    "w_mm": 7.8,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "U_XIAO_4": {
-    "text": "LIMB 4",
-    "x": 35.6,
-    "y": 39.23,
-    "w_mm": 7.8,
-    "h_mm": 1.5,
-    "rot": 90
-   },
-   "J_SBC_GPIO_5V": {
-    "text": "SYNC",
-    "x": 35.29,
-    "y": 106.07,
-    "w_mm": 5.2,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_SUP_RGB_GPIO": {
-    "text": "RGB IO",
-    "x": 77.28,
-    "y": 81.79,
-    "w_mm": 7.8,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_EXP_A_1": {
-    "text": "A1",
-    "x": 45.865,
-    "y": 1.595,
-    "w_mm": 2.6,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_EXP_B_1": {
-    "text": "B1",
-    "x": 48.4,
-    "y": 13.145,
-    "w_mm": 2.6,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_EXP_A_2": {
-    "text": "A2",
-    "x": 60.35,
-    "y": 52.885,
-    "w_mm": 2.6,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_EXP_B_2": {
-    "text": "B2",
-    "x": 58.495,
-    "y": 65.82,
-    "w_mm": 2.6,
-    "h_mm": 1.5,
-    "rot": 90
-   },
-   "J_EXP_A_3": {
-    "text": "A3",
-    "x": 70.6,
-    "y": 101.105,
-    "w_mm": 2.6,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_EXP_B_3": {
-    "text": "B3",
-    "x": 88.605,
-    "y": 92.1,
-    "w_mm": 2.6,
-    "h_mm": 1.5,
-    "rot": 90
-   },
-   "J_EXP_A_4": {
-    "text": "A4",
-    "x": 8.1,
-    "y": 17.1,
-    "w_mm": 2.6,
-    "h_mm": 1.5,
-    "rot": 0
-   },
-   "J_EXP_B_4": {
-    "text": "B4",
-    "x": 37.365,
-    "y": 72.0,
-    "w_mm": 2.6,
-    "h_mm": 1.5,
-    "rot": 90
-   },
-   "J_EXP_SUP": {
-    "text": "SUP",
-    "x": 50.8,
-    "y": 91.0,
-    "w_mm": 3.9000000000000004,
-    "h_mm": 1.5,
-    "rot": 90
-   }
-  },
+  "labels": {"J_UMBILICAL_LOGIC": {"text": "12V IN", "x": 16.7, "y": 6.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 90}, "J_ORIN_12V": {"text": "JETSON", "x": 25.3, "y": 6.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 90}, "J_USBC_UPSTREAM_DATA": {"text": "SBC", "x": 3.0, "y": 28.4, "w_mm": 3.61, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_1": {"text": "USB 1", "x": 4.16, "y": 64.8, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_2": {"text": "USB 2", "x": 4.16, "y": 47.5, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "F_ORIN": {"text": "10A JETSON", "x": 31.9, "y": 38.8, "w_mm": 12.01, "h_mm": 1.5, "rot": 90}, "J_CAN_BUS_1": {"text": "CAN1", "x": 103.4, "y": 18.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_2": {"text": "CAN2", "x": 103.4, "y": 41.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_3": {"text": "CAN3", "x": 101.9, "y": 65.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_4": {"text": "CAN4", "x": 102.9, "y": 94.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_LIPO_UPS_BACKUP": {"text": "BAT", "x": 31.6, "y": 110.15, "w_mm": 3.61, "h_mm": 1.5, "rot": 0}, "J_LOGIC_OLED_I2C": {"text": "OLED", "x": 68.56, "y": 103.485, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_QWIIC_SUP_PDN": {"text": "PDN I2C", "x": 76.0, "y": 103.5, "w_mm": 8.41, "h_mm": 1.5, "rot": 0}, "U_XIAO_SUP_5": {"text": "SUPV", "x": 39.5, "y": 43.6, "w_mm": 4.81, "h_mm": 1.5, "rot": 90}, "U_XIAO_1": {"text": "LIMB 1", "x": 69.6, "y": 12.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_2": {"text": "LIMB 2", "x": 69.6, "y": 36.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_3": {"text": "LIMB 3", "x": 69.6, "y": 59.8, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_4": {"text": "LIMB 4", "x": 69.6, "y": 88.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "J_SBC_GPIO_5V": {"text": "SYNC", "x": 35.29, "y": 106.37, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_SUP_RGB_GPIO": {"text": "RGB IO", "x": 44.9, "y": 20.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 90}, "J_EXP_A_1": {"text": "A", "x": 63.6, "y": 11.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_1": {"text": "B", "x": 63.6, "y": 13.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_2": {"text": "A", "x": 63.6, "y": 34.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_2": {"text": "B", "x": 63.6, "y": 37.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_3": {"text": "A", "x": 63.6, "y": 58.7, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_3": {"text": "B", "x": 63.6, "y": 60.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_4": {"text": "A", "x": 63.6, "y": 87.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_4": {"text": "B", "x": 63.6, "y": 89.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_SUP": {"text": "SUPV", "x": 55.95, "y": 28.8, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}},
   "shunt_label_mm": 1.0,
   "marks": {},
   "pin_legends": {

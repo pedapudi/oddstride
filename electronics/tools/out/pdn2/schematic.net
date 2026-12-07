@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn2.kicad_sch</source>
-    <date>2026-12-06T18:28:02-0800</date>
+    <date>2026-12-06T20:56:39-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -902,7 +902,7 @@
       <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
       <tstamps>04910526-ce21-50cd-b6f3-e99397a9449c</tstamps>
     </comp>
-    <comp ref="J_UMBILICAL_PDN_XT60">
+    <comp ref="J_UMBILICAL_PDN">
       <value>XT30PW-F 12 V to logic, right angle</value>
       <footprint>board:XT30PW-F</footprint>
       <fields>
@@ -910,11 +910,11 @@
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="" part="Part_J_UMBILICAL_PDN_XT60" description=""/>
+      <libsource lib="" part="Part_J_UMBILICAL_PDN" description=""/>
       <property name="Sheetname" value="Battery buck, overvoltage protection and link"/>
       <property name="Sheetfile" value="sheet_1.kicad_sch"/>
       <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
-      <tstamps>215eb039-111d-5906-a1b8-1472eb03a62d</tstamps>
+      <tstamps>041bbaa0-e7ef-579e-b32d-c18661ad5c47</tstamps>
     </comp>
     <comp ref="LED_12V">
       <value>Red LED</value>
@@ -3706,9 +3706,9 @@
         <pin num="MP" name="MP" type="no_connect"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_J_UMBILICAL_PDN_XT60">
+    <libpart lib="" part="Part_J_UMBILICAL_PDN">
       <fields>
-        <field name="Reference">J_UMBILICAL_PDN_XT60</field>
+        <field name="Reference">J_UMBILICAL_PDN</field>
         <field name="Value">XT30PW-F 12 V to logic, right angle</field>
         <field name="Footprint">board:XT30PW-F</field>
         <field name="Datasheet"/>
@@ -5274,7 +5274,7 @@
     </net>
     <net code="4" name="+12V_LOGIC" class="Default">
       <node ref="D_LOGIC_OUT" pin="1" pinfunction="K" pintype="passive"/>
-      <node ref="J_UMBILICAL_PDN_XT60" pin="1" pinfunction="+" pintype="passive"/>
+      <node ref="J_UMBILICAL_PDN" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="TP_12V_LOGIC" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_LOGIC_EFUSE" pin="17" pinfunction="OUT" pintype="passive"/>
       <node ref="U_LOGIC_EFUSE" pin="18" pinfunction="OUT" pintype="passive"/>
@@ -5613,7 +5613,7 @@
       <node ref="J_PDN_EXT_XT30" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="J_PDN_NOCTUA_FAN_1" pin="1" pinfunction="GND" pintype="passive"/>
       <node ref="J_PDN_NOCTUA_FAN_2" pin="1" pinfunction="GND" pintype="passive"/>
-      <node ref="J_UMBILICAL_PDN_XT60" pin="2" pinfunction="-" pintype="passive"/>
+      <node ref="J_UMBILICAL_PDN" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="LED_12V" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_FAN_1" pin="2" pinfunction="E" pintype="passive"/>
       <node ref="Q_FAN_2" pin="2" pinfunction="E" pintype="passive"/>
@@ -5955,8 +5955,8 @@
     <net code="104" name="unconnected-(J_PDN_TELEM_QWIIC-PadMP)" class="Default">
       <node ref="J_PDN_TELEM_QWIIC" pin="MP" pinfunction="MP" pintype="no_connect"/>
     </net>
-    <net code="105" name="unconnected-(J_UMBILICAL_PDN_XT60-peg-PadMP)" class="Default">
-      <node ref="J_UMBILICAL_PDN_XT60" pin="MP" pinfunction="peg" pintype="no_connect"/>
+    <net code="105" name="unconnected-(J_UMBILICAL_PDN-peg-PadMP)" class="Default">
+      <node ref="J_UMBILICAL_PDN" pin="MP" pinfunction="peg" pintype="no_connect"/>
     </net>
     <net code="106" name="unconnected-(L_BUCK-Mounting-Pad3)" class="Default">
       <node ref="L_BUCK" pin="3" pinfunction="Mounting" pintype="no_connect"/>

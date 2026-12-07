@@ -229,7 +229,7 @@ ck('12V EXT: output slew (V/ms; TPS2597 3300 pF/(V/ms) over the dV/dt capacitor)
 ck('12V EXT: clamp diode rating over the 13.2 V rail (V; B5819W 40 V)',40,13.2*2)
 openitem('12V EXT: a load plugged onto the live outlet trips the eFuse fast path (about 2x limit, 550 ns) and then charges in current limit; scope a hot-plug of the usbpd board')
 openitem('12V EXT: XT30PW-F and XT30PW-M pin order (which pin is plus) is taken from the KiCad mated pair; confirm on the first parts')
-_um=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_UMBILICAL_PDN_XT60'); IST=ILOG+1.64     # logic board maximum plus half of one 3.25 A USB-C port on an accessory such as the usbpd board, shared by two good ground wires (estimate, agreed with the logic board)
+_um=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_UMBILICAL_PDN'); IST=ILOG+1.64     # logic board maximum plus half of one 3.25 A USB-C port on an accessory such as the usbpd board, shared by two good ground wires (estimate, agreed with the logic board)
 openitem(f'F05: 12 V plug (XT30PW-F, 15 A drawing) ground with a broken charging-cable ground: {15/(ILOG+3.3):.2f}x for one, {15/(ILOG+6.6):.2f}x for two (logic board {ILOG:.2f} A plus 3.3 and 6.6 A)')
 # Standard-mode I2C, split by the translator. The pull-ups are on the two adjacent boards.
 bus=lambda net: {q for q,d in ref_pads.items() if net in d.values()}
@@ -393,7 +393,7 @@ flag('X-1: 12 V light on the supply output',ref_pads.get('R_LED_12V')=={'1':'+12
 ck('X-1: 12 V light current (mA; part 20)',(12-2)/R('R_LED_12V')*1e3,1,10)
 print('-- G18: limiter between the 12 V supply and the logic outlet')
 u=ref_pads['U_LOGIC_EFUSE']
-flag('G18: supply output and the plug are different nets joined only by the limiter',u['1']==u['2']==u['3']==u['16']==u['25']=='+12V_SUP' and {k for k,n in u.items() if n=='+12V_LOGIC'}=={str(k) for k in range(17,25)} and {q for q,d in ref_pads.items() if '+12V_LOGIC' in d.values()}=={'U_LOGIC_EFUSE','J_UMBILICAL_PDN_XT60','TP_12V_LOGIC','D_LOGIC_OUT'})
+flag('G18: supply output and the plug are different nets joined only by the limiter',u['1']==u['2']==u['3']==u['16']==u['25']=='+12V_SUP' and {k for k,n in u.items() if n=='+12V_LOGIC'}=={str(k) for k in range(17,25)} and {q for q,d in ref_pads.items() if '+12V_LOGIC' in d.values()}=={'U_LOGIC_EFUSE','J_UMBILICAL_PDN','TP_12V_LOGIC','D_LOGIC_OUT'})
 flag('G18: limit resistors, retry, slew, supervisor-free enable',ref_pads['R_LOGIC_ILM']==ref_pads['R_LOGIC_ILM_B']=={'1':'LOGIC_ILM','2':LG} and u['6']=='FAN_EN' and u['8']=='LOGIC_ILM' and u['10']=='LOGIC_RTRY' and u['11']==LG)
 print(f'   limit {ILO:.2f} .. {IHI:.2f} A, nominal {logic_limit_nominal:.2f}')
 ck('G18: lowest limit vs the shared table, logic + Jetson (A)',ILO,ILOG+.0); ck('G18: highest limit vs the limiter rating (A; 24 A fault-current)',IHI,None,24)
@@ -491,7 +491,7 @@ t={x['pad']:x['net'] for x in nets if x['ref']=='J_PDN_TELEM_QWIIC'}; tl={x['pad
 flag('telemetry pinout matches the logic board, with pin 1 open on this board',
      (t['1'],t['2'],t['3'],t['4'])==('','+3V3_TELEM','PDN_I2C_SDA','PDN_I2C_SCL')
      and (tl['1'],tl['2'],tl['3'],tl['4'])==('LOGIC_GND','XIAO_SUP_3V3_LOCAL','SUP_I2C_SDA','SUP_I2C_SCL'))
-umb=[x for x in LN if x['ref']=='J_UMBILICAL_LOGIC_XT60' and x['pad']=='1'][0]['net']; flag('12 V plug pin 1 is +12 V on both',umb=='+12V_LOGIC' and [x['net'] for x in nets if x['ref']=='J_UMBILICAL_PDN_XT60' and x['pad']=='1']==['+12V_LOGIC'])
+umb=[x for x in LN if x['ref']=='J_UMBILICAL_LOGIC' and x['pad']=='1'][0]['net']; flag('12 V plug pin 1 is +12 V on both',umb=='+12V_LOGIC' and [x['net'] for x in nets if x['ref']=='J_UMBILICAL_PDN' and x['pad']=='1']==['+12V_LOGIC'])
 openitem('D102: one XT30 contact per pole carries the feed (15 A drawing, 20 A catalogue); and if the 16 AWG return wire or its joint fails, the return shifts to the 30 AWG GH ground wire (1 A contact). Inspect both solder cups; measure plug heat at full load')
 print('-- ratings file')
 sw={r for r in P if r.startswith(('Q_','SW_','F_','J_UMBILICAL','J_LINK','J_PDN_NOCTUA','U_USBC_EFUSE','U_FAN_EFUSE')) and r not in('J_BAT_QS8','J_BAT_MID')}
@@ -527,7 +527,7 @@ for r in sv:
         w=2*b[3] if k=='FUSE' else b[2]-b[0]; flag(f'{tag}: outline keeps the {sg(r,"pitch_mm"):g} mm pitch ({w:.2f})',w>=sg(r,'pitch_mm')-.02)
 NH=sum(r.startswith('H_') for r in P); flag(f'M4: enough mounting holes for the plugs ({NH})',NH>=6)
 TALL=re.compile(r'CP_|MPQ0125|IND_|R_AXIAL|XT[36]0|KF\d|SK12|Mini-Fit|GH_BM|FanPin|TO-263|MPN?_?ISO|CLIP|FUSE_3AB|CHB|QUARTER')   # over 5 mm, or assumed to be
-flag('F10: every part over 5 mm is treated as an obstacle, with the converter',all(TALL.search(x) for x in(P['L_BUCK']['footprint'],P['C_BUCK_IN']['footprint'],P['J_UMBILICAL_PDN_XT60']['footprint'])))
+flag('F10: every part over 5 mm is treated as an obstacle, with the converter',all(TALL.search(x) for x in(P['L_BUCK']['footprint'],P['C_BUCK_IN']['footprint'],P['J_UMBILICAL_PDN']['footprint'])))
 for _n in ():   # XT60PW-F left the board (D102 follow-up, 2026-12-06); its slot check retired with it
     _s=open(f'{HERE}/lib.pretty/{_n}.kicad_mod').read(); _mp=[m for m in re.findall(r'\(pad "MP" thru_hole rect \(at ([-\d.]+) ([-\d.]+)\) \(size ([\d.]+) ([\d.]+)\) \(drill oval ([\d.]+) ([\d.]+)\)',_s)]
     flag(f'pin check: {_n} tabs sit in 0.8 x 1.9 mm slots, 13.5 mm apart, 6 mm ahead of the pins (Amass XT60PW-M drawing, C98732 p2)',len(_mp)==2 and {float(m[0]) for m in _mp}=={-6.75,6.75} and all(float(m[1])==-6 and float(m[4])==.8 and float(m[5])==1.9 and float(m[2])>=1.3 and float(m[3])>=2.3 for m in _mp))

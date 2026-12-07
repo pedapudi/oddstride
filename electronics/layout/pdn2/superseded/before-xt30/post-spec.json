@@ -1,0 +1,301 @@
+{
+ "temperature_c": 130,
+ "ambient_c": 35,
+ "cell_mm": 0.2,
+ "plating_um": 18,
+ "dc": [
+  {
+   "net": "VBAT_AUX",
+   "paths": [
+    {
+     "name": "link-to-buck",
+     "source": [
+      "J_LINK_PWR.1"
+     ],
+     "sink": [
+      "Q_BUCK_HS.5"
+     ],
+     "amps": 9.5
+    }
+   ]
+  },
+  {
+   "net": "BUCK_SW",
+   "paths": [
+    {
+     "name": "switch-to-inductor",
+     "source": [
+      "Q_BUCK_LS.5"
+     ],
+     "sink": [
+      "L_BUCK.1"
+     ],
+     "amps": 20.0
+    }
+   ]
+  },
+  {
+   "net": "BUCK_LS_SOURCE",
+   "paths": [
+    {
+     "name": "low-side-to-shunt",
+     "source": [
+      "Q_BUCK_LS.1",
+      "Q_BUCK_LS.2",
+      "Q_BUCK_LS.3"
+     ],
+     "sink": [
+      "R_BUCK_CS.1"
+     ],
+     "amps": 15.918367346938776
+    }
+   ]
+  },
+  {
+   "net": "BUCK_RAW",
+   "paths": [
+    {
+     "name": "inductor-to-disconnect",
+     "source": [
+      "L_BUCK.2"
+     ],
+     "sink": [
+      "Q_OVP_FWD.5"
+     ],
+     "amps": 20.0
+    }
+   ]
+  },
+  {
+   "net": "OVP_COMMON",
+   "paths": [
+    {
+     "name": "between-disconnect-fets",
+     "source": [
+      "Q_OVP_FWD.1",
+      "Q_OVP_FWD.2",
+      "Q_OVP_FWD.3"
+     ],
+     "sink": [
+      "Q_OVP.1",
+      "Q_OVP.2",
+      "Q_OVP.3"
+     ],
+     "amps": 20.0
+    }
+   ]
+  },
+  {
+   "net": "OVP_SENSE",
+   "paths": [
+    {
+     "name": "disconnect-to-shunt",
+     "source": [
+      "Q_OVP.5"
+     ],
+     "sink": [
+      "R_OVP_CS.1"
+     ],
+     "amps": 20.0
+    }
+   ]
+  },
+  {
+   "net": "+12V_SUP",
+   "paths": [
+    {
+     "name": "supply-to-logic-fuse",
+     "source": [
+      "R_OVP_CS.2"
+     ],
+     "sink": [
+      "U_LOGIC_EFUSE.1",
+      "U_LOGIC_EFUSE.2",
+      "U_LOGIC_EFUSE.3",
+      "U_LOGIC_EFUSE.16",
+      "U_LOGIC_EFUSE.25"
+     ],
+     "amps": 12.63
+    },
+    {
+     "name": "supply-to-ext-fuse",
+     "source": [
+      "R_OVP_CS.2"
+     ],
+     "sink": [
+      "U_USBC_EFUSE.5"
+     ],
+     "amps": 5.17
+    },
+    {
+     "name": "supply-to-fan1-fuse",
+     "source": [
+      "R_OVP_CS.2"
+     ],
+     "sink": [
+      "U_FAN_EFUSE_1.5"
+     ],
+     "amps": 2.0
+    },
+    {
+     "name": "supply-to-fan2-fuse",
+     "source": [
+      "R_OVP_CS.2"
+     ],
+     "sink": [
+      "U_FAN_EFUSE_2.5"
+     ],
+     "amps": 2.0
+    }
+   ]
+  },
+  {
+   "net": "GND",
+   "paths": [
+    {
+     "name": "buck-to-link",
+     "source": [
+      "R_BUCK_DAMP_2.2",
+      "C_BUCK_HOT.2",
+      "C_BUCK_HF_1.2",
+      "C_BUCK_HF_2.2",
+      "C_BUCK_HF_3.2",
+      "C_BUCK_HF_4.2",
+      "C_BUCK_HF_5.2",
+      "C_BUCK_HF_6.2",
+      "C_BUCK_HF_7.2",
+      "C_BUCK_HF_8.2",
+      "C_BUCK_HF_9.2",
+      "C_BUCK_HF_10.2",
+      "C_BUCK_HF_11.2",
+      "C_BUCK_HF_12.2",
+      "C_BUCK_HF_13.2",
+      "C_BUCK_HF_14.2",
+      "C_BUCK_HF_15.2"
+     ],
+     "sink": [
+      "J_LINK_PWR.2"
+     ],
+     "amps": 9.5
+    },
+    {
+     "name": "logic-return",
+     "source": [
+      "J_UMBILICAL_PDN_XT60.2"
+     ],
+     "sink": [
+      "R_BUCK_CS.2"
+     ],
+     "amps": 12.63
+    },
+    {
+     "name": "fan1-return",
+     "source": [
+      "J_PDN_NOCTUA_FAN_1.1"
+     ],
+     "sink": [
+      "R_BUCK_CS.2"
+     ],
+     "amps": 2.0
+    },
+    {
+     "name": "fan2-return",
+     "source": [
+      "J_PDN_NOCTUA_FAN_2.1"
+     ],
+     "sink": [
+      "R_BUCK_CS.2"
+     ],
+     "amps": 2.0
+    },
+    {
+     "name": "ext-return",
+     "source": [
+      "J_PDN_EXT_XT30.2"
+     ],
+     "sink": [
+      "R_BUCK_CS.2"
+     ],
+     "amps": 5.17
+    }
+   ]
+  },
+  {
+   "net": "+12V_LOGIC",
+   "paths": [
+    {
+     "name": "logic-fuse-to-xt60",
+     "source": [
+      "U_LOGIC_EFUSE.17",
+      "U_LOGIC_EFUSE.18",
+      "U_LOGIC_EFUSE.19",
+      "U_LOGIC_EFUSE.20",
+      "U_LOGIC_EFUSE.21",
+      "U_LOGIC_EFUSE.22",
+      "U_LOGIC_EFUSE.23",
+      "U_LOGIC_EFUSE.24"
+     ],
+     "sink": [
+      "J_UMBILICAL_PDN_XT60.1"
+     ],
+     "amps": 17.5
+    }
+   ]
+  },
+  {
+   "net": "+12V_EXT",
+   "paths": [
+    {
+     "name": "ext-fuse-to-outlet",
+     "source": [
+      "U_USBC_EFUSE.6"
+     ],
+     "sink": [
+      "J_PDN_EXT_XT30.1"
+     ],
+     "amps": 5.17
+    }
+   ]
+  },
+  {
+   "net": "FAN1_12V",
+   "paths": [
+    {
+     "name": "fan1-fuse-to-header",
+     "source": [
+      "U_FAN_EFUSE_1.6"
+     ],
+     "sink": [
+      "J_PDN_NOCTUA_FAN_1.2"
+     ],
+     "amps": 2.0
+    }
+   ]
+  },
+  {
+   "net": "FAN2_12V",
+   "paths": [
+    {
+     "name": "fan2-fuse-to-header",
+     "source": [
+      "U_FAN_EFUSE_2.6"
+     ],
+     "sink": [
+      "J_PDN_NOCTUA_FAN_2.2"
+     ],
+     "amps": 2.0
+    }
+   ]
+  }
+ ],
+ "series": [],
+ "thermal": {
+  "cell_mm": 0.8,
+  "h_w_m2k": 10,
+  "k_fr4": 0.3,
+  "sources": [],
+  "max_rise_c": 90
+ },
+ "loops": [],
+ "rails": []
+}

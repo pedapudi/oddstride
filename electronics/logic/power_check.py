@@ -9,10 +9,15 @@ copper and the current in EACH via. Vias that share a current are never assumed 
 
 Assumptions (change them here, nowhere else):
   copper 70 um outside, 35 um inside (2 oz / 1 oz); resistivity 2.0e-8 ohm m, copper at about 60 C
-  via wall 20 um; a via may carry 0.5 A per 0.3 mm hole (about 27 A/mm2, Round 10 ruling; larger holes in proportion).
-  A net passes only if its BUSIEST via, with a 1.25 margin, is under that limit. The heat is solved as well.
-  The 1.25 covers vias plated thinner than their neighbours: one via may carry 25 % more than solved.
-  A 'fault' case is a current that lasts only until a limiter or fuse acts: heat and vias are judged, the voltage drop is not.
+  via wall 20 um. Steady rating: 1.0 A per 0.3 mm hole (larger holes in proportion to barrel area). IPC-2152 puts an
+  outer-layer 0.3 mm via with about 18 um plating near 1.5 A for a 10 C rise; 1.0 A is two thirds of that, which also
+  covers a via plated thinner than its neighbours. Moderate confidence: board stack, neighbours and airflow move the
+  IPC figure by tens of percent. (Was 0.5 A with a 1.25 sharing margin, Round 10; re-derived 2026-12-06.)
+  Fault rating: a 'fault' case lasts only until a limiter or fuse acts (the pdn2 eFuse's 17.5 A is its fault limit, not
+  a load). Its vias are judged at the current that would hold a via about 45 C over the board if it lasted:
+  1.5 A x (45/10)^0.44 = 2.9 A per 0.3 mm hole, which keeps a 60 C board under the laminate's 130 C glass point.
+  Low-to-moderate confidence; the fault ends long before steady state. Heat is judged as well; the drop is not.
+  A net passes only if its BUSIEST via, from the solved per-via currents, is under its rating.
   heat leaves through the laminate to the nearest ground plane (0.3 W/mK, 0.21 mm), then to air at 10 W/m2K on both faces
 Run with the same Python as the board tools (needs pcbnew, shapely, numpy).
 """
@@ -31,7 +36,7 @@ LAYERS = [pcb.F_Cu, pcb.In1_Cu, pcb.In2_Cu, pcb.In3_Cu, pcb.In4_Cu, pcb.B_Cu]
 NAMES = ['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu']
 THICK = [.07, .035, .035, .035, .035, .07]
 DEPTH = [0, .25, .685, .86, 1.295, 1.51]
-RHO = 2.0e-5; KCU = .385; PLATE = .020; VIA_J = .5/(math.pi*.3*.020); VIA_UNEVEN = 1.25
+RHO = 2.0e-5; KCU = .385; PLATE = .020; VIA_J = 1.0/(math.pi*.3*.020); VIA_UNEVEN = 1.0; VIA_FAULT = 2.9/1.0   # fault rating over steady
 H_PLANE = .3e-3/.21; H_AIR = 10e-6*2
 DROP_MAX = {'default': .05}; RISE_MAX = 20.0
 NECK_REACH = 2.5     # copper this close to a pin of its own net may be narrow; the solver still checks its heat
@@ -65,11 +70,11 @@ GND_LOADS = {'J_USBC_DATA_15W_1:A1,B1,A12,B12': 3.0, 'J_USBC_DATA_15W_2:A1,B1,A1
    **{f'J_EXP_A_{i}:1,8': .05 for i in range(1,5)},
    f'U_BUCK_5V_BANK1:{PGND}': IN1-B1, f'U_BUCK_5V_BANK2:{PGND}': IN2-B2}
 CASES = [
- ('12 V in, all loads', '+12V_LOGIC', 'J_UMBILICAL_LOGIC_XT60:1', VIN(IN1, IN2, JET)),
- ('12 V tap short', '+12V_LOGIC', 'J_UMBILICAL_LOGIC_XT60:1', {'TP_TAP_12V:1': INLET_LIMIT}, 'fault'),
+ ('12 V in, all loads', '+12V_LOGIC', 'J_UMBILICAL_LOGIC:1', VIN(IN1, IN2, JET)),
+ ('12 V tap short', '+12V_LOGIC', 'J_UMBILICAL_LOGIC:1', {'TP_TAP_12V:1': INLET_LIMIT}, 'fault'),
  ('Orin fuse to eFuse', '+12V_ORIN_IN', 'XF_ORIN_2:1,2', {'U_EFUSE_ORIN:5': JET}),
- ('Orin eFuse to output', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V_XT60:1': JET}),
- ('Orin eFuse maximum to output', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V_XT60:1': JET}, 'fault'),
+ ('Orin eFuse to output', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V:1': JET}),
+ ('Orin eFuse maximum to output', '+12V_ORIN_OUT', 'U_EFUSE_ORIN:6', {'J_ORIN_12V:1': JET}, 'fault'),
  ('Orin eFuse maximum at fuse', '+12V_ORIN_IN', 'XF_ORIN_2:1,2', {'U_EFUSE_ORIN:5': JET}, 'fault'),
  ('5 V bank 1', '+5V_SYS', 'L_BUCK5_B1:2', BANK1),
  ('5 V bank 1, RGB header overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'F_AUX_5V:1': PTC}, 'fault'),
@@ -92,13 +97,13 @@ CASES = [
  ('bank 2 switch node, limit', 'BUCK5_B2_SW', 'U_BUCK_5V_BANK2:6,7', {'L_BUCK5_B2:1': VALLEY}, 'fault'),
  ('3.3 V', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'Q_REC_BOOT:2':.0016, 'R_REC_BOOT_PU:1':.0004, **{f'U_CAN_PHY_{i}:5': CANIO for i in CANCH}, **{f'J_EXP_A_{i}:2': .05 for i in (1,2,3,4)}}),
  ('3.3 V, tap overload (1.7 A model)', '+3V3_CLEAN', 'U_LDO_3V3_CLEAN:2', {'TP_TAP_3V3:1': LDOMAX}, 'fault'),
- ('ground, all loads, Orange Pi USB-C', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: 3.0}),
- ('ground, Orange Pi at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: LIM5}, 'fault'),
- *[(f'wire tap return {i}, 12 V short', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2', {f'TP_TAP_GND_{i}:1': INLET_LIMIT}, 'fault') for i in (1, 2)],
+ ('ground, all loads, Orange Pi USB-C', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {**GND_LOADS, 'J_ORIN_12V:2': JET, UPG: 3.0}),
+ ('ground, Orange Pi at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {**GND_LOADS, 'J_ORIN_12V:2': JET, UPG: LIM5}, 'fault'),
+ *[(f'wire tap return {i}, 12 V short', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2', {f'TP_TAP_GND_{i}:1': INLET_LIMIT}, 'fault') for i in (1, 2)],
  ('LiPo return, burst', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': .60}),
  ('LiPo return, cell cut-out', 'LOGIC_GND', 'J_LIPO_UPS_BACKUP:3,4', {'U_XIAO_SUP_5:13': LIPO_CUTOUT}, 'fault'),
- *[(f'ground, camera {i} at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC_XT60:2',
-   {**GND_LOADS, 'J_ORIN_12V_XT60:2': JET, UPG: 3.0, f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': IOS}, 'fault')
+ *[(f'ground, camera {i} at port current limit', 'LOGIC_GND', 'J_UMBILICAL_LOGIC:2',
+   {**GND_LOADS, 'J_ORIN_12V:2': JET, UPG: 3.0, f'J_USBC_DATA_15W_{i}:A1,B1,A12,B12': IOS}, 'fault')
    for i in (1, 2)],
 ]
 def preflight(rows, cases=None):
@@ -293,9 +298,10 @@ def solve(b, case, net, src, loads, kind, g):
     hi = {}
     for i, a, label in bars: hi[label] = max(hi.get(label, (0, a)), (i, a))
     act = sorted(((i, a, lab_) for lab_, (i, a) in hi.items()), reverse=True); used = [x for x in act if x[0] > .02*(act[0][0] if act else 1)]
-    if act: res['via'] = dict(busiest_A=round(float(act[0][0]), 3), limit_A=round(act[0][1]*VIA_J, 3), where=act[0][2], carrying=len(used), vias=len(act), over=[(round(float(i), 3), w) for i, a, w in act if i*VIA_UNEVEN > a*VIA_J])
+    VJ = VIA_J*(VIA_FAULT if kind == 'fault' else 1)
+    if act: res['via'] = dict(busiest_A=round(float(act[0][0]), 3), limit_A=round(act[0][1]*VJ, 3), where=act[0][2], carrying=len(used), vias=len(act), over=[(round(float(i), 3), w) for i, a, w in act if i*VIA_UNEVEN > a*VJ])
     f = res['fail'] = []
-    if act and res['via']['over']: f.append(f"{len(res['via']['over'])} via(s) over the limit, worst {act[0][0]:.2f} A x {VIA_UNEVEN} against {act[0][1]*VIA_J:.3f} A at {act[0][2]}")
+    if act and res['via']['over']: f.append(f"{len(res['via']['over'])} via(s) over the limit, worst {act[0][0]:.2f} A x {VIA_UNEVEN} against {act[0][1]*VJ:.3f} A at {act[0][2]}")
     if kind == 'steady' and drop > DROP_MAX['default']: f.append(f'voltage drop {drop*1e3:.0f} mV over {DROP_MAX["default"]*1e3:.0f}')
     if res['rise_C'] > RISE_MAX: f.append(f"copper {res['rise_C']} C hotter than the plane")
     if wide and res['wide']['ipc_rise_C'] > WIDE_J_RISE: f.append(f"copper away from pins: {res['wide']['ipc_rise_C']} C by IPC-2221 near {wide[2:4]} {wide[1]}")

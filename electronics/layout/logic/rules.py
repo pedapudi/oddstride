@@ -48,7 +48,7 @@ rule('no copper on any layer inside the gap', inside < 1e-6, f'{inside:.4f} mm2 
 # edges
 for r in ('J_USBC_UPSTREAM_DATA', 'J_USBC_DATA_15W_1', 'J_USBC_DATA_15W_2'):
     x0 = cy(r).bounds[0]; rule(f'{r} mouth at the west edge', x0 < .6, f'courtyard west edge at x={x0:.2f} mm (notes: 0.5 mm inside)')
-for r in ('J_UMBILICAL_LOGIC_XT60', 'J_ORIN_12V_XT60'):
+for r in ('J_UMBILICAL_LOGIC', 'J_ORIN_12V'):
     y0 = cy(r).bounds[1]; rule(f'{r} at the north edge', y0 < .6, f'courtyard north edge at y={y0:.2f} mm')
 
 # oscillator and regulators

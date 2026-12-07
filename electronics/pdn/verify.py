@@ -796,7 +796,7 @@ legacy_logic_feed=sorted({n['ref'] for n in LN if n['ref']=='J_CAN5V_IN'
 flag('D81: the logic board has no dedicated bus-side 5 V input',
      'J_CAN5V_IN' not in _LP and not legacy_logic_feed, str(legacy_logic_feed[:6]))
 _pd2={n['net'] for n in pdn2_pins}
-computer_return=next((n['net'] for n in pdn2_pins if n['ref']=='J_UMBILICAL_PDN_XT60' and n['pad']=='2'),None)
+computer_return=next((n['net'] for n in pdn2_pins if n['ref']=='J_UMBILICAL_PDN' and n['pad']=='2'),None)
 link_grounds={pad for pad,net in pdn2_link.items() if net==computer_return}
 flag('D81, D102: the link carries the computer power return (XT30(2+2) pin 2) and the signal ground (GH pin 2) to the motor-core star',
      computer_return in (G,'GND') and link_grounds=={pad for pad,net in _link.items() if net==G}=={'P2','S2'},

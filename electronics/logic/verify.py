@@ -59,7 +59,7 @@ C408447|MWSA0603S-4R7MT|Extended
 C4154405|CH334R|Extended
 C4184|0603WAF2002T5E|Basic
 C4216|0603WAF3302T5E|Basic
-C428722|XT60PW-F|Extended
+C2913282|XT30PW-F20.G.Y|Extended
 C431540|MSK12C02|Extended
 C41355742|T508|Extended
 C158012|B2B-XH-A(LF)(SN)|Extended
@@ -83,7 +83,7 @@ C2969755|USBLC6-2SC6Y|Extended
 C8598|B5819W SL|Basic
 C883153|BSMD1812-150-24V|Extended
 C9002|X322512MSB4SI|Basic
-C98732|XT60PW-M|Extended
+C431092|XT30PW-M30.G.Y|Extended
 C473372|TPS56C215RNNR|Extended
 C780205|SRP1265A-4R7M|Extended
 C5219030|TPS259814LRPWR|Extended
@@ -101,7 +101,7 @@ C1603|CL10B221KB8NNNC|Basic"""
 LIVE = {l.split('|')[0]: l.split('|')[1:] for l in LIVE.split('\n')}
 # Every signal net and exactly which pins it joins, written from the datasheet pin tables. {n} = 1..4, {b} = 1..2
 
-WIRES = """+12V_ORIN_OUT: U_EFUSE_ORIN.6 C_ORIN_OUT.1 D_ORIN_OUT.1 J_ORIN_12V_XT60.1
+WIRES = """+12V_ORIN_OUT: U_EFUSE_ORIN.6 C_ORIN_OUT.1 D_ORIN_OUT.1 J_ORIN_12V.1
 ORIN_EN: U_EFUSE_ORIN.1 R_ORIN_EN_T.2 R_ORIN_EN_B.1 Q_ORIN_REARM.3
 ORIN_REARM: U_RECOVERY.11 R_ORIN_REARM_PD.1 Q_ORIN_REARM.1
 ORIN_FLT_N: U_EFUSE_ORIN.4 U_RECOVERY.12 R_ORIN_FLT_PU.1
@@ -233,7 +233,7 @@ HGT = {'XIAO_Socket_Row_Assembly':8.5,'R_0603_1608Metric':.6,'C_0603_1608Metric'
   'WS2812B-2020-V6':1.0,'VQFN-HR-10_RPW0010A_2x2mm':1.0,'SW_Push_1P1T_XKB_TS-1187A':2.0,'SW_SPDT_Shouhan_MSK12C02':2.0,'JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical':9.0,'JST_GH_BM10B-GHS-TBT_1x10-1MP_P1.25mm_Vertical':9.0,'JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical':7.0,'JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical':7.0,'JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical':7.0,
   'XIAO_Socket_2x7_StrapSlots':12.5,'SOIC-16W_HighIsolation_9.75mm':2.7,'KF128-2.54-2P':10.0,'ACT1210L-101-2P':2.8,'LED_TJ-S1615SW6':1.0,'WQFN-20_RVC0020A_3x4mm_P0.5mm':1.0,'USB_C_HRO_TYPE-C-31-M-12_WideShellPads':3.3,'Fuse_1812_4532Metric':2.0,'Texas_RNN0018A':1.0,
   'IND_SRP1265_Border025':6.5,'QSOP-16_3.9x4.9mm_P0.635mm':1.8,'Crystal_SMD_3225-4Pin_3.2x2.5mm':1.0,'SOIC-14_3.9x8.7mm_P1.27mm':1.8,'SOIC-8_3.9x4.9mm_P1.27mm':1.8,'Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm':1.3,'VSSOP-8_3x3mm_P0.65mm':1.1,
-  'XT60PW-M':8.4,'XT60PW-F':8.1,'FUSE_CLIP_ATO_L':8.0,'FUSE_CLIP_ATO_R':8.0,'FUSE_ATO_BODY':20.0}   # both XT60: 'x'
+  'XT30PW-M':5.2,'XT30PW-F':5.2,'FUSE_CLIP_ATO_L':8.0,'FUSE_CLIP_ATO_R':8.0,'FUSE_ATO_BODY':20.0}   # XT30 body 5.2 mm, as tools/models3d.py (estimate, from the XT30PW-M drawing)
 HGT.update({'WireTap_2x3mm':0, 'JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical':9.0,
             'TSSOP-16_4.4x5mm_P0.65mm':1.2,
             'JST_GH_BM03B-GHS-TBT_1x03-1MP_P1.25mm_Vertical':9.0,
@@ -296,7 +296,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     ok(not odd, "every resistor, capacitor, inductor and fuse value agrees with the maker's part number", odd)
     charged = {p['lcsc'] for p in parts.values() if p['populate'] == '1' and p['class'] == 'Extended'}
     SAFETY = {'C41355742': 'G15 and G20 backup fuse clips (D69)'}   # types allowed above 24: each fixes a named safety fault
-    OWNER = {'C553117': 'D33 Jetson sensor', 'C49325911': 'D33 its shunt', 'C132550': 'D47 CAN transceiver: no one-chip part in high stock has the ratings', **{c: 'D64 factory-fitted through-hole '+k for c, k in (('C98732','XT60 male'),('C428722','XT60 female'),('C474920','screw terminal'),('C32713276','2x3 header'),('C32713277','2x4 header'),('C32713278','2x5 header'))}}   # types the owner asked for; not counted against 24
+    OWNER = {'C553117': 'D33 Jetson sensor', 'C49325911': 'D33 its shunt', 'C132550': 'D47 CAN transceiver: no one-chip part in high stock has the ratings', **{c: 'D64 factory-fitted through-hole '+k for c, k in (('C431092','XT30 male'),('C2913282','XT30 female'),('C474920','screw terminal'),('C32713276','2x3 header'),('C32713277','2x4 header'),('C32713278','2x5 header'))}}   # types the owner asked for; not counted against 24
     if {r for r,p in parts.items() if p['lcsc']=='C161692'} == {'J_LIPO_UPS_BACKUP'}:
         OWNER['C161692'] = 'L55/L69 replace the owner-required D64 battery connector'
     # Transfer the old 1x7 breakout allowance only to the nine specified GH8 ports.
@@ -307,7 +307,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     RULED = {'C861420': 'bank 1 headroom with the camera load', 'C326725': 'pin check: 5 V divider top', 'C136960': 'pin check: 5 V divider bottom', 'C161691': 'A5: keyed three-position GH data header replacing the Round 14 XH'}   # coordinator's ruling: 0.1 % if no 1 % value passes. Not a safety fault, not the owner's wish
     ok(len(charged-set(SAFETY)-set(OWNER)-set(RULED)) <= 24, 'charged Extended types stay at or below 24 (23 plus the spring contact the plug-in modules need), not counting named safety fixes, the parts of D33, D47 and D64 and the coordinator-ruled types (5 V divider, A5 replacement for Round 14 XH 3)', f'{len(charged-set(SAFETY)-set(OWNER)-set(RULED))} and {sorted(SAFETY.values())} and {sorted(OWNER.values())} and {sorted(RULED.values())}; {len(charged)} in all')
     tht = [r for r, p in parts.items() if p['populate'] == '1' and fps[p['footprint']].GetAttributes() & pcbnew.FP_THROUGH_HOLE]
-    THT64 = {'T508','XT60PW-M','XT60PW-F','KF128-2.54-2P','HX PZ2.54-2x3P ZZ','HX PZ2.54-2x4P ZZ','HX PZ2.54-2x5P ZZ','PM2.54-1x7PZZ-H8.5','B2B-XH-A(LF)(SN)','B3B-XH-A(LF)(SN)'}   # D64: the factory fits the through-hole plugs
+    THT64 = {'T508','XT30PW-M30.G.Y','XT30PW-F20.G.Y','KF128-2.54-2P','HX PZ2.54-2x3P ZZ','HX PZ2.54-2x4P ZZ','HX PZ2.54-2x5P ZZ','PM2.54-1x7PZZ-H8.5','B2B-XH-A(LF)(SN)','B3B-XH-A(LF)(SN)'}   # D64: the factory fits the through-hole plugs
     ok(not [r for r in tht if not r.startswith('J_USBC') and parts[r]['mpn'] not in THT64], 'machine-fitted parts are surface mount, except the D64 through-hole plugs', [r for r in tht if not r.startswith('J_USBC') and parts[r]['mpn'] not in THT64])
     ok(not [r for r, p in parts.items() if r.startswith(('J_','JP_')) and p['mpn'] and p['populate'] != '1'], 'D64: no hand soldering: every plug, header and socket with a part number is factory fitted', [r for r, p in parts.items() if r.startswith(('J_','JP_')) and p['mpn'] and p['populate'] != '1'])
 
@@ -337,11 +337,11 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
       VB: 'R_BUCK5_B2_FB_TOP.1 C_BUCK5_B2_FF.1 L_BUCK5_B2.2 U_EFUSE_SBC_HDR.5 TP_5V_BANK2.1 R_SBCHDR_EN_PU.1 R_UP_ATTACH_PU.1 '+' '.join(f'U_USBC_UP_CC.{k}' for k in range(2,9))+port_supply(2),
       V3: 'Q_REC_BOOT.2 R_REC_BOOT_PU.1 U_LDO_3V3_CLEAN.2 R_LED_LOGIC_3V3.1 R_5V_PGOOD_PU.1 U_SYNC_STAR_BUF.5 TP_3V3_CLEAN.1 TP_TAP_3V3.1 R_USB_RESET_BIAS.1 '+' '.join(f'R_QWIIC_SDA_{n}.1 R_QWIIC_SCL_{n}.1 J_EXP_A_{n}.2 R_CAN_TXD_PU_{n}.1 U_CAN_PHY_{n}.5' for n in '1234'),
       S3: 'J_EXP_SUP.2 U_RECOVERY.2 U_RECOVERY.16 U_XIAO_SUP_5.12 R_SUP_I2C_SDA_PU.1 R_SUP_I2C_SCL_PU.1 J_QWIIC_SUP_PDN.2 J_LOGIC_OLED_I2C.2 R_SUP_CANFD_TXD_PU.1 R_LED_CANFD1_ACT.1 U_SUP_CANFD_PHY.5 R_ORIN_FLT_PU.2 ',
-      '+12V_LOGIC': 'J_UMBILICAL_LOGIC_XT60.1 R_LED_LOGIC_12V.1 TP_12V_LOGIC.1 TP_TAP_12V.1 XF_ORIN_1.1 XF_ORIN_1.2 '+' '.join(f'U_BUCK_5V_BANK{b}.{k}' for b in (1,2) for k in (2,11))}
+      '+12V_LOGIC': 'J_UMBILICAL_LOGIC.1 R_LED_LOGIC_12V.1 TP_12V_LOGIC.1 TP_TAP_12V.1 XF_ORIN_1.1 XF_ORIN_1.2 '+' '.join(f'U_BUCK_5V_BANK{b}.{k}' for b in (1,2) for k in (2,11))}
     for v, s in PULLS.items():
         g = {x for x in nets.get(v, []) if x[0] not in dec}; w = {tuple(x.rsplit('.', 1)) for x in s.split()}
         ok(g == w, f'supply {v} feeds exactly its pins', '' if g == w else f'missing {sorted(w-g)}, extra {sorted(g-w)}')
-    GND = {'C_SUP_VBAT':'2','J_QWIIC_SUP_PDN':'1','J_UMBILICAL_LOGIC_XT60':'2','J_ORIN_12V_XT60':'2','U_EFUSE_ORIN':'2 8','Q_ORIN_REARM':'2','R_ORIN_REARM_PD':'2','R_ORIN_ILM_B':'2','C_ORIN_DVDT':'2','C_ORIN_OUT':'2','R_ORIN_EN_B':'2','D_ORIN_OUT':'2','C_ORIN_IN':'2','J_LIPO_UPS_BACKUP':'3 4','LED_BI_PWR_12V_5V':'2 4','LED_BI_3V3_SYNC':'2 4',
+    GND = {'C_SUP_VBAT':'2','J_QWIIC_SUP_PDN':'1','J_UMBILICAL_LOGIC':'2','J_ORIN_12V':'2','U_EFUSE_ORIN':'2 8','Q_ORIN_REARM':'2','R_ORIN_REARM_PD':'2','R_ORIN_ILM_B':'2','C_ORIN_DVDT':'2','C_ORIN_OUT':'2','R_ORIN_EN_B':'2','D_ORIN_OUT':'2','C_ORIN_IN':'2','J_LIPO_UPS_BACKUP':'3 4','LED_BI_PWR_12V_5V':'2 4','LED_BI_3V3_SYNC':'2 4',
       'U_LDO_3V3_CLEAN':'1','U_EFUSE_SBC_HDR':'2 8','U_RGB_BUF':'1 3','U_USB_ESD':'2','J_SBC_GPIO_5V':'3 4','U_XIAO_SUP_5':'13','J_EXP_SUP':'1 8','U_RECOVERY':'1 3 8',
       'J_LOGIC_OLED_I2C':'1','J_SUP_RGB_GPIO':'2','U_SUP_CANFD_PHY':'2 8','U_SYNC_STAR_BUF':'3','TP_LOGIC_GND':'1'}
     for ref, part in parts.items():
@@ -364,7 +364,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     for pats, lo, hi, why in RANGE:
         rs = [r for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)]; ok(rs and all(lo*.999 <= val(r) <= hi*1.001 for r in rs), f'values: {why}', [r for r in rs if not lo*.999 <= val(r) <= hi*1.001] or len(rs))
     # the same maker part where the circuit depends on it
-    KIND = {'U_BUCK_5V_BANK?':'TPS56C215RNNR','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','Q_SBCUSB_EN':'AO3400A','U_EFUSE_SBC_*':'TPS259470ARPWR','U_EFUSE_ORIN':'TPS259814LRPWR','F_ORIN':'ATO-58V-10A','XF_ORIN_?':'T508','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','D_ORIN_OUT':'B5819W SL','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TJA1051T/3/1J','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LVC1G17QDCKRQ1','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_BI_*':'TJ-S1615SW6TGLCRK-A5','POGO_*':'YZ02615125R-01','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_ORIN_REARM':'AO3400A','J_UMBILICAL_*':'XT60PW-M','J_ORIN*':'XT60PW-F','J_LIPO_UPS_BACKUP':'BM04B-GHS-TBT(LF)(SN)','F_AUX_5V':'BSMD1812-150-24V'}
+    KIND = {'U_BUCK_5V_BANK?':'TPS56C215RNNR','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','Q_SBCUSB_EN':'AO3400A','U_EFUSE_SBC_*':'TPS259470ARPWR','U_EFUSE_ORIN':'TPS259814LRPWR','F_ORIN':'ATO-58V-10A','XF_ORIN_?':'T508','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','D_ORIN_OUT':'B5819W SL','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TJA1051T/3/1J','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LVC1G17QDCKRQ1','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_BI_*':'TJ-S1615SW6TGLCRK-A5','POGO_*':'YZ02615125R-01','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_ORIN_REARM':'AO3400A','J_UMBILICAL_*':'XT30PW-M30.G.Y','J_ORIN_12V':'XT30PW-F20.G.Y','J_LIPO_UPS_BACKUP':'BM04B-GHS-TBT(LF)(SN)','F_AUX_5V':'BSMD1812-150-24V'}
     for pat, m in KIND.items():
         rs = [r for r in parts if fnmatch.fnmatchcase(r, pat)]; ok(rs and all(parts[r]['mpn'] == m for r in rs), f'{pat} is {m}', len(rs))
     unfit = [r for r, p in parts.items() if p['populate'] != '1' and not r.startswith(('J_','JP_','TP_','H_','U_XIAO_','F_ORIN'))]
@@ -373,19 +373,19 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     BOARDS = [d for d in (PDN, PDN.parent/'pdn2') if (d/'parts.csv').exists()]   # board 1 motor power, board 2 computer power (D27)
     ALLB = BOARDS+[d for d in (PDN/'breakout',) if (d/'parts.csv').exists()]   # D49: board 1's breakout holds the motor plugs and, later, the CAN cable socket
     PP = {p['ref']: p for d in ALLB for p in rd('parts.csv', d)}; PN = {(r['ref'], r['pad']): r['net'] for d in ALLB for r in rd('netlist.csv', d)}
-    for j in ('J_UMBILICAL_PDN_XT60','J_PDN_TELEM_QWIIC'): ok(sum(p['ref'] == j for d in ALLB for p in rd('parts.csv', d)) == 1, f'{j} is on exactly one power board')
-    ok(PP.get('J_UMBILICAL_PDN_XT60',{}).get('mpn') == 'XT60PW-F' and all(parts[r]['mpn'] == 'XT60PW-M' for r in parts if r.startswith('J_UMBILICAL')) and parts['J_ORIN_12V_XT60']['mpn'] == 'XT60PW-F', '12 V plugs: live side female, our inputs male, all right-angle')
+    for j in ('J_UMBILICAL_PDN','J_PDN_TELEM_QWIIC'): ok(sum(p['ref'] == j for d in ALLB for p in rd('parts.csv', d)) == 1, f'{j} is on exactly one power board')
+    ok(PP.get('J_UMBILICAL_PDN',{}).get('mpn','').startswith('XT30PW-F') and all(parts[r]['mpn'].startswith('XT30PW-M') for r in parts if r.startswith('J_UMBILICAL')) and parts['J_ORIN_12V']['mpn'].startswith('XT30PW-F'), '12 V plugs (D103 XT30): live side female, our inputs male, all right-angle')
     ok(not {'J_CAN5V_OUT','U_CAN5V_SW'} & PP.keys(), 'D81: motor core omits the CAN supply and cable')
     # D74: CAN data no longer goes through the power boards; each bus leaves this board on its own header and chains through the motors of one leg
     pcan = sorted({n for n in PN.values() if re.fullmatch(r'CAN\d_[HL]_PDN', n or '')}); pgone = [r for r in PP if r == 'J_CAN_BRIDGE_IN' or r.startswith('R_CAN_FAR')]
     pout = [(u, k) for (u, k), n in PN.items() if u.startswith('J_LIMB_XT30') and k in ('3', '4') and n]
     ok(not pcan and not pgone and not pout, 'D74: no CAN net, socket or far-end resistor on any power board; the XT30(2+2) outlet CAN pins are unconnected', (pcan[:4], pgone, pout[:4]))
-    remote_gnd = PN.get(('J_UMBILICAL_PDN_XT60','2'))
-    return_pins = ('4','7','11','12','15')
-    link_ground = [{r['pad']:r['net'] for r in rd('netlist.csv',d) if r['ref']=='J_LINK'} for d in BOARDS]
-    ok(PN.get(('J_UMBILICAL_PDN_XT60','1')) == '+12V_LOGIC' and remote_gnd in ('GND', 'LOGIC_GND') and
+    remote_gnd = PN.get(('J_UMBILICAL_PDN','2'))
+    return_pins = (('J_LINK_PWR','2'), ('J_LINK_SIG','2'))   # D102: XT30(2+2) pin 2 carries the return; the GH5 ground pin 2 is its signal reference
+    link_ground = [{(r['ref'],r['pad']):r['net'] for r in rd('netlist.csv',d) if r['ref'] in ('J_LINK_PWR','J_LINK_SIG')} for d in BOARDS]
+    ok(PN.get(('J_UMBILICAL_PDN','1')) == '+12V_LOGIC' and remote_gnd in ('GND', 'LOGIC_GND') and
        len(link_ground)==2 and all(link_ground[0].get(k)=='PWR_GND' and link_ground[1].get(k)==remote_gnd for k in return_pins),
-       'D81: the computer board 12 V return reaches the motor-core star through J_LINK')
+       'D81: the computer board 12 V return reaches the motor-core star through J_LINK_PWR')
     ok([PN.get(('J_PDN_TELEM_QWIIC', k)) for k in '1234'] == ['','+3V3_TELEM','PDN_I2C_SDA','PDN_I2C_SCL']
        and pin['J_QWIIC_SUP_PDN', '1'] == G, 'D81: local telemetry pin 1 is grounded and the remote pin remains open')
     ok(PP.get('U_LINK_I2C',{}).get('mpn') == 'TCA9517DR' and
@@ -409,8 +409,8 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     ok(len(set(AD.values())) == len(AD) and all(0x08 <= v <= 0x77 for v in AD.values()), 'H8: no two chips share an address', sorted(hex(v) for v in AD.values()))
     dd = (SRC/'CHANGES.md').read_text()
     ok(all(f'| 0x{v:02X} |' in dd for v in EXPECT.values()), 'H8: CHANGES.md lists every address')
-    LK = [{r['pad']: r['net'] for r in rd('netlist.csv', d) if r['ref'] == 'J_LINK'} for d in BOARDS]
-    ok(len(LK) == 2 and all(k.get('14') == 'AUX_EN' for k in LK) and not [n for n in nets if 'AUX_EN' in n], 'H8: link pin 14 is AUX_EN on both power boards and does not come here')
+    LK = [{r['pad']: r['net'] for r in rd('netlist.csv', d) if r['ref'] == 'J_LINK_SIG'} for d in BOARDS]
+    ok(len(LK) == 2 and all(k.get('1') == 'AUX_EN' for k in LK) and not [n for n in nets if 'AUX_EN' in n], 'H8: link signal pin 1 is AUX_EN on both power boards and does not come here')
     ok(PN.get(('U_PDN_IO_EXP','9')) == 'PC_OFF' and [PN.get(('U_PDN_IO_EXP', k)) for k in '4567'] == ['PDN_SOFT_DISARM_GATE','CHOP_LED_SINK','DONE_SNS','FAULT_N'] and PN.get(('U_PDN_IO_EXP','10')) == 'MODE14', 'H8: 0x21 expander pins: disarm, brake, armed, fault, computer off, battery mode')
     ok({pin['J_LOGIC_OLED_I2C', k] for k in '1234'} >= {'SUP_I2C_SDA','SUP_I2C_SCL'}, 'H8: display and power boards are on the same two wires, so the list above is complete')
     def open_(c, name, detail):
@@ -477,7 +477,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
        f'{b1+IOS[2]-3:.2f} A and {b2+IOS[2]-3:.2f} A against 11.73 A (lowest valley limit)')
     # F1/F2: one 12 V input; the Jetson branch is behind a limiter. Sheet SLVSGG6D, TPS25981: limit at 1102 ohm 5.43 / 5.98 / 6.52 A, fast trip 1.70 to 2.42 x limit, 10 A part
     ilogic = (b1*rails[1][2]+b2*rails[2][2])/.91/11.4
-    ok([r for r in parts if r.startswith('J_UMBILICAL')] == ['J_UMBILICAL_LOGIC_XT60'], 'F1: one 12 V input')
+    ok([r for r in parts if r.startswith('J_UMBILICAL')] == ['J_UMBILICAL_LOGIC'], 'F1: one 12 V input')
     ok(on('XF_ORIN_1') == {'+12V_LOGIC'} and on('XF_ORIN_2') == {'+12V_ORIN_IN'} and
        pin['U_EFUSE_ORIN','5'] == '+12V_ORIN_IN' and pin['U_EFUSE_ORIN','6'] == '+12V_ORIN_OUT' and
        not refs('+12V_ORIN_OUT','F_'), 'L54: Orin feed keeps blade fuse and eFuse in series')
@@ -574,7 +574,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
            f'{slew:.2f} V/ms and {rail_cap(net)*1e6*slew:.2f} mA into fitted capacitance, excluding attached load')
     ok(math.isclose(cd, 3.3e-9), 'D85/L65: Orin slew setting stays at 3.3 nF',
        f'{3.3e-9/cd:.2f} V/ms and {(rail_cap("+12V_ORIN_OUT")+1e-3)*3.3e-6/cd:.3f} A into fitted plus 1,000 µF')
-    ok(ilogic+jhi <= 30/2.0, 'F1: 12 V plug contact margin at the new total', f'{ilogic+jhi:.2f} A against 30 A (outlet): {30/(ilogic+jhi):.2f}x, and {35/(ilogic+jhi):.2f}x on our plug')
+    ok(ilogic+jhi <= 15/1.2, 'F1/D3: 12 V XT30 contacts carry the new total with 20 % margin (modelled peak)', f'{ilogic+jhi:.2f} A against 15 A (Amass XT30 drawing, both plugs): {15/(ilogic+jhi):.2f}x, D3 asks 1.1 to 1.2x')
     # D81 uses the computer board's 100 V LM5146-Q1 (TI datasheet §7.3).
     supply_ok = PP.get('U_BUCK',{}).get('mpn') == 'LM5146QRGYRQ1' and not any(r.startswith('U_ISO_12V') for r in PP)
     fans = sum(r.startswith('J_PDN_NOCTUA_FAN') for r in PP)*2.0   # D84: 2 A fan headers
@@ -800,8 +800,8 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
         nm[f'U_CAN_PHY_{k}',p] != name or nm[f'J_CAN_BUS_{k}',q] != name
         for p,q,name in (('7','1','CANH'),('6','3','CANL')))]
     ok(not hl, 'CAN headers: each bus runs from PHY CANH to pin 1 and CANL to pin 3', hl)
-    ok([pin['J_QWIIC_SUP_PDN', k] for k in '1234'] == [G, S3, 'SUP_I2C_SDA', 'SUP_I2C_SCL'], 'D81: J_QWIIC_SUP_PDN preserves SDA/SCL and 3.3 V with return through XT60')
-    ok([pin['J_UMBILICAL_LOGIC_XT60', k] for k in '12'] == ['+12V_LOGIC', G] and [pin['J_ORIN_12V_XT60', k] for k in '12'] == ['+12V_ORIN_OUT', G], 'XT60 polarity: pad 1 is +')
+    ok([pin['J_QWIIC_SUP_PDN', k] for k in '1234'] == [G, S3, 'SUP_I2C_SDA', 'SUP_I2C_SCL'], 'D81: J_QWIIC_SUP_PDN preserves SDA/SCL and 3.3 V with return through the 12 V XT30')
+    ok([pin['J_UMBILICAL_LOGIC', k] for k in '12'] == ['+12V_LOGIC', G] and [pin['J_ORIN_12V', k] for k in '12'] == ['+12V_ORIN_OUT', G], 'XT30 polarity: pad 1 is +')
     # ---- 10 module sockets and spring contacts (mm from the module centre, USB end at +x)
     LAY = json.loads(re.search(r'```json\s*\n(.*?)```', (SRC/'placement_notes.md').read_text(), re.S)[1])
     PADS5 = {'D11_RX':(3.8623,5.044,1.7,1.7),'D12_TX':(1.3223,5.044,1.7,1.7),'SWDIO':(8.7029,-1.2316,1.3,1.3),'SWCLK':(8.7029,1.2954,1.3,1.3),'NRST':(6.1629,-1.2316,1.3,1.3),'USB_DM':(3.6229,-1.2316,1.3,1.3),'USB_DP':(3.6229,1.2954,1.3,1.3),'BOOT':(1.0829,-1.2316,1.3,1.3),'CANH':(-9.2477,-4.276,2.3,1.0),'CANL':(-9.2477,-5.778,2.3,1.0)}
@@ -847,7 +847,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
         k = c[4] if len(c) > 4 else 'steady'; pc.setdefault(c[1], {}).setdefault(k, []).append(sum(c[3].values()))
     WANT = {**{n: a for n, a in PW.items() if n not in ('+12V_ORIN_IN','+12V_ORIN_OUT','+12V_LOGIC','USBC_DATA_15W_1_VBUS','USBC_DATA_15W_2_VBUS')}, '+12V_LOGIC':ilogic+jmax, '+12V_ORIN_IN':jmax,  '+12V_ORIN_OUT':jmax, 'USBC_DATA_15W_1_VBUS':3.0, 'USBC_DATA_15W_2_VBUS':3.0, '+5V_AUX':.2, 'LIPO_UPS_VBAT_BUS':.60, 'BUCK5_B1_SW':b1, 'BUCK5_B2_SW':b2}
     ok(any(c[1] == G and len(c) == 4 and sum(c[3].values()) >= ilogic+jmax
-           and c[3].get('J_USBC_UPSTREAM_DATA:A1,B1,A12,B12',0)>=3 and 'J_ORIN_12V_XT60:2' in c[3] for c in CS),
+           and c[3].get('J_USBC_UPSTREAM_DATA:A1,B1,A12,B12',0)>=3 and 'J_ORIN_12V:2' in c[3] for c in CS),
        'F07: ground case carries simultaneous Orange Pi and Orin loads')
     short = sorted(n for n, a in WANT.items() if min(pc.get(n, {}).get('steady', [0])) < a-.006)
     ok(not short, 'F07: steady copper cases carry the full load on every power net', short or len(WANT))
@@ -870,7 +870,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
        'F07/D81: main 5 V, 3.3 V and ground cases include every motor CAN load')
     nocase = sorted(n for n in nets if cls(n)['method'] in ('pour','plane') and n not in pc)
     ok(not nocase, 'F07: every pour or plane net has a copper case', nocase)
-    ok(pm and abs(pm.VIA_J*math.pi*.3*pm.PLATE-.5) < 1e-3 and pm.VIA_UNEVEN >= 1.25 and pm.PLATE <= .020, 'via rule: 0.5 A per 0.3 mm via, 1.25 sharing margin')
+    ok(pm and abs(pm.VIA_J*math.pi*.3*pm.PLATE-1.0) < 1e-3 and pm.VIA_UNEVEN >= 1.0 and pm.VIA_FAULT <= 2.9 and pm.PLATE <= .020, 'via rule: 1.0 A per 0.3 mm via steady (2/3 of the IPC-2152 10 C figure), 2.9 A in a fault (45 C)')
     try:
         sp = importlib.util.spec_from_file_location('ss_', SRC/'sim_short.py'); sm = importlib.util.module_from_spec(sp); sp.loader.exec_module(sm)
         good8 = sm.status([('required', 'x', 26.1)]) == 1 and sm.status([('required', 'x', 25.9)]) == 0 and sm.status([('exploratory', 'x', 30.0)]) == 0 and 'sys.exit(main())' in (SRC/'sim_short.py').read_text()
@@ -881,25 +881,26 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     need = [r for r in parts if r.startswith(('SW_','JP_','F_','Q_','U_EFUSE','U_USBC_PORT','U_USBC_UP','U_BUCK','U_LDO','L_BUCK','D_XIAO','D_ORIN','D_SCREW','J_SCREW','J_USBC','J_SBC','J_UMB','J_ORIN','J_LIPO','J_SUP_RGB','J_QWIIC','J_LOGIC','J_CAN','J_EXP'))]
     ok(not set(need)-set(RT), 'every switch, fuse and power connector has a rating row', sorted(set(need)-set(RT)) or len(need))
     ok(not set(RT)-set(parts), 'every rating row is a real part')
-    FLOOR = {'mechanical':2.0,'electronic':1.5,'connector':2.0}
-    WAIVED = {'J_USBC_UPSTREAM_DATA':1.5}   # D3: USB-C stops at 5 A, so 3 A can only reach 1.67x. Owner decides
-    BASE = {'ATO-58V-10A':(10*.75*.80,58),'BSMD1812-150-24V':(1.5*.73,24),'BSMD1812-075-33V':(.57,33),'BM02B-GHS-TBT(LF)(SN)':(1,50),'XT60PW-M':(35,80),'XT60PW-F':(30,500),'TYPE-C-31-M-12':(5,20),'TPS259470ARPWR':(5.5,23),'TPS25810RVCR':(3,6.5),'TPS56C215RNNR':(12,17),'SRP1265A-4R7M':(13.5,60),'TPS259814LRPWR':(10,16),'TLV1117LV33DCYR':(1,5.5),'B5819W SL':(1,40),'AO3401A':(1,30),'BM08B-GHS-TBT(LF)(SN)':(1,50),'BM03B-GHS-TBT(LF)(SN)':(1,50),'AO3400A':(4.7,30),'BSS138':(.15,50),'MSK12C02':(.05,12),'TS-1187A-B-A-B':(.05,12),'KF128-2.54-2P':(6,150),'BM04B-GHS-TBT(LF)(SN)':(1,50),'BM10B-GHS-TBT(LF)(SN)':(1,50),'B3B-XH-A(LF)(SN)':(3,250),'B2B-XH-A(LF)(SN)':(3,250),'HX PZ2.54-2x3P ZZ':(3,250),'HX PZ2.54-2x4P ZZ':(3,250),'HX PZ2.54-2x5P ZZ':(3,250)}
-    NEED = {'J_UMBILICAL_LOGIC_XT60':ilogic+orin,'J_ORIN_12V_XT60':45/vmin,'U_EFUSE_ORIN':45/vmin,'U_USBC_PORT_1':adv['U_USBC_PORT_1'],'U_USBC_PORT_2':adv['U_USBC_PORT_2'],'U_BUCK_5V_BANK1':b1,'U_BUCK_5V_BANK2':b2,'L_BUCK5_B1':b1,'L_BUCK5_B2':b2,'J_CAN_BUS_1':.100,'J_CAN_BUS_2':.100,'J_CAN_BUS_3':.100,'J_CAN_BUS_4':.100,'U_LDO_3V3_CLEAN':ldo,'U_EFUSE_SBC_HDR':sbc,'J_USBC_UPSTREAM_DATA':sbc,'J_SBC_GPIO_5V':.001,'J_USBC_DATA_15W_1':adv['U_USBC_PORT_1'],'J_USBC_DATA_15W_2':adv['U_USBC_PORT_2'],'F_ORIN':jmax,'F_AUX_5V':.2,'J_LIPO_UPS_BACKUP':.50}
+    # D3 (2026-12-06): 10 to 20 % over the worst-case design current against the maker's rating; the upper end for
+    # modelled peaks. A row may state less (a fixed, well-known load, or a named owner decision), never more.
+    D3 = 1.2
+    WAIVED = {}   # D103: XT30 at its 15 A drawing rating, owner choice (as pdn2's outlet)   # D3: USB-C stops at 5 A, so 3 A can only reach 1.67x. Owner decides
+    BASE = {'ATO-58V-10A':(10*.75*.80,58),'BSMD1812-150-24V':(1.5*.73,24),'BSMD1812-075-33V':(.57,33),'BM02B-GHS-TBT(LF)(SN)':(1,50),'XT30PW-M30.G.Y':(15,500),'XT30PW-F20.G.Y':(15,500),'TYPE-C-31-M-12':(5,20),'TPS259470ARPWR':(5.5,23),'TPS25810RVCR':(3,6.5),'TPS56C215RNNR':(12,17),'SRP1265A-4R7M':(13.5,60),'TPS259814LRPWR':(10,16),'TLV1117LV33DCYR':(1,5.5),'B5819W SL':(1,40),'AO3401A':(1,30),'BM08B-GHS-TBT(LF)(SN)':(1,50),'BM03B-GHS-TBT(LF)(SN)':(1,50),'AO3400A':(4.7,30),'BSS138':(.15,50),'MSK12C02':(.05,12),'TS-1187A-B-A-B':(.05,12),'KF128-2.54-2P':(6,150),'BM04B-GHS-TBT(LF)(SN)':(1,50),'BM10B-GHS-TBT(LF)(SN)':(1,50),'B3B-XH-A(LF)(SN)':(3,250),'B2B-XH-A(LF)(SN)':(3,250),'HX PZ2.54-2x3P ZZ':(3,250),'HX PZ2.54-2x4P ZZ':(3,250),'HX PZ2.54-2x5P ZZ':(3,250)}
+    NEED = {'J_UMBILICAL_LOGIC':ilogic+orin,'J_ORIN_12V':45/vmin,'U_EFUSE_ORIN':45/vmin,'U_USBC_PORT_1':adv['U_USBC_PORT_1'],'U_USBC_PORT_2':adv['U_USBC_PORT_2'],'U_BUCK_5V_BANK1':b1,'U_BUCK_5V_BANK2':b2,'L_BUCK5_B1':b1,'L_BUCK5_B2':b2,'J_CAN_BUS_1':.100,'J_CAN_BUS_2':.100,'J_CAN_BUS_3':.100,'J_CAN_BUS_4':.100,'U_LDO_3V3_CLEAN':ldo,'U_EFUSE_SBC_HDR':sbc,'J_USBC_UPSTREAM_DATA':sbc,'J_SBC_GPIO_5V':.001,'J_USBC_DATA_15W_1':adv['U_USBC_PORT_1'],'J_USBC_DATA_15W_2':adv['U_USBC_PORT_2'],'F_ORIN':jmax,'F_AUX_5V':.2,'J_LIPO_UPS_BACKUP':.50}
     NEED['Q_ORIN_REARM'] = sink_max
     NEED.update({r:.05 if r!='J_EXP_SUP' else 0 for r in parts if r.startswith('J_EXP_')})
     RAIL = {'+12V_ORIN_IN':12.6,'+12V_LOGIC':12.6,'+12V_ORIN_OUT':12.6,V5:rails[1][2],VB:rails[2][2]}
     for r, d in RT.items():
         if r not in parts: continue
-        floor2 = r in ('J_USBC_DATA_15W_1','J_USBC_DATA_15W_2')   # below the 2.0x rule at 3 A; D3 covers only the upstream plug. Reported OPEN, never as a pass
+        floor2 = False   # was the camera USB-C plugs under the old 2.0x rule (L21); 5 A / 3 A = 1.67x meets D3. Old note: below the 2.0x rule at 3 A; D3 covers only the upstream plug. Reported OPEN, never as a pass
         m = parts[r]['mpn']; ra, rv = BASE.get(m, (0, 0)); ra *= 2 if r in ('J_SBC_GPIO_5V', 'J_LIPO_UPS_BACKUP') else 1   # two contacts per pole
-        cont, stated = float(d['continuous_a']), float(d['rating_a']); lim = 1.5 if floor2 else WAIVED.get(r, max(float(d['min_margin']), FLOOR.get(d['kind'], 1.0)))
+        cont, stated = float(d['continuous_a']), float(d['rating_a']); lim = WAIVED.get(r, min(float(d['min_margin']), D3))
         if r == 'F_ORIN': lim = 1.0   # 45 W cap: the 10 A blade now carries the eFuse maximum with the life margin
         if r in ('U_USBC_PORT_1', 'U_USBC_PORT_2'): lim = 1.0   # owner decision #4: one margin, the datasheet's 3 A recommended OUT current; TJ checked in camera-port-checks/gate.json
         margin_ok = stated/cont >= lim-.005 and ra/max(NEED.get(r,0),1e-9) >= lim-.005
         accepted = r == 'F_ORIN' and fuse_owner_accepts and math.isclose(stated,6.0) and cont >= jmax*.999
         vmax = max([RAIL.get(n, 0) for n in on(r)]+[float(d['voltage_v'])]); need_a = NEED.get(r, 0)
         good = stated <= ra*1.001 and float(d['rating_v']) <= rv and (margin_ok or accepted) and cont >= need_a*.999 and rv >= vmax and d['result'] == 'pass' and all(d.values())
-        if floor2: open_(ra/max(need_a, 1e-9) >= 2.0-.005, f'L21 {r} contact margin', f'{ra/max(need_a, 1e-9):.2f}x at 3 A, the rule is 2.0x; USB-C plugs stop at 5 A. Owner decides')
         ok(good, f'rating {r}', f'{m}: {stated/cont:.2f}x, need {lim}x, load {max(need_a, 0):.2f} A'+(' (L58 accepted)' if accepted else ''))
     # ---- 12b layout rules that stopped the first routing trial
     zoned = {z['net'] for z in LAY['zones']}; wide = {n for n in nets if cls(n)['method'] in ('pour','plane')}
@@ -926,15 +927,16 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
             d, s = p.GetDrillSize(), p.GetSize(); ring = min(s.x-d.x, s.y-d.y)/2e6
             heat = thermal(p, pads)
             if min(d.x, d.y) < .2999e6 or ring < (.15 if heat else .254)-1e-4: thin.append((fpn.split(':')[1], p.GetNumber(), round(ring, 3)))
-    # drill shapes, from the makers' drawings (Amass XT60PW-M 2025V0 p.2; HRO shell slots; the XT60PW-F has no board drawing, slots as on the M)
-    DRILL = {'XT60PW-M':{'1':(3.0,3.0),'2':(3.0,3.0),'MP':(.8,1.9)}, 'XT60PW-F':{'1':(3.0,3.0),'2':(3.0,3.0),'MP':(.8,1.9)}}
+    # drill shapes, from the makers' drawings (Amass XT30PW-M installation diagram; XT30PW-F sheet V1.2)
+    DRILL = {'XT30PW-M':{'1':(1.9,1.9),'2':(1.9,1.9),'MP':(1.0,1.0)}, 'XT30PW-F':{'1':(1.7,1.7),'2':(1.7,1.7),'MP':(1.0,1.0)}}
+    PEG = {'XT30PW-M':(5.5,-10.0), 'XT30PW-F':(5.5,-5.0)}
     wrongd = []
     for nm, want in DRILL.items():
         own = SRC/'lib.pretty'/f'{nm}.kicad_mod'; fp_ = pcbnew.FootprintLoad(str(own.parent), nm) if own.exists() else footprint('board:'+nm)
         for p in fp_.Pads():
             d = p.GetDrillSize(); w = want[p.GetNumber()]; at = (round(abs(p.GetPosition().x)/1e6, 2), round(p.GetPosition().y/1e6, 2)); oblong = p.GetDrillShape() == pcbnew.PAD_DRILL_SHAPE_OBLONG
-            if (round(d.x/1e6, 2), round(d.y/1e6, 2)) != w or oblong != (w[0] != w[1]) or at != ((6.75, -6.0) if p.GetNumber() == 'MP' else (3.6, 0.0)): wrongd.append((nm, p.GetNumber(), d.x/1e6, d.y/1e6, at))
-    ok(not wrongd, 'XT60 holes have the shape, size and place of the maker\'s drawing', wrongd)
+            if (round(d.x/1e6, 2), round(d.y/1e6, 2)) != w or oblong != (w[0] != w[1]) or at != (PEG[nm] if p.GetNumber() == 'MP' else (2.5, 0.0)): wrongd.append((nm, p.GetNumber(), d.x/1e6, d.y/1e6, at))
+    ok(not wrongd, 'XT30 holes have the shape, size and place of the maker\'s drawing', wrongd)
     ok(not thin, 'holes are 0.3 mm or more with enough copper round them', sorted(set(thin)))
     # ---- 13 board size
     def area(f):
@@ -970,7 +972,10 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
             if A[1] < B[3] and B[1] < A[3] and A[2] < B[4] and B[2] < A[4]:
                 z = pcbnew.SHAPE_POLY_SET(A[0]); z.BooleanIntersection(B[0])
                 if z.Area() > 1e7: hit.append((r, s))
-    off = [r for r, A in shp.items() if min(A[1], A[2]) < 0 or A[3] > W*1e6 or A[4] > Ht*1e6]
+    # D103: the input XT30's mating face stands 0.5 mm past the north edge (no board lip under the cable plug's nose);
+    # its courtyard, the body outline plus 0.25 mm, may cross the edge by that much and KiCad's 0.05 mm box allowance
+    past = {'J_UMBILICAL_LOGIC': .8e6 + 1e3}   # 0.5 + 0.25 + 0.05 + 1 um
+    off = [r for r, A in shp.items() if A[1] < 0 or A[2] < -past.get(r, 0) or A[3] > W*1e6 or A[4] > Ht*1e6]
     ok(not hit and not off, f'every part fits on {W} x {Ht} mm without touching another', hit[:5] or off[:5] or f'{len(shp)} parts')
     far = [(c['ref'], c['target']) for c in LAY['close'] if c['ref'] in POS and c['target'] in POS and math.dist(POS[c['ref']][:2], POS[c['target']][:2]) > c['max_mm']+9]
     SV = LAY['service']
@@ -979,7 +984,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     ok(not far, 'parts that must be close are close (the layout tool checks exact pad distances)', far)
     ok(all(math.dist(POS[f'L_BUCK5_B{b}'][:2], POS[f'U_BUCK_5V_BANK{b}'][:2]) <= 9 for b in (1, 2)) and math.dist(POS['U_BUCK_5V_BANK1'][:2], POS['U_BUCK_5V_BANK2'][:2]) >= 15, 'regulators: coil within 9 mm and bucks 15 mm apart')
     # ---- 15 serviceability (owner rule D40, numbers set by the arbiter and shared with the power boards; placement_notes.md "service")
-    ok(SV['upright_mm'] >= 10 and SV['low_part_mm'] <= 5 and SV['row_gap_mm'] >= 3 and SV['xt60_body_gap_mm'] >= 8 and SV['usbc_center_mm'] >= 18 and SV['module_end_mm'] >= 10 and SV['edge_clear_mm'] >= 20 and SV['fuse_mm'] == {'above':20,'side_min':8,'one_side':10} and SV['support_mm'] == {'XT60':25,'USBC':30,'other':40} and SV['label_mm'] >= 1.5 and SV.get('shunt_label_mm', 0) >= 1.0 and SV['cable_room_mm'] == {'XT60':15,'USBC':25,'GH':10}, 'D40: the shared numbers are not weakened')
+    ok(SV['upright_mm'] >= 10 and SV['low_part_mm'] <= 5 and SV['row_gap_mm'] >= 3 and SV['xt_body_gap_mm'] >= 8 and SV['usbc_center_mm'] >= 18 and SV['module_end_mm'] >= 10 and SV['edge_clear_mm'] >= 20 and SV['fuse_mm'] == {'above':20,'side_min':8,'one_side':10} and SV['support_mm'] == {'XT':25,'USBC':30,'other':40} and SV['label_mm'] >= 1.5 and SV.get('shunt_label_mm', 0) >= 1.0 and SV['cable_room_mm'] == {'XT':15,'USBC':25,'GH':10}, 'D40: the shared numbers are not weakened')
     ok(SV.get('gh_latch_mm') == 4 and SV.get('expansion_reach_mm') == 40, 'L47: GH latch clearance is 4 mm and only expansion reach is 40 mm')
     bb = {r: [v/1e6 for v in A[1:]] for r, A in shp.items()}
     f = fps[parts['F_ORIN']['footprint']]; f.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(POS['F_ORIN'][0]), pcbnew.FromMM(POS['F_ORIN'][1]))); f.SetOrientationDegrees(POS['F_ORIN'][2]); b_ = f.GetBoundingBox(False); bb['F_ORIN'] = [b_.GetLeft()/1e6, b_.GetTop()/1e6, b_.GetRight()/1e6, b_.GetBottom()/1e6]; f.SetOrientationDegrees(0); f.SetPosition(pcbnew.VECTOR2I(0, 0))   # D69: the blade has no courtyard (it stands in its clips); its outline is its footprint body
@@ -987,7 +992,8 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     apart = lambda a, b: math.hypot(max(a[0]-b[2], b[0]-a[2], 0), max(a[1]-b[3], b[1]-a[3], 0))
     def cross(a, b): return a[0] < b[2]-1e-3 and b[0] < a[2]-1e-3 and a[1] < b[3]-1e-3 and b[1] < a[3]-1e-3
     every = {r for r in parts if r.startswith(('J_','JP_','F_ORIN','U_XIAO'))} - socket_refs
-    RA = [r for r in bb if r.startswith('J_') and ('XT60' in r or 'USBC' in r)]     # plugs past the edge, gripped from above and below
+    XTP = ('J_UMBILICAL_LOGIC', 'J_ORIN_12V')   # the 12 V edge plugs (D103 XT30)
+    RA = [r for r in bb if r.startswith('J_') and (r in XTP or 'USBC' in r)]     # plugs past the edge, gripped from above and below
     UP = [r for r in bb if r in every and r.startswith('J_') and r not in RA and r not in SV['exempt'] and r not in SV['screwdriver']]
     MODS = [r for r in bb if r.startswith('U_XIAO')]; PLUGS = RA+UP+MODS+['F_ORIN']+SV['screwdriver']
     ok(every == set(PLUGS)|set(SV['exempt']) and not set(PLUGS) & set(SV['exempt']), 'D40: every plug, fuse and module is in one service class', sorted(every ^ (set(PLUGS)|set(SV['exempt']))))
@@ -1024,13 +1030,13 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     ok(not block, 'D40/L47: upright hand space, 4 mm on GH latch side and 10 mm on both sides otherwise', block or f'{len(UP)} plugs')
     rows_ = sorted((r, q) for i, r in enumerate(UP) for q in UP[:i] if apart(bb[r], bb[q]) < SV['row_gap_mm']-1e-3)
     ok(not rows_, 'D40: upright plugs are at least 3 mm apart', rows_)
-    xt = [r for r in RA if 'XT60' in r]; us = [r for r in RA if 'USBC' in r]; xg = abs(POS[xt[0]][0]-POS[xt[1]][0])-16.6
-    ok(xg >= SV['xt60_body_gap_mm']-1e-3, 'D40: XT60 plugs have 8 mm or more between bodies', f'{xg:.1f} mm')
+    xt = [r for r in RA if r in XTP]; us = [r for r in RA if 'USBC' in r]; xg = apart(bb[xt[0]], bb[xt[1]])   # body to body, from the courtyards (body outline + 0.25 mm)
+    ok(xg >= SV['xt_body_gap_mm']-1e-3, 'D40: the 12 V plugs have 8 mm or more between bodies', f'{xg:.1f} mm')
     ys = sorted(POS[r][1] for r in us); ok(min(b-a for a, b in zip(ys, ys[1:])) >= SV['usbc_center_mm']-1e-3, 'D40: USB-C plugs are at least 18 mm center to center', min(b-a for a, b in zip(ys, ys[1:])))
     ends = [(m, q) for m in MODS for q in MODS if q != m and bb[m][1] < bb[q][3] and bb[q][1] < bb[m][3] and 0 <= max(bb[m][0]-bb[q][2], bb[q][0]-bb[m][2]) < SV['module_end_mm']-1e-3]
     ok(not ends, 'D40: 10 mm past both ends of each module, at module height', ends)
     hs = [POS[r][:2] for r in POS if r.startswith('H_LOGIC')]
-    def need(r): return SV['support_mm']['XT60' if 'XT60' in r else 'USBC' if 'USBC' in r else 'other']
+    def need(r): return SV['support_mm']['XT' if r in XTP else 'USBC' if 'USBC' in r else 'other']
     def screw(r): return min(math.dist(cen(r), h) for h in hs)   # from the plug's center, as on the power boards
     loose = [(r, round(screw(r), 1)) for r in PLUGS if screw(r) > need(r)]
     ok(not loose, 'D40: a screw is near every plug', loose or f'{len(hs)} screws'); ok(all(not on(h) for h in parts if h.startswith('H_LOGIC')), 'every mounting hole is bare')

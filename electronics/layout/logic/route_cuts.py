@@ -329,7 +329,7 @@ def seed(c, board):
     print('Collector vias:', [(r['pin'],r['placed'],r['required']) for r in loads],flush=True)
     # Orin output uses the short direct north path to its fixed XT60.
     a = position(pins['U_EFUSE_ORIN.6'])
-    d = position(pins['J_ORIN_12V_XT60.1'])
+    d = position(pins['J_ORIN_12V.1'])
     out = LineString([a,(25.3,12.9),(27.3,10.4),d]).buffer(1.25,join_style=2)
     add_zone(board,c,'+12V_ORIN_OUT',F,out,39,minw=.2)
     # The new Orin connection crosses the former shunt location on top.

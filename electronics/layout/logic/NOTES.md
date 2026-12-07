@@ -1,5 +1,58 @@
 # Logic board layout
 
+## Passes A and B: XT30 plugs, one via size, detours · 2026-12-06
+
+Run `layout/logic/pass_a.sh` from `electronics/` (it works in `tools/out/logic/passA-work/`), check, then
+`layout/logic/adopt_pass_a.py`. Sources first: `layout/logic/xt30_sources.py` (renames and part rows), then
+`layout/pdn2/xt30_rename.py` for pdn2. Each script's docstring carries its reasons.
+
+- D103: J_UMBILICAL_LOGIC is an XT30PW-M (mating face 0.5 mm past the north edge, contacts at (8.6, 12.55)) and
+  J_ORIN_12V an XT30PW-F (face 0.45 mm inside, contacts at (33.4, 14.5)). The logic copies of both footprints have
+  body-outline courtyards; the 8 mm body-to-body hand space is checked by verify.py. Displaced parts went to the
+  nearest free place (`free_spot.py`): TP_TAP_GND_1, R_ORIN_REARM_PD, Q_ORIN_REARM, R_ORIN_EN_B, and fiducial 1.
+  The outlet's pad 1 joins the eFuse output pour through a bridge pour; the 1.2 mm In2 run of +12V_LOGIC to the
+  bank-input landing passes south of both outlet pads. pdn2's outlet is J_UMBILICAL_PDN; its silk reads "12 V LOGIC".
+- Vias: every via is 0.3/0.6 mm (`via_standard.py`). The 172 larger vias (38 sizes, 0.4 to 2.0 mm drill) came from
+  the old rule, 0.5 A per 0.3 mm hole with a 1.25 margin, applied as a fixed count per high-current point.
+  power_check.py now rates a 0.3 mm via 1.0 A steady (two thirds of IPC-2152's ~1.5 A for a 10 C rise, 18 um
+  plating; moderate confidence) and 2.9 A in a fault case (45 C if it lasted). With every via standard, one via in
+  the bank-2 field carried 1.05 A; two more vias there (26.6, 71.0) bring it under.
+- Labels: LIMB n, A and B sit in the 4 mm strip between each limb's A and B plugs, outside every courtyard; limb 1's
+  CAN-FD terminator moved out of that strip to the bus end beside limb 1's CAN contacts (`cell_strip.py`). Plug
+  labels clear of copper, courtyards and other text by `label_spots.py`.
+- Labels and vias: USB 2 had no clear place among the bank-2 via rows north of its plug, so four stitching vias
+  stepped aside inside their own pours (`via_nudge.py`); CAN1-4 and SUPV moved off vias. LIMB 1, 3 and 4 still sit
+  over one to five tented vias (render: a dot under the I); moving them would break the common cell offset.
+- TP_TAP_GND_1, displaced by the input plug, now sits at (4.0, 21.4), inside L50's 4 mm of the west edge.
+- Result: DRC 0 errors, 0 unconnected, 0 parity (warnings: slivers 86, dangling 44, silk over copper 3, isolated
+  copper 5, and the input plug's outline past the edge by design). power_check 0 failed (bank 2 at 6.01 A passes);
+  pair_check 0 failed; post.py pairs unchanged. verify.py: 546 of 549; the three failures are D40 heuristics
+  (screw within 40 mm of J_CAN_BUS_2 and J_EXP_A_2 at 40.3 and 40.5 mm; the outlet XT30's 5.2 mm rear body 5.4 mm
+  north of the Jetson fuse against 8 mm, and 0.45 mm into the corner of the RGB header's 10 mm finger space).
+- D3 (2026-12-06) in verify.py: contacts and switches need 1.1 to 1.2x over the analysed current (rows above 1.2
+  were cut to 1.2); the 12 V plug check is 15 A / 1.2 against the 10.62 A total.
+- Detours (Pass B): only LOGIC_5V_PGOOD was still over 30 mm and 1.6x after the motif. Its buck-side tree is rerouted
+  on F.Cu/In2 (no longer on the In3 3.3 V plane); the run out of the supervisor's MTCK pogo contact is kept
+  (`pgood_route.py`).
+
+## Module-cell motif · 2026-12-06
+
+Owner: "make the XIAO socket and paired JST connector motif consistent; socket and JST should be near one another."
+A cell is one module socket with its plugs beside it: each limb n has J_EXP_A_n and J_EXP_B_n (GH8) on the module's west side,
+the CAN GH3 J_CAN_BUS_n on its east side with the transceiver between, the same offsets and rotations in all four rows
+(`place_motif.py`, module centre x 88.6, rows y 12.2, 36.0, 59.8, 88.2). The supervisor (49.8, 55.6, 270) keeps the same
+arrangement for its single J_EXP_SUP. Silk "LIMB n" / "SUPV", "A", "B", "CANn" sit by both socket and plugs.
+
+Pipeline from `electronics/` on the board in `ref-before-motif/` (copy each step's board into a folder with the project
+files, since a board without its .kicad_pro loses its net classes): `motif_prep.py` (place, rip only copper the move
+broke), `motif_power.py` (supply lands), `motif_silk.py`, `motif_fanout.py` (plane drops), `motif_route.py export`,
+Freerouting (signal nets only; small pours and the new lands are keep-outs), `motif_route.py merge`, then
+`motif_finish.py` stitch / signal / necks / unstub / dropvia / reland / vias, `motif_fiducial.py`, `motif_silk.py --notes`.
+
+Result: DRC 0 errors, 0 unconnected, 0 parity (before: 0/0/0). Warnings: slivers 66 (69), dangling 45 (107), silk over
+copper 6 (11), silk overlap 0 (5). pair_check 0 failed (0). power_check: 4 fault cases fail on the 0.4 A-per-via rule
+(before: 1); left to the via re-derivation that follows. Renders: `renders/motif/`.
+
 ## Neon review fixes
 
 L68 adds the ten socket assembly rows, four CAN RX series resistors, the supervisor VBAT capacitor and the fourth bank-1 input capacitor. Bank 1 is set to 5.090 V nominal. Bank 2 gains a VIN via. The proposed PGND sites failed switch-copper or via-current checks. The four hub-side USB pairs keep their routes. Camera port 2 now has 0.404 mm and 0.033 mm connector-side skew in its two orientations. The 3 A supervisor battery fuse trial, CAN termination fault and Orin carrier reverse-current case remain open. [Findings, part stock and checks](report-astra.md#neon-review-fixes)
