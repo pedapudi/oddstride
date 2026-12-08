@@ -37,7 +37,6 @@ def fabrication(c,b,select=None):
         else: write_csv(offset_path,['key','offset_deg','verified','evidence'],[])
     offsets={r['key']:r for r in rows(offset_path)}
     groups={};cpl=[];rotation_review=[];swapped={}
-    w,h=c.config['size_mm']
     for fp in b.GetFootprints():
         part=c.byref[fp.GetReference()]
         if part['populate']!='1': continue
@@ -49,8 +48,8 @@ def fabrication(c,b,select=None):
         correction=offsets.get(part['ref'],offsets.get(part['mpn'],offsets.get(part['footprint'])))
         delta=float(correction['offset_deg']) if correction else 0
         if not correction or correction.get('verified')!='1': rotation_review.append(part['ref'])
-        # CPL coordinates use a bottom-left board origin with upward-positive Y.
-        x,y=mm(fp.GetPosition().x),h-mm(fp.GetPosition().y)
+        # CPL coordinates are the Gerber coordinates: KiCad's absolute frame with Y up (X = x, Y = -y).
+        x,y=mm(fp.GetPosition().x),-mm(fp.GetPosition().y)
         rot=fp.GetOrientationDegrees(); rot=((180-rot if fp.IsFlipped() else rot)+delta)%360
         cpl.append([part['ref'],f'{x:.4f}mm',f'{y:.4f}mm','Bottom' if fp.IsFlipped() else 'Top',f'{rot:.3f}'])
     if set(swaps)-set(swapped): raise ValueError(f'{c.name}: selected parts not fitted on this board: {sorted(set(swaps)-set(swapped))}')
@@ -85,7 +84,7 @@ def summary(c,checks,folder,assembly):
     line(f"Assembly rotations needing preview review: {len(assembly['rotation_review_required'])}")
     line('Gerber ZIP contains six copper layers, mask, paste, legend, outline and drills.')
     line('BOM and placement files use JLCPCB column names; coordinates are in millimeters.')
-    line('CPL origin: board bottom-left. Bottom rotations: (180 - KiCad + offset) mod 360.')
+    line('CPL coordinates are the Gerber coordinates (X = x, Y = -y). Bottom rotations: (180 - KiCad + offset) mod 360.')
     y-=8;line('Board SHA-256:',9);line(checks['board_sha256'],8)
     image=c.out/'top.png'
     if image.exists(): cv.drawImage(str(image),40,85,width=510,height=350,preserveAspectRatio=True,anchor='c')

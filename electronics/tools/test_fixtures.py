@@ -29,7 +29,7 @@ def main():
     assert fp.GetPosition()==vec(19,15) and abs(fp.GetOrientationDegrees()-90)<1e-6 and fp.IsFlipped()
     for script in ['route.py','check.py','fab.py']: print(run([sys.executable,ROOT/script,source]),end='')
     pos=next(r for r in rows(c.out/'fab/automatic-cpl.csv') if r['Designator']=='R1')
-    assert pos['Layer']=='Bottom' and float(pos['Rotation'])==180 and pos['Mid X']=='19.0000mm' and pos['Mid Y']=='5.0000mm',pos
+    assert pos['Layer']=='Bottom' and float(pos['Rotation'])==180 and pos['Mid X']=='19.0000mm' and pos['Mid Y']=='-15.0000mm',pos
     from place import attach_rigid,rigid_xy,evaluate
     c.config['rigid']={'R1':{'R2':[4,2]}}
     b=c.board();fps={f.GetReference():f for f in b.GetFootprints()};baseline=hashfile(c.pcb)
