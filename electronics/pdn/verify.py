@@ -8,11 +8,11 @@ from collections import Counter
 import distributed_ripple as d88
 from button_timing import limits as button_limits, sink_at as button_sink_at
 from soft_off import held_enable
-from soft_power import (ACTUATOR_IDLE_A, C_MAX, TIMER_C_F, TIMER_CURRENT_A, V_MAX,
-                        failed_fet_pulse, healthy_tracking_slope, power_limits,
-                        ramp_duration, regulated_current, stalled_cutoff_s, tracking_bias)
-from pisi_ratings import (TIMER_CAP_RATIO, TIMER_HOT_INSULATION_OHM, TIMER_RES_TOL,
-                          gate_parallel, timer_bounds, timer_seconds)
+from soft_power import (ACTUATOR_IDLE_A, ARM_LIMIT_S, C_MAX, V_MAX,
+                        failed_fet_pulse, fault_timer_s, power_limits, short_limits,
+                        ramp_duration, regulated_current)
+from pisi_ratings import (GATE_CHARGE_C, TIMER_CAP_RATIO, TIMER_HOT_INSULATION_OHM, TIMER_RES_TOL,
+                          timer_bounds, timer_seconds)
 from hand_fit import listed as hand_listed, fitted
 HERE=os.path.dirname(os.path.abspath(__file__))
 HAND=hand_listed(HERE); HAND2=hand_listed(f'{HERE}/../pdn2')   # parts the owner solders (HAND-FIT.md): populate 0, but on the board
@@ -282,14 +282,11 @@ flag('D85: TPS2490 OUT has a local 100 V negative-transient clamp',
      P['D_PCH_OUT']['mpn'] in ('BAT46W','BAT46WS') and R('R_PCH_OUT')==560
      and ref_pads['R_PCH_OUT']=={'1':'VBUS_MOTOR','2':'PCH_OUT'}
      and ref_pads['D_PCH_OUT']=={'1':'PCH_OUT','2':G})
-flag('D85: the ramp comparator can discharge the existing precharge window and latch the stall',
-     P['U_SOFT_CMP']['mpn'] == 'TLV1702AIDGKR'
-     and tuple(ref_pads['U_SOFT_CMP'][str(i)] for i in (1,2,3,4,8))
-         == ('PCH_STALL','PCH_SCORE','PCH_TIMER',G,'+5V_PRI')
-     and ref_pads['R_PCH_SCORE'] == {'1':'VBUS_DIV','2':'PCH_SCORE'}
-     and ref_pads['R_PCH_BIAS'] == {'1':'PCH_SCORE','2':'+5V_PRI'}
-     and ref_pads['R_PCH_STALL_PU'] == {'1':'+5V_PRI','2':'PCH_STALL'}
-     and ref_pads['Q_PCH_LATCH'] == {'1':'PCH_STALL','2':G,'3':'VCW'})
+flag('D2, D85: a stalled ramp ends at the arm window (WIN on the TPS2490 enable) or its latching fault timer; only the timer capacitor is on TIMER and only the window parts on VCW',
+     sorted(q for q,d in ref_pads.items() if 'PCH_TIMER' in d.values()) == ['C_PCH_TIMER','U_PCH_LIMIT']
+     and ref_pads['C_PCH_TIMER'] == {'1':'PCH_TIMER','2':G}
+     and sorted(q for q,d in ref_pads.items() if 'VCW' in d.values()) == ['C_WIN','R_CW_DIS','R_CW_T','U_CMP_A']
+     and not {'U_SOFT_CMP','R_PCH_BIAS','R_PCH_SCORE','R_PCH_STALL_PU','Q_PCH_LATCH','C_SOFT_BYP'} & P.keys())
 SEQB=all(P[u]['mpn']=='LM2903BIDR' for u in('U_CMP_MID','U_CMP_A','U_CMP_B','U_CMP_C')); IBS=50e-9 if SEQB else 400e-9; CWK=.7   # input current out of one comparator pin, over temperature (TI SLCS005AH 5.6; onsemi LM393). CWK: one capacitor minimum, -30 %
 flag('S1: the four start-logic comparators are LM2903B',SEQB)
 REARM=lambda v5,c:(lambda f:-R('R_CW_T')*.99*C('C_WIN')*c*math.log(1-(VR[0]-OFFC)/f))(v5+IBS*R('R_CW_T'))
@@ -299,26 +296,29 @@ _w=re.search(r'^def winT\(.*$',_s,re.M)[0]; _wn=dict(val=lambda r_:R(r_) if r_.s
 sense_network = tuple(R(r) for r in ('R_PCH_CS','R_PCH_SENSE_TOP','R_PCH_SENSE'))
 i_lo, i_nom, i_hi = regulated_current(*sense_network)
 pch_peak, pch_energy, pch_i2t, pch_i2t_limit, pch_width = failed_fet_pulse(*sense_network)
-bias_ohm = R('R_PCH_BIAS')
-normal_junction, short_junction, hot_soa, short_energy, edge_time, short_soa = (
-    power_limits(i_hi, sense_network[0], bias_ohm, C_MAX))
+normal_junction, hot_soa, edge_time = power_limits(i_hi, sense_network[0], C_MAX)
+slow_ramp = ramp_duration(V_MAX,C_MAX,ACTUATOR_IDLE_A,i_lo)
+fault_short, fault_long = fault_timer_s(C('C_PCH_TIMER'))
+t_short = min(TWMAX, fault_long)   # a shorted rail: the window or the fault timer, whichever ends first
+short_soa, short_junction, short_energy = short_limits(i_hi, t_short)
+print(f'   precharge current {i_lo:.3f} / {i_nom:.3f} / {i_hi:.3f} A; TPS2490 fault timer {fault_short:.2f} to {fault_long:.2f} s')
+print(f'   shorted rail: Q_PCH at {i_hi:.2f} A for up to {t_short:.2f} s, {short_energy:.0f} J per try '
+      f'(about {short_energy/67:.1f} K on the 67 J/K heatsink and board, layout/pdn/NOTES.md)')
 ck('D85: high-current normal edge duration (s)', edge_time, None, .010)
-ck('D85: stalled-ramp start allowance (V)', tracking_bias(bias_ohm)[0], 0)
-ck('D85: hot short-pulse SOA margin', short_soa, 1.15)
-ck('D85: slowest 5.32 mF ramp at 0.48 A standby (s)', ramp_duration(V_MAX,C_MAX,ACTUATOR_IDLE_A,i_lo),
-   None, min(.5,tw_min))
-ck('D85: healthy rail score slope (V/s)', healthy_tracking_slope(C_MAX,i_lo,bias_ohm),
-   TIMER_CURRENT_A[1]/TIMER_C_F[0])
-ck('D85: stalled rail cutoff in regulation (s)',stalled_cutoff_s(bias_ohm),None,.010)
+ck(f'D85: slowest 5.32 mF ramp at 0.48 A standby (s; our arm allowance {ARM_LIMIT_S} s, POWER-SEQUENCE.md)', slow_ramp,
+   None, min(ARM_LIMIT_S,tw_min))
+ck('D85: shortest TPS2490 fault time over the slowest normal ramp (x)', fault_short/slow_ramp, 1.2)
+ck('D2, D85: shorted rail, hot DC SOA margin of Q_PCH at the highest current for the whole window (x)', short_soa, 1.15)
 ck('D85: normal-ramp junction upper bound (C)',normal_junction,None,150)
-ck('D85: shorted-rail junction upper bound (C)',short_junction,None,150)
+ck('D2, D85: shorted-rail junction upper bound, DC (C)',short_junction,None,150)
 ck('D85: normal-ramp hot SOA margin',hot_soa,1.15)
 flag('D85: modelled failed-short pulse applies to the selected Vishay element',
-     P['R_PCH_CS']['mpn']=='PAC500001008FAC000' and sense_network==(1,39,1000))
+     P['R_PCH_CS']['mpn']=='PAC500001008FAC000' and sense_network==(1,47,1000))
 ck('D85: failed-short Q_PCH, shunt pulse integral at 90 C (A2s)',pch_i2t,None,pch_i2t_limit)
 ck('D85: failed-short divider resistor peak at full pack voltage (W)',
    V_MAX**2/(sense_network[2]*.983),None,4)
-openitem('D85: bench check motor capacitance, standby draw, 90 C ramp and stalled-rail cutoff. Inspect the upright resistor lead forming and body clearance.')
+openitem('D85: bench check motor capacitance, standby draw, 90 C ramp and the shorted-rail window end. Inspect the upright resistor lead forming and body clearance.')
+openitem(f'D85: each try into a shorted rail puts up to {short_energy:.0f} J into Q_PCH and its heatsink; the supervisor must not re-arm by itself after a failed precharge (POWER-SEQUENCE.md)')
 openitem('FET heat figures use one FET carrying all the current and a modeled short; bench test it')
 print('-- gates')
 print('-- chopper')
@@ -376,14 +376,17 @@ flag('Brake margin uses the specified 150 V switch and freewheel diode',
      and P['D_BRAKE_FREEWHEEL']['lcsc'] == 'C3874016'
      and ref_pads['Q_CHOP'] == {'1': 'CHOPPER_GATE', '2': G, '3': 'BRAKE_DRAIN'}
      and ref_pads['D_BRAKE_FREEWHEEL'] == {'1': 'BRAKE_DRAIN', '2': 'BRAKE_POS', '3': 'BRAKE_DRAIN'})
-brake_gate = ('R_CHOP_G','R_CHOP_G_A','R_CHOP_G_B')
-flag('Brake: three pulse-rated gate resistors are wired as 10 Ω in parallel with 20 Ω',
-     all(P[r]['mpn']=='CRGP0603F10R' and R(r)==10 for r in brake_gate)
+flag('Brake: one 1206 0.25 W 10 Ω gate resistor (CHOP_DRV_OUT to CHOPPER_GATE)',
+     P['R_CHOP_G']['footprint'].endswith('R_1206_3216Metric') and '0.25W' in P['R_CHOP_G']['value'] and R('R_CHOP_G')==10
      and ref_pads['R_CHOP_G']=={'1':'CHOP_DRV_OUT','2':'CHOPPER_GATE'}
-     and ref_pads['R_CHOP_G_A']=={'1':'CHOP_DRV_OUT','2':'CHOP_GATE_MID'}
-     and ref_pads['R_CHOP_G_B']=={'1':'CHOP_GATE_MID','2':'CHOPPER_GATE'})
-ck('Brake: equivalent external gate resistance (Ω)',
-   gate_parallel(*(R(r) for r in brake_gate)),6.6,6.7)
+     and not any(r in P for r in ('R_CHOP_G_A','R_CHOP_G_B')))
+# Gate drive heat: all of the gate charge energy (175 nC at 14.3 V) at the 34.3 kHz chopper bound (P35) is put in the
+# external resistor, none in the driver or the internal gate resistance. Thick film 1206, 0.25 W to 70 C and to zero
+# at 155 C (UNI-ROYAL), at the 108.2 C site (report-4). The 10 ohm alone (6.67 ohm with the 20 ohm pair until
+# 2026-12-07) gives slower edges: lower drain peak, more switching loss; sim.py checks both against their limits.
+_pg=GATE_CHARGE_C*14.3*34.3e3; _rate=.25*(155-108.2)/(155-70)
+ck('Brake: R_CHOP_G heat at the chopper bound against its derated 0.25 W (x; D3 margin over the worst case)',_rate/_pg,1.2)
+ck('Brake: gate energy per edge in R_CHOP_G (uJ; far below any thick-film pulse limit)',.5*GATE_CHARGE_C*14.3*1e6,None,2)
 flag('Brake: stable sense filter capacitance and wiring',
      abs(C('C_CB') - 820e-12) < 1e-15 and P['C_CB']['mpn']=='CC0603GRNPO9BN821'
      and set(ref_pads['C_CB'].values())=={'VBUS_SNS',G})
@@ -802,7 +805,7 @@ for _pf,_rf,_bn_ in ((PFILE,_CPR,'core'),(f'{BRK}/positions.csv',_BPR,'breakout'
         er=service_errors({x['ref']:(float(x['x']),float(x['y']),float(x['rotation'])) for x in csv.DictReader(open(_pf))},_rf); flag(f'M4: every placed plug and fuse on the {_bn_} has its hand space',not er,'; '.join(er[:5]))
 if not os.path.exists(PFILE): openitem('M4: no layout yet. Outlines force the plug and fuse pitch; screw distance and tall parts are checked only when positions.csv exists. Room above, cable room, label position and reach under the cover are written rules; no check measures them')
 _pn=[c for c in _NC if c['class']=='PCH'][0]['notes']; ck('D85: precharge pulse cross-section in the net class note (mm)',float(re.search(r'at least ([\d.]+) mm',_pn)[1]),pch_width)
-ck('C4: ratings rows: main transistors at the highest short trip (A), and for the longest wait (s)',min(float(rows[f'Q_{a_}_{k_}']['i_peak_a']) for a_ in('ID','HS') for k_ in NQ[a_]),vmax/SH[0]*.999); ck('C4: ...',min(float(rows[f'Q_{a_}_{k_}']['t_peak_s']) for a_ in('ID','HS') for k_ in NQ[a_]),TOCH); ck('D85: precharge transistor row stall pulse time (s)',float(rows['Q_PCH']['t_peak_s']),stalled_cutoff_s(bias_ohm))
+ck('C4: ratings rows: main transistors at the highest short trip (A), and for the longest wait (s)',min(float(rows[f'Q_{a_}_{k_}']['i_peak_a']) for a_ in('ID','HS') for k_ in NQ[a_]),vmax/SH[0]*.999); ck('C4: ...',min(float(rows[f'Q_{a_}_{k_}']['t_peak_s']) for a_ in('ID','HS') for k_ in NQ[a_]),TOCH); ck('D85: precharge transistor row: shorted-rail time (s)',float(rows['Q_PCH']['t_peak_s']),t_short)
 flag('D45: each outlet has its clip pair, fuse reference and label, and no clip or pour is below the 30 A class',all(all(q in P and P[q]['value'].startswith('30A') for q in(f'XF_{o}_1',f'XF_{o}_2')) and f'F_{o}' in P and sv[f'F_{o}']['label']=='fuse: see legend' and float(_cls('VBUS_'+o)['current_a'])>=30 and _cls('VBUS_'+o)['method']=='pour' for o in [f'X30_{k}' for k in range(1,13)]))
 openitem('M4: 5 mm low limit, finger room, plug body width 15.5 mm (the socket drawing; the mated plug is not measured), cable bend room, screw distances and pull forces are assumptions; tall-part list is by footprint name, heights not all read')
 print('-- D48, D49: board 1 is a core board and one breakout board')

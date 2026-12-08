@@ -7,7 +7,10 @@ ACTUATOR_IDLE_A = 0.48
 CASE_C = 90
 TJ_LIMIT_C = 150
 READY_RATIO = 0.95
-ARM_LIMIT_S = 0.50
+# Our own allowance for a rising rail to arm, not an owner figure: the supervisor waits this long before it reads a
+# failed start (POWER-SEQUENCE.md). 0.50 s until the stall comparator went (2026-12-07); the slowest 47 ohm ramp of
+# the fitted core is about 0.70 s.
+ARM_LIMIT_S = 0.75
 SENSE_OHM = 0.040
 SENSE_TOLERANCE = 0.014
 SENSE_LIMIT_V = (0.0448, 0.0552)  # TPS2490, normal current-limit mode
@@ -69,7 +72,7 @@ def main():
     charge_time = ARM_LIMIT_S - START_DELAY_S
     required_current = ACTUATOR_IDLE_A + MOTOR_CAP_F * PACK_V * READY_RATIO / charge_time
     shared_copper_limit = SENSE_LIMIT_V[0] / required_current - sense_hi
-    print(f'Additional resistance inside the sense taps for a 0.50 s start: '
+    print(f'Additional resistance inside the sense taps for a {ARM_LIMIT_S:.2f} s start: '
           f'≤{shared_copper_limit * 1e3:.3f} mΩ')
     print(f'Normal junction upper bound: {CASE_C + max_power * ZTH_DC_K_W:.1f} °C')
     print(f'Minimum hot DC SOA margin: {dc_hot_a / current_hi:.2f}×')

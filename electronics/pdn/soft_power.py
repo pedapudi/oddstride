@@ -3,10 +3,8 @@ from itertools import product
 from math import log, sqrt
 
 from soft_power_round2 import (
-    ACTUATOR_IDLE_A, CASE_C, DC_SOA_AT_60V_A, MONITOR_BUS_R,
-    MONITOR_OFFSET_V, PACK_V, MOTOR_CAP_F, READY_DIVIDER, READY_RATIO, SENSE_LIMIT_V,
-    PULSE_SOA_10MS_AT_60V_A,
-    START_DELAY_S, TIMER_C_F, TIMER_CURRENT_A, TJ_LIMIT_C, ZTH_DC_K_W,
+    ACTUATOR_IDLE_A, ARM_LIMIT_S, CASE_C, DC_SOA_AT_60V_A, PACK_V, MOTOR_CAP_F, READY_RATIO, SENSE_LIMIT_V,
+    PULSE_SOA_10MS_AT_60V_A, START_DELAY_S, TIMER_CURRENT_A, TJ_LIMIT_C, ZTH_DC_K_W,
 )
 
 V_MAX = PACK_V
@@ -20,6 +18,12 @@ DIV_BOTTOM_TOL = .017
 SHUNT_PULSE_I2T_AT_25_C = 16.0
 PULSE_ELEMENT_LIMIT_C = 275.0
 FAILED_FET_TRANSIENT_S = .035
+# TPS2490 fault timer (SLVS503, TIMER operation): 15-34 uA source current at VTIMER = 0 (TIMER_CURRENT_A), trips at
+# 3.9-4.1 V and latches off. C_PCH_TIMER is a 22 uF 25 V X5R 1206: -10 % tolerance, -15 % X5R over temperature,
+# -40 % at the 4 V end of the ramp (DC bias, our estimate: no maker curve read; the charge-weighted loss is smaller),
+# -5 % ageing; +10 % and +5 % the other way.
+TIMER_TRIP_V = (3.9, 4.1)
+TIMER_CAP_RATIO = (.90 * .85 * .60 * .95, 1.10 * 1.05)
 
 
 def regulated_current(shunt_ohm, top_ohm, bottom_ohm):
@@ -40,26 +44,14 @@ def ramp_duration(rail_v, cap_f, load_a, current_a):
     return START_DELAY_S + cap_f * rail_v * READY_RATIO / (current_a - load_a)
 
 
-def tracking_bias(bias_ohm):
-    """Bounds include the full 5 V supply range and comparator offset."""
-    # 5% part plus 300 ppm/K over 90 K; the sense leg is 1% plus drift.
-    low = MONITOR_BUS_R * .983 / (MONITOR_BUS_R * .983 + bias_ohm * 1.077)
-    high = MONITOR_BUS_R * 1.017 / (MONITOR_BUS_R * 1.017 + bias_ohm * .923)
-    return 4.75 * low - MONITOR_OFFSET_V, 5.35 * high + MONITOR_OFFSET_V
+def fault_timer_s(cap_f):
+    """Shortest and longest TPS2490 fault time with the fitted timer capacitor."""
+    return (cap_f * TIMER_CAP_RATIO[0] * TIMER_TRIP_V[0] / TIMER_CURRENT_A[1],
+            cap_f * TIMER_CAP_RATIO[1] * TIMER_TRIP_V[1] / TIMER_CURRENT_A[0])
 
 
-def stalled_cutoff_s(bias_ohm):
-    _, offset_max = tracking_bias(bias_ohm)
-    return offset_max * TIMER_C_F[1] / TIMER_CURRENT_A[0] + .001
-
-
-def healthy_tracking_slope(cap_f, current_a, bias_ohm):
-    weight = bias_ohm * .923 / (MONITOR_BUS_R * 1.017 + bias_ohm * .923)
-    return weight * READY_DIVIDER * (current_a - ACTUATOR_IDLE_A) / cap_f
-
-
-def power_limits(current_a, shunt_ohm, bias_ohm, cap_f):
-    """Screen the capacitor trajectory and a hard short against diagram 3.
+def power_limits(current_a, shunt_ohm, cap_f):
+    """Screen the capacitor trajectory against diagram 3.
 
     At 25 C, use the lower edge of the plotted DC line: 3.4 A at
     60 V, 3.50 A at 57.5 V, and 3.735 A at 55.6 V. The middle DC
@@ -80,9 +72,16 @@ def power_limits(current_a, shunt_ohm, bias_ohm, cap_f):
     start_hot = CASE_C + power * .27
     hot_pulse_a = PULSE_SOA_10MS_AT_60V_A * (TJ_LIMIT_C - start_hot) / (TJ_LIMIT_C - 25)
     margin = min(hot_pulse_a, 3.735 * hot_factor) / current_a
-    short_s = stalled_cutoff_s(bias_ohm)
-    return (CASE_C + power * ZTH_DC_K_W, start_hot + power * .22,
-            margin, power * short_s, edge_s, hot_pulse_a / current_a)
+    return CASE_C + power * ZTH_DC_K_W, margin, edge_s
+
+
+def short_limits(current_a, duration_s):
+    """A shorted rail holds Q_PCH at the full pack voltage and the regulated current until the arm window or the
+    fault timer ends the try. The DC line of diagram 3, derated to the 90 C case, bounds a pulse of any length.
+    Returns the DC SOA margin, the junction bound and the energy of one try."""
+    hot_factor = (TJ_LIMIT_C - CASE_C) / (TJ_LIMIT_C - 25)
+    power = V_MAX * current_a
+    return DC_SOA_AT_60V_A * hot_factor / current_a, CASE_C + power * ZTH_DC_K_W, power * duration_s
 
 
 def failed_fet_pulse(shunt_ohm, top_ohm, bottom_ohm):
