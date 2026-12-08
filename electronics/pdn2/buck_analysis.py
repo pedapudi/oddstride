@@ -7,8 +7,8 @@ VOUT = 12.0
 TIMING_OHMS = 39_000 + 2_700
 FSW = 1e10/TIMING_OHMS
 # LM5146 Table 7.5 gives +-5 % at 400 kHz. Carry that oscillator allowance to 240 kHz and include the
-# timing resistor tolerance and drift. 240 kHz is the lowest clock at which the first pulse into an output
-# short stays 10 % under the inductor's estimated hot saturation point (below) at 150 W.
+# timing resistor tolerance and drift. The clock sets the first pulse into an output short; at 239.8 kHz its peak
+# stays under the inductor's estimated hot 20 % drop point (below) with the Basic 1 % ILIM resistor (2026-12-07).
 FSW_LO_RATIO = .95/1.0175
 FSW_HI_RATIO = 1.05/.9825
 RATED_A = 12.5

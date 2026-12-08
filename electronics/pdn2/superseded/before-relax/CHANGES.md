@@ -1,0 +1,389 @@
+# Computer power board changes
+
+D81 replaces the isolated supply with a 100 V synchronous buck, an independent high-side overvoltage disconnect and a power-off high-impedance I²C translator. J_LINK retained its pinout until D102 (2026-12-06), which replaced it with J_LINK_PWR and J_LINK_SIG. Five ground contacts connect the board return to the motor-core star point. AUX_EN enables the buck and the output switch. Since 2026-12-07 the board feeds two outlets, the logic outlet and 12V EXT, from one 150 W supply.
+
+The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
+
+## Review items and a second disconnect MOSFET (2026-12-07, P44)
+
+Owner (2026-12-07): "yes adopt pdn2 review items as recommended. PDN2 temperature sensor should stay." and, on the disconnect, "a second disconnect transistor seems fine." The evidence below is ours. Applied by `layout/pdn2/review_adopt.py` (sources, board, route, adopt); the replaced sources are in `superseded/before-review-adopt/`, the replaced board and outputs in `tools/out/pdn2/superseded/before-review-adopt/`.
+
+Charged Extended types 20 -> 18 (C46550469, C162249). Fitted parts: -3 cans, +1 C0G, +1 MOSFET, +1 gate resistor.
+
+| Item | Result | Deciding number |
+|---|---|---|
+| 1. Protected-rail cans `C_12V_B/C/D` | Removed. `C_12V_1/2` (22 µF, Basic) moved to the two eFuse inputs, each with a via into the In3 plane | Loop: worst phase margin 48.96° (liquid branch open), crossover at most 25.4 kHz under 30 kHz. Load step: 47.9 mV/A worst corner, 11.22 V at a full 0-12.5 A step against a 6.78 V floor (1.1 × the 12V EXT eFuse off threshold) |
+| 2. `R_BUCK_ILIM` to Basic | Not adopted (layout) | Astra's three 2 k 0.1 % pass (12.53 A minimum, 28.29 A first pulse against 28.36 A). The BUCK_LO gate track runs between R_BUCK_ILIM's pads and the plate-contact mask windows bar vias there, so the two added resistors had no Kelvin route short of a 20 mm detour. Neon's 680 Ω 1 % gives 28.99 A first pulse, over 28.36 A |
+| 3. `C_BUCK_FF` | 6.8 nF X7R (C1631) + 2.2 nF C0G 0805 (`C_BUCK_FF_2`, C28260), both Basic | 6.77-10.92 nF over X7R bias, ageing, temperature and tolerance; worst loop 48.96° over all corners together with item 1 |
+| 4. `R_STOP_REF` onto 28 k | Not adopted | LM5146 VCC in the welded-switch fault reaches 14.10 V (14 V maximum); OV window 0.924 V against 0.85 V available |
+| 5. 2S3P 1206 damping | Not adopted | Plug-in pulse 51-76 mJ per 1206 against about 10 mJ; 190-372 K adiabatic rise |
+| 6. `D_RAW_CLAMP` | Not adopted | SS510B: 323-342 A peak with a stiff source, I²t 0.54 × its scaled rating; 158-165 A with the link and battery impedance but 2.2 × I²t over the longer pulse. SS210 fails both |
+| TMP1075 (kept) | Check corrected; firmware writes THIGH 92 °C, TLOW 87 °C | See below |
+| Second disconnect MOSFET | `Q_OVP_FWD_2` (BSC070N10NS5, C534364, the fitted type) on the freed `C_12V_D` site, away from `Q_BUCK_HS`; `R_OVP_G2` 10 Ω (C22859) in its gate | Thermal and timing below |
+
+**Items 1 and 3.** `buck_loop.py` now models the protected bank as two 22 µF X5R (12 V bias to 40 % of nominal, the maker's curve read as an estimate, with tolerance, temperature and ageing) behind the two paralleled MOSFETs, and runs a closed-loop load step (state space with a Padé half-period modulator delay over the L, clock, capacitor, ESR, liquid-branch and disconnect corners). Both reviews' methods agree on the loop; we followed Astra's placement of the two existing ceramics at the eFuse inputs because the load step passes without Neon's two extra parts. Item 3 follows Astra (both Basic) because it keeps the tuned compensation unchanged; Neon's 4.7 nF X7R saves the same type but needs retuned compensation resistors and a new loop design.
+
+**Second disconnect MOSFET.** Fully enhanced, the two share by the resistance of each MOSFET plus its copper: 3.9 mΩ to `Q_OVP_FWD`, 8.7 mΩ to `Q_OVP_FWD_2` (its drain feeds through the 0.5 oz In2 plane), 57/43 % (`tools/post.py` path solve, `buck_analysis.DISCONNECT_SHARE`). During the ramp one MOSFET is taken to carry it all: output-ramp SOA × 34 (the protected bank is now 48.9 µF, was 841 µF). Gate: both Qg on the bootstrap, 1.60 × (was 2.04); pass-gate ramp at most 100.1 ms against the 148.3 ms group delay; overvoltage turn-off 2.95 µs (two gate charges through the 4 A pull-down). Welded-switch fault: LM5146 VCC 13.97 V against 14 V (13.92 V before).
+
+| 58.8 V, 12.5 A, mounted plate model | One MOSFET | Two MOSFETs |
+|---|---|---|
+| Board heat | 12.53 W | 11.62 W |
+| High-side junction, 40 °C / 50.3 °C bay | 118.1 / 128.4 °C | 116.5 / 126.8 °C |
+| Board surface peak, 40 °C / 50.3 °C bay | 111.8 / 122.1 °C | 110.2 / 120.5 °C |
+| Disconnect junctions, 50.3 °C bay | 99.4 °C | 82.5 / 89.1 °C |
+| TMP1075 land, 50.3 °C bay | 86.8 °C | 85.5 °C |
+
+Results in `layout/pdn2/copper/1-05-review-mounted.json`. The via feeding `Q_OVP_FWD_2`'s drain path at (65.25, 53.75) carries 3.77 A against the 2 A screen and rises 0.55 K over the board.
+
+**TMP1075.** The failing check compared the 80 °C power-up limit with the full-load reading, a case that does not occur: the board starts cold, and firmware writes the limits at STARTING before 12V EXT carries load. The check now reads (a) the power-up limit against a cold start at the bay ceiling, 28.7 K margin; (b) THIGH 92 °C less 1 °C against the 85.5 °C full-load reading, 5.5 K against 10 % of the sensor rise (3.5 K, D3); (c) the high-side junction at the trip, 143.1 °C against the 150 °C maximum. TLOW 87 °C. Firmware tables: `pdn_mcu/FIRMWARE.md`, `CONTROLLERS.md`, `POWER-SEQUENCE.md`.
+
+**Also fixed.** `sim.py` at 150 W with the ceramics, the polymer and its damping resistors (impedance peak 0.26-0.44 Ω; plug-in peak 66.4 V at 58.8 V); `verify.py` names the logic board's RT6243 (18 V operating maximum) in place of the TPS56C215; `bay_thermal.py` and `check_power.py` (240 W scenarios, a removed import and an old `post.json` format) moved to `layout/pdn2/superseded/before-review-adopt/`; `HAND-FIT.md` copper weight; the NTC-comparator paragraph below; `placement_notes.md` (TMP1075, one shunt, the telemetry header's vertical mating, the two disconnect MOSFETs).
+
+Limits changed (ours): the 470 µF output check (from the retired Murata converter) is replaced by the loop and load-step checks; the D84 check by the three checks above; the bootstrap check counts both gate charges; the welded-switch disconnect time is computed (2.95 µs) rather than taken as 2.8 µs.
+
+Board: DRC 0 errors, 0 unconnected, 0 parity, 9 warnings (12 before). `verify.py`: 3 failures (F5 and the two table rows from the read-only logic table), was 4. `sim.py` passes. `tools/check.py` fails on PDN2's current-screening widths across all power nets (reported before this change by the copper work), so `fab.py` does not run; the Extended count is the populated parts on the board grouped by LCSC code with `parts.csv`'s class, the selection `fab.py` uses.
+
+## Copper weight: 1 oz outer, 0.5 oz inner (2026-12-07)
+
+Owner: "continue driving PCB prices down. remember, don't overengineer the PCBs". D6's 2 oz outer copper was a provisional blanket choice; at 1/0.5 oz the board takes Economic assembly, about $76 less per order ([JLC prices](../JLC-PRICES.md)). The copper derivation is ours: [layout notes](../layout/pdn2/NOTES.md#copper-weight-1-oz-outer-05-oz-inner-2026-12-07), results in `layout/pdn2/copper/`.
+
+- **Stack.** `tools/out/pdn2/layout.json` sets `copper_oz` [1, 0.5]; `tools/common.py` derives the stack (dielectric scaled to keep 1.6 mm, an estimate until the fabricator confirms) and `gen.py`, `fab.py`, `check.py` and `verify.py` read it. The board file was restacked in place.
+- **Copper.** Three 0.4/0.8 mm through vias: the high-side drain at (27.00, 40.55), +12V_SUP at (68.05, 57.00) and BUCK_LS_SOURCE at (25.30, 53.05). Nothing else moved. DRC 0 errors, 12 warnings, 0 unconnected, 0 parity, as before.
+- **Limits.** The 2 A per 0.4 mm via screen is judged by temperature: the five +12V_SUP vias at 2.03–2.31 A rise at most 0.21 K over the board. OUT12 and EXT12 netclass notes give the 1 oz IPC-2221 widths (5.3 and 3.4 mm) as screens.
+
+| 12.5 A at 58.8 V | 2/1 oz | 1/0.5 oz, adopted |
+|---|---|---|
+| High-side junction, 40 °C / 50.3 °C bay | 104.3 / 114.6 °C | 118.1 / 128.4 °C |
+| Board surface, 40 °C / 50.3 °C bay | 98.0 / 108.3 °C | 111.8 / 122.1 °C |
+| Disconnect to logic eFuse | 25.0 mV | 45.7 mV |
+| TMP1075 land, 50.3 °C bay | 84.0 °C | 86.8 °C |
+
+At the bay ceiling the high-side junction passes P38's 125 °C target by 3.4 K and sits 21.6 K under the 150 °C maximum. `verify.py`: the same four failures (F5 and two table rows from the read-only logic table; D84 TMP1075 power-up limit, now -7.8 K against -3.4 K).
+
+## Circuit cuts: gate-bias regulator, expander, second thermal stage, I2C buffer (2026-12-07)
+
+Owner (2026-12-07): "Continue simplifying the circuits too, because it's possible you need extended parts because the circuit itself is over engineered and can be simplified because it's solving problems that don't exist."
+
+Charged Extended types 24 -> 20 (LP2951 C7987, TCA9534 C783615, NCP18 NTC C13564, TCA9517 C182421); fitted parts 104 -> 86. Applied by `layout/pdn2/circuit_cuts.py` (sources, board, route, adopt); the replaced sources are in `superseded/before-circuit-cuts/`, the replaced board and outputs in `tools/out/pdn2/superseded/before-circuit-cuts/`.
+
+- **A. Gate bias.** `U_GATE_BIAS` (LP2951) with `R_GATE_BIAS_TOP/BOTTOM` and `C_GATE_BIAS_IN/OUT` removed. `D_GATE_BIAS` now feeds LM5146 VCC straight from `+12V_SUP`, the datasheet's connection (LM5146 Figure 8-2, external bias 8-13 V). VCC is 11.11-12.19 V in operation (was 8.29-10.42 V). In the 96.8 V welded-switch fault it reaches about 13.92 V against the 14 V absolute maximum, an estimate that is now an open item. The bias still keeps the gate charge off the 58.8 V input. Modeled buck loss at 58.8 V and 12.5 A: 9.21 -> 8.83 W (the LP2951 dropout leaves; the gate driver runs at the higher bias).
+- **B. 12V EXT soft-off.** `U_USB_IOX` (TCA9534 0x20), `C_USB_IOX`, `Q_USB_SEQUENCE_OFF` and `R_USB_SEQUENCE_PD` removed. `U_BUCK_TEMP` ALERT already pulls the 12V EXT enable low. For the D85 soft-off the supervisor writes THIGH = TLOW = -128 C (0x8000) to the TMP1075 at 0x4A. In comparator mode ALERT then stays active (SBOS854). Writing the limits back releases the outlet. The power-up defaults (80/75 C, active low) leave the outlet on, as the expander's reset state did. Firmware change: no 0x20 on the bus.
+- **C. Second thermal stage.** `RT_BUCK`, `R_THERM_GND`, `R_STOP_IN`, `R_STOP_HYS`, `R_STOP_PU`, `Q_OTP`, `U_OTP` and `C_OTP` removed. The TMP1075 stage sheds 12V EXT, the load that makes the full-load case. The supervisor reads the sensor and can release AUX_EN, and the LM5146 and eFuses have their own thermal shutdown. The removed stage's 90.2-99.3 C window sat 2.1 K above the modeled full-load reading. The battery UVLO moves pin for pin to the parked `U_OV_CMP` channel 2 (IN2+ `VBAT_UV_SENSE`, IN2- threshold, OUT2 `BUCK_EN`), with unchanged values and thresholds. The bare 2.5 V reference was compared and rejected: it sits above the LM2903B common-mode limit (VCC - 2.0 V, 2.15 V at the 4.15 V lowest `PROT_5V`). The `R_STOP_REF`/`R_STOP_GND` divider (2.006 V) therefore stays, and its net is renamed `CMP_THRESHOLD`.
+- **D. Link I2C.** `U_LINK_I2C` (TCA9517), `C_LINK_5V` and `C_LINK_3V3` removed. `Q_I2C_SDA` and `Q_I2C_SCL` (BSS138, LCSC C7420339, Preferred, 573,043 in stock on 2026-12-07) form the usual FET shifter: gate on `+3V3_TELEM`, source on the telemetry side, drain on the link side. They sit where the TCA9517 was. Without the buffer the two segments are joined, so a driver sinks every pull-up: 3.25 mA at 0.4 V, 8 % over the 3 mA specification point. `verify.py` now checks the purpose of that point. The estimated low level is 0.43 V against VIL less noise margin (0.66 V), and the current is inside the fast-mode 6 mA point. The joined rise time is 462 ns. The shifter does not isolate a powered-down 5 V side the way the TCA9517 did. If `+5V_LINK` failed while `+3V3_TELEM` was up, the dead core's pull-ups would drag the telemetry bus to about 1.3-2.4 V, and the display would not read. In the normal order that state does not arise: the core's `+5V_LINK` comes up before AUX_EN starts the 12 V that powers the logic board, and the supervisor's bus loads run from `+3V3_CLEAN` (D109). The reverse case, with the logic board off and the core on, leaves the 5 V bus free: the FET is off and its body diode is reverse biased.
+- **E evaluated, not adopted.** Owner, 2026-12-07: "logic board short cutting power to the 12V seems fine, but does the PDN2 fail without recovery if the logic board fails?", then "pdn2 logic efuse: proceed with relying on the buck limit". The approval answered the recovery question before the result below was known. Given that result, the owner chose to keep it: "fine, keep the logic outlet e-fuse." (2026-12-07). Nothing latches: the TPS48111 current sense is unused, and the LM5146 hiccup (128 cycles in limit, 8192 off) restarts by itself. The buck and inductor are bounded in a short: the valley is at most 16.9 A, and the first-pulse peak is 28.2 A, 10 % under the inductor's hot saturation estimate. Hiccup duty is about 1.5 %. The disconnect MOSFET is the problem. During each 34 ms hiccup off time the raw rail falls below the TPS48111 VS reset (2.65-3.1 V), so every restart ramps Q_OVP_FWD's gate into the shorted outlet. The MOSFET then carries the buck current, up to about 16.9 A, with 12 V across it, for as long as the gate takes to rise about 0.55 V through the BSC070N10NS5 transfer curve (typical curve, an estimate): 0.25-1.14 ms across the gate-ramp corners. Against the sheet's 12 V SOA (OptiMOS 5 is not rated for linear mode; its lines fall as 1/V^2), the slowest corner reaches 1.06x at a 25 C case and 0.85x at the 50.3 C bay ceiling. The nominal corner reaches 1.00x at 75 C. The pulse repeats every 40-50 ms, about 1.7 W average at the slow corner, so the case warms with each pulse. A sustained logic-board short could therefore destroy the MOSFET, and PDN2 would not recover. Normal start-up with the logic board on the ramp would pass (1.49x, fastest corner, 50.3 C). U_LOGIC_EFUSE stays: it opens a logic-board short in microseconds and keeps that load off the ramp (P27). E saved no Extended type (the 12V EXT eFuse is the same part), only the $3.70 part per board and 7 placements. A `verify.py` check now holds the as-built output ramp inside the MOSFET SOA: 2.0x at the 50.3 C ceiling.
+- **Not done.** F (1 % feedback and OV dividers): the regulation floor would fall to about 11.24-11.48 V, under the 11.4 V the logic board uses and the 12V EXT budget's low line. It would also widen the OV window by about 0.1 V, which takes LM5146 VCC past 14 V in the welded-switch fault.
+
+verify.py margins that changed (ours):
+- LP2951 bounds and headroom are replaced by LM5146 VCC 8-13 V in operation, plus the new 14 V fault check.
+- The per-segment pull-up limit of 3 mA is replaced by the joined-bus low level and the 6 mA point.
+- The stage-2 window and hysteresis checks are gone.
+
+Checks:
+- DRC with parity 0/0/0 after refill; 12 warnings, as before.
+- verify: the same 4 failures as before (the F5 logic-board table row, the logic-outlet and worst-case table rows, and the D84 TMP1075 power-up margin -3.4 K), and 23 open items.
+- `sim.py` passes.
+
+The core's `pdn/cross_check.py` and `pdn_mcu/cross_check.py` still expect the TCA9517 and fail that one check. `pdn_mcu/verify.py` and the firmware address lists still name 0x20. These are left for the core's owner.
+
+## Copper weight check (2026-12-07, on the board before the circuit cuts)
+
+The routed board fails at 1 oz outer and 0.5 oz inner copper because the disconnect and shunt vias exceed their current screen and the high-side MOSFET exceeds its junction limit. [Copper-weight comparison](../layout/pdn2/superseded/copper-1oz-before-circuit-cuts/summary.md)
+
+## Rounded outline corners (2026-12-07)
+
+R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body (`corner_radius_mm` in `tools/out/pdn2/layout.json`, applied by `layout/round_corners.py`): no part, hole, track or via moved, pours refilled, DRC with parity 0/0/0 and 12 warnings as before. The nearest pads allow 8.6 mm (H_MOUNT_1); the top plug courtyards reach the corners only through their hand-room margin, the plug bodies stay 4.2 mm and more inside (`tools/out/pdn2/corners.json`). Previous board: `tools/out/pdn2/superseded/before-round-corners/`.
+
+## Fewer JLC loading fees (2026-12-07)
+
+Owner: "The extended parts loading fees dominate the costs. This is untenable." and "I can't hand solder most SMD parts." JLC charges a fee for each Extended type per order. Extended types fall from 29 to 24 here. Only values, part numbers and populate flags changed, so no copper moved. `layout/jlc_fees.py` applies the change. The previous sources are in `superseded/before-jlc-fees/` and the previous outputs in `tools/out/pdn2/superseded/before-jlc-fees/`.
+
+- **Stop divider on one 0.1 % type fewer.** `R_STOP_REF` changes from 29.4k to 6.9k (RT0603BRD076K9L, C861541), and `R_STOP_GND` from 120k to 28k, the `R_BUCK_FB_T` type. The ratio becomes 0.80229, 0.11 % below the old 0.80321. Worst-case stacks from `verify.py`, new against old:
+  - stage-2 cutoff: 90.2–99.3 °C against 90.4–99.6 °C, which leaves 2.1 K above full load and 0.9 K below the junction-limit reading (were 2.3 K and 0.6 K);
+  - output overvoltage trip: 12.37–13.14 V against 12.38–13.16 V, inside the 12.35–13.40 V window;
+  - battery UVLO: 25.75 V on, 24.51 V off (were 25.78 V and 24.54 V).
+
+  The divider now draws 72 µA from the LM4040A, against 17 µA before.
+- **Hand-fitted through-hole parts.** `C_BUCK_IN`, `C_RAW_1`, `C_RAW_2`, `C_RAW_3`, `J_UMBILICAL_PDN`, `J_PDN_EXT_XT30` and `J_LINK_PWR` now have `populate` 0 and DNP: 20 joints and four types. They were the board's only through-hole parts, so JLC's through-hole charge also goes. [HAND-FIT.md](HAND-FIT.md) lists them for the LCSC cart.
+- **Kept:**
+  - `C_BUCK_FF` stays an 8.2 nF C0G. Basic has no C0G near that value. Basic X7R at 4.7, 6.8, 8.2 and 10 nF each fails a `buck_loop.py` corner: a phase margin under 45°, more than one unity crossing, or a crossover above fsw/8.
+  - `R_BUCK_ILIM` 665 Ω stays 0.1 %. The valley window is 12.50 A minimum against 12.5 A, and the first-pulse peak is 28.2 A against a 28.36 A limit.
+  - `R_BUCK_FB_T`/`_B` stay 0.1 %. Feedback plus ripple reaches 12.29 V against a 12.37 V minimum trip.
+- DRC: 0 errors, 0 unconnected, 0 parity, 12 warnings as before. `verify.py` gives the same 4 failures as before this change: the logic-table rows and the TMP1075 thermal limit. `sim.py` passes.
+
+## Re-placed at 100 × 64 mm (2026-12-07)
+
+The board was re-placed for the 2026-12-07 circuit (owner: PDN2 stands on edge on the right side, so its height is roof height; about 100 mm long or less; plugs on the top edge). `layout/pdn2/replace_150w.py` builds it from the previous board (`layout/pdn2/ref-before-replace/`); the previous outputs are in `tools/out/pdn2/superseded/before-replace-2026-12-07/`.
+
+- Outline 100 × 64 mm, 6,400 mm² (124 × 76 = 9,424 mm² before), six layers as before. All five plugs mate upward through the top edge: J_LINK_PWR x 11.8, J_LINK_SIG 29.5, J_PDN_TELEM_QWIIC 40.5, J_PDN_EXT_XT30 64.4, J_UMBILICAL_PDN 88.25 (XT30 pitch 23.85 mm). Nothing is placed for plugs in the lowest 17 mm.
+- Holes: four M3 (H_MOUNT_1–4) and the four M2 plate clamps (H_THERM_1–4). H_MOUNT_5 and H_MOUNT_6 left the parts list: eight holes satisfy the service rule (at least six) and every XT30 has a screw within 25 mm.
+- Heat (plate model, option F losses, 58.8 V, 12.5 A, 50.3 °C bay ceiling): high-side junction 112.9 °C (unchanged), disconnect MOSFET 93.2 °C, inductor winding 104.0 °C, LM5146 81.6 °C, plate 69.2 °C; plate contact 309 mm² on one spreader. The board away from the contacts runs near 80 °C.
+- Stage-2 cutoff moved with the layout: the thermistor now reads 88.1 °C at full load and 100.2 °C when the high-side junction reaches 125 °C (24.8 K under the junction against 20.8 K before). R_THERM_GND 4.7 kΩ → 5.1 kΩ (Basic) sets the window to 90.4–99.6 °C: 2.3 K over full load, 0.6 K under the 125 °C point (the BSC070 is rated 175 °C). R_STOP_REF stays at 29.4 kΩ because it also sets the overvoltage trip. A 5.23 kΩ (C23068, Extended) would balance the gaps at 1.4 and 1.6 K.
+- Open: the TMP1075 reads 82.4 °C at full load at the ceiling, over its 80 °C power-up limit, so until firmware writes THIGH the first stage would cut 12V EXT at rated load in a hot bay. Either the supervisor writes THIGH before load (it already owns THIGH/TLOW), or the sensor moves to the plate-contact corner (about 75 °C, long I²C and ALERT runs). `verify.py` reports this one check as failed.
+- Via budget for the 12 V paths, at about 2 A per 0.4 mm via for a 10 K barrel rise (estimate): seven 0.4 mm vias from the disconnect source to the In3 plane, three 0.4 mm in each eFuse input pad and three more beside the logic eFuse input pins; the disconnect drain has the 4 × 4 heat-via grid.
+- Parts (owner: popular, Basic, supply is part of DFMA; `electronics/PARTS-ALTERNATIVES.csv`): R_STOP_GND ERA3AEB124V (1,300 in stock) → RT0603BRD07120KL (C705720, 40,458), same 0.1 % 25 ppm/K; D_BUCK_VIN BAV21W → SM4007PL (C64898, Basic, SOD-123F); C_BUCK_VCC 0805 25 V → 1206 50 V X7R (C29823, Basic). Gate-bias shutdown check for the SM4007PL: its leakage (50 µA assumed, the 1N4007-class rating at 100 °C) into the 163 kΩ undervoltage bleed holds the battery input at 8.2 V at most, under the 23.0 V lowest UVLO release. Every fitted part's notes now carry its documented fallback LCSC code. 111 fitted parts, 63 distinct LCSC codes, 29 distinct Extended types (31 before).
+- DRC 0 errors, 0 unconnected, 0 parity (12 warnings: track stubs, silk over copper and the link plug's silk past the edge).
+
+## 150 W simplification (2026-12-07; proposed decision row D107)
+
+Two independent reviews found circuits kept from the 300 W and 240 W revisions. Each change below was checked against the hard rules with the board's own models (`verify.py`, `buck_analysis.py`, `buck_loop.py`, `ramped_input.py`, `power_sequence.py`, `protection.py`) before it was applied. 136 rows (124 fitted parts) became 123 rows (111 fitted). Distinct LCSC codes fell from 71 to 62 and distinct Extended types from 45 to 31. The previous records are in `superseded/before-simplify-2026-12-07/`; `layout/pdn2/simplify_150w.py` makes the change from them. The layout was re-placed afterwards (section above).
+
+Proposed D107 row: *PDN2 at 150 W: MTP2915-6R8MC at 240 kHz; TPS48111 output disconnect switched by an LM2903B overvoltage comparator; one MOSFET type (BSC070N10NS5); 12V EXT on the TPS259827O; brake shed and comparator thermal shed removed, the TMP1075 ALERT is the first thermal stage; stays a separate 6-layer board.*
+
+**Inductor and clock.** MTP2915-6R8MC (C881788), 6.8 µH ±20 %, 2.0 mΩ, typical 20 % drop at 40 A and 25 °C, at 239.8 kHz from a Basic 39 kΩ plus 2.7 kΩ timing pair, with the current-limit resistor at 665 Ω 0.1 % (C861514). Its one published point is at 25 °C. A gapped ferrite saturates earlier hot; 0.78 × 40 A = 31.2 A is taken as the 100 °C point, an estimate. The first pulse into an output short peaks at 28.2 A on that hot curve (10 % under it); the hot L(I) is an open item for the first parts.
+
+Why not a molded inductor or a peak-mode controller: common molded power inductors are rated 30 V across the part, and the buck applies 46.8 V at 58.8 V. The LM5148 peak-mode controller has an 85 V absolute maximum against the 96.8 V core-clamp figure.
+
+Open item: the 96.8 V core-clamp figure leaves 3 % under the 100 V ratings of the LM5146, the MOSFETs, the TPS48111 VS pin and the raw clamp diode. The motor-core SPICE model gives 82.3 V at plug-in (21 % under). Measure the auxiliary-feed peak.
+
+**1. Brake shed removed** (U_BRAKE_SHED and seven parts). It cut 12V EXT at 42.94–46.63 V rising, which is ordinary 14S operation, against D96, and dropped a Jetson during braking. Its D84 purpose (shedding load near the 240 W limit while braking) ended with the 150 W rating.
+
+**2. First thermal stage is the TMP1075 ALERT.** The comparator shed (U_USB_CUT's thermal channel, four resistors and D_USB_SHED) tripped at 75–84 °C at the thermistor, which reads about 92 °C at full load at the 50.3 °C bay ceiling. The TMP1075 ALERT now pulls the 12V EXT eFuse enable low. At power-up the sensor runs as a comparator with THIGH 80 °C and TLOW 75 °C (±1 °C); the plate model puts the sensor at 75.0 °C at 58.8 V, 12.5 A and the bay ceiling. The non-N part's ALERT pin is rated 6.5 V without a clamp to its supply, so an unpowered sensor leaves the enable alone; the enable divider holds it at 2.3 V or less. The spare comparator channel became the overvoltage comparator (item 3). Stage 2 (thermistor, U_OTP, Q_OTP) stays. Its stop resistor changed from 33 kΩ to 29.4 kΩ 0.1 % (C861288): the 33 kΩ window (88.8–97.7 °C) tripped below the modelled full-load reading. The new window is 93.5–103.0 °C, between that reading (92.1 °C) and the thermistor reading at the 125 °C high-side junction limit (about 104 °C). Both gaps are 1–1.5 K, inside the model's ±15 % uncertainty, so measuring at 58.8 V and 12.5 A and setting THIGH from firmware are open items. With 1 % Basic resistors the window would widen to about 12.5 K and could not fit.
+
+**3. Output disconnect: TPS48111 (C17558994) for the LTC4368-2.** The TPS48111 has no overvoltage pin, so the parked LM2903B channel (renamed U_OV_CMP) compares the divided raw rail (150 kΩ Basic over 28 kΩ 0.1 %) with the stop threshold and drives INP. Trip 12.38–13.16 V (nominal 12.77) against the required 12.35–13.40 V. Turn-off is estimated at 2.8 µs (comparator 1.5 µs, of which only 1 µs typical is published; INP to PD 1 µs maximum; gate discharge 0.3 µs), against 10.5 µs for the LTC4368. A welded high-side switch then lifts the protected rail to 13.94 V at 80 V and 14.04 V at 96.8 V, under the 17 V limit, with the three existing raw capacitors; a fourth is not needed. Reverse blocking (Q_OVP, the 1 mΩ shunt) left: nothing downstream sources 12 V since the USB-C converters left. If an accessory ever back-feeds 12V EXT, it must return. The LTC4368 raw-rail UVLO and the fault readback on expander P3 also left. The gate ramps at 0.8 V/ms nominal through 1 MΩ and 10 nF. The charge pump on a 470 nF bootstrap capacitor may take up to about 60 ms to start from a 12 V VS; that is within the sequencing budget but should be scoped.
+
+**4. One MOSFET type.** Q_BUCK_HS, Q_BUCK_LS and Q_OVP_FWD are BSC070N10NS5 (C534364, 32,142 in stock); the BSC027N10NS5 (1,050 in stock) left. At 12.5 A and 58.8 V this adds 1.46 W against the mixed set (11.74 W against 10.28 W), mostly in the low side and the disconnect. It lowers typical-load heat (3.15 W against 3.55 W at 4.95 A and 42 V) and the hottest junction (112.9 °C against 117.4 °C, because the smaller gate charge cuts high-side and controller loss). The LP2951 gate-bias block stays: without it the LM5146 draws gate charge from 58.8 V and dissipates about 1 W more, lifting the stage-2 thermistor about 4 K into its trip window.
+
+**5. 12V EXT eFuse: TPS259827O** (the logic outlet's part) with a Basic 220 Ω (C22962) limit resistor, 5.86–7.72 A (nominal 6.75 A); the label stays 5.7 A (1.19 times the 4.77 A load). Its 4.5 mΩ switch cuts the heat at 5.73 A from the TPS25970A's 0.85 W to 0.19 W. The XT30 sees 1.94 times the highest limit (D3: 10–20 % over the analysed worst case). A 10 nF retry-delay capacitor was added; retries are unlimited.
+
+**6. Passives.**
+- To Basic: the timing pair, the compensation pole capacitor (1 nF X7R; phase margin unchanged at 55.6°), three 100 nF 100 V capacitors, the 0 Ω high-side gate link, the 12V EXT limit resistor, the battery undervoltage divider (150 kΩ over 13 kΩ, 25.8 V on and 24.5 V off nominal) and the overvoltage divider top.
+- D_RAW_CLAMP to MBRB20100CT (C7502751, 3,968 in stock).
+- Kept: the 0.1 % feedback divider (1 % would make the overvoltage window impossible), C_BUCK_FF in C0G (X7R gives 49.8° with ambiguous crossings), C_BUCK_VCC in X7R (X5R is rated to 85 °C), R_BUCK_ILIM 0.1 %.
+- Input ceramics stay at seven. Four would keep the input polymer under its ripple rating (2.72 A of 3.5 A) but put 3.3 W instead of 1.0 W in the 0.44 Ω damper at 58.8 V.
+
+Kept with reasons: the TCA9534 P2 12V EXT-off request (D85 soft-off for a computer, asserted only after the shutdown acknowledgement) and the battery undervoltage cutoff (P32: VBAT_AUX stays live while a pack is attached).
+
+**Not adopted: LM5148 behind a TPS48111 input cutoff with the FC-SE2918-100M.**
+- Guaranteeing 12.5 A needs a 2.7 mΩ or smaller peak-limit shunt, which gives a 27.6–29.0 A fault peak, not 21 A; a 21 A ceiling guarantees only 8.7 A.
+- The input cutoff needs an overvoltage input, which the TPS48111 lacks (the TPS48110 has one; 135 in stock). Its VS pin and MOSFET still see 96.8 V, which needs a 150 V MOSFET.
+- The controller would sit at about 78 V against its 85 V absolute maximum. Its 5 V drive cannot drive the BSC070 (4.8 V plateau), and it adds 0.8–1.0 W at 12.5 A, about seven placements and one or two Extended types.
+
+Heat (model, 12.5 A): 11.74 W at 58.8 V, 10.18 W at 42 V. At the typical 4.95 A: 3.15 W at 42 V, 4.0 W at 58.8 V.
+
+## 150 W supply, two outlets, no fan feeds and no total-current shed (2026-12-06)
+
+Owner: fans move to the logic board; "future robots power computers like a jetson from the 12V EXT"; on the rating, "proceed with 150W". The board now feeds two outlets from one 150 W (12.5 A) supply: the logic outlet and 12V EXT, the computer outlet.
+
+Removed: both fan electronic fuses with their limit resistors and capacitors, the MAX31790 fan controller and its bypass capacitor, the four drive and four speed-signal transistors with their resistors, both 4-pin fan headers, the INA190A3 total-current monitor with its filter, threshold and pull-up resistors, R_LOGIC_ILM_B, eight of the fifteen 2.2 µF input capacitors and one 220 µF polymer on the raw rail. 182 parts became 136.
+
+Kept: both temperature channels (the first sheds 12V EXT, the second turns off the buck and the output switch). The comparator half that compared total current is parked like the spare half of the brake comparator: + input to ground, - input to the 2.5 V reference, output open. D_USB_SHED keeps the thermal leg into the 12V EXT enable; its other cathode is open. The TMP1075 board sensor stays, because the supervisor reads it to set the logic-board fan speed. The enable delay keeps its FAN_EN net name; it now drives only the logic outlet.
+
+Buck, re-derived for 12.5 A:
+- Inductor FC-SE2918-100M (C3037600, Extended, 2,504 in stock, about $1.98), 10 µH ±20 %, 2.6 mΩ maximum, 30 A for a 40 °C rise, typical 30 % inductance drop at 32.1 A. It uses the existing three-pad land. The Coilcraft SER2918H-682KL (20 in stock, $8.25) leaves. The SMMS1770-100M was rejected: its sheet limits it to 30 V across the part and the buck applies 46.8 V at 58.8 V.
+- Clock 133.3 kHz from a Basic 75 kΩ (C23242). This is the lowest clock at which the first pulse into an output short stays on the inductor's published curve: worst valley 21.9 A plus 94.4 µV·s at the low clock corner gives 31.8 A against 32.1 A. The maker gives that point at 25 °C only. The part's sharp knee suggests a gapped ferrite core, which saturates earlier hot: about 0.78 of the 25 °C current at a 100 °C core, so about 25 A (an estimate from typical power ferrite, about ±5 points). No clock up to 500 kHz keeps the first pulse 10 % under 25 A at 150 W, because the worst valley limit alone reaches 16.5–18.6 A. This is open: see the follow-up below.
+- Current limit 649 Ω 0.1 % (C705791, 7,419 in stock): at least 12.61 A average at 30 V over all corners.
+- Seven input ceramics keep the input polymer under its 3.5 A ripple rating (3.25 A worst). Two output polymers and the 330 µF liquid part give 616 µF at −20 %; the 80 V high-side short screen gives 16.36 V against the 17 V limit, which needs about 455 µF. Phase margin 45.4° worst with the existing compensation.
+- MOSFETs stay. A high-side part with less Miller charge saves little: the BSC098N10NS5 saves 0.08 W at 58.8 V and full load, because most switching loss is the low-side part's output and recovery charge, which a smaller low-side part would trade for conduction loss.
+- Loss (maximum Miller charge and gate resistance): 6.1 W at 42 V and 7.2 W at 58.8 V at 12.5 A, against 12.7 W for the 240 W design at 20 A. With the Orange Pi computer (about 4.95 A) it is 2.4 W at 42 V and 3.2 W at 58.8 V, about what the old design lost at that load. The copper strap to the floor plate (P41) was sized for 20 A; the inductor now loses 0.9 W at full load, and rescaling the 240 W thermal solve puts the winding at or below 100 °C at a 40 °C inlet through its terminals alone, against 115 °C, so the strap is not needed there; at a 55 °C inlet it reaches about 115 °C. Decide after measuring (see the layout notes).
+
+Outlets, labelled by voltage and guaranteed current (D105):
+- Logic outlet "12V LOGIC 8.5A": one 150 Ω (Basic C22808) gives 8.51–10.81 A. It carries the logic board's 5.61 A plus four 5 W fans (1.67 A, two daisy-chained on each of its two fan headers), 7.28 A, with 17 % margin.
+- 12V EXT "12V EXT 5.7A": 910 Ω (C23264) gives 5.73–6.81 A. It carries a Jetson capped at 45 W and an L2 lidar at 10 W at the 11.53 V low line, 4.77 A, with 20 % margin.
+- The two limits add to 17.6 A, above the rating. That much can flow only with a fault on one outlet while the other runs near its limit. The buck then holds its valley current limit and, after 128 cycles in limit, enters hiccup, which drops both outlets until the fault clears. That is acceptable for a fault; normal loads stay inside the rating.
+
+Link: the 150 W supply draws 5.2 A at 30 V (150 W plus 5.5 W loss), so the link power plug reads "LINK PWR 5.2A". Each pole has one XT30(2+2) contact, rated 15 A in the Amass drawing: 5.2 A against 15 A.
+
+Follow-up, open: the hot first pulse. A part with more saturation headroom meets 10 % under its hot point. The MTP2915-6R8MC (Coilmx, C881788, Extended, 1,187 in stock; 6.8 µH ±20 %, 2.0 mΩ, 40 A typical for a 20 % drop, 31.2 A hot by the same 0.78) does it from 240 kHz: a 665 Ω limit (C861514) gives a 28.2 A peak. Loss rises to 7.3 W at 42 V and 9.3 W at 58.8 V at 12.5 A, 3.2 and 4.5 W at the Orange Pi load (+1.2 to +2.1 W). With 6.8 µH the existing compensation gives at least 52.4° phase margin, crossover 2.2–10.7 kHz across the modeled corners, and four input ceramics suffice. The D81 short screen then needs 675 µF, so C_RAW_4 returns (792 µF). Its terminals land on the existing pads, but its 28 × 27 mm body fills the corners the current land leaves free and overlaps C_RAW_3 by about 6 mm (`tools/out/pdn2/outlets-work/mtp-collision.png`). Moving C_RAW_3 and its raw-rail copper is a layout change beyond this edit, so it waits for a decision.
+
+Board: changes are local. The removed parts, their copper and their zones went; the board's finisher router joined the two re-assigned comparator pins. Each outlet label now sits under its own plug. The old board, sources and notes are in `superseded/before-140w/`.
+
+## D102 link, and XT60 leaves Tinfox (2026-12-06)
+
+Owner: "sure, switch to XT30 2+2 and JST GH"; and, for the logic feed, "proceed".
+
+The board-to-board link moves from one 16-pin Mini-Fit Jr (DLL-5569-16AW, C22365661) to two plugs, the same parts on both boards, wired pin n to pin n:
+
+| Plug | Pins | Why this order |
+|---|---|---|
+| `J_LINK_PWR` XT30PW(2+2)-M.G.B, C19268030, Extended, 68,250 in stock | 1 VBAT_AUX, 2 ground, 3 and 4 the arm loop out and back | The pin roles are fixed by the part: plus, minus, and two signal contacts beside the minus. A shorted loop pin touches only ground or the other loop pin, which opens the loop (motors off). |
+| `J_LINK_SIG` JST GH 5, SM05B-GHS-TB(LF)(SN), C189896, Extended, 22,541 in stock | 1 AUX_EN, 2 ground, 3 SDA, 4 SCL, 5 +5V_LINK | AUX_EN has only ground beside it: a short there turns the computer supply off (obvious), never on. A short to 5 V or a pulled-up bus line could back-feed SYS_PWR_EN through D_AUX_OFF. +5V_LINK is at the end, beside SCL only; its 100 ohm feed limits that short to 54 mA and stops the bus (obvious, harmless). |
+
+Gender: VBAT_AUX is live whenever the pack is connected, master on or off (LM5050 OFF pin grounded, fuse feed unswitched). The live end would normally take the female, but no right-angle female XT30(2+2) board part is sold, so both boards carry the male (the leg-outlet part). The pins sit inside the XT30 shroud; undo the link with the battery out.
+
+Cable (buy or make): two Amass XT30(2+2)-F.G.B plugs (C19268028), 16 AWG 200 C silicone on pins 1 and 2 (one wire per pole: about 104 C at 27 A, 1.35 x the 20 A F_AUX, by the D45 wire model; 16 AWG is the largest the XT30 cup takes), 24 AWG on pins 3 and 4. GH: a same-direction 5-way GH cable, 30 AWG. Its ground wire parallels the 16 AWG return and takes at most R16/(R16+R_GH) of it: 3.7 % (0.56 A at 15 A) at 30 AWG, against 9 % (1.34 A, over the 1 A GH contact) at 26 AWG.
+
+One XT30 contact per pole carries the feed (owner's choice of part): 15 A rated against 9 A at the 240 W rating, 5.2 A since the 150 W rating, well inside D3. Soft rules relaxed, with reasons: the link plugs keep the LINK service rule (40 mm screw, rarely undone, battery out) instead of the 25 mm XT rule; the GH signal ground is a second board-to-board ground path beside the power return (D81 asks for one), carrying at most 3.7 % of it.
+
+Logic feed: `J_UMBILICAL_PDN_XT60` is now an XT30PW-F (XT30PW-F20.G.Y, C2913282, Extended, 78,363 in stock), the same part as `J_PDN_EXT_XT30`, on the same east edge with the same mating direction. It is rated 15 A against the 10.7 A logic load of the time (7.28 A since the 150 W rating), inside D3 (owner's choice). The reference keeps its XT60 name because `logic/verify.py` looks it up by name. The logic board's mating XT60PW-M is unchanged until the logic agent finishes.
+
+Results: DRC with schematic parity gives 0 errors, 0 unconnected and 0 parity. There are 16 warnings, against 22 before. Post check (`tools/out/pdn2/post.json`):
+- Link to buck: 1.41 mΩ, previously 1.26 mΩ; 13.4 mV at 9.5 A.
+- Buck to link return: 0.22 mΩ, previously 0.14 mΩ.
+- Logic fuse to the XT30 (the 17.5 A strip): 0.620 mΩ, previously 0.635 mΩ; 10.8 mV.
+- No via is over its limit. The copper peak rise is 14.2 K, previously 14.3 K.
+
+Space freed:
+- Link: the courtyards drop from 796.2 to 394.7 mm², freeing 401.5 mm².
+- Logic outlet: 30.6 mm² of courtyard. The 23.5 mm service pitch sets that courtyard, so most of the smaller body's saving stays as hand room.
+
+The link label now reads "LINK PWR  20 A". The longer "LINK TO BOARD 1" text read as "1+" against the plug's pin-1 mark.
+
+Files:
+- Script: `layout/pdn2/link_xt30.py pdn2`.
+- Previous board: `layout/pdn2/ref-before-link/`.
+- Previous sources: `superseded/before-link-xt30/`.
+- Renders: `layout/pdn2/renders/link/`.
+
+## D81 parts availability before the 240 W revision
+
+The board now uses the pin-compatible LM5146-Q1, a stocked listing for the identical low-side and disconnect MOSFETs, and the exact MSOP-10 LTC4368-2 assembly listing. The BOM corrects the catalog codes for the buck timing, gate, feed-forward and bypass parts and the protection dividers. The buck current limit remains at least 26.07 A at 30 V input. The maximum calculated overvoltage threshold is 13.38 V with resistor drift included.
+
+The fan PWM transistors, USB-C bootstrap capacitors and USB-C cutoff trim now use Basic parts. The 4.7 Ω cutoff trim yields a 12.95–14.01 A threshold. The [parts availability audit](../layout/pdn2/parts-availability.md) records the part codes, observed stock and remaining sourcing constraints.
+
+## 12 V load budget
+
+The supply is rated 150 W at 12 V (12.5 A). Worst case is every load at its peak at once.
+
+<!-- 12V-BUDGET START -->
+| Load | A |
+|---|---|
+| Logic board with both 15 W camera ports | 5.61 |
+| Fans on the logic board, four at 5 W (three planned) | 1.67 |
+| Logic outlet worst case | 7.28 |
+| 12V EXT: Jetson at 45 W and L2 lidar at 10 W, 11.53 V | 4.77 |
+| Worst case, every load at its peak | 12.05 |
+| Supply rating | 12.50 |
+<!-- 12V-BUDGET END -->
+
+The worst case is 3.8 % below the rating with four fans and 7.5 % with the three planned. Both are under the D3 10–20 % margin, and only when the logic board, both cameras, every fan and the Jetson peak together. Ordinary use sits far lower (below). If they do peak together, the buck's current limit (at least 12.61 A) holds and then hiccups.
+
+The INA190A3 total-current shed was removed with the 150 W rating: the outlet limits and the buck's own limit now bound an overload. The TMP1075 ALERT sheds 12V EXT at its limit (THIGH 92 °C written by firmware at STARTING, 80 °C at power-up); the thermistor stage that turned off the buck and the disconnect left on 2026-12-07, and the LM5146 and eFuses keep their own thermal shutdown. The [floor plate interface](../layout/pdn2/NOTES.md#floor-plate-interface) and [thermal acceptance results](../layout/pdn2/report-noiso.md#thermal) specify the mounting and cooling conditions.
+
+## Operating loads
+
+Estimates for the two computer configurations. The Orange Pi configuration has nothing on 12V EXT.
+
+| Amps at 12 V | Orange Pi only | Jetson |
+|---|---|---|
+| Orange Pi 3 A at 5 V | 1.4 | 0 |
+| Rest of logic, guess | 1.4 | 1.4 |
+| Two cameras, 5 W each, guess | 0.9 | 0.9 |
+| Three fans at 5 W | 1.25 | 1.25 |
+| Jetson at 45 W, on 12V EXT | 0 | 3.9 |
+| L2 lidar at 10 W, on 12V EXT | 0 | 0.87 |
+| **Total** | **4.95** | **8.32** |
+
+## D85 soft start and power release
+
+The LM5146 charges the raw rail in 8.0 ms nominal. Its 100 nF soft-start capacitor and the fitted raw capacitance bound the charging current at 3.73 A. A Basic 47 nF gate capacitor and the existing 22 kΩ series resistor limit the LTC4368 output turn-on. The pass MOSFETs share sources and oppose each other's body diodes. The added MOSFET blocks charge from the protected rail into the buck when the gate is off.
+
+A 22 µF capacitor delays the logic and fan enables at least 148 ms from the start of the protected-rail rise. The three branches use 10 nF slew capacitors. The USB-C eFuse retains its 10 nF capacitor. The logic-board Orin eFuse retains its own slew capacitor. P27 sets the connection capacitance allowance.
+
+At a normal off request the supervisor asserts P2 on the 0x20 expander and stops the USB-C heartbeat. An AO3400A pulls the fast-charge eFuse enable low independent of the current and temperature cutoffs. P2 defaults inactive at reset so the supervisor can program the charging controllers. This board keeps the computers and fans powered while the motor core maintains the link feed, 5 V reference supply and AUX_EN. The motor core must implement its own timeout and release. P28 records the interface and undervoltage limits.
+
+The spare LM2903B channel compares a divided battery voltage with the thermostat reference. Positive feedback sets 24.0 V falling and 25.0 V rising nominal. The LTC4368 opens at 10.52 V falling on the raw rail. It rearms at 11.05 V nominal after 22–45 ms of valid supply. The output switch blocks reverse flow into the raw rail after cutoff.
+
+The schematic and board contract retain the Basic 4.7 nF feed-forward capacitor. See the startup calculation, assembly stock and pending bench checks in the [D85 report](../layout/pdn2/report-noiso.md#soft-on-and-soft-off).
+
+## Bay plate thermal revision
+
+The 146 × 76 mm board fits the Coilcraft SER2918H-682KL without changing the USB-C plug row spacing or trim. The lower switching frequency and protected 11.36 V gate-bias supply reduce switching and internal regulator heat. The 40 V reverse-blocking switch reduces output loss. The forward switch still blocks the full battery fault voltage. Both pass MOSFETs use opposing body diodes. The buck still delivers 20 A electrically.
+
+The current cutoff senses the complete protected 12 V feed. It sheds USB-C at 16.67–18.17 A, with hysteresis greater than the USB-C branch current limit. At a rising battery voltage above normal use, an independent comparator opens the USB-C eFuse directly. Both computer configurations retain their full loads at 42 V. The 16.63 A branch allocation remains as specified by D84.
+
+The body bay uses the existing buck spreader and two additional raised faces, with insulating compression pads at the buck, disconnect and USB-C. The model uses the chassis study's 1.9 K/W plate-to-inlet-air bound, 1.68 L/s airflow and 40 °C inlet. The updated thermal report records temperatures, stock, model assumptions and the checks still required on hardware. [Bay thermal report](../layout/pdn2/report-noiso.md#thermal)
+
+## JLCPCB stock follow-up
+
+The LM5146-Q1 valley current-limit check now uses the datasheet's −8 mV and +3.5 mV comparator limits and the regulated-voltage corners. The 430 Ω resistor allowed a modeled peak above the fitted inductor's 45.9 A saturation point. Fit a 402 Ω thin-film resistor, C666875, rated 0.1% and 25 ppm/K. The calculated minimum average current limit is 20.12 A at 30 V, and the modeled peak is 45.64 A at 80 V. The footprint is the existing 0603. [LM5146-Q1 datasheet](https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf), [Assembly inventory](https://jlcpcb.com/partdetail/C666875)
+
+## Winding and cold-loop margins
+
+Three 220 µF polymers and one 330 µF liquid capacitor now populate the raw rail. The existing footprints fit both parts. The mixed bank gives 792 µF at initial minimum tolerance and cuts the maximum raw-bank charging current from 3.73 A to 2.80 A. The revised Type III compensation yields at least 52.06° of modeled phase margin at −20 °C and 85 °C, including a fivefold cold rise in liquid ESR. The 220 Ω feed-forward resistor joins the two existing fan-limit trim resistors on the Basic C22962 listing. [Phase margin and sourcing](../layout/pdn2/report-noiso.md#inductor-and-cold-loop-margins)
+
+The 5 mΩ Kelvin shunt and 976 Ω trip resistor supersede the 2 mΩ and 402 Ω pair. The new values keep the 30 V minimum average trip above 20 A and bound the modeled coincident first-pulse peak to 45.14 A at 25 °C. The D87 inductor stays in its footprint. An electrically insulated copper strap carries heat from its exposed winding to the bay plate through H_THERM_3. The model gives 106.65 °C at 42 V and 20 A, an 18.35 K margin. Qualify the strap and the hot first-pulse inductance on the first assembly. [Floor plate interface](../layout/pdn2/NOTES.md#floor-plate-interface)
+
+The whole-output thermostat uses 0.1%, 25 ppm/K parts for its 33 kΩ and 120 kΩ divider. The new tolerance bounds give 88.83–97.68 °C at the same nominal setpoint. The brake-shed edge keeps the guaranteed loads enabled in the mounted model. The post-layout copper, thermal and DRC checks pass. [Mounted results](../layout/pdn2/report-noiso.md#mounted-thermal-results)
+
+The fitted inductor and output-protection controller still fall below the 1,000-unit assembly threshold. The stock report records the candidate loss and saturation checks and the protection functions that still need a qualified circuit. [Stock report](../layout/pdn2/report-noiso.md#jlcpcb-stock-follow-up)
+
+## Fault-current and protection-controller swap
+
+The motor short drives the auxiliary feed above 58.8 V in SPICE. Aligning the excursion with the longest applicable switching pulse gives 112 µV·s against the 58 µV·s lower-inductance budget to the C881788 data limit. The LM5146 hiccup starts after 128 consecutive current-limit cycles. Its first-pulse clamp has no guaranteed maximum pulse width in the datasheet. The fitted inductor remains in the BOM pending a first-pulse fault bound for a stocked part.
+
+The staged TPS48111 circuit uses the existing opposing FETs, adds 24 components and retains the 2.15 A calculated startup charging current. The first-pulse fault calculation, stock and remaining TPS48111 checks are in the [report](../layout/pdn2/report-noiso.md#first-pulse-fault-current-and-swaps).
+
+## Input ripple and 45 W USB-C review
+
+The original input reservoir exceeded its ripple rating. The input ceramics and polymer branch described below replace it. The initial USB-C check screened a range of efficiency values before the converter loss was split among the package and external parts. D87 still needs a decision on the low-stock USB-C converter. [Review results](../layout/pdn2/report-noiso.md#neon-review-fixes)
+
+The USB-C heat path and two hardware temperature inputs are fitted. I²C skirts the USB-C switch copper, the seven listed stubs are removed and the link has polarity markings. Hot package loss from the vendor curves puts both 45 W fixed profiles below 135 °C, including the retained input reservoir’s ripple heat. All fixed profiles are preserved. [Updated review results](../layout/pdn2/report-noiso.md#neon-review-fixes)
+
+## Input damping, front assembly and fault telemetry
+
+The motor core ramps the feed after the link is mated. The computer input uses fifteen ceramics and a 220 µF polymer behind 0.44 Ω. At 2.0 V/ms, maximum capacitive inrush is 0.612 A. The feed requires 0.50–2.30 µH total series inductance to meet the modeled switching-ripple limits. [Motor-core feed requirements](../layout/pdn2/NOTES.md#motor-core-feed-requirements)
+
+All eight underside parts move to the component face. The LM2903B now handles brake shedding. An added 10 kΩ pull-up routes LTC4368 FAULT to P3 on the telemetry expander. The 45 W USB-C profiles and board outline are preserved. [Review results](../layout/pdn2/report-noiso.md#neon-review-fixes)
+
+## Part temperature limits and Kelvin pickups
+
+The six-layer Tg155 stackup sets a 130 °C board-surface limit. The power MOSFETs have a 125 °C junction limit (P38, our target; the BSC070N10NS5 maximum is 150 °C, Infineon Rev. 2.3 Table 2, corrected 2026-12-07 from 175 °C). The verification retains the separate reservoir, winding, damping-resistor and USB-C ratings. The buck and output disconnect use shunt-pad Kelvin routes. The brake and thermistor comparators use the existing hardware shutdown paths.
+
+## Buck review acceptance
+
+The positive pad of C_BUCK_HOT now has a 2.15 mm, 1.75 mm-wide connection to the high-side drain. A third ground stitch connects the bypass return to the planes. The gate and protected-rail routes use In3 and In2. In1 and In4 each retain a connected ground fill under the switch node, with no signal traces crossing its projection. [Routing rules and checks](../tools/out/pdn2/routing-drc.json), [LM5146 layout guide](https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf)
+
+The 6.8 kΩ trim gives at least 1.15 V LP2951 headroom at 20 A and 8.29 V at LM5146 VCC. The protected-rail supply saves about 0.40 W at 42 V relative to internal bias. The 220 mΩ high-side gate resistor offsets the extra switching loss from reduced gate voltage. [Bias check](../tools/out/pdn2/verify.log), [LP2951 data](https://www.onsemi.com/pdf/datasheet/lp2950-d.pdf)
+
+The 42 V, 20 A case gives 116.65 °C board surface, 113.41 °C hottest MOSFET junction and 124.91 °C winding. The 20 A copper solve gives 12.61 K maximum rise and zero overloaded vias. The −20 °C phase margin and installed winding temperature require bench validation. [Review results](../layout/pdn2/report-noiso.md#last-review-items)
+
+## Pre-fab audit: U_BUCK pin-1 mark (2026-12-05)
+
+`U_BUCK` (LM5146, VQFN-20 RGY) had no pin-1 mark on silk or fab. `layout/pdn2/pin1_buck.py` adds board graphics, as for the MPQ4242B dots, so the footprint still equals its library:
+
+| Layer | Mark | Position |
+|---|---|---|
+| F.SilkS | Filled dot, 0.20 mm radius | (33.75, 54.05): 0.60 mm W, 0.45 mm N of pad 1 (EN/UVLO); 0.24 mm to the pad-1 mask opening, 0.31 mm to the BUCK_RT via |
+| F.Fab | 0.5 mm chamfer across the pin-1 body corner | (34.25, 54.75) to (34.75, 54.25) |
+
+KiCad DRC with parity: before 0 errors / 0 unconnected / 0 parity, 36 warnings; after the same, 36 warnings (no new silk warning).
+
+## 45 W Jetson cap: USB-C shed threshold (2026-12-05)
+
+Owner: "orin nano / orin nx. cap at 45W." The logic board's Orin eFuse maximum falls from 7.02 A to 5.04 A, so the D84 guaranteed load falls from 16.63 A to 14.65 A. Two resistors lower the total-current shed by the same 1.98 A. `layout/pdn2/total_trip_45w.py` makes the change; it is rerunnable from `layout/pdn2/ref-before-45w/`.
+
+| Part | Before | After | LCSC | Class | JLC stock (2026-12-05) |
+|---|---|---|---|---|---:|
+| R_TOTAL_GND | 14k 1 % (C22803, Extended) | 8.2k 1 % 0603WAF8201T5E | C25981 | Basic | 464,342 |
+| R_TOTAL_HYS | 11k 1 % (C25950, Extended) | 5.6k 1 % 0603WAF5601T5E | C23189 | Basic | 726,648 |
+
+| Quantity (`protection.thresholds`, all tolerance corners) | Before | After | Requirement |
+|---|---:|---:|---|
+| Shed (trip) | 16.67–18.17 A | 14.75–16.17 A | low corner ≥ 14.65 + 0.033 A |
+| Re-arm | 9.05–11.43 A | 5.89–8.43 A | — |
+| Minimum hysteresis | 6.16 A | 7.04 A | ≥ 5.97 A (USB-C limiter maximum) |
+| Buck loss at the shed high corner, 42 V (`buck_analysis.losses`, maximum Miller charge, 125 °C winding) | 10.82 W | 9.03 W | — |
+| Same at the 46.63 V brake-shed edge | 11.07 W | 9.27 W | — |
+| Same with USB-C off at the guaranteed load, 42 V | 9.43 W | 7.82 W | — |
+
+The owner's 39 W assumes 3.75 A of Jetson load. The guarantee has to hold at the eFuse maximum (5.04 A), so the shed falls by 23.8 W, not 39 W. The 20 A converter rating, the brake shed and the thermostats are unchanged. The D84 load constants in `bay_thermal.py` and `d84_thermal.py` now use 10.65 A of computer load and a 14.65 A guaranteed load. The mounted thermal solve was not rerun.
+
+KiCad DRC with parity: before, 0 errors, 0 unconnected and 0 parity, with 36 warnings; after, the same. [DRC](../tools/out/pdn2/total-trip-45w/)
+
+## 12V EXT outlet replaces the USB-C PD section (2026-12-05)
+
+Owner: "it's meant for small computers. how about this: can this circuit be replaced with extensibility in mind? can a through hole XT30 (or XT60) footprint be added in this place?"
+
+`layout/pdn2/ext_outlet.py` patches the board from `layout/pdn2/ref-before-ext/`. It removes 88 parts: 87 move with their copper to the optional usbpd board (`../usbpd/`), and R_USBC_ILM2 is dropped. It adds J_PDN_EXT_XT30 (Amass XT30PW-F, C2913282, silk "12V EXT", + and −) and D_EXT_CLAMP (B5819W, C8598, Basic) on the outlet.
+
+- U_USBC_EFUSE (TPS25970A) stays. R_USBC_ILM is 1.2 kΩ, so I_LIM = 5747/R gives 4.34–5.17 A at the datasheet corners (4.79 A nominal). The physical bound is 20 − 14.65 = 5.35 A. The outlet rating is 4.3 A (about 52 W). Worst-case continuous current is 5.17 A.
+- The shed rule is unchanged: 14.65 A guaranteed, shed at 14.75–16.17 A. Its 7.04 A hysteresis exceeds 5.17 A.
+- U_USB_IOX stays: P2 is the 12V EXT off request (Q_USB_SEQUENCE_OFF, P28) and P3 the LTC4368 fault input. P0, P1 and P4–P7 are unconnected and driven low by firmware. The port enable and fast-charge off functions went with the PD ports.
+- `verify.py` replaces the PD offer, heartbeat and CC checks with outlet checks. The thermal models (`bay_thermal.py`, `d84_thermal.py`) use the 35 °C design inlet (D92), the outlet at 4.3 A in the computer cases and at 5.17 A in the rated case.
+
+## Board temperature sensor for fan control (2026-12-05)
+
+Owner request: the supervisor reads this board's temperature and sets the fan speed through the MAX31790. `layout/pdn2/board_temp.py` patches the board from `layout/pdn2/ref-before-temp/` and adds two parts. The existing routing finisher connected the new pads; no other copper changed.
+
+| Part | Value | LCSC | Class | JLC stock (2026-12-04 lookup) |
+|---|---|---|---|---:|
+| U_BUCK_TEMP | TMP1075DGKR, as U_PDN_TEMP on pdn | C2864807 | Extended | 20,316 |
+| C_BUCK_TEMP | 100 nF 50 V X7R 0603 | C14663 | Basic | 34,378,633 |
+
+- **Address 0x4A.** A1 is tied to 3.3 V and A2 and A0 to ground. The supervisor bus already holds 0x20, 0x21, 0x22, 0x2E, 0x3C, 0x40 and 0x48, the pdn TMP1075. Only the middle address pin is high, so the address does not depend on which end pin is taken as the low bit.
+- **ALERT is unconnected.** U_USB_IOX P4–P7 have no internal pull-ups, so an alert input there would need an extra resistor. The supervisor polls the temperature register instead.
+- **Placement.** The sensor sits on the front ground pour at (42.8, 33.9), just north of the buck input bank and about 15 mm from Q_BUCK_HS. The pour connects to the In1 ground plane, which spreads the buck heat. A position south of the low-side switch would be closer to the shunt, but its I²C would have to cross the switch node and the gate routes. SDA, SCL and 3.3 V join the bus at U_USB_IOX, about 5 mm away.
+- **Readings.** The sensor measures the board near the buck, not the MOSFET junction. Under load, it reads below the RT_BUCK thermistor beside the high-side drain. RT_BUCK and the LM2903B thermostat remain the hardware over-temperature path. Calibrate the fan curve against RT_BUCK on the first assembly.
+- **Neon cut #5.** None of the listed low-use Extended parts remain on pdn2. The EXT change dropped R_USBC_ILM2 (38.3 Ω). The 220 nF parts are Basic C21120, and the MPQ4242B units moved to usbpd. No parts were swapped.
+
+`verify.py` passes and includes the bus membership, wiring and free-address checks. KiCad DRC with parity reports 0 errors, 0 unconnected items and 0 parity errors. It also reports 25 warnings, the same count as the reference board. [DRC](../tools/out/pdn2/routing-drc.json)

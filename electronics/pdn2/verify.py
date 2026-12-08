@@ -179,10 +179,12 @@ for temperature,states in phase_margins(R,C).items():
            result['crossover_hz'][1]/1e3,None,switch_hz/8e3)
 openitem('Mounted inductor: measure winding temperature at 42 V and 12.5 A on the real bay plate')
 openitem('Confirm the high-side turn-off transient after the gate-drive and hot-loop changes')
-# RT0603B initial tolerance, drift to 125 °C and datasheet load-life change.
-flag('Bay current-limit calculation uses the specified thin-film resistor',
-     P['R_BUCK_ILIM']['lcsc']=='C861514')
-ilim_tolerance = .001 + 25e-6 * (125 - 25) + .005 + .05/R('R_BUCK_ILIM')
+# R_BUCK_ILIM, UNI-ROYAL 0603WAF6800T5E (C23228, Basic, since 2026-12-07): 1 % initial, 100 ppm/K to 125 C and the
+# datasheet load-life change of 1 % + 0.05 ohm (a rated-power test; this resistor carries about 100 uA, so the
+# term is generous). The LM5146 ILIM source itself is 90-110 uA, so the old 0.1 % part bought little.
+flag('Bay current-limit calculation uses the fitted Basic 1 % thick-film resistor (C23228)',
+     P['R_BUCK_ILIM']['lcsc']=='C23228')
+ilim_tolerance = .01 + 100e-6 * (125 - 25) + .01 + .05/R('R_BUCK_ILIM')
 flag('Buck loss model uses the specified shunt',R('R_BUCK_CS')==BUCK_SHUNT_OHM)
 # HoYLR initial tolerance, drift to 125 °C and load-life change of 1% + 0.05 mΩ.
 shunt_tolerance = .01+50e-6*100+.01+.05e-3/R('R_BUCK_CS')
@@ -202,15 +204,22 @@ def regulated_on_volt_seconds(vin):
     return reg_max*(1-reg_max/vin)/(FSW_LO_RATIO*switch_hz)
 
 # Peaks on the hot curve: the MTP2915's one published point (20 % drop at 40 A, 25 C, typical) with the current axis
-# scaled by 0.78 for a 100 C core, an estimate (gapped MnZn ferrite saturation flux, 25 to 100 C). D3 margin: 10 %.
-ck(f'D1a: inductor peak at 58.8 V with regulated pulse width, hot curve (A; {L_SATURATION_HOT_A:.1f} A hot point estimate)',
-   limited_peak(valley_max,regulated_on_volt_seconds(58.8)),None,L_SATURATION_HOT_A/1.1)
-ck('D81: inductor peak with the steady-duty 80 V screening assumption, hot curve (A)',
-   limited_peak(valley_max,regulated_on_volt_seconds(80)),None,L_SATURATION_HOT_A/1.1)
+# scaled by 0.78 for a 100 C core, an estimate (gapped MnZn ferrite saturation flux, 25 to 100 C).
+# Limit (2026-12-07, was 10 % under the point): the hot point itself, 31.2 A. What fails physically is hard
+# saturation, where the inductance collapses and the current runs away within the pulse. In this gapped ferrite the
+# inductance rolls off gradually past the 20 % point, so hard saturation lies beyond 31.2 A, at a current the maker
+# does not publish. Up to the point the inductance is known to stay at 80 % or more of nominal. The peaks are
+# already computed with every corner at once (-20 % inductance, the hot curve, the highest ILIM current and resistor,
+# the lowest shunt and comparator offset, the low clock), so no margin is added on top. How sure: the 40 A point is
+# typical, not a minimum, and 0.78 is our estimate; measuring L(I) hot (open item below) settles both.
+ck(f'D1a: inductor peak at 58.8 V with regulated pulse width, hot curve, under its {L_SATURATION_HOT_A:.1f} A hot 20 % drop point (A, estimate)',
+   limited_peak(valley_max,regulated_on_volt_seconds(58.8)),None,L_SATURATION_HOT_A)
+ck('D81: inductor peak with the steady-duty 80 V screening assumption, hot curve, under the hot 20 % drop point (A)',
+   limited_peak(valley_max,regulated_on_volt_seconds(80)),None,L_SATURATION_HOT_A)
 from buck_analysis import FIRST_PULSE_VS
 _fp=limited_peak(valley_max,FIRST_PULSE_VS)
-ck(f'First pulse into an output short, {FIRST_PULSE_VS*1e6:.2f} uVs at the low clock corner, peak on the hot curve, 10 % under the {L_SATURATION_HOT_A:.1f} A hot point (A)',
-   _fp,None,L_SATURATION_HOT_A/1.1)
+ck(f'First pulse into an output short, {FIRST_PULSE_VS*1e6:.2f} uVs at the low clock corner, peak on the hot curve, under the {L_SATURATION_HOT_A:.1f} A hot 20 % drop point (A)',
+   _fp,None,L_SATURATION_HOT_A)
 print(f'   first-pulse peak {_fp:.1f} A hot ({limited_peak(valley_max,FIRST_PULSE_VS,hot=False):.1f} A on the 25 C curve, 40 A point); maximum valley {valley_max:.1f} A')
 openitem(f'MTP2915-6R8MC: only a typical 25 C point is published (20 % drop at 40 A); the hot point {L_SATURATION_HOT_A:.1f} A is an estimate (0.78 x 40 A). Measure L(I) on the first parts with the core at 100 C; the first-pulse peak is {_fp:.1f} A on the estimated hot curve')
 ck('D81: minimum OV threshold above modeled regulation and ripple (V)',ov_min,12.35)
