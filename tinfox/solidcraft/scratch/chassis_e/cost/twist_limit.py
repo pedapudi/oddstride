@@ -93,3 +93,17 @@ if __name__ == "__main__":
     for th in (1.0, 1.3, 2.0, 3.0):
         h = math.radians(th / 2)
         print(f"twist {th} deg: each end turns {th/2} deg from the mean; a foot moves {h*139:.1f} mm vertically, {h*280:.1f} mm sideways")
+    # The limit. The physical failure is a structural mode inside, or close above, the joint loops' band, where the
+    # loops would excite it. With the legs on their servos the twist mode (the upper root) is lowest at the lowest gain,
+    # so the limit asks for it at twice the 20 Hz top of a joint loop band at a low roll gain (learned policies run
+    # roughly kp 20..100 N m/rad on legs of this size; kp 500 is the RS06's ceiling). Rigid legs (the old 30 Hz
+    # reading) would need locked servos, which do not occur.
+    from scipy.optimize import brentq
+    print("\nlimit: twist mode with the legs on their servos at 40 Hz (2 x 20 Hz):")
+    for kp in (20, 50, 100):
+        k40 = brentq(lambda k: mode_hz(k, kp)[1] - 40.0, 1.0, 200.0)
+        print(f"   kp {kp:3d}: k >= {k40:.1f} N m/deg, twist <= {33.8 / k40:.2f} deg at 33.8 N m")
+    for k in (16.2, 17.1, 21.9):
+        loss = [1 - mode_hz(k, kp)[0] / math.sqrt(kp / (Mpp / 2)) * 2 * math.pi for kp in (50, 100, 200, 500)]
+        print(f"   k {k} ({33.8 / k:.2f} deg): leg roll resonance lowered by " +
+              ", ".join(f"{100 * l:.0f} % at kp {kp}" for l, kp in zip(loss, (50, 100, 200, 500))))

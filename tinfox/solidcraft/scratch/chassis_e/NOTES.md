@@ -48,6 +48,7 @@ The earlier two rounds (blocky extrusions, then section-swept lobes that wrapped
 - Both chords are fixed at both ends, h ≈ 112 apart: k_t = (k_s k_f / (k_s + k_f)) h².
 - The spine over about 200 gives about 3,000 N/mm (hand estimate, unchanged).
 - The floor's lateral stiffness k_f comes from `lower/floor_fe.py`: a 1 mm grid of plane-stress quads (6061, E 69 GPa, ν 0.33, 3.175 thick), the frame lap (|x| ≥ 160.8, |y| ≤ 30) held at one end and moved sideways at the other. On the old sheet it gives 929 N/mm against the 800 hand estimate, so the hand model was slightly conservative. On the new sheet (windows of `gen.FLOOR_WINDOWS`, R 3.5 corners, the 8 core standoff holes) it gives 2,158 N/mm: the strips were the weak link, and the sheet now carries shear across its middle.
+- **Revised 2026-12-08 (section "Cost variants" below): E twists about 2.0°, not 0.12°.** This rigid-frame model leaves out the end frames' own twist about z between the motor windows, the deck tongue's Z-bend and the joint springs; the 0.5° limit is replaced by a physical limit of about 2°.
 - Together: 1/(1/3,000 + 1/2,158) = 1,255 N/mm, × 112² = 275 N·m/deg: **0.12° at the 33.8 N·m case**, against the 0.5° limit (0.24° before). Confidence: medium. The floor number is good to about 10 % for the sheet itself; the spine figure and the joint compliance (below) are the uncertain part. Even with k_f halved the result stays under 0.2°.
 - The chord-end moment does not change with the sheet's stiffness (V = T/h ≈ 302 N, × L/2 ≈ 48 N·m), and the frame joints are unchanged, so the dowel analysis below still holds. The new joints (tunnel ends, belly, nose, booster bracket) are skin joints outside the torsion path.
 - This assumes moment-rigid joints. A 4-M4 group alone holds about 30–50 N·m by friction (3.75 kN preload each, μ 0.2, bolt radius 10–17 mm), against chord-end moments of 30–48 N·m, so it could slip at the design torque.
@@ -390,6 +391,26 @@ flow, 96.6 °C; 114.0 and 105.8 °C before the PDN2 loss-model correction of 202
 - Both ear screws are reachable straight down with the lid off.
 
 Renders: `scratch/pdn2_bare_e/renders/`.
+
+## Cost variants: E-flat and E-cnc2 (2026-12-08)
+
+The owner asked for a flat-plate alternative to the CNC frames and for the CNC frame "re-engineered ... much more cost effectively"; E stays the reference. Summary and owner decisions: `COST-VARIANTS.md`. Generator: `cost/gen_variants.py` (parts `chassis_ev_*`, frames `frames/E_FLAT.json`). Models and checks: `cost/torsion.py`, `cost/wall_fe.py`, `cost/twist_limit.py`, `cost/checks.py`.
+
+**Twist.** Under torsion the floor and top chord bend sideways in opposite directions, so each end frame takes opposite moments about z at its foot and top and twists about z through the 45-wide column between the windows. With that, the deck tongue's Z-bend (a 38 × 3.175 strip twisting about z) and the joint springs, E twists 1.98° at 33.8 N·m (17.1 N·m/deg); the column's hand spring agrees with a 3D solid model within 5 %. The same model with every frame, joint and riser rigid gives 0.19°.
+
+**Limit, about 2° (k ≥ 16–17 N·m/deg), low to medium confidence.** The failure it guards against is a structural mode in or just above the joint loops' band. With the legs on their roll servos (MJCF masses and inertias, stand pose) the twist mode is lowest at low gain; 40 Hz, twice the 20 Hz top of the band, at kp 20–50 N·m/rad needs 17.1–16.3 N·m/deg. At 2° the legs' roll resonance drops 4 % at kp 50 and 7 % at kp 100 (28 % at the RS06 ceiling, kp 500), and a foot moves 2.4 mm vertically.
+
+**One part, two routes.** E's frame costs come from the integral stop bar (31 mm proud: a 45 mm block, about 78 % removed) and the blind features (a fourth setup from −X). The variants' walls are E's profile, hip interface and laps on 1/2 in 6061 plate (outer face the hip face, inner face 161.1), with the lead reliefs and the resistor taps through, and a printed stop block on two M4 × 30. E-flat cuts them by laser or waterjet (face holes tapped by the vendor; lap holes, dowels and sleeve seats made at first assembly); E-cnc2 mills them in three setups (+X, +Z, −Z). Twist 2.06°.
+
+**Joints stay E's laps.** The chord-end moment about z (41–61 N·m at the case) lies in the chord's plane, so it is carried by a lap on the wall's edge: friction on four M4 plus two dowels. Worst pins: the spine lap, 2.0 kN each, 159 MPa pin shear, 89 MPa bearing, ligament shear-out 2.3×. A 1/8 in flange bent onto the wall's face carries it as plate bending at 110–400 MPa (yield 276), so that version (built, interference-clean) is kept only in `cost/superseded/`.
+
+**Hip mount.** At twice the operating leg load (500 N normal, 300 N side, both legs of one end) the column between the hips bends out of plane at 18 MPa (front) and 13 MPa (rear); E at 13 mm: 17 and 13. Side-load couples: 14 MPa.
+
+**Stop block** (PETG-CF, fin 12 × 60 in the 14-wide slot between the roll housings, E's lens head): 10.1 MPa at 590 N and 12.5 MPa at 735 N against 15 (margins 1.5 and 1.2). Printed standing on the fin's bottom face so the layers carry both bending directions; washers under the screw heads and light torque, since the plastic creeps under clamp load.
+
+**Counts against E:** metal pieces 5 (same) plus 2 printed blocks; M4 in metal joints 24 (E 20; M4 × 30 is already in the leg's hardware); dowels 10 (same); metal 929 g against 1,029 g, plus about 70 g of blocks.
+
+**Option, not built:** 3/4 in plate with the column kept 19.05 between the windows (post and foot faced to 12.7 from −X, window stepped to r 48.5 for the tunnel liners) gives 1.52°; one more setup, only worth it for stiff roll gains.
 
 ## Parameter table
 
