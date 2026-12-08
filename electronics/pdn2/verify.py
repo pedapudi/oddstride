@@ -332,7 +332,7 @@ ck('12V EXT: ratings row carries the highest outlet limit (A)',float(_xt['i_cont
 ck('12V EXT: output slew (V/ms; TPS25982 4.6 uA into the dV/dt capacitor)',4.6e-9/C('C_USBC_DVDT'),.1,1)
 ck('12V EXT: clamp diode rating over the 13.2 V rail (V; B5819W 40 V)',40,13.2*2)
 openitem('12V EXT: a load plugged onto the live outlet can reach the TPS25982 fast-trip (210 % of the limit) and retry; scope a hot-plug of the computer on the outlet')
-openitem('12V EXT: XT30PW-F and XT30PW-M pin order (which pin is plus) is taken from the KiCad mated pair; confirm on the first parts')
+openitem('12V EXT: + is the east contact (XT30PW-F_EXT), read from LCSC photos of the moulded mark and KiCad AMASS_XT30PW-F, not a drawing; confirm on the first part before soldering (BRINGUP-pdn2.md 0.2)')
 _um=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_UMBILICAL_PDN'); IST=ILOG+1.64     # logic board maximum plus half of one 3.25 A USB-C port on an accessory such as the usbpd board, shared by two good ground wires (estimate, agreed with the logic board)
 openitem(f'F05: 12 V plug (XT30PW-F, 15 A drawing) ground with a broken charging-cable ground: {15/(ILOG+3.3):.2f}x for one, {15/(ILOG+6.6):.2f}x for two (logic board {ILOG:.2f} A plus 3.3 and 6.6 A)')
 # Standard-mode I2C, 3.3 V telemetry side and 5 V link side joined by two BSS138 (2026-12-07, replaces the TCA9517):
