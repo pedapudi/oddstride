@@ -193,3 +193,20 @@ None to holes or copper; rule areas, an assembly note and retired notes: `board-
 
 Files: `sink.py` → `sink.json` (fin sizing and scans); `thermal.py` → `thermal.json` (board cases) and
 `post.json` (copper solve); `board_features.py` → `board_features.json` (holes, windows, tails).
+
+## JLCCNC price (read 2026-12-07)
+
+`tinfox/solidcraft/build/step/pdn2_heatsink.step` (the build folder is git-ignored; regenerate it from
+`tinfox/solidcraft/scratch/pdn2_heatsink/gen.py`) uploaded to jlccnc.com's instant quote, owner's account. No
+order was placed and nothing was saved to the cart. JLCCNC read the part as 100.5 × 64.33 × 19 mm, 60 208 mm³.
+Defaults kept: 6061, bead blast and natural matte anodize, ISO 2768 medium. The anodize also insulates the
+surface, which helps the floating-heatsink insulation scheme but is not relied on.
+
+| Quantity | Economic, 11 days | Standard, 6 days | Expedited, 3 days |
+|---|---:|---:|---:|
+| 1 | 64.57 | 72.27 | 97.91 |
+| 2 | 108.72 | 123.02 | 170.70 |
+
+One piece at Standard is material 6.32, engineering 12.08, machining 51.28 and finish 2.59 US dollars; shipping
+about 25. "The final price is subject to review" (2–4 hours, by hand). Machining is 70 % of the price, mostly
+the fin slots.
