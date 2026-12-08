@@ -23,7 +23,8 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
    - Polarity: every polymer `+` (square pad) should be on the rail side.
    - LED and diode cathode bands should match the silk.
    - Check the 2N7002DW and TCA9534 pin-1 dots.
-   - The TOLL packages should sit flat; look for tilt (findings S2).
+   - The seven TOLL packages (`Q_ID_1`–`3`, `Q_HS_1`–`3`, `Q_CHOP`) should sit flat; look for tilt. Their drain tabs are printed through 42 round apertures, 44 % of the tab (findings S2, pdn CHANGES "Readiness fixes after core-cuts").
+   - The board must have been ordered with epoxy-filled, capped vias (POFV; JLC's default at six layers). About 50 vias per TOLL tab and the four in the LM5017 pad sit under paste; open vias would wick the solder away.
 2. Fit the hand-fit parts in the HAND-FIT.md order.
    - Do **not** fit F_AUX or F_BRAKE yet.
    - Leave the E-stop plug and the link cables off.
@@ -48,11 +49,12 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
 ## 2. Master on: 5 V supply, latch and computer enable
 - **Fit:** F_AUX (20 A blade). VBAT_AUX should equal VBAT_PROT; measure at the C_AUX_1 pads.
 - **Apply:** 36 V at a 200 mA limit. Set SW_ONBOARD_MASTER_PWR to RUN.
-- **Press the button:** short J_MASTER_PWR pin 2 to pin 1 for under 1 s.
+- **Press the button:** short J_MASTER_PWR pin 1 (contact) to pin 3 (ground) for under 1 s. Pin 2 is the lamp feed (D104).
 - **Expect:**
   - `TP_SYS_PWR_EN` about 11–15 V (*derived*: MASTER_SRC less the PNP saturation voltage).
   - `TP_5V_PRI` 5.06 V (1.225 V x (1 + 47k/15k), LM5017).
   - LED_5V and LED_MASTER on.
+  - J_MASTER_PWR pin 2 feeds an illuminated button's lamp (pin 2 to pin 3) from +5V_PRI through 1 kΩ and `D_BTN_LED`: about 2.3 mA while the master is on, none while it is off (D104). Without a lamp, a 10 kΩ load from pin 2 to pin 3 reads about 4.0 V (*derived*: 5.06 V less a 0.65 V diode drop, shared 10k in 11k).
   - AUX_EN at J_LINK_SIG pin 1 about equal to SYS_PWR_EN, through 100 kΩ.
   - +5V_LINK at J_LINK_SIG pin 5 about 5 V.
   - REF25 2.50 V (`U_REF` pin 1).
@@ -83,7 +85,7 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
   - `TP_VBUS_MOTOR` rises to the supply voltage.
   - `TP_DONE` goes high (about LOOP_SENSE); P2 reads 0.
   - Q_HS gates (`R_HS_G1` pads) about 10–12 V above VBUS (TPS48111 charge pump).
-  - LED_VBUS on. `TP_VCHOP` about 14 V (PZTA42 follower from the 15 V zener).
+  - LED_VBUS on. `TP_VCHOP` about 14 V (BCP56-16 follower from the 15 V zener).
 - **Disarm:** set ARMED back to DISARMED. DONE should fall at once, and VBUS should decay through the 3.4 kΩ bleeders.
 - **Also check the disarm paths:**
   - Write P0 high: the board disarms.
@@ -98,7 +100,7 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
 - **Fit:** F_BRAKE (30 A blade) and a 2.2 Ω or larger power resistor on J_BRAKE_DUMP. The brake bank of 10 x 22 µF charges through L_BRAKE_FEED.
 - With the board armed at 40 V, LED_FUSE_BRAKE should be off; it lights only when the fuse is open (P24). Pull F_BRAKE: the LED lights.
 - **Ratio trip:** connect the second supply (+ to P_OUT_PLUS, − to P_OUT_MINUS) at a 0.5 A limit and raise it slowly above 40 V. The ideal diode stops it pushing into the first supply.
-  - The chopper should start a little above the battery voltage. The rail-to-battery comparator trips at about 1.8 % above battery (*derived* from the 10k/118.87k and 10k/116.8k dividers, before the 6.2 MΩ hysteresis).
+  - The chopper should start a little above the battery voltage. The rail-to-battery comparator trips at about 1.8 % above battery (*derived* from the 10k/118.87k and 10k/116.8k dividers, before the 6.1 MΩ hysteresis, `R_CHOP_HYS` 5.1 MΩ plus `R_CHOP_HYS_2` 1 MΩ).
   - Expect LED_CHOP on and the second supply's current limit taken by the dump resistor.
   - Scope BRAKE_DRAIN (the `Q_CHOP` tab): clean edges. The P48 model gives a peak of up to 102.5 V at full current, far less at 0.5 A.
 - **Fixed-level trip:** this needs both supplies near 60 V, so do it only with 60 V-rated gear. It should trip at 59.11–59.87 V, with cutoff at 60.18–61.85 V (P3).
@@ -115,7 +117,9 @@ Use J_BAT_MID (pin 1 middle wire, pin 2 BAT_ID).
 All three rows are *derived* from the netlist. Confirm the third row against P2's intent (findings, "Could not verify").
 
 ## 6. Plug-in transient (findings S4)
-Use the real battery and the real cable, with the link mated first (placement notes, "Battery rules"). Capture `TP_VBAT_PROT` on the scope at plug-in. P08's model gives 82.3 V. The INA237 is rated 85 V, so a capture near 85 V reopens P08.
+Use the real battery and the real cable, with the link mated first (placement notes, "Battery rules"). The INA237's pins are rated 85 V absolute. `verify.py` P08 gives 82.2 V at 2 µH and 15 mΩ, the battery rule's floor, and 88.0 V at 5 mΩ.
+- Before the first plug-in, measure the loop resistance from pack, contacts and leads (a four-wire milliohm reading, or the voltage drop at a known current). It should be 15 mΩ or more. A 14S pack of up to three 4 mΩ cells in parallel meets this on its cells alone.
+- Capture `TP_VBAT_PROT` on the scope at plug-in. A capture over about 82 V reopens P08.
 
 ## 7. Heat and load (later, with the heatsink fitted)
 - 60 A continuous and 100 A for 10 s (P27).
