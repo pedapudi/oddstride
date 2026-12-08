@@ -182,20 +182,28 @@ flag('F3: the specified reset resistor is across every overload capacitor',
      and all(ref_pads[r] == {'1': 'HS_TMR', '2': G} for r in timer_refs))
 ck('F3: retry charge cannot reach the 1.112 V trip level',3.3e-6*RTM*(1+TIMER_RES_TOL),None,1.112*.5)
 ck('F2, F3: lowest charge current with hot leakage still reaches the 1.3 V trip level',73e-6*hot_r,1.3*1.3)
-ck('D42: overload wait, shortest (s)',TOCL,1.5); ck('D42: overload wait, longest (s), under what the transistors allow at 177 A (about 7 s, 90 C start, 2.1 J/K: guess)',max(TOCH,TOCB),None,7)
+ck('D42: overload wait, shortest (s)',TOCL,1.5)
 flag('D42: the overload timer uses four specified 125 C X7R capacitors',
      len(timer_refs) == 4 and all(P[r]['mpn'] == 'CL32B476KPJNNWE' for r in timer_refs))
 flag('F2: no untested substitute is named for the overload capacitor; the placement rule is in the notes','C412252' not in P['C_HS_TMR']['notes'] and 'C_HS_TMR: within 15 mm of U_HOTSWAP pin 9' in NOTES)
 ck('D42: shunt heat at the highest current that can last (W; 12 W part steady)',(vmax/SH[0])**2*Rs,None,12)
-# C5, F6: transistors at the highest short trip. Busiest transistor carries 1.3 times its share; 2.1 J/K local heat mass (guess); 0.4 K/W junction to case; 90 C start; 57 K is 85 K over the 1.5 margin
-IMX=vmax/SH[0]; PB=(IMX/3*1.3)**2*1.5e-3*1.7; RSK=2.0
-hr=lambda t_,r_:PB*(r_*(1-math.exp(-t_/(r_*2.1))) if r_ else t_/2.1)+PB*.4
-print(f'   C5: {IMX:.0f} A gives {PB:.1f} W in the busiest transistor. No heatsink: {90+hr(TOC25,0):.0f} C (25 C leak), {90+hr(TOCH,0):.0f} C (hot leak). Heatsink at {RSK} K/W per transistor: {90+hr(TOC25,RSK):.0f} C, {90+hr(TOCH,RSK):.0f} C. Limit 175 C')
-ck('C5, F6: busiest transistor rise at the highest short trip for the longest wait, WITH a heatsink (K; 57)',hr(TOCH,RSK),None,57)
-ck('C5, F6: the heat path this needs is written in the placement notes (K/W)',float(re.search(r'Main transistors to heatsink: ([\d.]+) K/W',NOTES)[1]),None,RSK)
-openitem(f'C5, F6: without a heatsink the busiest transistor would reach {90+hr(TOCH,0):.0f} C (hot capacitor leak) or {90+hr(TOC25,0):.0f} C (25 C leak) of 175 C in the worst case of all tolerances. The heatsink is part of this design. Its heat path is a guess until built')
+# C5, F6 (corrected 2026-12-07; it divided the current among three transistors, the board has two per stage): busiest transistor
+# for currents between the overload trip and the highest short trip, held for the longest overload wait.
+# layout/pdn/overload_transient.py: tab copper, board and heatsink heat storage (the datasheet's transient impedance reaches
+# 0.9 x RthJC by 0.1 s, so the package stores nothing useful on this time scale); RthJC 0.35 K/W; RDS(on) 1.5 mohm max x the
+# datasheet temperature factor; each pair shares by hot RDS(on) with a 1.3x static mismatch; package copper 0.2 J/K (estimate);
+# 60 A steady start in 40 C air. Bounds: fixed 1.3x share with no package copper, and 0.5 J/K (OVERLOAD-OPTIONS.md).
+import json as _json
+_OT=_json.load(open(f'{HERE}/../tools/out/pdn/overload-transient/design.json'))
+_IT=sorted((float(k.split()[0]),v['t175_s'] or 99.) for k,v in _OT['cases'].items())
+_t175=lambda i_:float(__import__('numpy').interp(i_,[a for a,_ in _IT],[b for _,b in _IT]))
+IMX=vmax/SH[0]; _TW=max(TOCH,TOCB)
+_imax=max(a for a,b in _IT if b>_TW)
+print(f'   C5: busiest transistor reaches 175 C after {_t175(IMX):.2f} s at the {IMX:.0f} A highest short trip, {'not within the 7 s modelled' if _t175(vmin/SH[1])>7 else f'{_t175(vmin/SH[1]):.2f} s'} at the {vmin/SH[1]:.0f} A lowest; the longest overload wait is {_TW:.2f} s. Tj at {_TW:.2f} s: '+', '.join(f"{k} {v['tj_at_s'].get('6.18','-')} C" for k,v in _OT['cases'].items()))
+ck('C5, F6: time the busiest transistor takes to 175 C at the highest short trip, over the longest overload wait (x; OVERLOAD-OPTIONS.md)',_t175(IMX)/_TW,1.0)
+openitem(f'C5, F6: OVERLOAD-OPTIONS.md: the main transistors carry {_imax:.0f} A for the longest overload wait; above it, up to the {IMX:.0f} A highest short trip, they pass 175 C before the timer ends. The owner chooses the fix; the circuit is unchanged until then')
+openitem('C5, F6: the overload transient rests on modelled heat capacities (FR4, copper, a 34 J/K heatsink base, 0.2 J/K package copper) and a 1.3x static current share; bench: overload at the trip with a thermocouple on the busiest tab')
 openitem('F2: the sheet lets the capacitor fall to 7 Mohm x uF after 1000 h at 85 C and 9.45 V, and 3.5 after 500 h wet at 6.3 V. Ours is at 0 V except in an overload. At 7 the trip is late; at 3.5 it may not come. Test the trip at service')
-openitem('D42: the heat limit uses a guessed heat mass (2.1 J/K). TI does not publish the resistance that empties the timer capacitor when a peak ends early; peaks that repeat fast may add up. F3 bench: trip, then re-arm at once')
 ck('J1: shunt heat at 100 A (W; 12 W part)',100**2*Rs,None,6)
 _SR={x['ref']:x for x in rd('switch_ratings.csv')}; ICONT=float(_SR['Q_ID_1']['i_cont_a']); IBURST=100.   # D79: 60 A continuous, 100 A for 10 s (switch_ratings.csv text)
 NQ={st:sorted(int(q.rsplit('_',1)[1]) for q in P if re.fullmatch(f'Q_{st}_\\d+',q)) for st in('ID','HS')}; NQT=len(NQ['ID'])

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SPICE runs for board 1 (motor power) (uses libngspice). Run: python3 sim.py  Exit 1 if a case fails.
 
-What is modelled: battery + cable, shunt, three main FETs as one level-1 switch, the controller's measured
+What is modelled: battery + cable, shunt, the two main FETs of a stage as one level-1 switch, the controller's measured
 delays, controlled precharge path and failed-FET pulse, motor rail capacitors, standby load, the soft turn-on.
 What is not: the real FET die, trace inductance, heat spreading in the board, the exact controller silicon.
 Heat in a FET is worked out as power x time through the datasheet thermal curve, for ONE FET taking all of it."""
@@ -69,7 +69,7 @@ sense_network = tuple(val(r) for r in ('R_PCH_CS','R_PCH_SENSE_TOP','R_PCH_SENSE
 RP = sense_network[0]
 i_lo, i_nom, i_hi = regulated_current(*sense_network)
 RG=val("R_HS_G1")
-MOS="VDMOS(nchan Vto=3.0 Kp=150 Rd=0.27m Rs=0.133m Cgdmin=0.24n Cgdmax=6n Cgs=36n Lambda=0.001 Rds=1e7)"   # three HYG015N10NS1TA: threshold 3 V typical, 5 V plateau at 100 A (figure 10) gives Kp 50 each; 1.5 mohm max; Qgs 60 nC, Qgd 50 nC at 80 V (the IPT015N10N5 values were Vto 2.7, Kp 90 each)
+MOS="VDMOS(nchan Vto=3.0 Kp=100 Rd=0.405m Rs=0.2m Cgdmin=0.16n Cgdmax=4n Cgs=24n Lambda=0.001 Rds=1e7)"   # two HYG015N10NS1TA in parallel (D79: 2+2; this aggregate modelled three until 2026-12-07): threshold 3 V typical, 5 V plateau at 100 A (figure 10) gives Kp 50 each; 1.5 mohm max; Qgs 60 nC, Qgd 50 nC at 80 V (the IPT015N10N5 values were Vto 2.7, Kp 90 each)
 # C_PROT_DAMP: 330 uF 100 V electrolytic on VBAT_AUX behind F_AUX (about 4 mohm and 10 nH more), damping the input ring.
 # Its lowest capacitance and the cold ESR are the least damping: -20 % and 0.45 ohm at -25 C (0.11 ohm max at 20 C,
 # 100 kHz by the Aishi RE sheet; about 3x when cold, an estimate). The diode model DX is D_VBUS_NEG, MBRB30150CT: Is is
@@ -99,12 +99,12 @@ RSH c d0 {RS}
 LSH d0 d 10n IC=0
 RLSH d0 d 5
 M1 d g s s MX
-COSS d s 4.5n
+COSS d s 3n
 RSN d sn 2
 CSN sn s 1n
 .model MX {MOS}
 {g}
-RG gx g {RG/3+1.34}
+RG gx g {RG/2+1.34}
 CO s co {cbus} IC={v0}
 RCO co col {esr}
 LCOL col 0 {esl/3+1e-12} IC=0
@@ -117,7 +117,7 @@ DN 0 s DX
 .end''')
     return vec('time'),vec('v(c)'),vec('v(d0)'),vec('v(d)'),vec('v(s)'),vec('v(g)')
 VS_MAX=0
-print('-- hard short on the motor rail while running (one trip per case; shunt current, FET heat for ONE of the three FETs carrying all)')
+print('-- hard short on the motor rail while running (one trip per case; shunt current, FET heat for ONE of the two FETs carrying all)')
 worstE=0; hi=lambda c:15.6e-6*1.0
 res=[]
 for vb,Rb,Lb,rs,ls in itertools.product(VB,(.015,.06),(.5e-6,1.5e-6),(.002,.05),(50e-9,500e-9)):
