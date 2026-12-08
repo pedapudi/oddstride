@@ -39,9 +39,16 @@ THICK = [.07, .035, .035, .035, .035, .07]   # replaced by the board's stackup i
 DEPTH = [0, .25, .685, .86, 1.295, 1.51]     # top of each copper layer, mm from the top face
 RHO = 2.0e-5; KCU = .385; PLATE = .020; VIA_J = 1.0/(math.pi*.3*.020); VIA_UNEVEN = 1.0; VIA_FAULT = 2.9/1.0   # fault rating over steady
 H_PLANE = .3e-3/.21; H_AIR = 10e-6*2
-DROP_MAX = {'default': .05}; RISE_MAX = 20.0
+# Steady drop limits. 5 V rails keep 50 mV of the USB VBUS budget. The 12 V inlet's only budget is the bank input
+# current, computed at the 11.4 V low line (IN1, IN2 below): a drop of 1 % of that line raises the input current
+# 1 %, inside D3's margin; the RT6243B stages start at 7.21 V and run from 4.5 V (L78, 2026-12-07; was 50 mV).
+DROP_MAX = {'default': .05, '+12V_LOGIC': .114}; RISE_MAX = 20.0
 NECK_REACH = 2.5     # copper this close to a pin of its own net may be narrow; the solver still checks its heat
-WIDE_J_RISE = 20.0   # IPC-2221 rise allowed for copper away from pins
+# IPC-2221 width screen for copper away from pins: treats each 5 mm window as an isolated trace in still air.
+# Reported, not a failure since L78 (2026-12-07): solve() computes the same copper's rise over its plane
+# (RISE_MAX), and layout/copper_weight.py the mounted board temperature. At 1/0.5 oz the screen reads 21-54 C
+# where the solved rise is 1-7 K; a 0.81 mm, 35 um trace at 3 A over a plane 0.18 mm away rises about 3 K by hand.
+WIDE_J_RISE = 20.0
 
 # case, net, source, loads (A), optional 'fault'. Every terminal is REF:pins. preflight() compares this list with netlist.csv;
 # verify.py compares the totals with its own load figures.
@@ -303,9 +310,10 @@ def solve(b, case, net, src, loads, kind, g):
     if act: res['via'] = dict(busiest_A=round(float(act[0][0]), 3), limit_A=round(act[0][1]*VJ, 3), where=act[0][2], carrying=len(used), vias=len(act), over=[(round(float(i), 3), w) for i, a, w in act if i*VIA_UNEVEN > a*VJ])
     f = res['fail'] = []
     if act and res['via']['over']: f.append(f"{len(res['via']['over'])} via(s) over the limit, worst {act[0][0]:.2f} A x {VIA_UNEVEN} against {act[0][1]*VJ:.3f} A at {act[0][2]}")
-    if kind == 'steady' and drop > DROP_MAX['default']: f.append(f'voltage drop {drop*1e3:.0f} mV over {DROP_MAX["default"]*1e3:.0f}')
+    dmax = DROP_MAX.get(net, DROP_MAX['default'])
+    if kind == 'steady' and drop > dmax: f.append(f'voltage drop {drop*1e3:.0f} mV over {dmax*1e3:.0f}')
     if res['rise_C'] > RISE_MAX: f.append(f"copper {res['rise_C']} C hotter than the plane")
-    if wide and res['wide']['ipc_rise_C'] > WIDE_J_RISE: f.append(f"copper away from pins: {res['wide']['ipc_rise_C']} C by IPC-2221 near {wide[2:4]} {wide[1]}")
+    if wide and res['wide']['ipc_rise_C'] > WIDE_J_RISE: res['wide']['note'] = f'IPC-2221 screen over {WIDE_J_RISE:g} C; judged by rise_C'
     return res
 
 def job(j): return solve(BOARD, *j[0][:4], j[0][4] if len(j[0]) > 4 else 'steady', j[1])
