@@ -177,7 +177,7 @@ def main():
     res = dict(board=str(PCB), board_sha256=sha, margin_amps=margin_amps, jet_footprint_mm2=res_jet_mm2, robots={})
     for name, (logic, ext) in robots.items():
         r = res['robots'][name] = dict(logic_a=logic, ext_a=ext, amps=logic + ext, watts_12v=12 * (logic + ext), cases={})
-        for vin in (30., 42.):
+        for vin in (30., 42., 58.8):
             parts, q = loads(vin, logic, ext)
             r[f'part_heat_{vin:g}V_w'] = float(sum(parts.values()) + q.sum())
             for fname, flow in flows.items():

@@ -254,10 +254,12 @@ from buck_loop import load_release
 _rel = load_release(R, C, IBR)
 ck(f'D84: regulation, ripple and a full-load release ({_rel:.3f} V) below the lowest OV trip (V)',reg_max+raw_ripple_peak+_rel,None,ov_min)
 # LM5146 VCC = protected rail less the B5819W drop. Protected rail: regulation and ripple less full rated load
-# through the hot disconnect MOSFET (7.0 mOhm x 1.7). B5819W drop at the few-mA to 20 mA VCC current: 0.45 V at
+# through the hot disconnect pair to the eFuse inputs (buck_analysis.disconnect_drop: each path one MOSFET at
+# 7.0 mOhm x 1.7 with its copper, at the solved 57/43 % share). B5819W drop at the few-mA to 20 mA VCC current: 0.45 V at
 # -40 C, 0.10 V hot and lightly loaded (estimates from the 1 A curves; no low-current maximum is published).
 # LM5146 8.3.3: external bias 8-13 V recommended (14 V absolute maximum on VCC and BST-SW).
-bias_low = reg_min - raw_ripple_peak - IBR*.0119 - .45
+from buck_analysis import disconnect_drop
+bias_low = reg_min - raw_ripple_peak - disconnect_drop(IBR) - .45
 bias_high = reg_max + raw_ripple_peak - .10
 ck('Bay LM5146 external VCC lower bound (V)',bias_low,max(8.,GATE_BIAS_V))
 ck('Bay LM5146 external VCC upper bound (V)',bias_high,None,13.)
@@ -528,15 +530,15 @@ flag('D84: comparator threshold divider is the 5.1k Basic 1 % over the 28k 0.1 %
 # Mounted thermal model (layout/copper_weight.py: d84_thermal plate model, replace_150w contact windows, 1.9 K/W plate to
 # bay air; about +-15 % on rises), 1 oz outer / 0.5 oz inner copper, two disconnect MOSFETs (PDN2 review, 2026-12-07):
 # at 58.8 V, 12.5 A and the D92 50.3 C bay ceiling the TMP1075 land and the high-side junction read the values below
-# (layout/pdn2/copper/1-05-review-mounted.json; one disconnect MOSFET: 86.8 and 128.4 C). The compact board runs
-# near-isothermal away from the plate contacts.
+# (layout/pdn2/copper/1-05-model-mounted.json, on the losses corrected on 2026-12-07, P46; 85.5 and 126.8 C before,
+# in 1-05-review-mounted.json). The compact board runs near-isothermal away from the plate contacts.
 BAY_CEILING = 50.3
-TMP_FULL_LOAD_CEILING = 85.5
-HS_FULL_LOAD_CEILING = 126.8
+TMP_FULL_LOAD_CEILING = 82.8
+HS_FULL_LOAD_CEILING = 116.8
 # TMP1075 limits (PDN2 review, 2026-12-07). The power-up default (THIGH 80 C, TLOW 75 C) only acts until the
 # supervisor's STARTING writes; the board is then at bay temperature, no warmer than the ceiling, because the buck
 # has not yet run. Firmware writes THIGH 92 C and TLOW 87 C: the full-load reading with the model's +15 % on its rise
-# (90.8 C) stays under THIGH less the sensor's 1 C, so the stage does not shed 12V EXT in rated operation. The one case
+# (87.7 C; 90.8 C before the 2026-12-07 loss correction) stays under THIGH less the sensor's 1 C, so the stage does not shed 12V EXT in rated operation. The one case
 # outside this is a warm restart of
 # +3V3_TELEM alone (the sensor resets to 80 C while the board is hot): 12V EXT then stays off until the rewrite, which
 # sheds load and is accepted.

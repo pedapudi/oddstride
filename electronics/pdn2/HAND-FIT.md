@@ -27,8 +27,8 @@ Total per board: 7 parts and 20 joints. Each robot carries one PDN2.
 
 **Which robots get it, and why.**
 - **Heavy robots carrying the Jetson:** they fit this kit. Bare, at their worst 12 V load (12.54 A), the high-side
-  MOSFET would reach 156 °C at 40 °C bay air, against a 125 °C target. With the kit it is 124.7 °C at 150 W and the
-  50.3 °C ceiling.
+  MOSFET would reach 140 °C at 40 °C bay air, against a 125 °C target. With the kit it is 115.0 °C at 150 W,
+  58.8 V and the 50.3 °C ceiling (loss model as corrected on 2026-12-07, P46).
 - **A heavy robot without its Jetson fitted:** it still uses the kit, because its body is designed for the full
   load.
 - **Tinfox and the agile biped:** they carry no Jetson and mount PDN2 bare on four M3 standoffs.

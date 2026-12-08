@@ -59,6 +59,13 @@ def limited_peak(valley, volt_seconds, hot=True):
 # through the 0.5 oz In2 plane). With 11.9 mOhm hot on-resistance each: 57 % and 43 %. The hotter MOSFET's higher
 # on-resistance pulls the split back a little toward equal.
 DISCONNECT_SHARE = (.57, .43)
+DISCONNECT_COPPER_OHM = (.0039, .0087)
+
+
+def disconnect_drop(load):
+    """Raw rail to the eFuse inputs (the far end of +12V_SUP) through the pair, hot: each path is one MOSFET with its
+    copper, and the two paths carry the shares above."""
+    return load*DISCONNECT_SHARE[0]*(FET['r10']*HOT_RDS+DISCONNECT_COPPER_OHM[0])
 
 
 # Raw bank: C_RAW_1 (330 uF liquid) and C_RAW_2/3 (220 uF polymer), at initial minimum tolerance.
@@ -69,7 +76,11 @@ BUCK_SHUNT_OHM = .005
 # Datasheet Rev 2.3: RDS(on) max 10.2 mOhm at 6 V / 7.0 at 10 V; Qg 30/38 nC; Qgd 6/10 nC; Qoss 41/55 nC;
 # Qrr 89/179 nC at 40 A, 100 A/us; internal gate resistance 1.0/1.5 Ohm.
 FET = dict(r6=.0102, r10=.0070, qg=38e-9, qgd=(6e-9, 10e-9), qoss=55e-9, qrr=(89e-9, 179e-9), qrr_a=40., rg=(1., 1.5))
-HOT_RDS = 1.70      # 125 C on-resistance factor from the maker's curves
+HOT_RDS = 1.70      # 125 C on-resistance factor from the maker's curves (Diagram 9, 10 V)
+# Buck switch on-resistance: both gates are driven above 10 V, so the 10 V maximum applies. The low side is driven from
+# VCC, at least 11.1 V (verify.py bias_low). The high side is driven from the bootstrap, VCC less the LM5146 boot diode
+# (0.9 V maximum at 20 mA, Table 7.5): at least 10.2 V. The 6 V figure applied while the LP2951 made 8.3-9.6 V.
+BUCK_RDS = FET['r10']
 
 
 def losses(load, vin, *, slow_miller=False, fsw=FSW, winding_c=100.):
@@ -85,18 +96,24 @@ def losses(load, vin, *, slow_miller=False, fsw=FSW, winding_c=100.):
     t_rise = voltage_charge*(1.5+GATE_SERIES_OHM+inner_gate)/(GATE_BIAS_V-.90-4.8)+2.5e-9
     t_fall = voltage_charge*(.9+GATE_SERIES_OHM+inner_gate)/4.8+2.5e-9
     # LM5146 Table 9-1 weights the turn-on and turn-off energies by the inductor valley and peak currents.
-    switching_loss = .5*vin*fsw*((load-ripple/2)*t_rise+(load+ripple/2)*t_fall)
-    # Low-side body-diode recovery charge, scaled linearly from the datasheet test current to the peak.
-    # Bench double-pulse testing must check this approximation at our di/dt.
-    q_rr = FET['qrr'][slow_miller]*(load+ripple/2)/FET['qrr_a']
+    valley = max(load-ripple/2, 0.)
+    switching_loss = .5*vin*fsw*(valley*t_rise+(load+ripple/2)*t_fall)
+    # Low-side body-diode recovery charge. The high side turns on into the low side's body diode at the inductor
+    # valley current (the dead time ends there), so scale the datasheet charge linearly from its 40 A test current to
+    # the valley. Bench double-pulse testing must check this approximation at our di/dt.
+    q_rr = FET['qrr'][slow_miller]*valley/FET['qrr_a']
     q_oss = 2*FET['qoss']*(vin/50)
     gate_current = 2*FET['qg']*fsw
     return {
-        'Q_BUCK_HS':rms_sq*duty*FET['r6']*HOT_RDS + switching_loss + vin*(q_rr+q_oss/2)*fsw,
-        'Q_BUCK_LS':rms_sq*(1-duty)*FET['r6']*HOT_RDS + load*.8*40e-9*fsw,
+        'Q_BUCK_HS':rms_sq*duty*BUCK_RDS*HOT_RDS + switching_loss + vin*(q_rr+q_oss/2)*fsw,
+        'Q_BUCK_LS':rms_sq*(1-duty)*BUCK_RDS*HOT_RDS + load*.8*40e-9*fsw,
         'R_BUCK_CS':rms_sq*(1-duty)*BUCK_SHUNT_OHM,
-        # Core loss: a 0.65 W allowance at 11.46 A peak-to-peak ripple, scaled with ripple (estimate).
-        'L_BUCK':rms_sq*dcr+.65*ripple/11.46,
+        # Core loss: a 0.65 W allowance at 11.46 A peak-to-peak ripple and 110 kHz (an estimate carried from the first
+        # 110 kHz design, no maker figure), scaled as MnZn ferrite does (Steinmetz, P ~ f^a dB^b with dB ~ ripple at a
+        # fixed winding): a = 1.4, b = 2.6, typical of power ferrites at 100-300 kHz (the maker does not name the
+        # material; each exponent about +-0.2). Linear in ripple, as before, matched the frequency trend at a fixed
+        # input (f^-1 against f^-1.2) but not the input-voltage trend at a fixed clock (ripple^1 against ripple^2.6).
+        'L_BUCK':rms_sq*dcr+.65*(fsw/110e3)**1.4*(ripple/11.46)**2.6,
         'U_BUCK':vin*.0021 + GATE_BIAS_MAX_V*(gate_current+.0023),
         # Output disconnect: two BSC070N10NS5 in parallel, driven 11 V or more above their source by the TPS48111
         # pump. Fully enhanced they share by the resistance of each MOSFET with its copper path (DISCONNECT_SHARE).

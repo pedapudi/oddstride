@@ -355,8 +355,8 @@ The first entry is the 120 × 25 belly fan.
 ## PDN2 bare on a printed carrier (2026-12-07)
 
 **No heatsink and no fan.** Tinfox carries no Jetson, so PDN2 runs bare. At Tinfox's worst 12 V load (7.34 A) the
-high-side junction is 114.0 °C in still air at the 50.3 °C ceiling, against 125 °C (with the belly fan's bay
-flow, 105.8 °C). Model and table: `electronics/layout/pdn2/heatsink/README.md`, sections 0 and 7.
+high-side junction is 104.2 °C in still air at the 50.3 °C ceiling, against 125 °C (with the belly fan's bay
+flow, 96.6 °C; 114.0 and 105.8 °C before the PDN2 loss-model correction of 2026-12-07). Model and table: `electronics/layout/pdn2/heatsink/README.md`, sections 0 and 7.
 
 **What changed.**
 - The machined heatsink and its fan adapter moved to `parts/superseded/`.
