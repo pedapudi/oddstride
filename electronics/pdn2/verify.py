@@ -146,8 +146,8 @@ from buck_analysis import C_RAW_MIN, fault_peak, RATED_A
 ck('D81: raw bank capacitance at initial minimum tolerance matches the fault model (uF)',1e6*.8*sum(C(f'C_RAW_{n}') for n in (1,2,3)),1e6*C_RAW_MIN-.01,1e6*C_RAW_MIN+.01)
 # Overvoltage trip: LM2903B channel 1 compares the divided raw rail with the stop threshold (2.5 V LM4040A on the
 # R_STOP_REF/R_STOP_GND divider). Corners: reference 0.7 %, comparator offset 5 mV, and each resistor by its kind:
-# 0.1 % thin film (R_STOP_GND) 0.1 % plus 25 ppm/K to 100 C plus 0.2 % life; 1 % Basic thick film (R_STOP_REF,
-# R_OVP_OV_T, R_OVP_OV_B since 2026-12-07) 1 % plus 100 ppm/K to 100 C plus the UNI-ROYAL 1 % load-life change.
+# 0.1 % thin film (R_STOP_GND, R_OVP_OV_B) 0.1 % plus 25 ppm/K to 100 C plus 0.2 % life; 1 % Basic thick film
+# (R_STOP_REF since 2026-12-07, R_OVP_OV_T) 1 % plus 100 ppm/K to 100 C plus the UNI-ROYAL 1 % load-life change.
 _pt=.001+25e-6*75+.002
 _pk1=.01+100e-6*75+.01
 def _tol(ref): return _pt if '0.1%' in P[ref]['value'] else _pk1
@@ -175,6 +175,19 @@ for _v in (80., 96.8):
 # board needs repair whatever happens to its controller. 96.8 V is the core-clamp surge level, so the case is a
 # welded switch and a clamp-level surge at once. VCC is fed from the protected rail through D_GATE_BIAS, so damage
 # to the controller cannot feed back onto the loads.
+# Held regulation fault (a feedback resistor drifting or cracking, the buck still switching): the protected rail can
+# sit just under the highest OV trip indefinitely, so every part on it must take ov_max continuously. Continuous
+# limits (2026-12-07): LM5146 VCC and BST-SW 14 V absolute (8.3.3; 13 V recommended), fed through D_GATE_BIAS
+# (0.10 V hot and lightly loaded, estimate) - the lowest; 12 V fans on the logic board's TPS259470A outlets (no OV
+# cut-off there) about 13.8 V, the usual operating maximum of 12 V DC fans (model not chosen; Noctua publishes none);
+# RT6243 17 V recommended; TPS259470A 23 V; TPS25982 24 V; Jetson carrier not chosen (Orin modules take up to 20 V,
+# reported); Unitree L2 "12V DC" with no range published (open item); cameras, radios, GNSS and the Orange Pi run
+# from the logic board's 5 V and do not see the rail. The 13.40 V ceiling removed with the welded-fault VCC check
+# had covered this case; 15.24 V (7.5k over 24k, an earlier version of this change) did not.
+ck('Held regulation fault: LM5146 VCC with the protected rail just under the highest OV trip, under its 14 V absolute maximum (V)',
+   ov_max-.10,None,14.)
+openitem(f'12 V fans: a held regulation fault can feed them up to {ov_max:.2f} V, against the usual 13.8 V operating maximum of 12 V DC fans (overspeed, not failure); prefer a fan model rated to 14 V or more when it is chosen')
+openitem('Unitree L2: the manual gives "12V DC" and no range; ask Unitree or test it at the 14.0 V highest OV trip before fitting it to 12V EXT')
 openitem('D81: the 96.8 V core-clamp figure leaves 3 % under the 100 V ratings of the LM5146, both buck MOSFETs, the disconnect MOSFET, the TPS48111 VS pin and the raw clamp diode; the motor-core SPICE model gives 82.3 V at plug-in (21 %). Measure the auxiliary-feed peak on the core')
 for temperature,states in phase_margins(R,C).items():
     condition = f'{temperature} C' if isinstance(temperature,int) else temperature
@@ -510,8 +523,8 @@ flag('D84: brake shed and comparator thermal shed are gone',
 # keeps its checks.
 flag('D84: thermistor second stage gone',
      not {'RT_BUCK','R_THERM_GND','R_STOP_IN','R_STOP_HYS','R_STOP_PU','Q_OTP','U_OTP','C_OTP'} & P.keys())
-flag('D84: comparator threshold divider is the 7.5k Basic 1 % over the 28k 0.1 % (the OV-trip stack above uses their tolerances; the UVLO stack in power_sequence keeps 1.75 % on every resistor: adding the 1 % life term moves its corners under 0.5 V against its 15 V and 30 V bounds)',
-     P['R_STOP_REF']['lcsc']=='C23234' and P['R_STOP_GND']['mpn'].startswith('RT0603BRD07'))
+flag('D84: comparator threshold divider is the 5.1k Basic 1 % over the 28k 0.1 % (the OV-trip stack above uses their tolerances; the UVLO stack in power_sequence keeps 1.75 % on every resistor: adding the 1 % life term moves its corners under 0.5 V against its 15 V and 30 V bounds)',
+     P['R_STOP_REF']['lcsc']=='C23186' and P['R_STOP_GND']['mpn'].startswith('RT0603BRD07'))
 # Mounted thermal model (layout/copper_weight.py: d84_thermal plate model, replace_150w contact windows, 1.9 K/W plate to
 # bay air; about +-15 % on rises), 1 oz outer / 0.5 oz inner copper, two disconnect MOSFETs (PDN2 review, 2026-12-07):
 # at 58.8 V, 12.5 A and the D92 50.3 C bay ceiling the TMP1075 land and the high-side junction read the values below

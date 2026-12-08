@@ -8,10 +8,12 @@ accept the PDN2 power budget."
 ilim  R_BUCK_ILIM 665 ohm 0.1 % (C861514) -> 680 ohm 1 % (C23228, Basic). The LM5146 ILIM source is +-10 %, so a
       0.1 % resistor buys little: 12.51 A minimum average limit at 30 V (D107 needs 12.5 A); first-pulse peak 29.0 A on
       the estimated hot curve, against its 31.2 A hot 20 % inductance-drop point. Clock stays 239.8 kHz.
-stop  R_STOP_REF 6.9k 0.1 % (C861541) -> 7.5k 1 % (C23234, Basic), and R_OVP_OV_B 28k 0.1 % (the C705756 type, which
-      stays on R_BUCK_FB_T and R_STOP_GND) -> 24k 1 % (C23352, Basic). OV trip 13.41-15.24 V: above regulation,
-      ripple and the full-load release (12.81 V), and the welded-switch protected-rail peak stays under 17 V. Battery
-      UVLO 25.32 V on, 24.08 V off nominal, the 25.0/24.0 V it was designed for.
+stop  R_STOP_REF 6.9k 0.1 % (C861541) -> 5.1k 1 % (C23186, Basic) over the 28k 0.1 % R_STOP_GND; R_OVP_OV_B stays
+      28k 0.1 % (the C705756 type, also on R_BUCK_FB_T and R_STOP_GND). OV trip 12.89-14.01 V: above regulation,
+      ripple and the full-load release (12.81 V), and low enough that a regulation fault held just under the trip
+      keeps LM5146 VCC (fed from the protected rail) under its 14 V maximum. Battery UVLO 27.16 V on, 25.91 V off
+      nominal. A first version on this branch fitted 7.5k over 28k with R_OVP_OV_B at 24k 1 % (trip 13.41-15.24 V);
+      the held-fault case replaced it.
 
 usage (from electronics/): tools/.venv/bin/python layout/pdn2/relax.py ilim|stop
 Replaced sources go to pdn2/superseded/before-relax/, replaced outputs to tools/out/pdn2/superseded/before-relax/.
@@ -29,24 +31,24 @@ ILIM = ('Valley limit (2026-12-07: Basic 1 %, was 665 ohm 0.1 % C861514): 12.51 
         '239.8 kHz with 1 %, 100 ppm/K to 125 C and the 1 % + 0.05 ohm load-life change; the LM5146 ILIM source '
         'is +-10 %, so 0.1 % bought little. First-pulse peak 29.0 A on the estimated hot curve, under its 31.2 A '
         'hot 20 % drop point. ')
-STOP = ('Comparator threshold divider (2026-12-07: 7.5k 1 % Basic over the 28k 0.1 %, was 6.9k 0.1 % C861541): '
-        '1.97 V nominal from the LM4040A for the output overvoltage trip (13.41-15.24 V) and the battery UVLO (25.32 V on, '
-        '24.08 V off nominal). It keeps the LM2903B inputs inside VCC - 2.0 V at the 4.15 V lowest supply (2.004 V '
-        'at most). ')
+STOP = ('Comparator threshold divider (2026-12-07: 5.1k 1 % Basic over the 28k 0.1 %, was 6.9k 0.1 % C861541): '
+        '2.12 V nominal, 2.145 V at most (LM2903B VCC - 2.0 V = 2.15 V at the 4.15 V lowest supply), from the LM4040A, '
+        'for the output overvoltage trip (12.89-14.01 V) and the battery UVLO (27.16 V on, 25.91 V off nominal). ')
 CHANGES = {
     'ilim': {
         'R_BUCK_ILIM': dict(value='680ohm 1%', mpn='0603WAF6800T5E', lcsc='C23228', **{'class': 'Basic'}, notes=ILIM +
             'Fallback: RC0603FR-07680RL (C112310, same value, size, tolerance and TCR; drop-in)'),
     },
     'stop': {
-        'R_STOP_REF': dict(value='7.5kohm 1%', mpn='0603WAF7501T5E', lcsc='C23234', **{'class': 'Basic'}, notes=STOP +
-            'Fallback: RC0603FR-077K5L (C114634, same value, size, tolerance and TCR; drop-in)'),
-        'R_OVP_OV_B': dict(value='24kohm 1%', mpn='0603WAF2402T5E', lcsc='C23352', **{'class': 'Basic'}, notes=
-            'Overvoltage divider bottom (2026-12-07: Basic 1 %, was 28k 0.1 % C705756): with 150k over it and the 1.97 V '
-            'threshold, trip 13.41-15.24 V, 14.30 V nominal. Fallback: RC0603FR-0724KL (C137760, same value, size, '
-            'tolerance and TCR; drop-in)'),
-        'R_STOP_GND': dict(notes=STOP + 'Same type as R_BUCK_FB_T (0.1 %, kept). Fallback: AT0603BRD0728KL (C855763, '
-            'same 0.1 % 25 ppm 0603)'),
+        'R_STOP_REF': dict(value='5.1kohm 1%', mpn='0603WAF5101T5E', lcsc='C23186', **{'class': 'Basic'}, notes=STOP +
+            'Fallback: RC0603FR-075K1L (C105580, same value, size, tolerance and TCR; drop-in)'),
+        'R_OVP_OV_B': dict(value='28kohm 0.1%', mpn='RT0603BRD0728KL', lcsc='C705756', **{'class': 'Extended'}, notes=
+            'same type as R_BUCK_FB_T and R_STOP_GND; with 150k over it and the 2.12 V threshold, trip 12.89-14.01 V, '
+            '13.44 V nominal. Kept 0.1 % (2026-12-07): with 1 % the window is too wide to sit both above a full-load '
+            'release and under the LM5146 VCC limit in a held regulation fault. Fallback: AT0603BRD0728KL (C855763, same '
+            '0.1 % 25 ppm 0603)'),
+        'R_STOP_GND': dict(notes=STOP + 'Same type as R_BUCK_FB_T and R_OVP_OV_B (0.1 %, kept). Fallback: AT0603BRD0728KL '
+            '(C855763, same 0.1 % 25 ppm 0603)'),
     },
 }
 SRC = E / 'pdn2'; OUT = E / 'tools/out/pdn2'; NAME = 'pdn2'
