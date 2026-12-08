@@ -237,15 +237,15 @@ The supply is rated 150 W at 12 V (12.5 A). Worst case is every load at its peak
 <!-- 12V-BUDGET START -->
 | Load | A |
 |---|---|
-| Logic board with both 15 W camera ports | 5.61 |
+| Logic board with both 15 W camera ports | 6.02 |
 | Fans on the logic board, four at 5 W (three planned) | 1.67 |
-| Logic outlet worst case | 7.28 |
+| Logic outlet worst case | 7.69 |
 | 12V EXT: Jetson at 45 W and L2 lidar at 10 W, 11.53 V | 4.77 |
-| Worst case, every load at its peak | 12.05 |
+| Worst case, every load at its peak | 12.46 |
 | Supply rating | 12.50 |
 <!-- 12V-BUDGET END -->
 
-The worst case is 3.8 % below the rating with four fans and 7.5 % with the three planned. Both are under the D3 10–20 % margin, and only when the logic board, both cameras, every fan and the Jetson peak together. Ordinary use sits far lower (below). If they do peak together, the buck's current limit (at least 12.61 A) holds and then hiccups.
+The table holds the logic board's figures (its `CHANGES.md`, 6.02 A since D81). Every load at its peak at once is 12.46 A against the 12.5 A rating, or 12.54 A if the four fans draw constant power at 11.4 V; 12.04 A with the three planned fans. This happens only when the logic board, both cameras, every fan and the Jetson peak together; ordinary use sits far lower (below). The owner accepted it on 2026-12-07: "accept the PDN2 power budget" (P45). If they do peak together, the buck holds its current limit (at least 12.51 A average at 30 V) and after 128 cycles in limit enters hiccup, dropping both outlets until the load falls. Nothing is damaged.
 
 The INA190A3 total-current shed was removed with the 150 W rating: the outlet limits and the buck's own limit now bound an overload. The TMP1075 ALERT sheds 12V EXT at its limit (THIGH 92 °C written by firmware at STARTING, 80 °C at power-up); the thermistor stage that turned off the buck and the disconnect left on 2026-12-07, and the LM5146 and eFuses keep their own thermal shutdown. The [floor plate interface](../layout/pdn2/NOTES.md#floor-plate-interface) and [thermal acceptance results](../layout/pdn2/report-noiso.md#thermal) specify the mounting and cooling conditions.
 

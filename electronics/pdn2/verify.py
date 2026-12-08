@@ -204,9 +204,9 @@ fb_tolerance = .001 + 25e-6*(100-25)
 fb_ratio = R('R_BUCK_FB_T') / R('R_BUCK_FB_B')
 reg_min = .792*(1 + fb_ratio*(1-fb_tolerance)/(1+fb_tolerance))
 reg_max = .808*(1 + fb_ratio*(1+fb_tolerance)/(1-fb_tolerance))
-ck('D81: worst-case minimum average current limit at 30 V (A)',
-   (R('R_BUCK_ILIM')*(1-ilim_tolerance)*90e-6-ilim_trip_max)/(R('R_BUCK_CS')*(1+shunt_tolerance))
-   + reg_min*(1-reg_min/30)/(2*L_TYP*(1+L_TOL)*switch_hz*FSW_HI_RATIO), IBR)
+ilim_avg_min = ((R('R_BUCK_ILIM')*(1-ilim_tolerance)*90e-6-ilim_trip_max)/(R('R_BUCK_CS')*(1+shunt_tolerance))
+   + reg_min*(1-reg_min/30)/(2*L_TYP*(1+L_TOL)*switch_hz*FSW_HI_RATIO))
+ck('D81: worst-case minimum average current limit at 30 V (A)', ilim_avg_min, IBR)
 valley_max=(R('R_BUCK_ILIM')*(1+ilim_tolerance)*110e-6-ilim_trip_min)/(R('R_BUCK_CS')*(1-shunt_tolerance))
 def regulated_on_volt_seconds(vin):
     return reg_max*(1-reg_max/vin)/(FSW_LO_RATIO*switch_hz)
@@ -266,8 +266,12 @@ usb=[ref_pads['J_PDN_EXT_XT30']['1']]
 UL=limiter(usb[0])
 flag('12V EXT has its own limit, fed straight from the 12 V supply',bool(UL[0]) and UL[1]==SUP12,str(UL))
 ck('worst case: logic board, four 5 W fans, Jetson at 45 W and L2 at 10 W together, within the supply rating (A)',guaranteed,None,IBR)
-print(f'   worst case {guaranteed:.2f} A is {100*(IBR/guaranteed-1):.1f} % under the {IBR} A rating; with three fans {guaranteed-5/12:.2f} A, {100*(IBR/(guaranteed-5/12)-1):.1f} %')
-openitem('Supply margin: every load at its peak at once leaves under the D3 10-20 % margin; typical loads sit far lower (see CHANGES.md 12 V budget)')
+# The 12 V budget is an accepted condition (owner, 2026-12-07: "accept the PDN2 power budget"; P45), not a margin
+# check: every load at its peak at once sits at the rating, and only then does the buck reach its limit.
+_fans_cp = ILOG + 20/11.4 + EXT_LOAD
+print(f'ACCEPTED 12 V budget (P45): every load at its peak at once is {guaranteed:.2f} A ({_fans_cp:.2f} A with the fans at constant power at 11.4 V; '
+      f'{guaranteed-5/12:.2f} A with the three planned fans) against the {IBR} A rating and the {ilim_avg_min:.2f} A minimum average current limit at 30 V. '
+      'If they coincide the buck holds its limit, then after 128 cycles hiccups and drops both outlets until the load falls; nothing is damaged. Typical loads are far lower (CHANGES.md 12 V budget)')
 # The two outlet limits add to more than the rating. Only a fault (one outlet in current limit while the other
 # is near its maximum) can draw that much; the buck then holds its own current limit and, after 128 cycles in
 # limit, enters LM5146 hiccup, dropping both outlets until the fault clears. Acceptable for faults only.
@@ -275,7 +279,7 @@ openitem('Supply margin: every load at its peak at once leaves under the D3 10-2
 EXT_RATING=5.7      # A, outlet rating: the lowest eFuse limit rounded down (silk "12V EXT 5.7A")
 ck('12V EXT: eFuse lowest limit (A; TPS25982 1460/R + 0.11, rows interpolated, 1.75 % resistor) covers the outlet rating',UL[2],EXT_RATING)
 ck('12V EXT: outlet rating over the Jetson at 45 W and the L2 at 10 W at 11.53 V (x; D3 1.1 to 1.2)',EXT_RATING/EXT_LOAD,1.1)
-ck('buck minimum average current limit at 30 V over the worst case (x)',IBR/guaranteed,1.0)
+ck('buck minimum average current limit at 30 V over every load at its peak (x)',ilim_avg_min/guaranteed,1.0)
 flag('12V EXT: same eFuse as the logic outlet, one Basic limit resistor from ILIM straight to ground, retry capacitor, unlimited retries',P['U_USBC_EFUSE']['lcsc']==P['U_LOGIC_EFUSE']['lcsc'] and ref_pads['R_USBC_ILM']=={'1':ref_pads['U_USBC_EFUSE']['8'],'2':G} and P['R_USBC_ILM']['class']=='Basic' and ref_pads['C_USBC_RTRY']=={'1':ref_pads['U_USBC_EFUSE']['10'],'2':G} and ref_pads['U_USBC_EFUSE']['11']==G)
 print(f'   12V EXT limit {UL[2]:.2f} .. {UL[3]:.2f} A, nominal {1460/R("R_USBC_ILM")+.11:.2f}; outlet rated {EXT_RATING} A ({EXT_RATING*12:.0f} W at 12 V); load {EXT_LOAD:.2f} A')
 _xt=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_PDN_EXT_XT30')
