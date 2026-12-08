@@ -20,6 +20,10 @@ Owner: "Continue simplifying the circuits too, because it's possible you need ex
 
 **Open.** A fan load near 2 A may start above the eFuse's 2.45 A minimum limit; the eFuse then holds the current at its limit until the fan is up to speed or the part warms to thermal shutdown and retries. Check the start of the fitted fans on the bench. `test_verify.py` names the new parts in its fan and Orange Pi cases but was not run (it was already stale).
 
+## 2026-12-07 · Copper weight check (on the board before the circuit cuts)
+
+The routed board fails at 1 oz outer and 0.5 oz inner copper because the 12 V bank 1 feed exceeds its drop limit, the inlet plane exceeds its wide-copper screen, and five vias exceed their current screen. [Copper-weight comparison](../layout/logic/copper-1oz/summary.md)
+
 ## 2026-12-07 · Rounded outline corners
 
 R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body (`corner_radius_mm` beside `size_mm` in `placement_notes.md`, applied by `layout/round_corners.py`): no part, hole, track or via moved, pours refilled, DRC with parity 0/0/0 and 116 warnings as before. At top-left the arc passes 0.2 mm under the north-west corner of `J_UMBILICAL_LOGIC`'s body, which already stands 0.55 mm past the north edge (D103); its pads allow 6.5 mm (`tools/out/logic/corners.json`). Previous board: `tools/out/logic/superseded/before-round-corners/`.

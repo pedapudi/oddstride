@@ -29,6 +29,10 @@ Checks:
 
 The core's `pdn/cross_check.py` and `pdn_mcu/cross_check.py` still expect the TCA9517 and fail that one check. `pdn_mcu/verify.py` and the firmware address lists still name 0x20. These are left for the core's owner.
 
+## Copper weight check (2026-12-07, on the board before the circuit cuts)
+
+The routed board fails at 1 oz outer and 0.5 oz inner copper because the disconnect and shunt vias exceed their current screen and the high-side MOSFET exceeds its junction limit. [Copper-weight comparison](../layout/pdn2/copper-1oz/summary.md)
+
 ## Rounded outline corners (2026-12-07)
 
 R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body (`corner_radius_mm` in `tools/out/pdn2/layout.json`, applied by `layout/round_corners.py`): no part, hole, track or via moved, pours refilled, DRC with parity 0/0/0 and 12 warnings as before. The nearest pads allow 8.6 mm (H_MOUNT_1); the top plug courtyards reach the corners only through their hand-room margin, the plug bodies stay 4.2 mm and more inside (`tools/out/pdn2/corners.json`). Previous board: `tools/out/pdn2/superseded/before-round-corners/`.
