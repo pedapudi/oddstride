@@ -1,0 +1,27 @@
+name,value,unit,source,kind,confidence
+VB,42.0,V,"Ours: electronics/pdn/sim.py (board-level SPICE checks), line 69, VB = [30, 42, 58.8]; middle value. The gate-charge time does not depend on it within the LM5050-1 IGATE(ON) test range 12-75 V",our-estimate,pack range 30-58.8 V
+Rb,0.015,ohm,"Ours: electronics/pdn/sim.py (board-level SPICE checks), line 125, 15-60 mohm battery and cable; lower end gives the fastest rail fall",our-estimate,low
+Lb,1e-06,H,"Ours: electronics/pdn/sim.py (board-level SPICE checks), line 125, 0.5-1.5 uH",our-estimate,low
+C_RAW_HF,1e-07,F,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit, C_RAW_HF 100 nF 100 V X7R",datasheet,high
+C_PROT_BULK,0.000176,F,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit, C_PROT_BULK 220 uF polymer, user fitted; -20 %",datasheet,medium
+ESR_PROT_BULK,0.03,ohm,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit, parts.csv C_PROT_BULK ""30mohm""",datasheet,medium
+C_PROT_1_4,9.4e-06,F,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit, C_PROT_1-4 4 x 4.7 uF 100 V X7R 1210, half left at 42 V DC bias",our-estimate,medium
+R_HS_PATH,0.0006,ohm,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit, R_SHUNT 0.2 mohm + Q_HS_1-3 at 1.2 mohm each in parallel; Huayi (HUAYI / hymexa) HYG015N10NS1TA datasheet V1.0, p.2 RDS(on) 1.2 mohm typ at 10 V; https://datasheet.lcsc.com/datasheet/pdf/70adae2f0aecbb595bf9bb7d68a56173.pdf",datasheet,high
+C_RAIL,0.0008671999999999999,F,"Ours: electronics/pdn/distributed_ripple.py (rail capacitance BOARD_NOMINAL), BOARD_NOMINAL 1.084 mF, -20 %",our-estimate,medium
+V_BRAKE,42.785399999999996,V,"Ours: electronics/pdn/sim.py (board-level SPICE checks), line 452: brake starts at 1.0187 x battery",our-limit,high
+I_RETURN,15.0,A,Ours: below the 16.7 A a 2.2 ohm brake takes at 36 V (SIMULATION-PLAN.md section 7); sets only the starting state,our-estimate,low
+I_MOTOR,60; 100,A,"Ours: electronics/pdn/DECISIONS.md, P51: 60 A rail budget; 100 A from SIMULATION-PLAN.md row 2 as an upper case",our-estimate,medium
+T_RAMP,0.0001,s,Ours: motor current reversal time; the result does not depend on it while it is short against the 5-15 ms gate charge,our-estimate,low
+R_ID_G,10.0,ohm,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit, R_ID_G1-3",datasheet,high
+R_ID_VS / C_ID_VS,100 ohm / 100 nF,,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit, R_ID_VS, C_ID_VS",datasheet,high
+IGATE(ON),20 min / 32 typ / 41 max,uA,"TI LM5050-1 datasheet SNVS629F, rev. F, December 2019, p.5 Electrical Characteristics, VIN 12-75 V; https://www.ti.com/lit/ds/symlink/lm5050-1.pdf",datasheet,high
+LM5050-1 model,"LM5050-1.LIB, I1 = 32 uA",,"TI LM5050-1 PSpice model SNVM010, LM5050-1.LIB (and Example/lm5050_Example.lib), line 56 I1 IN GATE DC 32u; https://www.ti.com/lit/zip/SNVM010",vendor-model,checked in validate_vendor.py
+HYG015 model,fig5 and fig10 variants,,"Ours: hyg015.py, from Huayi (HUAYI / hymexa) HYG015N10NS1TA datasheet V1.0, Figs. 5, 8, 9, 10; https://datasheet.lcsc.com/datasheet/pdf/70adae2f0aecbb595bf9bb7d68a56173.pdf",datasheet,checked in validate_hyg015.py
+IPT015N10N5_L1,cross-check transistor,,"Infineon OptiMOS 100 V N-channel SPICE models, OptiMOS5_100V_Spice.lib (model IPT015N10N5_L1); https://www.infineon.com/assets/row/public/documents/24/50/infineon-optimos-power-mosfet-spice-100-v-n-channel-simulationmodels-en.zip",vendor-model,reproduces its own datasheet
+Body diode VSD,"0.71 V at 10 A, 0.82 V at 100 A, 25 C",V,"Huayi (HUAYI / hymexa) HYG015N10NS1TA datasheet V1.0, p.5 Fig. 8; https://datasheet.lcsc.com/datasheet/pdf/70adae2f0aecbb595bf9bb7d68a56173.pdf",datasheet,high
+VSD max,1.2,V,"Huayi (HUAYI / hymexa) HYG015N10NS1TA datasheet V1.0, p.2 VSD max at 100 A; https://datasheet.lcsc.com/datasheet/pdf/70adae2f0aecbb595bf9bb7d68a56173.pdf",datasheet,high
+Gate capacitance at VDS ~ 0,1.9e-08,F,"Huayi (HUAYI / hymexa) HYG015N10NS1TA datasheet V1.0, p.5 Fig. 10, slope above the plateau: (205-111) nC / 5 V; https://datasheet.lcsc.com/datasheet/pdf/70adae2f0aecbb595bf9bb7d68a56173.pdf",datasheet,medium
+Vth,2 / 3 / 4,V,"Huayi (HUAYI / hymexa) HYG015N10NS1TA datasheet V1.0, p.2 VGS(th); https://datasheet.lcsc.com/datasheet/pdf/70adae2f0aecbb595bf9bb7d68a56173.pdf",datasheet,high
+Zth,Fig. 4 x 0.35 K/W,K/W,"Huayi (HUAYI / hymexa) HYG015N10NS1TA datasheet V1.0, p.4 Fig. 4 and p.2 RthJC; https://datasheet.lcsc.com/datasheet/pdf/70adae2f0aecbb595bf9bb7d68a56173.pdf",datasheet,medium
+Reversal rate,2-10,1/s,Ours: at most one bus reversal per foot strike; Tinfox walks at about 2 strides/s with four feet; no gait data in this repository,our-estimate,low
+Threshold spread case,2.0 / 4.0 / 4.0,V,"Huayi (HUAYI / hymexa) HYG015N10NS1TA datasheet V1.0, p.2 VGS(th) min and max; https://datasheet.lcsc.com/datasheet/pdf/70adae2f0aecbb595bf9bb7d68a56173.pdf; the one low part takes the current alone first",datasheet,high
