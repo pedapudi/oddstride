@@ -1,5 +1,22 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · Plug relief notches at the three west USB-C receptacles (readiness S2)
+
+J_USBC_UPSTREAM_DATA, J_USBC_DATA_15W_2 and J_USBC_DATA_15W_1 had a 1.41 mm board lip in front of their mouths, not 0.95 mm as reported. The 0.95 mm is the gap from the receptacle face to the board edge, but HRO's recommended layout (TYPE-C-31-M-12, LCSC C165948) puts the PCB edge 5.79 mm from the 0.60 mm locating holes. That leaves the face 0.46 mm past the edge, so the lower half of the plug overmould, which reaches below the board surface on a top-mount receptacle, has no board in front of it.
+
+Moving the receptacles 1.41 mm west would have meant redrawing about 100 track ends and 600 zone corners, including neighbouring parts' pad-connection zones. The board edge moves instead.
+- **Notches.** The west edge has three notches to x 1.41, 12.4 mm wide (centred on y 36, 54 and 72), with r 0.5 mm inner corners for the router. The width is for the plug overmould: the USB Type-C plug overmould is at most 12.35 mm wide. That figure is from memory of the Type-C specification and not re-read, so moderately sure.
+- **Vias.** Six +5V_USBC_BANK2 stitching vias in the notch area moved east to x 2.05 on their own lines, in the same pours. Two of them, which met there, stay 0.71 mm apart.
+- **Unchanged.** No routing changed, and the receptacles have not moved.
+
+Checks:
+- DRC with parity 0/0/0 after a zone refill in a fresh process. Warnings are 119: the previous 114, plus each receptacle's own silk outline now near its notch edge, which JLC clips.
+- `verify.py` 545 of 547, as before.
+- From the exported Edge.Cuts Gerber and the NPTH drill file: all six locating holes are 5.79 mm from the notch edge, HRO's figure.
+- The render shows each receptacle body standing 0.46 mm past its notch, with copper pulled back from the cut.
+
+Script `layout/boards_finish.py logic-usbc-relief`. Previous board in `tools/out/logic/superseded/before-logic-usbc-relief/`.
+
 ## 2026-12-08 · CAN pogo contacts moved for margin on the module pads (MCU-PINS S1)
 
 The CANL contact sat 0.214 mm from the end of the module's TP20 pad. Seeed's module PCB gives TP19 (CANH) and TP20 (CANL) as 2.032 x 1.016 mm pads at (-9.248, -4.276) and (-9.248, -5.778) from the module centre, long along x. The contacts are now at (-8.513, -4.047) and (-9.983, -5.880) on all four limbs (`POGO_XIAOn_CANH/CANL`; the track end at each pad moved with it). Every contact keeps at least 0.279 mm to its pad edge: CANH 0.281 to the end and 0.279 to the side; CANL 0.281 and 0.406.

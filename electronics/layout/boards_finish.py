@@ -312,7 +312,65 @@ def logic_can_pogo(board):
     return save(b, path)
 
 
+# ---------------------------------------------------------------- item 4: west USB-C plug relief
+# HRO TYPE-C-31-M-12 recommended layout (LCSC C165948 sheet): the PCB edge is 5.79 mm from the 0.60 mm locating holes
+# toward the mouth, i.e. footprint y = -2.6 + 5.79 = 3.19, so the body front (y 3.65) stands 0.46 mm past the edge and
+# the lower half of the plug overmould has no board in front of it. The three west receptacles (x 4.6, rotation 270)
+# put that edge at x 1.41; the board edge is x 0, a 1.41 mm lip under the overmould. Moving the receptacles drags
+# ~100 track ends, ~600 zone corners and neighbouring parts' pad-connection zones on this dense board. The edge moves
+# instead: a notch to x 1.41 in front of each receptacle, 12.4 mm wide for the plug overmould (USB Type-C plug
+# overmould at most 12.35 mm wide), inner corners r 0.5 mm for the router. The six +5V_USBC_BANK2 stitching vias that
+# sat in the notch area move east to x 2.05 on their own lines, inside the same pour, clear of the shell pads.
+USBC_WEST = {'J_USBC_UPSTREAM_DATA': 36.0, 'J_USBC_DATA_15W_2': 54.0, 'J_USBC_DATA_15W_1': 72.0}
+NOTCH_X, NOTCH_W, NOTCH_R, VIA_X = 1.41, 12.4, 0.5, 2.05
+
+
+def logic_usbc_relief(board):
+    path = work(board); b = pcb.LoadBoard(str(path))
+    west = [d for d in b.GetDrawings() if d.GetLayer() == pcb.Edge_Cuts and d.GetShape() == pcb.SHAPE_T_SEGMENT
+            and d.GetStart().x == 0 and d.GetEnd().x == 0]
+    assert len(west) == 1; w = west[0]; y_hi, y_lo = mm(w.GetStart().y), mm(w.GetEnd().y)   # (0,109) -> (0,3)
+    b.Remove(w)
+
+    def seg(a, c):
+        s = pcb.PCB_SHAPE(b); s.SetShape(pcb.SHAPE_T_SEGMENT); s.SetLayer(pcb.Edge_Cuts); s.SetWidth(w.GetWidth())
+        s.SetStart(v(*a)); s.SetEnd(v(*c)); b.Add(s)
+
+    def arc(a, m, c):
+        s = pcb.PCB_SHAPE(b); s.SetShape(pcb.SHAPE_T_ARC); s.SetLayer(pcb.Edge_Cuts); s.SetWidth(w.GetWidth())
+        s.SetArcGeometry(v(*a), v(*m), v(*c)); b.Add(s)
+
+    y = y_hi; k45 = NOTCH_R * (1 - 0.5 ** 0.5)
+    for c in sorted(USBC_WEST.values(), reverse=True):
+        y1, y0 = c + NOTCH_W / 2, c - NOTCH_W / 2          # walking toward smaller y, as the old line did
+        seg((0, y), (0, y1)); seg((0, y1), (NOTCH_X - NOTCH_R, y1))
+        arc((NOTCH_X - NOTCH_R, y1), (NOTCH_X - k45, y1 - k45), (NOTCH_X, y1 - NOTCH_R))
+        seg((NOTCH_X, y1 - NOTCH_R), (NOTCH_X, y0 + NOTCH_R))
+        arc((NOTCH_X, y0 + NOTCH_R), (NOTCH_X - k45, y0 + k45), (NOTCH_X - NOTCH_R, y0))
+        seg((NOTCH_X - NOTCH_R, y0), (0, y0)); y = y0
+    seg((0, y), (0, y_lo))
+    moved = 0
+    for tr in b.GetTracks():
+        if tr.GetClass() == 'PCB_VIA' and tr.GetNetname() == '+5V_USBC_BANK2' and mm(tr.GetPosition().x) < VIA_X:
+            tr.SetPosition(v(VIA_X, mm(tr.GetPosition().y))); moved += 1
+    vias = sorted((tr for tr in b.GetTracks() if tr.GetClass() == 'PCB_VIA' and tr.GetNetname() == '+5V_USBC_BANK2'
+                   and abs(mm(tr.GetPosition().x) - VIA_X) < 1e-6), key=lambda q: mm(q.GetPosition().y))
+    for a, c in zip(vias, vias[1:]):                       # two that met keep 0.71 mm (0.41 mm between 0.3 mm holes)
+        if mm(c.GetPosition().y) - mm(a.GetPosition().y) < 0.71: a.SetPosition(v(VIA_X, mm(c.GetPosition().y) - 0.71))
+    print(f'  three notches to x {NOTCH_X}, {NOTCH_W} mm wide; {moved} bank-2 vias to x {VIA_X}')
+    if not pcb.SaveBoard(str(path), b): raise OSError('save failed')
+    return path
+
+
+def refill(path):
+    """Zone refill in a fresh process: pcbnew's filler misses items moved earlier in the same process."""
+    code = ('import sys; sys.path.insert(0, %r); sys.argv = ["x"]; import boards_finish as bf, pcbnew as k; '
+            'b = k.LoadBoard(%r); b.BuildConnectivity(); bf.save(b, bf.Path(%r))') % (str(HERE), str(path), str(path))
+    subprocess.run([sys.executable, '-c', code], check=True)
+
+
 EDITS = {
+    'logic-usbc-relief': (['logic'], lambda bd: refill(logic_usbc_relief(bd))),
     'logic-can-pogo': (['logic'], logic_can_pogo),
     'logic-rvc-paste': (['logic'], logic_rvc_paste),
     'breakout6-post-silk': (['breakout6'], breakout6_post_silk),
