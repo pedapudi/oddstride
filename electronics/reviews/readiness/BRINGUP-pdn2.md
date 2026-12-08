@@ -27,8 +27,8 @@ There are no test pads except TP_12V_LOGIC and TP_GND. Probe these part pads:
 | BUCK_SW | Q_BUCK_LS drain tab edge, or L_BUCK pad 1 |
 | BUCK_VCC | C_BUCK_VCC pad 1 |
 | BUCK_SS | C_BUCK_SS pad 1 |
-| BUCK_EN | R_BUCK_EN pad 2, or R_BUCK_EN_PD pad 1 |
-| OVP_INP | R_OVP_INP_PU pad 2 |
+| BUCK_EN | TP_BUCK_EN (pad marked EN), or R_BUCK_EN_PD pad 1 |
+| OVP_INP | TP_OVP_INP (pad marked INP), or R_OVP_INP_PU pad 2 |
 | OVP_GATE | R_OVP_DAMP pad 1 |
 | CUT_REF | R_STOP_REF pad 1 |
 | CMP_THRESHOLD | R_STOP_GND pad 1 |
