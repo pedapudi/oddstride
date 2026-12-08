@@ -16,11 +16,13 @@ from ground to VBUS_MOTOR; the motor rail beyond the core links (0.35 uH) as a c
 The loop inductance is the deciding input. main() is the first sweep, at 22 ohm over 5-30 nH (the brake loop's
 estimates on the same board), before the loop was extracted. loop_inductance.py has since extracted it from the
 copper: 9.4-22.7 nH realistic, 36.0 nH upper bound. design() chooses R_HS_G1-3 at those loops; raised_trip() runs the
-chosen value at a 340-469 A trip; bench() gives the bench E-stop prediction for BRINGUP-pdn.md.
+chosen value at a 340-469 A trip; bench() gives the bench E-stop prediction for BRINGUP-pdn.md. pins() splits the
+loop at the shunt and adds the controller's drain-side pins (VS, CS+, CS-, ISCP: 60 V/us absolute maximum) with the
+Kelvin traces, the INA238 filter and the candidate pin filters (decision P58, REPORT.md section 12).
 
 Inputs: inputs/sim4-inputs.csv. Results: results/sim4-turnoff.json, plots/sim4-turnoff.png (main);
-results/sim4-design.json, sim4-raised.json, sim4-bench.json. Run: python sim4_turnoff.py [gate | design [R ...] |
-raised | bench]
+results/sim4-design.json, sim4-raised.json, sim4-bench.json, sim4-pins-all.json, sim4-bench-pins.json. Run: python
+sim4_turnoff.py [gate | design [R ...] | raised | bench | bench-pins | pins | inputs]
 """
 import csv
 import itertools
@@ -78,15 +80,34 @@ INPUTS = [
     ('D_VBUS_NEG forward', '0.93 V max at 15 A per half', 'V', cite('MBRB_BC', 'p.2 VFM'), 'datasheet', 'medium'),
     ('Core links', 0.35e-6, 'H', 'Ours: ' + 'electronics/layout/pdn/report-4.md line 365 (D86), per link',
      'our-estimate', 'low; not deciding over 10 us'),
+    # pins() (decision P58)
+    ('Pin slew limit', '60 (ours: 52, 15 % under it)', 'V/us', cite('TPS4811', 'section 6.1, voltage slew rate on '
+     'drain side input pins VS, CS+, CS-, ISCP') + '; taken against GND, the reference of the ratings table',
+     'datasheet', 'high'),
+    ('Supply-side share of the loop', '4.0 (with 9.4 and 22.7); 2.5 (with 14.5); 8.3 (with 42.2 and 36.0)', 'nH',
+     'results/loop-inductance.json: input capacitors to the shunt, at return widths x1, x2, x0.5', 'our-estimate',
+     'medium; deciding for the as-built slew'),
+    ('Kelvin trace L', '10 each (5 and 15 swept)', 'nH', 'Ours: 14-17 mm of 0.2 mm track on In1.Cu over the plane',
+     'our-estimate', 'low; not deciding with the filter'),
+    ('Pin capacitance', '10 (30 swept)', 'pF', 'Ours; the sheet gives none', 'our-estimate', 'low; not deciding'),
+    ('Pin currents', 'ISCP 15.6 uA; CS- 183 uA; VS 0.65 mA', '', cite('TPS4811', 'section 6.5 I(ISCP), I(CS-), '
+     'I(Q)'), 'datasheet', 'high'),
+    ('R_HS_VS, C_HS_VIN', '100 ohm, 100 nF', '', cite('TPS4811', 'section 9.5 and table 9-3: R_VS about 100 ohm, '
+     'C_VS 0.1-10 uF'), 'datasheet', 'high'),
+    ('R_HS_KP, R_HS_KN; C_HS_KP, C_HS_KN', '4.7 ohm; 100 nF 100 V X7R, 50-100 nF effective at 58 V', '',
+     cite('NETLIST') + '; the DC-bias range is ours (no curve for C28233 in hand)', 'our-estimate',
+     'low; deciding for the margin (32 V/us at 50 nF, 22 at 100 nF)'),
     ('C_RAIL', 0.87e-3, 'F', cite('RIPPLE', 'BOARD_NOMINAL 1.084 mF, -20 %'), 'our-estimate', 'medium'),
     ('HYG015 ratings', 'VDSS 100 V, EAS 718 mJ, Tj 175 C, SOA 610 A for 10 us at 60 V', '', cite('HYG', 'p.1-2 and '
      'p.4 Fig. 3'), 'datasheet', 'high'),
 ]
 
 
-def run(i_load, lloop, case, rpd, cjo=1.2e-9, vb=58.8, rb=0.015, lb=1.5e-6, t_end=60e-6, rg=22.0, bench=None):
+def run(i_load, lloop, case, rpd, cjo=1.2e-9, vb=58.8, rb=0.015, lb=1.5e-6, t_end=60e-6, rg=22.0, bench=None, pins=None):
     """bench=(R, L): the bench E-stop instead of the robot rail: no motor-rail capacitors (C_VBUS_BULK not yet fitted,
-    about 1 nF of clamps on VBUS_MOTOR) and a load of R ohm in series with L henry; i_load is then V/R."""
+    about 1 nF of clamps on VBUS_MOTOR) and a load of R ohm in series with L henry; i_load is then V/R.
+    pins: a dict of PIN_BUILT's keys; splits the loop at the shunt and adds the controller's sense and supply pins
+    (pin_network() below), whose waveforms are then returned under 'pins'."""
     if case == 'ipt015':  # Infineon's own model for the same class of part, typical threshold (cross-check)
         vto, lsx = (3.0,) * 3, (0.0, 0.0, 0.0)
         subs = f'.include {spice.lib("OptiMOS5_100V_Spice.lib")}'
@@ -116,8 +137,7 @@ CPC prot cpc 9.4u
 RPC cpc lpc 2m
 LPC lpc 0 0.5n
 CHF prot 0 100n
-RSH prot sh 0.2m
-LLP sh dn {lloop}
+{pin_network(lloop, pins) if pins is not None else f'RSH prot sh 0.2m{chr(10)}LLP sh dn {lloop}'}
 {fets}
 VCMD cmd 0 PWL(0 1 {T0} 1 {T0 + 10e-9} 0)
 XDRV cmd gate src TPS48111_GATE
@@ -130,6 +150,7 @@ RLOUT src rail 100
 .tran 0.2n {t_end} 0 0.5n
 .end"""
     r = spice.robust(net, ['time', 'v(dn)', 'v(src)', 'v(prot)', 'v(gate)'] + [f'v(d{n})' for n in (1, 2, 3)]
+                     + ([f'v({n})' for n in PIN_NODES] if pins is not None else [])
                      + [f'v(s{n})' for n in (1, 2, 3)] + [f'v(g{n})' for n in (1, 2, 3)] + [f'i(vd{n})' for n in (1, 2, 3)])
     t = r['time']
     vds = np.array([r[f'v(d{n})'] - r[f'v(s{n})'] for n in (1, 2, 3)])
@@ -162,7 +183,8 @@ RLOUT src rail 100
                 e_fet_mJ=[x * 1e3 for x in e], peak_vds_V=float(vds[:, w].max()), peak_drain_node_V=float(r['v(dn)'][w].max()),
                 min_vbus_V=float(r['v(src)'][w].min()), peak_vprot_V=float(r['v(prot)'].max()), vprot0_V=vprot,
                 gate_bounce_above_vth_V=bounce, solver=spice.used[-1],
-                wave=dict(t=t, vds=vds, vgs=vgs, ids=ids, prot=r['v(prot)']))
+                wave=dict(t=t, vds=vds, vgs=vgs, ids=ids, prot=r['v(prot)']),
+                pins=pin_slew(t, r, w) if pins is not None else None)
 
 
 def bound(i_load, lloop, rpd, vprot, kp, vth):
@@ -194,9 +216,13 @@ def gate_resistor():
     (HERE / 'results' / 'sim4-gate-resistor.json').write_text(json.dumps(out, indent=1) + '\n')
 
 
-def main():
+def write_inputs():
     with open(HERE / 'inputs' / 'sim4-inputs.csv', 'w', newline='') as f:
         w = csv.writer(f); w.writerow(['name', 'value', 'unit', 'source', 'kind', 'confidence']); w.writerows(INPUTS)
+
+
+def main():
+    write_inputs()
     res = []
     grid = [(20.0, l, 'typical', 1.34, 1.2e-9) for l in (5e-9, 15e-9, 30e-9)]  # bench E-stop (BRINGUP-pdn.md)
     grid += list(itertools.product((60.0, 177.0, 242.0), (5e-9, 15e-9, 30e-9), ('typical', 'spread'), (1.34,), (1.2e-9,)))
@@ -337,6 +363,154 @@ def bench():
     (HERE / 'results' / 'sim4-bench.json').write_text(json.dumps(out, indent=1) + '\n')
 
 
+# --- Controller pins (TPS48111-Q1 decision P58) ------------------------------------------------------------------------
+# The controller's drain-side inputs VS, CS+, CS- and ISCP have an absolute maximum slew of 60 V/us [TPS4811 section 6.1].
+# They all hang on the shunt, at the supply end of the commutation loop, so they see only the part of the loop
+# inductance between the input capacitors and the shunt, plus whatever their own traces and filters add.
+# Node 0 is the ground plane under the shunt and the controller (loop_inductance.py: the plane runs under both; the hole
+# without a plane starts at the shunt's drain end).
+PIN_BUILT = dict(  # as built (pdn/netlist.csv, board 0770a6a0)
+    lsup=4.0e-9,     # H, input capacitors to the shunt: the hole C_PROT -> R_SHUNT, 3.85 nH, plus 0.07 nH and a share of
+                     # the 0.35 nH over-plane run (results/loop-inductance.json, return width x1)
+    lk=10e-9,        # H, each Kelvin trace, shunt to the controller (17 mm and 14 mm of 0.2 mm track on In1.Cu, ours)
+    rvs=0.0,         # ohm, in series with VS ahead of C_HS_VIN (none fitted)
+    cvs=100e-9,      # F, C_HS_VIN, on VS
+    rk=0.0,          # ohm, in series with each Kelvin line after the VS and INA238 taps, ahead of R_HS_SET, R_HS_ISCP, CS-
+    ck=0.0,          # F, from each filtered Kelvin node to ground (effective value at the DC bias)
+    cpin=10e-12)     # F, each pin's own capacitance (ours; the sheet gives none)
+PIN_NODES = ('sa', 'sb', 'vs', 'csp', 'csn', 'iscp', 'kv')
+
+
+def pin_network(lloop, p):
+    """The loop split at the shunt (lsup ahead of it, the rest behind); the two Kelvin traces; VS and C_HS_VIN; the
+    INA238 filter (R_INA_FILT_P/N 10 ohm, C_INA_DIFF 100 nF) bridging the Kelvin nets; then an optional RC on each
+    Kelvin line (rk, ck) feeding R_HS_SET to CS+, R_HS_ISCP to ISCP, and CS-. Pin currents [TPS4811 section 6.5]:
+    ISCP 15.6 uA, CS- 183 uA, supply 0.65 mA; the CS+ current (VSNS / R_SET, under 0.5 mA) is left out."""
+    q = dict(PIN_BUILT); q.update(p)
+    ck = (f"CKP kpf ckp {q['ck']}\nRCKP ckp lckp 10m\nLCKP lckp 0 0.6n\nCKN csn ckn {q['ck']}\nRCKN ckn lckn 10m\n"
+          f"LCKN lckn 0 0.6n" if q['ck'] else '')
+    return f"""LLS prot sa {q['lsup']}
+RSH sa sb 0.2m
+LLP sb dn {lloop - q['lsup']}
+LKP sa kv {q['lk']}
+LKN sb kn {q['lk']}
+RVS kv vs {max(q['rvs'], 1e-3)}
+CVS vs cvs1 {q['cvs']}
+RCVS cvs1 cvs2 10m
+LCVS cvs2 0 0.6n
+CPVS vs 0 {q['cpin']}
+IVS vs 0 0.65m
+RIP kv ip 10
+RIN kn in 10
+CINA ip in 100n
+RKP kv kpf {max(q['rk'], 1e-3)}
+RKN kn csn {max(q['rk'], 1e-3)}
+{ck}
+RSET kpf csp 100
+CCSP csp 0 {q['cpin']}
+RISC kpf iscp 2.2k
+CISC iscp 0 {q['cpin']}
+IISC iscp 0 15.6u
+CCSN csn 0 {q['cpin']}
+ICSN csn 0 183u"""
+
+
+SLEW_WINDOW = 5e-9   # s: slew is the largest change over any 5 ns, so solver steps do not read as slew (ours)
+
+
+def pin_slew(t, r, w):
+    """Per pin: the largest |dV/dt| against ground (node 0) and against SRC over the turn-off window, and the
+    differential ISCP - CS- and CS+ - CS- excursions from their values before the trip."""
+    tu = np.arange(t[w][0], t[w][-1], 0.5e-9); k = int(round(SLEW_WINDOW / 0.5e-9))
+    src = np.interp(tu, t, r['v(src)'])
+    out = {}
+    for n in ('sa', 'sb', 'vs', 'csp', 'csn', 'iscp'):
+        v = np.interp(tu, t, r[f'v({n})'])
+        out[n] = dict(gnd=float(np.max(np.abs(v[k:] - v[:-k]))) / SLEW_WINDOW * 1e-6,
+                      src=float(np.max(np.abs((v - src)[k:] - (v - src)[:-k]))) / SLEW_WINDOW * 1e-6,
+                      peak_V=float(v.max()), min_V=float(v.min()))
+    pre = t < T0
+    for name, a, b in (('iscp_csn', 'iscp', 'csn'), ('csp_csn', 'csp', 'csn')):
+        d = r[f'v({a})'] - r[f'v({b})']; d0 = float(d[pre][-1])
+        out[name] = dict(before_mV=d0 * 1e3, max_mV=float(d[w].max()) * 1e3, min_mV=float(d[w].min()) * 1e3)
+    return out
+
+
+PIN_LOOPS = (  # (total loop, supply-side share) in H, consistent pairs from results/loop-inductance.json
+    ('realistic low, return x1', 9.4e-9, 4.0e-9), ('realistic high, return x1', 22.7e-9, 4.0e-9),
+    ('return x2', 14.5e-9, 2.5e-9), ('return x0.5', 42.2e-9, 8.3e-9), ('post.py bound', 36.0e-9, 8.3e-9))
+
+
+def _pins_one(args):
+    label, lt, ls, i, case, filt = args
+    p = dict(filt[1]); p['lsup'] = ls
+    try:
+        r = run(i, lt, case, 1.34, t_end=12e-6, rg=RG_CHOSEN, pins=p)
+    except Exception as e:  # noqa: BLE001  (recorded, not hidden)
+        return dict(loops=label, i_load=i, case=case, filter=filt[0], error=str(e)[:200])
+    return dict(loops=label, loop_nH=lt * 1e9, lsup_nH=ls * 1e9, i_load=i, case=case, filter=filt[0],
+                drain_dvdt_V_per_us=r['drain_dvdt_max_V_per_us'], peak_vds_V=r['peak_vds_V'], t_off_us=r['t_off_us'],
+                pins=r['pins'])
+
+
+PIN_FILTERS = (  # rk, ck: the Kelvin RC; ck at its effective value, 50 nF being C28233's 100 nF derated at 58 V (ours)
+    ('as built', {}), ('VS RC only', dict(rvs=100.0)),
+    ('2.2R 50nF', dict(rvs=100.0, rk=2.2, ck=50e-9)), ('2.2R 100nF', dict(rvs=100.0, rk=2.2, ck=100e-9)),
+    ('4.7R 50nF', dict(rvs=100.0, rk=4.7, ck=50e-9)), ('4.7R 100nF', dict(rvs=100.0, rk=4.7, ck=100e-9)))
+
+
+PIN_FITTED = dict(rvs=100.0, rk=4.7, ck=100e-9)   # R_HS_VS, R_HS_KP/KN, C_HS_KP/KN as fitted (decision P58)
+PIN_LSUP = {9.4e-9: 4.0e-9, 22.7e-9: 4.0e-9, 36.0e-9: 8.3e-9}   # supply-side share paired with each design loop
+
+
+def _bench_pins_one(args):
+    l, lead, case, ck = args
+    r = run(20.0, l, case, 1.34, t_end=16e-6, rg=RG_CHOSEN, bench=(3.0, lead),
+            pins=dict(PIN_FITTED, ck=ck, lsup=PIN_LSUP[l]))
+    q = r['pins']
+    return dict(loop_nH=l * 1e9, lead_uH=lead * 1e6, case=case, ck_nF=ck * 1e9,
+                slew_V_per_us={n: q[n]['gnd'] for n in ('sa', 'sb', 'vs', 'csp', 'csn', 'iscp')})
+
+
+def bench_pins():
+    """The bench E-stop of bench() with the fitted pin filters, for the pin-slew step in BRINGUP-pdn.md: slew against
+    ground at the shunt pads and the four pins, capacitors at 100 nF and at 50 nF effective. Writes
+    results/sim4-bench-pins.json."""
+    import multiprocessing as mp
+    jobs = [(l, lead, c, ck) for l in LOOPS_DESIGN.values() for lead in (1e-6, 50e-6) for c in ('typical', 'spread')
+            for ck in (100e-9, 50e-9)]
+    with mp.get_context('spawn').Pool(3) as pool:
+        out = sorted(pool.imap_unordered(_bench_pins_one, jobs),
+                     key=lambda r: (r['loop_nH'], r['lead_uH'], r['case'], r['ck_nF']))
+    for r in out:
+        print(f"L {r['loop_nH']:5.1f} lead {r['lead_uH']:4.0f} uH {r['case']:8s} {r['ck_nF']:4.0f} nF: "
+              + ' '.join(f"{n} {v:5.1f}" for n, v in r['slew_V_per_us'].items()) + ' V/us', flush=True)
+    (HERE / 'results' / 'sim4-bench-pins.json').write_text(json.dumps(out, indent=1) + '\n')
+
+
+def pins(filters=PIN_FILTERS, tag='all'):
+    """Slew at the controller's pins during the main switch's turn-off, at 60 A (E-stop) and 242 A (top of the short
+    trip), each loop pair, and the HYG015 (matched, spread) and IPT015N10N5 models. filters: (name, dict) pairs
+    overriding PIN_BUILT. Writes results/sim4-pins-<tag>.json."""
+    import multiprocessing as mp
+    jobs = [(lab, lt, ls, i, c, f) for f in filters for lab, lt, ls in PIN_LOOPS for i in (60.0, 242.0)
+            for c in ('typical', 'spread', 'ipt015')]
+    with mp.get_context('spawn').Pool(3) as pool:
+        out = []
+        for r in pool.imap_unordered(_pins_one, jobs):
+            out.append(r)
+            if 'error' in r:
+                print('no solution', r, flush=True); continue
+            q = r['pins']
+            print(f"{r['filter']:11s} {r['loops']:26s} {r['i_load']:4.0f} A {r['case']:8s}: drain {r['drain_dvdt_V_per_us']:4.0f} | "
+                  + ' '.join(f"{n} {q[n]['gnd']:5.0f}" for n in ('sa', 'sb', 'vs', 'csp', 'csn', 'iscp'))
+                  + f" V/us | ISCP-CS- {q['iscp_csn']['min_mV']:.0f}..{q['iscp_csn']['max_mV']:.0f} mV "
+                  f"(before {q['iscp_csn']['before_mV']:.1f})", flush=True)
+    out.sort(key=lambda r: (r['filter'], r['loops'], r['i_load'], r['case']))
+    (HERE / 'results' / f'sim4-pins-{tag}.json').write_text(json.dumps(out, indent=1) + '\n')
+    return out
+
+
 if __name__ == '__main__':
     import sys
     if 'gate' in sys.argv[1:]:
@@ -345,6 +519,12 @@ if __name__ == '__main__':
         design(tuple(float(a) for a in sys.argv[2:]) or None)
     elif 'raised' in sys.argv[1:]:
         raised_trip()
+    elif 'bench-pins' in sys.argv[1:]:
+        bench_pins()
+    elif 'pins' in sys.argv[1:]:
+        pins()
+    elif 'inputs' in sys.argv[1:]:
+        write_inputs()
     elif 'bench' in sys.argv[1:]:
         bench()
     else:
