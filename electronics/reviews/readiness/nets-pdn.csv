@@ -9,6 +9,8 @@ BRAKE_DRAIN,0,58.8,-1,102.5,"chopper drain, P48 modelled peak 102.5 V",,27@1s,sw
 BRAKE_FEED,0,58.8,0,96.8,"brake bank after L_BRAKE_FEED/F_BRAKE; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,27@1s,power,"F_BRAKE 30 A, dump 2.2 ohm min (J_BRAKE_DUMP): 58.8/2.2 = 26.7 A while braking; duty unknown, estimate"
 BRAKE_POS,0,58.8,0,96.8,"brake bank after L_BRAKE_FEED/F_BRAKE; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,27@1s,power,"F_BRAKE 30 A, dump 2.2 ohm min (J_BRAKE_DUMP): 58.8/2.2 = 26.7 A while braking; duty unknown, estimate"
 BRAKE_SNUB_MID,0,58.8,-1,102.5,snubber RC mid node (P48),,1@20ns,switch_node,10 ohm snubber; estimate
+BTN_LED,0,5.06,0,15.75,"J_MASTER_PWR pin 2 lamp feed: +5V_PRI through R_BTN_LED and D_BTN_LED (P50); an E-stop lead in this socket joins it to MASTER_CONTACT (15.75 V clamp), which D_BTN_LED blocks",0.005,,digital,"lamp 2.3 mA, 5 mA into a short (P50)"
+BTN_LED_A,0,5.06,0,5.06,"R_BTN_LED to D_BTN_LED anode, at or below +5V_PRI (P50)",0.005,,digital,as BTN_LED
 BUCK5_BST,0,66.4,0,104,SW + VCC (7.6 V),,0.1@100ns,gate_drive,estimate
 BUCK5_FB,0,1.225,0,5,LM5017 FB,,,sensitive_analog,
 BUCK5_RIP,0,5.2,0,5.2,ripple injection node near +5V (estimate),,,sensitive_analog,
@@ -23,9 +25,11 @@ BUTTON_PRESSED,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x 
 BUTTON_RC,0,5.06,0,5.06,press timer RC from +5V_PRI,,,sensitive_analog,
 BUTTON_SENSE,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
 CB_A,0,9.3,0,15.4,VBUS x 18.87/118.87,,,sensitive_analog,
+CB_B_LO,0,0.06,0,0.1,R_CB_TRIM 100 ohm under R_CB_B: VBUS x 0.1/120 (P54),,,sensitive_analog,
 CHASSIS_PE,0,0,,,"chassis earth on heatsink holes, 1 nF Y-cap to ground; potential vs ground not defined by the design",,,ground,Y-cap only
 CHOPPER_GATE,0,15.75,0,15.75,UCC27517 output from VCHOP,,4@20ns,gate_drive,UCC27517 4 A peak
 CHOP_DRV_OUT,0,15.75,0,15.75,"UCC27517 OUT, VDD = VCHOP",,4@20ns,gate_drive,UCC27517 4 A peak
+CHOP_HYS_M,0,15.75,0,15.75,"between R_CHOP_HYS_2 (1M, driver end) and R_CHOP_HYS (5.1M); at most the driver output VCHOP (P54)",,,sensitive_analog,
 CHOP_LED_SINK,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
 CHOP_N,0,15.2,0,15.75,LM2903B outputs pulled to VCHOP,,,digital,
 CHOP_REF_ESR,0,5.0,0,5.0,ESR resistor node on REF_CHOP cap,,,sensitive_analog,
@@ -44,6 +48,7 @@ HS_DRAIN_NODE,30,58.8,0,96.8,"pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60
 HS_GATE_COMMON,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
 HS_GATE_Q1,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
 HS_GATE_Q2,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
+HS_GATE_Q3,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
 HS_ISCP,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
 HS_IWRN,0,2,0,5.5,TPS48111 IWRN resistor node (estimate),,,sensitive_analog,
 HS_SENSE_KELVIN,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
@@ -53,6 +58,7 @@ HS_VIN_KELVIN,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differenti
 ID_GATE,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
 ID_GATE_Q1,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
 ID_GATE_Q2,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
+ID_GATE_Q3,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
 ID_GND,0,0.5,0,0.5,LM5050 GND one SS210 drop above PWR_GND,,,ground,"LM5050 bias, mA"
 ID_OPEN,0,5.06,0,15.75,"BAT_ID via 100k, 15 V zener D_IDZ",,,digital,
 ID_VS,30,58.8,0,96.8,LM5050 VS via 100 ohm from VBAT_PROT,,,power,"LM5050 bias, mA"

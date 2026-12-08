@@ -34,6 +34,8 @@ D_AUX_OFF,2,A,A,AUX_EN,0..15.75 (fault 0..15.75),table row unsure,REVIEW,"table 
 D_BRAKE_FREEWHEEL,1,A1,A,BRAKE_DRAIN,0..58.8 (fault -1..102.5),name,REVIEW,name: netlist 'A' vs datasheet 'A1'
 D_BRAKE_FREEWHEEL,2,K,K,BRAKE_POS,0..58.8 (fault 0..96.8),abs_max | tab and centre lead are the common cathode,REVIEW,abs_max: relative limit A1+150 | tab and centre lead are the common cathode: free text
 D_BRAKE_FREEWHEEL,3,A2,A,BRAKE_DRAIN,0..58.8 (fault -1..102.5),name,REVIEW,name: netlist 'A' vs datasheet 'A2'
+D_BTN_LED,1,K,K,BTN_LED,0..5.06 (fault 0..15.75),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148WS (LCSC C2128) sheet not opened; SOD-323, VR 75 V, band = cathode; KiCad D_SOD-323 pad 1 = cathode"
+D_BTN_LED,2,A,A,BTN_LED_A,0..5.06 (fault 0..5.06),table row unsure,REVIEW,"table row unsure: UNSURE: 1N4148WS (LCSC C2128) sheet not opened; SOD-323, VR 75 V, band = cathode; KiCad D_SOD-323 pad 1 = cathode"
 D_CLR,1,K,K,FAULT_N,0..5.06 (fault 0..5.06),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
 D_CLR,2,A,A,LATCH_X,0..15.75 (fault 0..15.75),table row unsure,REVIEW,"table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
 D_FUSE_BRAKE,1,K,K,FLED_BRAKE,0..58.8 (fault 0..96.8),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
@@ -86,8 +88,9 @@ J_LINK_SIG,3,circuit 3,SDA,PDN_PRI_I2C_SDA,0..5.06 (fault 0..5.06),name | abs_ma
 J_LINK_SIG,4,circuit 4,SCL,PDN_PRI_I2C_SCL,0..5.06 (fault 0..5.06),name | abs_max,REVIEW,name: netlist 'SCL' vs datasheet 'circuit 4'
 J_LINK_SIG,5,circuit 5,5V,+5V_LINK,0..5.06 (fault 0..5.06),name | abs_max,REVIEW,name: netlist '5V' vs datasheet 'circuit 5'
 J_LINK_SIG,MP,nail,mount,,,name,REVIEW,name: netlist 'mount' vs datasheet 'nail'
-J_MASTER_PWR,1,circuit 1,GROUND,PWR_GND,0..0 (fault 0..0),name | abs_max,REVIEW,name: netlist 'GROUND' vs datasheet 'circuit 1'
-J_MASTER_PWR,2,circuit 2,PUSH,MASTER_CONTACT,0..15.75 (fault 0..15.75),name | abs_max,REVIEW,name: netlist 'PUSH' vs datasheet 'circuit 2'
+J_MASTER_PWR,1,circuit 1,PUSH,MASTER_CONTACT,0..15.75 (fault 0..15.75),name | abs_max,REVIEW,name: netlist 'PUSH' vs datasheet 'circuit 1'
+J_MASTER_PWR,2,circuit 2,LED,BTN_LED,0..5.06 (fault 0..15.75),name | abs_max,REVIEW,name: netlist 'LED' vs datasheet 'circuit 2'
+J_MASTER_PWR,3,circuit 3,GROUND,PWR_GND,0..0 (fault 0..0),name | abs_max,REVIEW,name: netlist 'GROUND' vs datasheet 'circuit 3'
 J_MASTER_PWR,MP,nail,mount,,,name,REVIEW,name: netlist 'mount' vs datasheet 'nail'
 LED_5V,1,K,K,PWR_GND,0..0 (fault 0..0),abs_max,REVIEW,abs_max: relative limit A+5
 LED_5V,2,A,A,LED_5V_A,0..5.06 (fault 0..5.06),,PASS,
@@ -104,7 +107,7 @@ Q_ARM,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_ARM,3,D,D,CW_SW,0..5.06 (fault 0..5.06),abs_max,PASS,
 Q_CHOP,1,G,G,CHOPPER_GATE,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20
 Q_CHOP,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
-Q_CHOP,3,D,D,BRAKE_DRAIN,0..58.8 (fault -1..102.5),abs_max,REVIEW,abs_max: relative limit S+150
+Q_CHOP,3,D,D,BRAKE_DRAIN,0..58.8 (fault -1..102.5),abs_max,REVIEW,abs_max: relative limit S+100
 Q_DONE_SNS,1,G,G,DONE_G,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 Q_DONE_SNS,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_DONE_SNS,3,D,D,DONE_SNS,0..5.06 (fault 0..5.06),abs_max,PASS,
@@ -114,12 +117,18 @@ Q_HS_1,3,D,D,HS_DRAIN_NODE,30..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: rela
 Q_HS_2,1,G,G,HS_GATE_Q2,0..70.8 (fault 0..100),abs_max | abs_min | must not float,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20
 Q_HS_2,2,S,S,VBUS_MOTOR,0..58.8 (fault 0..96.8),,PASS,
 Q_HS_2,3,D,D,HS_DRAIN_NODE,30..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit S+100
+Q_HS_3,1,G,G,HS_GATE_Q3,0..70.8 (fault 0..100),abs_max | abs_min | must not float,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20
+Q_HS_3,2,S,S,VBUS_MOTOR,0..58.8 (fault 0..96.8),,PASS,
+Q_HS_3,3,D,D,HS_DRAIN_NODE,30..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit S+100
 Q_ID_1,1,G,G,ID_GATE_Q1,30..70.8 (fault 0..100),abs_max | abs_min | must not float,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20
 Q_ID_1,2,S,S,VBAT_RAW,30..58.8 (fault 0..96.8),,PASS,
 Q_ID_1,3,D,D,VBAT_PROT,30..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit S+100
 Q_ID_2,1,G,G,ID_GATE_Q2,30..70.8 (fault 0..100),abs_max | abs_min | must not float,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20
 Q_ID_2,2,S,S,VBAT_RAW,30..58.8 (fault 0..96.8),,PASS,
 Q_ID_2,3,D,D,VBAT_PROT,30..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit S+100
+Q_ID_3,1,G,G,ID_GATE_Q3,30..70.8 (fault 0..100),abs_max | abs_min | must not float,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20
+Q_ID_3,2,S,S,VBAT_RAW,30..58.8 (fault 0..96.8),,PASS,
+Q_ID_3,3,D,D,VBAT_PROT,30..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit S+100
 Q_LED_CHOP,1,G,G,CHOP_DRV_OUT,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 Q_LED_CHOP,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_LED_CHOP,3,D,D,CHOP_LED_SINK,0..5.06 (fault 0..5.06),abs_max,PASS,
@@ -173,8 +182,8 @@ Q_V5_KILL,3,D,D,DONE,0..15.75 (fault 0..15.75),abs_max,PASS,
 Q_V5_OK,1,G,G,+5V_PRI,0..5.06 (fault 0..5.06),abs_max | abs_min | must not float,PASS,
 Q_V5_OK,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_V5_OK,3,D,D,V5_KILL,0..15.75 (fault 0..15.75),abs_max,PASS,
-Q_VCHOP,1,B,B,VCHOP_Z,0..15.75 (fault 0..15.75),abs_min,REVIEW,abs_min: relative limit E-6
-Q_VCHOP,2,C,C,VBUS_MOTOR,0..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit E+300
+Q_VCHOP,1,B,B,VCHOP_Z,0..15.75 (fault 0..15.75),abs_min,REVIEW,abs_min: relative limit E-5
+Q_VCHOP,2,C,C,VBUS_MOTOR,0..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit E+80
 Q_VCHOP,3,E,E,VCHOP,0..15.2 (fault 0..15.75),,PASS,
 R_SHUNT,1,I+,I+,VBAT_PROT,30..58.8 (fault 0..96.8),,PASS,
 R_SHUNT,2,S+,S+,HS_VIN_KELVIN,30..58.8 (fault 0..96.8),Kelvin tap of terminal 1,REVIEW,Kelvin tap of terminal 1: free text
@@ -319,14 +328,6 @@ U_PDN_IO_EXP,13,INT,INT,,,,PASS,
 U_PDN_IO_EXP,14,SCL,SCL,PDN_PRI_I2C_SCL,0..5.06 (fault 0..5.06),abs_max | abs_min | pull-up,PASS,
 U_PDN_IO_EXP,15,SDA,SDA,PDN_PRI_I2C_SDA,0..5.06 (fault 0..5.06),abs_max | abs_min | pull-up,PASS,
 U_PDN_IO_EXP,16,VCC,VCC,+5V_PRI,0..5.06 (fault 0..5.06),abs_max | abs_min,PASS,
-U_PDN_TEMP,1,SDA,SDA,PDN_PRI_I2C_SDA,0..5.06 (fault 0..5.06),abs_max | abs_min | pull-up,PASS,
-U_PDN_TEMP,2,SCL,SCL,PDN_PRI_I2C_SCL,0..5.06 (fault 0..5.06),abs_max | abs_min | pull-up,PASS,
-U_PDN_TEMP,3,ALERT,ALERT,FAULT_N,0..5.06 (fault 0..5.06),pull-up,PASS,
-U_PDN_TEMP,4,GND,GND,PWR_GND,0..0 (fault 0..0),gnd,PASS,
-U_PDN_TEMP,5,A2,A2,PWR_GND,0..0 (fault 0..0),abs_min | must not float,PASS,
-U_PDN_TEMP,6,A1,A1,PWR_GND,0..0 (fault 0..0),abs_max | abs_min | must not float,PASS,
-U_PDN_TEMP,7,A0,A0,PWR_GND,0..0 (fault 0..0),abs_max | abs_min | must not float,PASS,
-U_PDN_TEMP,8,V+,V+,+5V_PRI,0..5.06 (fault 0..5.06),abs_max,PASS,
 U_REF,1,CATHODE,K,REF25,0..2.5 (fault 0..2.5),name,REVIEW,name: netlist 'K' vs datasheet 'CATHODE'
 U_REF,2,ANODE,A,PWR_GND,0..0 (fault 0..0),name | gnd,REVIEW,name: netlist 'A' vs datasheet 'ANODE'
 U_REF,3,*,NC,,,name | leave open,REVIEW,name: netlist 'NC' vs datasheet '*'
