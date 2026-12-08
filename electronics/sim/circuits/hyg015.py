@@ -159,6 +159,27 @@ CDS qds s1 1n
 .ends {name}"""
 
 
+RTHJC = 0.35  # K/W, HYG015N10NS1TA V1.0 p.2 thermal table
+TJMAX = 175.0  # C, same sheet p.1 absolute maximum ratings
+
+
+def zth(t):
+    """Junction-to-case single-pulse thermal impedance (K/W) at pulse length t (s): Fig. 4 read points x RthJC,
+    interpolated on log-log axes; below 10 us it follows sqrt(t) (one-dimensional heating of the die)."""
+    x, y = sheet('fig4')
+    t = np.atleast_1d(np.asarray(t, float))
+    z = np.where(t < x[0], y[0] * np.sqrt(t / x[0]), np.exp(np.interp(np.log(t), np.log(x), np.log(y))))
+    return RTHJC * z if z.size > 1 else RTHJC * float(z[0])
+
+
+def repeated_rise(p, tp, period):
+    """Peak junction rise above the case (K) for rectangular pulses of power p (W) and length tp (s) every period (s):
+    the superposition estimate D*Rth + (1-D)*Zth(T+tp) - Zth(T) + Zth(tp) for a pulse train (the method of onsemi
+    application note AN569/D, "Transient Thermal Resistance - General Data and Its Use")."""
+    d = tp / period
+    return p * (d * RTHJC + (1 - d) * zth(period + tp) - zth(period) + zth(tp))
+
+
 if __name__ == '__main__':
     print(f'Vto fig5 {VTO["fig5"]:.3f} V, fig10 {VTO["fig10"]:.3f} V, Kp {KP:.1f} A/V^2, mtriode {MTRIODE:.3f}, Rd+Rs {REXT*1e3:.3f} mohm; diode N {DIODE_N:.3f} '
           f'Is {DIODE_IS:.3g} Rb {DIODE_RB * 1e3:.3f} mohm Eg {DIODE_EG:.3f}; Cgd ramp {cgd_curve()[2]:.2f} V')

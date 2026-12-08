@@ -36,7 +36,9 @@ def cmd(c):
 # method, never the circuit; robust() records which one each result used. rshunt (1 Gohm from every node to ground)
 # is what Infineon's MOSFET models need to start in ngspice.
 FALLBACKS = ('rshunt=1e9', 'rshunt=1e9 method=gear', 'rshunt=1e9 method=gear reltol=2e-3 abstol=1e-7',
-             'rshunt=1e9 reltol=2e-3 abstol=1e-6 chgtol=1e-12', 'rshunt=1e9 method=gear reltol=5e-3 abstol=1e-6')
+             'rshunt=1e9 reltol=2e-3 abstol=1e-6 chgtol=1e-12', 'rshunt=1e9 method=gear reltol=5e-3 abstol=1e-6',
+             'reltol=2e-3 abstol=1e-6 chgtol=1e-12 gmin=1e-9', 'rshunt=1e9 reltol=2e-3 abstol=1e-6 chgtol=1e-12 gmin=1e-9',
+             'reltol=2e-3 abstol=1e-6 chgtol=1e-12 gmin=1e-9 trtol=1')
 used = []
 
 
