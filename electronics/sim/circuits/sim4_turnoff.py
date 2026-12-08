@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Sim 4: the three parallel main switches (Q_HS_1-3, HYG015N10NS1TA) turning off at the short-circuit trip and at
+E-stop: how the current and the switching energy divide between them, the drain-source peak, and gate ringing.
+
+The TPS48111-Q1 pulls HS_GATE_COMMON to its SRC pin (VBUS_MOTOR) through PD; each transistor's gate hangs on that
+node through its own 22 ohm resistor. Turn-off at the trip and at E-stop is the same event at different currents: the
+trip and INP paths differ only in the delay before PD acts (tSC 1.6 us max, tPD(INP_L) 1 us max), and the current is
+held by inductance during that delay. A hard short, where the current keeps rising during the delay, is covered by
+electronics/pdn/sim.py and is not repeated here.
+
+Circuit (electronics/pdn/netlist.csv): battery (Rb, Lb) -> VBAT_RAW (two SMDJ60CA, hot clamp as sim.py) -> Q_ID_1-3
+on (0.4 mohm) -> VBAT_PROT (C_PROT_BULK, C_PROT_1-4, C_PROT_HF) -> R_SHUNT -> commutation-loop inductance -> the
+three drains; sources (package 0.5 nH plus a per-transistor copper share) on VBUS_MOTOR; D_VBUS_NEG (MBRB30150CT)
+from ground to VBUS_MOTOR; the motor rail beyond the core links (0.35 uH) as a capacitor carrying the load current.
+The loop inductance is the deciding input and is not extracted from the copper: it is swept from 5 to 30 nH, the
+range of the brake loop's estimates (10 nH copper, 27.1 nH routed) on the same board.
+
+Inputs: inputs/sim4-inputs.csv. Results: results/sim4-turnoff.json, plots/sim4-turnoff.png. Run: python sim4_turnoff.py; python sim4_turnoff.py gate (larger gate resistors)
+"""
+import csv
+import itertools
+import json
+from pathlib import Path
+import numpy as np
+import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+import spice
+import hyg015
+import tps48111
+from refs import cite
+
+HERE = Path(__file__).resolve().parent
+T0 = 2e-6  # s, PD command
+
+CASES = {  # threshold (V) and extra source inductance (H) for Q_HS_1, 2, 3
+    'typical': ((hyg015.VTO['fig5'],) * 3, (0.0, 0.0, 0.0)),
+    'spread': ((2.0, 4.0, 4.0), (0.0, 0.5e-9, 2e-9)),
+}
+DIODE = 'D(Is=2e-6 N=1.3 Rs=6m Cjo={cjo} Vj=0.5 M=0.5)'  # both halves of the MBRB30150CT
+
+INPUTS = [
+    ('VB', 58.8, 'V', cite('SIMPY', 'line 69, highest pack voltage'), 'our-limit', 'high'),
+    ('Rb / Lb', '15 mohm / 1.5 uH', '', cite('SIMPY', 'line 125, lowest resistance and highest inductance (most stored '
+     'energy)'), 'our-estimate', 'low'),
+    ('TVS clamp', '81.1 V + 0.745/2 ohm', '', cite('SIMPY', 'line 99, two SMDJ60CA, hot') + '; ' + cite('NETLIST',
+     'parts.csv D_TVS_IN_1: 96.8 V at 31 A'), 'datasheet', 'medium'),
+    ('C_PROT_BULK', '176 uF, 30 mohm, 15 nH', '', cite('NETLIST', 'C_PROT_BULK 220 uF -20 %') + '; 15 nH lead '
+     'inductance is ours (sim.py line 185)', 'our-estimate', 'medium'),
+    ('C_PROT_1-4', '9.4 uF, 2 mohm, 0.5 nH', '', cite('NETLIST', '4 x 4.7 uF 1210, half left at 60 V') + '; ESR and '
+     'ESL ours', 'our-estimate', 'medium'),
+    ('R_SHUNT', 0.2e-3, 'ohm', cite('NETLIST'), 'datasheet', 'high'),
+    ('Commutation loop L', '5; 15; 30', 'nH', 'Ours: bounded by ' + cite('BRAKE', '10 nH copper and 27.1 nH routed '
+     'estimates for the brake loop, which also passes a D2PAK diode'), 'our-estimate', 'low; deciding'),
+    ('Source L per transistor', 'package 0.5 nH + 0 / 0.5 / 2 nH copper', 'H', 'Package: ' + cite('IFXLIB',
+     'IPT015N10N5_L1 LS 0.5 nH, same TOLL package') + '. Copper share ours: Q_x_3 sits 11.25 mm from Q_x_1 '
+     '(' + cite('DEC', 'P51') + ')', 'our-estimate', 'low'),
+    ('Threshold', 'typical 3.21 V (model); spread 2.0 / 4.0 / 4.0 V', 'V', cite('HYG', 'p.2 VGS(th) 2 min, 4 max'),
+     'datasheet', 'high'),
+    ('R_HS_G1-3', 22.0, 'ohm', cite('NETLIST'), 'datasheet', 'high'),
+    ('R(PD), I(PD)', '0.69 typ, 1.34 max ohm; 4 A', '', cite('TPS4811', 'section 6.5 GATE DRIVER OUTPUTS'),
+     'datasheet', 'high'),
+    ('V(BST-SRC)', 12.0, 'V', cite('TPS4811', 'section 6.5 test condition; charge pump off at 11.6-13 V'), 'datasheet',
+     'high'),
+    ('Trip current', '177; 242', 'A', 'tps48111.py from ' + cite('TPS4811', 'eq. 11 and I(ISCP) 13.7-17.6 uA') +
+     ' with R_HS_ISCP 2.2 k and 1 % parts', 'datasheet', 'high'),
+    ('Bench E-stop current', 20.0, 'A', 'Ours: a current the bench can make with the battery and a 3 ohm load, '
+     'for the ring-frequency measurement in BRINGUP-pdn.md', 'our-estimate', 'high'),
+    ('E-stop current', 60.0, 'A', cite('DEC', 'P51, 60 A rail budget'), 'our-estimate', 'medium'),
+    ('D_VBUS_NEG capacitance', '400; 1600', 'pF at 4 V', cite('MBRB_KEC', 'p.1, 800 pF typical at 4 V, 1 MHz') +
+     '; the fitted maker gives none (' + cite('MBRB_BC') + '); swept x0.5 and x2', 'datasheet', 'low'),
+    ('D_VBUS_NEG forward', '0.93 V max at 15 A per half', 'V', cite('MBRB_BC', 'p.2 VFM'), 'datasheet', 'medium'),
+    ('Core links', 0.35e-6, 'H', 'Ours: ' + 'electronics/layout/pdn/report-4.md line 365 (D86), per link',
+     'our-estimate', 'low; not deciding over 10 us'),
+    ('C_RAIL', 0.87e-3, 'F', cite('RIPPLE', 'BOARD_NOMINAL 1.084 mF, -20 %'), 'our-estimate', 'medium'),
+    ('HYG015 ratings', 'VDSS 100 V, EAS 718 mJ, Tj 175 C, SOA 610 A for 10 us at 60 V', '', cite('HYG', 'p.1-2 and '
+     'p.4 Fig. 3'), 'datasheet', 'high'),
+]
+
+
+def run(i_load, lloop, case, rpd, cjo=1.2e-9, vb=58.8, rb=0.015, lb=1.5e-6, t_end=60e-6, rg=22.0):
+    if case == 'ipt015':  # Infineon's own model for the same class of part, typical threshold (cross-check)
+        vto, lsx = (3.0,) * 3, (0.0, 0.0, 0.0)
+        subs = f'.include {spice.lib("OptiMOS5_100V_Spice.lib")}'
+        fets = '\n'.join(f'VD{n} dn d{n} 0\nX{n} d{n} g{n} s{n} IPT015N10N5_L1\nLS{n} s{n} src 1e-12\nRG{n} gate g{n} {rg}'
+                         for n in (1, 2, 3))
+    else:
+        vto, lsx = CASES[case]
+        subs = '\n'.join(hyg015.subckt(f'Q{n}', 'fig5', vto=v) for n, v in zip((1, 2, 3), vto))
+        fets = '\n'.join(f'VD{n} dn d{n} 0\nX{n} d{n} g{n} s{n} Q{n}\nLS{n} s{n} src {l + 1e-12}\nRG{n} gate g{n} {rg}'
+                         for n, l in zip((1, 2, 3), lsx))
+    vprot = vb - i_load * (rb + 0.4e-3)
+    net = f"""sim4
+{subs}
+{tps48111.gate_stage(rpd=rpd)}
+VB pack 0 {vb}
+RB pack b1 {rb}
+LB b1 raw {lb}
+CRAW raw 0 100n
+BTV raw 0 I={{V(raw) > 81.1 ? (V(raw) - 81.1) / 0.3725 : 0}}
+RID raw prot 0.4m
+CPB prot cpb 176u
+RPB cpb lpb 30m
+LPB lpb 0 15n
+CPC prot cpc 9.4u
+RPC cpc lpc 2m
+LPC lpc 0 0.5n
+CHF prot 0 100n
+RSH prot sh 0.2m
+LLP sh dn {lloop}
+{fets}
+VCMD cmd 0 PWL(0 1 {T0} 1 {T0 + 10e-9} 0)
+XDRV cmd gate src TPS48111_GATE
+DNEG 0 src DNEG
+.model DNEG {DIODE.format(cjo=cjo)}
+CTVS src 0 1n
+LOUT src rail 0.35u
+RLOUT src rail 100
+CR rail 0 0.87m
+IL rail 0 {i_load}
+.tran 0.2n {t_end} 0 0.5n
+.end"""
+    r = spice.robust(net, ['time', 'v(dn)', 'v(src)', 'v(prot)', 'v(gate)'] + [f'v(d{n})' for n in (1, 2, 3)]
+                     + [f'v(s{n})' for n in (1, 2, 3)] + [f'v(g{n})' for n in (1, 2, 3)] + [f'i(vd{n})' for n in (1, 2, 3)])
+    t = r['time']
+    vds = np.array([r[f'v(d{n})'] - r[f'v(s{n})'] for n in (1, 2, 3)])
+    vgs = np.array([r[f'v(g{n})'] - r[f'v(s{n})'] for n in (1, 2, 3)])
+    ids = np.array([r[f'i(vd{n})'] for n in (1, 2, 3)])
+    w = (t > T0) & (t < T0 + 8e-6)
+    e = [float(np.trapezoid(np.where(w, vds[n] * ids[n], 0), t)) for n in range(3)]
+    # gate ringing: after a transistor's gate first falls below its threshold, how far it comes back up
+    bounce = []
+    for n in range(3):
+        k = np.where(w & (vgs[n] < vto[n]))[0]
+        bounce.append(float(vgs[n][k[0]:].max() - vto[n]) if len(k) else float('nan'))
+    pre = t < T0
+    # ring frequency of the drain node after the peak
+    vd = r['v(dn)']; k = np.argmax(np.where(w, vd, -1e9))
+    ring = spice.ring_frequency(t, vd, k) / 1e6
+    return dict(ring_MHz=ring, rg=rg, i_load=i_load, loop_nH=lloop * 1e9, case=case, rpd=rpd, cjo_nF=cjo * 1e9,
+                share_before_A=[float(ids[n][pre][-1]) for n in range(3)], peak_id_A=[float(ids[n][w].max()) for n in range(3)],
+                e_fet_mJ=[x * 1e3 for x in e], peak_vds_V=float(vds[:, w].max()), peak_drain_node_V=float(r['v(dn)'][w].max()),
+                min_vbus_V=float(r['v(src)'][w].min()), peak_vprot_V=float(r['v(prot)'].max()), vprot0_V=vprot,
+                gate_bounce_above_vth_V=bounce, solver=spice.used[-1],
+                wave=dict(t=t, vds=vds, vgs=vgs, ids=ids, prot=r['v(prot)']))
+
+
+def bound(i_load, lloop, rpd, vprot, kp, vth):
+    """Hand estimate from datasheet charges, independent of the SPICE run. Per transistor Id = I/3; plateau
+    Vpl = Vth + sqrt(2 Id / Kp) (square law); plateau gate current Ig = Vpl / (22 + 1.3 + 3 R(PD)) (three gates share
+    PD); voltage rise t_v = Qgd / Ig (Qgd 50 nC, p.2); current fall t_i = Cgs (Vpl - Vth) / Ig_mean with Cgs = 12 nF
+    (Qgs 60 nC at the 5 V plateau). Peak drain-source = VBAT_PROT + 1 V (D_VBUS_NEG) + L I / t_i. Energy per
+    transistor = (I/3) (VBAT_PROT + 1 V) (t_v + t_i) / 2 with equal sharing, three times that when the
+    lowest-threshold transistor takes the whole current before the voltage rises.
+    The sheet gives two transfer slopes: Kp 50 A/V^2 from Fig. 10 (5 V plateau at 100 A) with the 3 V typical
+    threshold, and Kp 206 A/V^2 from the Fig. 5 output curves (hyg015.py). The steeper one gives the faster fall."""
+    vpl = vth + np.sqrt(2 * i_load / 3 / kp)
+    ig = vpl / (23.3 + 3 * rpd)
+    tv = 50e-9 / ig
+    ti = 12e-9 * (vpl - vth) / (ig * (vpl + vth) / 2 / vpl)
+    v = vprot + 1.0
+    return dict(kp=kp, vpl_V=vpl, t_v_ns=tv * 1e9, t_i_ns=ti * 1e9, peak_vds_V=v + lloop * i_load / ti,
+                e_fet_mJ=i_load / 3 * v * (tv + ti) / 2 * 1e3, e_one_takes_all_mJ=i_load * v * (tv + ti) / 2 * 1e3)
+
+
+def gate_resistor():
+    """The cheapest change if the loop proves long: larger R_HS_G1-3 (same 0603/0805 footprint, Basic parts). Typical
+    thresholds, 242 A and 177 A, loops 15 and 30 nH, 22 / 33 / 47 ohm. Writes results/sim4-gate-resistor.json."""
+    out = []
+    for i, l, rg in itertools.product((177.0, 242.0), (15e-9, 30e-9), (22.0, 33.0, 47.0)):
+        r = run(i, l, 'typical', 1.34, t_end=12e-6, rg=rg); r.pop('wave'); out.append(r)
+        print(f"{i:5.0f} A loop {l * 1e9:4.0f} nH R_HS_G {rg:4.0f}: peak Vds {r['peak_vds_V']:6.1f} V, E "
+              f"{max(r['e_fet_mJ']):.2f} mJ per transistor", flush=True)
+    (HERE / 'results' / 'sim4-gate-resistor.json').write_text(json.dumps(out, indent=1) + '\n')
+
+
+def main():
+    with open(HERE / 'inputs' / 'sim4-inputs.csv', 'w', newline='') as f:
+        w = csv.writer(f); w.writerow(['name', 'value', 'unit', 'source', 'kind', 'confidence']); w.writerows(INPUTS)
+    res = []
+    grid = [(20.0, l, 'typical', 1.34, 1.2e-9) for l in (5e-9, 15e-9, 30e-9)]  # bench E-stop (BRINGUP-pdn.md)
+    grid += list(itertools.product((60.0, 177.0, 242.0), (5e-9, 15e-9, 30e-9), ('typical', 'spread'), (1.34,), (1.2e-9,)))
+    grid += [(242.0, 15e-9, 'ipt015', 1.34, 1.2e-9), (242.0, 30e-9, 'spread', 0.69, 1.2e-9), (242.0, 30e-9, 'spread', 1.34, 0.6e-9), (242.0, 30e-9, 'spread', 1.34, 4.8e-9)]
+    for i, l, c, rpd, cjo in grid:
+        r = run(i, l, c, rpd, cjo)
+        b = bound(i, l, rpd, r['vprot0_V'], 50.0, 3.0); b2 = bound(i, l, rpd, r['vprot0_V'], hyg015.KP, hyg015.VTO['fig5'])
+        r['bound'] = b; r['bound_fig5_slope'] = b2
+        e = max(r['e_fet_mJ']); tw = (b['t_v_ns'] + b['t_i_ns']) * 1e-9
+        r['rise_busiest_K'] = e * 1e-3 / tw * hyg015.zth(tw)
+        # The model has no avalanche breakdown. Where the peak passes 100 V (BVDSS minimum, p.2) a real part clamps
+        # there; the loop energy it then absorbs, all in one transistor, is 1/2 L I^2 BV / (BV - V):
+        v = r['vprot0_V'] + 1.0
+        r['avalanche_mJ_at_100V'] = 0.5 * l * i ** 2 * 100 / (100 - v) * 1e3 if r['peak_vds_V'] > 100 else 0.0
+        res.append(r)
+        print(f"{i:5.0f} A loop {l * 1e9:4.0f} nH {c:8s} R(PD) {rpd:4.2f} Cj0 {cjo * 1e9:.1f} nF: share "
+              f"{[round(x) for x in r['share_before_A']]} A, E {[round(x, 3) for x in r['e_fet_mJ']]} mJ "
+              f"(bound {b['e_fet_mJ']:.2f} shared, {b['e_one_takes_all_mJ']:.2f} one), peak Vds {r['peak_vds_V']:6.1f} V (hand "
+              f"{b['peak_vds_V']:6.1f} Fig. 10 slope, {b2['peak_vds_V']:6.1f} Fig. 5 slope), drain node "
+              f"{r['peak_drain_node_V']:6.1f}, VBUS min {r['min_vbus_V']:5.1f}, VBAT_PROT peak {r['peak_vprot_V']:5.1f}, "
+              f"ring {r['ring_MHz']:.0f} MHz, gate bounce {[round(x, 2) for x in r['gate_bounce_above_vth_V']]} V, dTj {r['rise_busiest_K']:.1f} K; "
+              f"{r['solver']}", flush=True)
+    fig, ax = plt.subplots(1, 3, figsize=(16, 4.4))
+    pick = [r for r in res if r['i_load'] == 242 and r['case'] == 'spread' and r['rpd'] == 1.34 and r['cjo_nF'] == 1.2]
+    for r in pick:
+        w = r['wave']; tt = (w['t'] - T0) * 1e9
+        for n, ls in zip(range(3), ('-', '--', ':')):
+            ax[0].plot(tt, w['ids'][n], ls, label=f"Q_HS_{n + 1}, loop {r['loop_nH']:.0f} nH" if r['loop_nH'] in (5, 30) else None)
+        ax[1].plot(tt, w['vds'][0], label=f"loop {r['loop_nH']:.0f} nH")
+        ax[2].plot(tt, w['vgs'][0], label=f"Q_HS_1, loop {r['loop_nH']:.0f} nH")
+    ax[0].set(xlim=(-50, 1500), xlabel='ns after the PD command', ylabel='drain current (A)',
+              title='242 A trip, thresholds 2.0 / 4.0 / 4.0 V'); ax[0].legend(fontsize=7)
+    ax[1].axhline(100, color='k', lw=0.6); ax[1].set(xlim=(-50, 1500), xlabel='ns', ylabel='Q_HS_1 VDS at the die (V)',
+                                                       title='Drain-source voltage (VDSS 100 V)'); ax[1].legend(fontsize=7)
+    ax[2].set(xlim=(-50, 1500), xlabel='ns', ylabel='VGS (V)', title='Gate of the 2.0 V transistor'); ax[2].legend(fontsize=7)
+    fig.tight_layout(); fig.savefig(HERE / 'plots' / 'sim4-turnoff.png', dpi=110)
+    for r in res:
+        r.pop('wave')
+    (HERE / 'results' / 'sim4-turnoff.json').write_text(json.dumps(res, indent=1) + '\n')
+
+
+if __name__ == '__main__':
+    import sys
+    gate_resistor() if 'gate' in sys.argv[1:] else main()

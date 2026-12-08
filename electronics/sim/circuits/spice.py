@@ -92,3 +92,18 @@ def log():
 
 def lib(name):
     return str(VENDOR / name)
+
+
+def ring_frequency(t, v, k, span=0.3e-6):
+    """Frequency (Hz) of the ringing that follows the peak at index k: zero crossings of v about its settled value
+    (median over the following 0.3-1 us) within `span` after the peak. NaN when fewer than three crossings occur,
+    i.e. the ring is damped within a cycle."""
+    t = np.asarray(t); v = np.asarray(v)
+    base = np.median(v[(t > t[k] + span) & (t < t[k] + 1e-6)])
+    w = (t >= t[k]) & (t <= t[k] + span)
+    s = np.sign(v[w] - base); tt = t[w]
+    c = np.where(np.diff(s) != 0)[0]
+    if len(c) < 3:
+        return float('nan')
+    tc = tt[c]
+    return float((len(tc) - 1) / (2 * (tc[-1] - tc[0])))
