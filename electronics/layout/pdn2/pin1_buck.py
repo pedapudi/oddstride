@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
 """Pin-1 marks for U_BUCK (LM5146, VQFN-20 RGY) on silk and fab; rerunnable.
 
-Pin 1 is EN/UVLO (TI LM5146 datasheet, pin functions; pdn2/netlist.csv), the north-west
-corner pin of the west row in this footprint. The footprint itself carries only a body
-rectangle on F.Fab and a courtyard. As for the MPQ4242B dots (layout/pdn2/superseded/
-finish_pdn2.py), the marks are board graphics, so the footprint stays equal to its library:
-- F.SilkS: filled dot, radius 0.20 mm, outside the package corner beyond pad 1:
-  0.60 mm west and 0.45 mm north of the pad-1 centre. That keeps 0.24 mm to the pad-1
-  mask opening (mask expansion 0) and 0.31 mm to the BUCK_RT via.
+Pin 1 is EN/UVLO (TI LM5146 datasheet, pin functions; pdn2/netlist.csv), the west pin of the
+north short side in TI's RGY land pattern (pins 1 and 20 north, 2-9 west, 10/11 south, 12-19 east).
+The footprint itself carries only a body rectangle on F.Fab and a courtyard. As for the MPQ4242B dots
+(layout/pdn2/superseded/finish_pdn2.py), the marks are board graphics, so the footprint stays equal
+to its library:
+- F.SilkS: filled dot, radius 0.20 mm, at the package's north-west corner, outside the body:
+  1.35 mm west and 0.35 mm north of the pad-1 centre. That keeps 0.43 mm to pad 2, 1.0 mm to
+  pad 1 and 0.16 mm to the BUCK_RT via (tented).
 - F.Fab: a 0.5 mm chamfer line across the pin-1 corner of the body outline.
 
-usage: pin1_buck.py [--dry]
+usage: pin1_buck.py [--dry] [board.kicad_pcb]
 """
 import sys
 from pathlib import Path
 import pcbnew as pcb
 
 E = Path(__file__).resolve().parents[2]
-PCB = E / 'tools/out/pdn2/pdn2.kicad_pcb'
+PCB = next((Path(a) for a in sys.argv[1:] if a.endswith('.kicad_pcb')), E / 'tools/out/pdn2/pdn2.kicad_pcb')
 mm, nm = pcb.ToMM, pcb.FromMM
-DOT = (-0.60, -0.45, 0.20)      # dx, dy from pad 1, radius
+DOT = (-1.35, -0.35, 0.20)      # dx, dy from pad 1, radius
 CHAMFER = 0.5
 
 
