@@ -4,6 +4,90 @@ D81 replaces the isolated supply with a 100 V synchronous buck, an independent h
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
 
+## Buck loss model and the output short (2026-12-07, P46)
+
+The owner asked whether a larger inductor should be used. A Neon review (its file is outside the repository) recommends keeping the 6.8 µH MTP2915-6R8MC at 239.8 kHz, and its section 4 lists errors in our own models. Each was checked here against the datasheets; the evidence and numbers below are ours. No part, value or copper changed.
+
+| Item | Before | After |
+|---|---|---|
+| Buck switch on-resistance | 6 V maximum, 10.2 mΩ | 10 V maximum, 7.0 mΩ (× 1.7 hot). The low side is driven from VCC (11.15 V or more), the high side from the bootstrap (VCC less the 0.9 V boot diode). The 6 V figure dated from the LP2951 bias |
+| Body-diode recovery | Scaled to the peak current | Scaled to the valley current, where the high side turns on into the low side's diode. Double-pulse testing must still check the linear scaling |
+| Core loss | 0.65 W allowance × ripple / 11.46 A | The same allowance, scaled as ferrite: (f / 110 kHz)^1.4 × (ripple / 11.46 A)^2.6. Linear in ripple matched the frequency trend at a fixed input but not the input trend at a fixed clock. ±0.05 W at 239.8 kHz |
+| VCC lower bound | One disconnect MOSFET, 11.9 mΩ | The pair with its copper (57/43 % share): 0.113 V at 12.5 A. 11.11 V -> 11.15 V |
+| Output short | 52.56 µV·s pulse, 28.99 A against the 31.2 A hot 20 % point | Cycle-by-cycle model, 47.6 A at 42 V and 57.7 A at 58.8 V, against 205 A (below) |
+| Welded high-side switch | Inductance held at 80 % of nominal | The collapsing L(I): 15.90 V at 80 V and 16.17 V at 96.8 V (was 15.06 and 15.20) against 17 V |
+
+**Losses** (12.5 A, slow-switching corner, 115 °C winding; input damping not included):
+
+| | 42 V | 58.8 V |
+|---|---|---|
+| Q_BUCK_HS | 2.80 -> 2.32 W | 3.98 -> 3.43 W |
+| Q_BUCK_LS | 2.06 -> 1.44 W | 2.29 -> 1.60 W |
+| L_BUCK | 0.73 -> 0.68 W | 0.76 -> 0.77 W |
+| Total, buck and disconnect | 7.44 -> 6.30 W | 8.99 -> 7.76 W |
+| Board heat at 150 W, with input damping, eFuses and copper | 9.8 -> 8.7 W | 11.6 -> 10.4 W |
+
+**High-side junction** (`layout/pdn2/heatsink/`, rerun; 40 / 50.3 °C bay):
+
+| Case | Before | After |
+|---|---|---|
+| SK 630 kit, 150 W, 58.8 V | 114.4 / 124.7 °C | 104.7 / **115.0 °C** |
+| SK 630 kit, 150 W, 42 V | 96.2 / 106.5 °C | 87.5 / 97.8 °C |
+| Bare Tinfox, 42 V, still air | 104.9 / 114.0 °C | 95.0 / **104.2 °C** |
+| Bare Tinfox, 42 V, belly flow 0.5 m/s | 96.2 / 105.8 °C | 87.0 / 96.6 °C |
+| Bare Tinfox, 58.8 V (not reached on its 42 V packs), still air / belly flow, 50.3 °C | 137.4 / 127.8 °C | 125.4 / 116.5 °C |
+| Old 1.9 K/W mounted model, 150 W, 58.8 V (`copper/1-05-model-mounted.json`) | 116.5 / 126.8 °C | 106.5 / 116.8 °C |
+
+On the SK 630 the 125 °C target (P38; the device maximum is 150 °C) now has 10 K to spare at the ceiling, and the agile biped bare keeps 11 K in still air (it sat on the limit). The TMP1075 full-load reading at the ceiling falls from 85.5 to 82.8 °C, so the 92 °C THIGH margin grows from 5.5 to 8.2 K; at the trip the high-side junction is about 138 °C (143 °C before). The heavy robots still need the kit.
+
+**Output short.** A hard short on the raw rail, worked from the LM5146-Q1 datasheet (SNVSB32B) and our compensation network:
+
+- **Pulse width.** The LM5146 is voltage mode with line feedforward: the ramp rises by VIN/15 per period from 0.3 V, so a pulse carries 15 × (V_COMP − 0.3) / fsw volt-seconds, whatever VIN does during it.
+- **COMP.** The short pulls FB down through the feed-forward pair, and the error amplifier drives COMP up into 1 nF and 1.2 kΩ with 220 nF. Its output current is published only as "5 V at 1 mA". At 1 mA, COMP rises about 0.4 V within a few microseconds and then 4.5 mV/µs. At a few milliamps it reaches the duty-cycle clamp within the first pulse. The clamp is therefore the bound.
+- **Duty-cycle clamp.** CLAMP sits 0.2 + VIN/75 V above COMP (typical; no limits published). A pulse after the short therefore carries at most the full-load pulse plus that offset: 106 µV·s at 42 V and 121 µV·s at 58.8 V at the low clock. The reviewer's 104.5 and 119.5 µV·s omit the full-load drop. CLAMP then folds down with each further limit event, towards 10 % duty. No fold rate is published, so none is credited.
+- **Valley limit.** While the low-side current is above the threshold, the next pulse is skipped, so every pulse starts at or below the 17.6 A maximum valley. In a short the current decays only through the low side, the shunt and the winding. Each cycle therefore trips the comparator, and the hiccup comes after 128 cycles (0.57 ms at the low clock), followed by 8192 cycles off (36.6 ms) and a soft start.
+- **Minimum off time and maximum duty.** At 42–58.8 V the clamp duty is 0.46–0.57, far from both.
+- **Inductance.** Up to its 20 % point the model uses the MTP2915-6R8MC's own data: the 25 °C curve on page 5 (flat to 24 A, 9.5 % down at 30 A) and the table's 40 A. Past the point it uses the family's 15 and 22 µH curves: same body, winding and DCR, with L × Isat 240–270 µV·s across the range, so one core with different gaps. Those curves fall to 19–22 % of their inductance at 1.33 times their point, then to 1.5–3.5 µH. The model takes a straight fall to 1.5 µH at 1.33 times the point. Gapped ferrite collapses; it does not roll off gradually.
+- **Hot derating.** The current axis is scaled by 0.78 for a 100 °C core. MnZn power ferrites keep 0.76–0.82 of their saturation flux from 25 to 100 °C (TDK N87, N97, PC40, PC95; Ferroxcube 3C90, 3C95), and a gapped core saturates at a fixed flux. The maker does not name the material, and 40 A is typical, so read the hot point as 28–34 A. Confidence is moderate.
+- **Tolerance corners.** −20 % inductance at the typical point. +20 % inductance with its point 1/1.2 lower, because the narrower gap reaches the same flux sooner. The worse corner is taken.
+
+Results:
+
+- The worst pulse starts at the maximum valley with the unfolded clamp. It peaks at **47.6 A at 42 V and 57.7 A at 58.8 V**, with three pulses before the hiccup.
+- The first pulse from the full-load valley peaks at 29.6 and 32.6 A.
+- If the collapse completes at 1.2 times the point and leaves 1.0 µH, the peaks are 59.9 and 75.0 A. A larger gap sharpens the collapse, so this is plausible.
+- On the 25 °C curve the peaks are 38.9 and 42.4 A.
+
+**What fails, against 57.7 A** (inductance falling is not itself a failure):
+
+- **LM5146 ILIM.** While the low side conducts, the shunt pulls the pin negative: 100 µA × 680 Ω − I × 5 mΩ. The pin's −1 V absolute minimum is reached at **205 A** over the tolerances. This is the lowest limit.
+- **BSC070N10NS5.** Both switches are rated 320 A pulsed for the drain and the body diode. Conduction is deep in the on-resistance region of the SOA. The turn-off at under 60 A lasts a few ns, against a 1 µs SOA line above 150 A even at 100 V.
+- **Shunt (HoYLR2512, 3 W).** Its short-time overload rating is 5 × rated power for 5 s, which is 55 A for 5 s or 75 J. The short puts a few mJ into it before the hiccup.
+- **Input ceramics.** With the polymer behind its damper, they supply under 0.1 mC per pulse. The input dips by about 10 V for about 2 µs. No rating is approached.
+- **LM5146 SW.** In the 14 ns dead time after turn-off at the peak, SW sits about −1.3 V below PGND, inside the −5 V 20 ns rating.
+
+Verdict: the peak stays well under every physical rating, with nearly four times headroom to the lowest. The check now reads "Output short at 42 V and 58.8 V … under the current that takes LM5146 ILIM to its −1 V absolute minimum". It replaces "First pulse into an output short, 52.56 µV·s … under the 31.2 A hot 20 % drop point".
+
+Where 52.56 µV·s came from: the motor-core surge runs before `C_PROT_DAMP`. It described a held-width pulse during an input surge with the output regulated, not an output short. With line feedforward, a surge does not lengthen a pulse's volt-seconds.
+
+**Unchanged checks.** The D1a (58.8 V) and 80 V regulated-width checks keep the hot 20 % point (26.14 and 26.78 A against 31.2 A). Their stated basis changes: below the point the inductor is on its published curve, so in an overload held at the valley limit the ripple and limit calculations hold. The point is not where anything fails. P45's text calling the roll-off gradual is corrected in place.
+
+**Reviewer's claims, as checked:**
+
+- Confirmed: 6 V on-resistance (1); diode recovery at the peak (2); a stale and mislabelled 52.56 µV·s (4), with the clamp bound recomputed with the full-load drop; the gradual roll-off and the held inductance in `limited_peak()` (5); the single MOSFET in the VCC bound (6).
+- Qualified: core loss (6). Linear in ripple is right for ferrite in frequency, but not with input voltage at a fixed clock. The Steinmetz form is adopted. It is unrelated to the reviewer's powder-core point, since no powder core is fitted.
+- Not used: the re-simulated 47.76 µV·s surge figure. The surge model no longer sets the check.
+- Not applicable to main: the second low-side MOSFET (3). Main has one low side.
+- Not taken: the reviewer's junction figures, which are for a two-low-side board. Ours are from the reruns above.
+
+**New open items:**
+
+- Measure L(I) hot through the collapse, to about 60 A.
+- Scope a hard short at 58.8 V (the clamp offset is typical only).
+- The welded-switch model takes a stiff source and a 1.5 µH collapsed inductance, and the current runs to hundreds of amps. At 1.0 µH the 96.8 V case reads 16.76 V, still under 17 V. The feed impedance it leaves out limits the current first.
+
+**Checks.** `verify.py` passes with 24 open items (22 before). `sim.py` passes. Reruns, all on board sha256 `502156e7…`: `heatsink/thermal.py`, `sk630.py` (now also 42 V), `bare.py` (now also 58.8 V), and `copper_weight.py spec pdn2` and `run pdn2 1-05-model`. The drilling template is unchanged.
+
 ## Current limit, stop divider and the 12 V budget (2026-12-07, P45)
 
 Owner (2026-12-07), on the two review items the previous change kept: "Merged precision resistor and current limit resistor: reassess. are you overengineering? accept the PDN2 power budget." The evidence below is ours. `layout/pdn2/relax.py` applies the part changes (values and part numbers only, on the same 0603 lands; no copper moved). Replaced sources are in `superseded/before-relax/`, the replaced board and outputs in `tools/out/pdn2/superseded/before-relax/`.
