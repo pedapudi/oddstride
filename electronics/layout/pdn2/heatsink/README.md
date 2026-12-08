@@ -25,13 +25,17 @@ Owner, 2026-12-07: "i'm also assuming the heatsink is not needed for tinfox or a
 heavy load robots".
 
 **Answer.** The physics agrees. Without the Jetson, the bare board stays inside every limit at Tinfox's worst load,
-with 11 K of junction margin even in still air at the 50.3 °C ceiling. The agile biped is also fine with any bay
-airflow at PDN2, but at the logic outlet's full bound in still air at the ceiling it reaches the limits exactly. The
-heavy robots exceed the limits bare in every case, so they need the heatsink. The full 150 W case is 68 K over.
+with 21 K of junction margin even in still air at the 50.3 °C ceiling. The agile biped keeps 11 K at the logic
+outlet's full bound in still air at the ceiling. The heavy robots exceed the limits bare in every case, so they need
+the heatsink. The full 150 W case is 50 K over.
+
+The numbers are on the loss model as corrected on 2026-12-07 (P46 in `electronics/pdn2/DECISIONS.md`: both buck
+switches at their 10 V on-resistance, diode recovery at the valley current). Before that correction Tinfox read
+114.0 °C and the agile biped 125.3 °C in still air at the ceiling.
 
 **Each robot's worst 12 V load.** Every robot runs from two M18 FORGE packs in series, 30–42 V (`../../../ROBOTS.md`,
 `BATTERIES.md`). The board heat is highest at 42 V, because switching loss grows with input voltage faster than
-conduction loss falls, so 42 V is shown (the 30 V results are in `bare.json`, 8–12 K cooler).
+conduction loss falls, so 42 V is shown (the 30 V results are in `bare.json`, 11–12 K cooler).
 
 - **Logic board:** 6.02 A at 11.4 V (logic `CHANGES.md` 12 V budget). This covers the Orange Pi's 5 V 3 A port, both
   15 W camera ports, ARGB, the modules and the radios on USB, all at their peaks.
@@ -59,19 +63,23 @@ board faces to bay air. The face coefficients are derived, not set:
 | 42 V, bare board | Tinfox | Agile biped (outlet bound) | Heavy robots | 150 W rating (58.8 V) |
 |---|---:|---:|---:|---:|
 | 12 V load | 7.34 A, 88 W | 8.64 A, 104 W | 12.54 A, 151 W | 12.5 A, 150 W |
-| Heat on the board | 4.7 W | 5.8 W | 9.9 W | 11.6 W |
-| High-side junction, still air, 40 / 50.3 °C | 104.9 / **114.0** | 116.4 / **125.3** | 156.0 / 164.3 | 185.0 / 193.0 |
-| High-side junction, belly flow 0.5 m/s, 40 / 50.3 °C | 96.2 / **105.8** | 106.6 / **116.0** | 143.2 / 152.1 | 171.1 / 179.7 |
-| High-side junction, 25 mm fan on the buck, else still air, 40 / 50.3 °C | 100.2 / 109.6 | 111.0 / 120.2 | 148.6 / 157.2 | 176.7 / 185.0 |
-| Board surface, still air / belly flow, 50.3 °C | 111.3 / 103.1 | 122.2 / 112.9 | 159.8 / 147.6 | 186.7 / 173.4 |
-| Inductor winding, still air / belly flow, 50.3 °C | 105.1 / 96.9 | 115.1 / 105.8 | 152.4 / 140.2 | 167.4 / 154.2 |
-| TMP1075 land, still air / belly flow, 50.3 °C | 81.9 / 74.1 | 87.8 / 79.0 | 108.0 / 96.5 | 118.3 / 105.8 |
-| Verdict | passes all limits | passes with bay flow; on the limits in still air at the ceiling | fails | fails |
+| Heat on the board | 4.1 W | 5.1 W | 8.7 W | 10.4 W |
+| High-side junction, still air, 40 / 50.3 °C | 95.0 / **104.2** | 105.1 / **114.1** | 139.5 / 148.0 | 167.2 / 175.4 |
+| High-side junction, belly flow 0.5 m/s, 40 / 50.3 °C | 87.0 / **96.6** | 96.0 / **105.5** | 127.5 / 136.6 | 154.1 / 162.9 |
+| High-side junction, 25 mm fan on the buck, else still air, 40 / 50.3 °C | 90.8 / 100.2 | 100.2 / 109.5 | 132.8 / 141.6 | 159.6 / 168.1 |
+| Board surface, still air / belly flow, 50.3 °C | 102.0 / 94.4 | 111.6 / 103.0 | 144.3 / 132.9 | 170.0 / 157.5 |
+| Inductor winding, still air / belly flow, 50.3 °C | 97.7 / 90.3 | 106.6 / 98.1 | 138.9 / 127.5 | 155.0 / 142.7 |
+| TMP1075 land, still air / belly flow, 50.3 °C | 78.2 / 71.0 | 83.5 / 75.4 | 101.9 / 91.1 | 112.0 / 100.1 |
+| Verdict | passes all limits | passes all limits | fails | fails |
+
+`bare.json` also carries each robot at 58.8 V, the D1a input envelope. Tinfox's two M18 packs never reach it (42 V
+at most); there its high-side junction would read 125.4 °C in still air and 116.5 °C with the belly flow at the
+ceiling.
 
 Limits: high-side junction 125 °C target (P38) and 150 °C device maximum; board surface 130 °C; winding 115 °C.
 
 **A 25 mm fan on the buck instead** (owner, 2026-12-07: "would a small 25mm fan for the PDN board to encourage
-airflow be easier?"). The answer is no: it gains 4–8 K, which is less than the belly fan's general bay flow already
+airflow be easier?"). The answer is no: it gains 4–7 K, which is less than the belly fan's general bay flow already
 gives, and it cannot replace the heatsink on the heavy robots.
 
 - **Fan modelled:** Orion OD2510-12MB02A, 25 × 25 × 10 mm, 12 V. Its distributor listing gives 2.2 CFM (1.04 L/s)
@@ -87,9 +95,9 @@ gives, and it cannot replace the heatsink on the heavy robots.
   passes about 0.05 W at a 60 K rise, against the MOSFET's 1.7–4.0 W.
 - **Why the gain is small:** the board spreads the switch heat over its whole 128 cm² of faces before the air takes
   it. Cooling 6.6 cm² of one face moves the junction by only a few kelvin. The belly fan's 0.5 m/s over both whole
-  faces does more (105.8 against 109.6 °C for Tinfox at the ceiling).
-- **High-side junction at 50.3 °C:** Tinfox 109.6 °C (114.0 without the fan); agile biped 120.2 °C (125.3);
-  heavy robot at 150 W 185.0 °C (193.0), still far over.
+  faces does more (96.6 against 100.2 °C for Tinfox at the ceiling).
+- **High-side junction at 50.3 °C:** Tinfox 100.2 °C (104.2 without the fan); agile biped 109.5 °C (114.1);
+  heavy robot at 150 W 168.1 °C (175.4), still far over.
 - **Mounting:** it needs a printed bracket clamped to the board. PDN2 has no spare holes, so the bracket would share
   H_MOUNT_4 or H_THERM_1, or grip the board edge.
 - **Connector:** PDN2 has had no fan header since 12-06. The fan would run from the spare place on the logic board's
@@ -98,16 +106,16 @@ gives, and it cannot replace the heatsink on the heavy robots.
   sleeve and ball bearings at about 30,000–50,000 h L10, usually at 25–40 °C, so less at the 50 °C ceiling. Their
   small blades also clog with dust sooner than a 60 or 120 mm fan.
 
-**TMP1075 shed.** The 92 °C trip does not act for Tinfox or the agile biped, whose land peaks at 82 and 88 °C. It
+**TMP1075 shed.** The 92 °C trip does not act for Tinfox or the agile biped, whose land peaks at 78 and 84 °C. It
 would act for the heavy robots, but it only opens 12V EXT (the Jetson and lidar outlet) and leaves the logic outlet on.
 By then the junction is already over 150 °C in still air, so it is not a substitute for the heatsink.
 
 **Confidence.** The board model is the one the PDN2 notes rate at about ±15 % on rises. The face coefficients are
 about ±30 %: natural convection in a confined bay, radiation that assumes the board sees surfaces at bay air
-temperature, and the 0.5 m/s guess. Tinfox's worst case keeps 11 K of a 64 K rise (17 %) in still air, and 19 K
-(34 %) with the belly fan running. Still air is the case where the belly fan has failed. The agile biped's still-air
-case has no margin, but it assumes four 5 W fans with every one off. Any body that runs a fan gives it the
-flow-case margin. Measure the high-side case temperature and the TMP1075 reading on the first Tinfox build at a
+temperature, and the 0.5 m/s guess. Tinfox's worst case keeps 21 K of a 54 K rise (39 %) in still air, and 28 K
+(61 %) with the belly fan running. Still air is the case where the belly fan has failed. The agile biped keeps 11 K
+of a 64 K rise (17 %) in still air, which assumes four 5 W fans with every one off; any body that runs a fan gives
+it 19 K. Measure the high-side case temperature and the TMP1075 reading on the first Tinfox build at a
 known load.
 
 **What follows.** Tinfox and the agile biped mount PDN2 bare; the heatsink kit is for the robots that carry the
@@ -115,6 +123,10 @@ Jetson (section 6; Tinfox's bare mount is section 7). A heavy robot without its 
 and its body is designed for the full load.
 
 ## 1. What the heatsink and fan achieve (machined part, superseded)
+
+The numbers in this section are as first recorded, on the loss model before its 2026-12-07 correction.
+`thermal.json` now holds the rerun on the corrected losses: at 150 W and 58.8 V the high-side junction is
+100.2 / 110.5 °C at 40 / 50.3 °C on this sink, and 106.5 / 116.8 °C on the old 1.9 K/W budget.
 
 **Answer.** A one-piece 6061 straight-fin heatsink over the whole board back (100.5 × 64.3 × 19 mm, 163 g), with
 the NF-A6x25 PWM blowing along its fins through a short printed adapter, measures **1.50 K/W** from the contact
@@ -316,23 +328,30 @@ also the lower-area, conservative case under forced air. Treat it as about ±1 f
 rerun `sk630.py`.
 
 **Thermal result** (`sk630.py` → `sk630.json`; same method as `sink.py` and the same board model as `bare.py`;
-board sha256 `502156e7…`; 150 W at 58.8 V; pad 0.8 mm compressed on the flat base):
+board sha256 `502156e7…`; 150 W; pad 0.8 mm compressed on the flat base). Losses are the corrected model of
+2026-12-07 ([pdn2 CHANGES](../../../pdn2/CHANGES.md#buck-loss-model-and-the-output-short-2026-12-07-p46)): both buck
+switches at their 10 V on-resistance, diode recovery at the valley current. The values before that correction are
+in brackets.
 
-| Case | Sink R (K/W) | HS junction, 40 / 50.3 °C | Board peak at 50.3 °C | Winding at 50.3 °C | TMP1075 at 50.3 °C |
+| 150 W at 58.8 V | Sink R (K/W) | HS junction, 40 / 50.3 °C | Board peak at 50.3 °C | Winding at 50.3 °C | TMP1075 at 50.3 °C |
 |---|---:|---|---:|---:|---:|
-| SK 630, 8 fins × 1.8 (carried) | 2.05 | 114.4 / **124.7** | 118.4 | 107.3 | 84.5 |
-| SK 630, 13 fins × 1.2 (optimistic bound) | 1.37 | 108.6 / 118.9 | 112.6 | 101.7 | 79.8 |
-| Machined part, same code and losses | 1.50 | 110.5 / 120.8 | 114.5 | 103.4 | 81.1 |
+| SK 630, 8 fins × 1.8 (carried) | 2.05 | 104.7 / **115.0** (114.4 / 124.7) | 109.5 | 102.2 | 81.9 |
+| SK 630, 13 fins × 1.2 (optimistic bound) | 1.37 | 99.5 / 109.8 (108.6 / 118.9) | 104.4 | 97.1 | 77.7 |
+| Machined part, same code and losses | 1.49 | 101.1 / 111.4 (110.5 / 120.8) | 106.0 | 98.6 | 78.9 |
+
+At 42 V and 150 W the carried SK 630 gives 87.5 / 97.8 °C (96.2 / 106.5 before), the board 94.1 °C, the winding
+92.7 °C and the TMP1075 76.0 °C at the ceiling. The board heat at 58.8 V is 10.4 W (11.6 W before).
 
 - At 8 fins the fan moves 1.69 L/s at 3.4 m/s between the fins (h 32 W/m²K, fin efficiency 0.99, 9 Pa). With a
   fan 20 % weak, R is 2.09 K/W.
-- The machined part's recorded 119.9 °C becomes 120.8 °C on today's losses. `buck_analysis` now splits the
-  disconnect heat between Q_OVP_FWD and Q_OVP_FWD_2 by measured share, and the old `thermal.py` divided it by 4.
+- `buck_analysis` splits the disconnect heat between Q_OVP_FWD and Q_OVP_FWD_2 by measured share; the old
+  `thermal.py` divided it by 4. Section 1 keeps the machined part's numbers as first recorded.
 - **Verdict.** On the carried geometry the SK 630 meets the 125 °C target at 150 W in the 50.3 °C ceiling with
-  0.3 K to spare. Every other limit has margin: the 150 °C maximum, the 130 °C surface, the 115 °C winding and the
-  92 °C shed. A 9-fin or finer profile gives more margin. If the measured profile turns out to have fewer or thicker
-  fins than assumed, the fix is a stronger 60 × 25 fan in the same shroud, not a different sink. Rerun first;
-  that decision follows from the measured fins.
+  10 K to spare (0.3 K before the loss correction). Every other limit has margin: the 150 °C maximum, the 130 °C
+  surface, the 115 °C winding and the 92 °C shed. A 9-fin or finer profile gives more margin. If the measured
+  profile turns out to have fewer or thicker fins than assumed, rerun `sk630.py` with them. The junction moves
+  about 7.6 K per K/W of sink resistance (the 8- and 13-fin rows), so a sink up to about 3.3 K/W would still hold
+  125 °C.
 
 **Alignment.** The extrusion's 59.69 mm width runs across the board's 64 mm height. Its 100 mm length runs along
 the board. It overhangs the board's lower edge by 0.5 mm, so it spans board y 4.81–64.5. That covers all four
@@ -431,9 +450,9 @@ need a printed hanger. It would add the pad, the taps and the drilling for no th
 bare board on standoffs and the carrier.** The SK 630 stays for the robots that carry the Jetson.
 
 **Booster fan (FAN 2's PDN2 fan): not needed.** At Tinfox's worst load the high-side junction is:
-- 114.0 °C in still air at the 50.3 °C ceiling;
-- 105.8 °C with the belly fan's bay flow;
-- 102.6 °C with a 60 mm fan along both faces.
+- 104.2 °C in still air at the 50.3 °C ceiling (114.0 before the 2026-12-07 loss correction);
+- 96.6 °C with the belly fan's bay flow;
+- 93.9 °C with a 60 mm fan along both faces.
 
 The target is 125 °C, so the fan buys about 3 K that Tinfox does not need. Removing it saves:
 - the NF-A6x25 and its lead;

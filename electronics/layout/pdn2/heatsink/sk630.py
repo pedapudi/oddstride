@@ -105,20 +105,25 @@ def natural_check(s=None):
     return dict(h=h, R_conv_K_W=1 / g_conv, R_with_black_radiation_K_W=1 / (g_conv + g_rad), maker_K_W=5.6)
 
 
-def board(R, R_machined, R_13):
-    """Board model at 150 W, 58.8 V: pad straight on the flat base (no raised face), R from the sink."""
+_SOLVED = None
+
+
+def board(R, R_machined, R_13, vin=58.8):
+    """Board model at 150 W and `vin`: pad straight on the flat base (no raised face), R from the sink."""
     import bare
     import d84_thermal
     from replace_150w import CONTACTS
     from buck_analysis import losses
     from ramped_input import input_heat
+    global _SOLVED
     bare.SCRATCH = Path(os.environ.get('BARE_SCRATCH', '/tmp'))
-    b, spec, copper, sha = bare.solve_board()
+    _SOLVED = _SOLVED or bare.solve_board()      # the copper solve does not depend on the case
+    b, spec, copper, sha = _SOLVED
     tgp = lambda t: .41*.0254**2 - .001016*.90/5 + t*1e-3/10     # TGP 10000ULM at thickness t mm, its contact term
     margin_amps = next(p['amps'] for x in spec['dc'] if x['net'] == 'BUCK_RAW' for p in x['paths'])
     k = 12.5 / (7.69 + 55 / 11.53)
     logic, ext = 7.69 * k, 55 / 11.53 * k
-    parts = losses(12.5, 58.8, slow_miller=True, winding_c=115) | input_heat(58.8, 12.5)
+    parts = losses(12.5, vin, slow_miller=True, winding_c=115) | input_heat(vin, 12.5)
     parts.update(U_LOGIC_EFUSE=logic**2 * .0045, U_USBC_EFUSE=ext**2 * .0045, C_RAW_2=.1)
     q = copper * (12.5 / margin_amps)**2
     out = dict(board_sha256=sha)
@@ -153,11 +158,12 @@ def main():
                             for n, t in ((7, 2.0), (8, 1.8), (9, 1.6), (10, 1.5), (11, 1.4), (13, 1.2))},
                fin_centres_board_y=fin_centres())
     machined = json.loads((HERE / 'thermal.json').read_text())['sink']['R_K_W']
-    res['board_150W_58.8V'] = board(res['sink']['R_sink_K_W'], machined,
-                                    res['sensitivity']['13 fins x 1.2 mm']['R_sink_K_W'])
+    for vin in (58.8, 42.):
+        res[f'board_150W_{vin:g}V'] = board(res['sink']['R_sink_K_W'], machined,
+                                            res['sensitivity']['13 fins x 1.2 mm']['R_sink_K_W'], vin)
     (HERE / 'sk630.json').write_text(json.dumps(res, indent=1, default=float) + '\n')
-    print(json.dumps({k: v for k, v in res.items() if k != 'board_150W_58.8V'}, indent=1, default=float))
-    for n, c in res['board_150W_58.8V'].items():
+    print(json.dumps({k: v for k, v in res.items() if not k.startswith('board_150W')}, indent=1, default=float))
+    for n, c in ((f'{v} {n}', c) for v in ('board_150W_58.8V', 'board_150W_42V') for n, c in res[v].items()):
         if isinstance(c, dict):
             for a, x in c.items():
                 j = x['fet_junctions_c']

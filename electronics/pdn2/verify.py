@@ -142,7 +142,7 @@ from buck_loop import phase_margins
 flag('Mixed raw bank matches the temperature-corner model',
      P['C_RAW_1']['lcsc']=='C443153' and
      all(P[f'C_RAW_{n}']['lcsc']=='C54915544' for n in (2,3)) and 'C_RAW_4' not in P)
-from buck_analysis import C_RAW_MIN, fault_peak, RATED_A
+from buck_analysis import C_RAW_MIN, fault_peak, RATED_A, L_RESIDUAL
 ck('D81: raw bank capacitance at initial minimum tolerance matches the fault model (uF)',1e6*.8*sum(C(f'C_RAW_{n}') for n in (1,2,3)),1e6*C_RAW_MIN-.01,1e6*C_RAW_MIN+.01)
 # Overvoltage trip: LM2903B channel 1 compares the divided raw rail with the stop threshold (2.5 V LM4040A on the
 # R_STOP_REF/R_STOP_GND divider). Corners: reference 0.7 %, comparator offset 5 mV, and each resistor by its kind:
@@ -169,7 +169,10 @@ _pk = RATED_A+12*(1-12/80)/(2*switch_hz*_lf)
 # logic/switch_ratings.csv). It was labelled an 18 V operating maximum until 2026-12-07.
 for _v in (80., 96.8):
     ck(f'D81: {_v:g} V welded high-side switch: protected-rail peak below 17 V, the logic-board RT6243 recommended maximum input (V; 20 V absolute; disconnect {DISCONNECT_S*1e6:.1f} us estimate)',
-       fault_peak(_v, math.sqrt(_pk**2+2*C_RAW_MIN*(_v-12)*(ov_max-12)/_lf), ov_max, DISCONNECT_S), None, 17.)
+       fault_peak(_v, _pk, ov_max, DISCONNECT_S), None, 17.)
+openitem(f'D81: the welded-switch peaks above take a stiff source and the collapsed inductor ({1e6*L_RESIDUAL:.1f} uH past 1.33 times the drop point): '
+         f'the inductor reaches several hundred amps. At 1.0 uH the 96.8 V case reads {fault_peak(96.8, _pk, ov_max, DISCONNECT_S, residual=1e-6, collapse_end=1.2):.2f} V; '
+         'the feed impedance (link, fuse, damped input bank), which the model leaves out, limits the current first. The RT6243 absolute maximum is 20 V')
 # No check on LM5146 VCC in this fault (removed 2026-12-07; it held the OV trip under 13.40 V and the LM2903B divider
 # at 0.1 %). With the high-side switch welded, Q_BUCK_HS has already failed shorted: the buck stage is dead and the
 # board needs repair whatever happens to its controller. 96.8 V is the core-clamp surge level, so the case is a
@@ -224,25 +227,51 @@ valley_max=(R('R_BUCK_ILIM')*(1+ilim_tolerance)*110e-6-ilim_trip_min)/(R('R_BUCK
 def regulated_on_volt_seconds(vin):
     return reg_max*(1-reg_max/vin)/(FSW_LO_RATIO*switch_hz)
 
-# Peaks on the hot curve: the MTP2915's one published point (20 % drop at 40 A, 25 C, typical) with the current axis
-# scaled by 0.78 for a 100 C core, an estimate (gapped MnZn ferrite saturation flux, 25 to 100 C).
-# Limit (2026-12-07, was 10 % under the point): the hot point itself, 31.2 A. What fails physically is hard
-# saturation, where the inductance collapses and the current runs away within the pulse. In this gapped ferrite the
-# inductance rolls off gradually past the 20 % point, so hard saturation lies beyond 31.2 A, at a current the maker
-# does not publish. Up to the point the inductance is known to stay at 80 % or more of nominal. The peaks are
-# already computed with every corner at once (-20 % inductance, the hot curve, the highest ILIM current and resistor,
-# the lowest shunt and comparator offset, the low clock), so no margin is added on top. How sure: the 40 A point is
-# typical, not a minimum, and 0.78 is our estimate; measuring L(I) hot (open item below) settles both.
-ck(f'D1a: inductor peak at 58.8 V with regulated pulse width, hot curve, under its {L_SATURATION_HOT_A:.1f} A hot 20 % drop point (A, estimate)',
+# Overload at the regulated pulse width (buck_analysis.limited_peak: the MTP2915's own curve to its typical 20 % drop
+# at 40 A and 25 C, the current axis scaled by 0.78 for a 100 C core, an estimate; both inductance tolerance corners;
+# the highest ILIM current and resistor, the lowest shunt and comparator offset, the low clock). The limit is the hot
+# drop point: below it the inductor is on its published curve, so in an overload held at the valley limit the
+# ripple and the limit calculations above hold. It is not where anything fails. Past the point gapped ferrite
+# collapses (the family's 15 and 22 uH curves fall to about 20 % within a third more current); the output short below
+# runs into that region and is judged at what fails physically.
+ck(f'D1a: inductor peak at 58.8 V with regulated pulse width, hot curve, under its {L_SATURATION_HOT_A:.1f} A hot 20 % drop point, where the published curve ends (A, estimate)',
    limited_peak(valley_max,regulated_on_volt_seconds(58.8)),None,L_SATURATION_HOT_A)
 ck('D81: inductor peak with the steady-duty 80 V screening assumption, hot curve, under the hot 20 % drop point (A)',
    limited_peak(valley_max,regulated_on_volt_seconds(80)),None,L_SATURATION_HOT_A)
-from buck_analysis import FIRST_PULSE_VS
-_fp=limited_peak(valley_max,FIRST_PULSE_VS)
-ck(f'First pulse into an output short, {FIRST_PULSE_VS*1e6:.2f} uVs at the low clock corner, peak on the hot curve, under the {L_SATURATION_HOT_A:.1f} A hot 20 % drop point (A)',
-   _fp,None,L_SATURATION_HOT_A)
-print(f'   first-pulse peak {_fp:.1f} A hot ({limited_peak(valley_max,FIRST_PULSE_VS,hot=False):.1f} A on the 25 C curve, 40 A point); maximum valley {valley_max:.1f} A')
-openitem(f'MTP2915-6R8MC: only a typical 25 C point is published (20 % drop at 40 A); the hot point {L_SATURATION_HOT_A:.1f} A is an estimate (0.78 x 40 A). Measure L(I) on the first parts with the core at 100 C; the first-pulse peak is {_fp:.1f} A on the estimated hot curve')
+# Hard output short (raw rail at 0 V; buck_analysis.output_short, LM5146 behaviour noted there). Each pulse starts at
+# or below the valley limit and lasts at most to the duty-cycle clamp, 0.2 + VIN/75 V above the full-load COMP
+# (typical; the clamp's later fold is not credited), so the bound is the maximum valley plus a clamp-length pulse, at
+# the low clock, on the hot L(I) that collapses past the drop point. The hiccup ends it after 128 cycles. This
+# replaces the 52.56 uVs "first pulse" (2026-12-07), which came from the motor-core surge runs before C_PROT_DAMP and
+# described a pulse of held width during an input surge, not an output short; with line feedforward an input surge
+# leaves the volt-seconds per pulse unchanged.
+# What fails, lowest first (2026-12-07):
+# - LM5146 ILIM: the shunt drives it negative while the low side conducts (100 uA x R_BUCK_ILIM - I x R_BUCK_CS);
+#   its absolute minimum is -1 V (Table 7.1), reached at the current below.
+# - BSC070N10NS5, both switches: 320 A pulsed drain and body-diode current (Tables 2 and 7); the conduction is deep
+#   in the on-resistance region of the SOA, and the turn-off at under 60 A and 58.8 V lasts a few ns, against a 1 us
+#   SOA line above 150 A even at 100 V (Diagram 3).
+# - R_BUCK_CS (HoYLR2512, 3 W): short-time overload 5 x rated power for 5 s (55 A for 5 s, 75 J); the short puts a
+#   few mJ into it before the hiccup.
+# - Input ceramics: with the polymer behind its 0.44 ohm damper they supply the pulse's charge (under 0.1 mC); the
+#   input dips by about 10 V for about 2 us and recovers through the damper. No current rating applies at this
+#   length, and nothing approaches their 100 V rating.
+# - LM5146 SW: in the 14 ns dead time after turn-off at the peak, -(body diode + I x shunt), about -1.3 V, inside the
+#   -5 V 20 ns rating.
+# The inductor's collapse itself is not damage: it adds amps, and its few mJ go into the winding.
+from buck_analysis import output_short, full_load_dvin
+ilim_pin_a=(1+90e-6*R('R_BUCK_ILIM')*(1-ilim_tolerance))/(R('R_BUCK_CS')*(1+shunt_tolerance))
+_f_lo=FSW_LO_RATIO*switch_hz
+for _v in (42.,58.8):
+    _sc=output_short(_v,valley_max,full_load_dvin(reg_max),_f_lo)
+    ck(f'Output short at {_v:g} V: highest inductor peak over the cycles to hiccup (every pulse from the {valley_max:.1f} A maximum valley at the unfolded duty clamp, low clock, hot collapsing L(I)), under the current that takes LM5146 ILIM to its -1 V absolute minimum (A; BSC070N10NS5 pulsed 320 A)',
+       _sc[0],None,ilim_pin_a)
+    _first=output_short(_v,valley_max,full_load_dvin(reg_max),_f_lo,start=RATED_A-reg_max*(1-reg_max/_v)/(2*_f_lo*L_TYP*(1-L_TOL)),hiccup_cycles=0)[0]
+    _sens=output_short(_v,valley_max,full_load_dvin(reg_max),_f_lo,residual=1e-6,collapse_end=1.2)[0]
+    print(f'   {_v:g} V: {_sc[1]} pulses before the hiccup; first pulse from the full-load valley {_first:.1f} A; '
+          f'with the collapse complete at 1.2 times the point and 1.0 uH left {_sens:.1f} A; 25 C curve {limited_peak(valley_max,(full_load_dvin(reg_max)+15*(.2+_v/75))/_f_lo,hot=False):.1f} A')
+openitem(f'MTP2915-6R8MC: only a typical 25 C point is published (20 % drop at 40 A) and the 6.8 uH curve stops at 30 A; the hot point {L_SATURATION_HOT_A:.1f} A is an estimate (0.78 x 40 A) and the collapse past it is taken from the 15 and 22 uH curves. Measure L(I) on the first parts with the core at 100 C, through the collapse to about 60 A')
+openitem('LM5146 duty-cycle clamp: the 0.2 + VIN/75 V offset is typical only and its fold rate is not published; scope the inductor current into a hard output short at 58.8 V on the first board')
 pp_max = 12*(1-12/58.8)/(L_TYP*(1-L_TOL)*.9*switch_hz*FSW_LO_RATIO)
 # Credit only the two polymers. Use 150% of their initial 100 kHz ESR.
 raw_ripple_peak = pp_max/2*(.045/2 + 1/(8*FSW_LO_RATIO*switch_hz*2*220e-6*.8))
@@ -254,10 +283,12 @@ from buck_loop import load_release
 _rel = load_release(R, C, IBR)
 ck(f'D84: regulation, ripple and a full-load release ({_rel:.3f} V) below the lowest OV trip (V)',reg_max+raw_ripple_peak+_rel,None,ov_min)
 # LM5146 VCC = protected rail less the B5819W drop. Protected rail: regulation and ripple less full rated load
-# through the hot disconnect MOSFET (7.0 mOhm x 1.7). B5819W drop at the few-mA to 20 mA VCC current: 0.45 V at
+# through the hot disconnect pair to the eFuse inputs (buck_analysis.disconnect_drop: each path one MOSFET at
+# 7.0 mOhm x 1.7 with its copper, at the solved 57/43 % share). B5819W drop at the few-mA to 20 mA VCC current: 0.45 V at
 # -40 C, 0.10 V hot and lightly loaded (estimates from the 1 A curves; no low-current maximum is published).
 # LM5146 8.3.3: external bias 8-13 V recommended (14 V absolute maximum on VCC and BST-SW).
-bias_low = reg_min - raw_ripple_peak - IBR*.0119 - .45
+from buck_analysis import disconnect_drop
+bias_low = reg_min - raw_ripple_peak - disconnect_drop(IBR) - .45
 bias_high = reg_max + raw_ripple_peak - .10
 ck('Bay LM5146 external VCC lower bound (V)',bias_low,max(8.,GATE_BIAS_V))
 ck('Bay LM5146 external VCC upper bound (V)',bias_high,None,13.)
@@ -528,15 +559,15 @@ flag('D84: comparator threshold divider is the 5.1k Basic 1 % over the 28k 0.1 %
 # Mounted thermal model (layout/copper_weight.py: d84_thermal plate model, replace_150w contact windows, 1.9 K/W plate to
 # bay air; about +-15 % on rises), 1 oz outer / 0.5 oz inner copper, two disconnect MOSFETs (PDN2 review, 2026-12-07):
 # at 58.8 V, 12.5 A and the D92 50.3 C bay ceiling the TMP1075 land and the high-side junction read the values below
-# (layout/pdn2/copper/1-05-review-mounted.json; one disconnect MOSFET: 86.8 and 128.4 C). The compact board runs
-# near-isothermal away from the plate contacts.
+# (layout/pdn2/copper/1-05-model-mounted.json, on the losses corrected on 2026-12-07, P46; 85.5 and 126.8 C before,
+# in 1-05-review-mounted.json). The compact board runs near-isothermal away from the plate contacts.
 BAY_CEILING = 50.3
-TMP_FULL_LOAD_CEILING = 85.5
-HS_FULL_LOAD_CEILING = 126.8
+TMP_FULL_LOAD_CEILING = 82.8
+HS_FULL_LOAD_CEILING = 116.8
 # TMP1075 limits (PDN2 review, 2026-12-07). The power-up default (THIGH 80 C, TLOW 75 C) only acts until the
 # supervisor's STARTING writes; the board is then at bay temperature, no warmer than the ceiling, because the buck
 # has not yet run. Firmware writes THIGH 92 C and TLOW 87 C: the full-load reading with the model's +15 % on its rise
-# (90.8 C) stays under THIGH less the sensor's 1 C, so the stage does not shed 12V EXT in rated operation. The one case
+# (87.7 C; 90.8 C before the 2026-12-07 loss correction) stays under THIGH less the sensor's 1 C, so the stage does not shed 12V EXT in rated operation. The one case
 # outside this is a warm restart of
 # +3V3_TELEM alone (the sensor resets to 80 C while the board is hot): 12V EXT then stays off until the rewrite, which
 # sheds load and is accepted.
