@@ -145,11 +145,15 @@ flag('Mixed raw bank matches the temperature-corner model',
 from buck_analysis import C_RAW_MIN, fault_peak, RATED_A
 ck('D81: raw bank capacitance at initial minimum tolerance matches the fault model (uF)',1e6*.8*sum(C(f'C_RAW_{n}') for n in (1,2,3)),1e6*C_RAW_MIN-.01,1e6*C_RAW_MIN+.01)
 # Overvoltage trip: LM2903B channel 1 compares the divided raw rail with the stop threshold (2.5 V LM4040A on the
-# 0.1 % divider). Corners: reference 0.7 %, divider 0.1 % plus 25 ppm/K to 100 C plus 0.2 % life, comparator offset
-# 5 mV, R_OVP_OV_T Basic 1 % plus 100 ppm/K, R_OVP_OV_B 0.1 % thin film.
+# R_STOP_REF/R_STOP_GND divider). Corners: reference 0.7 %, comparator offset 5 mV, and each resistor by its kind:
+# 0.1 % thin film (R_STOP_GND) 0.1 % plus 25 ppm/K to 100 C plus 0.2 % life; 1 % Basic thick film (R_STOP_REF,
+# R_OVP_OV_T, R_OVP_OV_B since 2026-12-07) 1 % plus 100 ppm/K to 100 C plus the UNI-ROYAL 1 % load-life change.
 _pt=.001+25e-6*75+.002
-_th=[2.5*a*R('R_STOP_GND')*g/(R('R_STOP_REF')*b+R('R_STOP_GND')*g)+o for a in (.993,1.007) for b in (1-_pt,1+_pt) for g in (1-_pt,1+_pt) for o in (-.005,.005)]
-_rat=[1+R('R_OVP_OV_T')*t/(R('R_OVP_OV_B')*b) for t in (.9825,1.0175) for b in (1-_pt,1+_pt)]
+_pk1=.01+100e-6*75+.01
+def _tol(ref): return _pt if '0.1%' in P[ref]['value'] else _pk1
+_sr,_sg,_ot,_ob=(_tol(r) for r in ('R_STOP_REF','R_STOP_GND','R_OVP_OV_T','R_OVP_OV_B'))
+_th=[2.5*a*R('R_STOP_GND')*g/(R('R_STOP_REF')*b+R('R_STOP_GND')*g)+o for a in (.993,1.007) for b in (1-_sr,1+_sr) for g in (1-_sg,1+_sg) for o in (-.005,.005)]
+_rat=[1+R('R_OVP_OV_T')*t/(R('R_OVP_OV_B')*b) for t in (1-_ot,1+_ot) for b in (1-_ob,1+_ob)]
 ov_min, ov_max = min(_th)*min(_rat), max(_th)*max(_rat)
 print(f'   overvoltage trip {ov_min:.2f} .. {ov_max:.2f} V, nominal {2.5*R("R_STOP_GND")/(R("R_STOP_REF")+R("R_STOP_GND"))*(1+R("R_OVP_OV_T")/R("R_OVP_OV_B")):.2f}')
 ck('LM2903B: the reference input stays inside the common-mode range at the lowest 4.15 V supply (V; VCC - 2)',max(_th),None,4.15-2)
@@ -160,13 +164,17 @@ from power_sequence import soft_start as _ss
 DISCONNECT_S = cutoff_time(R, C)
 _lf = L_TYP*(1-L_TOL)*(1-.2)
 _pk = RATED_A+12*(1-12/80)/(2*switch_hz*_lf)
+# This is the check that protects the loads (the logic board, the Jetson and 12V EXT), the reason the disconnect
+# exists. 17 V is the logic-board RT6243's recommended maximum input (Richtek DS6243A/B: 4.5-17 V, 20 V absolute;
+# logic/switch_ratings.csv). It was labelled an 18 V operating maximum until 2026-12-07.
 for _v in (80., 96.8):
-    ck(f'D81: {_v:g} V welded high-side switch: protected-rail peak below 17 V, 1 V under the logic-board RT6243 18 V operating maximum (V; disconnect {DISCONNECT_S*1e6:.1f} us estimate)',
+    ck(f'D81: {_v:g} V welded high-side switch: protected-rail peak below 17 V, the logic-board RT6243 recommended maximum input (V; 20 V absolute; disconnect {DISCONNECT_S*1e6:.1f} us estimate)',
        fault_peak(_v, math.sqrt(_pk**2+2*C_RAW_MIN*(_v-12)*(ov_max-12)/_lf), ov_max, DISCONNECT_S), None, 17.)
-_vcc_fault = fault_peak(96.8, math.sqrt(_pk**2+2*C_RAW_MIN*(96.8-12)*(ov_max-12)/_lf), ov_max, DISCONNECT_S)-.10
-ck('D81: 96.8 V welded high-side switch: LM5146 VCC and BST-SW below the 14 V absolute maximum (V; protected-rail peak less 0.10 V diode, estimate)',
-   _vcc_fault,None,14.)
-openitem(f'D81: LM5146 VCC reaches about {_vcc_fault:.2f} V in the 96.8 V welded-switch fault, an estimate (disconnect time and diode drop not measured) against the 14 V absolute maximum; measure the protected-rail overshoot on the first board')
+# No check on LM5146 VCC in this fault (removed 2026-12-07; it held the OV trip under 13.40 V and the LM2903B divider
+# at 0.1 %). With the high-side switch welded, Q_BUCK_HS has already failed shorted: the buck stage is dead and the
+# board needs repair whatever happens to its controller. 96.8 V is the core-clamp surge level, so the case is a
+# welded switch and a clamp-level surge at once. VCC is fed from the protected rail through D_GATE_BIAS, so damage
+# to the controller cannot feed back onto the loads.
 openitem('D81: the 96.8 V core-clamp figure leaves 3 % under the 100 V ratings of the LM5146, both buck MOSFETs, the disconnect MOSFET, the TPS48111 VS pin and the raw clamp diode; the motor-core SPICE model gives 82.3 V at plug-in (21 %). Measure the auxiliary-feed peak on the core')
 for temperature,states in phase_margins(R,C).items():
     condition = f'{temperature} C' if isinstance(temperature,int) else temperature
@@ -222,11 +230,16 @@ ck(f'First pulse into an output short, {FIRST_PULSE_VS*1e6:.2f} uVs at the low c
    _fp,None,L_SATURATION_HOT_A)
 print(f'   first-pulse peak {_fp:.1f} A hot ({limited_peak(valley_max,FIRST_PULSE_VS,hot=False):.1f} A on the 25 C curve, 40 A point); maximum valley {valley_max:.1f} A')
 openitem(f'MTP2915-6R8MC: only a typical 25 C point is published (20 % drop at 40 A); the hot point {L_SATURATION_HOT_A:.1f} A is an estimate (0.78 x 40 A). Measure L(I) on the first parts with the core at 100 C; the first-pulse peak is {_fp:.1f} A on the estimated hot curve')
-ck('D81: minimum OV threshold above modeled regulation and ripple (V)',ov_min,12.35)
 pp_max = 12*(1-12/58.8)/(L_TYP*(1-L_TOL)*.9*switch_hz*FSW_LO_RATIO)
 # Credit only the two polymers. Use 150% of their initial 100 kHz ESR.
 raw_ripple_peak = pp_max/2*(.045/2 + 1/(8*FSW_LO_RATIO*switch_hz*2*220e-6*.8))
-ck('D84: buck feedback and raw rail ripple below OV trip (V)',reg_max+raw_ripple_peak,None,ov_min)
+# No nuisance trip: the lowest OV trip sits above the highest normal raw-rail excursion, the regulation maximum plus
+# switching ripple plus the rise when the full 12.5 A load is released at once (buck_loop.load_release: the
+# protected-rail cans left on 2026-12-07, and the raw rail is what the comparator divides). A trip opens the
+# disconnect and drops both outlets.
+from buck_loop import load_release
+_rel = load_release(R, C, IBR)
+ck(f'D84: regulation, ripple and a full-load release ({_rel:.3f} V) below the lowest OV trip (V)',reg_max+raw_ripple_peak+_rel,None,ov_min)
 # LM5146 VCC = protected rail less the B5819W drop. Protected rail: regulation and ripple less full rated load
 # through the hot disconnect MOSFET (7.0 mOhm x 1.7). B5819W drop at the few-mA to 20 mA VCC current: 0.45 V at
 # -40 C, 0.10 V hot and lightly loaded (estimates from the 1 A curves; no low-current maximum is published).
@@ -236,7 +249,6 @@ bias_high = reg_max + raw_ripple_peak - .10
 ck('Bay LM5146 external VCC lower bound (V)',bias_low,max(8.,GATE_BIAS_V))
 ck('Bay LM5146 external VCC upper bound (V)',bias_high,None,13.)
 flag('Bay gate-drive loss uses the highest bias',GATE_BIAS_MAX_V>=bias_high)
-ck('D81: maximum OV threshold (V)',ov_max,None,13.40)
 
 # TPS25982 (TPS259827O) limit: 1460/R + 0.11 A (datasheet table 6.5 rows). Tolerance at 220 Ohm interpolated in 1/R
 # between the 182 and 300 Ohm rows over -40 to 125 C: -11.7 % / +12.5 %; the resistor adds 1 % and 100 ppm/K to 100 C.
@@ -494,8 +506,8 @@ flag('D84: brake shed and comparator thermal shed are gone',
 # keeps its checks.
 flag('D84: thermistor second stage gone',
      not {'RT_BUCK','R_THERM_GND','R_STOP_IN','R_STOP_HYS','R_STOP_PU','Q_OTP','U_OTP','C_OTP'} & P.keys())
-flag('D84: comparator threshold uses the precision divider (0.1 %), which sets the OV trip and the battery UVLO',
-     all(P[r]['mpn'].startswith('RT0603BRD07') for r in ('R_STOP_REF','R_STOP_GND')))
+flag('D84: comparator threshold divider is the 7.5k Basic 1 % over the 28k 0.1 % (the OV-trip stack above uses their tolerances; the UVLO stack in power_sequence keeps 1.75 % on every resistor: adding the 1 % life term moves its corners under 0.5 V against its 15 V and 30 V bounds)',
+     P['R_STOP_REF']['lcsc']=='C23234' and P['R_STOP_GND']['mpn'].startswith('RT0603BRD07'))
 # Mounted thermal model (layout/copper_weight.py: d84_thermal plate model, replace_150w contact windows, 1.9 K/W plate to
 # bay air; about +-15 % on rises), 1 oz outer / 0.5 oz inner copper, two disconnect MOSFETs (PDN2 review, 2026-12-07):
 # at 58.8 V, 12.5 A and the D92 50.3 C bay ceiling the TMP1075 land and the high-side junction read the values below

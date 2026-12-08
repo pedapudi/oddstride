@@ -30,7 +30,7 @@ ILIM = ('Valley limit (2026-12-07: Basic 1 %, was 665 ohm 0.1 % C861514): 12.51 
         'is +-10 %, so 0.1 % bought little. First-pulse peak 29.0 A on the estimated hot curve, under its 31.2 A '
         'hot 20 % drop point. ')
 STOP = ('Comparator threshold divider (2026-12-07: 7.5k 1 % Basic over the 28k 0.1 %, was 6.9k 0.1 % C861541): '
-        '2.03 V from the LM4040A for the output overvoltage trip (13.41-15.24 V) and the battery UVLO (25.32 V on, '
+        '1.97 V nominal from the LM4040A for the output overvoltage trip (13.41-15.24 V) and the battery UVLO (25.32 V on, '
         '24.08 V off nominal). It keeps the LM2903B inputs inside VCC - 2.0 V at the 4.15 V lowest supply (2.004 V '
         'at most). ')
 CHANGES = {
@@ -42,9 +42,11 @@ CHANGES = {
         'R_STOP_REF': dict(value='7.5kohm 1%', mpn='0603WAF7501T5E', lcsc='C23234', **{'class': 'Basic'}, notes=STOP +
             'Fallback: RC0603FR-077K5L (C114634, same value, size, tolerance and TCR; drop-in)'),
         'R_OVP_OV_B': dict(value='24kohm 1%', mpn='0603WAF2402T5E', lcsc='C23352', **{'class': 'Basic'}, notes=
-            'Overvoltage divider bottom (2026-12-07: Basic 1 %, was 28k 0.1 % C705756): with 150k over it and the 2.03 V '
-            'threshold, trip 13.41-15.24 V, 14.27 V nominal. Fallback: RC0603FR-0724KL (C137760, same value, size, '
+            'Overvoltage divider bottom (2026-12-07: Basic 1 %, was 28k 0.1 % C705756): with 150k over it and the 1.97 V '
+            'threshold, trip 13.41-15.24 V, 14.30 V nominal. Fallback: RC0603FR-0724KL (C137760, same value, size, '
             'tolerance and TCR; drop-in)'),
+        'R_STOP_GND': dict(notes=STOP + 'Same type as R_BUCK_FB_T (0.1 %, kept). Fallback: AT0603BRD0728KL (C855763, '
+            'same 0.1 % 25 ppm 0603)'),
     },
 }
 SRC = E / 'pdn2'; OUT = E / 'tools/out/pdn2'; NAME = 'pdn2'
@@ -70,7 +72,8 @@ def main(item):
         w = csv.DictWriter(f, head, lineterminator='\n'); w.writeheader(); w.writerows(rows)
     c = Contract(SRC); schematic(c)                 # writes the sheets, schematic.net and its check into tools/out/pdn2
     b = pcb.LoadBoard(str(OUT / f'{NAME}.kicad_pcb'))
-    for ref, v in ch.items(): b.FindFootprintByReference(ref).SetValue(v['value'])
+    for ref, v in ch.items():
+        if 'value' in v: b.FindFootprintByReference(ref).SetValue(v['value'])
     pcb.ZONE_FILLER(b).Fill(b.Zones())
     pcb.SaveBoard(str(OUT / f'{NAME}.kicad_pcb'), b)
     m = json.loads(c.manifest.read_text()); c2 = Contract(SRC)

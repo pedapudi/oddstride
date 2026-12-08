@@ -1,5 +1,5 @@
 """Evaluate the LM5146 voltage-mode loop with the mixed raw capacitor bank (6.8 uH, 239.8 kHz since 2026-12-07),
-and the protected-rail response to a load step."""
+the protected-rail response to a load step and the raw-rail response to a load release."""
 from itertools import product
 from math import pi
 from cmath import phase
@@ -111,10 +111,11 @@ def phase_margins(resistance, capacitance):
                                             ('liquid branch open',(0.,),False))}
 
 
-def step_model(L, poly_c, poly_esr, liq_c, liq_esr, r_ser, prot_c, prot_esr, comp, clock, l_ser=5e-9):
+def step_model(L, poly_c, poly_esr, liq_c, liq_esr, r_ser, prot_c, prot_esr, comp, clock, l_ser=5e-9, output='protected'):
     """Small-signal state space of the closed loop: the inductor, the raw bank, the disconnect with its path
     inductance, the protected bank, the Type III compensator and a Pade(1,1) half-period modulator delay.
-    Input: load current drawn from the protected rail. Output: protected-rail voltage."""
+    Input: load current drawn from the protected rail. Output: protected-rail voltage, or with output='raw' the
+    raw-rail voltage (the node the overvoltage comparator divides)."""
     R, Cz, Cp, Rff, Cff = comp
     tau = 1/(2*clock)
 
@@ -128,7 +129,7 @@ def step_model(L, poly_c, poly_esr, liq_c, liq_esr, r_ser, prot_c, prot_esr, com
         usw = -15*vcp                          # modulator: VIN/VRAMP = 15 with line feed-forward
         return np.array([(-usw+z-L_DCR*iL-vraw)/L, (vraw-vp)*gp/poly_c, (vraw-vl)*gl/liq_c if liq_c else 0.,
                          (vraw-r_ser*iser-vsup)/l_ser, (iser-u)/prot_c, iff/Cff,
-                         (iin-(vcp-vcz)/R)/Cp, (vcp-vcz)/(R*Cz), (2/tau)*(2*usw-z)]), vsup
+                         (iin-(vcp-vcz)/R)/Cp, (vcp-vcz)/(R*Cz), (2/tau)*(2*usw-z)]), (vraw if output=='raw' else vsup)
     n = 9
     A = np.array([f(e, 0.)[0] for e in np.eye(n)]).T
     B = f(np.zeros(n), 1.)[0]
@@ -137,17 +138,16 @@ def step_model(L, poly_c, poly_esr, liq_c, liq_esr, r_ser, prot_c, prot_esr, com
     return A, B, C, D
 
 
-def load_step(resistance, capacitance, amps, t_end=1e-3, dt=.5e-6):
-    """Lowest protected-rail excursion (V, negative) for a load step of `amps`, over the inductance, clock,
-    capacitor, ESR, liquid-branch and disconnect-resistance corners, compensation nominal. Includes the
-    resistive drop through the disconnect."""
+def _worst_unit_step(resistance, capacitance, output, t_end=1e-3, dt=.5e-6):
+    """Lowest excursion (V per A, negative) of `output` for a 1 A load step, over the inductance, clock, capacitor,
+    ESR, liquid-branch and disconnect-resistance corners, compensation nominal."""
     comp, _ = compensation(resistance, capacitance)
     worst = 0.
     for L, clock, p, ep, liquid, o, eo, rs in product(
             (L_TYP*(1-L_TOL), L_TYP*(1+L_TOL)), (FSW*FSW_LO_RATIO, FSW*FSW_HI_RATIO), CAP_TOL, POLY_ESR,
             ((.8*LIQUID, .047), (1.2*LIQUID, .047), (.8*LIQUID, 5*.047), (0., 0.)), PROT_TOL, PROT_ESR, DISCONNECT_R):
         A, B, C, D = step_model(L, p*POLY, max(ep, 1e-4)/POLY_COUNT, liquid[0], liquid[1] or 1e-4, rs,
-                                o*PROTECTED, max(eo, 1e-4)/PROTECTED_COUNT, comp, clock)
+                                o*PROTECTED, max(eo, 1e-4)/PROTECTED_COUNT, comp, clock, output=output)
         n = len(B)
         M = expm(np.block([[A, B[:, None]], [np.zeros((1, n+1))]])*dt)
         Phi, Gam = M[:n, :n], M[:n, n]
@@ -156,4 +156,21 @@ def load_step(resistance, capacitance, amps, t_end=1e-3, dt=.5e-6):
             x = Phi@x+Gam
             low = min(low, C@x+D)
         worst = min(worst, low)
-    return amps*worst
+    return worst
+
+
+def load_step(resistance, capacitance, amps):
+    """Lowest protected-rail excursion (V, negative) for a load step of `amps`, over the inductance, clock,
+    capacitor, ESR, liquid-branch and disconnect-resistance corners, compensation nominal. Includes the
+    resistive drop through the disconnect."""
+    return amps*_worst_unit_step(resistance, capacitance, 'protected')
+
+
+def load_release(resistance, capacitance, amps):
+    """Highest raw-rail rise (V) when a load of `amps` is released at once, over the same corners: the linear
+    model's release is the step mirrored. The raw rail is what the overvoltage comparator divides. Two large-signal
+    limits the linear model lacks were checked on 2026-12-07 by integrating the same equations with them added
+    (layout/pdn2/release_check.py: switch-node average held at or above 0 V, and no negative inductor current as in
+    diode emulation): at 12.5 A neither changes the peak, which comes as the inductor current falls through the
+    released load."""
+    return -amps*_worst_unit_step(resistance, capacitance, 'raw')
