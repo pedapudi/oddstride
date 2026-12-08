@@ -192,9 +192,12 @@ J_DECK_FLANGE = flange_k(20, 36, leg_k(36, 3.175, 10.8))   # variants: deck bent
 
 VARIANTS = {
     # name: (front wall (t_out, t_in), rear wall, floor joint, front top joint, rear top joint)
-    "E (13 CNC frames, lap joints)": ((13.0, 0.0), (13.0, 0.0), J_FLOOR_LAP, J_SPINE_LAP, J_DECK_LAP),
-    "E-flat (1/2 in flat walls, flanged floor and deck)": ((12.7, 0.0), (12.7, 0.0), J_FLOOR_FLANGE, J_SPINE_LAP, J_DECK_FLANGE),
-    "E-cnc2 (3/4 in, column 19.05, post and foot 12.7)": ((12.7, 6.35), (12.7, 6.35), J_FLOOR_FLANGE, J_SPINE_LAP, J_DECK_FLANGE),
+    "E (13 CNC frames)": ((13.0, 0.0), (13.0, 0.0), J_FLOOR_LAP, J_SPINE_LAP, J_DECK_LAP),
+    "E-flat and E-cnc2 (1/2 in plate walls, E's laps)": ((12.7, 0.0), (12.7, 0.0), J_FLOOR_LAP, J_SPINE_LAP, J_DECK_LAP),
+    "option: 3/4 in plate, column kept 19.05, post and foot faced to 12.7 (-X setup)":
+        ((12.7, 6.35), (12.7, 6.35), J_FLOOR_LAP, J_SPINE_LAP, J_DECK_LAP),
+    "rejected: 1/2 in walls with the floor and deck bent onto their faces":
+        ((12.7, 0.0), (12.7, 0.0), J_FLOOR_FLANGE, J_SPINE_LAP, J_DECK_FLANGE),
 }
 
 

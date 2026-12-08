@@ -1,0 +1,309 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "generator": "scratch/chassis_e/cost/gen_variants.py",
+  "bodies": [
+   "Spine"
+  ],
+  "material": "6061-T6 plate 6.35 (1/4 in)",
+  "process": "Laser or waterjet with the floor and deck, tap",
+  "setups": "2D cut (R2 corners and every hole in the same program); taps from +Z; dowel holes reamed through the frame at first assembly"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_spine_z0",
+    "name": "SpinePlan"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "e_spine_x0",
+     "-e_spine_hy"
+    ],
+    "p1": [
+     "e_fo",
+     "e_spine_hy"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SpinePlan",
+    "distance": "e_spine_t",
+    "operation": "new",
+    "body_name": "Spine",
+    "name": "Plate"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PostHole0",
+    "base": [
+     "e_fo - 6.35 mm",
+     "-13 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PostHole1",
+    "base": [
+     "e_fo - 6.35 mm",
+     "-4 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PostHole2",
+    "base": [
+     "e_fo - 6.35 mm",
+     "4 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PostHole3",
+    "base": [
+     "e_fo - 6.35 mm",
+     "13 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PostDowel0",
+    "base": [
+     "e_fo - 9.2 mm",
+     "8.5 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PostDowel1",
+    "base": [
+     "e_fo - 3.5 mm",
+     "-8.5 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueDowel0",
+    "base": [
+     "e_spine_x0 + 6.5 mm",
+     "6 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueDowel1",
+    "base": [
+     "e_spine_x0 + 11.5 mm",
+     "-6 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueTap0",
+    "base": [
+     "e_spine_x0 + 4 mm",
+     "-12 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueTap1",
+    "base": [
+     "e_spine_x0 + 4 mm",
+     "12 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueTap2",
+    "base": [
+     "e_spine_x0 + 14 mm",
+     "-12 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueTap3",
+    "base": [
+     "e_spine_x0 + 14 mm",
+     "12 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LidTap0",
+    "base": [
+     "e_spine_x0 + 9 mm",
+     "0 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LidTap1",
+    "base": [
+     "70 mm",
+     "0 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LidTap2",
+    "base": [
+     "105 mm",
+     "0 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LidTap3",
+    "base": [
+     "140 mm",
+     "0 mm",
+     "e_spine_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_spine_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Spine"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Spine"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

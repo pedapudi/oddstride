@@ -1,0 +1,874 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "generator": "scratch/chassis_e/cost/gen_variants.py",
+  "bodies": [
+   "Wall"
+  ],
+  "material": "6061-T6 plate 12.7 (1/2 in)",
+  "process": "E-flat: laser or waterjet from 1/2 in plate, every face hole in the cut, vendor taps; at first assembly the sleeve seats are counterbored (piloted \u00d88 counterbore in the \u00d83.3 hole, before tapping) and the lap holes in the top and bottom edges drilled and tapped through the sheets, dowels reamed through both. E-cnc2: 3-axis CNC from 1/2 in plate: +X profile, sleeve seats and face holes; +Z top lap; -Z floor lap",
+  "tolerances": "hip sleeve seats \u00d88.06 +0.02/0 and their positions +-0.02 (CNC route); dowels H7 (reamed at assembly); the rest +-0.1",
+  "note": "front: post for the spine and brow; rear: deck land, placed turned 180 deg about Z"
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ev_t",
+    "expression": "12.7 mm",
+    "comment": "wall thickness: 1/2 in 6061 plate as bought"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ev_fi",
+    "expression": "e_fo - ev_t",
+    "comment": "wall inner face"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "ev_fi",
+    "name": "WallProfile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-30 mm + e_R2",
+      "e_belly_in"
+     ],
+     [
+      "30 mm - e_R2",
+      "e_belly_in"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "30 mm - e_R2",
+     "e_belly_in + e_R2"
+    ],
+    "start": [
+     "30 mm - e_R2",
+     "e_belly_in"
+    ],
+    "end": [
+     "30 mm",
+     "e_belly_in + e_R2"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "30 mm",
+      "e_belly_in + e_R2"
+     ],
+     [
+      "30 mm",
+      "-34 mm - e_R2"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "30 mm + e_R2",
+     "-34 mm - e_R2"
+    ],
+    "start": [
+     "30 mm",
+     "-34 mm - e_R2"
+    ],
+    "end": [
+     "30 mm + e_R2",
+     "-34 mm"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "30 mm + e_R2",
+      "-34 mm"
+     ],
+     [
+      "(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+      "-34 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+     "-34 mm + e_R3"
+    ],
+    "start": [
+     "(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+     "-34 mm"
+    ],
+    "end": [
+     "(roll_y + (frame_window_r)/(frame_window_r + e_R3)*((roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R3)*(-34 mm + e_R3)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "(roll_y + (frame_window_r)/(frame_window_r + e_R3)*((roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R3)*(-34 mm + e_R3)"
+    ],
+    "end": [
+     "(roll_y + (frame_window_r)/(frame_window_r + e_R2)*((roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R2)*(e_ef_top - e_R2)"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+     "e_ef_top - e_R2"
+    ],
+    "start": [
+     "(roll_y + (frame_window_r)/(frame_window_r + e_R2)*((roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R2)*(e_ef_top - e_R2)"
+    ],
+    "end": [
+     "(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+     "e_ef_top"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+      "e_ef_top"
+     ],
+     [
+      "e_post_hy + e_R2",
+      "e_ef_top"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "e_post_hy + e_R2",
+     "e_ef_top + e_R2"
+    ],
+    "start": [
+     "e_post_hy + e_R2",
+     "e_ef_top"
+    ],
+    "end": [
+     "e_post_hy",
+     "e_ef_top + e_R2"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "e_post_hy",
+      "e_ef_top + e_R2"
+     ],
+     [
+      "e_post_hy",
+      "frame_z1 - e_R2"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "e_post_hy - e_R2",
+     "frame_z1 - e_R2"
+    ],
+    "start": [
+     "e_post_hy",
+     "frame_z1 - e_R2"
+    ],
+    "end": [
+     "e_post_hy - e_R2",
+     "frame_z1"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "e_post_hy - e_R2",
+      "frame_z1"
+     ],
+     [
+      "-e_post_hy + e_R2",
+      "frame_z1"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-e_post_hy + e_R2",
+     "frame_z1 - e_R2"
+    ],
+    "start": [
+     "-e_post_hy + e_R2",
+     "frame_z1"
+    ],
+    "end": [
+     "-e_post_hy",
+     "frame_z1 - e_R2"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-e_post_hy",
+      "frame_z1 - e_R2"
+     ],
+     [
+      "-e_post_hy",
+      "e_ef_top + e_R2"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-e_post_hy - e_R2",
+     "e_ef_top + e_R2"
+    ],
+    "start": [
+     "-e_post_hy",
+     "e_ef_top + e_R2"
+    ],
+    "end": [
+     "-e_post_hy - e_R2",
+     "e_ef_top"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-e_post_hy - e_R2",
+      "e_ef_top"
+     ],
+     [
+      "-(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+      "e_ef_top"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+     "e_ef_top - e_R2"
+    ],
+    "start": [
+     "-(roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2))",
+     "e_ef_top"
+    ],
+    "end": [
+     "-(roll_y + (frame_window_r)/(frame_window_r + e_R2)*((roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R2)*(e_ef_top - e_R2)"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "-(roll_y + (frame_window_r)/(frame_window_r + e_R2)*((roll_y - sqrt((frame_window_r + e_R2)^2 - (e_ef_top - e_R2)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R2)*(e_ef_top - e_R2)"
+    ],
+    "end": [
+     "-(roll_y + (frame_window_r)/(frame_window_r + e_R3)*((roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R3)*(-34 mm + e_R3)"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+     "-34 mm + e_R3"
+    ],
+    "start": [
+     "-(roll_y + (frame_window_r)/(frame_window_r + e_R3)*((roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2)) - roll_y))",
+     "(frame_window_r)/(frame_window_r + e_R3)*(-34 mm + e_R3)"
+    ],
+    "end": [
+     "-(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+     "-34 mm"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-(roll_y - sqrt((frame_window_r + e_R3)^2 - (-34 mm + e_R3)^2))",
+      "-34 mm"
+     ],
+     [
+      "-30 mm - e_R2",
+      "-34 mm"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-30 mm - e_R2",
+     "-34 mm - e_R2"
+    ],
+    "start": [
+     "-30 mm - e_R2",
+     "-34 mm"
+    ],
+    "end": [
+     "-30 mm",
+     "-34 mm - e_R2"
+    ],
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-30 mm",
+      "-34 mm - e_R2"
+     ],
+     [
+      "-30 mm",
+      "e_belly_in + e_R2"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-30 mm + e_R2",
+     "e_belly_in + e_R2"
+    ],
+    "start": [
+     "-30 mm",
+     "e_belly_in + e_R2"
+    ],
+    "end": [
+     "-30 mm + e_R2",
+     "e_belly_in"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WallProfile",
+    "distance": "ev_t",
+    "operation": "new",
+    "body_name": "Wall",
+    "name": "Plate"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "ev_fi - 1 mm",
+    "name": "LeadReliefL"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "1*35 mm",
+     "32 mm"
+    ],
+    "p1": [
+     "1*47 mm",
+     "e_ef_top + 10 mm"
+    ],
+    "radius": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeadReliefL",
+    "distance": "ev_t + 2 mm",
+    "operation": "cut",
+    "name": "LeadReliefCutL"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "ev_fi - 1 mm",
+    "name": "LeadReliefR"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-1*35 mm",
+     "32 mm"
+    ],
+    "p1": [
+     "-1*47 mm",
+     "e_ef_top + 10 mm"
+    ],
+    "radius": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeadReliefR",
+    "distance": "ev_t + 2 mm",
+    "operation": "cut",
+    "name": "LeadReliefCutR"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipTap0",
+    "base": [
+     "ev_fi - 1 mm",
+     "-15 mm",
+     "-25 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "ev_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipSleeveSeat0",
+    "base": [
+     "e_fo - 1.15 mm",
+     "-15 mm",
+     "-25 mm"
+    ],
+    "axis": "X",
+    "diameter": "8.06 mm",
+    "height": "2.15 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipTap1",
+    "base": [
+     "ev_fi - 1 mm",
+     "-15 mm",
+     "25 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "ev_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipSleeveSeat1",
+    "base": [
+     "e_fo - 1.15 mm",
+     "-15 mm",
+     "25 mm"
+    ],
+    "axis": "X",
+    "diameter": "8.06 mm",
+    "height": "2.15 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipTap2",
+    "base": [
+     "ev_fi - 1 mm",
+     "15 mm",
+     "-25 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "ev_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipSleeveSeat2",
+    "base": [
+     "e_fo - 1.15 mm",
+     "15 mm",
+     "-25 mm"
+    ],
+    "axis": "X",
+    "diameter": "8.06 mm",
+    "height": "2.15 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipTap3",
+    "base": [
+     "ev_fi - 1 mm",
+     "15 mm",
+     "25 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "ev_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "HipSleeveSeat3",
+    "base": [
+     "e_fo - 1.15 mm",
+     "15 mm",
+     "25 mm"
+    ],
+    "axis": "X",
+    "diameter": "8.06 mm",
+    "height": "2.15 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "StopTap0",
+    "base": [
+     "ev_fi - 1 mm",
+     "0 mm",
+     "-22.0 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "ev_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "StopTap1",
+    "base": [
+     "ev_fi - 1 mm",
+     "0 mm",
+     "22.0 mm"
+    ],
+    "axis": "X",
+    "diameter": "3.3 mm",
+    "height": "ev_t + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorTap0",
+    "base": [
+     "e_fo - ev_t/2",
+     "-24 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "11 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorTap1",
+    "base": [
+     "e_fo - ev_t/2",
+     "-10 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "11 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorTap2",
+    "base": [
+     "e_fo - ev_t/2",
+     "10 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "11 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorTap3",
+    "base": [
+     "e_fo - ev_t/2",
+     "24 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "11 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorDowel0",
+    "base": [
+     "ev_fi + 3.5 mm",
+     "17 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FloorDowel1",
+    "base": [
+     "e_fo - 3.5 mm",
+     "-17 mm",
+     "e_belly_in - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopTap0",
+    "base": [
+     "e_fo - ev_t/2",
+     "-16 mm",
+     "frame_z1 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopTap1",
+    "base": [
+     "e_fo - ev_t/2",
+     "-4 mm",
+     "frame_z1 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopTap2",
+    "base": [
+     "e_fo - ev_t/2",
+     "4 mm",
+     "frame_z1 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopTap3",
+    "base": [
+     "e_fo - ev_t/2",
+     "16 mm",
+     "frame_z1 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.3 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopDowel0",
+    "base": [
+     "ev_fi + 3.5 mm",
+     "10 mm",
+     "frame_z1 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TopDowel1",
+    "base": [
+     "e_fo - 3.5 mm",
+     "-10 mm",
+     "frame_z1 - 9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "10 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Wall"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Wall"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}
