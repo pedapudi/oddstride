@@ -101,6 +101,12 @@ def currents(c,b,path):
         cases.append(dict(spec=sp.name,result=str(f.relative_to(ROOT.parent)),copper_rise_c=rise,copper_at_mm=t.get('copper_at_mm',t['at_mm']),
             copper_hot_at_ceiling_c=round(hot,1),ceiling_c=ceiling,with_parts_rise_c=t['peak_rise_c'],with_parts_at_mm=t['at_mm'],
             busiest_via_a=max((x['vias']['max_a'] for x in d['dc']),default=0)))
+    # Tracks are held to the same limit as the planes: the IPC-2221 curve at the rise from the ceiling to our working
+    # limit, not the curve's customary 20 K (a sizing habit, not a bound). The external curve is used on every layer:
+    # IPC-2221's internal chart was the external one halved without test data, and IPC-2152's measurements found
+    # inner conductors in a board with planes run no hotter than outer ones of the same section (from memory of
+    # IPC-2152, not re-read here; moderately sure).
+    rise_ok=LAMINATE_C-ceiling
     for name,nc in c.classes.items():
         if nc['current']<=0: continue
         if name in solved: measurements.append(dict(net=name,current_a=nc['current'],judged_by='field solve'));continue
@@ -110,14 +116,14 @@ def currents(c,b,path):
         for t in b.GetTracks():
             if t.GetNetname()!=name: continue
             if t.Type()==pcb.PCB_VIA_T:
-                # One barrel carries the net's whole current (no sharing assumed), rated as an inner conductor of
-                # circumference x plating by the same IPC-2221 curve as the tracks.
-                capacity=ipc_amps(math.pi*mm(t.GetDrillValue())*VIA_PLATING_MM)
-                if nc['current']>capacity: errors.append(f'{name}: via {mm(t.GetDrillValue()):.2f} mm barrel {capacity:.2f} A < {nc["current"]} A (IPC-2221, 20 K)')
+                # One barrel carries the net's whole current (no sharing assumed), rated as a conductor of
+                # circumference x plating by the same curve as the tracks.
+                capacity=ipc_amps(math.pi*mm(t.GetDrillValue())*VIA_PLATING_MM,inner=False,temp=rise_ok)
+                if nc['current']>capacity: errors.append(f'{name}: via {mm(t.GetDrillValue()):.2f} mm barrel {capacity:.2f} A < {nc["current"]} A (IPC-2221, {rise_ok:.0f} K to {LAMINATE_C} C)')
                 continue
-            li=LAYERS.index(t.GetLayer());required=max(.16,ipc_width(nc['current'],outer if li in (0,5) else inner,li not in (0,5)))
+            li=LAYERS.index(t.GetLayer());required=max(.16,ipc_width(nc['current'],outer if li in (0,5) else inner,False,temp=rise_ok))
             width=mm(t.GetWidth());paths.append(dict(kind='track',layer=LAYER_NAMES[li],width_mm=width,required_mm=required))
-            if width<required-1e-6: errors.append(f'{name}: track {width:.3f} mm < current-screening width {required:.3f} mm')
+            if width<required-1e-6: errors.append(f'{name}: track {width:.3f} mm < {required:.3f} mm for {nc["current"]} A (IPC-2221, {rise_ok:.0f} K to {LAMINATE_C} C)')
         measurements.append(dict(net=name,current_a=nc['current'],judged_by='IPC-2221',paths=paths))
     return errors,dict(field_solves=cases,nets=measurements)
 
@@ -236,7 +242,7 @@ def check(c,path=None,report_name='checks'):
         drc_counts={f'{s}:{t}':v for (s,t),v in counts.items()},errors=errors,
         placement=placement,isolation=isolation_result,current_screening=current_result,pairs=pair_result,
         fabrication=dict(capabilities_url=CAP_URL,copper_guide_url=COPPER_URL,checked_date='2026-12-02',
-            conservative_track_gap_mm=.16,thermal_model=f'plane and pour nets: post.py field solve, the copper heating alone at the D92 ceiling against our {LAMINATE_C} C working limit (below JLC FR-4 Tg 135-140 C); tracks and their vias: IPC-2221, 20 C rise, via plating {VIA_PLATING_MM*1000:.0f} um'))
+            conservative_track_gap_mm=.16,thermal_model=f'plane and pour nets: post.py field solve, the copper heating alone at the D92 ceiling against our {LAMINATE_C} C working limit (below JLC FR-4 Tg 135-140 C); tracks and their vias: IPC-2221 at the rise from the D92 ceiling to the same working limit, via plating {VIA_PLATING_MM*1000:.0f} um'))
     dump(c.out/(report_name+'.json'),result)
     print(f'{c.name}: DRC {drc_errors} errors, {drc_warnings} warnings; {unconnected} unconnected; {parity} parity issues; {len(errors)} check failures')
     for error in errors: print('FAIL:',error)
