@@ -177,7 +177,7 @@ It passes or fails for stated reasons:
 | pdn | 0 failures | da1ce21 |
 | pdn2 | 0 failures | 2369351 |
 | breakout6 | 0 failures | 2369351 |
-| logic | 0 failures. The two RT6243B layout findings are fixed: bank 1's boot capacitor now uses bank 2's arrangement (3.9 mm of F.Cu, no vias), and bank 2's FB_TOP uses bank 1's (FB_DIV 5.2 mm of F.Cu, no vias); logic CHANGES | d740296; fix in the commit after 113562a |
+| logic | 0 failures. The two RT6243B layout findings are fixed: bank 1's boot capacitor now uses bank 2's arrangement (3.9 mm of F.Cu, no vias), and bank 2's FB_TOP uses bank 1's (FB_DIV 5.2 mm of F.Cu, no vias); logic CHANGES | 5cb494a |
 
 ## Could not verify
 
