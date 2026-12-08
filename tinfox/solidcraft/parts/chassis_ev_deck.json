@@ -1,0 +1,541 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "generator": "scratch/chassis_e/cost/gen_variants.py",
+  "bodies": [
+   "Deck"
+  ],
+  "material": "6061-T6, 3.175 mm",
+  "process": "Laser cut, two brake bends (R 3.2), tap",
+  "setups": "2D cut; bends; dock-tray M3 taps from +Z"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_deck_z0",
+    "name": "DeckPlan"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-e_fo",
+     "-e_deck_hw"
+    ],
+    "p1": [
+     "e_pack_x1",
+     "e_deck_hw"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "DeckPlan",
+    "distance": "e_sheet",
+    "operation": "new",
+    "body_name": "Deck",
+    "name": "DeckSheet"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-e_spine_hy",
+    "name": "TongueSide"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "closed": true,
+    "points": [
+     [
+      "e_pack_x1 - 2 mm",
+      "-e_deck_z0"
+     ],
+     [
+      "e_tongue_x0 + e_sheet",
+      "-e_deck_z0"
+     ],
+     [
+      "e_tongue_x0 + e_sheet",
+      "-(e_spine_z0 + e_spine_t)"
+     ],
+     [
+      "e_tongue_x1",
+      "-(e_spine_z0 + e_spine_t)"
+     ],
+     [
+      "e_tongue_x1",
+      "-(e_spine_z0 + e_spine_t + e_sheet)"
+     ],
+     [
+      "e_tongue_x0",
+      "-(e_spine_z0 + e_spine_t + e_sheet)"
+     ],
+     [
+      "e_tongue_x0",
+      "-e_deck_z1"
+     ],
+     [
+      "e_pack_x1 - 2 mm",
+      "-e_deck_z1"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "TongueSide",
+    "distance": "2*e_spine_hy",
+    "operation": "join",
+    "targets": [
+     "Deck"
+    ],
+    "name": "Tongue"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      "e_tongue_x0 + e_sheet",
+      "0 mm",
+      "e_deck_z0"
+     ],
+     [
+      "e_tongue_x0",
+      "0 mm",
+      "e_spine_z0 + e_spine_t + e_sheet"
+     ]
+    ],
+    "radius": "e_sheet",
+    "tangent_chain": false,
+    "name": "BendOuter"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      "e_tongue_x0",
+      "0 mm",
+      "e_deck_z1"
+     ],
+     [
+      "e_tongue_x0 + e_sheet",
+      "0 mm",
+      "e_spine_z0 + e_spine_t"
+     ]
+    ],
+    "radius": "1 mm",
+    "tangent_chain": false,
+    "name": "BendInner"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole0",
+    "base": [
+     "-(e_fo - 6.35 mm)",
+     "-16 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole1",
+    "base": [
+     "-(e_fo - 6.35 mm)",
+     "-4 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole2",
+    "base": [
+     "-(e_fo - 6.35 mm)",
+     "4 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole3",
+    "base": [
+     "-(e_fo - 6.35 mm)",
+     "16 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameDowel0",
+    "base": [
+     "-(e_fo - 9.2 mm)",
+     "-10 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameDowel1",
+    "base": [
+     "-(e_fo - 3.5 mm)",
+     "10 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SpineHole0",
+    "base": [
+     "e_spine_x0 + 4 mm",
+     "-12 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SpineHole1",
+    "base": [
+     "e_spine_x0 + 4 mm",
+     "12 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SpineHole2",
+    "base": [
+     "e_spine_x0 + 14 mm",
+     "-12 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "SpineHole3",
+    "base": [
+     "e_spine_x0 + 14 mm",
+     "12 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueDowel0",
+    "base": [
+     "e_spine_x0 + 6.5 mm",
+     "6 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TongueDowel1",
+    "base": [
+     "e_spine_x0 + 11.5 mm",
+     "-6 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LidPass",
+    "base": [
+     "e_spine_x0 + 9 mm",
+     "0 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "EStopHole",
+    "base": [
+     "e_estop_x",
+     "0 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "22.3 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PowerHole",
+    "base": [
+     "e_pwr_x",
+     "0 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "16.2 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_deck_z0",
+    "name": "DeckEar"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "e_pack_x1 - 3 mm",
+     "-e_deck_hw"
+    ],
+    "p1": [
+     "-24 mm",
+     "-48 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "DeckEar",
+    "distance": "e_sheet",
+    "operation": "join",
+    "targets": [
+     "Deck"
+    ],
+    "name": "DeckEarSheet"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Pdn2Hang0",
+    "base": [
+     "-52 mm",
+     "-58 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "Pdn2Hang1",
+    "base": [
+     "-30 mm",
+     "-58 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DeckPassBatterym0",
+    "base": [
+     "-60.35 mm",
+     "42.95 mm",
+     "48.25 mm"
+    ],
+    "axis": "Z",
+    "diameter": "8.50 mm",
+    "height": "5.17 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DeckPassBatteryp0",
+    "base": [
+     "-109.98 mm",
+     "-49.99 mm",
+     "48.25 mm"
+    ],
+    "axis": "Z",
+    "diameter": "8.50 mm",
+    "height": "5.17 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DeckPassPackMidGh40",
+    "base": [
+     "-103.00 mm",
+     "-57.50 mm",
+     "48.25 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.60 mm",
+    "height": "5.17 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DockTap0",
+    "base": [
+     "-150 mm",
+     "0 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DockTap1",
+    "base": [
+     "-125 mm",
+     "0 mm",
+     "e_deck_z0 - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Deck"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Deck"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}

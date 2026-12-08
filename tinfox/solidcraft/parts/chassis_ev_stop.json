@@ -1,0 +1,294 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "generator": "scratch/chassis_e/cost/gen_variants.py",
+  "bodies": [
+   "Stop"
+  ],
+  "material": "PETG-CF, printed (PLA stand-in in the model)",
+  "process": "FDM standing on the fin's bottom face (z -30): layers in XY planes carry the fin's bending (along x) and the head's (along y); support under the head's overhangs",
+  "note": "one design at both ends (the rear copy turned 180 deg about Z); two M4 x 30 into the wall"
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "st_b",
+    "expression": "10 deg"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "st_r",
+    "expression": "barrel_r + 2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "st_x0",
+    "expression": "e_fo + 20.05 mm",
+    "comment": "E's ef_stop_x0 (leg-swap pull)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "st_x1",
+    "expression": "e_fo + 31.45 mm",
+    "comment": "E's ef_stop_x1"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "st_hy",
+    "expression": "6.0 mm",
+    "comment": "fin half width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "st_hz",
+    "expression": "30.0 mm",
+    "comment": "fin half height"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "st_ye",
+    "expression": "roll_y - st_r*cos(st_b)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "st_ze",
+    "expression": "st_r*sin(st_b)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "st_zc",
+    "expression": "roll_y*tan(st_b)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "st_x0",
+    "name": "StopLens"
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "st_ye",
+     "st_ze"
+    ],
+    "end": [
+     "st_ye",
+     "-st_ze"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "st_ye",
+      "-st_ze"
+     ],
+     [
+      "0 mm",
+      "-st_zc"
+     ],
+     [
+      "-st_ye",
+      "-st_ze"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": [
+     "-roll_y",
+     "0 mm"
+    ],
+    "start": [
+     "-st_ye",
+     "-st_ze"
+    ],
+    "end": [
+     "-st_ye",
+     "st_ze"
+    ],
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "-st_ye",
+      "st_ze"
+     ],
+     [
+      "0 mm",
+      "st_zc"
+     ],
+     [
+      "st_ye",
+      "st_ze"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopLens",
+    "distance": "st_x1 - st_x0",
+    "operation": "new",
+    "body_name": "Stop",
+    "name": "Head"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "e_fo",
+    "name": "StopFin"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-st_hy",
+     "-st_hz"
+    ],
+    "p1": [
+     "st_hy",
+     "st_hz"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopFin",
+    "distance": "st_x1 - e_fo",
+    "operation": "join",
+    "targets": [
+     "Stop"
+    ],
+    "name": "Fin"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ScrewHole0",
+    "base": [
+     "e_fo - 1 mm",
+     "0 mm",
+     "-22.0 mm"
+    ],
+    "axis": "X",
+    "diameter": "4.5 mm",
+    "height": "st_x1 - e_fo + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ScrewCbore0",
+    "base": [
+     "st_x1 - 9.5 mm",
+     "0 mm",
+     "-22.0 mm"
+    ],
+    "axis": "X",
+    "diameter": "7.5 mm",
+    "height": "10.5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ScrewHole1",
+    "base": [
+     "e_fo - 1 mm",
+     "0 mm",
+     "22.0 mm"
+    ],
+    "axis": "X",
+    "diameter": "4.5 mm",
+    "height": "st_x1 - e_fo + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "ScrewCbore1",
+    "base": [
+     "st_x1 - 9.5 mm",
+     "0 mm",
+     "22.0 mm"
+    ],
+    "axis": "X",
+    "diameter": "7.5 mm",
+    "height": "10.5 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Stop"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Stop"
+    ],
+    "color": "#2a2d2b"
+   }
+  }
+ ]
+}

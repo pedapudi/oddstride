@@ -1,0 +1,899 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "generator": "scratch/chassis_e/cost/gen_variants.py",
+  "bodies": [
+   "Floor"
+  ],
+  "material": "6061-T6, 3.175 mm",
+  "process": "Laser or waterjet, tap",
+  "setups": "2D cut; taps from -Z; the windows are the core service openings (reached from below with the belly off) and the belly fan's air inlet"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly",
+    "name": "FloorPlan"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-e_fo",
+     "-e_floor_hw"
+    ],
+    "p1": [
+     "e_fo",
+     "e_floor_hw"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "FloorPlan",
+    "distance": "e_sheet",
+    "operation": "new",
+    "body_name": "Floor",
+    "name": "Sheet"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "WinLink"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-92 mm",
+     "-60 mm"
+    ],
+    "p1": [
+     "-65 mm",
+     "-18 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WinLink",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "WinLinkCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "WinPostsOut"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-64 mm",
+     "-14 mm"
+    ],
+    "p1": [
+     "-43 mm",
+     "54 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WinPostsOut",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "WinPostsOutCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "WinFuseAux"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-50 mm",
+     "-45 mm"
+    ],
+    "p1": [
+     "-23 mm",
+     "-21 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WinFuseAux",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "WinFuseAuxCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "WinFuseBrake"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "6.9 mm",
+     "31.7 mm"
+    ],
+    "p1": [
+     "25.1 mm",
+     "59 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WinFuseBrake",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "WinFuseBrakeCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "WinBatMinusBrake"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "43 mm",
+     "1 mm"
+    ],
+    "p1": [
+     "80 mm",
+     "50.5 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WinBatMinusBrake",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "WinBatMinusBrakeCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "WinBatPlus"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "43 mm",
+     "-42 mm"
+    ],
+    "p1": [
+     "69 mm",
+     "-20 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WinBatPlus",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "WinBatPlusCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "WinEdgeA"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-7 mm",
+     "-70 mm"
+    ],
+    "p1": [
+     "17.5 mm",
+     "-47.7 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WinEdgeA",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "WinEdgeACut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "WinEdgeB"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "25.5 mm",
+     "-70 mm"
+    ],
+    "p1": [
+     "57.5 mm",
+     "-47.7 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WinEdgeB",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "WinEdgeBCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "WinAir"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-30 mm",
+     "-14 mm"
+    ],
+    "p1": [
+     "38 mm",
+     "24 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "WinAir",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "WinAirCut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole10",
+    "base": [
+     "1*(e_fo - 6.35 mm)",
+     "-24 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole11",
+    "base": [
+     "1*(e_fo - 6.35 mm)",
+     "-10 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole12",
+    "base": [
+     "1*(e_fo - 6.35 mm)",
+     "10 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole13",
+    "base": [
+     "1*(e_fo - 6.35 mm)",
+     "24 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameDowel10",
+    "base": [
+     "1*(e_fo - 9.2 mm)",
+     "1*17 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameDowel11",
+    "base": [
+     "1*(e_fo - 3.5 mm)",
+     "-1*17 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TunnelTap11",
+    "base": [
+     "1*(e_shoulder_x + 4 mm)",
+     "1*11 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TunnelTap1-1",
+    "base": [
+     "1*(e_shoulder_x + 4 mm)",
+     "-1*11 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole-10",
+    "base": [
+     "-1*(e_fo - 6.35 mm)",
+     "-24 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole-11",
+    "base": [
+     "-1*(e_fo - 6.35 mm)",
+     "-10 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole-12",
+    "base": [
+     "-1*(e_fo - 6.35 mm)",
+     "10 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameHole-13",
+    "base": [
+     "-1*(e_fo - 6.35 mm)",
+     "24 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameDowel-10",
+    "base": [
+     "-1*(e_fo - 9.2 mm)",
+     "-1*17 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "FrameDowel-11",
+    "base": [
+     "-1*(e_fo - 3.5 mm)",
+     "--1*17 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TunnelTap-11",
+    "base": [
+     "-1*(e_shoulder_x + 4 mm)",
+     "1*11 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "TunnelTap-1-1",
+    "base": [
+     "-1*(e_shoulder_x + 4 mm)",
+     "-1*11 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff1",
+    "base": [
+     "61.5 mm",
+     "-54.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff2",
+    "base": [
+     "-37.1 mm",
+     "32.2 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff3",
+    "base": [
+     "-25.5 mm",
+     "-54.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff4",
+    "base": [
+     "21.5 mm",
+     "-54.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff5",
+    "base": [
+     "28.5 mm",
+     "54.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff6",
+    "base": [
+     "-38.7 mm",
+     "-15.8 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff7",
+    "base": [
+     "61.5 mm",
+     "54.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "CoreStandoff8",
+    "base": [
+     "-37.9 mm",
+     "8.5 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap0",
+    "base": [
+     "-110 mm",
+     "-35 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap1",
+    "base": [
+     "-110 mm",
+     "35 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap2",
+    "base": [
+     "100 mm",
+     "-30 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap3",
+    "base": [
+     "100 mm",
+     "30 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap4",
+    "base": [
+     "e_nose_x0 + 10 mm",
+     "-30 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap5",
+    "base": [
+     "e_nose_x0 + 10 mm",
+     "30 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap6",
+    "base": [
+     "e_cam_x0 - 8 mm",
+     "-40 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "BellyTap7",
+    "base": [
+     "e_cam_x0 - 8 mm",
+     "40 mm",
+     "e_belly - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "2.5 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "CameraFfcSlot"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "e_cam_x0 - 9 mm",
+     "-22 mm"
+    ],
+    "p1": [
+     "e_cam_x0 - 3 mm",
+     "22 mm"
+    ],
+    "radius": "2.9 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "CameraFfcSlot",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "CameraFfcSlotCut"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Floor"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Floor"
+    ],
+    "color": "#9a9b98"
+   }
+  }
+ ]
+}
