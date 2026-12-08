@@ -4,6 +4,45 @@ D81 replaces the isolated supply with a 100 V synchronous buck, an independent h
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
 
+## Review items and a second disconnect MOSFET (2026-12-07, P44)
+
+Owner (2026-12-07): "yes adopt pdn2 review items as recommended. PDN2 temperature sensor should stay." and, on the disconnect, "a second disconnect transistor seems fine." The evidence below is ours. Applied by `layout/pdn2/review_adopt.py` (sources, board, route, adopt); the replaced sources are in `superseded/before-review-adopt/`, the replaced board and outputs in `tools/out/pdn2/superseded/before-review-adopt/`.
+
+Charged Extended types 20 -> 18 (C46550469, C162249). Fitted parts: -3 cans, +1 C0G, +1 MOSFET, +1 gate resistor.
+
+| Item | Result | Deciding number |
+|---|---|---|
+| 1. Protected-rail cans `C_12V_B/C/D` | Removed. `C_12V_1/2` (22 µF, Basic) moved to the two eFuse inputs, each with a via into the In3 plane | Loop: worst phase margin 48.96° (liquid branch open), crossover at most 25.4 kHz under 30 kHz. Load step: 47.9 mV/A worst corner, 11.22 V at a full 0-12.5 A step against a 6.78 V floor (1.1 × the 12V EXT eFuse off threshold) |
+| 2. `R_BUCK_ILIM` to Basic | Not adopted (layout) | Astra's three 2 k 0.1 % pass (12.53 A minimum, 28.29 A first pulse against 28.36 A). The BUCK_LO gate track runs between R_BUCK_ILIM's pads and the plate-contact mask windows bar vias there, so the two added resistors had no Kelvin route short of a 20 mm detour. Neon's 680 Ω 1 % gives 28.99 A first pulse, over 28.36 A |
+| 3. `C_BUCK_FF` | 6.8 nF X7R (C1631) + 2.2 nF C0G 0805 (`C_BUCK_FF_2`, C28260), both Basic | 6.77-10.92 nF over X7R bias, ageing, temperature and tolerance; worst loop 48.96° over all corners together with item 1 |
+| 4. `R_STOP_REF` onto 28 k | Not adopted | LM5146 VCC in the welded-switch fault reaches 14.10 V (14 V maximum); OV window 0.924 V against 0.85 V available |
+| 5. 2S3P 1206 damping | Not adopted | Plug-in pulse 51-76 mJ per 1206 against about 10 mJ; 190-372 K adiabatic rise |
+| 6. `D_RAW_CLAMP` | Not adopted | SS510B: 323-342 A peak with a stiff source, I²t 0.54 × its scaled rating; 158-165 A with the link and battery impedance but 2.2 × I²t over the longer pulse. SS210 fails both |
+| TMP1075 (kept) | Check corrected; firmware writes THIGH 92 °C, TLOW 87 °C | See below |
+| Second disconnect MOSFET | `Q_OVP_FWD_2` (BSC070N10NS5, C534364, the fitted type) on the freed `C_12V_D` site, away from `Q_BUCK_HS`; `R_OVP_G2` 10 Ω (C22859) in its gate | Thermal and timing below |
+
+**Items 1 and 3.** `buck_loop.py` now models the protected bank as two 22 µF X5R (12 V bias to 40 % of nominal, the maker's curve read as an estimate, with tolerance, temperature and ageing) behind the two paralleled MOSFETs, and runs a closed-loop load step (state space with a Padé half-period modulator delay over the L, clock, capacitor, ESR, liquid-branch and disconnect corners). Both reviews' methods agree on the loop; we followed Astra's placement of the two existing ceramics at the eFuse inputs because the load step passes without Neon's two extra parts. Item 3 follows Astra (both Basic) because it keeps the tuned compensation unchanged; Neon's 4.7 nF X7R saves the same type but needs retuned compensation resistors and a new loop design.
+
+**Second disconnect MOSFET.** Fully enhanced, the two share by the resistance of each MOSFET plus its copper: 3.9 mΩ to `Q_OVP_FWD`, 8.7 mΩ to `Q_OVP_FWD_2` (its drain feeds through the 0.5 oz In2 plane), 57/43 % (`tools/post.py` path solve, `buck_analysis.DISCONNECT_SHARE`). During the ramp one MOSFET is taken to carry it all: output-ramp SOA × 34 (the protected bank is now 48.9 µF, was 841 µF). Gate: both Qg on the bootstrap, 1.60 × (was 2.04); pass-gate ramp at most 100.1 ms against the 148.3 ms group delay; overvoltage turn-off 2.95 µs (two gate charges through the 4 A pull-down). Welded-switch fault: LM5146 VCC 13.97 V against 14 V (13.92 V before).
+
+| 58.8 V, 12.5 A, mounted plate model | One MOSFET | Two MOSFETs |
+|---|---|---|
+| Board heat | 12.53 W | 11.62 W |
+| High-side junction, 40 °C / 50.3 °C bay | 118.1 / 128.4 °C | 116.5 / 126.8 °C |
+| Board surface peak, 40 °C / 50.3 °C bay | 111.8 / 122.1 °C | 110.2 / 120.5 °C |
+| Disconnect junctions, 50.3 °C bay | 99.4 °C | 82.5 / 89.1 °C |
+| TMP1075 land, 50.3 °C bay | 86.8 °C | 85.5 °C |
+
+Results in `layout/pdn2/copper/1-05-review-mounted.json`. The via feeding `Q_OVP_FWD_2`'s drain path at (65.25, 53.75) carries 3.77 A against the 2 A screen and rises 0.55 K over the board.
+
+**TMP1075.** The failing check compared the 80 °C power-up limit with the full-load reading, a case that does not occur: the board starts cold, and firmware writes the limits at STARTING before 12V EXT carries load. The check now reads (a) the power-up limit against a cold start at the bay ceiling, 28.7 K margin; (b) THIGH 92 °C less 1 °C against the 85.5 °C full-load reading, 5.5 K against 10 % of the sensor rise (3.5 K, D3); (c) the high-side junction at the trip, 143.1 °C against the 150 °C maximum. TLOW 87 °C. Firmware tables: `pdn_mcu/FIRMWARE.md`, `CONTROLLERS.md`, `POWER-SEQUENCE.md`.
+
+**Also fixed.** `sim.py` at 150 W with the ceramics, the polymer and its damping resistors (impedance peak 0.26-0.44 Ω; plug-in peak 66.4 V at 58.8 V); `verify.py` names the logic board's RT6243 (18 V operating maximum) in place of the TPS56C215; `bay_thermal.py` and `check_power.py` (240 W scenarios, a removed import and an old `post.json` format) moved to `layout/pdn2/superseded/before-review-adopt/`; `HAND-FIT.md` copper weight; the NTC-comparator paragraph below; `placement_notes.md` (TMP1075, one shunt, the telemetry header's vertical mating, the two disconnect MOSFETs).
+
+Limits changed (ours): the 470 µF output check (from the retired Murata converter) is replaced by the loop and load-step checks; the D84 check by the three checks above; the bootstrap check counts both gate charges; the welded-switch disconnect time is computed (2.95 µs) rather than taken as 2.8 µs.
+
+Board: DRC 0 errors, 0 unconnected, 0 parity, 9 warnings (12 before). `verify.py`: 3 failures (F5 and the two table rows from the read-only logic table), was 4. `sim.py` passes. `tools/check.py` fails on PDN2's current-screening widths across all power nets (reported before this change by the copper work), so `fab.py` does not run; the Extended count is the populated parts on the board grouped by LCSC code with `parts.csv`'s class, the selection `fab.py` uses.
+
 ## Copper weight: 1 oz outer, 0.5 oz inner (2026-12-07)
 
 Owner: "continue driving PCB prices down. remember, don't overengineer the PCBs". D6's 2 oz outer copper was a provisional blanket choice; at 1/0.5 oz the board takes Economic assembly, about $76 less per order ([JLC prices](../JLC-PRICES.md)). The copper derivation is ours: [layout notes](../layout/pdn2/NOTES.md#copper-weight-1-oz-outer-05-oz-inner-2026-12-07), results in `layout/pdn2/copper/`.
@@ -208,7 +247,7 @@ The supply is rated 150 W at 12 V (12.5 A). Worst case is every load at its peak
 
 The worst case is 3.8 % below the rating with four fans and 7.5 % with the three planned. Both are under the D3 10–20 % margin, and only when the logic board, both cameras, every fan and the Jetson peak together. Ordinary use sits far lower (below). If they do peak together, the buck's current limit (at least 12.61 A) holds and then hiccups.
 
-The INA190A3 total-current shed was removed with the 150 W rating: the outlet limits and the buck's own limit now bound an overload. Two NTC comparators shed 12V EXT and then turn off both the buck and the series disconnect. The thermostat remains powered from the link while the output is off. The [floor plate interface](../layout/pdn2/NOTES.md#floor-plate-interface) and [thermal acceptance results](../layout/pdn2/report-noiso.md#thermal) specify the mounting and cooling conditions.
+The INA190A3 total-current shed was removed with the 150 W rating: the outlet limits and the buck's own limit now bound an overload. The TMP1075 ALERT sheds 12V EXT at its limit (THIGH 92 °C written by firmware at STARTING, 80 °C at power-up); the thermistor stage that turned off the buck and the disconnect left on 2026-12-07, and the LM5146 and eFuses keep their own thermal shutdown. The [floor plate interface](../layout/pdn2/NOTES.md#floor-plate-interface) and [thermal acceptance results](../layout/pdn2/report-noiso.md#thermal) specify the mounting and cooling conditions.
 
 ## Operating loads
 

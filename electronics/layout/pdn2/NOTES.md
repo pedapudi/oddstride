@@ -37,7 +37,7 @@ Routing would change: the BUCK_VCC tracks leave In1; the buck loop's nearest gro
 
 Floor plan (y down from the top edge): the link plugs, telemetry GH and the two XT30PW-F outlets along the top edge; the input reservoir and dampers under the link plug; the buck core below the link signals; the MTP2915 in the middle with both terminals on its west face (switch node level with the MOSFETs, raw terminal below), the raw pour running east under its body to the disconnect MOSFET, which shares the buck's plate spreader; the raw bank, protected-rail capacitors and the two eFuses on the right beneath their plugs. The protected rail is the In3 plane over the right half.
 
-The sections below describe earlier layouts. `bay_thermal.py` imports the removed brake-threshold function and does not run; the 2026-12-07 thermal figures come from the plate model used for the item studies (6 layers, 50.3 °C bay ceiling).
+The sections below describe earlier layouts. `bay_thermal.py` (the 240 W scenarios) imported the removed brake-threshold function and did not run; it moved to `superseded/before-review-adopt/` on 2026-12-07 with `check_power.py`, which imported it and read a `post.json` format the solver no longer writes; the 2026-12-07 thermal figures come from the plate model used for the item studies (6 layers, 50.3 °C bay ceiling).
 
 ## 150 W supply, no fan feeds, no total-current shed (2026-12-06)
 

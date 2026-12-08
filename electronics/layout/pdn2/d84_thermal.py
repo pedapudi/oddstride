@@ -30,8 +30,8 @@ K_FR4 = .30
 # Henkel publishes 0.41 °C in²/W at 10% compression for the 1.016 mm pad.
 # Preserve its measured contact term and subtract the bulk thickness difference.
 TIM_IMPEDANCE = .41*.0254**2 - (.001016-.000508)*.9/5
-FET_JC = {'Q_BUCK_HS': 1.5, 'Q_BUCK_LS': .7, 'Q_OVP': .7, 'Q_OVP_FWD': .7}
-FET_DRAIN = {'Q_BUCK_HS':'5', 'Q_BUCK_LS':'5', 'Q_OVP':'5', 'Q_OVP_FWD':'5'}
+FET_JC = {'Q_BUCK_HS': 1.5, 'Q_BUCK_LS': .7, 'Q_OVP': .7, 'Q_OVP_FWD': .7, 'Q_OVP_FWD_2': .7}
+FET_DRAIN = {'Q_BUCK_HS':'5', 'Q_BUCK_LS':'5', 'Q_OVP':'5', 'Q_OVP_FWD':'5', 'Q_OVP_FWD_2':'5'}
 LOADS = {
     'Orange Pi': (42., 8.6, 3.7, .30, 4.3),       # 12V EXT at its 4.3 A rating
     'Jetson': (42., 12.6, 7.7, .30, 4.3),

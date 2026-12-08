@@ -104,7 +104,7 @@ The firmware asks for power. Hardware decides whether it gets it. No firmware st
 | Computer shutdown wait | release P0 on the supervisor's "computers down" message, or after 30 s | D85: "about 30 s" |
 | CAN permit loss | no valid permit frame for 100 ms: disarm | choice: five 20 ms frames; fast enough that the supervisor's own failure stops the motors promptly |
 | Core TMP1075 (0x48) limit | written at STARTING; comparator mode, ALERT active low | open: no limit is recorded for the analog core either. It is a heatsink item (J1 assumes 1.8 K/W and a 175 C junction). Until it is set, keep the 80 C power-up default: it trips early, which is safe |
-| PDN2 TMP1075 (0x4A) limit | written at STARTING | CONTROLLERS.md: the 80 C power-up default would trip at full load |
+| PDN2 TMP1075 (0x4A) limit | written at STARTING: THIGH 92 C, TLOW 87 C, comparator mode, ALERT active low | The 80 C power-up default would trip at full load (85.5 C modeled at the 50.3 C bay ceiling). At 92 C the high-side junction is about 143 C (150 C maximum). pdn2/verify.py D84; pdn2/DECISIONS.md P44 |
 | INA237 | ADCRANGE 1; zero the current offset whenever disarmed | calc (verify.py D99) |
 | Brake heat estimate | integrate BRAKE_ACT_N on-time times V squared over 2.2 ohm; report over CAN; refuse to arm while the estimate is over the resistor's rating | J4; the resistor rating is a chassis item |
 

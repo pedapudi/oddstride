@@ -54,6 +54,13 @@ def limited_peak(valley, volt_seconds, hot=True):
     return hi
 
 
+# Current share of Q_OVP_FWD and Q_OVP_FWD_2. Copper from the inductor through each MOSFET to the eFuse inputs, solved
+# by tools/post.py at 130 C (2026-12-07): 3.9 mOhm through Q_OVP_FWD, 8.7 mOhm through Q_OVP_FWD_2 (its drain is fed
+# through the 0.5 oz In2 plane). With 11.9 mOhm hot on-resistance each: 57 % and 43 %. The hotter MOSFET's higher
+# on-resistance pulls the split back a little toward equal.
+DISCONNECT_SHARE = (.57, .43)
+
+
 # Raw bank: C_RAW_1 (330 uF liquid) and C_RAW_2/3 (220 uF polymer), at initial minimum tolerance.
 C_RAW_MIN = (330e-6+2*220e-6)*.8
 BUCK_SHUNT_OHM = .005
@@ -91,8 +98,10 @@ def losses(load, vin, *, slow_miller=False, fsw=FSW, winding_c=100.):
         # Core loss: a 0.65 W allowance at 11.46 A peak-to-peak ripple, scaled with ripple (estimate).
         'L_BUCK':rms_sq*dcr+.65*ripple/11.46,
         'U_BUCK':vin*.0021 + GATE_BIAS_MAX_V*(gate_current+.0023),
-        # Output disconnect: one BSC070N10NS5 driven 11 V or more above its source by the TPS48111 pump.
-        'Q_OVP_FWD':load**2*FET['r10']*HOT_RDS,
+        # Output disconnect: two BSC070N10NS5 in parallel, driven 11 V or more above their source by the TPS48111
+        # pump. Fully enhanced they share by the resistance of each MOSFET with its copper path (DISCONNECT_SHARE).
+        'Q_OVP_FWD':(load*DISCONNECT_SHARE[0])**2*FET['r10']*HOT_RDS,
+        'Q_OVP_FWD_2':(load*DISCONNECT_SHARE[1])**2*FET['r10']*HOT_RDS,
     }
 
 

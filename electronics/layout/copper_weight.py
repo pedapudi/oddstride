@@ -49,7 +49,7 @@ def spec_pdn2():
     ef_out = lambda ref: pads(ref, range(17, 25))
     hs = 'Q_BUCK_HS.5'; shunt = 'R_BUCK_CS.2'
     ls_source = 'Q_BUCK_LS.1 Q_BUCK_LS.2 Q_BUCK_LS.3'
-    dis_source = 'Q_OVP_FWD.1 Q_OVP_FWD.2 Q_OVP_FWD.3'
+    dis_source = 'Q_OVP_FWD.1 Q_OVP_FWD.2 Q_OVP_FWD.3 Q_OVP_FWD_2.1 Q_OVP_FWD_2.2 Q_OVP_FWD_2.3'   # two in parallel, equal share
     ceramics = lambda n: ' '.join(f'C_BUCK_HF_{i}.{n}' for i in range(1, 8))
     logic = round(7.69 * 1.2, 3); ext = round(55 / 11.53 * 1.1, 3); out = logic + ext
     # Branch RMS currents at the margin load (link at 30 V; switch legs at their worst duty over 30-58.8 V).
@@ -59,9 +59,9 @@ def spec_pdn2():
         net('BUCK_SW', path('low-side-switch-to-inductor', 'Q_BUCK_LS.5', 'L_BUCK.1', 13.11)),
         net('BUCK_SW', path('high-side-switch-to-inductor', 'Q_BUCK_HS.1 Q_BUCK_HS.2 Q_BUCK_HS.3', 'L_BUCK.1', 9.24)),
         net('BUCK_LS_SOURCE', path('low-side-to-shunt', ls_source, 'R_BUCK_CS.1', 13.11)),
-        net('BUCK_RAW', path('inductor-to-disconnect', 'L_BUCK.2', 'Q_OVP_FWD.5', round(out, 3))),
-        net('+12V_SUP', path('disconnect-to-logic-eFuse', dis_source, ef_in('U_LOGIC_EFUSE'), logic),
-            path('disconnect-to-ext-eFuse', dis_source, ef_in('U_USBC_EFUSE'), ext)),
+        net('BUCK_RAW', path('inductor-to-disconnect', 'L_BUCK.2', 'Q_OVP_FWD.5 Q_OVP_FWD_2.5', round(out, 3), sink_split='equal')),
+        net('+12V_SUP', path('disconnect-to-logic-eFuse', dis_source, ef_in('U_LOGIC_EFUSE'), logic, source_split='equal'),
+            path('disconnect-to-ext-eFuse', dis_source, ef_in('U_USBC_EFUSE'), ext, source_split='equal')),
         net('GND', path('buck-to-link', shunt, 'J_LINK_PWR.2', 6.32),
             path('logic-outlet-return', 'J_UMBILICAL_PDN.2', shunt, logic),
             path('ext-outlet-return', 'J_PDN_EXT_XT30.2', shunt, ext)),
@@ -190,7 +190,7 @@ def mounted_pdn2(board, spec, copper, dc):
     # and the aluminium spreader with its bondline.
     impedance = .41*.0254**2 - .001016*.90/5 + .001016*.90/10 + .0001/2 + .0022/167
     model = PlateModel(board, spec, mask_impedance=[(r, impedance) for r in CONTACTS])
-    model.fet_jc = {'Q_BUCK_HS': 1.5, 'Q_BUCK_LS': .7, 'Q_OVP_FWD': .7}
+    model.fet_jc = {'Q_BUCK_HS': 1.5, 'Q_BUCK_LS': .7, 'Q_OVP_FWD': .7, 'Q_OVP_FWD_2': .7}
     resistance = 1.9   # K/W, plate to bay air (the old floor-to-inlet budget)
 
     def coupled(heat):
