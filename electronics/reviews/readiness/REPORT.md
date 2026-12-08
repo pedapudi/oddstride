@@ -177,7 +177,7 @@ It passes or fails for stated reasons:
 | pdn | 0 failures | da1ce21 |
 | pdn2 | 0 failures | 2369351 |
 | breakout6 | 0 failures | 2369351 |
-| logic | 2 failures, both real against RT6243B's layout guide, not fixed here (logic CHANGES): C_BUCK5_B1_BOOT 6.05 mm from BOOT through two vias; R_BUCK5_B2_FB_TOP 9.7 mm from its FB_DIV junction | d740296 |
+| logic | 0 failures. The two RT6243B layout findings are fixed: bank 1's boot capacitor now uses bank 2's arrangement (3.9 mm of F.Cu, no vias), and bank 2's FB_TOP uses bank 1's (FB_DIV 5.2 mm of F.Cu, no vias); logic CHANGES | d740296; fix in the commit after 113562a |
 
 ## Could not verify
 
