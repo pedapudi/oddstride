@@ -369,7 +369,27 @@ def refill(path):
     subprocess.run([sys.executable, '-c', code], check=True)
 
 
+# ---------------------------------------------------------------- item 4: J_USBC_SUP unfitted (coordinator, after S1)
+# No standard plug can mate with J_USBC_SUP, and the supervisor is flashed through its module's own USB-C from USB 1
+# or USB 2. Q_SUP_USB_DM/DP sit only between hub 2 port 2 and that receptacle. All three become populate 0; their
+# footprints and copper stay for a later layout. No copper changes, so no refill.
+SUP_UNFIT = ('J_USBC_SUP', 'Q_SUP_USB_DM', 'Q_SUP_USB_DP')
+
+
+def logic_sup_unfit(board):
+    src = SRC[board]; rows = rcsv(src / 'parts.csv')
+    for r in rows:
+        if r['ref'] in SUP_UNFIT: r['populate'] = '0'
+    wcsv(src / 'parts.csv', rows, list(rows[0]))
+    path = work(board); c = Contract(src); c.out = path.parent; schematic(c)
+    b = pcb.LoadBoard(str(path))
+    for ref in SUP_UNFIT:
+        f = b.FindFootprintByReference(ref); f.SetAttributes(f.GetAttributes() | pcb.FP_DNP); print('  ', ref, 'DNP')
+    return save(b, path, refill=False)
+
+
 EDITS = {
+    'logic-sup-unfit': (['logic'], logic_sup_unfit),
     'logic-usbc-relief': (['logic'], lambda bd: refill(logic_usbc_relief(bd))),
     'logic-can-pogo': (['logic'], logic_can_pogo),
     'logic-rvc-paste': (['logic'], logic_rvc_paste),

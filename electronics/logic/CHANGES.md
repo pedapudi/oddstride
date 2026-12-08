@@ -1,6 +1,6 @@
 # Logic board: changes from v8.6
 
-## 2026-12-08 · J_USBC_SUP cannot mate: supervisor flashed through USB 1 or USB 2 (readiness S1)
+## 2026-12-08 · J_USBC_SUP cannot mate: unfitted; supervisor flashed through USB 1 or USB 2 (readiness S1)
 
 No board change. A plug cannot reach J_USBC_SUP:
 - it is a top-mount receptacle mid-board with no cutout, so the plug overmould reaches below the board surface;
@@ -12,7 +12,16 @@ Workaround, now in `placement_notes.md` and BRINGUP-logic.md:
 - Use a C-to-C cable from camera port USB 1 or USB 2 (hub 2) into the module's own USB-C.
 - The port's VBUS then also reaches the module's VBUS pin, which the board feeds through D_XIAO_SUP_VBUS. That diode's cathode is on the module side, so neither supply back-feeds the other.
 
-J_USBC_SUP, Q_SUP_USB_DM/DP and the hub 2 port 2 route stay fitted and unused. Removing them is the owner's choice.
+**J_USBC_SUP, Q_SUP_USB_DM and Q_SUP_USB_DP are not fitted (populate 0, DNP on the board).** The two BSS138 sit only between hub 2 port 2 (HUB2_SUP_DM/DP) and the receptacle. No ESD or CC part serves the receptacle: its CC and SBU are open and its VBUS pads go nowhere. Footprints and copper stay, so a later layout can bring the receptacle to an edge and fit all three. Hub 2 port 2 is left with its D+/D- open, which is how a hub leaves an unused downstream port. The USB-C type is still loaded for the three west ports, so the JLC fee is unchanged.
+
+`verify.py` names the three as unfitted by design (`UNFIT_BY_DESIGN`, with this reason), so its two "every part is fitted" rules still catch an accidental gap.
+
+Checks:
+- DRC with parity 0/0/0, 119 warnings as before.
+- `verify.py` 545 of 547 (the two D40 items).
+- `fab.placements` writes 258 CPL rows, none of them these three, and lists no unverified part.
+
+Script `layout/boards_finish.py logic-sup-unfit`. Previous board in `tools/out/logic/superseded/before-logic-sup-unfit/`.
 
 ## 2026-12-08 · Plug relief notches at the three west USB-C receptacles (readiness S2)
 

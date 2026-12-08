@@ -319,7 +319,10 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     # most SMD parts"): D64 amended. A plug or header may be left to the owner only if it is through-hole and listed in
     # logic/HAND-FIT.md, so JLC never loads its type; every other one with a part number is factory fitted.
     hand = set(re.findall(r'^\| `([A-Z0-9_]+)`', (SRC/'HAND-FIT.md').read_text(), re.M)) if (SRC/'HAND-FIT.md').exists() else set()
-    left = [r for r, p in parts.items() if r.startswith(('J_','JP_')) and p['mpn'] and p['populate'] != '1']
+    # Unfitted by design, not by accident: no standard plug can mate with J_USBC_SUP (readiness S1; the supervisor is
+    # flashed through its module's own USB-C from USB 1/2), and Q_SUP_USB_DM/DP serve only that receptacle.
+    UNFIT_BY_DESIGN = {'J_USBC_SUP', 'Q_SUP_USB_DM', 'Q_SUP_USB_DP'}
+    left = [r for r, p in parts.items() if r.startswith(('J_','JP_')) and p['mpn'] and p['populate'] != '1' and r not in UNFIT_BY_DESIGN]
     ok(not [r for r in left if r not in hand or not fps[parts[r]['footprint']].GetAttributes() & pcbnew.FP_THROUGH_HOLE] and hand <= set(left),
        'D64: no hand soldering except the through-hole parts in HAND-FIT.md (amended 2026-12-07); every other plug, header and socket with a part number is factory fitted', sorted(left))
 
@@ -380,7 +383,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     KIND = {'U_BUCK_5V_BANK?':'RT6243BGQVF','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','U_EFUSE_FAN_?':'TPS259470ARPWR','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TCAN1042HGVDRQ1','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LV1T34DCKR','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_LOGIC_*':'KT-0603R','LED_SYNC_1KHZ':'KT-0603R','LED_CANFD1_ACT':'KT-0603R','POGO_*':'YZ02615125R-01','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_FAN_?_PWM':'AO3400A','J_FAN_?':'470531000','J_UMBILICAL_*':'XT30PW-M30.G.Y','F_AUX_5V':'BSMD1812-150-24V'}
     for pat, m in KIND.items():
         rs = [r for r in parts if fnmatch.fnmatchcase(r, pat)]; ok(rs and all(parts[r]['mpn'] == m for r in rs), f'{pat} is {m}', len(rs))
-    unfit = [r for r, p in parts.items() if p['populate'] != '1' and not r.startswith(('J_','JP_','TP_','H_','U_XIAO_'))]
+    unfit = [r for r, p in parts.items() if p['populate'] != '1' and not r.startswith(('J_','JP_','TP_','H_','U_XIAO_')) and r not in UNFIT_BY_DESIGN]
     ok(not unfit, 'every part outside the hand-fitted connectors is fitted', unfit)
     # ---- 1c the power board's numbers
     BOARDS = [d for d in (PDN, PDN.parent/'pdn2') if (d/'parts.csv').exists()]   # board 1 motor power, board 2 computer power (D27)
