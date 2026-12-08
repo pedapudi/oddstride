@@ -1,5 +1,7 @@
 # Circuit simulations for the motor core board (`pdn`)
 
+`REPORT.md` gives the method, validation, results, verdicts and references for every model and simulation.
+
 These scripts check the motor core's power switches in ngspice against outside references: the makers' own
 simulation models, run unchanged, and datasheet figures. Each script's docstring states its purpose, circuit,
 method and independent bound; each simulation's inputs table cites the source of every input; `refs.py` lists the
