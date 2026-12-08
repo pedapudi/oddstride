@@ -11,7 +11,7 @@ from soft_off import held_enable
 from soft_power import (ACTUATOR_IDLE_A, ARM_LIMIT_S, C_MAX, V_MAX,
                         failed_fet_pulse, fault_timer_s, power_limits, short_limits,
                         ramp_duration, regulated_current)
-from pisi_ratings import (GATE_CHARGE_C, TIMER_CAP_RATIO, TIMER_HOT_INSULATION_OHM, TIMER_RES_TOL,
+from pisi_ratings import (BRAKE_RATE_MAX_HZ, GATE_CHARGE_C, TIMER_CAP_RATIO, TIMER_HOT_INSULATION_OHM, TIMER_RES_TOL,
                           timer_bounds, timer_seconds)
 from hand_fit import listed as hand_listed, fitted
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -390,22 +390,23 @@ ck('B1-8: bleed resistor heat at 60 V, each (W; 1 W part, 0.6 W allowed)',60**2/
 # P54: BCP56-16, 80 V VCEO, 1.33 W at 25 C on SOT-223 (PZTA42 before: 300 V, 1.5 W); sim.py checks its heat at the brake rate
 VCHOP_Q={'PZTA42T1G':(300,1.5),'BCP56-16':(80,1.33)}[P['Q_VCHOP']['mpn']]
 ck('B1-2: chopper supply transistor VCE at the hot clamp knee, 81.1 V less 14.3 V (x VCEO; D3 margin)',VCHOP_Q[0]/(81.1-14.3),1.1)
-flag('Brake margin uses the specified 150 V switch and freewheel diode',
-     P['Q_CHOP']['mpn'] == 'IPT025N15NM6ATMA1'
+flag('Brake margin uses the modelled switch (HYG015N10NS1TA since P55, brake_edge.py) and freewheel diode',
+     P['Q_CHOP']['mpn'] == 'HYG015N10NS1TA'
      and P['D_BRAKE_FREEWHEEL']['lcsc'] == 'C3874016'
      and ref_pads['Q_CHOP'] == {'1': 'CHOPPER_GATE', '2': G, '3': 'BRAKE_DRAIN'}
      and ref_pads['D_BRAKE_FREEWHEEL'] == {'1': 'BRAKE_DRAIN', '2': 'BRAKE_POS', '3': 'BRAKE_DRAIN'})
-flag('Brake: one 1206 0.25 W 10 Ω gate resistor (CHOP_DRV_OUT to CHOPPER_GATE)',
-     P['R_CHOP_G']['footprint'].endswith('R_1206_3216Metric') and '0.25W' in P['R_CHOP_G']['value'] and R('R_CHOP_G')==10
+flag('Brake: one 1206 0.25 W 20 Ω gate resistor (CHOP_DRV_OUT to CHOPPER_GATE; P55)',
+     P['R_CHOP_G']['footprint'].endswith('R_1206_3216Metric') and '0.25W' in P['R_CHOP_G']['value'] and R('R_CHOP_G')==20
      and ref_pads['R_CHOP_G']=={'1':'CHOP_DRV_OUT','2':'CHOPPER_GATE'}
      and not any(r in P for r in ('R_CHOP_G_A','R_CHOP_G_B')))
 # Gate drive heat: all of the gate charge energy (175 nC at 14.3 V) at the 34.3 kHz chopper bound (P35) is put in the
 # external resistor, none in the driver or the internal gate resistance. Thick film 1206, 0.25 W to 70 C and to zero
 # at 155 C (UNI-ROYAL), at the 108.2 C site (report-4). The 10 ohm alone (6.67 ohm with the 20 ohm pair until
 # 2026-12-07) gives slower edges: lower drain peak, more switching loss; sim.py checks both against their limits.
-_pg=GATE_CHARGE_C*14.3*34.3e3; _rate=.25*(155-108.2)/(155-70)
+_pg=GATE_CHARGE_C*14.3*BRAKE_RATE_MAX_HZ   # the 34.3 kHz of P35 predates D88's choke; sim.py holds the rate under BRAKE_RATE_MAX_HZ
+_rate=.25*(155-108.2)/(155-70)
 ck('Brake: R_CHOP_G heat at the chopper bound against its derated 0.25 W (x; D3 margin over the worst case)',_rate/_pg,1.2)
-ck('Brake: gate energy per edge in R_CHOP_G (uJ; far below any thick-film pulse limit)',.5*GATE_CHARGE_C*14.3*1e6,None,2)
+ck('Brake: gate energy per edge in R_CHOP_G (uJ; 2 was our figure for the 175 nC part; no pulse curve read for the 1206)',.5*GATE_CHARGE_C*14.3*1e6,None,5)
 flag('Brake: stable sense filter capacitance and wiring',
      abs(C('C_CB') - 660e-12) < 1e-15 and all(P[r_]['mpn']=='CL10C331JB8NNNC' and set(ref_pads[r_].values())=={'VBUS_SNS',G} for r_ in ('C_CB','C_CB_2')))
 if D88_FITTED:

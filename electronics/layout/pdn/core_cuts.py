@@ -646,11 +646,50 @@ def board_brake(c, b, work):
     print('   R_CHOP_HYS_2 at', xy, rot_, 'renamed', len(seen), 'items to CHOP_HYS_M')
     return dict(new=new)
 
+
+# ------------------------------------------------------------------------------------------------------- chop (P55)
+# Owner 2026-12-08: "I don't understand why you wouldn't just populate it and use a more commodity 100V part though.
+# Including the gate resistor, possibly." Q_CHOP becomes the board's HYG015N10NS1TA (same TOLL land, pads 1 G, 2 S,
+# 3 D), R_CHOP_G 20 ohm Basic slows its edge, and the snubber resistor is a Basic 1206 sized from C V^2 f
+# (layout/pdn/brake_edge.py and CHANGES.md give the numbers).
+CHOP_SWAP = {
+    'Q_CHOP': dict(value='HYG015N10NS1TA 100V 1.5mohm', mpn='HYG015N10NS1TA', lcsc='C2979263', **{'class': 'Extended'},
+                   notes='Brake chopper, the main path\'s type (P55; IPT025N15NM6 150 V before). ngspice (brake_edge.py, fitted '
+                         'diode, HF capacitors, snubber, brake bank and choke, 20 ohm gate): 77.9 V drain peak at the 27.1 nH '
+                         'routed-loop estimate, 69.6 V at the 10 nH copper estimate; x1.2 is 93.5 V against 100 V. EAS 718 mJ '
+                         'is a backstop, not the basis. Fallback: C30698831 IPT025N15NM6 (Extended, 150 V; R_CHOP_G 10 ohm)'),
+    'R_CHOP_G': dict(value='20ohm 1% 0.25W', mpn='1206W4F200JT5E', lcsc='C17955', **{'class': 'Basic'},
+                     notes='Brake gate resistor (P55): 20 ohm slows the HYG015N10NS1TA turn-off so its drain peak stays at '
+                           '77.9 V (87.3 V with 10 ohm) at the 27.1 nH loop; gate heat 53 mW at 11.5 kHz'),
+    'R_BRAKE_SNUB': dict(value='10ohm 1% 0.25W', mpn='1206W4F100JT5E', lcsc='C17903', footprint='Resistor_SMD:R_1206_3216Metric',
+                         **{'class': 'Basic'},
+                         notes='Snubber resistor with C_BRAKE_SNUB 1 nF (P55): C V^2 f = 1 nF x 61.4 V^2 x 11.5 kHz = 43 mW '
+                               '(1.9 uJ per edge) against 0.15 W, a 0.25 W 1206 derated to a 105 C site. Was a 2 W 2512'),
+}
+
+
+def sources_chop():
+    parts = rows(SRC / 'parts.csv'); head = list(parts[0])
+    for r in parts:
+        if r['ref'] in CHOP_SWAP: r.update(CHOP_SWAP[r['ref']])
+    write(SRC / 'parts.csv', head, parts)
+    print('sources: chop')
+
+
+def board_chop(c, b, work):
+    """Same places; R_BRAKE_SNUB takes the 1206 land centred where the 2512 was (its copper is pruned around it and the
+    finisher joins it again)."""
+    xy = P(b.FindFootprintByReference('R_BRAKE_SNUB').GetPosition())
+    rot = b.FindFootprintByReference('R_BRAKE_SNUB').GetOrientationDegrees()
+    placed = rework(c, b, moved={'R_BRAKE_SNUB': (xy, rot)})
+    return dict(moved=placed)
+
 ITEMS = {
     'handfit': dict(sources=sources_handfit, board=board_handfit, check=check_handfit, dru=HANDFIT_DRU),
     'gh3': dict(sources=sources_gh3, board=board_gh3),
     'fet3': dict(sources=sources_fet3, board=board_fet3),
     'brake': dict(sources=sources_brake, board=board_brake),
+    'chop': dict(sources=sources_chop, board=board_chop),
 }
 
 

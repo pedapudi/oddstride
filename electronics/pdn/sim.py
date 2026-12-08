@@ -5,8 +5,8 @@ What is modelled: battery + cable, shunt, the three main FETs of a stage as one 
 delays, controlled precharge path and failed-FET pulse, motor rail capacitors, standby load, the soft turn-on.
 What is not: the real FET die, trace inductance, heat spreading in the board, the exact controller silicon.
 Heat in a FET is worked out as power x time through the datasheet thermal curve, for ONE FET taking all of it."""
-import ctypes as C, csv, math, os, re, sys, itertools
-from pisi_ratings import (BRAKE_DIODE_V, BRAKE_FET_V, BRAKE_FILTER_TOL, GATE_CHARGE_C,
+import ctypes as C, csv, json, math, os, re, sys, itertools
+from pisi_ratings import (BRAKE_DIODE_V, BRAKE_FET_V, BRAKE_FILTER_TOL, BRAKE_RATE_MAX_HZ, GATE_CHARGE_C,
                           SWITCH_CHARGE_UPPER_C, brake_edges, brake_losses, timer_bounds)
 from soft_power import (ACTUATOR_IDLE_A, ARM_LIMIT_S, FAILED_FET_TRANSIENT_S,
                         failed_fet_pulse, fault_timer_s, power_limits, regulated_current, short_limits)
@@ -527,15 +527,20 @@ print(f'OPEN B1-2: accepted under D34, bench item: worst parts (fixed level {FIX
 peak_rail = max(case[3] for case in wf)
 if D88_FITTED:
     peak_rail = max(peak_rail, *(brk(i,n)[3] for i in (10, 13.5, 20) for n in (4, 3)))
-gate_r = val('R_CHOP_G')   # one 10 ohm since 2026-12-07 (6.67 ohm with the 20 ohm pair before)
-vds, diode_reverse = brake_edges(peak_rail, gate_r)
+gate_r = val('R_CHOP_G')   # 20 ohm since P55 (10 ohm from 2026-12-07, 6.67 ohm with the 20 ohm pair before)
+# P55: the edge peaks come from layout/pdn/brake_edge.py (ngspice, fitted diode, HF capacitors, snubber, brake bank and
+# choke) at report-4's 27.1 nH routed-loop estimate; the owner's margin (10-20 %, D3) is taken at its top, 1.2.
+_be = json.load(open(f'{HERE}/../tools/out/pdn/brake-edge.json'))
+_be = next(c_ for c_ in _be['cases'] if c_['fet'] == P['Q_CHOP']['mpn'] and c_['r_chop_g'] == gate_r and c_['loop_nH'] == 27.1)
+vds, diode_reverse = _be['peak_vds'], _be['diode_reverse']
 losses = [brake_losses(peak_rail, frequency, duty, gate_r)
           for frequency, duty in brake_cases]
 conduction, switching = max(losses, key=sum)
 conservative = max(sum(brake_losses(peak_rail, f, d, gate_r, SWITCH_CHARGE_UPPER_C))
                    for f,d in brake_cases)
-ck('Brake: 150 V chopper peak at modeled edge (V)', vds, None, .8 * BRAKE_FET_V)
-ck('Brake: 150 V freewheel reverse peak (V)', diode_reverse, None, .8 * BRAKE_DIODE_V)
+ck(f'Brake: chopper drain peak x 1.2, ngspice at 27.1 nH (V; {BRAKE_FET_V} V part)', 1.2 * vds, None, BRAKE_FET_V)
+ck(f'Brake: freewheel reverse peak x 1.2 at turn-on (V; {BRAKE_DIODE_V} V part)', 1.2 * diode_reverse, None, BRAKE_DIODE_V)
+ck('Brake: highest brake rate within the rate verify.py uses for the gate resistor (Hz)', f3, None, BRAKE_RATE_MAX_HZ)
 ck('Brake: hottest chopper case with upper switching charge (W)',conservative,None,12.5)
 print(f'   hottest chopper case has {conduction:.2f} W conduction and {switching:.2f} W switching')
 ck('J2: a pack at rest and full: the brake stays off (rail never moves, V)',brake(58.8,.53e-3,0),None,58.81)
