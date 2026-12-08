@@ -4,6 +4,48 @@ D81 replaces the isolated supply with a 100 V synchronous buck, an independent h
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
 
+## Current limit, stop divider and the 12 V budget (2026-12-07, P45)
+
+Owner (2026-12-07), on the two review items the previous change kept: "Merged precision resistor and current limit resistor: reassess. are you overengineering? accept the PDN2 power budget." The evidence below is ours. `layout/pdn2/relax.py` applies the part changes (values and part numbers only, on the same 0603 lands; no copper moved). Replaced sources are in `superseded/before-relax/`, the replaced board and outputs in `tools/out/pdn2/superseded/before-relax/`.
+
+Charged Extended types 18 -> 16 (C861514, C861541 gone). Fitted parts: unchanged in number.
+
+| Item | Result | Deciding number against its limit |
+|---|---|---|
+| 1. `R_BUCK_ILIM` | 665 Ω 0.1 % (C861514) -> 680 Ω 1 % (C23228, Basic) | Minimum average limit 12.51 A at 30 V against the 12.5 A of D107. First-pulse peak 28.99 A against the 31.2 A estimated hot 20 % drop point (was 28.25 A) |
+| 2. Stop divider | `R_STOP_REF` 6.9k 0.1 % (C861541) -> 5.1k 1 % (C23186, Basic); `R_STOP_GND` and `R_OVP_OV_B` stay 28k 0.1 % (C705756, also `R_BUCK_FB_T`) | OV trip 12.89-14.01 V (was 12.37-13.14 V). Lowest trip over the 12.81 V full-load release; LM5146 VCC 13.91 V against its 14 V maximum in a held regulation fault; comparator reference 2.145 V against 2.15 V |
+| 3. 12 V budget | Accepted | 12.46 A with every load at its peak (12.54 A with constant-power fans) against the 12.5 A rating and the 12.51 A minimum limit |
+
+**1. Current limit.** The LM5146 ILIM pin sources 90-110 µA (±10 %), so a 0.1 % resistor bought little. The Basic part is modelled at 1 % initial, 100 ppm/K to 125 °C and the UNI-ROYAL load-life change of 1 % + 0.05 Ω. That life figure is a rated-power test; this resistor carries 100 µA. The clock stays at 239.8 kHz, because the first pulse needs no more room. Maximum valley 17.6 A (was 16.9 A). Inductor peaks: 26.88 A at 58.8 V and 27.54 A at the 80 V screen.
+
+The first-pulse check now compares with the hot 20 % drop point itself (31.2 A), not 10 % under it (28.36 A). What fails physically is hard saturation, where the inductance collapses and the current runs away within one pulse. In a gapped ferrite the inductance rolls off gradually past the 20 % point, so hard saturation lies beyond 31.2 A. The maker does not publish where. The peak is already computed with every corner at once: −20 % inductance, the hot curve, the highest ILIM current and resistor, the lowest shunt and the low clock. So no further margin is taken. How sure: the 40 A point is typical, not a minimum, and the 0.78 hot factor is our estimate; the open item to measure L(I) hot stays. The fault this guards is the first pulse into a short between the buck and the eFuses; the MOSFETs' pulse rating is far above 30 A. The 58.8 V and 80 V peak checks use the same limit.
+
+**2. Stop divider.** The previous change kept 6.9k 0.1 % because LM5146 VCC reached 14.10 V in the 96.8 V welded-switch fault. That check is removed. With the high-side switch welded, `Q_BUCK_HS` has already failed shorted, so the buck needs repair whatever happens to its controller. 96.8 V is the core-clamp surge level, so the case is two faults at once. VCC comes through `D_GATE_BIAS`, so controller damage cannot reach the loads. The check that protects the loads stays: the protected-rail peak with a welded switch is 15.06 V at 80 V and 15.20 V at 96.8 V, under 17 V. 17 V is the RT6243's recommended maximum input (20 V absolute, `logic/switch_ratings.csv`); `verify.py` had called it an 18 V operating maximum. The 13.40 V OV ceiling and the 12.35 V OV floor, which had no stated basis beyond that VCC check, are gone.
+
+Two limits set the window now:
+
+- **No nuisance trip.** The lowest trip must exceed regulation (12.29 V with ripple) plus the rise when the full 12.5 A load is released at once. The comparator divides the raw rail. `buck_loop.load_release` gives 0.516 V over all corners; that corner has the liquid capacitor open, and 0.458 V is the figure with it fitted. Total 12.81 V. The previous window, 12.37 V at its lowest, would have tripped on a full release once the protected-rail cans were removed. `layout/pdn2/release_check.py` integrates the same equations with the switch node held at or above 0 V and with no negative inductor current; neither changes the peak.
+- **A held regulation fault.** A drifting or cracked feedback resistor can hold the rail just under the highest trip indefinitely. Every part on the rail must take that continuously. The lowest such limit is LM5146 VCC and BST-SW, 14 V absolute (13 V recommended); VCC sits about 0.10 V under the rail. The next is the 12 V fans behind the logic board's TPS259470A outlets, which pass the rail straight through. 12 V DC fans usually allow 13.8 V; no fan model is chosen yet. The RT6243 allows 17 V and the TPS259470A 23 V. The TPS25982 allows 24 V. Orin modules take up to 20 V (reported); no carrier is chosen yet. The Unitree L2 manual gives "12V DC" and no range. Cameras, radios, GNSS and the Orange Pi run from the logic board's 5 V. A first version of this change fitted 7.5k over a 24k 1 % `R_OVP_OV_B`, with a 13.41-15.24 V trip. The held-fault case ruled it out: 15.24 V exceeds VCC's 14 V maximum and the fans' usual 13.8 V.
+
+With 1 % on both the stop reference and the OV bottom, the window is about 1.8 V wide. That is too wide to fit between 12.81 V and 14.1 V. `R_OVP_OV_B` therefore keeps the 28k 0.1 % type, which costs nothing: the board still carries that type on `R_BUCK_FB_T` and `R_STOP_GND`. The reference leg is then the one free choice. 5.1k gives 12.89-14.01 V, with the LM2903B reference at most 2.145 V against its 2.15 V common-mode limit at the 4.15 V lowest supply. Neon's §2.12, a 28k merge, has a 12.36-13.28 V window, which trips on a full release. Its all-Basic variant has a 12.92-14.63 V window, which breaks the held-fault limit. A single Basic resistor in `R_STOP_REF`'s place cannot meet both limits with a 1 % `R_OVP_OV_B`.
+
+Battery UVLO moves to 27.16 V on, 25.91 V off nominal (24.38-27.75 V falling over the corners). It was 25.75 V on, 24.51 V off, and designed as 25.0 and 24.0 V. Its purpose (`COST-AUDIT.md`) is to protect the pack from the computer load while the motors are off, since a pack may not cut off by itself (`BATTERIES.md`). 25.91 V is 2.59 V per cell for the 10S pair, which keeps the cells above their 2.5 V sheet cutoff under the light computer load; 24.0 V had been 2.4 V per cell. The cost is less room for pack sag. Near the 30 V bottom of the running range, motor current may sag the feed by up to 2.25 V before the highest falling corner opens the buck. Pack resistance is unmeasured. Rising stays at or below 30 V (28.51 V at most), so a pack in the running range always starts. A Basic `R_VBAT_UV_B` cannot bring it back: 15k breaks the floating-enable check (1.231 V against 1.164 V), and 14k is Extended.
+
+**3. 12 V budget.** The [12 V load budget](#12-v-load-budget) table now carries the logic board's figures. Every load at its peak at once is 12.46 A against the 12.5 A rating, and 12.54 A if the four fans draw constant power at 11.4 V. The owner accepted this: "accept the PDN2 power budget". `verify.py` prints it as an accepted condition. If it is ever reached, the buck holds its limit (12.51 A minimum average) and then hiccups after 128 cycles, dropping both outlets until the load falls. Nothing is damaged.
+
+**Checks whose limits changed (ours).**
+
+- The first-pulse and the two inductor-peak limits are now the 31.2 A hot point, not 28.36 A.
+- The welded-fault LM5146 VCC check, its open item, and the 12.35 V and 13.40 V OV bounds are removed.
+- New: a full-load release below the lowest trip.
+- New: LM5146 VCC in a held regulation fault.
+- New open items: the fan model's maximum voltage, and the L2's input range.
+- The current-limit flag names C23228; the divider flag names C23186.
+- The F5 table rows pass, and the supply-margin open item became the accepted condition.
+- `switch_ratings.csv` rates the protected-rail parts at 14.01 V (was 13.2 V).
+
+**Results.** Board: DRC 0 errors, 0 unconnected, 0 parity, 9 warnings, as before, after the zone refill (`tools/out/pdn2/relax/`). `verify.py` passes with 22 open items (3 failures and 23 open items before). `sim.py` passes. The renders of the three lands show the same footprints and copper.
+
 ## Review items and a second disconnect MOSFET (2026-12-07, P44)
 
 Owner (2026-12-07): "yes adopt pdn2 review items as recommended. PDN2 temperature sensor should stay." and, on the disconnect, "a second disconnect transistor seems fine." The evidence below is ours. Applied by `layout/pdn2/review_adopt.py` (sources, board, route, adopt); the replaced sources are in `superseded/before-review-adopt/`, the replaced board and outputs in `tools/out/pdn2/superseded/before-review-adopt/`.
@@ -237,15 +279,15 @@ The supply is rated 150 W at 12 V (12.5 A). Worst case is every load at its peak
 <!-- 12V-BUDGET START -->
 | Load | A |
 |---|---|
-| Logic board with both 15 W camera ports | 5.61 |
+| Logic board with both 15 W camera ports | 6.02 |
 | Fans on the logic board, four at 5 W (three planned) | 1.67 |
-| Logic outlet worst case | 7.28 |
+| Logic outlet worst case | 7.69 |
 | 12V EXT: Jetson at 45 W and L2 lidar at 10 W, 11.53 V | 4.77 |
-| Worst case, every load at its peak | 12.05 |
+| Worst case, every load at its peak | 12.46 |
 | Supply rating | 12.50 |
 <!-- 12V-BUDGET END -->
 
-The worst case is 3.8 % below the rating with four fans and 7.5 % with the three planned. Both are under the D3 10–20 % margin, and only when the logic board, both cameras, every fan and the Jetson peak together. Ordinary use sits far lower (below). If they do peak together, the buck's current limit (at least 12.61 A) holds and then hiccups.
+The table holds the logic board's figures (its `CHANGES.md`, 6.02 A since D81). Every load at its peak at once is 12.46 A against the 12.5 A rating, or 12.54 A if the four fans draw constant power at 11.4 V; 12.04 A with the three planned fans. This happens only when the logic board, both cameras, every fan and the Jetson peak together; ordinary use sits far lower (below). The owner accepted it on 2026-12-07: "accept the PDN2 power budget" (P45). If they do peak together, the buck holds its current limit (at least 12.51 A average at 30 V) and after 128 cycles in limit enters hiccup, dropping both outlets until the load falls. Nothing is damaged.
 
 The INA190A3 total-current shed was removed with the 150 W rating: the outlet limits and the buck's own limit now bound an overload. The TMP1075 ALERT sheds 12V EXT at its limit (THIGH 92 °C written by firmware at STARTING, 80 °C at power-up); the thermistor stage that turned off the buck and the disconnect left on 2026-12-07, and the LM5146 and eFuses keep their own thermal shutdown. The [floor plate interface](../layout/pdn2/NOTES.md#floor-plate-interface) and [thermal acceptance results](../layout/pdn2/report-noiso.md#thermal) specify the mounting and cooling conditions.
 

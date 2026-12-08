@@ -145,11 +145,15 @@ flag('Mixed raw bank matches the temperature-corner model',
 from buck_analysis import C_RAW_MIN, fault_peak, RATED_A
 ck('D81: raw bank capacitance at initial minimum tolerance matches the fault model (uF)',1e6*.8*sum(C(f'C_RAW_{n}') for n in (1,2,3)),1e6*C_RAW_MIN-.01,1e6*C_RAW_MIN+.01)
 # Overvoltage trip: LM2903B channel 1 compares the divided raw rail with the stop threshold (2.5 V LM4040A on the
-# 0.1 % divider). Corners: reference 0.7 %, divider 0.1 % plus 25 ppm/K to 100 C plus 0.2 % life, comparator offset
-# 5 mV, R_OVP_OV_T Basic 1 % plus 100 ppm/K, R_OVP_OV_B 0.1 % thin film.
+# R_STOP_REF/R_STOP_GND divider). Corners: reference 0.7 %, comparator offset 5 mV, and each resistor by its kind:
+# 0.1 % thin film (R_STOP_GND, R_OVP_OV_B) 0.1 % plus 25 ppm/K to 100 C plus 0.2 % life; 1 % Basic thick film
+# (R_STOP_REF since 2026-12-07, R_OVP_OV_T) 1 % plus 100 ppm/K to 100 C plus the UNI-ROYAL 1 % load-life change.
 _pt=.001+25e-6*75+.002
-_th=[2.5*a*R('R_STOP_GND')*g/(R('R_STOP_REF')*b+R('R_STOP_GND')*g)+o for a in (.993,1.007) for b in (1-_pt,1+_pt) for g in (1-_pt,1+_pt) for o in (-.005,.005)]
-_rat=[1+R('R_OVP_OV_T')*t/(R('R_OVP_OV_B')*b) for t in (.9825,1.0175) for b in (1-_pt,1+_pt)]
+_pk1=.01+100e-6*75+.01
+def _tol(ref): return _pt if '0.1%' in P[ref]['value'] else _pk1
+_sr,_sg,_ot,_ob=(_tol(r) for r in ('R_STOP_REF','R_STOP_GND','R_OVP_OV_T','R_OVP_OV_B'))
+_th=[2.5*a*R('R_STOP_GND')*g/(R('R_STOP_REF')*b+R('R_STOP_GND')*g)+o for a in (.993,1.007) for b in (1-_sr,1+_sr) for g in (1-_sg,1+_sg) for o in (-.005,.005)]
+_rat=[1+R('R_OVP_OV_T')*t/(R('R_OVP_OV_B')*b) for t in (1-_ot,1+_ot) for b in (1-_ob,1+_ob)]
 ov_min, ov_max = min(_th)*min(_rat), max(_th)*max(_rat)
 print(f'   overvoltage trip {ov_min:.2f} .. {ov_max:.2f} V, nominal {2.5*R("R_STOP_GND")/(R("R_STOP_REF")+R("R_STOP_GND"))*(1+R("R_OVP_OV_T")/R("R_OVP_OV_B")):.2f}')
 ck('LM2903B: the reference input stays inside the common-mode range at the lowest 4.15 V supply (V; VCC - 2)',max(_th),None,4.15-2)
@@ -160,13 +164,30 @@ from power_sequence import soft_start as _ss
 DISCONNECT_S = cutoff_time(R, C)
 _lf = L_TYP*(1-L_TOL)*(1-.2)
 _pk = RATED_A+12*(1-12/80)/(2*switch_hz*_lf)
+# This is the check that protects the loads (the logic board, the Jetson and 12V EXT), the reason the disconnect
+# exists. 17 V is the logic-board RT6243's recommended maximum input (Richtek DS6243A/B: 4.5-17 V, 20 V absolute;
+# logic/switch_ratings.csv). It was labelled an 18 V operating maximum until 2026-12-07.
 for _v in (80., 96.8):
-    ck(f'D81: {_v:g} V welded high-side switch: protected-rail peak below 17 V, 1 V under the logic-board RT6243 18 V operating maximum (V; disconnect {DISCONNECT_S*1e6:.1f} us estimate)',
+    ck(f'D81: {_v:g} V welded high-side switch: protected-rail peak below 17 V, the logic-board RT6243 recommended maximum input (V; 20 V absolute; disconnect {DISCONNECT_S*1e6:.1f} us estimate)',
        fault_peak(_v, math.sqrt(_pk**2+2*C_RAW_MIN*(_v-12)*(ov_max-12)/_lf), ov_max, DISCONNECT_S), None, 17.)
-_vcc_fault = fault_peak(96.8, math.sqrt(_pk**2+2*C_RAW_MIN*(96.8-12)*(ov_max-12)/_lf), ov_max, DISCONNECT_S)-.10
-ck('D81: 96.8 V welded high-side switch: LM5146 VCC and BST-SW below the 14 V absolute maximum (V; protected-rail peak less 0.10 V diode, estimate)',
-   _vcc_fault,None,14.)
-openitem(f'D81: LM5146 VCC reaches about {_vcc_fault:.2f} V in the 96.8 V welded-switch fault, an estimate (disconnect time and diode drop not measured) against the 14 V absolute maximum; measure the protected-rail overshoot on the first board')
+# No check on LM5146 VCC in this fault (removed 2026-12-07; it held the OV trip under 13.40 V and the LM2903B divider
+# at 0.1 %). With the high-side switch welded, Q_BUCK_HS has already failed shorted: the buck stage is dead and the
+# board needs repair whatever happens to its controller. 96.8 V is the core-clamp surge level, so the case is a
+# welded switch and a clamp-level surge at once. VCC is fed from the protected rail through D_GATE_BIAS, so damage
+# to the controller cannot feed back onto the loads.
+# Held regulation fault (a feedback resistor drifting or cracking, the buck still switching): the protected rail can
+# sit just under the highest OV trip indefinitely, so every part on it must take ov_max continuously. Continuous
+# limits (2026-12-07): LM5146 VCC and BST-SW 14 V absolute (8.3.3; 13 V recommended), fed through D_GATE_BIAS
+# (0.10 V hot and lightly loaded, estimate) - the lowest; 12 V fans on the logic board's TPS259470A outlets (no OV
+# cut-off there) about 13.8 V, the usual operating maximum of 12 V DC fans (model not chosen; Noctua publishes none);
+# RT6243 17 V recommended; TPS259470A 23 V; TPS25982 24 V; Jetson carrier not chosen (Orin modules take up to 20 V,
+# reported); Unitree L2 "12V DC" with no range published (open item); cameras, radios, GNSS and the Orange Pi run
+# from the logic board's 5 V and do not see the rail. The 13.40 V ceiling removed with the welded-fault VCC check
+# had covered this case; 15.24 V (7.5k over 24k, an earlier version of this change) did not.
+ck('Held regulation fault: LM5146 VCC with the protected rail just under the highest OV trip, under its 14 V absolute maximum (V)',
+   ov_max-.10,None,14.)
+openitem(f'12 V fans: a held regulation fault can feed them up to {ov_max:.2f} V, against the usual 13.8 V operating maximum of 12 V DC fans (overspeed, not failure); prefer a fan model rated to 14 V or more when it is chosen')
+openitem('Unitree L2: the manual gives "12V DC" and no range; ask Unitree or test it at the 14.0 V highest OV trip before fitting it to 12V EXT')
 openitem('D81: the 96.8 V core-clamp figure leaves 3 % under the 100 V ratings of the LM5146, both buck MOSFETs, the disconnect MOSFET, the TPS48111 VS pin and the raw clamp diode; the motor-core SPICE model gives 82.3 V at plug-in (21 %). Measure the auxiliary-feed peak on the core')
 for temperature,states in phase_margins(R,C).items():
     condition = f'{temperature} C' if isinstance(temperature,int) else temperature
@@ -179,10 +200,12 @@ for temperature,states in phase_margins(R,C).items():
            result['crossover_hz'][1]/1e3,None,switch_hz/8e3)
 openitem('Mounted inductor: measure winding temperature at 42 V and 12.5 A on the real bay plate')
 openitem('Confirm the high-side turn-off transient after the gate-drive and hot-loop changes')
-# RT0603B initial tolerance, drift to 125 °C and datasheet load-life change.
-flag('Bay current-limit calculation uses the specified thin-film resistor',
-     P['R_BUCK_ILIM']['lcsc']=='C861514')
-ilim_tolerance = .001 + 25e-6 * (125 - 25) + .005 + .05/R('R_BUCK_ILIM')
+# R_BUCK_ILIM, UNI-ROYAL 0603WAF6800T5E (C23228, Basic, since 2026-12-07): 1 % initial, 100 ppm/K to 125 C and the
+# datasheet load-life change of 1 % + 0.05 ohm (a rated-power test; this resistor carries about 100 uA, so the
+# term is generous). The LM5146 ILIM source itself is 90-110 uA, so the old 0.1 % part bought little.
+flag('Bay current-limit calculation uses the fitted Basic 1 % thick-film resistor (C23228)',
+     P['R_BUCK_ILIM']['lcsc']=='C23228')
+ilim_tolerance = .01 + 100e-6 * (125 - 25) + .01 + .05/R('R_BUCK_ILIM')
 flag('Buck loss model uses the specified shunt',R('R_BUCK_CS')==BUCK_SHUNT_OHM)
 # HoYLR initial tolerance, drift to 125 °C and load-life change of 1% + 0.05 mΩ.
 shunt_tolerance = .01+50e-6*100+.01+.05e-3/R('R_BUCK_CS')
@@ -194,30 +217,42 @@ fb_tolerance = .001 + 25e-6*(100-25)
 fb_ratio = R('R_BUCK_FB_T') / R('R_BUCK_FB_B')
 reg_min = .792*(1 + fb_ratio*(1-fb_tolerance)/(1+fb_tolerance))
 reg_max = .808*(1 + fb_ratio*(1+fb_tolerance)/(1-fb_tolerance))
-ck('D81: worst-case minimum average current limit at 30 V (A)',
-   (R('R_BUCK_ILIM')*(1-ilim_tolerance)*90e-6-ilim_trip_max)/(R('R_BUCK_CS')*(1+shunt_tolerance))
-   + reg_min*(1-reg_min/30)/(2*L_TYP*(1+L_TOL)*switch_hz*FSW_HI_RATIO), IBR)
+ilim_avg_min = ((R('R_BUCK_ILIM')*(1-ilim_tolerance)*90e-6-ilim_trip_max)/(R('R_BUCK_CS')*(1+shunt_tolerance))
+   + reg_min*(1-reg_min/30)/(2*L_TYP*(1+L_TOL)*switch_hz*FSW_HI_RATIO))
+ck('D81: worst-case minimum average current limit at 30 V (A)', ilim_avg_min, IBR)
 valley_max=(R('R_BUCK_ILIM')*(1+ilim_tolerance)*110e-6-ilim_trip_min)/(R('R_BUCK_CS')*(1-shunt_tolerance))
 def regulated_on_volt_seconds(vin):
     return reg_max*(1-reg_max/vin)/(FSW_LO_RATIO*switch_hz)
 
 # Peaks on the hot curve: the MTP2915's one published point (20 % drop at 40 A, 25 C, typical) with the current axis
-# scaled by 0.78 for a 100 C core, an estimate (gapped MnZn ferrite saturation flux, 25 to 100 C). D3 margin: 10 %.
-ck(f'D1a: inductor peak at 58.8 V with regulated pulse width, hot curve (A; {L_SATURATION_HOT_A:.1f} A hot point estimate)',
-   limited_peak(valley_max,regulated_on_volt_seconds(58.8)),None,L_SATURATION_HOT_A/1.1)
-ck('D81: inductor peak with the steady-duty 80 V screening assumption, hot curve (A)',
-   limited_peak(valley_max,regulated_on_volt_seconds(80)),None,L_SATURATION_HOT_A/1.1)
+# scaled by 0.78 for a 100 C core, an estimate (gapped MnZn ferrite saturation flux, 25 to 100 C).
+# Limit (2026-12-07, was 10 % under the point): the hot point itself, 31.2 A. What fails physically is hard
+# saturation, where the inductance collapses and the current runs away within the pulse. In this gapped ferrite the
+# inductance rolls off gradually past the 20 % point, so hard saturation lies beyond 31.2 A, at a current the maker
+# does not publish. Up to the point the inductance is known to stay at 80 % or more of nominal. The peaks are
+# already computed with every corner at once (-20 % inductance, the hot curve, the highest ILIM current and resistor,
+# the lowest shunt and comparator offset, the low clock), so no margin is added on top. How sure: the 40 A point is
+# typical, not a minimum, and 0.78 is our estimate; measuring L(I) hot (open item below) settles both.
+ck(f'D1a: inductor peak at 58.8 V with regulated pulse width, hot curve, under its {L_SATURATION_HOT_A:.1f} A hot 20 % drop point (A, estimate)',
+   limited_peak(valley_max,regulated_on_volt_seconds(58.8)),None,L_SATURATION_HOT_A)
+ck('D81: inductor peak with the steady-duty 80 V screening assumption, hot curve, under the hot 20 % drop point (A)',
+   limited_peak(valley_max,regulated_on_volt_seconds(80)),None,L_SATURATION_HOT_A)
 from buck_analysis import FIRST_PULSE_VS
 _fp=limited_peak(valley_max,FIRST_PULSE_VS)
-ck(f'First pulse into an output short, {FIRST_PULSE_VS*1e6:.2f} uVs at the low clock corner, peak on the hot curve, 10 % under the {L_SATURATION_HOT_A:.1f} A hot point (A)',
-   _fp,None,L_SATURATION_HOT_A/1.1)
+ck(f'First pulse into an output short, {FIRST_PULSE_VS*1e6:.2f} uVs at the low clock corner, peak on the hot curve, under the {L_SATURATION_HOT_A:.1f} A hot 20 % drop point (A)',
+   _fp,None,L_SATURATION_HOT_A)
 print(f'   first-pulse peak {_fp:.1f} A hot ({limited_peak(valley_max,FIRST_PULSE_VS,hot=False):.1f} A on the 25 C curve, 40 A point); maximum valley {valley_max:.1f} A')
 openitem(f'MTP2915-6R8MC: only a typical 25 C point is published (20 % drop at 40 A); the hot point {L_SATURATION_HOT_A:.1f} A is an estimate (0.78 x 40 A). Measure L(I) on the first parts with the core at 100 C; the first-pulse peak is {_fp:.1f} A on the estimated hot curve')
-ck('D81: minimum OV threshold above modeled regulation and ripple (V)',ov_min,12.35)
 pp_max = 12*(1-12/58.8)/(L_TYP*(1-L_TOL)*.9*switch_hz*FSW_LO_RATIO)
 # Credit only the two polymers. Use 150% of their initial 100 kHz ESR.
 raw_ripple_peak = pp_max/2*(.045/2 + 1/(8*FSW_LO_RATIO*switch_hz*2*220e-6*.8))
-ck('D84: buck feedback and raw rail ripple below OV trip (V)',reg_max+raw_ripple_peak,None,ov_min)
+# No nuisance trip: the lowest OV trip sits above the highest normal raw-rail excursion, the regulation maximum plus
+# switching ripple plus the rise when the full 12.5 A load is released at once (buck_loop.load_release: the
+# protected-rail cans left on 2026-12-07, and the raw rail is what the comparator divides). A trip opens the
+# disconnect and drops both outlets.
+from buck_loop import load_release
+_rel = load_release(R, C, IBR)
+ck(f'D84: regulation, ripple and a full-load release ({_rel:.3f} V) below the lowest OV trip (V)',reg_max+raw_ripple_peak+_rel,None,ov_min)
 # LM5146 VCC = protected rail less the B5819W drop. Protected rail: regulation and ripple less full rated load
 # through the hot disconnect MOSFET (7.0 mOhm x 1.7). B5819W drop at the few-mA to 20 mA VCC current: 0.45 V at
 # -40 C, 0.10 V hot and lightly loaded (estimates from the 1 A curves; no low-current maximum is published).
@@ -227,7 +262,6 @@ bias_high = reg_max + raw_ripple_peak - .10
 ck('Bay LM5146 external VCC lower bound (V)',bias_low,max(8.,GATE_BIAS_V))
 ck('Bay LM5146 external VCC upper bound (V)',bias_high,None,13.)
 flag('Bay gate-drive loss uses the highest bias',GATE_BIAS_MAX_V>=bias_high)
-ck('D81: maximum OV threshold (V)',ov_max,None,13.40)
 
 # TPS25982 (TPS259827O) limit: 1460/R + 0.11 A (datasheet table 6.5 rows). Tolerance at 220 Ohm interpolated in 1/R
 # between the 182 and 300 Ohm rows over -40 to 125 C: -11.7 % / +12.5 %; the resistor adds 1 % and 100 ppm/K to 100 C.
@@ -245,8 +279,12 @@ usb=[ref_pads['J_PDN_EXT_XT30']['1']]
 UL=limiter(usb[0])
 flag('12V EXT has its own limit, fed straight from the 12 V supply',bool(UL[0]) and UL[1]==SUP12,str(UL))
 ck('worst case: logic board, four 5 W fans, Jetson at 45 W and L2 at 10 W together, within the supply rating (A)',guaranteed,None,IBR)
-print(f'   worst case {guaranteed:.2f} A is {100*(IBR/guaranteed-1):.1f} % under the {IBR} A rating; with three fans {guaranteed-5/12:.2f} A, {100*(IBR/(guaranteed-5/12)-1):.1f} %')
-openitem('Supply margin: every load at its peak at once leaves under the D3 10-20 % margin; typical loads sit far lower (see CHANGES.md 12 V budget)')
+# The 12 V budget is an accepted condition (owner, 2026-12-07: "accept the PDN2 power budget"; P45), not a margin
+# check: every load at its peak at once sits at the rating, and only then does the buck reach its limit.
+_fans_cp = ILOG + 20/11.4 + EXT_LOAD
+print(f'ACCEPTED 12 V budget (P45): every load at its peak at once is {guaranteed:.2f} A ({_fans_cp:.2f} A with the fans at constant power at 11.4 V; '
+      f'{guaranteed-5/12:.2f} A with the three planned fans) against the {IBR} A rating and the {ilim_avg_min:.2f} A minimum average current limit at 30 V. '
+      'If they coincide the buck holds its limit, then after 128 cycles hiccups and drops both outlets until the load falls; nothing is damaged. Typical loads are far lower (CHANGES.md 12 V budget)')
 # The two outlet limits add to more than the rating. Only a fault (one outlet in current limit while the other
 # is near its maximum) can draw that much; the buck then holds its own current limit and, after 128 cycles in
 # limit, enters LM5146 hiccup, dropping both outlets until the fault clears. Acceptable for faults only.
@@ -254,7 +292,7 @@ openitem('Supply margin: every load at its peak at once leaves under the D3 10-2
 EXT_RATING=5.7      # A, outlet rating: the lowest eFuse limit rounded down (silk "12V EXT 5.7A")
 ck('12V EXT: eFuse lowest limit (A; TPS25982 1460/R + 0.11, rows interpolated, 1.75 % resistor) covers the outlet rating',UL[2],EXT_RATING)
 ck('12V EXT: outlet rating over the Jetson at 45 W and the L2 at 10 W at 11.53 V (x; D3 1.1 to 1.2)',EXT_RATING/EXT_LOAD,1.1)
-ck('buck minimum average current limit at 30 V over the worst case (x)',IBR/guaranteed,1.0)
+ck('buck minimum average current limit at 30 V over every load at its peak (x)',ilim_avg_min/guaranteed,1.0)
 flag('12V EXT: same eFuse as the logic outlet, one Basic limit resistor from ILIM straight to ground, retry capacitor, unlimited retries',P['U_USBC_EFUSE']['lcsc']==P['U_LOGIC_EFUSE']['lcsc'] and ref_pads['R_USBC_ILM']=={'1':ref_pads['U_USBC_EFUSE']['8'],'2':G} and P['R_USBC_ILM']['class']=='Basic' and ref_pads['C_USBC_RTRY']=={'1':ref_pads['U_USBC_EFUSE']['10'],'2':G} and ref_pads['U_USBC_EFUSE']['11']==G)
 print(f'   12V EXT limit {UL[2]:.2f} .. {UL[3]:.2f} A, nominal {1460/R("R_USBC_ILM")+.11:.2f}; outlet rated {EXT_RATING} A ({EXT_RATING*12:.0f} W at 12 V); load {EXT_LOAD:.2f} A')
 _xt=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_PDN_EXT_XT30')
@@ -485,8 +523,8 @@ flag('D84: brake shed and comparator thermal shed are gone',
 # keeps its checks.
 flag('D84: thermistor second stage gone',
      not {'RT_BUCK','R_THERM_GND','R_STOP_IN','R_STOP_HYS','R_STOP_PU','Q_OTP','U_OTP','C_OTP'} & P.keys())
-flag('D84: comparator threshold uses the precision divider (0.1 %), which sets the OV trip and the battery UVLO',
-     all(P[r]['mpn'].startswith('RT0603BRD07') for r in ('R_STOP_REF','R_STOP_GND')))
+flag('D84: comparator threshold divider is the 5.1k Basic 1 % over the 28k 0.1 % (the OV-trip stack above uses their tolerances; the UVLO stack in power_sequence keeps 1.75 % on every resistor: adding the 1 % life term moves its corners under 0.5 V against its 15 V and 30 V bounds)',
+     P['R_STOP_REF']['lcsc']=='C23186' and P['R_STOP_GND']['mpn'].startswith('RT0603BRD07'))
 # Mounted thermal model (layout/copper_weight.py: d84_thermal plate model, replace_150w contact windows, 1.9 K/W plate to
 # bay air; about +-15 % on rises), 1 oz outer / 0.5 oz inner copper, two disconnect MOSFETs (PDN2 review, 2026-12-07):
 # at 58.8 V, 12.5 A and the D92 50.3 C bay ceiling the TMP1075 land and the high-side junction read the values below
