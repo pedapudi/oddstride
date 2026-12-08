@@ -2,7 +2,8 @@
 """Fetch the vendor models these simulations run, unchanged, into vendor/ (git-ignored), and check their SHA-256.
 
 TI's PSpice models (unencrypted):
-  LM5050-1  SNVM010 (nested LM5050_PSPICE.zip, Library/LM5050-1.LIB)      https://www.ti.com/lit/zip/SNVM010
+  LM5050-1  SNVM010 (nested LM5050_PSPICE.zip, Library/LM5050-1.LIB, and TI's example FET SUM40N15-38 in
+            Example/lm5050_Example.lib, the FET of the datasheet's Fig. 18-20)  https://www.ti.com/lit/zip/SNVM010
   LM2903B   SLCJ011 (lm2903b.lib)                                         https://www.ti.com/lit/zip/SLCJ011
   UCC27517  SLUM491 (UCC27517_TRANS.LIB)                                  https://www.ti.com/lit/zip/SLUM491
   TPS2490   SLIM246 (tps2490.lib; line 135 reads 'PARAMS: PARAMS:', a TI typo that ngspice rejects; vendor/tps2490_fixed.lib
@@ -21,6 +22,9 @@ UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64)'}
 FILES = {  # name in vendor/: (url, member path in the zip, nested zip member or None, sha256)
     'LM5050-1.LIB': ('https://www.ti.com/lit/zip/SNVM010', 'LM5050_PSPICE.zip', 'LM5050_Pspice_20110526/Library/LM5050-1.LIB',
                      '3b1282f19a01c53a46e9089e2129d012398273e95a710b2a3858d13f106b54af'),
+    'lm5050_Example.lib': ('https://www.ti.com/lit/zip/SNVM010', 'LM5050_PSPICE.zip',
+                           'LM5050_Pspice_20110526/Example/lm5050_Example.lib',
+                           'c4c56be2340d018a6d5cb2939bd51c961806a53622411ac78c6f73da3193a5fb'),
     'lm2903b.lib': ('https://www.ti.com/lit/zip/SLCJ011', 'lm2903b.lib', None,
                     '2b679067d9b67ab593bc1005e7acee49cfebfc601acd403da0443084257e030c'),
     'UCC27517_TRANS.LIB': ('https://www.ti.com/lit/zip/SLUM491', 'UCC27517_TRANS.LIB', None,
@@ -29,7 +33,8 @@ FILES = {  # name in vendor/: (url, member path in the zip, nested zip member or
                     '61d73f014a8b0342bd6e04a1e5bc4f67cd68f9c81858793f5e9a62501d8b67c5'),
     'OptiMOS5_100V_Spice.lib': ('https://www.infineon.com/assets/row/public/documents/24/50/'
                                 'infineon-optimos-power-mosfet-spice-100-v-n-channel-simulationmodels-en.zip',
-                                'OptiMOS5/OptiMOS5_100V_Spice.lib', None, None),
+                                'OptiMOS5/OptiMOS5_100V_Spice.lib', None,
+                                '1fd66eb6ea7385f2834c987f6d114ae357dac0cc9140bd988530f42820b9e32a'),
 }
 
 
