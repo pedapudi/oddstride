@@ -93,20 +93,25 @@ def sources_paste():
 
 
 def board_paste(c, b, work):
+    """Pad 3 and the paste graphics take the library footprint's (sources_paste), so DRC's library comparison holds."""
     out = {}
     for ref in TOLL:
         f = b.FindFootprintByReference(ref)
         q = f.FindPadByNumber('3')
-        ls = q.GetLayerSet(); ls.RemoveLayer(pcb.F_Paste); q.SetLayerSet(ls); q.SetLocalSolderPasteMargin(0)
+        ls = q.GetLayerSet(); ls.RemoveLayer(pcb.F_Paste); q.SetLayerSet(ls); q.SetLocalSolderPasteMargin(None)
         for g in list(f.GraphicalItems()):
             if g.GetLayer() == pcb.F_Paste: f.Remove(g)
-        for xy in APERTURES:
-            s = pcb.PCB_SHAPE(f, pcb.SHAPE_T_CIRCLE); s.SetLayer(pcb.F_Paste); s.SetFilled(True); s.SetWidth(0)
-            cx, cy = to_board(f, xy); s.SetCenter(vec((cx, cy))); s.SetEnd(vec((cx + APERTURE_D / 2, cy))); f.Add(s)
-        # the transform is checked against the pad itself: pad 3's anchor is (3.8, 0) in the footprint frame
-        d = math.dist(to_board(f, (3.8, 0)), P(q.GetPosition()))
-        assert d < 1e-3, (ref, d)
-        out[ref] = len(APERTURES)
+        lib = pcb.FootprintLoad(str(K.OUT / 'lib.pretty'), 'Infineon_PG-HSOF-8-1')
+        lib.SetPosition(f.GetPosition()); lib.SetOrientation(f.GetOrientation())
+        for g in [g for g in lib.GraphicalItems() if g.GetLayer() == pcb.F_Paste]:
+            d = g.Duplicate(); d.SetParent(f); f.Add(d)
+        # the placement is checked against the pad itself: each aperture centre, taken back to the footprint frame,
+        # is an APERTURES point (pad 3's anchor (3.8, 0) gives the same transform)
+        assert math.dist(to_board(f, (3.8, 0)), P(q.GetPosition())) < 1e-3, ref
+        got = sorted((round(x, 2), round(y, 2)) for x, y in (to_board(f, a) for a in APERTURES))
+        have = sorted((round(mm(g.GetCenter().x), 2), round(mm(g.GetCenter().y), 2)) for g in f.GraphicalItems() if g.GetLayer() == pcb.F_Paste)
+        assert got == have, (ref, got[:3], have[:3])
+        out[ref] = len(have)
     print('  paste apertures:', out)
     return out
 
