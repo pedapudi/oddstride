@@ -96,7 +96,7 @@ These act on their own, on the motor core and PDN2:
 - Overvoltage cutoff.
 - Brake chopper.
 - Overtemperature trip.
-- The precharge MOSFET's safe-operating-area cutoff (about 10 ms).
+- The precharge window, which ends a precharge that does not finish (0.86–1.90 s), backed by the TPS2490 fault timer.
 - The long press of about 6 s (4.02–8.43 s over temperature and tolerance, D108). It opens the motor hot-swap and releases the computer 12 V stage.
 - The service lockout switch, which prevents any power-on, including a remote one.
 
@@ -145,7 +145,7 @@ These act on their own, on the motor core and PDN2:
 
 | | Analog core (today) | Core with an ESP32-C5 (candidate) |
 |---|---|---|
-| Circuits | 96 parts: five dual comparators, a comparator for the stalled ramp, a voltage reference, about ten 0.1 % resistors | One XIAO module, a CAN transceiver, a load switch and a few passives. The protection layer stays |
+| Circuits | 90 parts: five dual comparators, a voltage reference, about ten 0.1 % resistors | One XIAO module, a CAN transceiver, a load switch and a few passives. The protection layer stays |
 | Cost per board | About $4 in parts. With loading fees and board area: about $11–12 at 5 sets, about $10 at 10 sets (JLC catalogue, December 2026) | About the same: the module is about $6–8 (estimate) |
 | Works with no firmware | Yes | No: power-on and arming need firmware; protection does not |
 | 10S or 14S | Fixed thresholds with tolerance bands | Detected automatically from the INA237 |

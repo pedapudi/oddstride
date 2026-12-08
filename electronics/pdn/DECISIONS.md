@@ -47,6 +47,10 @@
 
 | P46 | The momentary button starts the master-enable latch, reports a subsequent press high on expander 0x21 P6 and forces a hardware shutdown after a sustained press. P0 disarms, then P4 clears the latch after DONE falls. Service LOCK grounds SYS_PWR_EN. The hot-swap and AUX_EN drop together. VBAT_AUX stays fused-live at J_LINK. This supersedes the P42/P43 shutdown timers. | Owner, 2026-12-05, corrected D91 and D89 | Qualify the calculated 4.122–7.945 s contact interval and cold start at temperature. |
 
+| P47 | A precharge that does not finish ends at the arm window (0.86–1.90 s) or the TPS2490 latching fault timer (1.10–6.99 s), whichever comes first; no stall comparator. R_PCH_SENSE_TOP is 47 Ω, so Q_PCH regulates at 0.92–1.30 A and its hot DC SOA line covers a shorted rail for the whole window (1.25× at a 90 °C case, up to 145 J per try). The 5.32 mF start reaches ready in 0.70 s with 0.48 A standby, inside the 0.75 s arm allowance; R_CW_DIS is 150 kΩ for the longer window. C_PCH_TIMER is the board's 22 µF X5R 1206; its fault time is at least 1.57× the slowest ramp. The supervisor does not re-arm by itself after a failed precharge. This supersedes P41. | Owner, 2026-12-07: simplify circuits that solve problems that do not exist | a bench short test heats Q_PCH beyond its DC SOA line, or the ramp at 90 °C misses 0.75 s |
+
+| P48 | One 10 Ω 1206 0.25 W thick-film brake gate resistor replaces the 10 Ω and 20 Ω pulse-rated pair (6.67 Ω). It takes all the gate-drive heat at the 34.3 kHz bound, 86 mW against 138 mW derated at the 108 °C site, and about 1.3 µJ per edge. The slower edges give a 102.5 V drain peak and a hottest brake case of 6.4 W against 12.5 W (sim.py). | Owner, 2026-12-07: simplify circuits that solve problems that do not exist | scope results show the brake switch heat or drain peak outside P35's budgets |
+
 ## Rejected
 
 - **P1:** TPS48111 alone, with no diode: braking current could enter the packs. LM5069: cannot guard 60 A, because its sense voltage is under 5 mV. The diode chip stays.
