@@ -18,7 +18,7 @@ A bare hand must pull every plug with the other plugs connected. The numbers are
 | Each GH8 expansion port, measured from its module centre (L47) | 40 mm maximum | yes |
 | Upright plugs in a row, body to body | 3 mm | yes |
 | Modules: free past both short ends, at module height. Take the strap off first | 10 mm | yes |
-| Screw, from the plug's center | XT30 25, USB-C 30, others 40 mm | yes |
+| Screw, from the plug's center | XT30 25, USB-C 30, others 40 mm | yes, except J_CAN_BUS_2 (40.3 mm) and J_EXP_A_2 (40.5 mm) to the chassis screw H_LOGIC_HS_M3_5, kept as is (CHANGES 2026-12-08) |
 | Cable bend room past the plug | XT30 15, USB-C 25, JST GH 10 mm | no |
 | Label letters | 1.5 mm, clear of parts, near the plug | yes |
 

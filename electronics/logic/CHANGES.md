@@ -1,5 +1,16 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · The two open D40 items stay as they are (readiness)
+
+No board change. `verify.py` still fails these two rows (545 of 547), each for the reason below.
+
+- **Hand space at `FAN 2`.** J_ARGB's courtyard reaches 1.6 mm into the 10 mm zone south of J_FAN_2 (8.4 mm free). Clearing it would mean moving J_ARGB and J_ARGB_GND, which together form the four-position ARGB header on one 2.54 mm line, together with their routing and the parts south of them. That is not a small move.
+  - The rule's purpose is room for fingers to grip the plug from two opposite sides. J_FAN_2's north side is the open board edge, which gives unlimited room, and the south side has 8.4 mm.
+  - The placement notes already record this as the one exception.
+- **Screw near J_CAN_BUS_2 and J_EXP_A_2.** Both are nearest to H_LOGIC_HS_M3_5 at (102.8, 6.8): 40.3 and 40.5 mm against 40 mm. Moving the hole 0.7 mm toward them would clear both.
+  - **Why not.** The hole is a chassis standoff position (`tinfox/solidcraft/parts/chassis_d_board_logic.json`), so the move would change the chassis too.
+  - **Size of the excess.** The 40 mm is a stated assumption for a 30 N pull, not a measured limit (placement notes). The excess is under 1.3 % of the span, so it adds roughly 4 % to the board's bending under a plug pull (bending goes as span cubed).
+
 ## 2026-12-08 · J_USBC_SUP cannot mate: unfitted; supervisor flashed through USB 1 or USB 2 (readiness S1)
 
 No board change. A plug cannot reach J_USBC_SUP:
