@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Fetch the vendor models these simulations run, unchanged, into vendor/ (git-ignored), and check their SHA-256.
+
+TI's PSpice models (unencrypted):
+  LM5050-1  SNVM010 (nested LM5050_PSPICE.zip, Library/LM5050-1.LIB)      https://www.ti.com/lit/zip/SNVM010
+  LM2903B   SLCJ011 (lm2903b.lib)                                         https://www.ti.com/lit/zip/SLCJ011
+  UCC27517  SLUM491 (UCC27517_TRANS.LIB)                                  https://www.ti.com/lit/zip/SLUM491
+  TPS2490   SLIM246 (tps2490.lib; line 135 reads 'PARAMS: PARAMS:', a TI typo that ngspice rejects; vendor/tps2490_fixed.lib
+            drops the second token and changes nothing else)          https://www.ti.com/lit/zip/SLIM246
+Infineon OptiMOS 5 100 V library (IPT015N10N5, the 100 V 1.5 mohm TOLL part the board used before the HYG015N10NS1TA):
+  https://www.infineon.com/assets/row/public/documents/24/50/infineon-optimos-power-mosfet-spice-100-v-n-channel-simulationmodels-en.zip
+ngspice XSPICE code models, which libngspice0 (KiCad's) ships without; the same version's Ubuntu ngspice .deb, unpacked
+locally with apt-get download + dpkg-deb -x (no install, no root).
+"""
+import hashlib, io, json, subprocess, sys, urllib.request, zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+V = HERE / 'vendor'
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64)'}
+FILES = {  # name in vendor/: (url, member path in the zip, nested zip member or None, sha256)
+    'LM5050-1.LIB': ('https://www.ti.com/lit/zip/SNVM010', 'LM5050_PSPICE.zip', 'LM5050_Pspice_20110526/Library/LM5050-1.LIB',
+                     '3b1282f19a01c53a46e9089e2129d012398273e95a710b2a3858d13f106b54af'),
+    'lm2903b.lib': ('https://www.ti.com/lit/zip/SLCJ011', 'lm2903b.lib', None,
+                    '2b679067d9b67ab593bc1005e7acee49cfebfc601acd403da0443084257e030c'),
+    'UCC27517_TRANS.LIB': ('https://www.ti.com/lit/zip/SLUM491', 'UCC27517_TRANS.LIB', None,
+                           'de6eb16646d140c62b3db8cab45611da6c45cf85c96d5f93da5069eacee6a827'),
+    'tps2490.lib': ('https://www.ti.com/lit/zip/SLIM246', 'SLIM246A/TPS2490_PSPICE_TRANS/tps2490.lib', None,
+                    '61d73f014a8b0342bd6e04a1e5bc4f67cd68f9c81858793f5e9a62501d8b67c5'),
+    'OptiMOS5_100V_Spice.lib': ('https://www.infineon.com/assets/row/public/documents/24/50/'
+                                'infineon-optimos-power-mosfet-spice-100-v-n-channel-simulationmodels-en.zip',
+                                'OptiMOS5/OptiMOS5_100V_Spice.lib', None, None),
+}
+
+
+def get(url):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
+
+
+def main():
+    V.mkdir(exist_ok=True)
+    cache, manifest = {}, {}
+    for name, (url, member, nested, sha) in FILES.items():
+        dst = V / name
+        if not dst.exists():
+            z = cache.get(url) or zipfile.ZipFile(io.BytesIO(get(url))); cache[url] = z
+            data = z.read(member)
+            if nested:
+                data = zipfile.ZipFile(io.BytesIO(data)).read(nested)
+            dst.write_bytes(data)
+        h = hashlib.sha256(dst.read_bytes()).hexdigest(); manifest[name] = dict(url=url, sha256=h)
+        if sha and h != sha:
+            sys.exit(f'{name}: sha256 {h} differs from the one these results were made with ({sha})')
+        print(f'{name:28s} {h}')
+    src = (V / 'tps2490.lib').read_text(errors='replace').split('\n')
+    fixed = [l.replace('PARAMS: PARAMS:', 'PARAMS:') for l in src]
+    assert sum(a != b for a, b in zip(src, fixed)) == 1, 'expected exactly one PARAMS: PARAMS: line'
+    (V / 'tps2490_fixed.lib').write_text('\n'.join(fixed))
+    cm = V / 'ngspice-root/usr/lib/x86_64-linux-gnu/ngspice'
+    if not (cm / 'analog.cm').exists():
+        subprocess.run(['apt-get', 'download', 'ngspice'], cwd=V, check=True)
+        deb = sorted(V.glob('ngspice_*.deb'))[-1]
+        subprocess.run(['dpkg-deb', '-x', str(deb), str(V / 'ngspice-root')], check=True)
+    print('code models:', ' '.join(p.name for p in sorted(cm.glob('*.cm'))))
+    (HERE / 'inputs' / 'vendor-manifest.json').write_text(json.dumps(manifest, indent=1) + '\n')
+
+
+if __name__ == '__main__':
+    main()
