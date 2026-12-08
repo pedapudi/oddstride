@@ -2,6 +2,12 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Fewer Extended types, second pass (2026-12-07)
+
+Owner: "core's 39 extended parts: fix this. consult with neon and astra." This pass weighs the Neon and Astra reviews of the core against the datasheets, `verify.py`, `sim.py` and the board, item by item. `layout/pdn/core_cuts.py ITEM` makes each board change: `--sources` edits `parts.csv` and `netlist.csv`, a plain run builds the board from the adopted one in `layout/pdn/work/core-cuts/ITEM/` (refill, DRC with parity, route finisher), and `--adopt` copies it in. The sources, board and checks before this pass are in `superseded/before-core-cuts/` (the board file itself is in git history at ab4cbdb).
+
+- **The eleven 22 µF polymers are hand-fitted (P49).** Owner: "sure, i can do that". `C_VBUS_BULK_3` and `C_BRAKE_BULK_1`–`10` (PA100V22M6X9, C49233038) carry populate 0, DNP and exclude-from-position. Their pour-joined pins now have 0.6 mm spokes with a 0.5 mm gap (before: solid to F.Cu and In3, or to In1 and In4); the + pins of `C_BRAKE_BULK_3` and `C_VBUS_BULK_3` join one 1 oz inner pour and stay solid. Each pin keeps 1.24 mm or more of 2 oz-equivalent copper (`tools/out/pdn/polymer-pads.json`) against 0.41 mm for the 2.8 A worst ripple. `C_VBUS_BULK_3`'s ground pin gets one In4 spoke where tracks pass, and a DRC rule in `pdn.kicad_dru` accepts that for this footprint; five other layers join it. The main-path widths from `measure.py` are unchanged (all pass). JLC fits no through-hole part on the core now. Extended types 39 → 38; fitted (JLC) parts 240 → 229.
+
 ## Simpler precharge and brake gate (2026-12-07)
 
 Owner: "Continue simplifying the circuits too, because it's possible you need extended parts because the circuit itself is over engineered and can be simplified because it's solving problems that don't exist." Charged Extended types fall from 44 to 39 ($132 to $117 per order); fitted parts 248 to 240; Basic types 42 to 44. `layout/pdn/simplify.py` makes the change: `--sources` rewrites `parts.csv` and `netlist.csv` from `superseded/before-simplify/`, a plain run builds and checks the board in `tools/out/pdn/simplify-work/`, and `--adopt` copies it in.

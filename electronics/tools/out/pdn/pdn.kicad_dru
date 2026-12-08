@@ -216,3 +216,6 @@
 (rule "hand-fit slide switch ground pins: one inner spoke carries their signal current"
   (condition "A.memberOfFootprint('SW_ONBOARD_*') || B.memberOfFootprint('SW_ONBOARD_*')")
   (constraint min_resolved_spokes 1))
+(rule "hand-fit core polymer ground pin: In4 tracks leave room for one spoke; five other layers carry it"
+  (condition "A.memberOfFootprint('C_VBUS_BULK_3') || B.memberOfFootprint('C_VBUS_BULK_3')")
+  (constraint min_resolved_spokes 1))

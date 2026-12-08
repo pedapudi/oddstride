@@ -51,6 +51,8 @@
 
 | P48 | One 10 Ω 1206 0.25 W thick-film brake gate resistor replaces the 10 Ω and 20 Ω pulse-rated pair (6.67 Ω). It takes all the gate-drive heat at the 34.3 kHz bound, 86 mW against 138 mW derated at the 108 °C site, and about 1.3 µJ per edge. The slower edges give a 102.5 V drain peak and a hottest brake case of 6.4 W against 12.5 W (sim.py). | Owner, 2026-12-07: simplify circuits that solve problems that do not exist | scope results show the brake switch heat or drain peak outside P35's budgets |
 
+| P49 | The eleven 22 µF 100 V radial polymers (`C_VBUS_BULK_3`, `C_BRAKE_BULK_1`–`10`, PA100V22M6X9, C49233038) are fitted by the owner (HAND-FIT.md): populate 0, DNP and out of the placement file. Their pour-joined pins get 0.6 mm spokes with a 0.5 mm gap, except the + pins of `C_BRAKE_BULK_3` and `C_VBUS_BULK_3`, which join one 1 oz inner pour; every pin keeps 1.24 mm or more of 2 oz-equivalent copper against 0.41 mm for the 2.8 A worst ripple. `C_VBUS_BULK_3`'s ground pin has one In4 spoke (a DRC rule allows it) and five other layers. No through-hole part is left at JLC. | Owner, 2026-12-07: "sure, i can do that" | the owner prefers JLC to fit them, or a can fails its ripple temperature |
+
 ## Rejected
 
 - **P1:** TPS48111 alone, with no diode: braking current could enter the packs. LM5069: cannot guard 60 A, because its sense voltage is under 5 mV. The diode chip stays.
