@@ -23,12 +23,12 @@ There are no test pads except TP_12V_LOGIC and TP_GND. Probe these part pads:
 | BUCK_RAW | C_RAW_1/2/3 square (+) leg, or C_RAW_HF |
 | +12V_SUP | C_12V_1 or C_12V_2 pad 1, or the R_LED_12V top pad |
 | +12V_LOGIC | TP_12V_LOGIC |
-| +12V_EXT | J_PDN_EXT_XT30 pad 1 |
+| +12V_EXT | J_PDN_EXT_XT30 pad 1 (east contact) |
 | BUCK_SW | Q_BUCK_LS drain tab edge, or L_BUCK pad 1 |
 | BUCK_VCC | C_BUCK_VCC pad 1 |
 | BUCK_SS | C_BUCK_SS pad 1 |
-| BUCK_EN | R_BUCK_EN pad 2, or R_BUCK_EN_PD pad 1 |
-| OVP_INP | R_OVP_INP_PU pad 2 |
+| BUCK_EN | TP_BUCK_EN (pad marked EN), or R_BUCK_EN_PD pad 1 |
+| OVP_INP | TP_OVP_INP (pad marked INP), or R_OVP_INP_PU pad 2 |
 | OVP_GATE | R_OVP_DAMP pad 1 |
 | CUT_REF | R_STOP_REF pad 1 |
 | CMP_THRESHOLD | R_STOP_GND pad 1 |
@@ -38,7 +38,9 @@ There are no test pads except TP_12V_LOGIC and TP_GND. Probe these part pads:
 
 ## 0. Unpowered checks
 1. Inspect U_BUCK, the two TPS259827 parts and U_OVP under magnification for bridges. Check pin 1 orientation on every IC, LED_12V and D_*.
-2. Check that the XT30 and C_RAW/C_BUCK_IN + marks match the silk.
+2. Check that the C_RAW/C_BUCK_IN + marks match the silk.
+   - **12V EXT XT30PW-F, before soldering it.** Set J_PDN_EXT_XT30 in its holes. The + moulded on the flange face that sits on the board must be at the east contact, under the + silk. The board takes this from listing photos (about 80 % sure). If the moulded + is at the west contact, stop: the outlet would feed leads reversed. Mark the outlet with the true polarity and report it before any lead is built.
+   - **Umbilical XT30PW-F (J_UMBILICAL_PDN).** Its silk +/- read opposite to the moulded marks on purpose: the logic board's XT30PW-M is mirrored the same way, so a stock + to + extension lead joins +12V_LOGIC to the logic board's + pad. Use a stock lead; do not build one to the silk.
 3. Measure resistance to GND:
    - VBAT_AUX: more than 100 kΩ. It falls to about 150 kΩ through R_VBAT_UV_T + R_VBAT_UV_B, so read the meter after the bank charges.
    - BUCK_RAW: about 15 kΩ. Of that, 30 kΩ is the FB divider in parallel with the 178 kΩ OV divider.
@@ -81,7 +83,7 @@ This happens in the same power-up as step 4.
 - **+12V_SUP:** follows BUCK_RAW to about 12.0 V, and LED_12V lights.
 - **+12V_LOGIC** (TP_12V_LOGIC): comes up about 0.3 s after +12V_SUP. FAN_EN delays it: 22 µF × 18 kΩ to 1.2 V.
 - **+12V_EXT** (J_PDN_EXT_XT30 pad 1): comes up after USBC_EN reaches 1.2 V (about 2.2 V final).
-- Check the polarity at both XT30 outlets with a meter against the plug's molded + mark. This is the finding 2 check.
+- Check the polarity at both XT30 outlets with a meter: at 12V EXT the lead's + (moulded mark) must read +12 V; at the umbilical, the far end of the stock lead must read +12 V on its + contact. This is the finding 2 check.
 
 ## 6. Overvoltage comparator, statically
 1. Turn AUX_EN low and supply A off. Keep supply B on.

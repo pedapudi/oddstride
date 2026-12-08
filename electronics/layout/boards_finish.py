@@ -1,0 +1,405 @@
+#!/usr/bin/env python3
+"""Readiness should-fix edits on the routed pdn2, logic and breakout6 boards (2026-12-08).
+
+Each edit is the smallest change that clears one item of reviews/readiness/REPORT.md. It runs on a work copy
+(tools/out/<board>/finish-work/), refills the zones and runs KiCad DRC with schematic parity. --adopt copies the
+work board over the committed one when DRC is 0 errors, 0 unconnected, 0 parity, keeps the previous board in
+tools/out/<board>/superseded/before-<edit>/, copies any changed footprint into tools/out/<board>/lib.pretty, and
+refreshes the manifest input hashes.
+
+usage (from electronics/): tools/.venv/bin/python layout/boards_finish.py <edit> [--adopt]
+edits: see EDITS at the end of the file.
+"""
+import csv, json, shutil, subprocess, sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+E = HERE.parent
+sys.path[:0] = [str(E / 'tools')]
+from common import Contract, pcb, dump, electrical_pad
+from gen import schematic
+
+mm, nm = pcb.ToMM, pcb.FromMM
+SRC = {'pdn2': E / 'pdn2', 'logic': E / 'logic', 'breakout6': E / 'pdn' / 'breakout6'}
+
+
+def v(x, y): return pcb.VECTOR2I(nm(x), nm(y))
+
+
+def work(board):
+    out = E / 'tools/out' / board; w = out / 'finish-work'; w.mkdir(exist_ok=True)
+    for f in [f'{board}.kicad_pcb', f'{board}.kicad_pro', f'{board}.kicad_dru', 'fp-lib-table', *[p.name for p in out.glob('*.kicad_sch')]]:
+        if (out / f).exists(): shutil.copy2(out / f, w / f)
+    shutil.copytree(out / 'lib.pretty', w / 'lib.pretty', dirs_exist_ok=True)
+    for f in (SRC[board] / 'lib.pretty').glob('*.kicad_mod'): shutil.copy2(f, w / 'lib.pretty' / f.name)
+    return w / f'{board}.kicad_pcb'
+
+
+def drc(path):
+    rep = path.parent / 'drc.json'
+    subprocess.run(['kicad-cli', 'pcb', 'drc', '--format', 'json', '--schematic-parity', '--all-track-errors',
+                    '--severity-all', '-o', str(rep), str(path)], check=True, capture_output=True)
+    d = json.loads(rep.read_text())
+    return (sum(x['severity'] == 'error' for x in d['violations']), len(d['unconnected_items']),
+            len(d['schematic_parity']), sum(x['severity'] == 'warning' for x in d['violations'])), d
+
+
+def save(b, path, refill=True):
+    if refill: pcb.ZONE_FILLER(b).Fill(b.Zones())
+    if not pcb.SaveBoard(str(path), b): raise OSError('save failed')
+    s, d = drc(path)
+    print(f'{path.parent.parent.name} work board: errors %d, unconnected %d, parity %d, warnings %d' % s)
+    for x in d['violations']:
+        if x['severity'] == 'error': print('  ', x['type'], x['description'], [i['description'] for i in x['items']][:2])
+    return s
+
+
+def adopt(board, tag):
+    out = E / 'tools/out' / board; w = out / 'finish-work'
+    s, _ = drc(w / f'{board}.kicad_pcb')
+    if s[:3] != (0, 0, 0): raise SystemExit(f'{board} not adopted: DRC {s}')
+    keep = out / 'superseded' / f'before-{tag}'; keep.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(out / f'{board}.kicad_pcb', keep / f'{board}.kicad_pcb')
+    shutil.copy2(w / f'{board}.kicad_pcb', out / f'{board}.kicad_pcb')
+    for f in [*w.glob('*.kicad_sch'), *(w / n for n in ('schematic.net', 'schematic-check.json', 'nc-map.json', 'positions.csv'))]:
+        if f.exists() and (not (out / f.name).exists() or (out / f.name).read_bytes() != f.read_bytes()):
+            if (out / f.name).exists(): shutil.copy2(out / f.name, keep / f.name)
+            shutil.copy2(f, out / f.name)
+    for f in (SRC[board] / 'lib.pretty').glob('*.kicad_mod'):
+        o = out / 'lib.pretty' / f.name
+        if not o.exists() or o.read_bytes() != f.read_bytes():
+            if o.exists(): shutil.copy2(o, keep / f.name)
+            shutil.copy2(f, o)
+    c = Contract(SRC[board]); m = json.loads(c.manifest.read_text()); m.update(inputs=c.input_hashes()); dump(c.manifest, m)
+    print(f'{board}: adopted ({tag}); DRC errors %d, unconnected %d, parity %d, warnings %d' % s)
+
+
+def rcsv(path):
+    with path.open(newline='') as f: return list(csv.DictReader(f))
+
+
+def wcsv(path, rows, fields):
+    with path.open('w', newline='') as f:
+        w = csv.DictWriter(f, fields, lineterminator='\n'); w.writeheader(); w.writerows(rows)
+
+
+def add_parts(board, parts, pins, places, layout_positions=None):
+    """Add parts to the contract (parts.csv, netlist.csv, positions), regenerate the schematic into the work folder
+    and place the new footprints on the work board; every footprint gets its schematic path and pad nets from the
+    regenerated contract, as gen.py assigns them. Rerunnable: rows of the same refs are replaced."""
+    src = SRC[board]; new = {p['ref'] for p in parts}
+    rows = rcsv(src / 'parts.csv'); wcsv(src / 'parts.csv', [r for r in rows if r['ref'] not in new] + parts, list(rows[0]))
+    rows = rcsv(src / 'netlist.csv')
+    wcsv(src / 'netlist.csv', [r for r in rows if r['ref'] not in new] + [dict(ref=r, pad=p, pin_name=n, net=s) for r, p, n, s in pins], list(rows[0]))
+    path = work(board); w = path.parent
+    for pp in [E / 'tools/out' / board / 'positions.csv', *([layout_positions] if layout_positions else [])]:
+        rows = [r for r in rcsv(pp) if r['ref'] not in new] + [dict(ref=r, x=x, y=y, rotation=a, side='top') for r, x, y, a in places]
+        wcsv(pp if pp != E / 'tools/out' / board / 'positions.csv' else w / 'positions.csv', rows, ['ref', 'x', 'y', 'rotation', 'side'])
+    c = Contract(src); c.out = w
+    loaded = {ref: c.footprint(c.byref[ref]) for ref, *_ in places}   # before the schematic pass: pcbnew's loader can fail after many loads
+    root, meta = schematic(c)
+    b = pcb.LoadBoard(str(path))
+    old = {fp.GetReference(): fp for fp in b.GetFootprints() if fp.GetReference() in new}
+    for ref, x, y, rot in places:
+        f = loaded[ref]
+        if ref in old:
+            f.SetPath(old[ref].GetPath())
+            for m in old[ref].Models(): f.Models().append(m)
+        b.Add(f)
+        f.SetPosition(v(x, y)); f.SetOrientationDegrees(rot)
+        f.Reference().SetVisible(False); f.Value().SetVisible(False)
+        if c.byref[ref]['populate'] == '0': f.SetAttributes(f.GetAttributes() | pcb.FP_DNP)
+    for fp in old.values(): b.Remove(fp)   # after the new ones are in (as rgy_land.py); removing first upset pcbnew's wrappers
+    for f in b.GetFootprints():
+        ref = f.GetReference()
+        if ref not in c.byref: continue
+        m = meta[ref]; f.SetPath(pcb.KIID_PATH('/' + root + '/' + m['sheet'] + '/' + m['uuid']))
+        counts = {}
+        for p in f.Pads(): counts[p.GetNumber()] = counts.get(p.GetNumber(), 0) + 1
+        seen = {}
+        for p in f.Pads():
+            if not electrical_pad(p): continue
+            row = c.pins[ref, p.GetNumber()]; net = row['net']
+            if not net:
+                k = p.GetNumber(); seen[k] = seen.get(k, 0) + 1
+                net = c.nc_names[(ref, k)] + (f'_{seen[k]}' if counts[k] > 1 else '')
+            if b.FindNet(net) is None: b.Add(pcb.NETINFO_ITEM(b, net))
+            if p.GetNetname() != net: p.SetNet(b.FindNet(net))
+            p.SetPinFunction(row['pin_name'])
+    return b, path
+
+
+def track(b, net, pts, w=0.2, layer=None):
+    for a, c in zip(pts, pts[1:]):
+        t = pcb.PCB_TRACK(b); t.SetStart(v(*a)); t.SetEnd(v(*c)); t.SetWidth(nm(w)); t.SetLayer(layer or pcb.F_Cu)
+        t.SetNet(b.FindNet(net)); b.Add(t)
+
+
+def silk(b, text, x, y, h=0.8, layer=None, angle=0):
+    t = pcb.PCB_TEXT(b); t.SetText(text); t.SetPosition(v(x, y)); t.SetLayer(layer or pcb.F_SilkS)
+    t.SetTextSize(pcb.VECTOR2I(nm(h), nm(h))); t.SetTextThickness(nm(0.15)); t.SetTextAngleDegrees(angle); b.Add(t)
+    return t
+
+
+# ---------------------------------------------------------------- item 2: XT30(2+2) signal holes
+# Amass XT30PW(2+2)-M (LCSC C19268030) p.3, installation: signal pins 0.60 x 0.60 mm square, diagonal 0.85 mm. The maker
+# gives no hole for them. A 0.9 mm drill finishes at 0.82 mm at JLC's -0.08 mm plated-hole tolerance, under the
+# diagonal; 1.0 mm finishes at 0.92 mm or more. The pad grows from 1.42 to 1.52 mm so the copper ring stays 0.26 mm,
+# over the 0.254 mm the board checks ask for 2 oz and plated part holes (tools/check.py, pdn2 verify LAY-3).
+XT30_FP = 'XT30PW-2P2-M'; XT30_DRILL, XT30_PAD = 1.0, 1.52
+
+
+def xt30_footprint():
+    for d in (E / 'pdn2/lib.pretty', E / 'pdn/breakout6/lib.pretty'):
+        f = d / f'{XT30_FP}.kicad_mod'; t = f.read_text()
+        if '(size 1.42 1.42) (drill 0.9)' in t:
+            t = t.replace('(size 1.42 1.42) (drill 0.9)', f'(size {XT30_PAD} {XT30_PAD}) (drill {XT30_DRILL})')
+            t = t.replace('signal holes 0.6 square', 'signal pins 0.6 square (holes 1.0, pads 1.52: the pin diagonal is 0.85)')
+            f.write_text(t)
+        assert t.count(f'(size {XT30_PAD} {XT30_PAD}) (drill {XT30_DRILL})') == 2, f
+
+
+def xt30_holes(board):
+    xt30_footprint()
+    path = work(board); b = pcb.LoadBoard(str(path)); n = 0
+    for fp in b.GetFootprints():
+        if str(fp.GetFPID().GetLibItemName()) != XT30_FP: continue
+        for p in fp.Pads():
+            if p.GetNumber() in ('3', '4'):
+                if abs(mm(p.GetDrillSize().x) - XT30_DRILL) < 1e-6: continue   # already done
+                assert abs(mm(p.GetDrillSize().x) - .9) < 1e-6 and abs(mm(p.GetSize().x) - 1.42) < 1e-6, (fp.GetReference(), p.GetNumber())
+                p.SetDrillSize(pcb.VECTOR2I(nm(XT30_DRILL), nm(XT30_DRILL))); p.SetSize(pcb.VECTOR2I(nm(XT30_PAD), nm(XT30_PAD))); n += 1
+    print(f'{board}: {n} signal pads set to {XT30_DRILL} mm drill, {XT30_PAD} mm pad')
+    return save(b, path)
+
+
+# ---------------------------------------------------------------- item 3: pdn2 test pads on BUCK_EN and OVP_INP
+# The two logic nodes that decide whether the buck and the output switch are on (REPORT.md pdn2 should-fix). Stock
+# 1.5 mm test pads like TP_12V_LOGIC, not fitted by JLC. Places from a free-space search: outside every courtyard
+# (the pad's own is 1.25 mm), 0.35 mm from other-net copper, in the F.Cu ground pour, with a straight F.Cu link.
+#   TP_BUCK_EN  (9.6, 38.3): north-east of R_BUCK_EN_PD, linked to its pad 1 (BUCK_EN, the enable divider node).
+#   TP_OVP_INP  (61.0, 36.0): north of the OVP_INP track west of U_OV_CMP, linked straight down to it.
+TP = dict(value='test pad', mpn='', lcsc='', footprint='TestPoint:TestPoint_Pad_D1.5mm', subsystem='POWER', populate='0',
+          notes='Bring-up probe pad (readiness review)', **{'class': 'none'})
+
+
+def pdn2_testpads(board):
+    parts = [dict(TP, ref='TP_BUCK_EN'), dict(TP, ref='TP_OVP_INP')]
+    pins = [('TP_BUCK_EN', '1', '1', 'BUCK_EN'), ('TP_OVP_INP', '1', '1', 'OVP_INP')]
+    places = [('TP_BUCK_EN', 9.6, 38.3, 0.0), ('TP_OVP_INP', 61.0, 36.0, 0.0)]
+    b, path = add_parts(board, parts, pins, places, HERE / 'pdn2/positions.csv')
+    track(b, 'BUCK_EN', [(9.6, 38.3), (8.9, 40.25)])   # ends inside pad 1, east of the H_MOUNT_4 keepout square (x 8.6)
+    track(b, 'OVP_INP', [(61.0, 36.0), (61.0, 36.8)])
+    silk(b, 'EN', 11.25, 38.3); silk(b, 'INP', 61.0, 34.45)
+    return save(b, path)
+
+
+# ---------------------------------------------------------------- item 3: 12V EXT polarity
+# Amass's XT30PW-F drawing (V1.2) marks no polarity. LCSC's listing photos of C2913282 show + and - moulded on the
+# PCB-side face of the flange (the face the pegs leave; Amass's 3D view shows the top face blank). Seen from the
+# board's top with the mating face toward -y, the + is at the +x contact. KiCad's AMASS_XT30PW-F marks + at the
+# same contact. The board had +12V_EXT on the -x contact. 12V EXT feeds third-party leads wired to the moulded
+# marks, so J_PDN_EXT_XT30 takes XT30PW-F_EXT, whose pad 1 is the +x contact. The +12V_EXT pour on F.Cu covers both
+# contacts, so the refill joins the +x pad and clears the -x pad, which joins the ground planes through its barrel:
+# no track or zone outline changes. The umbilical keeps XT30PW-F: both its ends are mirrored the same way (the
+# logic board's XT30PW-M), so a straight lead still joins +12V_LOGIC to +12V_LOGIC.
+def pdn2_ext_polarity(board):
+    """In place: the placed footprint takes XT30PW-F_EXT's pad places, pad shapes and +/- legend (check_footprints.py
+    compares every placed instance with its library file). Replacing the footprint object upset pcbnew's wrappers."""
+    src = SRC[board]; rows = rcsv(src / 'parts.csv')
+    for r in rows:
+        if r['ref'] == 'J_PDN_EXT_XT30': r['footprint'] = 'board:XT30PW-F_EXT'
+    wcsv(src / 'parts.csv', rows, list(rows[0]))
+    path = work(board); c = Contract(src); c.out = path.parent
+    schematic(c)
+    b = pcb.LoadBoard(str(path))
+    f = next(x for x in b.GetFootprints() if x.GetReference() == 'J_PDN_EXT_XT30')
+    lib = pcb.FootprintLoad(str(src / 'lib.pretty'), 'XT30PW-F_EXT')
+    want = {p.GetNumber(): p for p in lib.Pads() if p.GetNumber() in ('1', '2')}
+    for pd in f.Pads():
+        if pd.GetNumber() in want:
+            w = want[pd.GetNumber()]
+            pd.SetFPRelativePosition(w.GetFPRelativePosition()); pd.SetShape(w.GetShape()); pd.SetSize(w.GetSize())
+    for g in f.GraphicalItems():
+        if g.GetClass() == 'PCB_TEXT' and g.GetText() in ('+', '-'):
+            g.SetFPRelativePosition(v(2.5 if g.GetText() == '+' else -2.5, 3.25))
+    f.SetFPID(pcb.LIB_ID('board', 'XT30PW-F_EXT'))
+    for pd in f.Pads(): print('  J_PDN_EXT_XT30 pad', pd.GetNumber(), pd.GetNetname(), round(mm(pd.GetPosition().x), 3), round(mm(pd.GetPosition().y), 3))
+    return save(b, path)
+
+
+# ---------------------------------------------------------------- item 5: breakout6 link-post polarity
+# The three link posts are 15 mm exposed rings on one line (x 12.6). A reversed lug puts -58.8 V on six motor ports.
+# Each label sits 8.4 mm from its post centre, in the free band toward its neighbour, 1.2 mm text so its edge stays
+# 0.3 mm outside the 7.5 mm ring. The two ground labels share the band between the two ground posts; the band
+# between P_IN_MINUS and P_IN_PLUS holds only + VBUS, next to P_IN_PLUS, so no band mixes polarities.
+def breakout6_post_silk(board):
+    b = pcb.LoadBoard(str(work(board)))
+    for text, ref, dy in (('+ VBUS', 'P_IN_PLUS', -8.4), ('- GND', 'P_IN_MINUS', -8.4), ('- GND', 'P_IN_MINUS_2', 8.4)):
+        f = b.FindFootprintByReference(ref); x, y = mm(f.GetPosition().x), mm(f.GetPosition().y)
+        silk(b, text, x, y + dy, h=1.2); print(f'  {text!r} at ({x}, {y + dy:.1f}) for {ref}')
+    return save(b, E / 'tools/out' / board / 'finish-work' / f'{board}.kicad_pcb')
+
+
+# ---------------------------------------------------------------- item 4: TPS25810 exposed-pad paste
+# Thermal pad 1.6 x 2.6 mm with six 0.3 mm vias at x +-0.5, y -1/0/+1, open on both sides. The old six paste
+# windows covered four via holes, and TI asks for vias under paste to be filled, plugged or tented (SLVSCR1C
+# p.37 note 5); TI's p.38 stencil covers the corner vias on that assumption. This board has no filled vias, so the
+# paste moves between the vias: a 0.5 mm column on x = 0 and four 0.5 mm squares at x +-0.5, y +-0.5. Every
+# window edge stays 0.25 mm from a via centre (0.10 mm from the hole edge). 2.25 mm2, 54 % of the pad.
+RVC_PASTE = [(0, 0, 0.5, 2.5), (-0.5, -0.5, 0.5, 0.5), (0.5, -0.5, 0.5, 0.5), (-0.5, 0.5, 0.5, 0.5), (0.5, 0.5, 0.5, 0.5)]
+RVC_LIB = SRC['logic'] / 'lib.pretty' / 'WQFN-20_RVC0020A_3x4mm_P0.5mm.kicad_mod'
+
+
+def rvc_lib_text():
+    import re
+    t = RVC_LIB.read_text()
+    t = re.sub(r'  \(pad "21" smd rect \(at [-0-9. ]+\) \(size 0.65 0.7\) \(layers "F.Paste"\)\)\n', '', t)
+    new = ''.join(f'  (pad "21" smd rect (at {x:g} {y:g}) (size {w:g} {h:g}) (layers "F.Paste"))\n' for x, y, w, h in RVC_PASTE)
+    anchor = '  (pad "21" thru_hole circle (at -0.5000 -1.0000)'
+    return t if '(size 2.5' in t or '(size 0.5 2.5)' in t else t.replace(anchor, new + anchor, 1)
+
+
+def logic_rvc_paste(board):
+    """Text edit of the three placed footprints (pcbnew's wrapper failed intermittently on this board). Paste is not
+    copper, so no refill is needed; DRC runs on the result."""
+    import re
+    RVC_LIB.write_text(rvc_lib_text())
+    path = work(board); s = path.read_text()
+    for ref in ('U_USBC_PORT_1', 'U_USBC_PORT_2', 'U_USBC_UP_CC'):   # the three RVC0020A parts (parts.csv)
+        a = s.index(f'(property "Reference" "{ref}"'); a = s.rindex('\n\t(footprint ', 0, a); e = s.index('\n\t(footprint ', a + 1)
+        blk = s[a:e]
+        pads = list(re.finditer(r'\t\t\(pad "" smd rect\n\t\t\t\(at ([-0-9.]+) ([-0-9.]+)( [-0-9.]+)?\)\n\t\t\t\(size 0\.65 0\.7\)\n\t\t\t\(layers "F\.Paste"\)\n.*?\n\t\t\)\n', blk, re.S))
+        assert len(pads) == 6, (ref, len(pads))
+        out, last = [], 0
+        for k, m in enumerate(pads):
+            out.append(blk[last:m.start()]); last = m.end()
+            if k < len(RVC_PASTE):
+                x, y, w, h = RVC_PASTE[k]; g = m.group(0)
+                g = g.replace(f'(at {m[1]} {m[2]}{m[3] or ""})', f'(at {x:g} {y:g}{m[3] or ""})', 1).replace('(size 0.65 0.7)', f'(size {w:g} {h:g})', 1)
+                out.append(g)
+        out.append(blk[last:]); s = s[:a] + ''.join(out) + s[e:]
+        print('  ', ref, '6 -> 5 paste windows')
+    path.write_text(s)
+    st, d = drc(path)
+    print(f'{board} work board: errors %d, unconnected %d, parity %d, warnings %d' % st)
+    return st
+
+
+# ---------------------------------------------------------------- item 4: CAN pogo contacts (MCU-PINS S1)
+# Seeed's module PCB puts TP19 (CANH) and TP20 (CANL) at (-9.248, -4.276) and (-9.248, -5.778) in the XIAO frame (a
+# translation: the six centred pogos land on their pads to 0.001 mm), 2.032 x 1.016 mm, long along x. Three limits:
+# - each contact inside its pad, as far from the pad edge as possible (the module floats in its socket);
+# - pogo centres 2.35 mm apart (2.1 mm carrier pads, 0.25 mm gap);
+# - the CANL pogo base (courtyard r 1.0) clear of the socket-row courtyard corner (-9.1, -6.35).
+# The symmetric pair (0.308 mm) puts CANL's base 0.08 mm into the socket row. The best placement inside all three
+# keeps 0.279 mm on every edge (CANH 0.281 end, 0.279 side; CANL 0.281 end, 0.406 side); CANL was 0.214 mm.
+CAN_POGO = {'CANH': (-8.513, -4.047), 'CANL': (-9.983, -5.880)}
+
+
+def logic_can_pogo(board):
+    path = work(board); b = pcb.LoadBoard(str(path))
+    for n in range(1, 5):
+        u = b.FindFootprintByReference(f'U_XIAO_{n}').GetPosition()
+        for s, (dx, dy) in CAN_POGO.items():
+            f = b.FindFootprintByReference(f'POGO_XIAO{n}_{s}'); old = f.Pads()[0].GetPosition(); new = u + v(dx, dy)
+            moved = 0
+            for tr in b.GetTracks():
+                if tr.GetClass() != 'PCB_TRACK' or tr.GetNetCode() != f.Pads()[0].GetNetCode(): continue
+                if mm((tr.GetStart() - old).EuclideanNorm()) < 0.005: tr.SetStart(new); moved += 1
+                if mm((tr.GetEnd() - old).EuclideanNorm()) < 0.005: tr.SetEnd(new); moved += 1
+            f.SetPosition(new)
+            print(f'  POGO_XIAO{n}_{s}: ({mm(old.x):.3f}, {mm(old.y):.3f}) -> ({mm(new.x):.3f}, {mm(new.y):.3f}), {moved} track end')
+    return save(b, path)
+
+
+# ---------------------------------------------------------------- item 4: west USB-C plug relief
+# HRO TYPE-C-31-M-12 recommended layout (LCSC C165948 sheet): the PCB edge is 5.79 mm from the 0.60 mm locating holes
+# toward the mouth, i.e. footprint y = -2.6 + 5.79 = 3.19, so the body front (y 3.65) stands 0.46 mm past the edge and
+# the lower half of the plug overmould has no board in front of it. The three west receptacles (x 4.6, rotation 270)
+# put that edge at x 1.41; the board edge is x 0, a 1.41 mm lip under the overmould. Moving the receptacles drags
+# ~100 track ends, ~600 zone corners and neighbouring parts' pad-connection zones on this dense board. The edge moves
+# instead: a notch to x 1.41 in front of each receptacle, 12.4 mm wide for the plug overmould (USB Type-C plug
+# overmould at most 12.35 mm wide), inner corners r 0.5 mm for the router. The six +5V_USBC_BANK2 stitching vias that
+# sat in the notch area move east to x 2.05 on their own lines, inside the same pour, clear of the shell pads.
+USBC_WEST = {'J_USBC_UPSTREAM_DATA': 36.0, 'J_USBC_DATA_15W_2': 54.0, 'J_USBC_DATA_15W_1': 72.0}
+NOTCH_X, NOTCH_W, NOTCH_R, VIA_X = 1.41, 12.4, 0.5, 2.05
+
+
+def logic_usbc_relief(board):
+    path = work(board); b = pcb.LoadBoard(str(path))
+    west = [d for d in b.GetDrawings() if d.GetLayer() == pcb.Edge_Cuts and d.GetShape() == pcb.SHAPE_T_SEGMENT
+            and d.GetStart().x == 0 and d.GetEnd().x == 0]
+    assert len(west) == 1; w = west[0]; y_hi, y_lo = mm(w.GetStart().y), mm(w.GetEnd().y)   # (0,109) -> (0,3)
+    b.Remove(w)
+
+    def seg(a, c):
+        s = pcb.PCB_SHAPE(b); s.SetShape(pcb.SHAPE_T_SEGMENT); s.SetLayer(pcb.Edge_Cuts); s.SetWidth(w.GetWidth())
+        s.SetStart(v(*a)); s.SetEnd(v(*c)); b.Add(s)
+
+    def arc(a, m, c):
+        s = pcb.PCB_SHAPE(b); s.SetShape(pcb.SHAPE_T_ARC); s.SetLayer(pcb.Edge_Cuts); s.SetWidth(w.GetWidth())
+        s.SetArcGeometry(v(*a), v(*m), v(*c)); b.Add(s)
+
+    y = y_hi; k45 = NOTCH_R * (1 - 0.5 ** 0.5)
+    for c in sorted(USBC_WEST.values(), reverse=True):
+        y1, y0 = c + NOTCH_W / 2, c - NOTCH_W / 2          # walking toward smaller y, as the old line did
+        seg((0, y), (0, y1)); seg((0, y1), (NOTCH_X - NOTCH_R, y1))
+        arc((NOTCH_X - NOTCH_R, y1), (NOTCH_X - k45, y1 - k45), (NOTCH_X, y1 - NOTCH_R))
+        seg((NOTCH_X, y1 - NOTCH_R), (NOTCH_X, y0 + NOTCH_R))
+        arc((NOTCH_X, y0 + NOTCH_R), (NOTCH_X - k45, y0 + k45), (NOTCH_X - NOTCH_R, y0))
+        seg((NOTCH_X - NOTCH_R, y0), (0, y0)); y = y0
+    seg((0, y), (0, y_lo))
+    moved = 0
+    for tr in b.GetTracks():
+        if tr.GetClass() == 'PCB_VIA' and tr.GetNetname() == '+5V_USBC_BANK2' and mm(tr.GetPosition().x) < VIA_X:
+            tr.SetPosition(v(VIA_X, mm(tr.GetPosition().y))); moved += 1
+    vias = sorted((tr for tr in b.GetTracks() if tr.GetClass() == 'PCB_VIA' and tr.GetNetname() == '+5V_USBC_BANK2'
+                   and abs(mm(tr.GetPosition().x) - VIA_X) < 1e-6), key=lambda q: mm(q.GetPosition().y))
+    for a, c in zip(vias, vias[1:]):                       # two that met keep 0.71 mm (0.41 mm between 0.3 mm holes)
+        if mm(c.GetPosition().y) - mm(a.GetPosition().y) < 0.71: a.SetPosition(v(VIA_X, mm(c.GetPosition().y) - 0.71))
+    print(f'  three notches to x {NOTCH_X}, {NOTCH_W} mm wide; {moved} bank-2 vias to x {VIA_X}')
+    if not pcb.SaveBoard(str(path), b): raise OSError('save failed')
+    return path
+
+
+def refill(path):
+    """Zone refill in a fresh process: pcbnew's filler misses items moved earlier in the same process."""
+    code = ('import sys; sys.path.insert(0, %r); sys.argv = ["x"]; import boards_finish as bf, pcbnew as k; '
+            'b = k.LoadBoard(%r); b.BuildConnectivity(); bf.save(b, bf.Path(%r))') % (str(HERE), str(path), str(path))
+    subprocess.run([sys.executable, '-c', code], check=True)
+
+
+# ---------------------------------------------------------------- item 4: J_USBC_SUP unfitted (coordinator, after S1)
+# No standard plug can mate with J_USBC_SUP, and the supervisor is flashed through its module's own USB-C from USB 1
+# or USB 2. Q_SUP_USB_DM/DP sit only between hub 2 port 2 and that receptacle. All three become populate 0; their
+# footprints and copper stay for a later layout. No copper changes, so no refill.
+SUP_UNFIT = ('J_USBC_SUP', 'Q_SUP_USB_DM', 'Q_SUP_USB_DP')
+
+
+def logic_sup_unfit(board):
+    src = SRC[board]; rows = rcsv(src / 'parts.csv')
+    for r in rows:
+        if r['ref'] in SUP_UNFIT: r['populate'] = '0'
+    wcsv(src / 'parts.csv', rows, list(rows[0]))
+    path = work(board); c = Contract(src); c.out = path.parent; schematic(c)
+    b = pcb.LoadBoard(str(path))
+    for ref in SUP_UNFIT:
+        f = b.FindFootprintByReference(ref); f.SetAttributes(f.GetAttributes() | pcb.FP_DNP); print('  ', ref, 'DNP')
+    return save(b, path, refill=False)
+
+
+EDITS = {
+    'logic-sup-unfit': (['logic'], logic_sup_unfit),
+    'logic-usbc-relief': (['logic'], lambda bd: refill(logic_usbc_relief(bd))),
+    'logic-can-pogo': (['logic'], logic_can_pogo),
+    'logic-rvc-paste': (['logic'], logic_rvc_paste),
+    'breakout6-post-silk': (['breakout6'], breakout6_post_silk),
+    'pdn2-ext-polarity': (['pdn2'], pdn2_ext_polarity),
+    'pdn2-testpads': (['pdn2'], pdn2_testpads),
+    'xt30-holes': (['pdn2', 'breakout6'], xt30_holes),
+}
+
+if __name__ == '__main__':
+    name = sys.argv[1]; boards, fn = EDITS[name]
+    for bd in boards:
+        adopt(bd, name) if '--adopt' in sys.argv else fn(bd)

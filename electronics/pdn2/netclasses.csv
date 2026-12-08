@@ -3,7 +3,7 @@ AUX,VBAT_AUX,20,1.75,0.4,0.4,0.8,pour,,,Five link contacts behind F_AUX. Main po
 SUP12,+12V_SUP,20,0.24,0.2,0.4,0.8,pour,,,Protected 12 V after the series disconnect. Route in parallel copper where required.
 OUT12,+12V_LOGIC,10.9,0.24,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; logic outlet at its limiter top (10.81 A); needs about 5.3 mm of 1 oz outer copper for 20 K by IPC-2221 (a screen; layout/pdn2/copper has the solved drop and heating)
 EXT12,+12V_EXT,7.75,0.3,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; 12V EXT outlet at its 7.72 A limit top (TPS25982); needs about 3.4 mm of 1 oz outer copper for 20 K by IPC-2221 (a screen; layout/pdn2/copper has the solved drop and heating)
-V5,+5V_LINK,1,0.6,0.2,0.3,0.6,track,,,track_mm is the narrowest pad to reach; use 0.8 mm where there is room
+V5,+5V_LINK,0.1,0.6,0.2,0.3,0.6,track,,,track_mm is the narrowest pad to reach; use 0.8 mm where there is room. Current: the core feeds this 5 V through four 100 ohm resistors two in series and two in parallel (core P13); even a short here draws at most 52 mA
 SIG,*,0.2,0.2,0.2,0.3,0.6,track,,,everything else
 GNDMAIN,GND,20,0.2,0.2,0.4,0.8,plane,,,Continuous return planes and local power-loop copper
 BUCKPWR,BUCK_SW BUCK_RAW BUCK_LS_SOURCE,20,0.2,0.2,0.4,0.8,pour,,,Route each power connection on wide copper with short Kelvin branches

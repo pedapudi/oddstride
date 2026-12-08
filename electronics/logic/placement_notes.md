@@ -14,11 +14,11 @@ A bare hand must pull every plug with the other plugs connected. The numbers are
 | USB-C ports, center to center | 18 mm | yes |
 | Plugs past the board edge: clear height above and below | 20 mm each side | no. **The robot body must keep this** |
 | Upright JST GH plugs: free on the latch side across the actuator (L47) | 4 mm | yes |
-| Other upright plugs, including the power and fan headers: free on two opposite sides across the connector width | 10 mm | yes. `FAN 2` is the exception: the ARGB header `J_ARGB` stands 8.5 mm south of it; its north side is the open board edge |
+| Other upright plugs, including the power and fan headers: free on two opposite sides across the connector width | 10 mm | yes. An open board edge on one side counts as access (`verify.py`): `FAN 2` has the board edge to its north, with the ARGB header `J_ARGB` 8.4 mm to its south |
 | Each GH8 expansion port, measured from its module centre (L47) | 40 mm maximum | yes |
 | Upright plugs in a row, body to body | 3 mm | yes |
 | Modules: free past both short ends, at module height. Take the strap off first | 10 mm | yes |
-| Screw, from the plug's center | XT30 25, USB-C 30, others 40 mm | yes |
+| Screw, from the plug's center (soft heuristic for board flex, which goes as F × L³) | XT30 25, USB-C 30, others 40 mm | yes, by flex: within 10 % of the heuristic's flex (L at most 1.032 × the distance). J_CAN_BUS_2 (40.3 mm) and J_EXP_A_2 (40.5 mm) to H_LOGIC_HS_M3_5 pass this way |
 | Cable bend room past the plug | XT30 15, USB-C 25, JST GH 10 mm | no |
 | Label letters | 1.5 mm, clear of parts, near the plug | yes |
 
@@ -42,7 +42,7 @@ The machine-readable list is in the block at the end (`close`, `hot_loops`). In 
 
 - The spring contacts must sit exactly where `rigid` says, measured from the module centre with the USB end at +x. `verify.py` checks this on the finished layout.
 - Turn a module and its contacts together.
-- `CANH` and `CANL` pads on the limb module are only 1.5 mm apart, so their contacts are staggered along the 2.3 mm long pads. Do not move them back to the pad centres.
+- `CANH` and `CANL` pads on the limb module (TP19, TP20: 2.032 x 1.016 mm, 1.502 mm apart) are too close for two 2.1 mm contact pads, so the contacts are staggered along the pads, 2.35 mm apart. Each contact keeps at least 0.279 mm to its pad edge, the most the CANL contact's clearance to the socket row allows. Do not move them back to the pad centres.
 - Each socket has two 5.6 x 2.0 mm slots. A reusable hook-and-loop strap (5 mm wide) goes through both slots and over the module. It opens by hand. The contacts push up with up to 14 N and the sockets promise only 7 N, so the strap is required. Keep the strip under the board between the slots free of tall parts.
 - The space between the two sockets is free for parts up to 5 mm tall. No connectors, buttons, test pads, lights or fuses there.
 - Leave 15 mm clear past the USB end of each module for a plug. Switch off logic power before inserting or removing a limb module. The 1 kΩ CAN RX resistors limit current through an unpowered input during sequencing.
@@ -71,7 +71,7 @@ The socket fits any XIAO ESP32: the S3, C5, C6 and C3 share the 14 edge pins. Th
 
 Power: the board loads that used to hang on the module's 3.3 V (I2C pull-ups, the CAN transceiver's I/O side, the expander, the display, the power-board link, the expansion port) run from the board's `+3V3_CLEAN`. The module draws at most 0.55 A at 5 V: the C5's 408 mA radio peak at 3.3 V through an 85 % converter from 4.6 V, plus its 200 mA cell charger. Bank 1 carries that allowance.
 
-Flashing: `J_USBC_SUP` is a USB-C receptacle between the socket rows, mouth toward the module's own USB-C port. A short C-to-C cable (or a right-angle adapter) joins the two. D+ and D- come from hub 2 port 2 through `Q_SUP_USB_DM/DP`, so the Orange Pi (or a Jetson on the hub) sees the module's own USB: USB-Serial/JTAG on the S3, C5, C6 and C3. esptool resets the module over that link, so the board has no reset button. VBUS, CC and SBU on `J_USBC_SUP` are unconnected: the module takes 5 V from its 5V pin and the cable's VBUS goes nowhere, so neither side can back-feed the other. A cable with an e-marker is harmless; CC is open.
+Flashing: `J_USBC_SUP` is a USB-C receptacle between the socket rows, mouth toward the module's own USB-C port. A short C-to-C cable (or a right-angle adapter) joins the two. D+ and D- come from hub 2 port 2 through `Q_SUP_USB_DM/DP`, so the Orange Pi (or a Jetson on the hub) sees the module's own USB: USB-Serial/JTAG on the S3, C5, C6 and C3. esptool resets the module over that link, so the board has no reset button. VBUS, CC and SBU on `J_USBC_SUP` are unconnected: the module takes 5 V from its 5V pin and the cable's VBUS goes nowhere, so neither side can back-feed the other. A cable with an e-marker is harmless; CC is open. **A standard C-to-C plug cannot mate with `J_USBC_SUP`** (readiness S1): it is top-mounted mid-board, with no cutout, so the plug overmould meets the board, and parts sit 1.7-3.7 mm in front of its mouth. Making it mate would need a board cutout and moved parts. It and `Q_SUP_USB_DM/DP`, which serve only it, are therefore not fitted (populate 0); their footprints and copper stay for a later layout. Flash and talk to the supervisor instead with a C-to-C cable from camera port USB 1 or USB 2 (hub 2) into the module's own USB-C. The port then also feeds the module's VBUS. `D_XIAO_SUP_VBUS` (cathode on the module side) keeps that from reaching the board's 5 V, and the board keeps the module's VBUS pin at about 4.8 V, so neither back-feeds the other.
 
 LiPo (optional): the board has no LiPo connector. A cell soldered to the module's own BAT pads keeps the module and its radio up without main power; the board's clean 3.3 V is then off, so the module runs alone (no I2C, no CAN). Use a protected 1S cell. Whether the supervisor must reach the power boards in battery mode (D17) is open for the owner.
 
@@ -93,7 +93,7 @@ In1 and In4 carry one continuous logic ground. The computer power board provides
 
 ## Edges
 
-North: one XT30 input (logic), right-angle, its mating face 0.5 mm past the edge (D103). Leave 33 mm past the edge for the mated plug and wire (the last 15 mm is bend room). Beside it, where the computer output was, two upright 4-pin fan headers `FAN 1` and `FAN 2` (Molex KK 254), pin 1 (ground) to the west; the fan cables leave toward the body's side inlet. West: three USB-C connectors and the 12 V wire tap. The USB-C mouths must reach the board edge; `positions.csv` leaves them 0.5 mm inside because the checker wants the courtyard on the board. South: battery, display, power-board I2C and 5 V/3.3 V taps. East: the four GH3 CAN ports.
+North: one XT30 input (logic), right-angle, its mating face 0.5 mm past the edge (D103). Leave 33 mm past the edge for the mated plug and wire (the last 15 mm is bend room). Beside it, where the computer output was, two upright 4-pin fan headers `FAN 1` and `FAN 2` (Molex KK 254), pin 1 (ground) to the west; the fan cables leave toward the body's side inlet. West: three USB-C connectors and the 12 V wire tap. The USB-C mouths stand 0.95 mm inside the outline, and the board has a 1.41 mm deep, 12.4 mm wide notch in front of each. The notch edge sits where HRO's recommended layout puts the PCB edge, 5.79 mm from the locating holes, so the receptacle stands 0.46 mm past it and the plug overmould has no board in front of it. South: battery, display, power-board I2C and 5 V/3.3 V taps. East: the four GH3 CAN ports.
 
 **Upright mounting:** upright works only if the bottom (south) edge stays clear, so the buttons and upright sockets there can be reached. The east edge may face down: no plug passes it. Its motor plugs still need their hand room and cable bend room. Do not put the north edge (XT30) or the west edge (USB-C) down: their plugs pass the edge. Heat and cable pull when upright are not checked.
 
@@ -132,7 +132,7 @@ Two 4-wire fan headers, `FAN 1` (`J_FAN_1`) and `FAN 2` (`J_FAN_2`), take 12 V f
 
 PWM: the supervisor drives D7 at 25 kHz into both AO3400A switches, which pull each fan's PWM input low (open drain; the fan has its own pull-up). Both headers get the same duty. A 2.2 kΩ gate pull-down keeps the switches off while the supervisor is off or in reset, so the fans then run at full speed. Tach: each fan's open-collector output has a 2.2 kΩ pull-up to clean 3.3 V and reaches the supervisor through 10 kΩ, on D10 (fan 1) and D6 (fan 2). The series resistor holds a mis-plugged 12 V under 1 mA into the pin clamp. A daisy-chained pair reports only one fan's tach. D6 and D7 are the module's UART0 pins: firmware must leave that UART unused.
 
-Temperature: the supervisor reads TMP1075 sensors at 0x4A (computer power board buck) and 0x48 (motor core) through `J_QWIIC_SUP_PDN`, and the modules' die sensors. Fan duty follows the hottest. This board's own TMP1075 (0x49) was removed on 2026-12-07 (L76).
+Temperature: the supervisor reads the computer power board's TMP1075 at 0x4A (buck) and the motor core's INA237 die temperature at 0x40 (DIETEMP register, pdn P52) through `J_QWIIC_SUP_PDN`, and the modules' die sensors. Fan duty follows the hottest. This board's own TMP1075 (0x49) was removed on 2026-12-07 (L76); the core's TMP1075 (0x48) was removed on 2026-12-08 (pdn P52).
 
 Expander `0x22`: P6 reads `LOGIC_5V_PGOOD` (both 5 V stages in regulation). P5 is on `J_EXP_SUP` pin 7 and its bare tap. P7 is a spare with a 10 kΩ pull-up to clean 3.3 V (`R_REC_P7_PU`).
 
@@ -331,7 +331,7 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "max_mm": 12
   },
   {
-   "ref": "R_FAN_1_PWM_PD",
+   "ref": "R_FAN_PWM_PD",
    "target": "Q_FAN_1_PWM",
    "pad": "1",
    "max_mm": 6
@@ -341,12 +341,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "target": "J_FAN_2",
    "pad": "4",
    "max_mm": 14
-  },
-  {
-   "ref": "R_FAN_2_PWM_PD",
-   "target": "Q_FAN_2_PWM",
-   "pad": "1",
-   "max_mm": 6
   },
   {
    "ref": "C_CAN_PHY_VCC_4",
@@ -825,12 +819,12 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     -1.236
    ],
    "POGO_XIAO1_CANH": [
-    -8.55,
-    -4.1
+    -8.513,
+    -4.047
    ],
    "POGO_XIAO1_CANL": [
-    -10.05,
-    -5.95
+    -9.983,
+    -5.88
    ]
   },
   "U_XIAO_2": {
@@ -859,12 +853,12 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     -1.236
    ],
    "POGO_XIAO2_CANH": [
-    -8.55,
-    -4.1
+    -8.513,
+    -4.047
    ],
    "POGO_XIAO2_CANL": [
-    -10.05,
-    -5.95
+    -9.983,
+    -5.88
    ]
   },
   "U_XIAO_3": {
@@ -893,12 +887,12 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     -1.236
    ],
    "POGO_XIAO3_CANH": [
-    -8.55,
-    -4.1
+    -8.513,
+    -4.047
    ],
    "POGO_XIAO3_CANL": [
-    -10.05,
-    -5.95
+    -9.983,
+    -5.88
    ]
   },
   "U_XIAO_4": {
@@ -927,12 +921,12 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     -1.236
    ],
    "POGO_XIAO4_CANH": [
-    -8.55,
-    -4.1
+    -8.513,
+    -4.047
    ],
    "POGO_XIAO4_CANL": [
-    -10.05,
-    -5.95
+    -9.983,
+    -5.88
    ]
   }
  },

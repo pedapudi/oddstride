@@ -50,7 +50,7 @@ A controller may *sense* any protection circuit, but it never holds a protection
   - both fan headers (PWM and tachometers);
   - the display;
   - the ARGB status LED header;
-  - the logic board's temperature sensor.
+  - fan duty from the temperatures it reads: the motor core's INA237 die sensor (0x40, pdn P52), PDN2's TMP1075 (0x4A) and the module die sensors (the logic board has no sensor of its own since L76).
 - **Battery swap.** It stays alive through a swap only when the optional LiPo is fitted (D17). Without the cell it reboots after the swap; that is harmless because the motors are disarmed during a swap.
 
 **Power:** the logic board's own 5 V, which PDN2 supplies while the robot is on. It is deliberately **not** fed from the core's always-on 5 V; see the trade-offs below.

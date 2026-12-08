@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn2.kicad_sch</source>
-    <date>2026-12-07T22:22:45-0800</date>
+    <date>2026-12-08T02:50:13-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -1228,6 +1228,22 @@
       <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
       <tstamps>e20e2912-f9c3-5967-b163-7bc2b8a9239a</tstamps>
     </comp>
+    <comp ref="TP_BUCK_EN">
+      <value>test pad</value>
+      <footprint>TestPoint:TestPoint_Pad_D1.5mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_Pad_D1.5mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_TP_BUCK_EN" description=""/>
+      <property name="Sheetname" value="Battery buck, overvoltage protection and link"/>
+      <property name="Sheetfile" value="sheet_1.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="dnp"/>
+      <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
+      <tstamps>7d4242b0-e49e-579e-833a-5de66b443d7c</tstamps>
+    </comp>
     <comp ref="TP_GND">
       <value>test pad</value>
       <footprint>TestPoint:TestPoint_Pad_D1.5mm</footprint>
@@ -1243,6 +1259,22 @@
       <property name="dnp"/>
       <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
       <tstamps>b46c79c9-f659-5abe-a34b-2d3f6f2fb987</tstamps>
+    </comp>
+    <comp ref="TP_OVP_INP">
+      <value>test pad</value>
+      <footprint>TestPoint:TestPoint_Pad_D1.5mm</footprint>
+      <fields>
+        <field name="Footprint">TestPoint:TestPoint_Pad_D1.5mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_TP_OVP_INP" description=""/>
+      <property name="Sheetname" value="Battery buck, overvoltage protection and link"/>
+      <property name="Sheetfile" value="sheet_1.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="dnp"/>
+      <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
+      <tstamps>e7cdaa54-4c94-55f4-8c16-0c3788d97206</tstamps>
     </comp>
     <comp ref="U_BUCK">
       <value>LM5146QRGYRQ1 100V synchronous buck</value>
@@ -1386,9 +1418,9 @@
     </comp>
     <comp ref="J_PDN_EXT_XT30">
       <value>XT30PW-F 12V EXT outlet, right angle, user fitted</value>
-      <footprint>board:XT30PW-F</footprint>
+      <footprint>board:XT30PW-F_EXT</footprint>
       <fields>
-        <field name="Footprint">board:XT30PW-F</field>
+        <field name="Footprint">board:XT30PW-F_EXT</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -2190,7 +2222,7 @@
       <fields>
         <field name="Reference">J_PDN_EXT_XT30</field>
         <field name="Value">XT30PW-F 12V EXT outlet, right angle, user fitted</field>
-        <field name="Footprint">board:XT30PW-F</field>
+        <field name="Footprint">board:XT30PW-F_EXT</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -2809,9 +2841,33 @@
         <pin num="1" name="1" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_TP_BUCK_EN">
+      <fields>
+        <field name="Reference">TP_BUCK_EN</field>
+        <field name="Value">test pad</field>
+        <field name="Footprint">TestPoint:TestPoint_Pad_D1.5mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_TP_GND">
       <fields>
         <field name="Reference">TP_GND</field>
+        <field name="Value">test pad</field>
+        <field name="Footprint">TestPoint:TestPoint_Pad_D1.5mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_TP_OVP_INP">
+      <fields>
+        <field name="Reference">TP_OVP_INP</field>
         <field name="Value">test pad</field>
         <field name="Footprint">TestPoint:TestPoint_Pad_D1.5mm</field>
         <field name="Datasheet"/>
@@ -3104,6 +3160,7 @@
       <node ref="R_BUCK_EN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_BUCK_EN_PD" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_VBAT_UV_H" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="TP_BUCK_EN" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_BUCK" pin="1" pinfunction="EN/UVLO" pintype="passive"/>
       <node ref="U_OVP" pin="1" pinfunction="EN/UVLO" pintype="passive"/>
       <node ref="U_OV_CMP" pin="7" pinfunction="OUT2" pintype="passive"/>
@@ -3336,6 +3393,7 @@
     </net>
     <net code="42" name="OVP_INP" class="Default">
       <node ref="R_OVP_INP_PU" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="TP_OVP_INP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_OVP" pin="3" pinfunction="INP" pintype="passive"/>
       <node ref="U_OV_CMP" pin="1" pinfunction="OUT1" pintype="passive"/>
     </net>

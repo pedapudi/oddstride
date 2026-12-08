@@ -356,7 +356,7 @@ The module design places both buttons on top, 9.29 mm toward the USB end from th
 |---|---|
 | 0x20 / 0x21 / 0x22 | USB GPIO expander / motor-core GPIO expander / limb recovery expander |
 | 0x2E / 0x3C | Fan controller / hand-fitted display |
-| 0x40 / 0x48 / 0x4A | Motor-core current and battery monitor (D99) / motor-core temperature sensor / pdn2 buck temperature sensor |
+| 0x40 / 0x4A | Motor-core current and battery monitor (D99), whose die sensor is also the motor-core temperature (pdn P52; the TMP1075 at 0x48 left on 2026-12-08) / pdn2 buck temperature sensor |
 
 ### A2 and A3 · Expansion pinout and available power
 

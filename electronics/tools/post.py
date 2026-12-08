@@ -604,6 +604,7 @@ def thermal_check(B, spec, q_dc, part_heat):
     if q_dc is not None:
         qq = np.zeros((ny*m, nx*m)); qq[:q_dc.shape[0], :q_dc.shape[1]] = q_dc[:ny*m, :nx*m]
         Q += qq.reshape(ny, m, nx, m).sum((1, 3))
+    Qcu = Q.copy()   # copper loss alone: the copper's own heating, apart from the parts' heat
     sources = []
     explicit = {x['ref'] for x in th.get('sources', []) if 'ref' in x}
     for src in list(th.get('sources', [])) + [x for x in part_heat if x['ref'] not in explicit]:
@@ -631,12 +632,15 @@ def thermal_check(B, spec, q_dc, part_heat):
     I_ = np.concatenate(I_); J_ = np.concatenate(J_); W_ = np.concatenate(W_)
     A = sp.coo_matrix((np.concatenate([-W_, -W_]), (np.concatenate([I_, J_]), np.concatenate([J_, I_]))), shape=(n, n)).tocsr()
     A = A + sp.diags(-np.asarray(A.sum(1)).ravel() + gconv[dom])
-    T = np.full((ny, nx), np.nan); T[dom] = sla.spsolve(A.tocsc(), Q[dom])
+    T = np.full((ny, nx), np.nan); Tcu = T.copy()
+    sol = sla.spsolve(A.tocsc(), np.column_stack([Q[dom], Qcu[dom]])); T[dom] = sol[:, 0]; Tcu[dom] = sol[:, 1]
     iy, ix = np.unravel_index(np.nanargmax(T), T.shape); x, y = B.xy_of(iy, ix, H)
+    cy_, cx_ = np.unravel_index(np.nanargmax(Tcu), Tcu.shape); xc, yc = B.xy_of(cy_, cx_, H)
     return dict(cell_mm=H, h_w_m2k=hconv, k_fr4=kfr, k_cu=K_CU, total_heat_w=round(float(Q.sum()), 4),
                 copper_loss_w=round(float(q_dc.sum()), 4) if q_dc is not None else 0.0, sources=sources,
                 heatsinks=th.get('heatsinks', []), peak_rise_c=round(float(np.nanmax(T)), 2), at_mm=[round(x, 2), round(y, 2)],
-                mean_rise_c=round(float(np.nanmean(T)), 3), limits=THERMAL_LIMITS), T
+                mean_rise_c=round(float(np.nanmean(T)), 3), copper_peak_rise_c=round(float(np.nanmax(Tcu)), 2),
+                copper_at_mm=[round(xc, 2), round(yc, 2)], limits=THERMAL_LIMITS), T
 
 
 def save_map(T, path):

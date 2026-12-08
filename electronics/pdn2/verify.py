@@ -332,7 +332,7 @@ ck('12V EXT: ratings row carries the highest outlet limit (A)',float(_xt['i_cont
 ck('12V EXT: output slew (V/ms; TPS25982 4.6 uA into the dV/dt capacitor)',4.6e-9/C('C_USBC_DVDT'),.1,1)
 ck('12V EXT: clamp diode rating over the 13.2 V rail (V; B5819W 40 V)',40,13.2*2)
 openitem('12V EXT: a load plugged onto the live outlet can reach the TPS25982 fast-trip (210 % of the limit) and retry; scope a hot-plug of the computer on the outlet')
-openitem('12V EXT: XT30PW-F and XT30PW-M pin order (which pin is plus) is taken from the KiCad mated pair; confirm on the first parts')
+openitem('12V EXT: + is the east contact (XT30PW-F_EXT), read from LCSC photos of the moulded mark and KiCad AMASS_XT30PW-F, not a drawing; confirm on the first part before soldering (BRINGUP-pdn2.md 0.2)')
 _um=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_UMBILICAL_PDN'); IST=ILOG+1.64     # logic board maximum plus half of one 3.25 A USB-C port on an accessory such as the usbpd board, shared by two good ground wires (estimate, agreed with the logic board)
 openitem(f'F05: 12 V plug (XT30PW-F, 15 A drawing) ground with a broken charging-cable ground: {15/(ILOG+3.3):.2f}x for one, {15/(ILOG+6.6):.2f}x for two (logic board {ILOG:.2f} A plus 3.3 and 6.6 A)')
 # Standard-mode I2C, 3.3 V telemetry side and 5 V link side joined by two BSS138 (2026-12-07, replaces the TCA9517):
@@ -383,7 +383,7 @@ flag('D85: the 12V EXT soft-off expander and its switch are gone (the TMP1075 AL
 # Since 2026-12-07 it is also the D85 soft-off: the supervisor writes THIGH = TLOW = -128 C (SBOS854 comparator mode:
 # ALERT stays active until the temperature falls below TLOW), and writes the limits back to release the outlet.
 _tp=ref_pads['U_BUCK_TEMP']; _ta=0x48+4*(_tp['5']=='+3V3_TELEM')+2*(_tp['6']=='+3V3_TELEM')+(_tp['7']=='+3V3_TELEM')
-SUPERVISOR_BUS={0x21:'pdn expander',0x22:'logic recovery expander',0x3C:'logic display',0x40:'pdn INA237',0x48:'pdn U_PDN_TEMP'}
+SUPERVISOR_BUS={0x21:'pdn expander',0x22:'logic recovery expander',0x3C:'logic display',0x40:'pdn INA237 (also the core temperature, pdn P52)'}
 flag('board temperature sensor: TMP1075 on the telemetry I2C and 3.3 V, address pins strapped to rails, ALERT on the 12V EXT enable, 100 nF at its supply',
      P['U_BUCK_TEMP']['mpn']=='TMP1075DGKR' and (_tp['1'],_tp['2'])==('PDN_I2C_SDA','PDN_I2C_SCL') and _tp['4']==LG and _tp['8']=='+3V3_TELEM'
      and all(_tp[x] in (LG,'+3V3_TELEM') for x in '567') and _tp['3']=='USBC_EN'==ref_pads['U_USBC_EFUSE']['6'] and ref_pads['C_BUCK_TEMP']=={'1':'+3V3_TELEM','2':LG})

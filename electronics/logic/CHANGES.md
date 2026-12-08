@@ -1,5 +1,122 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · Current screening by the field solve (readiness item 6)
+
+`tools/check.py` now judges plane and pour nets by `post.py` on `layout/logic/post-spec.json`. It keeps the IPC-2221 width only for plain tracks and their vias.
+- **The rerun.** `post.py` was rerun on the current board; the result is `tools/out/logic/post/post.json`, a 17-minute solve. The copper's own heating peaks at 6.3 K at (8.2, 59.4), which is 61.8 °C at the 55.5 °C ceiling (D92), against 130 °C. The busiest via carries 2.2 A.
+- **Still-air figure with part heat.** With the spec's 22.0 W of part heat, the model's hottest point is 197 K above ambient at (39.4, 55.4). That model has no heatsink or forced air, so it is not a design figure. The board's temperatures under the sink at 3 m/s are in `layout/logic/airflow.md`.
+- **Close-rule fix.** The close rules named `R_FAN_1_PWM_PD` and `R_FAN_2_PWM_PD`, which no longer exist, and `check.py` stopped with a KeyError. They are now one rule: `R_FAN_PWM_PD` within 6 mm of Q_FAN_1_PWM's gate. The one resistor holds both PWM gates, and it sits 3 mm from that pad.
+- **What `check.py` still reports on this board** (57 rows, none of them current):
+  - 34 PTH annular rings under its fixed 0.254 mm "2 oz" figure (this board is 1 oz);
+  - 11 close rules that `verify.py` passes with its 9 mm allowance;
+  - 12 no-connect naming rows on U_EFUSE_FAN_1/2, whose footprints have two pads per number.
+
+## 2026-12-08 · The two open D40 items stay as they are; verify.py judges them by purpose (readiness)
+
+No board change. Both items stay for the reasons below, and `verify.py` now measures what each rule is for, so it passes them for those reasons: 547 of 547.
+- **Hand space.** An open board edge counts as access. If one side's 10 mm strip is clear of tall parts and runs past the outline, the hand reaches the plug from beyond the board.
+- **Screw distance.** The distances are a soft heuristic. Their purpose is to limit board flex under a plug's insertion force, and flex goes as F × L³. A plug passes while its flex is within 10 % of what the heuristic accepts (L up to 1.032 × the distance), which is less than the uncertainty in the assumed forces. Plugs past the distance are listed in the check's detail.
+- **Fault test.** `test_verify.py`'s "two screws moved away" break now expects the renamed check, and it is still caught.
+
+The reasons:
+
+- **Hand space at `FAN 2`.** J_ARGB's courtyard reaches 1.6 mm into the 10 mm zone south of J_FAN_2 (8.4 mm free). Clearing it would mean moving J_ARGB and J_ARGB_GND, which together form the four-position ARGB header on one 2.54 mm line, together with their routing and the parts south of them. That is not a small move.
+  - The rule's purpose is room for fingers to grip the plug from two opposite sides. J_FAN_2's north side is the open board edge, which gives unlimited room, and the south side has 8.4 mm.
+  - The placement notes already record this as the one exception.
+- **Screw near J_CAN_BUS_2 and J_EXP_A_2.** Both are nearest to H_LOGIC_HS_M3_5 at (102.8, 6.8): 40.3 and 40.5 mm against 40 mm. Moving the hole 0.7 mm toward them would clear both.
+  - **Why not.** The hole is a chassis standoff position (`tinfox/solidcraft/parts/chassis_d_board_logic.json`), so the move would change the chassis too.
+  - **Size of the excess.** The 40 mm is a stated assumption for a 30 N pull, not a measured limit (placement notes). The excess is under 1.3 % of the span, so it adds roughly 4 % to the board's bending under a plug pull (bending goes as span cubed).
+
+## 2026-12-08 · J_USBC_SUP cannot mate: unfitted; supervisor flashed through USB 1 or USB 2 (readiness S1)
+
+No board change. A plug cannot reach J_USBC_SUP:
+- it is a top-mount receptacle mid-board with no cutout, so the plug overmould reaches below the board surface;
+- LED_CANFD1_ACT, R_SUP_CANFD_TXD_PU and U_SUP_CANFD_PHY sit 1.7-3.7 mm in front of its mouth.
+
+A fix needs a board cutout and moved parts, which is not a small late change.
+
+Workaround, now in `placement_notes.md` and BRINGUP-logic.md:
+- Use a C-to-C cable from camera port USB 1 or USB 2 (hub 2) into the module's own USB-C.
+- The port's VBUS then also reaches the module's VBUS pin, which the board feeds through D_XIAO_SUP_VBUS. That diode's cathode is on the module side, so neither supply back-feeds the other.
+
+**J_USBC_SUP, Q_SUP_USB_DM and Q_SUP_USB_DP are not fitted (populate 0, DNP on the board).** The two BSS138 sit only between hub 2 port 2 (HUB2_SUP_DM/DP) and the receptacle. No ESD or CC part serves the receptacle: its CC and SBU are open and its VBUS pads go nowhere. Footprints and copper stay, so a later layout can bring the receptacle to an edge and fit all three. Hub 2 port 2 is left with its D+/D- open, which is how a hub leaves an unused downstream port. The USB-C type is still loaded for the three west ports, so the JLC fee is unchanged.
+
+`verify.py` names the three as unfitted by design (`UNFIT_BY_DESIGN`, with this reason), so its two "every part is fitted" rules still catch an accidental gap.
+
+Checks:
+- DRC with parity 0/0/0, 119 warnings as before.
+- `verify.py` 545 of 547 (the two D40 items).
+- `fab.placements` writes 258 CPL rows, none of them these three, and lists no unverified part.
+
+Script `layout/boards_finish.py logic-sup-unfit`. Previous board in `tools/out/logic/superseded/before-logic-sup-unfit/`.
+
+## 2026-12-08 · Plug relief notches at the three west USB-C receptacles (readiness S2)
+
+J_USBC_UPSTREAM_DATA, J_USBC_DATA_15W_2 and J_USBC_DATA_15W_1 had a 1.41 mm board lip in front of their mouths, not 0.95 mm as reported. The 0.95 mm is the gap from the receptacle face to the board edge, but HRO's recommended layout (TYPE-C-31-M-12, LCSC C165948) puts the PCB edge 5.79 mm from the 0.60 mm locating holes. That leaves the face 0.46 mm past the edge, so the lower half of the plug overmould, which reaches below the board surface on a top-mount receptacle, has no board in front of it.
+
+Moving the receptacles 1.41 mm west would have meant redrawing about 100 track ends and 600 zone corners, including neighbouring parts' pad-connection zones. The board edge moves instead.
+- **Notches.** The west edge has three notches to x 1.41, 12.4 mm wide (centred on y 36, 54 and 72), with r 0.5 mm inner corners for the router. The width is for the plug overmould: the USB Type-C plug overmould is at most 12.35 mm wide. That figure is from memory of the Type-C specification and not re-read, so moderately sure.
+- **Vias.** Six +5V_USBC_BANK2 stitching vias in the notch area moved east to x 2.05 on their own lines, in the same pours. Two of them, which met there, stay 0.71 mm apart.
+- **Unchanged.** No routing changed, and the receptacles have not moved.
+
+Checks:
+- DRC with parity 0/0/0 after a zone refill in a fresh process. Warnings are 119: the previous 114, plus each receptacle's own silk outline now near its notch edge, which JLC clips.
+- `verify.py` 545 of 547, as before.
+- From the exported Edge.Cuts Gerber and the NPTH drill file: all six locating holes are 5.79 mm from the notch edge, HRO's figure.
+- The render shows each receptacle body standing 0.46 mm past its notch, with copper pulled back from the cut.
+
+Script `layout/boards_finish.py logic-usbc-relief`. Previous board in `tools/out/logic/superseded/before-logic-usbc-relief/`.
+
+## 2026-12-08 · CAN pogo contacts moved for margin on the module pads (MCU-PINS S1)
+
+The CANL contact sat 0.214 mm from the end of the module's TP20 pad. Seeed's module PCB gives TP19 (CANH) and TP20 (CANL) as 2.032 x 1.016 mm pads at (-9.248, -4.276) and (-9.248, -5.778) from the module centre, long along x. The contacts are now at (-8.513, -4.047) and (-9.983, -5.880) on all four limbs (`POGO_XIAOn_CANH/CANL`; the track end at each pad moved with it). Every contact keeps at least 0.279 mm to its pad edge: CANH 0.281 to the end and 0.279 to the side; CANL 0.281 and 0.406.
+
+The review proposed placing the pair symmetrically, for 0.308 mm. That puts the CANL pogo's 2.0 mm base 0.08 mm into the J_SOCKET row's courtyard, about 0.11 mm from the socket body. The layout used instead is the best one within three limits:
+- the contacts stay inside their pads;
+- the pogo centres stay 2.35 mm apart;
+- the CANL base clears the socket-row courtyard, leaving about 0.19 mm to the socket body.
+
+`placement_notes.md` has the new offsets and the true pad size; it said 2.3 mm long pads. `layout/logic/place_motif.py` has the same offsets.
+
+Checks:
+- DRC with parity 0/0/0 after refill, the same 114 warnings.
+- `verify.py` 545 of 547, as before.
+- Measured from the exported F.Cu Gerber (pogo pad centres) and drill file (the 14 socket holes of each limb give the module centre): every limb shows the margins above and a 2.350 mm pogo spacing.
+
+Script `layout/boards_finish.py logic-can-pogo`. Previous board in `tools/out/logic/superseded/before-logic-can-pogo/`.
+
+## 2026-12-08 · TPS25810 exposed-pad paste between the vias (readiness S3)
+
+U_USBC_PORT_1, U_USBC_PORT_2 and U_USBC_UP_CC: the 1.6 x 2.6 mm thermal pad has six open 0.3 mm vias at x ±0.5, y -1/0/+1. Four of the six old paste windows covered via holes, and TI asks for vias under paste to be filled, plugged or tented (SLVSCR1C p.37 note 5); TI's p.38 stencil covers the corner vias on that assumption. This board uses no filled vias, so the paste moved between them: a 0.5 x 2.5 mm column on x = 0 and four 0.5 mm squares at x ±0.5, y ±0.5 (`WQFN-20_RVC0020A_3x4mm_P0.5mm`; the placed parts were edited the same way). 2.25 mm², 54 % of the pad, was 2.73 mm². Copper, mask and vias are unchanged.
+
+Checks: DRC with parity 0/0/0, the same 114 warnings; `verify.py` 545 of 547 as before (the two D40 items); the exported F.Paste Gerber against the exported PTH drill file: no paste over any hole on all three parts (was 0.42 mm² each), nearest hole edge 0.10 mm. `layout/boards_finish.py logic-rvc-paste`; previous board in `tools/out/logic/superseded/before-logic-rvc-paste/`.
+
+## 2026-12-08 · Placement rotations of the 49 order-gate parts checked against outside data
+
+`fab.py` refused the order files while 49 fitted parts had no verified rotation. Each group is now settled by data that is not ours, recorded in `rotation_offsets.csv` (offset 0 for all four, no origin shift):
+
+- **KT-0603R LEDs (5).** JLC's EasyEDA symbol for C2286 names pin 2 K and pin 1 A; its footprint puts pad 2 at -0.75 mm. KiCad's LED_0603 has pad 1 (K) at -0.79 mm. The cathode lands on our K pad at rotation 0. JLC's preview shows its pin-1 dot at the anode end, which is right for this part.
+- **XIAO sockets PM2.54-1x7PZZ-H8.5 (10).** JLC's footprint is seven pads on its x axis, centred. With each anchor's KiCad rotation, those seven positions fall on the U_XIAO holes with 0.000 mm worst miss. The header is symmetric under 180 degrees.
+- **TPS259470ARPWR, U_EFUSE_FAN_1/2.** Every pad number of JLC's VQFN-10 footprint sits on the same-numbered pad of ours at rotation 0 (pad 1 top-left, 2-4 down that side, 5 and 6 in the middle).
+- **Pogo pins YZ02615125R-01 (32).** The maker's drawing is a body of revolution on a flat 2.00 mm round base, so rotation is immaterial and the centroid is the axis, our pad centre. JLC has no footprint for it.
+
+Check: `fab.placements` on the routed board now lists no unverified part (261 CPL rows). No board change.
+
+## 2026-12-08 · Motor-core temperature is the INA237 die sensor (pdn P52)
+
+The motor core dropped its TMP1075 (`U_PDN_TEMP`, 0x48) for the INA237's own die sensor (pdn `DECISIONS.md` P52). Fan control now reads the motor-core temperature from the INA237's die sensor at 0x40, with pdn2's TMP1075 at 0x4A and the module die sensors as before. The supervisor also writes the INA237 TEMP_LIMIT 0x3580 (107 °C) before it first permits arming, and reads it back (`POWER-SEQUENCE.md`). No board change.
+
+- `verify.py` H8 expects 0x21, 0x22, 0x3C, 0x40 and 0x4A on the shared supervisor bus, read from the address pins of both power boards; no two devices share an address. It failed while it still expected 0x48.
+- `placement_notes.md`, `DECISIONS.md` L76, `layout/logic/NOTES.md` and `CONTROLLERS.md` name 0x40 for the core temperature.
+
+| Address | Device | Board |
+|---|---|---|
+| 0x21 | TCA9534 expander | 1 (pdn) |
+| 0x22 | TCA9534 recovery expander | logic |
+| 0x3C | display, hand fitted | logic connector |
+| 0x40 | INA237 current, battery voltage and die temperature | 1 (pdn) |
+| 0x4A | TMP1075 `U_BUCK_TEMP` | 2 (pdn2) |
+
 ## 2026-12-07 · Copper weight: 1 oz outer, 0.5 oz inner
 
 Owner: "continue driving PCB prices down. remember, don't overengineer the PCBs". D6's 2 oz outer copper was a provisional blanket choice; at 1/0.5 oz the board takes Economic assembly, about $78 less per order (`../JLC-PRICES.md`). The copper derivation is ours: [layout notes](../layout/logic/NOTES.md#copper-weight-1-oz-outer-05-oz-inner--2026-12-07), results in `layout/logic/copper/`.

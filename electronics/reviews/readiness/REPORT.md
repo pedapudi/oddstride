@@ -45,10 +45,19 @@ To rerun the checks from `W/electronics`:
 3. **All boards: CPL rotations needed per-part offsets.**
    - **Fixed in 7052501.** `write_offsets.py` writes each board's `rotation_offsets.csv` from `data/jlc-rotation.csv`, keyed by MPN, with the offset, JLC's origin shift, `verified` and `evidence`. `fab.py` applies both. It now refuses to write the BOM, CPL and Gerber zip while any fitted part lacks a verified row (a green overlay or a recorded manual check).
    - **Blocked today:** breakout6 writes its order files.
-     - pdn2 is held by LED_12V.
-     - logic is held by 49 parts: 32 pogo pins, 10 XIAO sockets, 5 KT-0603R LEDs and U_EFUSE_FAN_1/2.
+     - pdn2 is held by LED_12V. **Released in 60d04e6** from JLC's EasyEDA data, as logic's KT-0603R.
+     - logic is held by 49 parts: 32 pogo pins, 10 XIAO sockets, 5 KT-0603R LEDs and U_EFUSE_FAN_1/2. **Released in cdbdbc5**, each with evidence: the KT-0603R and TPS259470 from JLC's EasyEDA data, the socket rows from JLC's footprint on the routed holes, and the pogo pins from the maker's drawing (a body of revolution).
      - pdn on main is held by 14 parts: 4 HYG015 TOLL, the ASR shunt, 2 MBRB30150CT, R_CHOP_HYS, R_CB_T2, D_PCH_OUT and 4 KT-0603R LEDs.
      - pdn after core-cuts (branch `core-finish`, 3947ffb) is held by 15 parts: Q_CHOP, Q_HS_1–3, Q_ID_1–3 (HYG015 TOLL: JLC's record draws 9 pads against the footprint's 3), R_SHUNT, D_BRAKE_FREEWHEEL and D_VBUS_NEG (MBRB30150CT, no EasyEDA record), D_PCH_OUT, and LED_5V, LED_CHOP, LED_MASTER, LED_VBUS (KT-0603R). R_CHOP_HYS and R_CB_T2 now resolve. Before that gate, `fab.py pdn` stops at `tools/check.py`: its IPC via-barrel and track-width screens, and five edge connectors whose courtyards pass the outline (J_BAT_MID, J_ESTOP, J_LINK_SIG, J_LINK_PWR, J_MASTER_PWR).
+       - **Since 2369351**, `check.py` accepts an edge connector whose body runs to its mating face at the edge, so those five pass.
+       - It judges plane and pour nets by the board's `post.py` load cases, and keeps IPC-2221 only for plain tracks.
+       - On pdn it now reports 103 rows:
+         - the four load cases have no result for the current board file;
+         - VBAT_AUX and PCH_DRAIN are pours in no load case;
+         - +5V_PRI and +5V_LINK tracks and vias fail at their 1 A class current. +5V_LINK's real current is at most 52 mA (P13).
+       - Its freshness guard also stops on pdn: `placement_notes.md` changed after the manifest was written.
+       - Run from `electronics/`, each case in turn: `tools/.venv/bin/python tools/post.py pdn --spec layout/pdn/post-spec-<case>.json --out tools/out/pdn/post/post-<case>.json` for main60, main100, brake20 and review4.
+       - Run on this board into a scratch folder, the copper's own heating is 23.7, 65.7, 7.1 and 23.7 K. The worst, main100 held as a steady state, is 117 °C at the 51.4 °C ceiling, against 130 °C.
    - To release a part, check it in JLC's placement preview, then set `verified` 1 and record the check in `evidence`.
    - No `rotation_offsets.csv` exists, so `fab.py` writes KiCad's rotation unchanged and lists every part for "rotation review".
    - `data/jlc-rotation.csv` aligns each KiCad footprint to JLC's footprint for the LCSC part. It finds 99 parts that need a non-zero offset (logic 41, pdn 32, pdn2 14, breakout6 12):
@@ -80,19 +89,28 @@ To rerun the checks from `W/electronics`:
 
 **pdn2 (3).**
 - **XT30PW-F polarity.** Confirm which contact is + on a real part. 12V EXT feeds third-party leads.
+  - **Fixed in 29b8008**: + is on the east contact, beside the + that Amass moulds on the part, from the LCSC listing photos and KiCad's AMASS_XT30PW-F footprint (medium confidence). BRINGUP-pdn2 checks the moulded mark before soldering.
 - **Link connector signal holes.** The same XT30(2+2) 0.9 mm holes as pdn S1.
+  - **Fixed in 7f8e62f** (pdn2 and breakout6): 1.0 mm on 1.52 mm pads, ring 0.26 mm.
 - **Test pads.** Add test pads on BUCK_EN and OVP_INP during the U_BUCK reroute. The other nodes can be probed on part pads, as BRINGUP-pdn2.md lists.
+  - **Fixed in 22d5d73**: TP_BUCK_EN and TP_OVP_INP, 1.5 mm unpopulated pads.
 
 **logic (5 board changes, plus the two known D40 items).**
 - **J_USBC_SUP cannot mate.** It is top-mounted mid-board with parts 1.7-3.7 mm in front of its opening. The workaround is to flash through USB 1/2.
+  - **Closed in a45f184 and 601a57e**: the supervisor is flashed by a C-to-C cable from USB 1 or 2 into its own USB-C. J_USBC_SUP and Q_SUP_USB_DM/DP are not fitted; their footprints stay for a later layout.
 - **West-edge USB-C inset.** The three west USB-C connectors sit 0.95 mm inside the edge (the notes say 0.5 mm). Confidence is medium that the cable overmould hits the board.
+  - **Fixed in 33b0302**: HRO's layout puts the PCB edge 5.79 mm from the locating holes, so the lip was 1.41 mm. The edge now has a 1.41 mm deep, 12.4 mm wide notch in front of each receptacle; the Edge.Cuts Gerber and drill file give 5.79 mm on all six holes.
 - **TPS25810 thermal pads.** Paste is printed over open via holes. Use filled vias (POFV).
+  - **Fixed in 42662eb** with windowed paste: a centre column and four squares between the six vias, 0.10 mm clear of every hole in the paste Gerber and Excellon.
 - **CANL pogo contact.** The CANL pogo lands 0.21 mm from its pad end. Place the CANH/CANL contacts symmetrically about the pair, which gives 0.31 mm (MCU-PINS S1).
+  - **Fixed in 2e93865**: 0.279 mm to both pad edges on every limb. The symmetric 0.308 mm layout would put the CANL pogo base into the socket row.
 - **Module supply.** Each limb module gets about 4.7 V after the B5819W, which is at the edge of the module's power-mux switchover range. If switchover shows on the bench, a lower-drop diode in the same footprint fixes it (MCU-PINS S5).
 - **Known D40 items, still open:** no hand space at J_FAN_2/J_ARGB, and no screw near J_CAN_BUS_2/J_EXP_A_2.
+  - **Closed in d71b333 and bf8a2f7** without a board change. FAN 2 has the open board edge to its north, and `verify.py` now counts an open edge as access. The screws are 40.3 and 40.5 mm away against a 40 mm heuristic; `verify.py` judges board flex (F × L³) within 10 %. Moving the screw would move the chassis standoff. logic `verify.py` passes 547 of 547.
 
 **breakout6 (1).**
 - **Link post polarity.** There is no + or - silk at the link posts P_IN_PLUS, P_IN_MINUS and P_IN_MINUS_2. A reversed lug puts -58.8 V on six motor ports. Add "+ VBUS" and "- GND". The core's P_OUT posts are already labelled.
+  - **Fixed in 207d756**: `+ VBUS` and `- GND` beside each post, outside the 7.5 mm ring.
 
 **Procedure, no hardware change:**
 - Cut JP1 on every XIAO STM32C5 module. Otherwise the internal CAN bus reads 20 Ω.
@@ -124,12 +142,11 @@ To rerun the checks from `W/electronics`:
     |---|---|---|---|
     | INA237 | pdn | 0x40 | 5 V |
     | TCA9534, A0 high | pdn | 0x21 | 5 V |
-    | TMP1075 | pdn | 0x48 | 5 V |
     | TMP1075 | pdn2 | 0x4A | 3.3 V |
     | TCA9534 | logic | 0x22 | 3.3 V |
     | OLED | external connector | 0x3C, typical | — |
 
-    No two devices share an address. The pull-ups are 4.7 kΩ to +5V_LINK on the core and 2.2 kΩ to +3V3_CLEAN on logic. pdn2's only 3.3 V source is the logic board, over the GH cable. No back-power reaches an unpowered device in the robot.
+    No two devices share an address. The core's TMP1075 at 0x48 left with P52 (2026-12-08); the INA237's die sensor at 0x40 replaces it, and the logic board's fan control reads it there. The pull-ups are 4.7 kΩ to +5V_LINK on the core and 2.2 kΩ to +3V3_CLEAN on logic. pdn2's only 3.3 V source is the logic board, over the GH cable. No back-power reaches an unpowered device in the robot.
   - **Bench caveat.** With logic powered from USB and the core off, the shifter holds the 3.3 V segment low.
   - **Limb buses.** These are the four internal buses on logic. Each has 4.7 kΩ pull-ups to +3V3_CLEAN and goes only to its expansion connector.
 - **Cross-board connectors.**
@@ -157,7 +174,7 @@ To rerun the checks from `W/electronics`:
 | XT30PW-F + contact; XT30(2+2) real pin size | The Amass drawings carry no polarity mark and no pin tolerance | Look at a part in hand |
 | BSC070N10NS5 | Its own sheet could not be retrieved, so the family sheet was used | Same PG-TDSON-8 pinout across the family; high confidence |
 | SS210, 1N4148W/WS, MMBT5551/5401, BSS138, B5819W, SM4007PL and LED sheets | Not opened; standard pinouts assumed and the rows marked UNSURE | Second extraction |
-| pdn and breakout6 current capacity | No `post.py` result exists for the current copper (latest results predate the last commits), and heavy solves were kept off the shared machine | Run `post.py` on both boards before ordering |
+| pdn and breakout6 current capacity | No `post.py` result exists for the current copper (latest results predate the last commits), and heavy solves were kept off the shared machine | Run `post.py` on both boards before ordering. **breakout6 done in 2369351**: the copper peaks at 79.4 °C at the 51.4 °C ceiling, with 25 A held on each of two outlets. pdn: the command is under Must fix 3 |
 | STM32C5 shipped option bytes; ROM UART with the sync tick running; the module's CAN standby default | Need a module in hand | Check on the bench |
 | MODE14 with BAT_ID tied and no middle wire | The netlist gives 14S; whether that is decision P2's intent needs the owner | Owner decision; bench step 6 |
 | IPC-2221B Table 6-1 values | Transcribed second-hand | Medium confidence |
