@@ -4,6 +4,8 @@ D81 replaces the isolated supply with a 100 V synchronous buck, an independent h
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
 
+The routed board fails at 1 oz outer and 0.5 oz inner copper because the disconnect and shunt vias exceed their current screen and the high-side MOSFET exceeds its junction limit. [Copper-weight comparison](../layout/pdn2/copper-1oz/summary.md)
+
 ## Rounded outline corners (2026-12-07)
 
 R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body (`corner_radius_mm` in `tools/out/pdn2/layout.json`, applied by `layout/round_corners.py`): no part, hole, track or via moved, pours refilled, DRC with parity 0/0/0 and 12 warnings as before. The nearest pads allow 8.6 mm (H_MOUNT_1); the top plug courtyards reach the corners only through their hand-room margin, the plug bodies stay 4.2 mm and more inside (`tools/out/pdn2/corners.json`). Previous board: `tools/out/pdn2/superseded/before-round-corners/`.

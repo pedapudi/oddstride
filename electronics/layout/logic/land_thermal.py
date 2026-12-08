@@ -59,8 +59,8 @@ def g_land(board, extra=()):
     return 1 / (1 / g_vert + R_MASK + PAD_T / PAD_K + PAD_CONTACT), g_vert, area
 
 
-def solve_land(board, sources, emissivity, convection):
-    """thermal_sheet.solve_sheet with a conducting land; linear (emissivity ignored, must be 0)."""
+def solve_land(board, sources, emissivity, convection, *, copper_w=None):
+    """Solve with a conducting land and optional copper loss in watts per 0.5 mm cell."""
     assert emissivity == 0
     h = .5
     domain = board.raster([board.outline], [], h=h, holes=False)
@@ -70,6 +70,8 @@ def solve_land(board, sources, emissivity, convection):
         fill = board.raster(board.net_geoms(layer, None, ('zone',)), board.net_geoms(layer, None, ('pad', 'track', 'via')), h=h)
         sheet += ts.K_CU * thickness * .001 * fill
     heat = np.zeros_like(sheet)
+    if copper_w is not None:
+        heat += copper_w
     for src in sources:
         if 'ref' in src:
             fp = board.b.FindFootprintByReference(src['ref'])

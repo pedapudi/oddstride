@@ -396,11 +396,13 @@ def dc_check(B, spec, rho, plating):
         terms = {}; inj = []
         for p in net_spec['paths']:
             src = B.pad_list(p['source']); snk = B.pad_list(p['sink'])
-            def groups(pads, mode, tag):
-                if mode == 'equal': return [(f'{tag}:{k}', [(k, q)]) for k, q in pads]
+            # A terminal can source one path and sink another on the same net.
+            def groups(pads, mode):
+                if mode == 'equal': return [(k, [(k, q)]) for k, q in pads]
                 if mode != 'shared': raise ValueError('split must be shared or equal')
-                return [(tag + ':' + '+'.join(sorted({k for k, _ in pads})), pads)]
-            gs = groups(src, p.get('source_split', 'shared'), 'src'); gk = groups(snk, p.get('sink_split', 'shared'), 'snk')
+                return [('+'.join(sorted({k for k, _ in pads})), pads)]
+            gs = groups(src, p.get('source_split', 'shared'))
+            gk = groups(snk, p.get('sink_split', 'shared'))
             for name, pads in gs + gk:
                 for other, op in terms.items():
                     if other != name and {k for k, _ in pads} & {k for k, _ in op}:

@@ -1,5 +1,7 @@
 # Logic board: changes from v8.6
 
+The routed board fails at 1 oz outer and 0.5 oz inner copper because the 12 V bank 1 feed exceeds its drop limit, the inlet plane exceeds its wide-copper screen, and five vias exceed their current screen. [Copper-weight comparison](../layout/logic/copper-1oz/summary.md)
+
 ## 2026-12-07 · Rounded outline corners
 
 R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body (`corner_radius_mm` beside `size_mm` in `placement_notes.md`, applied by `layout/round_corners.py`): no part, hole, track or via moved, pours refilled, DRC with parity 0/0/0 and 116 warnings as before. At top-left the arc passes 0.2 mm under the north-west corner of `J_UMBILICAL_LOGIC`'s body, which already stands 0.55 mm past the north edge (D103); its pads allow 6.5 mm (`tools/out/logic/corners.json`). Previous board: `tools/out/logic/superseded/before-round-corners/`.
