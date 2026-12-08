@@ -140,7 +140,7 @@ BRAKE_A = 30.0
 
 def paths(b):
     q = lambda refs, nums: sum((pads_of(b, r, nums) for r in refs), [])
-    QID = ['Q_ID_1', 'Q_ID_2']; QHS = ['Q_HS_1', 'Q_HS_2']
+    QID = ['Q_ID_1', 'Q_ID_2', 'Q_ID_3']; QHS = ['Q_HS_1', 'Q_HS_2', 'Q_HS_3']
     brake_feed = [
         ('VBUS_MOTOR', BRAKE_A, 'Q_HS sources -> XF_BRAKE_1 (brake feed)', q(QHS, ['2']), pads_of(b, 'XF_BRAKE_1')),
     ]

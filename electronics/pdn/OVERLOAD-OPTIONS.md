@@ -1,6 +1,6 @@
 # Motor core main switch: overload rating error and the options (2026-12-07)
 
-**For the owner's choice. The circuit is unchanged until then.** `verify.py` now prints the corrected check (C5, F6) as FAILED.
+**Owner's choice, 2026-12-08: "go with D" (P51).** The board now has three HYG015N10NS1TA per stage. With 3 + 3 the busiest transistor reaches 149.9 °C after the longest 6.18 s wait at the highest 242 A short trip, and does not reach 175 °C within 7 s at any current from 142 to 242 A (`tools/out/pdn/overload-transient/design.json`, same model and settings as below). `verify.py` C5, F6 passes on that figure. The tables below are the 2 + 2 analysis that led to the choice.
 
 ## The error
 
@@ -51,7 +51,7 @@ These are the HYG015N10NS1TA datasheet figures:
 | Design case, as above | 0.80 s | 2.26 s | not within 7 s |
 | 0.5 J/K package copper | 1.39 s | 3.61 s | not within 7 s |
 
-The JSON for each case is beside `design.json`.
+The JSON for each 2 + 2 case is in `superseded-2plus2/` beside `design.json`.
 
 **In short:**
 

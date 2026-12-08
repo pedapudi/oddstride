@@ -2,8 +2,8 @@
 """Main-transistor junction temperature during a hot-swap overload, with the board's own heat storage.
 
 Question: the TPS48111 lets any current between its overload level (112-142 A) and its fast short trip
-(177-242 A) flow until the overload timer ends (1.55-6.18 s, verify.py). How hot does the busiest of the four
-HYG015N10NS1TA get, and how long can each current last before it reaches 175 C?
+(177-242 A) flow until the overload timer ends (1.55-6.18 s, verify.py). How hot does the busiest of the main
+HYG015N10NS1TA (3 + 3 since P51) get, and how long can each current last before it reaches 175 C?
 
 Why a board model: the datasheet's transient thermal impedance (figure 4: 0.35 K/W x normalised curve) is
 junction to case with the case held still; it reaches 0.9 of RthJC by 0.1 s, so on the 1-7 s scale of the
@@ -18,10 +18,10 @@ halves, FR4 and every through-barrel between them, 0.5 mm 6 W/mK pad to the heat
 3.45 MJ/m3K for the area each cell holds, and the heatsink base 34 J/K (61 x 58 x 4 mm aluminium, no fins,
 verify.py J1). The package's own copper is left out (conservative). Implicit Euler, 10 ms steps.
 
-Start: steady state at 60 A continuous (D79): 3.9 W in each transistor (30 A x 1.3 share, hot), plus 5.2 W
+Start: steady state at 60 A continuous (D79): the busiest transistor's heat (60 A / n x 1.3 share, hot) in each, plus 5.2 W
 of shunt and copper heat put on the heatsink node so the sink sees the 20.82 W of toll_tab_thermal.py.
-Overload: battery current I through both stages; in each stage the busiest transistor carries 1.3 x I/2 and
-its partner 0.7 x I/2 (the project's uneven-share figure; RDS(on)'s positive temperature slope would narrow
+Overload: battery current I through both stages; in each stage the busiest transistor carries 1.3 x I/n and
+the others share the rest (the project's uneven-share figure; RDS(on)'s positive temperature slope would narrow
 it). Each transistor dissipates I^2 x 1.5 mohm (max at 25 C) x the datasheet figure 7 factor at its own
 junction temperature (0.85 at 0 C, 1.0 at 25, 1.6 at 125, 2.0 at 175 C). Junction = hottest cell of its drain
 tab + 0.35 K/W x P. The 1.3 share is placed on each transistor of a stage in turn; the worst is reported.
@@ -43,7 +43,7 @@ sys.path.insert(0, str(HERE))
 import pisi_brake_thermal as m          # noqa: E402
 
 E = HERE.parents[1]
-FETS = (('Q_ID_1', 'Q_ID_2'), ('Q_HS_1', 'Q_HS_2'))
+FETS = (('Q_ID_1', 'Q_ID_2', 'Q_ID_3'), ('Q_HS_1', 'Q_HS_2', 'Q_HS_3'))   # 3 + 3 since P51 (owner: "go with D")
 SINK_BOX = (24.5, 23.5, 85.5, 81.5)
 RTH_JC = .35                             # K/W max, HYG015N10NS1TA
 RDS25 = 1.5e-3                           # ohm max at 25 C, VGS 10 V
@@ -51,8 +51,8 @@ TJ_MAX = 175.
 SHARE = 1.3
 RC_FR4, RC_CU = 2.0e6, 3.45e6            # J/m3K
 SINK_C = 34.                             # J/K
-P60 = 3.9
-SINK_EXTRA = 20.82 - 4 * P60             # W, shunt and copper heat at 60 A, on the sink node
+P60 = (SHARE * 60 / len(FETS[0])) ** 2 * RDS25 * 1.7   # W in the busiest transistor at 60 A, hot (switch_ratings.csv basis)
+SINK_EXTRA = 20.82 - 4 * 3.9             # W, shunt and copper heat at 60 A (toll_tab_thermal.py total less 2+2 transistor heat)
 DT = .01
 
 
@@ -118,19 +118,21 @@ def main():
     print(f"start (60 A steady, {a.ambient} C air): sink {out['sink_start_C']} C, junctions {out['start']}")
     for I in (float(x) for x in a.currents.split(',')):
         worst = None
-        for busy in ((0, 0), (0, 1), (1, 0), (1, 1)):
+        for busy in __import__('itertools').product(range(len(FETS[0])), range(len(FETS[1]))):
             share = {}
             for k, st in enumerate(FETS):
                 for j, f in enumerate(st):
-                    share[f] = (a.share if j == busy[k] else 2 - a.share) * I / 2
+                    n_ = len(st)                  # busiest at SHARE x I/n, the rest share what is left evenly
+                    share[f] = (a.share if j == busy[k] else (n_ - a.share) / (n_ - 1)) * I / n_
             T = T0.copy(); tj = {f: a.ambient + T[tab[f]].max() + P60 * RTH_JC for f in share}
             trace, t175 = [], None
-            r0 = {f: (2 - a.share if share[f] > I / 2 else a.share) for f in share}   # static mismatch: 1.3/0.7 at equal temperature
+            r0 = {f: 1 / share[f] for f in share}    # static mismatch: conductances in the 1.3 share's ratio at equal temperature
             for step in range(1, int(round(a.seconds / DT)) + 1):
                 if a.ptc:                                 # parallel pair shares by hot resistance
                     for st in FETS:
                         r = {f: r0[f] * float(rfac(tj[f])) for f in st}
-                        for f in st: share[f] = I * r[[g for g in st if g != f][0]] / sum(r.values())
+                        gsum = sum(1 / v for v in r.values())
+                        for f in st: share[f] = I * (1 / r[f]) / gsum
                 p = {f: share[f] ** 2 * RDS25 * float(rfac(tj[f])) for f in share}
                 q = load(p); q[-1] += SINK_EXTRA * ((I / 60) ** 2 if a.copper else 1)
                 T = lu.solve(Cv / DT * T + q)

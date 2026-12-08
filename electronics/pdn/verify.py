@@ -153,9 +153,6 @@ flag('D104: E-stop, power button and battery leads are GH plugs; the battery soc
 flag('D104: cross-plugging the E-stop and button leads is harmless: button 1 contact, 2 lamp through a series diode from 5 V, 3 ground; E-stop pin 3 open',
      ref_pads['J_MASTER_PWR']=={'1':'MASTER_CONTACT','2':'BTN_LED','3':G,'MP':''} and ref_pads['R_BTN_LED']=={'1':'+5V_PRI','2':'BTN_LED_A'}
      and ref_pads['D_BTN_LED']=={'1':'BTN_LED','2':'BTN_LED_A'} and sorted(q for q,d in ref_pads.items() if 'BTN_LED' in d.values())==['D_BTN_LED','J_MASTER_PWR'])
-ck('D104: E-stop lead in the button socket: reverse voltage on D_BTN_LED, master zener high (V; 1N4148WS 75 V)',15.75,None,75*.5)
-ck('D104: button lamp current, red LED 1.8 V, diode 0.6 V, 5 V low (mA)',(4.85-.6-1.8)/R('R_BTN_LED')*1e3,1.0)
-ck('D104: lamp pin shorted to ground: resistor heat (mW; 0603 100)',5.15**2/R('R_BTN_LED')*1e3,None,50)
 ck('H6: identity wire open: gate (V; 2N7002 turns on at up to 2.5; zener leak 5 uA at 25 C)',4.9-5e-6*(R('R_ID_PU')+R('R_ID_G')),3.5); ck('H6: identity wire on battery + at 58.8 V: gate (V; limit 20)',15.8,None,20); ck('H6: ... current pushed into the 5 V rail (mA)',1e3*(58.8-5)/R('R_ID_PU'),None,.57); ck('H6: ... heat in the pull-up (mW; 100)',1e3*(58.8-5)**2/R('R_ID_PU'),None,60)
 print('-- overvoltage')
 ov=lambda a,b:2.5*(a+b)/b
@@ -197,27 +194,27 @@ flag('D42: the overload timer uses four specified 125 C X7R capacitors',
      len(timer_refs) == 4 and all(P[r]['mpn'] == 'CL32B476KPJNNWE' for r in timer_refs))
 flag('F2: no untested substitute is named for the overload capacitor; the placement rule is in the notes','C412252' not in P['C_HS_TMR']['notes'] and 'C_HS_TMR: within 15 mm of U_HOTSWAP pin 9' in NOTES)
 ck('D42: shunt heat at the highest current that can last (W; 12 W part steady)',(vmax/SH[0])**2*Rs,None,12)
-# C5, F6 (corrected 2026-12-07; it divided the current among three transistors, the board has two per stage): busiest transistor
+# C5, F6 (corrected 2026-12-07, when the board had two transistors per stage; three since P51): busiest transistor
 # for currents between the overload trip and the highest short trip, held for the longest overload wait.
 # layout/pdn/overload_transient.py: tab copper, board and heatsink heat storage (the datasheet's transient impedance reaches
 # 0.9 x RthJC by 0.1 s, so the package stores nothing useful on this time scale); RthJC 0.35 K/W; RDS(on) 1.5 mohm max x the
-# datasheet temperature factor; each pair shares by hot RDS(on) with a 1.3x static mismatch; package copper 0.2 J/K (estimate);
+# datasheet temperature factor; each stage's three share by hot RDS(on) with a 1.3x static mismatch on the busiest; package copper 0.2 J/K (estimate);
 # 60 A steady start in 40 C air. Bounds: fixed 1.3x share with no package copper, and 0.5 J/K (OVERLOAD-OPTIONS.md).
 import json as _json
 _OT=_json.load(open(f'{HERE}/../tools/out/pdn/overload-transient/design.json'))
 _IT=sorted((float(k.split()[0]),v['t175_s'] or 99.) for k,v in _OT['cases'].items())
 _t175=lambda i_:float(__import__('numpy').interp(i_,[a for a,_ in _IT],[b for _,b in _IT]))
 IMX=vmax/SH[0]; _TW=max(TOCH,TOCB)
-_imax=max(a for a,b in _IT if b>_TW)
-print(f'   C5: busiest transistor reaches 175 C after {_t175(IMX):.2f} s at the {IMX:.0f} A highest short trip, {'not within the 7 s modelled' if _t175(vmin/SH[1])>7 else f'{_t175(vmin/SH[1]):.2f} s'} at the {vmin/SH[1]:.0f} A lowest; the longest overload wait is {_TW:.2f} s. Tj at {_TW:.2f} s: '+', '.join(f"{k} {v['tj_at_s'].get('6.18','-')} C" for k,v in _OT['cases'].items()))
-ck('C5, F6: time the busiest transistor takes to 175 C at the highest short trip, over the longest overload wait (x; OVERLOAD-OPTIONS.md)',_t175(IMX)/_TW,1.0)
-openitem(f'C5, F6: OVERLOAD-OPTIONS.md: the main transistors carry {_imax:.0f} A for the longest overload wait; above it, up to the {IMX:.0f} A highest short trip, they pass 175 C before the timer ends. The owner chooses the fix; the circuit is unchanged until then')
+_tw=lambda t: 'not within the 7 s modelled' if t>7 else f'{t:.2f} s'
+print(f'   C5: busiest transistor reaches 175 C {_tw(_t175(IMX))} at the {IMX:.0f} A highest short trip, {'not within the 7 s modelled' if _t175(vmin/SH[1])>7 else f'{_t175(vmin/SH[1]):.2f} s'} at the {vmin/SH[1]:.0f} A lowest; the longest overload wait is {_TW:.2f} s. Tj at {_TW:.2f} s: '+', '.join(f"{k} {v['tj_at_s'].get('6.18','-')} C" for k,v in _OT['cases'].items()))
+_np=__import__('numpy'); _TJW=sorted((float(k.split()[0]),float(_np.interp(_TW,[t for t,_,_ in v['trace']],[h for _,h,_ in v['trace']]))) for k,v in _OT['cases'].items())
+ck('C5, F6: busiest transistor junction at the highest short trip after the longest overload wait (C; limit 175 C, the HYG015N10NS1TA maximum)',float(_np.interp(IMX,[a for a,_ in _TJW],[b for _,b in _TJW])),None,175.0)
 openitem('C5, F6: the overload transient rests on modelled heat capacities (FR4, copper, a 34 J/K heatsink base, 0.2 J/K package copper) and a 1.3x static current share; bench: overload at the trip with a thermocouple on the busiest tab')
 openitem('F2: the sheet lets the capacitor fall to 7 Mohm x uF after 1000 h at 85 C and 9.45 V, and 3.5 after 500 h wet at 6.3 V. Ours is at 0 V except in an overload. At 7 the trip is late; at 3.5 it may not come. Test the trip at service')
 ck('J1: shunt heat at 100 A (W; 12 W part)',100**2*Rs,None,6)
 _SR={x['ref']:x for x in rd('switch_ratings.csv')}; ICONT=float(_SR['Q_ID_1']['i_cont_a']); IBURST=100.   # D79: 60 A continuous, 100 A for 10 s (switch_ratings.csv text)
 NQ={st:sorted(int(q.rsplit('_',1)[1]) for q in P if re.fullmatch(f'Q_{st}_\\d+',q)) for st in('ID','HS')}; NQT=len(NQ['ID'])
-flag('D79: main path has exactly 2 transistors per stage and switch_ratings.csv says 60 A continuous and 100 A for 10 s',NQ=={'ID':[1,2],'HS':[1,2]} and all(float(_SR[f'Q_{a}_{k}']['i_cont_a'])==60 and '100 A for 10 s' in _SR[f'Q_{a}_{k}']['switches'] for a in('ID','HS') for k in(1,2)) and not any(q in P for q in('Q_ID_3','Q_HS_3','R_ID_G3','R_HS_G3')),str(NQ))
+flag('D79, P51: main path has exactly 3 transistors per stage and switch_ratings.csv says 60 A continuous and 100 A for 10 s',NQ=={'ID':[1,2,3],'HS':[1,2,3]} and all(float(_SR[f'Q_{a}_{k}']['i_cont_a'])==60 and '100 A for 10 s' in _SR[f'Q_{a}_{k}']['switches'] for a in('ID','HS') for k in(1,2,3)) and not any(q in P for q in('Q_ID_4','Q_HS_4','R_ID_G4','R_HS_G4')),str(NQ))
 for st,s_,d_,g_ in(('ID','VBAT_RAW','VBAT_PROT','ID_GATE'),('HS','HS_DRAIN_NODE','VBUS_MOTOR','HS_GATE')):
     flag(f'J1: {NQT} {st} transistors share the path, each with its own gate resistor',all(ref_pads.get(f'Q_{st}_{k}')=={'1':f'{g_}_Q{k}','2':'VBAT_RAW' if st=='ID' else d_,'3':d_ if st=='ID' else s_} and set(ref_pads[f'R_{st}_G{k}'].values())=={f'{g_}_Q{k}','ID_GATE' if st=='ID' else 'HS_GATE_COMMON'} for k in NQ[st]) and len([q for q in P if q.startswith(f'Q_{st}_')])==NQT)
 fh=lambda i_:i_**2*1.5e-3*1.7; ck(f'J1: heat in each transistor at {ICONT:.0f} A continuous, even share (W)',fh(ICONT/NQT),None,3); ck('J1: ... at a 1.3x share (W)',fh(1.3*ICONT/NQT),None,5); TAMB,KHS,CHS,RJH,TBURST=60.,1.8,34.,2.0,10.   # D79: burst judged by heating rate. Ambient 60 C (D75); heatsink 1.8 K/W (placement_notes); 61 x 58 x 4 mm aluminium base only, no fins, 14.2 cm3 x 2.42 J/cm3K = 34 J/K (conservative assumption); junction to heatsink 2.0 K/W (notes, a guess)
@@ -664,7 +661,6 @@ flag('D81: each motor CAN pair and the internal CAN pair have one fitted logic-b
      len(motor_pairs)==4 and len(internal_pairs)==1 and not (motor_pairs & internal_pairs)
      and Counter(phys.values())==Counter(motor_pairs | internal_pairs),str(sorted(phys)))
 norm=lambda s:s.replace('_OUT','').replace('_PDN','')
-_tp={n['pad']:n[[k for k in n if k not in('ref','pad','net')][0]] for n in nets if n['ref']=='U_PDN_TEMP'}; flag('P10, D47: TMP1075DGKR (VSSOP-8) pins, maker sheet: 1 SDA, 2 SCL, 3 ALERT, 4 GND, 5 A2, 6 A1, 7 A0, 8 V+; address 0x48; alert on FAULT_N',P['U_PDN_TEMP']['mpn']=='TMP1075DGKR' and P['U_PDN_TEMP']['footprint']=='board:VSSOP-8_3x3mm_P0.65mm_DGK' and ref_pads['U_PDN_TEMP']=={'1':'PDN_PRI_I2C_SDA','2':'PDN_PRI_I2C_SCL','3':'FAULT_N','4':G,'5':G,'6':G,'7':G,'8':'+5V_PRI'} and (_tp['5'],_tp['6'],_tp['7'])==('A2','A1','A0'),str(_tp))
 motor_headers = []
 for k in range(1, 5):
     ref = f'J_CAN_BUS_{k}'

@@ -34,13 +34,13 @@ sys.path.insert(0, str(HERE))
 import pisi_brake_thermal as m          # noqa: E402  (model, Board, pad_shape)
 
 E = HERE.parents[1]
-FETS = ('Q_ID_1', 'Q_ID_2', 'Q_HS_1', 'Q_HS_2')
+FETS = ('Q_ID_1', 'Q_ID_2', 'Q_ID_3', 'Q_HS_1', 'Q_HS_2', 'Q_HS_3')     # 3 + 3 since P51
 SINK_BOX = (24.5, 23.5, 85.5, 81.5)     # heatsink contact outline used by pisi_brake_thermal.py
 SINK_BOUND = 45 + 20.82 * 1.8           # 82.5 C, report-4.md heat-soak bound
 BURST_SINK = 6.4                        # K, 43.2 W x 10 s / 67 J/K (pdn/NOTES.md)
 RTH_JC = .4                             # K/W max, IPT015N10N5 (HYG015N10NS1TA: 0.35)
 TJ_MAX = 175
-CASES = {'60 A continuous': 3.9, '100 A, 10 s': 10.8}
+CASES = {'60 A continuous': 3.9, '100 A, 10 s': 10.8}   # W per transistor for 2+2; 3+3 (P51) is 1.7 and 4.8 W, so these bound it
 
 
 def tab_vias(board, ref):

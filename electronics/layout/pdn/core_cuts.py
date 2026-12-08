@@ -328,9 +328,201 @@ def S_place(c, b, ref, xy, rot):
     return S.place(c, b, ref, xy, rot, c.meta_path(ref))
 
 
+# ---------------------------------------------------------------------------------------------------- fet3 (+ item 4)
+# Owner 2026-12-08 on OVERLOAD-OPTIONS.md: "go with D": a third HYG015N10NS1TA per stage, each with its own gate
+# resistor, so the busiest transistor carries 2/3 of the 2+2 share and lasts the longest overload wait at the highest
+# short trip. Owner 2026-12-07 (item 4): the TMP1075 goes and the INA237's die sensor takes its job; the TMP1075 sat
+# where the third high-side transistor now goes, and the INA237 at (33, 62.5) ends up about 9 mm from Q_ID_3's tab.
+FET3 = {'Q_HS_3': ((38.5, 46.6), -90), 'Q_ID_3': ((38.5, 73.6), 90)}      # 11.25 mm west of Q_x_1, inside the heatsink
+FET3_DX = 38.5 - 49.75
+# Same-net extensions of the four power bands (x 37.5-68) west over the new transistors' pads.
+FET3_ZONES = {'VBUS_MOTOR': (39.4, 44.2), 'HS_DRAIN_NODE': (44.2, 54.0), 'VBAT_PROT': (66.5, 75.2), 'VBAT_RAW': (75.2, 81.0)}
+FET3_X = (33.2, 37.6)
+ITEM4_GONE = ('U_PDN_TEMP', 'C_TMP')
+
+
+def sources_fet3():
+    parts = rows(SRC / 'parts.csv'); head = list(parts[0])
+    nl = rows(SRC / 'netlist.csv'); nhead = list(nl[0])
+    by = {r['ref']: r for r in parts}
+    parts = [r for r in parts if r['ref'] not in ITEM4_GONE + ('Q_ID_3', 'Q_HS_3', 'R_ID_G3', 'R_HS_G3')]
+    nl = [r for r in nl if r['ref'] not in ITEM4_GONE + ('Q_ID_3', 'Q_HS_3', 'R_ID_G3', 'R_HS_G3')]
+    for st in ('ID', 'HS'):
+        for a, b_ in ((f'Q_{st}_1', f'Q_{st}_3'), (f'R_{st}_G1', f'R_{st}_G3')):
+            parts.append(dict(by[a], ref=b_))
+            for r in rows(SRC / 'netlist.csv'):
+                if r['ref'] == a:
+                    nl.append(dict(r, ref=b_, net=r['net'].replace('_Q1', '_Q3')))
+    write(SRC / 'parts.csv', head, parts); write(SRC / 'netlist.csv', nhead, nl)
+    print('sources: fet3 and item 4')
+
+
+def extend_zone(b, z, rect):
+    """Grow power zone z by rect (x0, y0, x1, y1): its outline becomes the union (same layers, priority, settings)."""
+    from shapely.geometry import Polygon, box as sbox
+    ol = z.Outline(); assert ol.OutlineCount() == 1
+    c0 = ol.Outline(0)
+    poly = Polygon([(mm(c0.CPoint(i).x), mm(c0.CPoint(i).y)) for i in range(c0.PointCount())])
+    u = poly.union(sbox(*rect)).simplify(.001)
+    ol.RemoveAllContours(); ol.NewOutline()
+    for x, y in list(u.exterior.coords)[:-1]: ol.Append(nm(round(x, 4)), nm(round(y, 4)))
+
+
+def gnd_via(b, pad, net='PWR_GND'):
+    """One 0.6/0.3 via 0.9-1.5 mm from pad, clear of other nets' copper on every layer by 0.25 mm and of other holes,
+    with nothing between it and the pad, so the pour around the pad joins it (no track: some pours are no-track areas)."""
+    from shapely.geometry import LineString, Point
+    px, py = P(pad.GetPosition())
+    other = []
+    for t in b.GetTracks():
+        if t.GetNetname() == net: 
+            if t.Type() == pcb.PCB_VIA_T: other.append(Point(*P(t.GetPosition())).buffer(.3))   # hole to hole
+            continue
+        other.append(Point(*P(t.GetPosition())).buffer(mm(t.GetWidth(pcb.F_Cu)) / 2) if t.Type() == pcb.PCB_VIA_T
+                     else LineString([P(t.GetStart()), P(t.GetEnd())]).buffer(mm(t.GetWidth()) / 2))
+    for f in b.GetFootprints():
+        for q in f.Pads():
+            if q.GetNetname() != net or q.GetAttribute() == pcb.PAD_ATTRIB_NPTH:
+                other += [pad_shape(q, l) for l in (pcb.F_Cu, pcb.B_Cu) if q.IsOnLayer(l)]
+    other = unary_union(other)
+    for r in (.9, 1.1, 1.3, 1.5):
+        for k in range(16):
+            a = k * math.pi / 8
+            xy = (round(px + r * math.cos(a), 2), round(py + r * math.sin(a), 2))
+            if Point(*xy).buffer(.3 + .25).intersects(other): continue
+            if LineString([(px, py), xy]).buffer(.15 + .2).difference(pad_shape(pad, pcb.F_Cu).buffer(.05)).intersects(other): continue
+            v = pcb.PCB_VIA(b); v.SetPosition(vec(xy)); v.SetWidth(nm(.6)); v.SetDrill(nm(.3)); v.SetNet(b.FindNet(net))
+            v.SetLayerPair(pcb.F_Cu, pcb.B_Cu); b.Add(v)
+            print('  ground via for', pad.GetParentFootprint().GetReference(), 'at', xy)
+            return xy
+    raise SystemExit(f'no ground via beside {pad.GetParentFootprint().GetReference()}')
+
+
+def board_fet3(c, b, work):
+    """Q_x_3 11.25 mm west of Q_x_1, with Q_x_1's drain-tab and source via fields, its gate resistor in the same place
+    relative to it and the same short gate track; the four power bands grow west over the new pads. Parts in the way
+    are placed again nearby; other nets' copper that the new pads, vias or the grown F.Cu pours hit is removed, and
+    the finisher routes those nets again."""
+    import simplify as S
+    from shapely.geometry import box as sbox, LineString, Point
+    gates = {'R_HS_G3': ((44.65, 38.2), -90), 'R_ID_G3': ((34.3, 82.2), 90)}   # Q_HS_1/R_HS_G1 pattern, clear of Q_CHOP
+    placed_new = {**FET3, **gates}
+    new_crt = []
+    for ref, (xy, rot) in placed_new.items():
+        f = c.footprint(c.byref[ref]); f.SetPosition(vec(xy)); f.SetOrientationDegrees(rot); f.BuildCourtyardCaches()
+        new_crt.append(shape(f.GetCourtyard(pcb.F_CrtYd)))
+    blocked = unary_union(new_crt)
+    keep = {}
+    for g in b.GetFootprints():
+        g.BuildCourtyardCaches()
+        if g.GetReference() in ITEM4_GONE: continue
+        cr = g.GetCourtyard(pcb.F_CrtYd)
+        if cr.OutlineCount() and shape(cr).intersects(blocked):
+            keep[g.GetReference()] = (P(g.GetPosition()), g.GetOrientationDegrees(), g.GetAttributes())
+    print('  in the way:', sorted(keep))
+    rects = {n_: (FET3_X[0], y0, FET3_X[1], y1) for n_, (y0, y1) in FET3_ZONES.items()}
+    zones = [b.GetArea(i) for i in range(b.GetAreaCount())]
+    for z in zones:
+        bb = z.GetBoundingBox()
+        if z.GetNetname() in rects and abs(mm(bb.GetX()) - 37.5) < .05 and abs(mm(bb.GetRight()) - 68.0) < .05:
+            extend_zone(b, z, rects[z.GetNetname()])
+    for z in zones:                                 # the TMP1075's own ground islands (P10) go with it
+        if z.GetZoneName() == 'TMP1075 thermal ground': b.RemoveNative(z)
+    placed = rework(c, b, removed=ITEM4_GONE + tuple(keep), new=placed_new)
+    # Q_x_1's via fields in its source and drain pads, copied 11.25 mm west.
+    newvias = []
+    holes = [P(t.GetPosition()) for t in b.GetTracks() if t.Type() == pcb.PCB_VIA_T]
+    for st in ('HS', 'ID'):
+        f1 = b.FindFootprintByReference(f'Q_{st}_1')
+        own = [(q.GetNetname(), pad_shape(q, pcb.F_Cu)) for q in f1.Pads() if q.GetNumber() in ('2', '3')]
+        for t in list(b.GetTracks()):
+            if t.Type() != pcb.PCB_VIA_T: continue
+            x, y = P(t.GetPosition())
+            if any(n_ == t.GetNetname() and ps.contains(Point(x, y)) for n_, ps in own):
+                xy3 = (round(x + FET3_DX, 3), y)
+                if any(math.dist(xy3, h) < .6 for h in holes): continue      # a via already there (hole to hole)
+                v = pcb.PCB_VIA(b); v.SetPosition(vec(xy3)); v.SetWidth(t.GetWidth(pcb.F_Cu))
+                v.SetDrill(t.GetDrillValue()); v.SetNet(t.GetNet()); v.SetViaType(t.GetViaType())
+                v.SetLayerPair(pcb.F_Cu, pcb.B_Cu); b.Add(v); newvias.append(v)
+    print('  copied', len(newvias), 'tab and source vias')
+    # Gate tracks as Q_x_1's, and R_HS_G3's tie to the In2 HS_GATE_COMMON run at y 37.38 (as R_HS_G1's via at 56.45).
+    cu = []
+    def track(net, pts, w, layer=pcb.F_Cu):
+        for a_, d_ in zip(pts, pts[1:]):
+            t = pcb.PCB_TRACK(b); t.SetStart(vec(a_)); t.SetEnd(vec(d_)); t.SetWidth(nm(w)); t.SetLayer(layer)
+            t.SetNet(b.FindNet(net)); b.Add(t); cu.append(t)
+    gp = lambda r, n_: P(next(q for q in placed[r].Pads() if q.GetNumber() == n_).GetPosition())
+    track('HS_GATE_Q3', [gp('Q_HS_3', '1'), (gp('Q_HS_3', '1')[0], 39.62), gp('R_HS_G3', '2')], .3)
+    track('ID_GATE_Q3', [gp('Q_ID_3', '1'), gp('R_ID_G3', '2')], .3)
+    track('ID_GATE', [gp('R_ID_G3', '1'), (gp('R_ID_G3', '1')[0], 83.25), (46.0, 83.25)], .2)
+    via_xy = (45.75, 37.38)
+    v = pcb.PCB_VIA(b); v.SetPosition(vec(via_xy)); v.SetWidth(nm(.6)); v.SetDrill(nm(.3)); v.SetNet(b.FindNet('HS_GATE_COMMON'))
+    v.SetLayerPair(pcb.F_Cu, pcb.B_Cu); b.Add(v); newvias.append(v)
+    track('HS_GATE_COMMON', [gp('R_HS_G3', '1'), via_xy], .3)
+    # Other nets' copper hit by the new pads, vias and tracks (all layers for vias), or lying in the grown F.Cu pours.
+    hit = [(n_, pad_shape(q, pcb.F_Cu).buffer(.25), True) for r in placed_new for q in placed[r].Pads() for n_ in [q.GetNetname()]]
+    hit += [(v_.GetNetname(), Point(*P(v_.GetPosition())).buffer(.6), False) for v_ in newvias]
+    hit += [(t.GetNetname(), LineString([P(t.GetStart()), P(t.GetEnd())]).buffer(mm(t.GetWidth()) / 2 + .25), True) for t in cu]
+    hit += [(n_, sbox(*r), False) for n_, r in rects.items()]       # other nets' tracks would split the grown pours
+    mine = {x.m_Uuid.AsString() for x in newvias + cu}
+    gone, nets = [], set()
+    for t in b.GetTracks():
+        if t.m_Uuid.AsString() in mine: continue
+        isvia = t.Type() == pcb.PCB_VIA_T
+        g = (Point(*P(t.GetPosition())).buffer(mm(t.GetWidth(pcb.F_Cu)) / 2 + .05) if isvia
+             else LineString([P(t.GetStart()), P(t.GetEnd())]).buffer(mm(t.GetWidth()) / 2))
+        onF = isvia or t.GetLayer() == pcb.F_Cu
+        if any(n_ != t.GetNetname() and (onF or not fonly) and g.intersects(h) for n_, h, fonly in hit):
+            gone.append(t); nets.add(t.GetNetname())
+    for t in gone: b.RemoveNative(t)
+    # The controller's SRC pin (13) ran on In2 north through the new drain pour to the source band; it now turns at
+    # (38.4, 58.85) to the boot capacitors' VBUS_MOTOR via at (37.25, 54.55), which sits on the west B.Cu VBUS_MOTOR pour.
+    for t in b.GetTracks():
+        if (t.Type() != pcb.PCB_VIA_T and t.GetNetname() == 'VBUS_MOTOR' and t.GetLayer() == pcb.In2_Cu
+                and math.dist(P(t.GetStart()), (41.375, 58.85)) < .01):
+            t.SetEnd(vec((38.4, 58.85)))
+    track('VBUS_MOTOR', [(38.4, 58.85), (37.25, 57.7), (37.25, 54.55)], .3, pcb.In2_Cu)
+    pcb.ZONE_FILLER(b).Fill(b.Zones())
+    n = S.prune(b, nets, [])
+    print(f'  removed {len(gone)} copper items of {sorted(nets)}; pruned {n}')
+    new = {}
+    fixed = {'C_HS_VIN': ((42.0, 64.85), 270),    # VS bypass: 0.45 mm north of where it was, VS pin toward the VS via
+             'R_INA_FILT_N': ((45.32, 54.85), 180)}  # IN- filter resistor: sense end east (shunt), filtered end west (C_INA_DIFF)
+    for ref, (xy, rot, attrs) in sorted(keep.items()):
+        new[ref] = fixed.get(ref) or site(c, b, ref, xy, radius=14, rots=(rot, 0, 90, 180, 270), keep_out=[r for r in rects.values()])
+        f = S_place(c, b, ref, *new[ref]); f.SetAttributes(attrs); print('  ', ref, 'at', new[ref])
+        if ref in fixed: clear_under(c, b, f)
+    # C_HS_VIN (VS bypass) turned so its VS pin faces the VS via at (41.4, 62.9), 0.45 mm north of where it was.
+    cv = next(q for q in b.FindFootprintByReference('C_HS_VIN').Pads() if q.GetNumber() == '1')
+    track('HS_VIN_KELVIN', [P(cv.GetPosition()), (41.4, 62.9)], .25)
+    # R_INA_FILT_N: filtered end to C_INA_DIFF pin 2 on F.Cu; sense end by a via down to the shunt's S- Kelvin run on
+    # In1 (y 59.4, shunt to the controller's CS- via), which it joins as a T (no current flows in the Kelvin line).
+    rn = {q.GetNumber(): P(q.GetPosition()) for q in b.FindFootprintByReference('R_INA_FILT_N').Pads()}
+    cd = {q.GetNumber(): P(q.GetPosition()) for q in b.FindFootprintByReference('C_INA_DIFF').Pads()}
+    track('INA_IN_MINUS_FILT', [rn['2'], cd['2']], .2)
+    kv = (rn['1'][0], round(rn['1'][1] + 1.25, 3))
+    v = pcb.PCB_VIA(b); v.SetPosition(vec(kv)); v.SetWidth(nm(.6)); v.SetDrill(nm(.3)); v.SetNet(b.FindNet('HS_SENSE_KELVIN'))
+    v.SetLayerPair(pcb.F_Cu, pcb.B_Cu); b.Add(v)
+    track('HS_SENSE_KELVIN', [rn['1'], kv], .2)
+    track('HS_SENSE_KELVIN', [kv, (45.3, kv[1] + .75), (45.3, 59.4)], .2, pcb.In1_Cu)   # west of the HS_TMR via (46.0, 58.9)
+    # C_VCHOP's ground pin sits on an F.Cu ground island at its new place: one ground via beside it.
+    gnd_via(b, next(q for q in b.FindFootprintByReference('C_VCHOP').Pads() if q.GetNetname() == 'PWR_GND'))
+    # The battery-entry no-track area ended at the old band edge (x 37.5); it now ends west of Q_ID_3 (x 33.0) so
+    # Q_ID_3's gate track and resistor sit outside it, and the entry pour up to the transistor stays unbroken.
+    for i in range(b.GetAreaCount()):
+        z = b.GetArea(i)
+        if z.GetIsRuleArea() and z.GetZoneName() == 'No tracks: VBAT_RAW entry':
+            ol = z.Outline()
+            for k in range(ol.TotalVertices()):
+                q = ol.CVertex(k)
+                if abs(mm(q.x) - 37.5) < .01: ol.SetVertex(k, pcb.VECTOR2I(nm(33.0), q.y))
+    return dict(new=new)
+
+
 ITEMS = {
     'handfit': dict(sources=sources_handfit, board=board_handfit, check=check_handfit, dru=HANDFIT_DRU),
     'gh3': dict(sources=sources_gh3, board=board_gh3),
+    'fet3': dict(sources=sources_fet3, board=board_fet3),
 }
 
 
@@ -371,6 +563,10 @@ def build(item):
     pcb.ZONE_FILLER(b).Fill(b.Zones()); pcb.SaveBoard(str(work / 'pdn.kicad_pcb'), b)
     tag = 'placed'; rep = drc(work, tag)
     print('placed: errors %d, unconnected %d, parity %d, warnings %d' % summary(rep), flush=True)
+    if '--placed' in sys.argv:                          # stop before the finisher, to look at the placement
+        for v in rep['violations']:
+            if v['severity'] == 'error': print('  ', v['type'], [i['description'] for i in v['items']])
+        return rep
     c.out = work; c.config['max_expansions'] = 80_000_000
     for attempt in range(3):
         if not rep['unconnected_items']: break
@@ -380,6 +576,23 @@ def build(item):
         pcb.ZONE_FILLER(b).Fill(b.Zones()); pcb.SaveBoard(str(work / 'pdn.kicad_pcb'), b)
         tag = f'routed{attempt}'; rep = drc(work, tag)
         print('routed: errors %d, unconnected %d, parity %d, warnings %d' % summary(rep), flush=True)
+    # Finisher or pruning leftovers that the adopted board did not have: a dangling via goes (tracks meeting at it on
+    # one layer stay joined), and a dangling track goes.
+    dang = lambda r: [(v['type'], i['pos']) for v in r['violations'] if v['type'] in ('via_dangling', 'track_dangling') for i in v['items']]
+    old_d = [d for _, d in dang(json.loads((OUT / 'checks-drc.json').read_text()))]
+    near = lambda a, d: math.dist(a, (d['x'], d['y'])) < .02
+    dangling = [(k, d) for k, d in dang(rep) if not any(near((d['x'], d['y']), o) for o in old_d)]
+    if dangling:
+        b = pcb.LoadBoard(str(work / 'pdn.kicad_pcb')); n_ = 0
+        for t in list(b.GetTracks()):
+            isvia = t.Type() == pcb.PCB_VIA_T
+            if any(k == 'via_dangling' and isvia and near(P(t.GetPosition()), d) for k, d in dangling) or any(
+                    k == 'track_dangling' and not isvia and (near(P(t.GetStart()), d) or near(P(t.GetEnd()), d)) for k, d in dangling):
+                b.RemoveNative(t); n_ += 1
+        if n_:
+            pcb.ZONE_FILLER(b).Fill(b.Zones()); pcb.SaveBoard(str(work / 'pdn.kicad_pcb'), b)
+            tag = 'cleaned'; rep = drc(work, tag)
+            print(f'removed {n_} new dangling items: errors %d, unconnected %d, parity %d, warnings %d' % summary(rep), flush=True)
     shutil.copy2(work / f'drc-{tag}.json', work / 'drc-final.json')
     for v in rep['violations']:
         if v['severity'] == 'error': print('  ', v['type'], v['description'], [i['description'] for i in v['items']])

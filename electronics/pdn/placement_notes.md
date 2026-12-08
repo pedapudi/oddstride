@@ -6,7 +6,7 @@
 - Put the clamp within 10 mm of the battery pads. The motor fuses and plugs are on the breakout board (`breakout/`).
 - Shunt sense lines (pads 2 and 3) run as a pair, with nothing else on them.
 - Place the TPS48111 beside the shunt and FETs. Place LM5050 beside its FETs.
-- Put TMP1075 (VSSOP-8, no metal pad under it) on the hot-swap FET copper, over a ground pour, with its ground pin 4 on wide copper. It senses through its legs. Keep the LM2903B comparator chips away from it.
+- Board temperature is the INA237 (`U_PDN_INA238`) die sensor (P52; the TMP1075 is removed). It sits at (33, 62.5), about 4.5 mm from Q_ID_3's tab and 9 mm from Q_HS_3's, on the ground pour.
 - Fit R_PCH_CS upright with its body 3 mm off the board and its formed return lead clear of the body.
 - Brake loop: FET, diode, fuse and terminal close together. C_BRAKE_HF_1 and C_BRAKE_HF_2 connect BRAKE_POS, at the diode cathode after the fuse, to local ground. Place the 2 W snubber resistor beside its capacitor and keep their drain lead short.
 - Main path carries 60 A continuous and 100 A for 10 s bursts (D79): use pours on every layer.
@@ -16,10 +16,10 @@
 - U_LOGIC_EFUSE and Q_BRICK are on board 2. LED_MASTER and LED_5V at the edge, labelled.
 - Keep the battery pins away from the signal traces.
 - C_HS_TMR: within 15 mm of U_HOTSWAP pin 9, with R_HS_TMR beside it. Keep it off the copper of the main transistors and the shunt, and 10 mm or more from plugs, fuse clips, board edges and screw holes: a bent board can crack it, and a shorted one switches the overload trip off without warning.
-- Main transistors to heatsink: 2.0 K/W or less for each of Q_ID_1 to 2 and Q_HS_1 to 2 (vias under the drain tab, thin pad). This is a guess to be measured. Solved on the board (2026-12-05, `layout/pdn/toll_tab_thermal.py`): 2.68-2.81 K/W tab to sink with 77-80 vias per tab (2.23-2.31 with 150), because the pad and spreading dominate; junction 95 C at 60 A and 123.5 C at 100 A for 10 s on the 82.5 C sink bound, against 175 C. 80 vias are kept.
+- Main transistors to heatsink: 2.0 K/W or less for each of Q_ID_1 to 3 and Q_HS_1 to 3 (vias under the drain tab, thin pad). This is a guess to be measured. Solved on the board (2026-12-05, `layout/pdn/toll_tab_thermal.py`): 2.68-2.81 K/W tab to sink with 77-80 vias per tab (2.23-2.31 with 150), because the pad and spreading dominate; junction 95 C at 60 A and 123.5 C at 100 A for 10 s on the 82.5 C sink bound, against 175 C, with the 2+2 heat per transistor (3+3 since P51 runs cooler). 80 vias are kept.
 - Heatsink envelope (same for all robots): on the UNDERSIDE, 61 x 58 mm, 25 mm deep below the board (24 mm heatsink plus pad). This is the common half-brick size, sold by several makers (example Wakefield 517-95AB, 2.1 K/W, air flow not stated). Aluminium base 4 mm or thicker.
 - Heatsink area on the board: keep 63 x 60 mm on the underside free of parts, pins and solder joints. Put H_HEATSINK_M3_1 to 4 at 48.3 x 50.8 mm (the usual half-brick spacing; check it on the part bought). M3 screws, 6 mm or less into the heatsink.
-- Inside that area, on the top side: Q_ID_1 to 2, R_SHUNT, Q_HS_1 to 2 and Q_CHOP. Under each tab and just beside it, about 150 vias of 0.3 mm. (Arithmetic, not a test: 1.3 K/W for the vias with 20 um plating, 0.4 K/W for a 0.5 mm pad of 6 W/mK.)
+- Inside that area, on the top side: Q_ID_1 to 3, R_SHUNT, Q_HS_1 to 3 and Q_CHOP (P51: Q_x_3 11.25 mm west of Q_x_1). Under each tab and just beside it, about 150 vias of 0.3 mm. (Arithmetic, not a test: 1.3 K/W for the vias with 20 um plating, 0.4 K/W for a 0.5 mm pad of 6 W/mK.)
 - The tabs carry battery voltage and the heatsink is on CHASSIS_PE. One insulating pad, 0.5 mm, 6 W/mK, rated 1 kV or more, covers the whole area. Solder mask on all copper under it except the four screw rings.
 - Keep 5 mm of air below the fins. Heatsink to air must be 1.8 K/W or less for 60 A continuous at 45 C (D79: 4 x 3.9 W = 16 W, about 73 C at the base; the copper heat is not counted; 100 A for 10 s bursts ride on the heatsink mass). By hand sums this needs a fan. OPEN.
 - Q_DONE_SNS, R_DONE_T and R_DONE_PU beside U_PDN_IO_EXP. R_DONE_T at the DONE end, so only the gate trace is long.
@@ -62,7 +62,7 @@ Numbers are the arbiter's bare-hand numbers. MIL-STD-1472F 5.9.14.7 asks for 25 
 - The revised shunt uses 0.70 mm Kelvin tabs recessed into the current lands. The tabs span 1.60 to 2.30 mm from the transverse centreline, inside the 2.35 mm minimum terminal half-width.
 - H_MOUNT_1/2/3/6/7/8 have all-layer 4.6 mm copper keep-outs. H_MOUNT_4/5 still require clearance through the south signal lanes.
 - Fit insulating flat washers at H_HEATSINK_M3_1/4 under the M3 heads. The conductive radius is 3.0 mm at M3_1 and 3.2 mm at M3_4, including the PE rings. Use a head no larger than 5.5 mm across and omit metal washers there. H_HEATSINK_M3_2/3 use the 4.5 mm live-copper clearance with the original pad sizes.
-- The TMP1075 uses F.Cu and In2.Cu ground copper with six stitches beside the hot-swap FETs. The pulse shunt spans the protected and precharge drain pours. Fill and cap the two in-pad stitches on the precharge MOSFET source lands.
+- The pulse shunt spans the protected and precharge drain pours. Fill and cap the two in-pad stitches on the precharge MOSFET source lands.
 - Each shunt current land has eight 0.40 mm through vias. Use plated-over via-in-pad with epoxy filling and copper capping to keep solder out of the barrels. Apply the same process to the Q_VCHOP tab vias.
 
 ## Overload timer bank (2026-12-05)
