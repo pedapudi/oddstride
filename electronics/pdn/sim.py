@@ -22,7 +22,9 @@ D88_FITTED = 'L_BRAKE_FEED' in P
 if D88_FITTED:
     CB_ = d88.BOARD_NOMINAL
 def val(r):
-    m=re.match(r'([\d.]+)\s*(p|n|u|m|k|M)?',P[r]['value'].replace('ohm','')); return float(m[1])*{'p':1e-12,'n':1e-9,'u':1e-6,'m':1e-3,'k':1e3,'M':1e6,None:1}[m[2]]
+    m=re.match(r'([\d.]+)\s*(p|n|u|m|k|M)?',P[r]['value'].replace('ohm','')); return float(m[1])*{'p':1e-12,'n':1e-9,'u':1e-6,'m':1e-3,'k':1e3,'M':1e6,None:1}[m[2]]+sum(val(r_) for r_ in LEGS.get(r,()) if r_ in P)
+LEGS={'R_CB_B':('R_CB_TRIM',),'R_CHOP_HYS':('R_CHOP_HYS_2',),'C_CB':('C_CB_2',)}   # P54: legs of two parts, values add (series R, parallel C)
+TVS_RT={'5.0SMDJ60CA':.447,'SMDJ60CA':.745}[P['D_TVS_IN_1']['mpn']]   # ohm each, as verify.py
 class V(C.Structure): _fields_=[('n',C.c_char_p),('t',C.c_int),('f',C.c_short),('r',C.POINTER(C.c_double)),('c',C.c_void_p),('l',C.c_int)]
 L=C.CDLL('libngspice.so.0'); L.ngGet_Vec_Info.restype=C.POINTER(V); out=[]
 F=C.CFUNCTYPE(C.c_int,C.c_char_p,C.c_int,C.c_void_p); X=C.CFUNCTYPE(C.c_int,C.c_int,C.c_bool,C.c_bool,C.c_int,C.c_void_p)
@@ -94,7 +96,7 @@ RCE ce1 ce2 {RE_DAMP}
 LCE ce2 0 30n IC=0
 RCC cc1 cc2 0.004
 LCC cc2 0 10n IC=0
-BTV c 0 I={{V(c)>81.1 ? (V(c)-81.1)/0.2235 : 0}}
+BTV c 0 I={{V(c)>81.1 ? (V(c)-81.1)/{TVS_RT/2:.4f} : 0}}
 RSH c d0 {RS}
 LSH d0 d 10n IC=0
 RLSH d0 d 5
@@ -448,7 +450,7 @@ for c in(.1e-3,.4e-3,1e-3,2e-3,4e-3):
     x=[pre(vb,c,.48,k) for vb in VB for k in(.95,1.10)]; print(f'   {c*1e3:.1f} mF: rail at 12 V after {min(y[0] for y in x)*1e3:.1f} to {max(y[0] for y in x)*1e3:.1f} ms, 24 V after {max(y[1] for y in x)*1e3:.1f} ms, ready after {max(y[2] for y in x)*1e3:.0f} ms')
 print('   the maker never says how slow a rise breaks the first enable, so no board change can prove it safe; software must send enable again after 1 s and check')
 print('-- J2: brake against energy coming back. Brake starts at the lower of (battery x 1.0187) and the fixed level. Rail 0.44 mF + 0.22 mF in front, -20 %, and 4 mF of motors')
-FIXHI=59.90   # verify.py J2 highest fixed level with the ADR02A reference (59.85 with the REF5050I)
+FIXHI=59.92   # verify.py J2 highest fixed level with the ADR02A reference (59.90 before P54's 10.1k / 110k legs)
 RTB=val('R_CB_T1')+val('R_CB_T2'); RBB=1/(1/val('R_CB_B')+1/val('R_CHOP_HYS')); FIX=5*(1+RTB/RBB); KT=(val('R_CR_B')/(val('R_CR_T')+val('R_CR_T2')+val('R_CR_B')))/(RBB/(RTB+RBB))
 HYST=14.3*RTB/val('R_CHOP_HYS')
 BRAKE_RC = val('C_CB') / (1/RTB + 1/RBB)
@@ -515,7 +517,7 @@ f3=fmax; IG=driver_current; PV=(59.5-drive_voltage)*IG
 print(f'   highest brake rate {f3/1e3:.0f} kHz: chopper supply {IG*1e3:.1f} mA, heat in the supply transistor {PV:.2f} W')
 ck('B1-2: rail peak, nominal parts, main switch on (V; motors trip at 60)',pkv,None,60.0)
 ck('B1-2: rail peak, nominal parts, main switch off (V; motors trip at 60)',pkv2,None,60.0)
-ck('B1-2: chopper supply transistor heat (W; 1.5 W at 25 C, 1.0 W allowed)',PV,None,1.0 if P['Q_VCHOP']['mpn']=='PZTA42T1G' else .2)
+ck('B1-2: chopper supply transistor heat (W; 1.0 W allowed of the PZTA42 1.5 W at 25 C, the same 2/3 of the BCP56-16 1.33 W)',PV,None,{'PZTA42T1G':1.0,'BCP56-16':.89}[P['Q_VCHOP']['mpn']])
 ck('B1-2: the chopper supply keeps its 15 V at 30 V rail: collector-to-emitter room at 30 V (V)',30-15-.7,10)
 ck('J2: the same, brake resistor 5 % high (V)',brk(25,4,Rb=2.31)[2],None,60.0)
 wf=[brk(25,n,von=FIXHI,tau=BRAKE_RC*(1+BRAKE_FILTER_TOL)) for n in(4,3)]

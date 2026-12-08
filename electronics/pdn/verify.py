@@ -39,7 +39,9 @@ def flag(name,cond,detail=''):
 def val(ref):
     s=P[ref]['value'].replace('ohm','').replace(',','')
     m=re.match(r'([\d.]+)\s*(p|n|u|m|k|M)?',s); x=float(m[1])
-    return x*{'p':1e-12,'n':1e-9,'u':1e-6,'m':1e-3,'k':1e3,'M':1e6,None:1}[m[2]]
+    x*={'p':1e-12,'n':1e-9,'u':1e-6,'m':1e-3,'k':1e3,'M':1e6,None:1}[m[2]]
+    return x+sum(val(r_) for r_ in LEGS.get(ref,()) if r_ in P)
+LEGS={'R_CB_B':('R_CB_TRIM',),'R_CHOP_HYS':('R_CHOP_HYS_2',),'C_CB':('C_CB_2',)}   # P54: legs of two parts, values add (series R, parallel C)
 R=val; C=val
 TOL=0.01
 def lohi(f,*rs):
@@ -363,8 +365,8 @@ ck('J2: brake always starts below the 60 V limit, whatever the pack (V)',FXH,Non
 ck('J2: tracking level, highest, over the battery (ratio)',rhi,None,1.03)
 ck('J2: nominal order: brake, then cutoff (V between them)',ovn-FXN,.4)
 for v in(42.0,50.4,54.6,56.4,58.8): print(f'   pack {v} V: brake starts at {min(FXL,TRK(v)[0]):.2f} to {min(FXH,TRK(v)[1]):.2f} V')
-flag('J2: brake wiring: either comparator half pulls CHOP_N low; the driver inverts it; hysteresis comes from the driver output',{k:v for k,v in ref_pads['U_CHOP_COMP'].items()}=={'1':'CHOP_N','2':'VBUS_SNS','3':'VRAW_SNS','4':G,'5':'REF_CHOP','6':'VBUS_SNS','7':'CHOP_N','8':'VCHOP'} and ref_pads['U_CHOP_DRV']=={'1':'VCHOP','2':G,'3':'VCHOP','4':'CHOP_N','5':'CHOP_DRV_OUT'} and ref_pads['R_CHOP_HYS']=={'1':'CHOP_DRV_OUT','2':'VBUS_SNS'} and ref_pads['R_CHOP_PULLUP']=={'1':'VCHOP','2':'CHOP_N'} and sorted(q for q,d in ref_pads.items() if 'CHOP_N' in d.values())==['R_CHOP_PULLUP','U_CHOP_COMP','U_CHOP_DRV'])
-flag('J2: fixed level reference and the two dividers',P['U_CHOP_REF']['mpn']=='ADR02ARZ-REEL7' and ref_pads['U_CHOP_REF']=={'1':'','2':'VCHOP','3':'','4':G,'5':'','6':'REF_CHOP','7':'','8':''} and ref_pads['C_CHOP_REF']=={'1':'REF_CHOP','2':'CHOP_REF_ESR'} and ref_pads['R_CHOP_REF_ESR']=={'1':'CHOP_REF_ESR','2':G} and R('R_CHOP_REF_ESR')==1 and cnt['CHOP_REF_ESR']==2 and ref_pads['R_CB_T1']=={'1':'VBUS_MOTOR','2':'CB_A'} and ref_pads['R_CB_T2']=={'1':'CB_A','2':'VBUS_SNS'} and ref_pads['R_CB_B']=={'1':'VBUS_SNS','2':G} and ref_pads['R_CR_T']=={'1':'VBAT_RAW','2':'VRAW_M'} and ref_pads['R_CR_T2']=={'1':'VRAW_M','2':'VRAW_SNS'} and ref_pads['R_CR_B']=={'1':'VRAW_SNS','2':G})
+flag('J2: brake wiring: either comparator half pulls CHOP_N low; the driver inverts it; hysteresis comes from the driver output',{k:v for k,v in ref_pads['U_CHOP_COMP'].items()}=={'1':'CHOP_N','2':'VBUS_SNS','3':'VRAW_SNS','4':G,'5':'REF_CHOP','6':'VBUS_SNS','7':'CHOP_N','8':'VCHOP'} and ref_pads['U_CHOP_DRV']=={'1':'VCHOP','2':G,'3':'VCHOP','4':'CHOP_N','5':'CHOP_DRV_OUT'} and ref_pads['R_CHOP_HYS_2']=={'1':'CHOP_DRV_OUT','2':'CHOP_HYS_M'} and ref_pads['R_CHOP_HYS']=={'1':'CHOP_HYS_M','2':'VBUS_SNS'} and ref_pads['R_CHOP_PULLUP']=={'1':'VCHOP','2':'CHOP_N'} and sorted(q for q,d in ref_pads.items() if 'CHOP_N' in d.values())==['R_CHOP_PULLUP','U_CHOP_COMP','U_CHOP_DRV'])
+flag('J2: fixed level reference and the two dividers',P['U_CHOP_REF']['mpn']=='ADR02ARZ-REEL7' and ref_pads['U_CHOP_REF']=={'1':'','2':'VCHOP','3':'','4':G,'5':'','6':'REF_CHOP','7':'','8':''} and ref_pads['C_CHOP_REF']=={'1':'REF_CHOP','2':'CHOP_REF_ESR'} and ref_pads['R_CHOP_REF_ESR']=={'1':'CHOP_REF_ESR','2':G} and R('R_CHOP_REF_ESR')==1 and cnt['CHOP_REF_ESR']==2 and ref_pads['R_CB_T1']=={'1':'VBUS_MOTOR','2':'CB_A'} and ref_pads['R_CB_T2']=={'1':'CB_A','2':'VBUS_SNS'} and ref_pads['R_CB_B']=={'1':'VBUS_SNS','2':'CB_B_LO'} and ref_pads['R_CB_TRIM']=={'1':'CB_B_LO','2':G} and ref_pads['R_CR_T']=={'1':'VBAT_RAW','2':'VRAW_M'} and ref_pads['R_CR_T2']=={'1':'VRAW_M','2':'VRAW_SNS'} and ref_pads['R_CR_B']=={'1':'VRAW_SNS','2':G})
 flag('J2: fast brake bypass lies across the diode cathode rail after the fuse and power ground',
      all(ref_pads[f'C_BRAKE_HF_{i}']=={'1':'BRAKE_POS','2':G}
          and C(f'C_BRAKE_HF_{i}')>=4.7e-6 and '100V X7R' in P[f'C_BRAKE_HF_{i}']['value']
@@ -377,7 +379,7 @@ flag('Round 2: the reference has an input bypass to ground at its supply',
 ck('K2: the brake always starts before the cutoff, worst parts (V between)',OV14[0]-FXH,.1); ck('K2: 10S: the same, at a full 42 V pack (V)',OV10[0]-TRK(42)[1],.1)
 openitem('J2: the tolerance of the motors own 60.0 V trip is not published; a motor that reads 1 % high trips at 59.4 V, at or before our brake')
 openitem(f'J2: 10S: the brake holds {42*(rlo+rhi)/2/2.2:.0f} A at a full 42 V pack; more returned current lifts the rail past that. The 10S cutoff ({OV10[0]:.1f} to {OV10[1]:.1f} V) is off while the motors run (B1-3), so the rail can reach the 60 V motor trip. Simulated: 27 A back, small capacitance, 58.86 V')
-openitem('J2: the surge clamps (5.0SMDJ60CA, 66.7 V or more) cannot act below 60 V; they protect this board only')
+openitem(f"J2: the surge clamps ({P['D_TVS_IN_1']['mpn']}, 66.7 V or more) cannot act below 60 V; they protect this board only")
 openitem(f'J4: the brake resistor takes {FXN/2.2:.0f} A at {FXN:.1f} V (2.2 ohm). If the motors push back more than that, the rail rises, the motors trip themselves at 60 V and the board cutoff follows. Nothing on this board limits returned current')
 ck('brake current at 2.2 ohm and 60 V (A; transistor, terminal 32)',60/2.2,None,30)
 ck('brake fuse 30 A x0.75 vs current at 42 V/2.2 ohm',30*.75-42/2.2,0)
@@ -385,7 +387,9 @@ Vz_=15.8; ck('chopper supply for the gate (V)',Vz_-.7,10,18)
 _RVZ=('R_VZ','R_VZ2'); flag('B1-8: chopper zener feed is two 1206 resistors in series (VBUS_MOTOR, VZ_MID, VCHOP_Z)',ref_pads['R_VZ']=={'1':'VBUS_MOTOR','2':'VZ_MID'} and ref_pads['R_VZ2']=={'1':'VZ_MID','2':'VCHOP_Z'} and all(P[r_]['footprint'].endswith('1206_3216Metric') for r_ in _RVZ))
 for r_ in _RVZ: ck(f'B1-8: chopper supply resistor {r_} heat at 60 V (W) as part of its 0.25 W',((60-15)/sum(R(x) for x in _RVZ))**2*R(r_)/.25,None,.6); ck(f'B1-8: {r_} voltage at 60 V (V; 200 V part)',(60-15)*R(r_)/sum(R(x) for x in _RVZ),None,200)
 ck('B1-8: bleed resistor heat at 60 V, each (W; 1 W part, 0.6 W allowed)',60**2/R('R_BLEED_1'),None,.6)
-ck('B1-2: chopper supply transistor, power rating in watts at 25 C (SOT-223)',1.5 if P['Q_VCHOP']['footprint'].endswith('SOT-223-3_TabPin2') else .35,1.5)
+# P54: BCP56-16, 80 V VCEO, 1.33 W at 25 C on SOT-223 (PZTA42 before: 300 V, 1.5 W); sim.py checks its heat at the brake rate
+VCHOP_Q={'PZTA42T1G':(300,1.5),'BCP56-16':(80,1.33)}[P['Q_VCHOP']['mpn']]
+ck('B1-2: chopper supply transistor VCE at the hot clamp knee, 81.1 V less 14.3 V (x VCEO; D3 margin)',VCHOP_Q[0]/(81.1-14.3),1.1)
 flag('Brake margin uses the specified 150 V switch and freewheel diode',
      P['Q_CHOP']['mpn'] == 'IPT025N15NM6ATMA1'
      and P['D_BRAKE_FREEWHEEL']['lcsc'] == 'C3874016'
@@ -403,8 +407,7 @@ _pg=GATE_CHARGE_C*14.3*34.3e3; _rate=.25*(155-108.2)/(155-70)
 ck('Brake: R_CHOP_G heat at the chopper bound against its derated 0.25 W (x; D3 margin over the worst case)',_rate/_pg,1.2)
 ck('Brake: gate energy per edge in R_CHOP_G (uJ; far below any thick-film pulse limit)',.5*GATE_CHARGE_C*14.3*1e6,None,2)
 flag('Brake: stable sense filter capacitance and wiring',
-     abs(C('C_CB') - 820e-12) < 1e-15 and P['C_CB']['mpn']=='CC0603GRNPO9BN821'
-     and set(ref_pads['C_CB'].values())=={'VBUS_SNS',G})
+     abs(C('C_CB') - 660e-12) < 1e-15 and all(P[r_]['mpn']=='CL10C331JB8NNNC' and set(ref_pads[r_].values())=={'VBUS_SNS',G} for r_ in ('C_CB','C_CB_2')))
 if D88_FITTED:
     brake_caps = [r for r in P if r.startswith('C_BRAKE_BULK_')]
     core_caps = [r for r in P if r.startswith('C_VBUS_BULK_')]
@@ -606,7 +609,8 @@ link_damping = sum(float(power_parts[ref]['value'].split('ohm')[0])*.99
 # the RE sheet gives 0.11 ohm max at 100 kHz), about 0.45 ohm at -25 C (estimate, 3x); capacitance -20 % to +20 %.
 DAMP_C=C('C_PROT_DAMP') if 'C_PROT_DAMP' in P and fitted(P['C_PROT_DAMP'],HAND) else 0.
 DAMP_WARM=(.05,.15); DAMP_COLD=.45
-def plug_in(esr,vbr,R_=.031,L_=1.5e-6,rt=.447/2,link_c=0.,link_l=0.,link_esr=.03,dc=0.,desr=.15):
+TVS_RT={'5.0SMDJ60CA':.447,'SMDJ60CA':.745}[P['D_TVS_IN_1']['mpn']]   # ohm each: (96.8 V - 73.7 V) / rated clamp current (51.7 A for 5 kW, 31 A for 3 kW)
+def plug_in(esr,vbr,R_=.031,L_=1.5e-6,rt=TVS_RT/2,link_c=0.,link_l=0.,link_esr=.03,dc=0.,desr=.15):
     """Core clamp at battery insertion, including the optional damped link and the damper (dc, desr; 4 mohm and 10 nH of fuse,
     20 nH of can in series)."""
     i=vc=vn=vl=vr=il=pk=0.; ie=ve=0.
@@ -641,7 +645,7 @@ link_peak = max(plug_in(e,81.1,R_=.02,L_=2e-6,link_c=link_caps*cap_scale,link_l=
 ck('F4: 2 uH battery loop and mated, fused, damped computer link (INA237 peak V)',link_peak,None,85)
 flag('F4: both rules are in the notes',all(w_ in NOTES for w_ in('link plugged in, with its fuse, before a 12S to 14S battery','2 uH or less')))
 openitem('P08: plug-in assumes the damper ESR range (0.05 to 0.15 ohm warm, 0.45 ohm at -25 C, an estimate: the sheet gives only 0.11 ohm at 20 C, 100 kHz). Below -25 C (about 1.2 ohm at -40 C) the rule-corner peak rises to about 78 V. Scope the first plug-in cold and warm; keep the battery wires short and twisted')
-ICL=(85-81.1)/(.447/2); openitem(f'P08: motor rail with the brake dead: returned current above {ICL:.0f} A (clamps fully hot) or {(85-73.7)/(.447/2):.0f} A (25 C) would lift the INA237 pins over 85 V. The motors trip at 60 V long before')
+ICL=(85-81.1)/(TVS_RT/2); openitem(f'P08: motor rail with the brake dead: returned current above {ICL:.0f} A (clamps fully hot) or {(85-73.7)/(TVS_RT/2):.0f} A (25 C) would lift the INA237 pins over 85 V. The motors trip at 60 V long before')
 print('-- power board against logic board')
 LN=rd('../logic/netlist.csv'); _LP={x['ref']:x for x in rd('../logic/parts.csv')}
 fitted_logic={ref for ref, part in _LP.items() if part['populate']=='1'}

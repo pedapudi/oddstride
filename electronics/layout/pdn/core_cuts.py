@@ -519,10 +519,138 @@ def board_fet3(c, b, work):
     return dict(new=new)
 
 
+
+# ------------------------------------------------------------------------------------------------------- brake (fee)
+# Fee cuts in and around the brake: same lands except three added 0603 parts. Each keeps its function and limit:
+#  D_TVS_* 5 kW 5.0SMDJ60CA -> 3 kW SMDJ60CA (Preferred): same 60 V standoff, 66.7-73.7 V breakdown and SMC land; the
+#    pair's slope rises from 0.224 to 0.373 ohm, which verify.py P08 and sim.py now take from the part.
+#  Q_VCHOP PZTA42 (300 V) -> BCP56-16 (80 V, 1.33 W, Preferred, same SOT-223 pinout): VCE is at most the motor rail
+#    less 14.3 V.
+#  C_CB 820 pF C0G (7 in stock) -> two Basic 330 pF C0G in parallel (660 pF, 5 %).
+#  R_CB_T2 8.87k 0.1 % -> the board's 10k 0.1 % (C95204), with the board's Basic 100 ohm (R_CB_TRIM) under R_CB_B:
+#    the fixed brake divider keeps its ratio (110k / 10.1k against 108.87k / 10k).
+#  R_CHOP_HYS 6.2M -> 5.1M (Preferred) + the board's Basic 1M (R_CHOP_HYS_2) in series, 6.1M; the 1M sits on the
+#    driver-output route, where there is room (CHOP_HYS_M is a slow node: its far end feeds the 660 pF through 5.1M).
+BRAKE_FB = 'Fallback: see PARTS-ALTERNATIVES.csv'
+BRAKE_SWAP = {
+    'D_TVS': dict(value='SMDJ60CA bidirectional', mpn='SMDJ60CA', lcsc='C42394438', **{'class': 'Preferred'},
+                  notes='3 kW, 60 V standoff, 66.7-73.7 V breakdown, 96.8 V at 31 A: 0.745 ohm slope each, used by '
+                        'verify.py P08 and sim.py. Replaces the 5 kW 5.0SMDJ60CA (Extended) on the same SMC land (P54)'),
+    'Q_VCHOP': dict(value='BCP56-16 80V NPN', mpn='BCP56-16', lcsc='C41375109', **{'class': 'Preferred'},
+                    notes='80 V VCEO, 1 A, 1.33 W at 25 C, SOT-223 B-C(tab)-E as the PZTA42 it replaces (P54). VCE is the '
+                          'motor rail less 14.3 V: 66.8 V at the 81.1 V hot clamp knee. Fallback: C82085 PZTA42T1G '
+                          '(Extended, 300 V)'),
+    'C_CB': dict(value='330pF 50V C0G 5%', mpn='CL10C331JB8NNNC', lcsc='C1664', **{'class': 'Basic'},
+                 notes='Brake sense filter, one of two in parallel with C_CB_2 (660 pF, 5 %, C0G holds it over temperature '
+                       'and bias); sets the brake switching rate (sim.py). Replaces the 820 pF C519474, 7 in stock (P54)'),
+    'R_CB_T2': dict(value='10kohm 0.1%', mpn='RT0603BRD0710KL', lcsc='C95204', **{'class': 'Extended'},
+                    notes='Fixed brake level, top leg with R_CB_T1: 110k over R_CB_B + R_CB_TRIM 10.1k keeps the old '
+                          '108.87k / 10k ratio (P54); the board\'s R_CB_B type. Fallback (PARTS-ALTERNATIVES.csv): as R_CB_B'),
+    'R_CHOP_HYS': dict(value='5.1Mohm 1%', mpn='0603WAF5104T5E', lcsc='C13320', **{'class': 'Preferred'},
+                       notes='Brake comparator hysteresis, comparator end of the 6.1M leg with R_CHOP_HYS_2 (P54; was one '
+                             '6.2M; 5.1M alone gives 0.31 V, more than the tracking level clears a 30 V pack). Fallback: '
+                             'C2906532 6.2M alone'),
+}
+BRAKE_NEW = {
+    'C_CB_2': (dict(value='330pF 50V C0G 5%', mpn='CL10C331JB8NNNC', lcsc='C1664', footprint='Capacitor_SMD:C_0603_1608Metric',
+                    subsystem='CHOPPER', populate='1', **{'class': 'Basic'}, notes='Brake sense filter, parallel with C_CB (P54)'),
+               [('1', '1', 'VBUS_SNS'), ('2', '2', 'PWR_GND')]),
+    'R_CB_TRIM': (dict(value='100ohm 1%', mpn='0603WAF1000T5E', lcsc='C22775', footprint='Resistor_SMD:R_0603_1608Metric',
+                       subsystem='CHOPPER', populate='1', **{'class': 'Basic'},
+                       notes='Fixed brake level trim under R_CB_B (P54): 1 % of 100 ohm is 0.01 % of the leg'),
+                  [('1', '1', 'CB_B_LO'), ('2', '2', 'PWR_GND')]),
+    'R_CHOP_HYS_2': (dict(value='1Mohm 1%', mpn='0603WAF1004T5E', lcsc='C22935', footprint='Resistor_SMD:R_0603_1608Metric',
+                          subsystem='CHOPPER', populate='1', **{'class': 'Basic'},
+                          notes='Brake comparator hysteresis, driver end of the 6.1M leg with R_CHOP_HYS (P54); the board\'s '
+                                'R_ARM_PD type'),
+                     [('1', '1', 'CHOP_DRV_OUT'), ('2', '2', 'CHOP_HYS_M')]),
+}
+BRAKE_RENET = {('R_CB_B', '2'): 'CB_B_LO', ('R_CHOP_HYS', '1'): 'CHOP_HYS_M'}
+
+
+def sources_brake():
+    parts = rows(SRC / 'parts.csv'); head = list(parts[0])
+    nl = rows(SRC / 'netlist.csv'); nhead = list(nl[0])
+    for r in parts:
+        k = 'D_TVS' if r['ref'].startswith('D_TVS_') else r['ref']
+        if k in BRAKE_SWAP: r.update(BRAKE_SWAP[k])
+    parts = [r for r in parts if r['ref'] not in BRAKE_NEW] + [dict(ref=ref, **row) for ref, (row, _) in BRAKE_NEW.items()]
+    nl = [r for r in nl if r['ref'] not in BRAKE_NEW]
+    for r in nl:
+        if (r['ref'], r['pad']) in BRAKE_RENET: r['net'] = BRAKE_RENET[r['ref'], r['pad']]
+    for ref, (_, pins) in BRAKE_NEW.items():
+        nl += [dict(ref=ref, pad=a, pin_name=b_, net=n_) for a, b_, n_ in pins]
+    write(SRC / 'parts.csv', head, parts); write(SRC / 'netlist.csv', nhead, nl)
+    print('sources: brake')
+
+
+def board_brake(c, b, work):
+    """R_CB_B keeps its place with pad 2 on CB_B_LO (its old ground copper there is cleared); C_CB_2 and R_CB_TRIM take
+    the nearest legal sites. R_CHOP_HYS stays as it is: R_CHOP_HYS_2 is spliced into the existing driver-output run on
+    B.Cu at x 20.3 (no 0603 site within 16 mm of R_CHOP_HYS), and the run from there to R_CHOP_HYS becomes CHOP_HYS_M."""
+    from shapely.geometry import Point
+    keep = {r: (P(b.FindFootprintByReference(r).GetPosition()), b.FindFootprintByReference(r).GetOrientationDegrees())
+            for r in ('R_CB_B', 'C_CB')}
+    placed = rework(c, b, moved={'R_CB_B': keep['R_CB_B']})     # the swapped parts keep land and copper; values follow
+    clear_under(c, b, placed['R_CB_B'])
+    new = {}
+    for ref, near in (('C_CB_2', 'C_CB'), ('R_CB_TRIM', 'R_CB_B')):
+        # 8 mm finds nothing for the trim (simplify.py found the same). CB_B_LO is DC, 100 ohm above ground, so a longer
+        # track costs nothing; the second filter capacitor stays within 10 mm of C_CB, on the node it filters.
+        new[ref] = site(c, b, ref, keep[near][0], radius=10 if ref == 'C_CB_2' else 25,
+                        keep_out=[(31.4, 108.5, 34.6, 110.3)])           # the 'ARM' silk label
+        f_ = S_place(c, b, ref, *new[ref]); print('  ', ref, 'at', new[ref])
+        f_.BuildCourtyardCaches(); cy = shape(f_.GetCourtyard(pcb.F_CrtYd)).bounds
+        for d in b.GetDrawings():                       # a silk label it covers moves west, clear of the courtyard
+            if hasattr(d, 'GetText') and d.GetLayer() == pcb.F_SilkS:
+                bb = d.GetBoundingBox(); x0, y0, x1, y1 = mm(bb.GetX()), mm(bb.GetY()), mm(bb.GetRight()), mm(bb.GetBottom())
+                if x0 < cy[2] and cy[0] < x1 and y0 < cy[3] and cy[1] < y1:
+                    d.Move(vec((-(x1 - cy[0] + .2), 0))); print('   moved silk', repr(d.GetText()), 'west', round(x1 - cy[0] + .2, 2), 'mm')
+        pcb.ZONE_FILLER(b).Fill(b.Zones())
+        gnd_via(b, next(q for q in f_.Pads() if q.GetNetname() == 'PWR_GND'))   # its ground pad may sit on a cut-off F.Cu island
+    # Splice: the B.Cu CHOP_DRV_OUT run (20.3, 68.7)-(20.3, 90.8). The resistor stands along it (90 deg), a via under
+    # each end joins its pad to the cut run; everything on the far side (to R_CHOP_HYS pad 1) is renamed CHOP_HYS_M.
+    run = next(t for t in b.GetTracks() if t.Type() != pcb.PCB_VIA_T and t.GetNetname() == 'CHOP_DRV_OUT'
+               and t.GetLayer() == pcb.B_Cu and {P(t.GetStart()), P(t.GetEnd())} == {(20.3, 68.7), (20.3, 90.8)})
+    # Through vias on the run itself would hit VCHOP on In3 and FAULT_N on F.Cu, so the run is cut with a gap and the
+    # finisher joins the resistor's pads to the two cut ends.
+    xy, rot_ = site(c, b, 'R_CHOP_HYS_2', (20.3, 80.0), radius=8)
+    f = S_place(c, b, 'R_CHOP_HYS_2', xy, rot_)
+    pads = {q.GetNetname(): P(q.GetPosition()) for q in f.Pads()}
+    if (rot_ % 180 == 90 and pads['CHOP_DRV_OUT'][1] > pads['CHOP_HYS_M'][1]) or (rot_ % 180 == 0 and pads['CHOP_DRV_OUT'][0] > pads['CHOP_HYS_M'][0]):
+        rot_ = (rot_ + 180) % 360; b.RemoveNative(f); f = S_place(c, b, 'R_CHOP_HYS_2', xy, rot_)   # driver end towards 68.7
+    new['R_CHOP_HYS_2'] = (xy, rot_)
+    b.RemoveNative(run)
+    def seg(net, a_, d_, layer, w):
+        t = pcb.PCB_TRACK(b); t.SetStart(vec(a_)); t.SetEnd(vec(d_)); t.SetWidth(nm(w)); t.SetLayer(layer)
+        t.SetNet(b.FindNet(net)); b.Add(t)
+    w = mm(run.GetWidth())
+    if not b.FindNet('CHOP_HYS_M'): b.Add(pcb.NETINFO_ITEM(b, 'CHOP_HYS_M'))
+    y_cut = min(max(xy[1], 72.0), 88.0)
+    seg('CHOP_DRV_OUT', (20.3, 68.7), (20.3, y_cut - 1.0), pcb.B_Cu, w)
+    seg('CHOP_HYS_M', (20.3, y_cut + 1.0), (20.3, 90.8), pcb.B_Cu, w)
+    # rename the rest of the run: copper of CHOP_DRV_OUT connected to (20.3, 90.8) without passing the splice
+    hys = b.FindFootprintByReference('R_CHOP_HYS'); hp = next(q for q in hys.Pads() if q.GetNumber() == '1')
+    hp.SetNet(b.FindNet('CHOP_HYS_M'))
+    frontier, seen = [(20.3, 90.8)], set()
+    while frontier:
+        pt = frontier.pop()
+        for t in b.GetTracks():
+            if t.GetNetname() != 'CHOP_DRV_OUT' or t.m_Uuid.AsString() in seen: continue
+            ends = [P(t.GetPosition())] if t.Type() == pcb.PCB_VIA_T else [P(t.GetStart()), P(t.GetEnd())]
+            if any(math.dist(e, pt) < .01 for e in ends):
+                seen.add(t.m_Uuid.AsString()); t.SetNet(b.FindNet('CHOP_HYS_M')); frontier += ends
+    seg_hys = [t for t in b.GetTracks() if t.Type() != pcb.PCB_VIA_T and t.GetNetname() == 'CHOP_HYS_M'
+               and P(t.GetStart()) == (20.3, round(y_cut + 1.0, 3))]
+    for t in seg_hys: seen.discard(t.m_Uuid.AsString())
+    print('   R_CHOP_HYS_2 at', xy, rot_, 'renamed', len(seen), 'items to CHOP_HYS_M')
+    return dict(new=new)
+
 ITEMS = {
     'handfit': dict(sources=sources_handfit, board=board_handfit, check=check_handfit, dru=HANDFIT_DRU),
     'gh3': dict(sources=sources_gh3, board=board_gh3),
     'fet3': dict(sources=sources_fet3, board=board_fet3),
+    'brake': dict(sources=sources_brake, board=board_brake),
 }
 
 
