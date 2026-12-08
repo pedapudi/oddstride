@@ -1,5 +1,23 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · CAN pogo contacts moved for margin on the module pads (MCU-PINS S1)
+
+The CANL contact sat 0.214 mm from the end of the module's TP20 pad. Seeed's module PCB gives TP19 (CANH) and TP20 (CANL) as 2.032 x 1.016 mm pads at (-9.248, -4.276) and (-9.248, -5.778) from the module centre, long along x. The contacts are now at (-8.513, -4.047) and (-9.983, -5.880) on all four limbs (`POGO_XIAOn_CANH/CANL`; the track end at each pad moved with it). Every contact keeps at least 0.279 mm to its pad edge: CANH 0.281 to the end and 0.279 to the side; CANL 0.281 and 0.406.
+
+The review proposed placing the pair symmetrically, for 0.308 mm. That puts the CANL pogo's 2.0 mm base 0.08 mm into the J_SOCKET row's courtyard, about 0.11 mm from the socket body. The layout used instead is the best one within three limits:
+- the contacts stay inside their pads;
+- the pogo centres stay 2.35 mm apart;
+- the CANL base clears the socket-row courtyard, leaving about 0.19 mm to the socket body.
+
+`placement_notes.md` has the new offsets and the true pad size; it said 2.3 mm long pads. `layout/logic/place_motif.py` has the same offsets.
+
+Checks:
+- DRC with parity 0/0/0 after refill, the same 114 warnings.
+- `verify.py` 545 of 547, as before.
+- Measured from the exported F.Cu Gerber (pogo pad centres) and drill file (the 14 socket holes of each limb give the module centre): every limb shows the margins above and a 2.350 mm pogo spacing.
+
+Script `layout/boards_finish.py logic-can-pogo`. Previous board in `tools/out/logic/superseded/before-logic-can-pogo/`.
+
 ## 2026-12-08 · TPS25810 exposed-pad paste between the vias (readiness S3)
 
 U_USBC_PORT_1, U_USBC_PORT_2 and U_USBC_UP_CC: the 1.6 x 2.6 mm thermal pad has six open 0.3 mm vias at x ±0.5, y -1/0/+1. Four of the six old paste windows covered via holes, and TI asks for vias under paste to be filled, plugged or tented (SLVSCR1C p.37 note 5); TI's p.38 stencil covers the corner vias on that assumption. This board uses no filled vias, so the paste moved between them: a 0.5 x 2.5 mm column on x = 0 and four 0.5 mm squares at x ±0.5, y ±0.5 (`WQFN-20_RVC0020A_3x4mm_P0.5mm`; the placed parts were edited the same way). 2.25 mm², 54 % of the pad, was 2.73 mm². Copper, mask and vias are unchanged.

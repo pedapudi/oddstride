@@ -285,7 +285,35 @@ def logic_rvc_paste(board):
     return st
 
 
+# ---------------------------------------------------------------- item 4: CAN pogo contacts (MCU-PINS S1)
+# Seeed's module PCB puts TP19 (CANH) and TP20 (CANL) at (-9.248, -4.276) and (-9.248, -5.778) in the XIAO frame (a
+# translation: the six centred pogos land on their pads to 0.001 mm), 2.032 x 1.016 mm, long along x. Three limits:
+# - each contact inside its pad, as far from the pad edge as possible (the module floats in its socket);
+# - pogo centres 2.35 mm apart (2.1 mm carrier pads, 0.25 mm gap);
+# - the CANL pogo base (courtyard r 1.0) clear of the socket-row courtyard corner (-9.1, -6.35).
+# The symmetric pair (0.308 mm) puts CANL's base 0.08 mm into the socket row. The best placement inside all three
+# keeps 0.279 mm on every edge (CANH 0.281 end, 0.279 side; CANL 0.281 end, 0.406 side); CANL was 0.214 mm.
+CAN_POGO = {'CANH': (-8.513, -4.047), 'CANL': (-9.983, -5.880)}
+
+
+def logic_can_pogo(board):
+    path = work(board); b = pcb.LoadBoard(str(path))
+    for n in range(1, 5):
+        u = b.FindFootprintByReference(f'U_XIAO_{n}').GetPosition()
+        for s, (dx, dy) in CAN_POGO.items():
+            f = b.FindFootprintByReference(f'POGO_XIAO{n}_{s}'); old = f.Pads()[0].GetPosition(); new = u + v(dx, dy)
+            moved = 0
+            for tr in b.GetTracks():
+                if tr.GetClass() != 'PCB_TRACK' or tr.GetNetCode() != f.Pads()[0].GetNetCode(): continue
+                if mm((tr.GetStart() - old).EuclideanNorm()) < 0.005: tr.SetStart(new); moved += 1
+                if mm((tr.GetEnd() - old).EuclideanNorm()) < 0.005: tr.SetEnd(new); moved += 1
+            f.SetPosition(new)
+            print(f'  POGO_XIAO{n}_{s}: ({mm(old.x):.3f}, {mm(old.y):.3f}) -> ({mm(new.x):.3f}, {mm(new.y):.3f}), {moved} track end')
+    return save(b, path)
+
+
 EDITS = {
+    'logic-can-pogo': (['logic'], logic_can_pogo),
     'logic-rvc-paste': (['logic'], logic_rvc_paste),
     'breakout6-post-silk': (['breakout6'], breakout6_post_silk),
     'pdn2-ext-polarity': (['pdn2'], pdn2_ext_polarity),

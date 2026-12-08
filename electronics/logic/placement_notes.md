@@ -42,7 +42,7 @@ The machine-readable list is in the block at the end (`close`, `hot_loops`). In 
 
 - The spring contacts must sit exactly where `rigid` says, measured from the module centre with the USB end at +x. `verify.py` checks this on the finished layout.
 - Turn a module and its contacts together.
-- `CANH` and `CANL` pads on the limb module are only 1.5 mm apart, so their contacts are staggered along the 2.3 mm long pads. Do not move them back to the pad centres.
+- `CANH` and `CANL` pads on the limb module (TP19, TP20: 2.032 x 1.016 mm, 1.502 mm apart) are too close for two 2.1 mm contact pads, so the contacts are staggered along the pads, 2.35 mm apart. Each contact keeps at least 0.279 mm to its pad edge, the most the CANL contact's clearance to the socket row allows. Do not move them back to the pad centres.
 - Each socket has two 5.6 x 2.0 mm slots. A reusable hook-and-loop strap (5 mm wide) goes through both slots and over the module. It opens by hand. The contacts push up with up to 14 N and the sockets promise only 7 N, so the strap is required. Keep the strip under the board between the slots free of tall parts.
 - The space between the two sockets is free for parts up to 5 mm tall. No connectors, buttons, test pads, lights or fuses there.
 - Leave 15 mm clear past the USB end of each module for a plug. Switch off logic power before inserting or removing a limb module. The 1 kΩ CAN RX resistors limit current through an unpowered input during sequencing.
@@ -825,12 +825,12 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     -1.236
    ],
    "POGO_XIAO1_CANH": [
-    -8.55,
-    -4.1
+    -8.513,
+    -4.047
    ],
    "POGO_XIAO1_CANL": [
-    -10.05,
-    -5.95
+    -9.983,
+    -5.88
    ]
   },
   "U_XIAO_2": {
@@ -859,12 +859,12 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     -1.236
    ],
    "POGO_XIAO2_CANH": [
-    -8.55,
-    -4.1
+    -8.513,
+    -4.047
    ],
    "POGO_XIAO2_CANL": [
-    -10.05,
-    -5.95
+    -9.983,
+    -5.88
    ]
   },
   "U_XIAO_3": {
@@ -893,12 +893,12 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     -1.236
    ],
    "POGO_XIAO3_CANH": [
-    -8.55,
-    -4.1
+    -8.513,
+    -4.047
    ],
    "POGO_XIAO3_CANL": [
-    -10.05,
-    -5.95
+    -9.983,
+    -5.88
    ]
   },
   "U_XIAO_4": {
@@ -927,12 +927,12 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
     -1.236
    ],
    "POGO_XIAO4_CANH": [
-    -8.55,
-    -4.1
+    -8.513,
+    -4.047
    ],
    "POGO_XIAO4_CANL": [
-    -10.05,
-    -5.95
+    -9.983,
+    -5.88
    ]
   }
  },
