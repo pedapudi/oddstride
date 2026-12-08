@@ -50,6 +50,18 @@ REFS = {
                  'gives the only capacitance figure found for this part number)',
                  'https://www.qdatasheet.com/pdf-view/MBR30150CT-FS.pdf',
                  '6d93518c36f1d9bb49819abb98e0d06ad7c2bc5ed97b279ec4cdaed4f314af19'),
+    'VISHAY_D2PAK': ('Vishay IRF540S/SiHF540S (D2PAK, TO-263) datasheet, S20-0683-Rev. E, 07-Sep-2020, document 91022',
+                     'https://www.vishay.com/docs/91022/sihf540s.pdf',
+                     'd03fa59ad954e6b13c40072c89faec5f2dcef43f791fe8610da3a3fe4ab847e5'),
+    'POZAR': ('D. M. Pozar, Microwave Engineering, 4th ed., Wiley 2012, section 3.8, eq. 3.197 (microstrip Z0)', '', ''),
+    'RUEHLI': ('A. E. Ruehli, "Inductance calculations in a complex integrated circuit environment", IBM J. Res. Dev. '
+               '16(5), 470-481, 1972', '', ''),
+    'PAUL': ('C. R. Paul, Inductance: Loop and Partial, Wiley-IEEE Press 2010', '', ''),
+    'GROVER': ('F. W. Grover, Inductance Calculations, Dover 2004 (1946), square of round wire', '', ''),
+    'BQ76920': ('TI BQ769x0 (bq76920/30/40) battery monitor datasheet SLUSBK2I, rev. I, March 2022: Electrical '
+                'Characteristics, UVDELAY options 1, 4, 8 and 16 s (0.7 s minimum)',
+                'https://www.ti.com/lit/ds/symlink/bq76920.pdf',
+                '0bcf18b1f0baa6fd22e200365795006a28a656c29d37ca054cd8ef2f4586a12b'),
     'NETLIST': ('Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit', '', ''),
     'SIMPY': ('Ours: electronics/pdn/sim.py (board-level SPICE checks)', '', ''),
     'BRAKE': ('Ours: electronics/layout/pdn/brake_edge.py and tools/out/pdn/brake-edge.json (decision P55)', '', ''),

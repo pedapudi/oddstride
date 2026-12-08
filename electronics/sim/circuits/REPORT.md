@@ -12,7 +12,9 @@ This report covers three transient events, simulated in ngspice 45.2:
 
 - Sim 2: the ideal diode recovering when braking turns into motoring;
 - Sim 4: the main switch turning off at the overcurrent trip or at E-stop;
-- a cross-check of the brake chopper's turn-off overshoot, for which the design records 77.9 V [R11].
+- a cross-check of the brake chopper's turn-off overshoot, for which the design records 77.9 V [R11];
+- the two commutation loops' inductance, extracted from the routed copper (section 10), and the main switch's gate
+  resistors chosen from it (section 11, now 120 Ω).
 
 Each model is first compared with an outside reference: the maker's own simulation model run unchanged, a
 datasheet figure, or a closed-form bound. Our own files (the netlist, earlier scripts and decisions) are cited
@@ -197,7 +199,7 @@ estimates. TI's model has no temperature dependence in the charge pump.
 ## 5. Sim 4: the main switch turning off at the trip and at E-stop
 
 **Purpose.** At the fast trip the TPS48111-Q1 pulls HS_GATE_COMMON to VBUS_MOTOR through PD, and each of
-`Q_HS_1`–`3` follows through its own 22 Ω resistor. E-stop drives the controller's INP low and causes the same
+`Q_HS_1`–`3` follows through its own gate resistor (22 Ω as first built; 120 Ω since section 11). E-stop drives the controller's INP low and causes the same
 turn-off, after a different delay. Sim 4 measures how current and energy divide between the three transistors,
 the drain-source peak and any gate ringing.
 
@@ -261,13 +263,12 @@ and 30 nH (line at the 100 V rating), and the gate voltage of the 2.0 V transist
 known: the loop inductance and the transfer slope. With the datasheet's Fig. 5 slope, matched thresholds and a
 loop above about 12 nH, the peak exceeds 100 V at the trip. The transistor then avalanches. The energy it absorbs,
 ½ L I² × BV / (BV − V), is a few millijoules against the 718 mJ rating. The TPS48111-Q1's CS− and VS pins are
-rated 100 V to SRC [R10, section 6.1], and CS− sits at the drain side of the shunt. No board change is made
-before the loop is measured. The bench step below measures it. If it exceeds about 12 nH, fit 47 Ω gate
-resistors, after re-running `pdn/sim.py`'s hard-short heating check with them.
+rated 100 V to SRC [R10, section 6.1], and CS− sits at the drain side of the shunt. This verdict, written at
+22 Ω before the loop was extracted, is superseded: section 10 extracts the loop (9.4–22.7 nH, 36 nH upper bound)
+and section 11 sets the gate resistors to 120 Ω.
 
-**Limitations.** A hard short is not covered. There the current keeps rising during the trip delay, and `sim.py`
-reports up to 669 A at turn-off. At that current the overshoot would be larger than any case here, so the hard
-short is the first case to repeat once the loop is known. The voltage spike at the controller pins themselves,
+**Limitations.** A hard short is not covered here. There the current keeps rising during the trip delay; `sim.py`
+now runs it with the HYG015 model (section 7: 993 A at turn-off with 120 Ω). The voltage spike at the controller pins themselves,
 through the Kelvin traces, is not modelled.
 
 ## 6. Brake chopper turn-off: cross-check of the 77.9 V result
@@ -328,22 +329,26 @@ as "no solution" in `results/brake-crosscheck.json`. The diode-capacitance figur
 
 ## 7. The main-switch check in `pdn/sim.py`
 
-`pdn/sim.py` models the three main transistors as one lumped device. In its netlist (lines 104–106) the lump
-carries a snubber across drain and source, `RSN d sn 2` and `CSN sn s 1n` (2 Ω and 1 nF). The board has no such
-part: HS_DRAIN_NODE connects only to `Q_HS_1`–`3` and R_SHUNT [R12]. A copy of the hard-short section with the two
-lines removed gives these results:
+`pdn/sim.py` modelled the three main transistors as one lumped level-1 device (Vto 3 V, Kp 150 A/V²) behind one
+gate resistor, with a snubber across drain and source, `RSN d sn 2` and `CSN sn s 1n` (2 Ω and 1 nF). The board has
+no such part: HS_DRAIN_NODE connects only to `Q_HS_1`–`3` and R_SHUNT [R12]. Removing the two lines alone changed
+the hard-short results by under 0.2 V and 0.2 K.
 
-| `sim.py` hard-short check | With snubber | Without |
-|---|---|---|
-| Worst transistor voltage (our limit 90 V) | 69.59 V | 69.46 V |
-| Worst transistor heat rise (our limit 57 K) | 13.92 K | 13.8 K |
-| Worst shunt current | 668.6 A | 668.6 A |
-| Worst VBAT_PROT overshoot | 63.55 V | 63.55 V |
+**Change (2026-12-08).** `sim.py` now uses three `hyg015.py` subcircuits (section 1), each behind its own `R_HS_G`
+resistor read from `parts.csv`, and no snubber. Its hard-short check, worst over the 48 battery and short cases
+(`pdn/CHANGES.md`):
 
-The snubber should be removed from `sim.py` so that the netlist matches the board, but it does not explain the
-gap from Sim 4's 104–151 V. That gap comes from the lumped transistor's shallow slope (Kp 150 A/V² for three,
-50 per transistor, the Fig. 10 reading), as in sections 5 and 6, and from the loop modelling. `sim.py` has a 10 nH
-shunt inductance with a 5 Ω resistor in parallel and no other loop inductance. `sim.py` itself was not edited.
+| `sim.py` hard-short check | Before: lumped, snubber, 22 Ω | Three HYG015, 22 Ω | Three HYG015, 120 Ω (fitted, section 11) |
+|---|---|---|---|
+| Transistor heat rise, one taking all (our limit 57 K) | 13.92 K | 15.77 K | 25.75 K |
+| Shunt current at cut-off (pulse rating 1200 A) | 668.6 A | 733 A | 992.9 A |
+| Transistor voltage (our limit 90 V) | 69.59 V | 76.11 V | 68.33 V |
+| VBAT_PROT overshoot (our limit 80 V) | 63.55 V | 63.63 V | 66.28 V |
+
+The datasheet model conducts more at a given gate voltage than the lumped one, so the current at cut-off and the
+heat rise go up. `sim.py` keeps its loop as a 10 nH shunt inductance with 5 Ω in parallel, which damps the spike, so
+its transistor voltage stays below Sim 4's. Sim 4 at the extracted loop (sections 10 and 11) is the voltage check;
+`sim.py` is the current and heat check. `verify.py` and `sim.py` pass.
 
 ## 8. Bench predictions
 
@@ -356,19 +361,157 @@ method:
 - **Step 4, brake turn-off at 40 V** (about 19 A through 2.2 Ω). The peak is 52.6–63.8 V for loops of 13.6–27.1 nH,
   ringing at 14–20 MHz. The loop follows from L = 1 / ((2π f)² × 4.2 nF). A peak above 66 V or a ring outside
   12–30 MHz shows the model wrong.
-- **Step 7, main switch at a 20 A E-stop.** The overshoot above VBAT_PROT is about 4, 7 and 11 V for loops of 5,
-  15 and 30 nH, ringing at 66, 40 and 29 MHz. That ring assumes about 1 nF on VBUS_MOTOR, our estimate. Above about
-  12 nH, act on section 5's verdict. An overshoot above 15 V or a ring outside 20–80 MHz shows the model wrong.
+- **Step 7, main switch at a 20 A E-stop, before `C_VBUS_BULK_1`–`3` are fitted** (`sim4_turnoff.py bench`,
+  120 Ω, `results/sim4-bench.json`). The overshoot of VDS above VBAT_PROT is 2.5–4.1 V for the 9.4 nH loop,
+  3.8–7.1 V for 22.7 nH and 4.9–9.6 V for 36 nH, ringing at 15–17, 9.6–11 and 8.3–9.1 MHz (sometimes damped
+  within a cycle); the current falls in 4.6–5.9 µs. The ring gives the loop: L = 1 / ((2π f)² × 10 nF), the 10–12 nF
+  the model rings against. An overshoot above 12 V, or a ring below 7 MHz or above 30 MHz, shows the loop or the
+  model wrong; above 22.7 nH, re-run `design` at the measured loop.
 
 ## 9. What remains unvalidated
 
 - No result here has been measured on the board.
-- Neither commutation-loop inductance has been extracted from the copper. Both decide an overshoot.
-- The HYG015's transfer slope near the plateau: its datasheet supports values from 50 to 206 A/V².
+- Both loop inductances are calculated, not measured (section 10). The return width is the least certain input;
+  at half the assumed width the main loop reaches 42 nH. The bench step measures it.
+- The HYG015's transfer slope near the plateau: its datasheet supports values from 50 to 206 A/V², and the two
+  transistor models disagree by up to 20 V at the same loop (section 11).
+- The slew at the TPS48111-Q1's drain-side pins (60 V/µs absolute maximum) is bounded only by the drain node's
+  573–612 V/µs; the pins' share is not modelled (section 11).
 - The TPS48111-Q1's delays and PU stage come from datasheet numbers only.
-- The hard short at up to 669 A has no simulation with these models.
+- `sim.py`'s hard short uses a lumped 10 nH, damped loop: its current and heat are the check, not its voltage.
 - Sim 7, the TPS2490 precharge with TI's model, was not run. Only `pdn/sim.py`'s analytical model checks the
   precharge.
+
+## 10. Commutation-loop inductance from the copper
+
+**Purpose.** Sections 5, 6 and 8 left both commutation loops unextracted, and the main switch's peak depends on its
+loop more than on anything else. `loop_inductance.py` reads the routed board (`tools/out/pdn/pdn.kicad_pcb`) and
+gives each loop two figures.
+
+**Method.**
+
+- **Upper bound.** `post.py`'s loop check, unchanged: the loop runs through the pad centres, the return is the
+  shortest path through ground copper, and the enclosed area is treated as a circle of round wire, with no image
+  currents in the planes. At a 3 mm width it gives the brake loop 27.3–27.6 nH, matching the 25.8–27.1 nH of the
+  earlier layout report [R11].
+- **Realistic.** At megahertz the return current flows in the plane directly under the forward copper wherever a
+  plane is there. The forward path joins the circuit's fixed points (capacitor terminals, shunt pads, transistor
+  tab and source pins, diode tab and leads). Where a ground plane lies under it, a stretch adds the inductance of a
+  strip over a plane, L′ = Z0(air)/c, from the microstrip closed form [R17]. Where none does, the stretch and the
+  shortest ground-copper path back form a hole. The hole's inductance is the sum of partial inductances of flat
+  strips, each split into 12 filaments [R18, R19]. The freewheel diode's D2PAK internal path adds 2.5–7.5 nH: the
+  low end is ours (leads and bond wires over a plane), the high end is the 7.5 nH Vishay prints for a D2PAK's
+  internal source inductance [R20]. The TOLL package inductance and the capacitors' ESL are already in the SPICE
+  models, so they are not added here.
+- **Three transistors in parallel.** With positive coupling between the three loops, their parallel inductance lies
+  between the uncoupled value, 1 / Σ(1/Lₙ), and the smallest single loop, which no current split can exceed. The
+  diode is common to all three, so it adds to either end.
+
+**Validation.** The strip code gives a 20 mm square of 1 mm strip 59.03 nH against Grover's closed form for a square
+of round wire, 58.97 nH (0.1 %) [R21]; with 8 mm strips it gives 28.2 nH against Grover's 26.2 nH, where Grover's
+thin-wire assumption no longer holds. The over-plane formula gives 0.0222 nH/mm for a 10 mm strip 0.19 mm above a
+plane, 0.93 of the parallel-plate limit, as expected from fringing.
+
+**Results** (`results/loop-inductance.json`, `plots/loop-inductance.png`; inputs `inputs/loop-inputs.csv`).
+
+| Loop | Upper bound (`post.py`, 3 mm) | Realistic | Realistic, return width ×2 / ×0.5 |
+|---|---|---|---|
+| Main, via `Q_HS_1` / `_2` / `_3` alone | 45.9 / 36.0 / 54.0 nH | copper 29.9 / 22.0 / 15.2 nH | |
+| Main, three in parallel | 36.0 nH or less | **9.4–22.7 nH** | 6.2 / 42.2 nH |
+| Brake, `C_BRAKE_HF_1` / `_2` | 27.6 / 27.3 nH | **13.9–18.9 nH** | 8.3 / 24.5 nH |
+
+- In the main loop, 11–26 nH of each transistor's copper figure is one hole: from the shunt through the transistor
+  to D_VBUS_NEG no ground plane lies under the forward path, and the ground return detours 43–58 mm. A ground pour
+  under that stretch would be the layout change that lowers this loop; it is not made here.
+- The brake loop's realistic 13.9–18.9 nH is below the 27.1 nH that decision P55 used for its 77.9 V, so that
+  result stays conservative.
+- The return width is the least certain input (confidence low). At half width the main loop's high end reaches
+  42.2 nH, above the upper bound; at double width it falls to 6.2 nH.
+
+**Verdict.** Design at 22.7 nH, the realistic high end, and check at 36 nH, the upper bound. The bench measures the
+loop before the motor bank is fitted (section 8).
+
+## 11. Gate-resistor choice for `Q_HS_1`–`3`
+
+**Purpose.** Choose `R_HS_G1`–`3` from the extracted loop (section 10). The limit is the TPS48111-Q1's 100 V
+absolute maximum from CS− and VS to SRC [R10, section 6.1]. VS sits at the shunt's S+ end and CS− at its S− end,
+upstream of the loop's drain copper and of the transistor packages, so these pins see less than the peak VDS
+reported here; VDS is used as their upper bound. Our margin is 20 % over the analysed worst case, the top of the
+project's 10–20 % rule, because both the loop and the transfer slope are uncertain. The analysed worst case is the
+242 A top of the trip at the realistic high loop, 22.7 nH, with the worse of the two transistor models; the 36 nH
+upper bound is a check. The goal is the smallest resistor that meets this, because a slower turn-off lets a hard
+short reach a higher current.
+
+**Method.** `sim4_turnoff.py design` runs the circuit of section 5 at 22, 47, 68, 82, 100, 120 and 150 Ω; at loops
+of 9.4, 22.7 and 36.0 nH; at 20, 60, 177, 242, 340 and 370 A; with the HYG015 model at matched and spread
+thresholds, and with Infineon's IPT015N10N5 model at 60, 177, 242 and 370 A (`results/sim4-design.json`). The
+energy of the busiest transistor gives its rise through the datasheet thermal impedance at the turn-off time. The
+safe-operating-area ratio divides each transistor's current by the 10 µs line (1200 A, falling as 1/V above 33 V),
+derated linearly from a 25 °C to a 90 °C case; this derating is ours.
+
+**Results: peak VDS at 242 A** (HYG015 matched / HYG015 spread / Infineon's model):
+
+| R_HS_G | 9.4 nH | 22.7 nH | 36.0 nH | Turn-off at 22.7 nH |
+|---|---|---|---|---|
+| 22 Ω | 94.8 / 76.7 / 55.7 V | 133.2 / 99.0 / 108.4 V | 164.7 / 119.3 / 109.0 V | 1.0 µs |
+| 82 Ω | 71.2 / 66.7 / 82.9 V | 87.0 / 73.4 / 103.8 V | 100.7 / 81.8 / 109.1 V | 3.0–3.5 µs |
+| 100 Ω | 69.0 / 66.5 / 79.0 V | 82.5 / 70.9 / 96.9 V | 94.3 / 78.0 / 109.0 V | 3.6–4.2 µs |
+| **120 Ω** | 67.4 / 66.2 / 65.7 V | **79.0 / 69.0 / 80.9 V** | 89.2 / 75.0 / 104.0 V | 4.2–5.0 µs |
+| 150 Ω | 66.6 / 65.7 / 72.6 V | 75.2 / 67.0 / 85.3 V | 83.7 / 71.9 / 95.9 V | 5.3–6.2 µs |
+
+- **Choice: 120 Ω** (Basic C22787, the same 0603 land). It is the smallest value whose worst peak at 22.7 nH,
+  80.9 V, leaves 20 % to 100 V (97.1 V). 100 Ω leaves 3 % with Infineon's model.
+- **Infineon's model is not monotonic** in the gate resistor: at 22.7 nH it gives 80.9 V at 120 Ω and 85.3 V at
+  150 Ω, and at or near 109 V it is clamping in its own avalanche model. Its transfer slope is shallower than the
+  HYG015 datasheet's (section 5), so its peaks are kept as the second model, not discarded.
+- **At the 36 nH upper bound** 120 Ω gives 89.2 V with the HYG015 model and 104.0 V with Infineon's, at its
+  avalanche clamp. The bound ignores the planes (section 10); the bench measures the loop before the robot runs.
+- **60 A E-stop:** 58.3 / 31.9 / 57.7 V at 22.7 nH (60.8 / 34.0 / 60.6 V at 36 nH); the busiest transistor takes
+  0.7 mJ, 0.4 K. At 22 Ω the same case gave 93.7 V.
+- **242 A trip, spread thresholds:** the 2 V transistor takes 7.4 mJ over 5.0 µs and rises 3.8 K (7.8 mJ, 4.1 K
+  at 36 nH); its current stays at 0.54 of the derated 10 µs line. The worst moment for heat is a trip at the end of
+  the 6.18 s overload wait, when the busiest transistor has reached 149.9 °C (`pdn/OVERLOAD-OPTIONS.md`); the
+  turn-off adds 3.8 K, to about 154 °C, against 175 °C.
+- **Hard short** (`pdn/sim.py`, section 7): the current keeps rising through the 1.6 µs trip delay and the slower
+  turn-off and reaches 993 A at cut-off (733 A at 22 Ω), against the 1200 A pulse rating. The transistors are off
+  3.7 µs after the trip. The energy is 15.2 mJ; one transistor taking all of it rises 25.8 K from 90 °C, to about
+  116 °C. With even sharing the current stays at 0.49 of the derated 10 µs line; with all of it in one transistor
+  the highest-power moment, 523 A at 34 V (17.9 kW), is at 0.80. The shunt absorbs 0.58 mJ (I²t 2.9 A²s); a 3 mm,
+  1 oz strip carrying it would rise 1.3 K adiabatically.
+- **Pin slew.** The TPS48111-Q1 also lists 60 V/µs as the absolute maximum slew on its drain-side pins (VS, CS+,
+  CS−, ISCP) [R10, section 6.1]. The model's drain node, after the whole loop inductance, slews at 573–612 V/µs at
+  the 242 A trip with 120 Ω (1300–6800 V/µs with 22 Ω). The pins sit at the shunt, where C_PROT_1–4 hold VBAT_PROT,
+  so they see a fraction of this that the lumped loop cannot give. TI recommends about 100 Ω in series with VS and
+  a 0.1–10 µF capacitor [R10, section 9.5]; the board has the capacitor (C_HS_VIN, 100 nF) and no resistor. Not
+  changed here; the bench step scopes VS against ground.
+
+**Raised short trip (owner's decision; `R_HS_ISCP` is not changed).** The trip is set by eq. 11 [R10] with
+I(ISCP) 13.7–17.6 µA and 1 % parts, so any one resistor spans a factor of about 1.37:
+
+| `R_HS_ISCP` | Trip range | Nominal |
+|---|---|---|
+| 2.2 kΩ (fitted) | 177–242 A | 205 A |
+| 3.9 kΩ | 290–396 A | 340 A |
+| 4.3 kΩ | 316–432 A | 372 A |
+| 4.7 kΩ | 343–469 A | 403 A |
+
+With 120 Ω (`sim4_turnoff.py raised`, `results/sim4-raised.json`), peak VDS (HYG015 matched / spread / Infineon's):
+
+| Trip current | 22.7 nH | 36.0 nH | Busiest transistor, spread, 22.7 nH |
+|---|---|---|---|
+| 340 A | 83.3 / 71.3 / 97.3 V | 96.2 / 79.3 / 98.0 V | 11.6 mJ, 6.1 K, SOA 0.84 |
+| 370 A | 84.5 / 71.9 / 98.9 V | 98.1 / 80.4 / 99.4 V | 12.9 mJ, 6.9 K, SOA 0.93 |
+| 432 A | 86.8 / 73.3 / 102.0 V | 102.0 / 82.9 / 102.5 V | 15.7 mJ, 8.4 K, SOA 1.12 |
+| 469 A | 88.1 / 74.4 / 103.7 V | 104.1 / 84.7 / 108.7 V | 17.3 mJ, 9.3 K, SOA 1.24 |
+
+A trip raised to a 340–370 A nominal (3.9 or 4.3 kΩ) reaches 396–432 A at its top. With 120 Ω that leaves 2 %
+or less under 100 V with Infineon's model at 22.7 nH, so the gate resistor would need re-choosing with the same
+rule (a `raised` run with 150 Ω, before 120 Ω was chosen, gave 81.7 / 72.8 / 79.3 V at 432 A and 22.7 nH; its
+file was overwritten by the 120 Ω run), and the hard short re-checked. The heat stays small (under 10 K); the safe-operating-area ratio passes 1 at 432 A
+only against our derated 10 µs line.
+
+**Verdict.** Fit 120 Ω. Measure the loop on the bench (section 8) before the robot runs; if it reads above 22.7 nH,
+re-run `design` at the measured value.
 
 ## References
 
@@ -388,5 +531,10 @@ method:
 - [R14] Shandong Baocheng, MBRB30100CT–MBRB30200CT datasheet (the fitted maker of D_VBUS_NEG and D_BRAKE_FREEWHEEL). https://datasheet.lcsc.com/datasheet/pdf/f536c8bfadfff1fca0f870cf94ab0dd0.pdf (SHA-256 fe223fc2989c1868…).
 - [R15] MBR30150CT / MBRF30150CT / MBRB30150CT technical data, Revision 0, 2015-03-05 (second maker; the only capacitance figure found for this part number). https://www.qdatasheet.com/pdf-view/MBR30150CT-FS.pdf (SHA-256 6d93518c36f1d9bb…).
 - [R16] onsemi, application note AN569/D, "Transient Thermal Resistance — General Data and Its Use" (pulse-train superposition in `hyg015.repeated_rise`).
+- [R17] D. M. Pozar, Microwave Engineering, 4th ed., Wiley 2012, section 3.8, eq. 3.197 (microstrip Z0).
+- [R18] A. E. Ruehli, "Inductance calculations in a complex integrated circuit environment", IBM J. Res. Dev. 16(5), 470–481, 1972.
+- [R19] C. R. Paul, Inductance: Loop and Partial, Wiley-IEEE Press, 2010.
+- [R20] Vishay, IRF540S/SiHF540S (D2PAK) datasheet, S20-0683-Rev. E, 2020-09-07, document 91022, p.2: internal source inductance 7.5 nH. https://www.vishay.com/docs/91022/sihf540s.pdf (SHA-256 d03fa59ad954e6b1…).
+- [R21] F. W. Grover, Inductance Calculations, Dover 2004 (1946): square of round wire.
 
 Full hashes are in `refs.py` and `inputs/vendor-manifest.json`.
