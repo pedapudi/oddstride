@@ -15,6 +15,7 @@ This report covers three transient events, simulated in ngspice 45.2:
 - a cross-check of the brake chopper's turn-off overshoot, for which the design records 77.9 V [R11];
 - the two commutation loops' inductance, extracted from the routed copper (section 10), and the main switch's gate
   resistors chosen from it (section 11, now 120 Ω).
+- the slew at the TPS48111-Q1's drain-side pins during that turn-off, and the filter added for it (section 12).
 
 Each model is first compared with an outside reference: the maker's own simulation model run unchanged, a
 datasheet figure, or a closed-form bound. Our own files (the netlist, earlier scripts and decisions) are cited
@@ -479,11 +480,8 @@ derated linearly from a 25 °C to a 90 °C case; this derating is ours.
   the highest-power moment, 523 A at 34 V (17.9 kW), is at 0.80. The shunt absorbs 0.58 mJ (I²t 2.9 A²s); a 3 mm,
   1 oz strip carrying it would rise 1.3 K adiabatically.
 - **Pin slew.** The TPS48111-Q1 also lists 60 V/µs as the absolute maximum slew on its drain-side pins (VS, CS+,
-  CS−, ISCP) [R10, section 6.1]. The model's drain node, after the whole loop inductance, slews at 573–612 V/µs at
-  the 242 A trip with 120 Ω (1300–6800 V/µs with 22 Ω). The pins sit at the shunt, where C_PROT_1–4 hold VBAT_PROT,
-  so they see a fraction of this that the lumped loop cannot give. TI recommends about 100 Ω in series with VS and
-  a 0.1–10 µF capacitor [R10, section 9.5]; the board has the capacitor (C_HS_VIN, 100 nF) and no resistor. Not
-  changed here; the bench step scopes VS against ground.
+  CS−, ISCP) [R10, section 6.1]. As built they exceed it at this turn-off; section 12 simulates the pins and adds
+  the filter (decision P58). With that filter the hard short reaches 1041 A and 27.8 K (section 12).
 
 **Raised short trip (owner's decision; `R_HS_ISCP` is not changed).** The trip is set by eq. 11 [R10] with
 I(ISCP) 13.7–17.6 µA and 1 % parts, so any one resistor spans a factor of about 1.37:
@@ -512,6 +510,100 @@ only against our derated 10 µs line.
 
 **Verdict.** Fit 120 Ω. Measure the loop on the bench (section 8) before the robot runs; if it reads above 22.7 nH,
 re-run `design` at the measured value.
+
+## 12. Slew at the controller's drain-side pins
+
+**Purpose.** The TPS48111-Q1's absolute maximum ratings include "voltage slew rate on drain side input pins (VS,
+CS+, CS–, ISCP)": 60 V/µs [R10, section 6.1; added in revision E]. The drain node in section 11 slews at about
+600 V/µs, but the pins do not connect there: all four hang on the shunt's Kelvin pads, at the supply end of the
+loop. This section simulates the pins themselves and sizes the filter that keeps them under the limit. The limit
+is taken against ground, the reference of the ratings table; against SRC every pin moves at the source node's own
+slew (up to 1230 V/µs here), and SRC is the switching pin that the part is built to have move. Our margin is
+15 % (52 V/µs), inside the project's 10–20 % rule, because the analysed worst case already stacks the worst loop
+split with Infineon's model at the top of the trip.
+
+**TI's guidance** [R10]:
+
+- Section 9.5 (power supply and EMI): an R_VS–C_VS filter on VS, "TI recommends R_VS value around 100Ω"; table
+  9-3 gives R_VS 100 Ω and C_VS 0.1–10 µF. Section 9.6.1 repeats the 0.1 µF or larger capacitor from VS to ground.
+- Figure 9-18 and table 9-3: a C_ISCP of 1 nF–1 µF from ISCP to CS− against nuisance trips from di/dt, ferrite
+  beads (MMZ1608B102CTA00) on CS+ and CS−, and capacitors of 10 pF–100 nF on CS+, CS− and across them. The beads
+  must have a very low DC resistance on CS− "to avoid significantly impacting IMON accuracy".
+- No application note on the slew limit was found; the TPS1213-Q1 datasheet has the same 100 Ω text.
+
+**Method.** `sim4_turnoff.py pins` replaces the lumped loop of section 5 with the loop split at the shunt: L_s from
+the input capacitors to the shunt, the shunt, and the rest of the loop to the drains. L_s comes from the same
+extraction as the loop (`results/loop-inductance.json`), as consistent pairs: 4.0 nH with the 9.4 and 22.7 nH loops
+(return width ×1), 2.5 nH with 14.5 nH (×2), 8.3 nH with 42.2 nH (×0.5) and with the 36 nH bound. Each Kelvin
+trace is 10 nH (ours: 14–17 mm on In1.Cu over the plane; 5 and 15 nH swept). The positive line carries VS with
+C_HS_VIN (100 nF), the INA238 filter (10 Ω, 10 Ω, 100 nF) bridges the pair, then R_HS_SET (100 Ω) to CS+ and
+R_HS_ISCP (2.2 kΩ) to ISCP, and the negative line goes to CS−. Pin currents are the datasheet's (ISCP 15.6 µA,
+CS− 183 µA, supply 0.65 mA); each pin has 10 pF (ours; 30 pF swept). Slew is the largest change over any 5 ns.
+Runs: 60 A and 242 A, the five loop pairs, HYG015 matched and spread and Infineon's IPT015N10N5, R_HS_G 120 Ω;
+180 cases, no solver failures (`results/sim4-pins-all.json`).
+
+**Results** (largest slew against ground, V/µs; "pins" is the worst of VS, CS+, CS−, ISCP; HYG015 cases / all
+cases including Infineon's model):
+
+| Filter | Shunt node | Pins | VS | ISCP − CS− excursion |
+|---|---|---|---|---|
+| As built | 129 / 362 | 129 / 364 | 94 / 326 | 2.5 / 10.0 V |
+| 100 Ω on VS only (TI) | 302 / 573 | 303 / 573 | 1 / 1 | 2.5 / 7.4 V |
+| 2.2 Ω + 50 nF per Kelvin line, and VS | 120 / 284 | 37 / 58 | 1 / 2 | 0.80 / 0.99 V |
+| **4.7 Ω + 50 nF** | 176 / 309 | **24 / 32** | 1 / 2 | 0.52 / 0.69 V |
+| **4.7 Ω + 100 nF** | 176 / 307 | **15 / 22** | 1 / 2 | 0.33 / 0.47 V |
+
+- **As built the pins fail** at the 242 A trip with every model: 76–121 V/µs with the HYG015 model at the
+  realistic loops (VS 66 V/µs and CS− 80 V/µs at 22.7 nH), up to 364 V/µs with Infineon's model. A 60 A E-stop
+  gives 14–61 V/µs with the HYG015 model. VS also rides a resonance of
+  its Kelvin trace with C_HS_VIN.
+- **TI's VS filter alone makes the other pins worse** (573 V/µs): C_HS_VIN was damping the Kelvin node, and the
+  100 Ω isolates it. VS itself falls to 1–2 V/µs.
+- **4.7 Ω and 100 nF on each Kelvin line, plus TI's 100 Ω on VS,** holds every pin at 22 V/µs or less, and at
+  32 V/µs if the capacitors keep only half their value at 58 V (C28233, 100 V X7R; the 50–100 nF range is our
+  estimate, low confidence). Both are under 52 V/µs. 2.2 Ω reaches 58 V/µs at 50 nF and fails.
+- **Sensitivity** (4.7 Ω, 50 nF, at its worst case, Infineon's model, return ×0.5, 242 A): Kelvin trace 5 or
+  15 nH, 32 V/µs; pin capacitance 30 pF, 32 V/µs; L_s raised from 8.3 to 12 nH, 39 V/µs.
+- **Check against a bound that does not use SPICE.** A first-order filter cannot slew faster than the step it sees
+  divided by its time constant. The shunt node swings 26.9 V in the worst case, so 4.7 Ω with 100 nF (0.47 µs)
+  allows at most 57 V/µs and gives 22; on VS, 100 Ω with 100 nF (10 µs) allows 2.7 V/µs and gives 2. The
+  Infineon model's results move by a few V/µs between solver runs (its switching edge is stiff); the filter bounds
+  them regardless.
+
+**Fitted (decision P58; `layout/pdn/pin_slew.py`, render `layout/pdn/renders/pin-slew-filter.png`).**
+
+- `R_HS_VS`, 100 Ω (Basic C22775), from the positive Kelvin line to the VS pin; `C_HS_VIN` becomes TI's C_VS.
+- `R_HS_KP`, 4.7 Ω (Basic C23164), and `C_HS_KP`, 100 nF 100 V (C28233, already on the board), on the positive line
+  ahead of R_HS_SET and R_HS_ISCP.
+- `R_HS_KN` and `C_HS_KN`, the same pair, on the negative line ahead of CS−.
+- The two capacitors are the same part at the same bias, so the two lines stay matched and a common-mode step
+  does not become a differential one. The INA238 taps stay on the raw lines, ahead of the filters.
+- Not taken: TI's C_ISCP from ISCP to CS− (it converts each line's common-mode step into a differential one at the
+  comparator, and it delays the short detection); ferrite beads (too little impedance near the 1–10 MHz ring; TI
+  warns about their resistance on CS−); separate small capacitors per pin (100 V values below 100 nF are Extended
+  parts here, and they would not be matched).
+
+**What the filter costs.**
+
+- **Short-circuit detection** is delayed by up to the filter's time constant: 0.52 µs at 4.7 Ω +1 % and 110 nF,
+  on top of tSC (1.6 µs max). The line resistors also move the trip: by R_K × (I(R_SET) + I(ISCP) − I(CS−)) [R10,
+  section 6.5: I(ISCP) 13.7–17.6 µA, I(CS−) 160–200 µA; I(R_SET) = V_SNS / R_SET], which raises the 177–242 A range
+  to 181–250 A. `pdn/sim.py` now runs the hard short through the filter at the latest trip: 1041 A at cut-off
+  (993 A before; pulse rating 1200 A) and 27.8 K in one transistor (25.8 K before; our limit 57 K). A short at
+  turn-on: 51.8 K (52.2 K before). The 250 A top of the trip adds about 1.4 V to the 80.9 V peak of section 11
+  (interpolated from the 340 A run), still 20 % under 100 V.
+- **Overcurrent (circuit-breaker) threshold.** R_HS_SET carries V_SNS / R_SET, and R_HS_KP in series lowers that
+  current by R_SET / (R_SET + R_K), 4.5 %. CS− draws 160–200 µA through R_HS_KN [R10, section 6.5], a
+  0.75–0.94 mV drop that reads as extra sense voltage. Together they move the 25.3 mV (127 A) overcurrent setting up by
+  0.4 mV, to about 129 A (+1.6 %); the datasheet's own offset is ±200 µV at R_SET 100 Ω [R10, section 6.5].
+- **INA238 telemetry** is unchanged: it taps the Kelvin lines ahead of the filters.
+- **VS** now drops 0.07 V (0.65 mA × 100 Ω) below the shunt; TI's own recommendation has the same drop.
+
+**Limits of this check.** The Kelvin traces are lumped inductors; the magnetic coupling of the main current into
+the Kelvin loop is not modelled. The pins' own input capacitance is not in the datasheet. The bench step scopes VS,
+CS− and ISCP against ground at a 20 A E-stop (`BRINGUP-pdn.md`); `sim4_turnoff.py bench-pins` predicts 1.0–4.1 V/µs
+there with the capacitors at 100 nF (7.9 V/µs at 50 nF) while the shunt's S+ pad moves at 22–100 V/µs
+(`results/sim4-bench-pins.json`).
 
 ## References
 

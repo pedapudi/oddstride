@@ -70,6 +70,19 @@ def rise(t,p,n=500):
     return max(sum(pw[m]*(zs[k-m]-zs[k-m-1]) for m in range(k)) for k in range(1,n+1))
 def Z0(t): return ZT[0][1]*math.sqrt(t/1e-6) if t<1e-6 else Z(t)
 RS=val('R_SHUNT'); RISCP=val('R_HS_ISCP'); RIW=val('R_HS_IWRN'); RSET=val('R_HS_SET')
+# P58: the controller's sense pins sit behind an RC on each Kelvin line (R_HS_KP / R_HS_KN, C_HS_KP / C_HS_KN). The short
+# comparator then sees the shunt voltage through that lag (slowest: resistor +1 %, capacitor +10 % with no DC-bias loss), and
+# the line resistors shift the trip by R_K (I(R_SET) + I(ISCP) - I(CS-)) [TPS4811 section 6.5: I(ISCP) 13.7-17.6 uA,
+# I(CS-) 160-200 uA]; at the latest trip I(R_SET) = V_SNS / R_SET.
+RK=val('R_HS_KP'); TAU_K=RK*1.01*val('C_HS_KP')*1.1
+def isc_latest():
+    i0=17.6e-6*(RISCP*1.01+464)/(RS*.99*.988)
+    return i0+RK*1.01*(i0*RS*1.01/(RSET*.99)+17.6e-6-160e-6)/(RS*.99*.988)
+def sensed(t,i,tau=TAU_K):
+    y=[i[0]]
+    for j in range(1,len(t)):
+        a=math.exp(-(t[j]-t[j-1])/tau); y.append(a*y[-1]+(1-a)*i[j])
+    return y
 VB=[30,42,58.8]
 sense_network = tuple(val(r) for r in ('R_PCH_CS','R_PCH_SENSE_TOP','R_PCH_SENSE'))
 RP = sense_network[0]
@@ -131,10 +144,10 @@ print('-- hard short on the motor rail while running (one trip per case; shunt c
 worstE=0; hi=lambda c:15.6e-6*1.0
 res=[]
 for vb,Rb,Lb,rs,ls in itertools.product(VB,(.015,.06),(.5e-6,1.5e-6),(.002,.05),(50e-9,500e-9)):
-    ISC=17.6e-6*(RISCP*1.01+464)/(RS*.99*.988)      # latest possible trip level
+    ISC=isc_latest()      # latest possible trip level
     t,c,d0,d,s_,g=power(vb,Rb,Lb,'short',rs,150e-6,lsh=ls,hold=100,i0=100)
-    i=[(a-b)/RS for a,b in zip(c,d0)]
-    k=next((j for j in range(len(t)) if t[j]>20e-6 and i[j]>ISC),None)
+    i=[(a-b)/RS for a,b in zip(c,d0)]; isn=sensed(t,i)
+    k=next((j for j in range(len(t)) if t[j]>20e-6 and isn[j]>ISC),None)
     if k is None: ck(f'trip level reached in case {vb,Rb,Lb,rs,ls}',max(i),ISC); continue
     t,c,d0,d,s_,g=power(vb,Rb,Lb,'short',rs,150e-6,trip=t[k]+1.6e-6,lsh=ls,hold=100,i0=100)
     i=[(a-b)/RS for a,b in zip(c,d0)]; w=[j for j in range(len(t)) if t[j]>19e-6]
@@ -234,7 +247,7 @@ print(f'   D85: protected input at a 60 A cut {cut_peak(60):.2f} V '
       f'({cut_peak(60)-pack_max:.2f} V rise); at 0 A {cut_peak(0):.2f} V')
 print('-- rail already shorted when the main FETs turn on')
 t0=power(58.8,.015,.5e-6,'short',.002,60e-6,lsh=50e-9,start_on=False,vbus0=0,tsh='1u'); i=[(x-y)/RS for x,y in zip(t0[1],t0[2])]; tt=t0[0]
-ISC=17.6e-6*(RISCP*1.01+464)/(RS*.99*.988); k=next((j for j in range(len(tt)) if tt[j]>20e-6 and i[j]>ISC),None); flagged=k is not None
+ISC=isc_latest(); isn=sensed(tt,i); k=next((j for j in range(len(tt)) if tt[j]>20e-6 and isn[j]>ISC),None); flagged=k is not None
 ck('short at turn-on reaches the trip level (1 = yes)',float(flagged),1)
 if flagged:
     t,c,d0,d,s_,g=power(58.8,.015,.5e-6,'short',.002,60e-6,lsh=50e-9,start_on=False,vbus0=0,tsh='1u',trip=tt[k]+1.6e-6)
