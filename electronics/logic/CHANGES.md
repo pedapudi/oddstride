@@ -1,5 +1,11 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · TPS25810 exposed-pad paste between the vias (readiness S3)
+
+U_USBC_PORT_1, U_USBC_PORT_2 and U_USBC_UP_CC: the 1.6 x 2.6 mm thermal pad has six open 0.3 mm vias at x ±0.5, y -1/0/+1. Four of the six old paste windows covered via holes, and TI asks for vias under paste to be filled, plugged or tented (SLVSCR1C p.37 note 5); TI's p.38 stencil covers the corner vias on that assumption. This board uses no filled vias, so the paste moved between them: a 0.5 x 2.5 mm column on x = 0 and four 0.5 mm squares at x ±0.5, y ±0.5 (`WQFN-20_RVC0020A_3x4mm_P0.5mm`; the placed parts were edited the same way). 2.25 mm², 54 % of the pad, was 2.73 mm². Copper, mask and vias are unchanged.
+
+Checks: DRC with parity 0/0/0, the same 114 warnings; `verify.py` 545 of 547 as before (the two D40 items); the exported F.Paste Gerber against the exported PTH drill file: no paste over any hole on all three parts (was 0.42 mm² each), nearest hole edge 0.10 mm. `layout/boards_finish.py logic-rvc-paste`; previous board in `tools/out/logic/superseded/before-logic-rvc-paste/`.
+
 ## 2026-12-08 · Placement rotations of the 49 order-gate parts checked against outside data
 
 `fab.py` refused the order files while 49 fitted parts had no verified rotation. Each group is now settled by data that is not ours, recorded in `rotation_offsets.csv` (offset 0 for all four, no origin shift):

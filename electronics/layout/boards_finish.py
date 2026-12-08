@@ -240,7 +240,53 @@ def breakout6_post_silk(board):
     return save(b, E / 'tools/out' / board / 'finish-work' / f'{board}.kicad_pcb')
 
 
+# ---------------------------------------------------------------- item 4: TPS25810 exposed-pad paste
+# Thermal pad 1.6 x 2.6 mm with six 0.3 mm vias at x +-0.5, y -1/0/+1, open on both sides. The old six paste
+# windows covered four via holes, and TI asks for vias under paste to be filled, plugged or tented (SLVSCR1C
+# p.37 note 5); TI's p.38 stencil covers the corner vias on that assumption. This board has no filled vias, so the
+# paste moves between the vias: a 0.5 mm column on x = 0 and four 0.5 mm squares at x +-0.5, y +-0.5. Every
+# window edge stays 0.25 mm from a via centre (0.10 mm from the hole edge). 2.25 mm2, 54 % of the pad.
+RVC_PASTE = [(0, 0, 0.5, 2.5), (-0.5, -0.5, 0.5, 0.5), (0.5, -0.5, 0.5, 0.5), (-0.5, 0.5, 0.5, 0.5), (0.5, 0.5, 0.5, 0.5)]
+RVC_LIB = SRC['logic'] / 'lib.pretty' / 'WQFN-20_RVC0020A_3x4mm_P0.5mm.kicad_mod'
+
+
+def rvc_lib_text():
+    import re
+    t = RVC_LIB.read_text()
+    t = re.sub(r'  \(pad "21" smd rect \(at [-0-9. ]+\) \(size 0.65 0.7\) \(layers "F.Paste"\)\)\n', '', t)
+    new = ''.join(f'  (pad "21" smd rect (at {x:g} {y:g}) (size {w:g} {h:g}) (layers "F.Paste"))\n' for x, y, w, h in RVC_PASTE)
+    anchor = '  (pad "21" thru_hole circle (at -0.5000 -1.0000)'
+    return t if '(size 2.5' in t or '(size 0.5 2.5)' in t else t.replace(anchor, new + anchor, 1)
+
+
+def logic_rvc_paste(board):
+    """Text edit of the three placed footprints (pcbnew's wrapper failed intermittently on this board). Paste is not
+    copper, so no refill is needed; DRC runs on the result."""
+    import re
+    RVC_LIB.write_text(rvc_lib_text())
+    path = work(board); s = path.read_text()
+    for ref in ('U_USBC_PORT_1', 'U_USBC_PORT_2', 'U_USBC_UP_CC'):   # the three RVC0020A parts (parts.csv)
+        a = s.index(f'(property "Reference" "{ref}"'); a = s.rindex('\n\t(footprint ', 0, a); e = s.index('\n\t(footprint ', a + 1)
+        blk = s[a:e]
+        pads = list(re.finditer(r'\t\t\(pad "" smd rect\n\t\t\t\(at ([-0-9.]+) ([-0-9.]+)( [-0-9.]+)?\)\n\t\t\t\(size 0\.65 0\.7\)\n\t\t\t\(layers "F\.Paste"\)\n.*?\n\t\t\)\n', blk, re.S))
+        assert len(pads) == 6, (ref, len(pads))
+        out, last = [], 0
+        for k, m in enumerate(pads):
+            out.append(blk[last:m.start()]); last = m.end()
+            if k < len(RVC_PASTE):
+                x, y, w, h = RVC_PASTE[k]; g = m.group(0)
+                g = g.replace(f'(at {m[1]} {m[2]}{m[3] or ""})', f'(at {x:g} {y:g}{m[3] or ""})', 1).replace('(size 0.65 0.7)', f'(size {w:g} {h:g})', 1)
+                out.append(g)
+        out.append(blk[last:]); s = s[:a] + ''.join(out) + s[e:]
+        print('  ', ref, '6 -> 5 paste windows')
+    path.write_text(s)
+    st, d = drc(path)
+    print(f'{board} work board: errors %d, unconnected %d, parity %d, warnings %d' % st)
+    return st
+
+
 EDITS = {
+    'logic-rvc-paste': (['logic'], logic_rvc_paste),
     'breakout6-post-silk': (['breakout6'], breakout6_post_silk),
     'pdn2-ext-polarity': (['pdn2'], pdn2_ext_polarity),
     'pdn2-testpads': (['pdn2'], pdn2_testpads),
