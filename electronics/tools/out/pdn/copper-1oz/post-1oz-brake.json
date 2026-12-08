@@ -1,10 +1,10 @@
 {
  "board": "/tmp/claude-1000/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a/scratchpad/core-cuts/cu/pdn-1oz.kicad_pcb",
  "board_sha256": "21a80b950523add124307ab76ea7f5d0678d574763ed93008c48f9c6101618e0",
- "spec": "/tmp/claude-1000/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a/scratchpad/core-cuts/cu/specbrake.json",
- "spec_sha256": "2d6ba80f8af5806061c9998917362c855ffa1dbe21ca7f250660bb2502140d12",
+ "spec": "/tmp/claude-1000/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a/scratchpad/core-cuts/cu/specbrake6.json",
+ "spec_sha256": "41bdba71dad69df49a6866e6a1105c687b355edd1e2ff23643619f6b79036409",
  "contract_stale": null,
- "zone_fill_seconds": 1.8,
+ "zone_fill_seconds": 1.9,
  "assumptions": {
   "rho20_ohm_m": 1.72e-08,
   "alpha_per_k": 0.0039,
@@ -1145,7 +1145,7 @@
      }
     }
    ],
-   "seconds": 18.2
+   "seconds": 18.3
   }
  ],
  "series": [],
@@ -1154,12 +1154,12 @@
   "h_w_m2k": 10.0,
   "k_fr4": 0.3,
   "k_cu": 385.0,
-  "total_heat_w": 15.9871,
+  "total_heat_w": 11.0671,
   "copper_loss_w": 1.7471,
   "sources": [
    {
     "ref": "Q_CHOP",
-    "w": 11.34
+    "w": 6.42
    },
    {
     "ref": "F_BRAKE",
@@ -1181,21 +1181,21 @@
     "k_per_w": 1.8
    }
   ],
-  "peak_rise_c": 81.73,
+  "peak_rise_c": 52.21,
   "at_mm": [
    37.5,
-   27.0
+   26.5
   ],
-  "mean_rise_c": 17.476,
+  "mean_rise_c": 12.497,
   "limits": "Steady state, one temperature per cell through the board thickness (copper and FR4 lumped); lateral conductance = k_FR4 x dielectric thickness + k_Cu x copper thickness x local coverage of all copper per layer; convection h on both faces, no radiation, no airflow, no enclosure; parts are heat sources only (their bodies do not spread or sink heat); copper loss taken from the DC solve at the stated resistivity temperature (not iterated); still-air h=10 W/m2K is conservative for small rises.",
   "ambient_c": 40.0,
-  "hot_copper_c": 121.7,
-  "resistivity_temperature_conservative": false,
+  "hot_copper_c": 92.2,
+  "resistivity_temperature_conservative": true,
   "pass": false
  },
  "isolation": [],
  "loops": [],
  "rails": [],
  "pairs": [],
- "seconds": 25.7
+ "seconds": 25.8
 }
