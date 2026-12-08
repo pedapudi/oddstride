@@ -4,6 +4,37 @@ D81 replaces the isolated supply with a 100 V synchronous buck, an independent h
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
 
+## U_BUCK land pattern (2026-12-08)
+
+The readiness review (`reviews/readiness/REPORT.md`, must-fix 1) found that `board:VQFN-20_RGY0020G` did not match the LM5146-Q1 package. It had nine pads on each long side and pins 10/11 at x = ±0.375, so every side lead fell between two pads and pins 1, 20, 10 and 11 had no pad. The footprint is now TI's RGY0020E land pattern (SNVSB32B p.56; RGY0020B on p.59 is the same):
+
+| Feature | Value |
+|---|---|
+| Pins 2-9 and 12-19 | x = ∓1.65, y = ∓1.75 to ±1.75 at 0.5 mm pitch, 0.6 × 0.25 mm, R0.05 |
+| Pins 1, 20 (north) and 10, 11 (south) | x = ∓0.75, y = ∓2.15, 0.25 × 0.6 mm |
+| Exposed pad 21 | 1.7 × 2.7 mm; paste margin -0.11 mm, a 1.48 × 2.48 mm aperture, which is the 80 % printed coverage of TI's stencil example (p.57) in one opening |
+| Courtyard | ±2.2 × ±2.7 mm, 0.25 mm beyond the pads |
+
+KiCad's stock `Texas_RGY_R-PVQFN-N20_EP2.05x3.05mm` has the same perimeter but a 2.05 × 3.05 mm exposed pad (RGY0020A) and 0.24 mm pads, so it is not used. The old footprint is kept in `superseded/before-rgy-land/`.
+
+**Board.** `layout/pdn2/rgy_land.py` places the part 0.25 mm south (y 44.45 to 44.70). The 16 long-side pads then sit exactly where the old pads 2-9 and 12-19 were, so the SW, HO, LO, BST, PGND, VCC, FB, COMP, RT and SS copper and the power-stage loop are unchanged. Only four pads move:
+
+- Pin 1 (EN) joins the existing EN via north of it. The west EN track now ends at that via.
+- Pin 20 (VIN) leaves north from the new pad, then follows its old diagonal to the VIN bias.
+- Pin 11 (ILIM) starts its existing track to R_BUCK_ILIM from the new pad.
+- Pin 10 (PGOOD) is not connected.
+
+The four exposed-pad GND vias stay where they were. They remain inside the pad by 0.15 mm or more; moving them with the pad would hit the B.Cu BUCK_RAW track. `pin1_buck.py` redraws the pin-1 dot at the package's north-west corner. No back-side mask window or through-hole pad moved: `heatsink/board_features.py` reads the same features as before, so the heatsink template is unchanged.
+
+**Checks.**
+
+- DRC with parity after zone refill: 0 errors, 0 unconnected, 0 parity, with the same 9 warnings as before.
+- `tools/check.py` gives the same failure list as before; all of it is the known current-screening failures.
+- `verify.py` and `sim.py` pass.
+- `reviews/readiness/check_pins.py pdn2`: U_BUCK passes.
+
+**Independent geometry check.** A separate script compares the board's U_BUCK pads with numbers typed from TI's drawing; all 21 pads match exactly. JLC's EasyEDA footprint for C1850329, overlaid by the readiness resolver (`reviews/readiness/jlc_rotation.py`), now grades green, `fits`, high confidence, with CPL rotation 270° and no origin shift. Before the fix it graded red, `pitch`, with 0 % worst overlap.
+
 ## Buck loss model and the output short (2026-12-07, P46)
 
 The owner asked whether a larger inductor should be used. A Neon review (its file is outside the repository) recommends keeping the 6.8 µH MTP2915-6R8MC at 239.8 kHz, and its section 4 lists errors in our own models. Each was checked here against the datasheets; the evidence and numbers below are ours. No part, value or copper changed.

@@ -28,19 +28,27 @@ To rerun the checks from `W/electronics`:
 
 ## Must fix before ordering
 
-1. **pdn2 `U_BUCK` (LM5146-Q1): the footprint has the wrong land pattern.** This alone would force a respin.
+1. **pdn2 `U_BUCK` (LM5146-Q1): the footprint had the wrong land pattern.** This alone would have forced a respin.
+   - **Fixed in c900439.** The footprint is TI's RGY0020E land pattern. The part moved 0.25 mm so that the 16 long-side pads and their copper stay where they were; only EN, VIN, ILIM and the unconnected PGOOD pad moved. Its pads match TI's numbers exactly. JLC's footprint for C1850329 now overlays green at 270°. DRC with parity is 0/0/0, `verify.py`, `sim.py` and the pin checker pass, and the heatsink features are unchanged (`pdn2/CHANGES.md`, 2026-12-08). `check_footprints.py` (65971f6) compares every other custom footprint on the four boards with the maker's land pattern, without fitting a shift, and writes the result to `FOOTPRINT-AUDIT.csv`. It fails all 20 lead pads of the old RGY. No other footprint has a count, pitch, order or pin-1 error. The XT30(2+2) signal holes fail the clearance check; this is the known should-fix S1. The fan header's polarising peg is unverified.
    - **Footprint:** `board:VQFN-20_RGY0020G` puts 9 pads on each long side, has pins 10/11 at ±0.375 and has no pads on the top short side.
    - **Real package:** TI SNVSB32B Fig. 6-1 and the RGY0020E/B land pattern (p.56/59) show 8 pins per long side at y = ±1.75, with pins 1/20 and 10/11 on the short sides at x = ±0.75. KiCad's stock `Texas_RGY` footprint and JLC's EasyEDA footprint for the LCSC part agree with TI.
    - **Effect:** every side lead lands between two pads (for example SW onto VIN, RT onto EN), and four leads land on no pad. The buck cannot work.
    - **Confidence:** high. This was found independently by the coordinator (0 % pad overlap against JLC's footprint) and by the pdn2 reviewer.
    - **Why other checks passed it:** DRC, netlist parity and `check_pins.py` all pass, because none of them compares footprint geometry with the package.
    - **Fix:** use TI's land pattern and keep the 1.7 x 2.7 mm exposed pad and its vias. Then reroute the U_BUCK pins (EN and VIN move to the north short side), rerun `layout/pdn2/pin1_buck.py` and rerun DRC. Re-check the HO/LO/BST/SW and FB/COMP routing after the move.
-2. **All boards: the CPL origin does not match the Gerbers.** This is an assembly-file error, not a bare-board respin.
+2. **All boards: the CPL origin did not match the Gerbers.** This is an assembly-file error, not a bare-board respin.
+   - **Fixed in 834362e.** `fab.py` writes Mid X = x and Mid Y = -y, the Gerber frame. `check_cpl.py` (7052501) places JLC's own footprints at the CPL on the exported Gerbers, as JLC's preview does. Every part with JLC data lands on pdn2 (86 of 86), logic (229 of 229; 32 pogo pins have no JLC data) and breakout6 (44 of 44). No board has bottom-side parts. Results: `CPL-CHECK-<board>.csv`.
    - `tools/fab.py` writes CPL Mid Y as `size_mm[1] - y`. Gerbers and drill files come from `kicad-cli` in absolute page coordinates (Y = -y).
    - Every part is therefore offset by +H in Y: pdn 116 mm, pdn2 64 mm, logic 112 mm, breakout6 69 mm plus 1 mm. The breakout6 outline runs from y = 1 to 68, while `size_mm` says 69.
    - **Fix:** write Mid Y = -y (and Mid X = x), or export Gerbers and drill files relative to a bottom-left aux origin. Confirm in JLC's placement preview.
    - **Confidence:** high. The breakout6 Edge.Cuts Gerber was checked directly and spans Y -1 to -68.
-3. **All boards: CPL rotations need per-part offsets.**
+3. **All boards: CPL rotations needed per-part offsets.**
+   - **Fixed in 7052501.** `write_offsets.py` writes each board's `rotation_offsets.csv` from `data/jlc-rotation.csv`, keyed by MPN, with the offset, JLC's origin shift, `verified` and `evidence`. `fab.py` applies both. It now refuses to write the BOM, CPL and Gerber zip while any fitted part lacks a verified row (a green overlay or a recorded manual check).
+   - **Blocked today:** breakout6 writes its order files.
+     - pdn2 is held by LED_12V.
+     - logic is held by 49 parts: 32 pogo pins, 10 XIAO sockets, 5 KT-0603R LEDs and U_EFUSE_FAN_1/2.
+     - pdn on main is held by 14 parts: 4 HYG015 TOLL, the ASR shunt, 2 MBRB30150CT, R_CHOP_HYS, R_CB_T2, D_PCH_OUT and 4 KT-0603R LEDs.
+   - To release a part, check it in JLC's placement preview, then set `verified` 1 and record the check in `evidence`.
    - No `rotation_offsets.csv` exists, so `fab.py` writes KiCad's rotation unchanged and lists every part for "rotation review".
    - `data/jlc-rotation.csv` aligns each KiCad footprint to JLC's footprint for the LCSC part. It finds 99 parts that need a non-zero offset (logic 41, pdn 32, pdn2 14, breakout6 12):
      - 270°: SOIC, TSSOP, QSOP, VSSOP, SOT-23-6/TSOT-23-6, QFN/VQFN/WQFN, TDSON-8, and the four HYG015 TOLL parts (hand fit);
