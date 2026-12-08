@@ -388,7 +388,86 @@ def logic_sup_unfit(board):
     return save(b, path, refill=False)
 
 
+# ---------------------------------------------------------------- logic buck loops (coordinator, after check.py)
+# RT6243B layout guide (Richtek DS6243B): CBOOT as close to the IC as possible; R1/R2 very close to the FB pin. The two
+# banks share the IC and input-capacitor placement, and each already has one arrangement that meets the guide.
+# Bank 1 boot capacitor: bank 2's, translated by the IC offset. BOOT (pin 1) is on the IC's south row, so the capacitor
+# sits south of C_BUCK5_B1_IN_HF on F.Cu, joined to pin 1 by bank 2's 0.16 mm track and to SW by bank 2's finger
+# zone; the In3 route and its two vias go. Bank 1's winding is turned the other way (SW pad north, +5V_SYS south),
+# so C_BUCK5_B1_OUT1 moves 2.44 mm south with its +5V_SYS via and bar and gains a GND via beside its ground pad (the
+# finger separates that pad from the IC's ground copper), and the GND via in the finger's path moves to bank 2's
+# position for it.
+# Bank 2 feedback divider: bank 1's, where FB_TOP sits beside the feed-forward capacitor. R_BUCK5_B2_FB_TOP moves from
+# beside TP_5V_BANK2 into the +12V pour east of C_BUCK5_B2_FF, its FB_DIV pad joined to C_BUCK5_B2_FF.2 on F.Cu and
+# its +5V pad to the In3 +5V_USBC_BANK2 plane by one via; the 18 mm In3 FB_DIV route and its two vias go. The two
+# +12V stitching vias under the new pads move clear of them.
+B1_OFF = (2.5, 17.7)                                   # U_BUCK_5V_BANK1 - U_BUCK_5V_BANK2
+
+
+def logic_buck_loops(board):
+    path = work(board); b = pcb.LoadBoard(str(path))
+    P = lambda x, y: v(x, y)
+    def at(item, x, y, tol=0.01): return abs(mm(item.GetPosition().x) - x) < tol and abs(mm(item.GetPosition().y) - y) < tol
+    def via(net, x, y):
+        t = pcb.PCB_VIA(b); t.SetPosition(P(x, y)); t.SetWidth(nm(0.6)); t.SetDrill(nm(0.3)); t.SetNet(b.FindNet(net)); b.Add(t)
+    tracks = list(b.GetTracks())
+    # bank 1 boot capacitor
+    for t in tracks:
+        if t.GetNetname() == 'BUCK5_B1_BOOT': b.Remove(t)
+    for t in tracks:
+        if t.GetNetname() == 'BUCK5_B2_BOOT':
+            s, e = t.GetStart(), t.GetEnd()
+            track(b, 'BUCK5_B1_BOOT', [(mm(s.x) + B1_OFF[0], mm(s.y) + B1_OFF[1]), (mm(e.x) + B1_OFF[0], mm(e.y) + B1_OFF[1])], 0.16)
+    c2 = b.FindFootprintByReference('C_BUCK5_B2_BOOT'); c1 = b.FindFootprintByReference('C_BUCK5_B1_BOOT')
+    c1.SetPosition(c2.GetPosition() + P(*B1_OFF)); c1.SetOrientation(c2.GetOrientation())
+    z2 = [z for z in b.Zones() if z.GetNetname() == 'BUCK5_B2_SW' and z.GetAssignedPriority() == 247]
+    z1 = [z for z in b.Zones() if z.GetNetname() == 'BUCK5_B1_SW' and z.GetAssignedPriority() == 247]
+    assert len(z1) == len(z2) == 1
+    o2, o1 = z2[0].Outline(), z1[0].Outline(); assert o1.TotalVertices() == o2.TotalVertices()
+    for i in range(o2.TotalVertices()): o1.SetVertex(i, o2.CVertex(i) + P(*B1_OFF))
+    for t in tracks:
+        if t.GetClass() == 'PCB_VIA' and t.GetNetname() == 'LOGIC_GND' and at(t, 25.5, 102.76): t.SetPosition(P(25.1, 101.85))
+    dy = 2.44
+    out1 = b.FindFootprintByReference('C_BUCK5_B1_OUT1'); out1.Move(P(0, dy))
+    for t in tracks:
+        if t.GetClass() == 'PCB_VIA' and t.GetNetname() == '+5V_SYS' and at(t, 24.9, 103.8): t.Move(P(0, dy))
+    bar = [z for z in b.Zones() if z.GetNetname() == '+5V_SYS' and z.GetAssignedPriority() == 160 and z.GetFirstLayer() == pcb.F_Cu
+           and abs(mm(z.GetBoundingBox().GetCenter().y) - 103.8) < 0.2]
+    assert len(bar) == 1; bar[0].Move(P(0, dy))
+    via('LOGIC_GND', 24.95, 104.4)                     # OUT1's ground pad: the finger now separates it from the IC's
+    g = [z for z in b.Zones() if z.GetNetname() == 'LOGIC_GND' and z.GetAssignedPriority() == 111 and z.GetFirstLayer() == pcb.F_Cu
+         and abs(mm(z.GetBoundingBox().GetCenter().y) - 100.5) < 0.3]
+    assert len(g) == 1                                 # the pocket between the finger and the SW pour is ground, as in bank 2
+    g = g[0].Duplicate(); g.SetAssignedPriority(200); o = g.Outline(); o.RemoveAllContours(); o.NewOutline()
+    for x, y in ((24.5, 100.2), (27.2, 100.2), (27.2, 102.6), (24.5, 102.6)): o.Append(nm(x), nm(y))
+    b.Add(g)
+    # bank 2 feedback divider
+    for t in tracks:
+        if t.GetNetname() != 'BUCK5_B2_FB_DIV': continue
+        if t.GetClass() == 'PCB_VIA' or t.GetLayer() != pcb.F_Cu or any(abs(mm(p.x) - 15.1) < 0.01 or abs(mm(p.x) - 11.52) < 0.01
+                                                                       for p in (t.GetStart(), t.GetEnd())):
+            b.Remove(t)
+    top = b.FindFootprintByReference('R_BUCK5_B2_FB_TOP'); top.SetPosition(P(15.9, 75.6)); top.SetOrientationDegrees(90)
+    track(b, 'BUCK5_B2_FB_DIV', [(15.9, 74.825), (14.36, 74.49)], 0.16)
+    for t in tracks:
+        if t.GetClass() == 'PCB_VIA' and t.GetNetname() == '+12V_LOGIC':
+            if at(t, 15.66, 74.92): t.SetPosition(P(16.95, 74.45))
+            elif at(t, 16.33, 76.0): t.SetPosition(P(16.6, 72.95))
+    via('+5V_USBC_BANK2', 16.85, 76.0)
+    tmpl = [z for z in b.Zones() if z.GetNetname() == '+5V_USBC_BANK2' and z.GetAssignedPriority() == 241 and z.GetFirstLayer() == pcb.F_Cu
+            and abs(mm(z.GetBoundingBox().GetCenter().x) - 12.05) < 0.2]
+    assert len(tmpl) == 1
+    z = tmpl[0].Duplicate(); z.SetAssignedPriority(300); o = z.Outline(); o.RemoveAllContours(); o.NewOutline()
+    for x, y in ((16.1, 75.85), (16.95, 75.85), (16.95, 76.2), (16.1, 76.2)): o.Append(nm(x), nm(y))
+    b.Add(z)
+    for r in ('C_BUCK5_B1_BOOT', 'C_BUCK5_B1_OUT1', 'R_BUCK5_B2_FB_TOP'):
+        f = b.FindFootprintByReference(r); print(f'  {r}: ({mm(f.GetPosition().x):.2f}, {mm(f.GetPosition().y):.2f}) {f.GetOrientationDegrees():.0f}')
+    if not pcb.SaveBoard(str(path), b): raise OSError('save failed')
+    return path
+
+
 EDITS = {
+    'logic-buck-loops': (['logic'], lambda bd: refill(logic_buck_loops(bd))),
     'logic-sup-unfit': (['logic'], logic_sup_unfit),
     'logic-usbc-relief': (['logic'], lambda bd: refill(logic_usbc_relief(bd))),
     'logic-can-pogo': (['logic'], logic_can_pogo),

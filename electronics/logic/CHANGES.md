@@ -1,5 +1,31 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · RT6243B boot capacitor (bank 1) and feedback divider (bank 2) follow the layout guide
+
+Richtek's RT6243B layout guide: "Place bootstrap capacitor, CBOOT, as close to IC as possible"; "Place resistors R1 and R2 very close to the FB pin". Each bank already had one arrangement that met it, and each bank now copies the other's. Edit `logic-buck-loops` in `layout/boards_finish.py`; the previous board is in `tools/out/logic/superseded/before-logic-buck-loops/`.
+- **Bank 1 boot capacitor: bank 2's arrangement.** Both ICs sit the same way, with BOOT (pin 1) on the south row and C_BUCK5_Bn_IN_HF below it. So C_BUCK5_B1_BOOT moves to bank 2's place relative to its IC: (23.9, 102.3), rotation 270, on F.Cu.
+  - **BOOT side.** Bank 2's 0.16 mm track is copied, running under C_BUCK5_B1_IN_HF between its pads. BUCK5_B1_BOOT is now 3.9 mm with no vias. It was 10.0 mm through In3 with two vias.
+  - **SW side.** Bank 2's SW finger zone is copied. Its tip joins the SW pour south-east of the IC.
+  - **What bank 1's winding forces.** L_BUCK5_B1 is turned the other way from bank 2's: its SW pad is north and its +5V_SYS pad south. This needs four further changes:
+    - C_BUCK5_B1_OUT1 moves 2.44 mm south, to (23.75, 105.6), with its +5V_SYS via and bar.
+    - It gains a GND via at (24.95, 104.4), because the finger now separates its ground pad from the IC's ground copper.
+    - The GND via in the finger's path moves to (25.1, 101.85), bank 2's position for it.
+    - The pocket between the finger and the SW pour is ground, as in bank 2. Without that zone the pocket was left bare.
+- **Bank 2 feedback divider: bank 1's arrangement,** where FB_TOP sits beside the feed-forward capacitor. R_BUCK5_B2_FB_TOP moves from beside TP_5V_BANK2 to (15.9, 75.6), rotation 90, east of C_BUCK5_B2_FF.
+  - **FB_DIV side.** Its FB_DIV pad joins C_BUCK5_B2_FF.2 by 1.6 mm of F.Cu. BUCK5_B2_FB_DIV is now 5.2 mm, all F.Cu, with no vias. It was 17.9 mm, mostly on In3, with two vias.
+  - **+5V side.** Its +5V pad reaches the In3 +5V_USBC_BANK2 plane through one via, the way C_BUCK5_B2_FF.1 already does. That via is joined to the pad by a small zone, since the net's class has no narrow track.
+  - **Away from SW.** The nearest SW copper, the IC's SW pads, is 3.4 mm from the divider, beyond the FB, SS and +12V copper.
+  - **Vias moved.** Two +12V_LOGIC stitching vias under the new pads move clear of them: (15.66, 74.92) → (16.95, 74.45), and (16.33, 76.0) → (16.6, 72.95). The pour keeps all seven of its vias.
+- **Checks.**
+  - DRC after a fresh-process refill: 0 errors, 0 unconnected, 0 parity. The 119 warnings are the same items as before.
+  - `verify.py`: 547 of 547.
+  - `reviews/readiness/check_cpl.py`: the three moved parts land on JLC's own footprints with 0.000 mm centroid deviation from the Gerber paste. The whole board has 226 lands and 0 misses.
+  - `post.py` rerun on the new board (`tools/out/logic/post/post.json`): copper peak 6.42 K at (8.2, 59.4), was 6.3 K; busiest via 2.19 A.
+  - `check.py`: 0 failures, was 2.
+  - Renders, before and after: `reviews/readiness/renders/logic-bank1-boot-*.png` and `logic-bank2-fb-*.png`.
+- `layout/logic/placement_reasons.py` drops the two exceptions these parts no longer need.
+- **Seen, not changed.** Bank 1's FB_DIV still hops through In2 for 12.8 mm with two vias, between C_BUCK5_B1_FF and R_BUCK5_B1_FB_BOT. FB_TOP is 5.1 mm from the junction and inside its rule.
+
 ## 2026-12-08 · check.py on logic: rings, close rules and no-connect names judged by what they are for
 
 No board change. `check.py` reported 57 rows on this board; it now reports 2, both real layout findings (below).
