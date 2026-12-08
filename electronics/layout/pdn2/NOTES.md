@@ -18,6 +18,19 @@ Three 0.4/0.8 mm through vias were added: VBAT_AUX at (27.00, 40.55), the high-s
 
 At 40 °C bay air the high-side junction stays under P38's 125 °C. At the 50.3 °C bay ceiling it reaches 128.4 °C, 21.6 K under the device's 150 °C maximum; P38's 125 °C target is ours and is passed only in that corner. The surface stays under 130 °C in every case (125.2 °C at the margin load). The TMP1075 land reads 86.8 °C at the ceiling (84.0 °C at 2/1 oz), which leaves the D84 power-up item failing by 7.8 K instead of 3.4 K; that item is still to be settled by measurement.
 
+### Four-layer estimate (not adopted)
+
+Estimate only; no board change. A copy of the adopted board with In1 and In4 removed (both are ground planes; In1 also carries two BUCK_VCC tracks and one ground track), 1 oz outer / 0.5 oz inner and an assumed 0.105 + 0.105 mm outer dielectric over a 1.05 mm core (JLC's four-layer build not confirmed), solved as above. The copper does not cool the board much: the buck heat leaves through the plate contacts.
+
+| 12.5 A at 58.8 V | Six layers, adopted | Four layers, estimate |
+|---|---|---|
+| High-side junction, 40 °C / 50.3 °C bay | 118.1 / 128.4 °C | 120.1 / 130.4 °C |
+| Board surface, 40 °C / 50.3 °C bay | 111.8 / 122.1 °C | 113.8 / 124.1 °C |
+| Disconnect to logic eFuse | 45.7 mV | 47.3 mV |
+| Logic and 12V EXT outlet returns | 9.9 / 8.3 mV | 32.2 / 29.4 mV |
+
+Routing would change: the BUCK_VCC tracks leave In1; the buck loop's nearest ground reference becomes In2, which now carries 35 signal tracks and the 1054 mm² BUCK_RAW pour, so those move to In3 or the outer layers or the loop loses its unbroken return; the ground return currents lose two planes (the outlet return drops triple). The 107 vias in pads (13 of them high-side drain vias) keep the filled and capped vias, the $17–18 four-layer option, so the four-layer 1/0.5 oz board (about $33.93, `JLC-PRICES.md`) costs about the same as the six-layer one ($32.00). Six layers stay.
+
 ## Re-placed at 100 × 64 mm (2026-12-07)
 
 `replace_150w.py` re-places the board for the 2026-12-07 circuit; the summary, heat figures and parts changes are in `../../pdn2/CHANGES.md` ("Re-placed at 100 × 64 mm"). Stages: `stage1` (parts, outline, the buck core moved as one block with its reviewed copper), `stage2` (power pours, ground fills, keep-outs), `finish` (board finisher), `fix` and `refinish` (hand corrections where the finisher found no path or the 0.6 mm battery spacing), `tidy` (stubs, labels, plate windows), `vias` (12 V via budget), `swap` (Basic-part footprints), `final`, `adopt`. The input board is `ref-before-replace/`; the planner output is `replace-plan.json`. Renders: `renders/replace-150w/`.
