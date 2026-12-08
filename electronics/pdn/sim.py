@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """SPICE runs for board 1 (motor power) (uses libngspice). Run: python3 sim.py  Exit 1 if a case fails.
 
-What is modelled: battery + cable, shunt, the three main FETs of a stage as one level-1 switch, the controller's measured
-delays, controlled precharge path and failed-FET pulse, motor rail capacitors, standby load, the soft turn-on.
-What is not: the real FET die, trace inductance, heat spreading in the board, the exact controller silicon.
+What is modelled: battery + cable, shunt, the three main hot-swap FETs as three HYG015N10NS1TA (the datasheet model of
+electronics/sim/circuits/hyg015.py, validated there against the sheet's own curves and Infineon's IPT015N10N5 model),
+each behind its own gate resistor, the controller's measured delays, controlled precharge path and failed-FET pulse,
+motor rail capacitors, standby load, the soft turn-on.
+What is not: the commutation loop's copper inductance (a lumped 10 nH here; electronics/sim/circuits/loop_inductance.py
+extracts it and sim4_turnoff.py runs the turn-off at that value), heat spreading in the board, the exact controller
+silicon, avalanche (the FET voltage check stays below it).
 Heat in a FET is worked out as power x time through the datasheet thermal curve, for ONE FET taking all of it."""
 import ctypes as C, csv, json, math, os, re, sys, itertools
 from pisi_ratings import (BRAKE_DIODE_V, BRAKE_FET_V, BRAKE_FILTER_TOL, BRAKE_RATE_MAX_HZ, GATE_CHARGE_C,
@@ -71,7 +75,9 @@ sense_network = tuple(val(r) for r in ('R_PCH_CS','R_PCH_SENSE_TOP','R_PCH_SENSE
 RP = sense_network[0]
 i_lo, i_nom, i_hi = regulated_current(*sense_network)
 RG=val("R_HS_G1")
-MOS="VDMOS(nchan Vto=3.0 Kp=150 Rd=0.27m Rs=0.133m Cgdmin=0.24n Cgdmax=6n Cgs=36n Lambda=0.001 Rds=1e7)"   # three HYG015N10NS1TA: threshold 3 V typical, 5 V plateau at 100 A (figure 10) gives Kp 50 each; 1.5 mohm max; Qgs 60 nC, Qgd 50 nC at 80 V (the IPT015N10N5 values were Vto 2.7, Kp 90 each)
+sys.path.insert(0, os.path.join(HERE, '..', 'sim', 'circuits'))
+import hyg015   # three HYG015N10NS1TA, each as its datasheet model (replaces a lumped level-1 switch, Vto 3 V, Kp 150, a 2 ohm + 1 nF snubber that the board does not have)
+HS_FET=hyg015.subckt('HYG','fig5')
 # C_PROT_DAMP: 330 uF 100 V electrolytic on VBAT_AUX behind F_AUX (about 4 mohm and 10 nH more), damping the input ring.
 # Its lowest capacitance and the cold ESR are the least damping: -20 % and 0.45 ohm at -25 C (0.11 ohm max at 20 C,
 # 100 kHz by the Aishi RE sheet; about 3x when cold, an estimate). The diode model DX is D_VBUS_NEG, MBRB30150CT: Is is
@@ -100,13 +106,15 @@ BTV c 0 I={{V(c)>81.1 ? (V(c)-81.1)/{TVS_RT/2:.4f} : 0}}
 RSH c d0 {RS}
 LSH d0 d 10n IC=0
 RLSH d0 d 5
-M1 d g s s MX
-COSS d s 4.5n
-RSN d sn 2
-CSN sn s 1n
-.model MX {MOS}
+{HS_FET}
+X1 d g1 s HYG
+X2 d g2 s HYG
+X3 d g3 s HYG
 {g}
-RG gx g {RG/3+1.34}
+RPD gx g 1.34
+RG1 g g1 {RG}
+RG2 g g2 {RG}
+RG3 g g3 {RG}
 CO s co {cbus} IC={v0}
 RCO co col {esr}
 LCOL col 0 {esl/3+1e-12} IC=0
@@ -235,7 +243,7 @@ if flagged:
 print('-- start/stop logic, built from the real netlist.csv (R, C, diodes, comparators, transistors, E-stop and arm contacts)')
 NL={}
 for x in csv.DictReader(open(f'{HERE}/netlist.csv')): NL.setdefault(x['ref'],{})[x['pad']]=x['net']
-def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,sag=None,link='0 5 99 5',cells='auto',kd=1.0,vz=15,extra='',p0='0 0 99 0',p4=None,button=None,lock='0 0 99 0'):
+def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,sag=None,link='0 5 99 5',cells='auto',kd=1.0,vz=15,extra='',p0='0 0 99 0',p4=None,button=None,lock='0 0 99 0',kuv=1.0):
     if cells=='auto': cells=int(vb>=50)   # cells=1: identity wire open (14S rules). 0: the adapter ties it to battery -
     if mid=='auto': mid=None if vb>=50 else 1.0   # above 50 V the battery is 14S: two wires
     """arm/estop/bus/fault: PWL text. bus is the motor-rail voltage; fault>0 pulls FAULT_N like an over-current trip."""
@@ -269,7 +277,7 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
         use=p['subsystem']=='SEQ' and r not in('C_CMP_MID','C_CMP_A') or r in ('R_DONE_T','R_DONE_B','R_DONE_PU','Q_DONE_SNS','R_SOFT_DISARM_PU','Q_SOFT_DISARM') or r in aux_control or r in master_feed or (button is not None and ('_OFF_' in r or '_BTN_' in r))
         if not use or not fitted(p,HAND): continue
         if r[0]=='R': L.append(f'{r} {u[0]} {u[1]} {val(r)*(k if r=="R_CW_DIS" else 1)}')   # k also scales C_WIN; kd scales C_WIN alone
-        elif r[0]=='C' and r!='C_CMP_MID' and r!='C_CMP_A': L.append(f'{r} {u[0]} {u[1]} {val(r)*(k*kd if r=="C_WIN" else 1)}'+(f' IC={vcw0}' if r=='C_WIN' else ''))
+        elif r[0]=='C' and r!='C_CMP_MID' and r!='C_CMP_A': L.append(f'{r} {u[0]} {u[1]} {val(r)*(k*kd if r=="C_WIN" else kuv if r=="C_UV_FILT" else 1)}'+(f' IC={vcw0}' if r=='C_WIN' else ''))
         elif r in('D_SET','D_CLR','D_AUX_OFF'): L.append(f'{r} {u[1]} {u[0]} D4')
         elif r in('D_LOOP','D_IDZ','D_MSTR'): L.append(f'{r} {u[1]} {u[0]} DZ')
         elif r=='D_OFF_OR':
@@ -305,10 +313,13 @@ for fault_name, rail in (('discharged rail', '0 0 10 0'),
     ck(f'D85: expander at reset, {fault_name}: FAULT_N (V)',max(fa),None,.8)
     ck(f'D85: expander at reset, {fault_name}: WIN (V)',max(wi),None,.8)
     ck(f'D85: expander at reset, {fault_name}: DONE (V)',max(dn),None,.8)
-t,dn,wi,fa,_=logic(58.8,arm_request,'0 5 10 5','0 0 10 0','0 0 10 0',8+tmax+.1)
-ck('D85: granted arm and open precharge path: FAULT_N releases (V)',at(t,fa,8.02),3.5)
-ck('D85: granted arm and open precharge path: WIN starts (V)',at(t,wi,8.02),2.5)
-ck('D85: open precharge path: WIN times out (V)',at(t,wi,8+tmax+.03),None,.8)
+t,dn,wi,fa,_=logic(58.8,arm_request,'0 5 10 5','0 0 10 0','0 0 10 0',8+tmax+.6)
+# C_UV_FILT starts empty, so FAULT_N releases once the filtered battery view passes the cutoff: tau x ln(Vnode/(Vnode-Vth)),
+# about 0.03-0.07 s here. The window then runs from that release. 0.5 s is ours: an arm a person waits for.
+trel=next((x for x,v in zip(t,fa) if x>8 and v>3.5),99)
+ck('D85: granted arm and open precharge path: FAULT_N releases after the UV filter charges (s after arm)',trel-8,0,.5)
+ck('D85: granted arm and open precharge path: WIN starts (V)',at(t,wi,trel+.02),2.5)
+ck('D85: open precharge path: WIN times out (V)',at(t,wi,trel+tmax+.03),None,.8)
 ck('D85: open precharge path: DONE stays low (V)',max(dn),None,.8)
 
 # Starting with the battery attached, close the real ground contact for 200 ms.
@@ -377,11 +388,23 @@ for vb in LV:
 for vb in LV:
     rise_=f'0 0 8 0 8.03 {.97*vb} 20 {.97*vb}'; half=f'0 0 8 0 8.03 {.5*vb} 20 {.5*vb}'
     for v5 in (4.9,5.3):
-        t,dn,wi,fa,lx=logic(vb,'0 0 7.99 0 8 5 20 5','0 5 20 5',half,'0 0 20 0',9,v5=v5); ck(f'{vb} V, 5 V rail {v5}: WIN level while precharging (V; switch chip needs 2.0)',at(t,wi,8.02),2.0*1.25)
+        t,dn,wi,fa,lx=logic(vb,'0 0 7.99 0 8 5 20 5','0 5 20 5',half,'0 0 20 0',9,v5=v5); tr=next((x for x,v in zip(t,fa) if x>8 and v>3.5),99); ck(f'{vb} V, 5 V rail {v5}: WIN level while precharging, 20 ms after FAULT_N releases (V; switch chip needs 2.0)',at(t,wi,tr+.02),2.0*1.25)
     for wait,v0 in ((20,5.1*(1-math.exp(-2))),(40,5.1*(1-math.exp(-4)))):     # capacitor voltage after that wait from empty
-        t,dn,wi,fa,lx=logic(vb,'0 0 0.02 0 0.03 5 20 5','0 5 20 5',half,'0 0 20 0',1,vcw0=v0); w=sum(t[j]-t[j-1] for j in range(1,len(t)) if wi[j]>1.0); print(f'   {vb} V: armed {wait} s after power-on, precharge window {w*1e3:.0f} ms ({slow*1e3:.1f} ms needed with 4 mF of motors)')
+        t,dn,wi,fa,lx=logic(vb,'0 0 0.02 0 0.03 5 20 5','0 5 20 5',half,'0 0 20 0',1.5,vcw0=v0); w=sum(t[j]-t[j-1] for j in range(1,len(t)) if wi[j]>1.0); print(f'   {vb} V: armed {wait} s after power-on, precharge window {w*1e3:.0f} ms ({slow*1e3:.1f} ms needed with 4 mF of motors)')
 t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.5 29.2 20 29.2','0 0 20 0',12,sag='0 36 9 36 9.5 30 20 30'); ck('started at 36 V, battery sags to 30 V: was on',at(t,dn,8.9),2.0,20); ck('   and stays on at 30 V',at(t,dn,11.5),2.0,20)
 t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.5 24 20 24','0 0 20 0',12,sag='0 36 9 36 9.5 24.9 20 24.9'); ck('started at 36 V, battery sags to 24.9 V: was on',at(t,dn,8.9),2.0,20); ck('   and turns off',at(t,dn,11.5),None,.8)
+# C_UV_FILT (4.7 uF 25 V X5R 0805 on HS_UVLO_NODE, at 2-4.4 V): 2.7-5.2 uF effective over tolerance (+-10 %),
+# temperature (-15 %), ageing (-5 %) and DC bias (0.8-1.0, ours; CHANGES.md), kuv 0.58-1.1 of nominal; with a 10S pack
+# (7.52 kohm) 20.5-39 ms. A short sag must not cut the motors at the smallest value; a pack that stays low must still
+# cut them at the largest. The cutoff sits near 28.8 V here (nominal parts).
+t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.0001 25 9.02 25 9.0201 35 20 35','0 0 20 0',12,sag='0 36 9 36 9.0001 26 9.02 26 9.0201 36 20 36',kuv=.58)
+ck('UV filter: 20 ms sag from 36 V to 26 V, smallest C_UV_FILT: motors stay on (DONE V)',min(dn[j] for j in range(len(t)) if 8.9<t[j]<11.5),2.0,20)
+t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.0001 25 20 25','0 0 20 0',12,sag='0 36 9 36 9.0001 26 20 26',kuv=1.1)
+ck('UV filter: pack steps to 26 V and stays, largest C_UV_FILT: motors off within 0.1 s (DONE V)',at(t,dn,9.1),None,.8)
+# The filter holds FAULT_N released for 5-15 ms after the loop opens; the E-stop must still cut DONE at once and latch.
+t,dn,*_=logic(42,'0 0 7.99 0 8 5 20 5','0 5 10 5 10.0001 0 10.001 0 10.0011 5 20 5','0 0 8 0 8.03 40.7 20 40.7','0 0 20 0',10.5,kuv=1.1)
+ck('UV filter, largest C_UV_FILT: E-stop open for 1 ms cuts DONE at once (V at 0.5 ms)',at(t,dn,10.0006),None,.8)
+ck('UV filter, largest C_UV_FILT: and stays latched off after it closes (DONE V)',max(dn[j] for j in range(len(t)) if t[j]>10.01),None,.8)
 t,dn,*_=logic(30,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 29.1 20 29.1','0 0 20 0',12); print('   a fresh start at 30 V is',('accepted' if at(t,dn,11)>2 else 'refused (by design: the start level is above the stay-on level)'))
 t,dn,*_=logic(25,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 24 20 24','0 0 20 0',12); ck('25 V battery (below cutoff): DONE stays low',max(dn[j] for j in range(len(t)) if t[j]>7.5),None,.8)
 t,dn,*_=logic(66,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 64 20 64','0 0 20 0',12); ck('66 V battery (above over-voltage): DONE stays low',max(dn[j] for j in range(len(t)) if t[j]>7.5),None,.8)
@@ -413,9 +436,9 @@ for nm,vb,mid,cells,want in (('10S, middle wire',36,1.0,0,1),('10S, middle wire,
 print('-- G7: wait before the motors can start, from power-on, capacitor -30 %, nominal, +20 %')
 for kd in (CWMIN,1.0,1.2):
     tt,vv=[],[]; ready=None; w=[]
-    for wait in (8,10,12,14):   # each run goes past the slowest precharge, so a long enough window shows
+    for wait in (8,10,12,14):   # each run goes past the slowest precharge and the UV filter's release (0.5 s), so a long enough window shows; the largest C_UV_FILT delays the release most
         x=5.1*(1-math.exp(-wait/(val('R_CW_T')*val('C_WIN')*kd)))
-        t,dn,wi,*_=logic(36,'0 0 0.02 0 0.03 5 20 5','0 5 20 5','0 0 8 0 8.03 18 20 18','0 0 20 0',slow+.1,vcw0=x,kd=kd); ww=sum(t[j]-t[j-1] for j in range(1,len(t)) if wi[j]>1.0); w.append((wait,ww*1e3))
+        t,dn,wi,*_=logic(36,'0 0 0.02 0 0.03 5 20 5','0 5 20 5','0 0 8 0 8.03 18 20 18','0 0 20 0',slow+.6,vcw0=x,kd=kd,kuv=1.1); ww=sum(t[j]-t[j-1] for j in range(1,len(t)) if wi[j]>1.0); w.append((wait,ww*1e3))
     print(f'   C x{kd}: window '+', '.join(f'{a} s: {b:.0f} ms' for a,b in w)+f'   ({slow*1e3:.1f} ms needed)'); ok=[a for a,b in w if b>=slow*1e3]
     ck(f'C x{kd}: wait of at most 14 s gives the slowest-start window (s)',float(min(ok) if ok else 99),None,14)
 print('-- H6: identity wire plugged or lost while running')

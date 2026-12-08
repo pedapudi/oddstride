@@ -35,3 +35,4 @@ seq.pch_I,0.915-1.301,A,"[TI-TPS4811]-driven precharge regulation; ours, electro
 seq.pch_ready,0.939 x 1.006 of VBAT + 9 mV offset,-,ours: electronics/pdn/sim.py:147-173 ready comparator ratio,datasheet,good
 seq.pch_delay,0.0164,s,ours: electronics/pdn/soft_power_round2.py:17 START_DELAY_S (246 nC at 15 uA),datasheet,good
 seq.arm_window,0.858-1.906,s,ours: electronics/pdn/sim.py:147 arm window,datasheet,good
+core.uv_tau,"0 (before); 20.5-39, nominal 35 (10S); 14-27 (14S)",ms,"ours: C_UV_FILT 4.7 uF 25 V X5R 0805 (electronics/pdn/parts.csv) on HS_UVLO_NODE, Thevenin 7.52 kohm (10S) to 5.11 kohm (14S) from the divider values; 2.7-5.2 uF effective, DC bias at 2-4.4 V our estimate (0.8-1.0); purpose bound [BQ76920] UV delay 1-16 s",our-estimate,medium (DC bias small at 2-4 V); bench S4 measures it

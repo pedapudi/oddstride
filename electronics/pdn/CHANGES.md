@@ -2,6 +2,32 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Main-switch gate resistors, undervoltage filter, `sim.py` switch model (2026-12-08, core-sim)
+
+Two board changes and one model correction, from `electronics/sim/circuits/REPORT.md` sections 7, 10 and 11 and `electronics/sim/scenarios/REPORT.md` section 11.2. The files before are in `superseded/before-core-sim/`; the layout script is `layout/pdn/core_sim.py`.
+
+- **`R_HS_G1`–`3`: 22 Ω → 120 Ω** (Basic C22787, 2.49 M in stock; value only, same 0603 land; P56).
+  - The main switch's commutation loop was extracted from the copper (`sim/circuits/loop_inductance.py`): 9.4–22.7 nH with the return current under the forward copper wherever a plane lies beneath it, 36.0 nH by `post.py`'s loop check, which ignores the planes. The largest term is the stretch from the shunt through the transistors to D_VBUS_NEG, where no ground plane lies under the forward path.
+  - With 22 Ω, the 242 A trip at 22.7 nH peaks at 133 V (HYG015 model) against the TPS48111's 100 V CS−/VS-to-SRC rating. 120 Ω is the smallest value that keeps it 20 % under the rating with both transistor models: 79.0 V (HYG015), 69.0 V (2/4/4 V threshold spread), 80.9 V (Infineon's IPT015N10N5 model). 100 Ω gives 96.9 V with Infineon's model.
+  - Slower turn-off: 4.2–5.0 µs from the PD command at the trip (about 1 µs at 22 Ω). The busiest transistor takes 7.4 mJ at 242 A with the spread (3.8 K) and 0.7 mJ at a 60 A E-stop (0.4 K). In a hard short the current reaches 993 A before the transistors are off (733 A at 22 Ω; pulse rating 1200 A), the energy is 15.2 mJ, and one transistor taking all of it rises 25.8 K from 90 °C (our limit 57 K). With even sharing the current stays at 0.49 of the 10 µs safe-operating-area line derated to a 90 °C case; with all of it in one transistor the highest-power instant (523 A at 34 V) is at 0.80. The shunt absorbs 0.58 mJ (I²t 2.9 A²s); a 3 mm, 1 oz strip would rise 1.3 K adiabatically, and the main-path pours are wider.
+- **New `C_UV_FILT`, 4.7 µF 25 V X5R 0805** (Basic C1779, 2.12 M in stock) from HS_UVLO_NODE to PWR_GND (P57).
+  - With the divider's Thevenin resistance (7.52 kΩ with a 10S pack, 5.73 kΩ 12S/13S, 5.11 kΩ 14S) it gives 35 ms nominal with a 10S pack: 20.5–39 ms over tolerance (±10 %), temperature (−15 %), ageing (−5 %) and DC bias at 2–4.4 V (0.8–1.0 retained; ours, no maker curve was obtained).
+  - Site: (19.5, 103.6), west of D_LOOP in the F.Cu ground pour, pad 2 in the pour; pad 1 runs west to a via and along B.Cu to the HS_UVLO_NODE via at (27.8, 103.45). Render: `layout/pdn/renders/core-sim-c-uv-filt.png`.
+  - **Not on ESTOP_LOOP_A** (an earlier version of this change). There the capacitor charged to D_LOOP's 15 V clamp while the arm or E-stop loop was open; on closing it showed the comparator a full battery, and `sim.py`'s "25 V battery: DONE stays low" failed with DONE at 12.2 V for about 0.4 s. On HS_UVLO_NODE it starts empty at each arm, the safe direction.
+  - **The E-stop is unchanged.** DONE follows LOOP_SENSE through R_DONE, upstream of the capacitor. In `sim.py`'s logic model DONE falls 0.02 ms after the E-stop opens or the link is pulled, at 33, 42 and 58.8 V, with and without the capacitor; the hot-swap's INP path from DONE is unchanged, so D85's "E-stop and fault trips stay immediate" holds. A 1 ms E-stop opening still latches off (new check). FAULT_N now falls 5–15 ms after the loop opens instead of at once; nothing that clears the latch waits for it.
+  - **Arming is later.** FAULT_N releases 35–63 ms after the arm closes the loop, and the precharge window shortens by as much. At the C_WIN −30 % corner the power-on wait that gives the slowest precharge its window rises from 10 s to 14 s (G7 allows 14 s; 12 s falls 4 ms short).
+- **`sim.py` main-switch model.** The lumped level-1 switch (Vto 3 V, Kp 150) with a 2 Ω + 1 nF snubber that the board does not have is replaced by three HYG015N10NS1TA subcircuits from `sim/circuits/hyg015.py`, each behind its own `R_HS_G` resistor. Hard short, worst case over the 48 battery and short cases:
+
+  | | Before: lumped, snubber, 22 Ω | Three HYG015, 22 Ω | Three HYG015, 120 Ω (fitted) |
+  |---|---|---|---|
+  | Transistor heat rise, one taking all (limit 57 K) | 13.92 K | 15.77 K | 25.75 K |
+  | Shunt current at cut-off (1200 A) | 668.6 A | 733 A | 992.9 A |
+  | Transistor voltage (90 V) | 69.59 V | 76.11 V | 68.33 V |
+  | VBAT_PROT overshoot (80 V) | 63.55 V | 63.63 V | 66.28 V |
+
+  `sim.py` keeps its 10 nH, 5 Ω-damped loop, so its transistor voltage is not the deciding figure; Sim 4 at the extracted loop is. New `sim.py` checks: a 20 ms sag from 36 V to 26 V rides through at the smallest filter value; a pack that stays at 26 V cuts within 0.1 s at the largest; a 1 ms E-stop opening latches. The arm-window checks now time the window from FAULT_N's release.
+- **Readiness method.** DRC with schematic parity after refill: 0 errors, 0 unconnected, 0 parity, 18 warnings, as before. `reviews/readiness/jlc_rotation.py`, `write_offsets.py pdn` and `check_cpl.py`: C22787 and C1779 resolved from EasyEDA's catalogue, C_UV_FILT lands; the seven TOLL MISSES are the known pre-existing pad-count difference. `verify.py` and `sim.py` pass; `tools/check.py` passes after the five field solves were re-run on this board.
+
 ## check.py passes on the core (2026-12-08)
 
 No board change. `tools/check.py` reported 103 rows here; it now reports 0.

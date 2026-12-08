@@ -3,7 +3,8 @@
 E-stop: how the current and the switching energy divide between them, the drain-source peak, and gate ringing.
 
 The TPS48111-Q1 pulls HS_GATE_COMMON to its SRC pin (VBUS_MOTOR) through PD; each transistor's gate hangs on that
-node through its own 22 ohm resistor. Turn-off at the trip and at E-stop is the same event at different currents: the
+node through its own gate resistor R_HS_G1-3 (22 ohm as first built; 120 ohm since 2026-12-08, chosen by design()
+below). Turn-off at the trip and at E-stop is the same event at different currents: the
 trip and INP paths differ only in the delay before PD acts (tSC 1.6 us max, tPD(INP_L) 1 us max), and the current is
 held by inductance during that delay. A hard short, where the current keeps rising during the delay, is covered by
 electronics/pdn/sim.py and is not repeated here.
@@ -12,10 +13,14 @@ Circuit (electronics/pdn/netlist.csv): battery (Rb, Lb) -> VBAT_RAW (two SMDJ60C
 on (0.4 mohm) -> VBAT_PROT (C_PROT_BULK, C_PROT_1-4, C_PROT_HF) -> R_SHUNT -> commutation-loop inductance -> the
 three drains; sources (package 0.5 nH plus a per-transistor copper share) on VBUS_MOTOR; D_VBUS_NEG (MBRB30150CT)
 from ground to VBUS_MOTOR; the motor rail beyond the core links (0.35 uH) as a capacitor carrying the load current.
-The loop inductance is the deciding input and is not extracted from the copper: it is swept from 5 to 30 nH, the
-range of the brake loop's estimates (10 nH copper, 27.1 nH routed) on the same board.
+The loop inductance is the deciding input. main() is the first sweep, at 22 ohm over 5-30 nH (the brake loop's
+estimates on the same board), before the loop was extracted. loop_inductance.py has since extracted it from the
+copper: 9.4-22.7 nH realistic, 36.0 nH upper bound. design() chooses R_HS_G1-3 at those loops; raised_trip() runs the
+chosen value at a 340-469 A trip; bench() gives the bench E-stop prediction for BRINGUP-pdn.md.
 
-Inputs: inputs/sim4-inputs.csv. Results: results/sim4-turnoff.json, plots/sim4-turnoff.png. Run: python sim4_turnoff.py; python sim4_turnoff.py gate (larger gate resistors)
+Inputs: inputs/sim4-inputs.csv. Results: results/sim4-turnoff.json, plots/sim4-turnoff.png (main);
+results/sim4-design.json, sim4-raised.json, sim4-bench.json. Run: python sim4_turnoff.py [gate | design [R ...] |
+raised | bench]
 """
 import csv
 import itertools
@@ -48,14 +53,17 @@ INPUTS = [
     ('C_PROT_1-4', '9.4 uF, 2 mohm, 0.5 nH', '', cite('NETLIST', '4 x 4.7 uF 1210, half left at 60 V') + '; ESR and '
      'ESL ours', 'our-estimate', 'medium'),
     ('R_SHUNT', 0.2e-3, 'ohm', cite('NETLIST'), 'datasheet', 'high'),
-    ('Commutation loop L', '5; 15; 30', 'nH', 'Ours: bounded by ' + cite('BRAKE', '10 nH copper and 27.1 nH routed '
-     'estimates for the brake loop, which also passes a D2PAK diode'), 'our-estimate', 'low; deciding'),
+    ('Commutation loop L', 'main(): 5; 15; 30. design(): 9.4; 22.7; 36.0', 'nH', 'main(): ours, bounded by ' +
+     cite('BRAKE', '10 nH copper and 27.1 nH routed estimates for the brake loop') + '. design(): extracted from the '
+     'copper by loop_inductance.py (results/loop-inductance.json): 9.4-22.7 nH realistic, 36.0 nH post.py upper '
+     'bound', 'our-estimate', 'medium; deciding'),
     ('Source L per transistor', 'package 0.5 nH + 0 / 0.5 / 2 nH copper', 'H', 'Package: ' + cite('IFXLIB',
      'IPT015N10N5_L1 LS 0.5 nH, same TOLL package') + '. Copper share ours: Q_x_3 sits 11.25 mm from Q_x_1 '
      '(' + cite('DEC', 'P51') + ')', 'our-estimate', 'low'),
     ('Threshold', 'typical 3.21 V (model); spread 2.0 / 4.0 / 4.0 V', 'V', cite('HYG', 'p.2 VGS(th) 2 min, 4 max'),
      'datasheet', 'high'),
-    ('R_HS_G1-3', 22.0, 'ohm', cite('NETLIST'), 'datasheet', 'high'),
+    ('R_HS_G1-3', 'main(): 22. design(): 22-150. Fitted: 120', 'ohm', cite('NETLIST') + '; 120 ohm chosen by design() '
+     '(' + cite('DEC', 'P56') + ')', 'datasheet', 'high'),
     ('R(PD), I(PD)', '0.69 typ, 1.34 max ohm; 4 A', '', cite('TPS4811', 'section 6.5 GATE DRIVER OUTPUTS'),
      'datasheet', 'high'),
     ('V(BST-SRC)', 12.0, 'V', cite('TPS4811', 'section 6.5 test condition; charge pump off at 11.6-13 V'), 'datasheet',
@@ -76,7 +84,9 @@ INPUTS = [
 ]
 
 
-def run(i_load, lloop, case, rpd, cjo=1.2e-9, vb=58.8, rb=0.015, lb=1.5e-6, t_end=60e-6, rg=22.0):
+def run(i_load, lloop, case, rpd, cjo=1.2e-9, vb=58.8, rb=0.015, lb=1.5e-6, t_end=60e-6, rg=22.0, bench=None):
+    """bench=(R, L): the bench E-stop instead of the robot rail: no motor-rail capacitors (C_VBUS_BULK not yet fitted,
+    about 1 nF of clamps on VBUS_MOTOR) and a load of R ohm in series with L henry; i_load is then V/R."""
     if case == 'ipt015':  # Infineon's own model for the same class of part, typical threshold (cross-check)
         vto, lsx = (3.0,) * 3, (0.0, 0.0, 0.0)
         subs = f'.include {spice.lib("OptiMOS5_100V_Spice.lib")}'
@@ -88,6 +98,8 @@ def run(i_load, lloop, case, rpd, cjo=1.2e-9, vb=58.8, rb=0.015, lb=1.5e-6, t_en
         fets = '\n'.join(f'VD{n} dn d{n} 0\nX{n} d{n} g{n} s{n} Q{n}\nLS{n} s{n} src {l + 1e-12}\nRG{n} gate g{n} {rg}'
                          for n, l in zip((1, 2, 3), lsx))
     vprot = vb - i_load * (rb + 0.4e-3)
+    load = (f'CR rail 0 0.87m\nIL rail 0 {i_load}' if bench is None else
+            f'CR rail 0 1n\nRLD rail ld {bench[0]}\nLLD ld 0 {bench[1]}')
     net = f"""sim4
 {subs}
 {tps48111.gate_stage(rpd=rpd)}
@@ -114,8 +126,7 @@ DNEG 0 src DNEG
 CTVS src 0 1n
 LOUT src rail 0.35u
 RLOUT src rail 100
-CR rail 0 0.87m
-IL rail 0 {i_load}
+{load}
 .tran 0.2n {t_end} 0 0.5n
 .end"""
     r = spice.robust(net, ['time', 'v(dn)', 'v(src)', 'v(prot)', 'v(gate)'] + [f'v(d{n})' for n in (1, 2, 3)]
@@ -135,7 +146,18 @@ IL rail 0 {i_load}
     # ring frequency of the drain node after the peak
     vd = r['v(dn)']; k = np.argmax(np.where(w, vd, -1e9))
     ring = spice.ring_frequency(t, vd, k) / 1e6
+    # SOA: the 10 us single-pulse line of Fig. 3 [HYG] (1200 A up to 33 V, then about 40 kW / V to 380 A at 100 V),
+    # derated linearly from Tc 25 C to a 90 C case (sim.py's start temperature, ours): ratio = max Id / I_SOA(Vds).
+    vv = np.maximum(vds[:, w], 1e-3)
+    isoa = np.minimum(1200.0, 1200.0 * 33.0 / vv) * (175 - 90) / 150
+    soa = float(np.max(np.abs(ids[:, w]) / isoa))
+    tot = np.sum(ids, axis=0); k0 = np.where(w & (tot < 0.05 * i_load))[0]
+    t_off = float(t[k0[0]] - T0) if len(k0) else float('nan')   # PD command to current below 5 %
+    kp_ = np.argmax(np.where(w, vds.max(axis=0), -1e9))
+    dvdt = np.gradient(r['v(dn)'], t)
     return dict(ring_MHz=ring, rg=rg, i_load=i_load, loop_nH=lloop * 1e9, case=case, rpd=rpd, cjo_nF=cjo * 1e9,
+                soa_ratio_10us_90C=soa, t_off_us=t_off * 1e6, t_peak_us=float(t[kp_] - T0) * 1e6,
+                drain_dvdt_max_V_per_us=float(np.max(dvdt[w])) * 1e-6,
                 share_before_A=[float(ids[n][pre][-1]) for n in range(3)], peak_id_A=[float(ids[n][w].max()) for n in range(3)],
                 e_fet_mJ=[x * 1e3 for x in e], peak_vds_V=float(vds[:, w].max()), peak_drain_node_V=float(r['v(dn)'][w].max()),
                 min_vbus_V=float(r['v(src)'][w].min()), peak_vprot_V=float(r['v(prot)'].max()), vprot0_V=vprot,
@@ -216,6 +238,114 @@ def main():
     (HERE / 'results' / 'sim4-turnoff.json').write_text(json.dumps(res, indent=1) + '\n')
 
 
+LOOPS_DESIGN = {  # H; electronics/sim/circuits/results/loop-inductance.json (loop_inductance.py)
+    'realistic low': 9.4e-9, 'realistic high': 22.7e-9, 'post.py bound': 36.0e-9}
+RG_DESIGN = (22.0, 47.0, 68.0, 82.0, 100.0, 120.0, 150.0)
+I_DESIGN = (20.0, 60.0, 177.0, 242.0, 340.0, 370.0)
+
+
+def _design_one(args):
+    i, l, case, rg = args
+    try:
+        r = run(i, l, case, 1.34, t_end=12e-6 if rg < 120 else 16e-6, rg=rg)
+    except Exception as e:  # noqa: BLE001  (recorded, not hidden)
+        return dict(i_load=i, loop_nH=l * 1e9, case=case, rg=rg, error=str(e)[:200])
+    r.pop('wave')
+    v = r['vprot0_V'] + 1.0
+    e = max(r['e_fet_mJ']); tw = max(r['t_off_us'], 0.05) * 1e-6
+    r['rise_busiest_K'] = e * 1e-3 / tw * hyg015.zth(tw)
+    r['avalanche_mJ_at_100V'] = 0.5 * l * i ** 2 * 100 / (100 - v) * 1e3 if r['peak_vds_V'] > 100 else 0.0
+    return r
+
+
+def design(only=None):
+    """Gate-resistor choice at the extracted loop inductance: R_HS_G1-3 over 22-150 ohm, loops from
+    loop_inductance.py, currents from the 20 A bench E-stop through the 177-242 A trip to a raised 340-370 A trip,
+    with the datasheet HYG015 model (matched and spread thresholds) and Infineon's IPT015N10N5 (shallower transfer
+    slope). Writes results/sim4-design.json. only: gate resistances to run, merged into the
+    existing results (the others are kept). Runs in three processes."""
+    import multiprocessing as mp
+    rgs = only or RG_DESIGN
+    jobs = [(i, l, c, rg) for rg in rgs for l in LOOPS_DESIGN.values() for i in I_DESIGN
+            for c in ('typical', 'spread')]
+    jobs += [(i, l, 'ipt015', rg) for rg in rgs for l in LOOPS_DESIGN.values() for i in (60.0, 177.0, 242.0, 370.0)]
+    with mp.get_context('spawn').Pool(3) as pool:
+        out = []
+        for r in pool.imap_unordered(_design_one, jobs):
+            out.append(r)
+            if 'error' in r:
+                print('no solution', r, flush=True); continue
+            print(f"R {r['rg']:5.0f} L {r['loop_nH']:5.1f} I {r['i_load']:5.0f} {r['case']:8s}: peak {r['peak_vds_V']:6.1f} V "
+                  f"(drain node {r['peak_drain_node_V']:6.1f}), E max {max(r['e_fet_mJ']):5.2f} mJ, off {r['t_off_us']:.2f} us, "
+                  f"SOA {r['soa_ratio_10us_90C']:.2f}, dV/dt {r['drain_dvdt_max_V_per_us']:.0f} V/us", flush=True)
+    path = HERE / 'results' / 'sim4-design.json'
+    if only and path.exists():
+        out += [r for r in json.loads(path.read_text()) if r['rg'] not in rgs]
+    out.sort(key=lambda r: (r['rg'], r['loop_nH'], r['i_load'], r['case']))
+    path.write_text(json.dumps(out, indent=1) + '\n')
+
+
+RG_CHOSEN = 120.0   # R_HS_G1-3 from design() (pdn/parts.csv, decision P56, 2026-12-08): the smallest value whose
+# 242 A peak at the realistic-high 22.7 nH loop, worst of the HYG015 and IPT015N10N5 models, stays 20 % under 100 V
+
+
+def iscp_trip(r_iscp):
+    """Short-trip range (A) for R_HS_ISCP with 1 % parts: TPS48111 eq. 11, I(ISCP) 13.7-17.6 uA [TPS4811]."""
+    rs = 0.2e-3
+    return (tps48111.I_ISCP[0] * (r_iscp * .99 + 464) / (rs * 1.01 * 1.012),
+            tps48111.I_ISCP[2] * (r_iscp * 1.01 + 464) / (rs * .99 * .988))
+
+
+def raised_trip():
+    """The peak with the chosen gate resistors if the short trip were raised to 340-370 A (owner's decision; R_HS_ISCP
+    is not changed here). The upper ends 432 A and 469 A are the highest trips of the 4.3 k and 4.7 k R_HS_ISCP
+    values that would centre the trip near 370 A or keep its lowest end above 340 A. Writes results/sim4-raised.json."""
+    import multiprocessing as mp
+    jobs = [(i, l, c, RG_CHOSEN) for l in LOOPS_DESIGN.values() for i in (340.0, 370.0, 432.0, 469.0)
+            for c in ('typical', 'spread', 'ipt015')]
+    with mp.get_context('spawn').Pool(3) as pool:
+        out = list(pool.imap_unordered(_design_one, jobs))
+    out.sort(key=lambda r: (r['loop_nH'], r['i_load'], r['case']))
+    for r in out:
+        if 'error' not in r:
+            print(f"L {r['loop_nH']:5.1f} I {r['i_load']:5.0f} {r['case']:8s}: peak {r['peak_vds_V']:6.1f} V, SOA "
+                  f"{r['soa_ratio_10us_90C']:.2f}, E max {max(r['e_fet_mJ']):5.2f} mJ, rise {r['rise_busiest_K']:.1f} K")
+    res = dict(rg=RG_CHOSEN, iscp={str(r): iscp_trip(r) for r in (2200, 3900, 4300, 4700)}, runs=out)
+    (HERE / 'results' / 'sim4-raised.json').write_text(json.dumps(res, indent=1) + '\n')
+
+
+def _bench_one(args):
+    l, lead, case = args
+    r = run(20.0, l, case, 1.34, t_end=16e-6, rg=RG_CHOSEN, bench=(3.0, lead))
+    w = r.pop('wave')
+    return dict(loop_nH=l * 1e9, lead_uH=lead * 1e6, case=case, rg=RG_CHOSEN, ring_MHz=r['ring_MHz'],
+                overshoot_V=r['peak_vds_V'] - r['vprot0_V'], peak_vds_V=r['peak_vds_V'], vprot0_V=r['vprot0_V'],
+                t_off_us=r['t_off_us'])
+
+
+def bench():
+    """The bench E-stop of BRINGUP-pdn.md step 7 with the fitted gate resistors: 20 A into a 3 ohm resistor on leads
+    of 1 uH (or through a 50 uH choke, which holds the current like the robot's rail), C_VBUS_BULK not fitted, at each
+    extracted loop. Writes results/sim4-bench.json."""
+    import multiprocessing as mp
+    jobs = [(l, lead, c) for l in LOOPS_DESIGN.values() for lead in (1e-6, 50e-6) for c in ('typical', 'spread')]
+    with mp.get_context('spawn').Pool(3) as pool:
+        out = sorted(pool.imap_unordered(_bench_one, jobs), key=lambda r: (r['loop_nH'], r['lead_uH'], r['case']))
+    for r in out:
+        print(f"L {r['loop_nH']:5.1f} lead {r['lead_uH']:4.0f} uH {r['case']:8s}: overshoot {r['overshoot_V']:5.2f} V, "
+              f"ring {r['ring_MHz']} MHz, off {r['t_off_us']:.2f} us", flush=True)
+    (HERE / 'results' / 'sim4-bench.json').write_text(json.dumps(out, indent=1) + '\n')
+
+
 if __name__ == '__main__':
     import sys
-    gate_resistor() if 'gate' in sys.argv[1:] else main()
+    if 'gate' in sys.argv[1:]:
+        gate_resistor()
+    elif 'design' in sys.argv[1:]:
+        design(tuple(float(a) for a in sys.argv[2:]) or None)
+    elif 'raised' in sys.argv[1:]:
+        raised_trip()
+    elif 'bench' in sys.argv[1:]:
+        bench()
+    else:
+        main()

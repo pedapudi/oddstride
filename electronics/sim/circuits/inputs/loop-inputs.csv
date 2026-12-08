@@ -1,0 +1,10 @@
+name,value,unit,source,kind,confidence
+Board,pdn.kicad_pcb,,"Ours: electronics/tools/out/pdn/pdn.kicad_pcb (routed core, this commit)",measured,high: geometry read from the file
+Stackup,"F.Cu-In1 0.19 mm, In1-In2 0.42, In2-In3 0.15, In3-In4 0.42, In4-B.Cu 0.19; 35 um copper",,"Ours: the board file stackup (the fabricator build is an estimate, D6)",our-estimate,medium
+Upper-bound width,3.0,mm,Ours: the post.py width that reproduces report-4.md's 25.8-27.1 nH brake loop,our-estimate,medium
+Forward widths,"C_PROT pour 10, shunt body 5.1, drain pour 6, TOLL 8, source pins 8, diode leads 4-6",mm,"Ours: pour and part widths at the pinned points (shunt body 10 x 5.1 mm, board footprint SHUNT_ASR5_KELVIN; TOLL source pins 8 mm)",our-estimate,low; varied x0.5 and x2
+Return width,10.0,mm,Ours: the ground plane along the hole edge,our-estimate,low; varied x0.5 and x2
+D2PAK internal,2.5-7.5,nH,"Vishay IRF540S/SiHF540S (D2PAK, TO-263) datasheet, S20-0683-Rev. E, 07-Sep-2020, document 91022, p.2, LS 7.5 nH, lead 6 mm from the package to the die; https://www.vishay.com/docs/91022/sihf540s.pdf; low end ours: two anode leads and bond wires, about 9 mm at 1.5-2 mm over In1, wire over a plane (mu0/2pi) ln(2h/r) each, in parallel",datasheet,low
+Strip over a plane,"L' = Z0(air)/c, Z0 from the microstrip closed form",,"D. M. Pozar, Microwave Engineering, 4th ed., Wiley 2012, section 3.8, eq. 3.197 (microstrip Z0), eq. 3.197",physics,high
+Partial inductance,Ruehli thin-bar self term; Neumann mutual,,"A. E. Ruehli, ""Inductance calculations in a complex integrated circuit environment"", IBM J. Res. Dev. 16(5), 470-481, 1972; C. R. Paul, Inductance: Loop and Partial, Wiley-IEEE Press 2010, ch. 5",physics,high
+Square-loop check,L = (2 mu0 a / pi)(ln(a/r) - 0.774),,"F. W. Grover, Inductance Calculations, Dover 2004 (1946), square of round wire, square of round wire",physics,high
