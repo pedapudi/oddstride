@@ -12,20 +12,24 @@ Proposals from the core audit (2026-12-07), each adopted only if verify.py, sim.
      window: R_PCH_SENSE_TOP 39 -> 47 ohm (Basic). The slower ramp needs a longer window: R_CW_DIS 100k -> 150k
      (Basic). The TPS2490 fault timer then only has to outlast a normal ramp: C_PCH_TIMER 10 uF X7R 1210 -> the
      board's 22 uF X5R 1206 (Basic).
-  3  Q_OV_14S and Q_OFF_SENSE (2N7002DW, both halves used independently) become two 2N7002 each (Basic).
-  4  R_CB_T2 8.87k 0.1 % -> 10k 0.1 % (the R_CB_B type), with a 100 ohm 1 % Basic R_CB_B2 under R_CB_B.
+  3  Q_OV_14S and Q_OFF_SENSE (2N7002DW, both halves used independently) become two 2N7002 each (Basic): dropped.
+     A legality search on the stripped board finds one SOT-23 site where Q_OV_14S stands and no second within 14 mm.
+  4  R_CB_T2 8.87k 0.1 % -> 10k 0.1 % (the R_CB_B type), with a 100 ohm 1 % Basic R_CB_B2 under R_CB_B: dropped.
+     verify.py and sim.py pass, but no 0603 site exists within 8 mm of R_CB_B without re-placing the brake sense block.
   5  R_CHOP_G, R_CHOP_G_A, R_CHOP_G_B (CRGP0603 10 ohm, 6.67 ohm together) -> one 1206 10 ohm 0.25 W (Basic). Three
      1206 parts do not fit between U_CHOP_DRV and Q_CHOP; one does, and the parallel pair is no longer needed: it cut
      overlap loss at the 25.8-34.3 kHz brake rates of PI/SI round 4, and with 10 ohm the hottest case is 6.1 W at
      today's rates and 11.7 W at 25.8 kHz against the 12.5 W budget, with a lower drain peak (slower edges).
-  6  R_CHOP_HYS 6.2M -> 4.7M + 1.5M (R_CHOP_HYS2) in series, both Preferred.
+  6  R_CHOP_HYS 6.2M -> 4.7M + 1.5M (R_CHOP_HYS2) in series, both Preferred: dropped for the same reason as 4
+     (no 0603 site within 10 mm of R_CHOP_HYS).
   7  C_CB 820 pF C0G 2 % -> 1 nF X7R (Basic): dropped. The filter sets how far the rail overshoots the fixed brake
      level; with 25 A returned and nominal parts the rail peak was 59.955 V against the motors' 60 V trip. The X7R
      nominal adds 23 mV, and its +10 % / +15 % high side alone takes the peak to 60.006 V (sim.py brake model).
-     CHANGES[7] is kept for the record.
+     CHANGES[3], [4], [6] and [7] are kept for the record.
 
 usage (from electronics/): tools/.venv/bin/python layout/pdn/simplify.py [--sources] [--adopt]
   --sources  rewrite pdn/parts.csv and pdn/netlist.csv from pdn/superseded/before-simplify/
+  --strip [REF:x:y:rot ...]  save the stripped board (with trial placements) for a placement search
   (none)     build the board in tools/out/pdn/simplify-work/ and run DRC with schematic parity
   --adopt    copy the work board, sheets and nets into tools/out/pdn/ (needs DRC 0/0/0)
 """
