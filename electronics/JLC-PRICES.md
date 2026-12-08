@@ -71,6 +71,27 @@ Two assembled boards is JLC's minimum, so these are the prices for an order of 1
 
 The breakout was not quoted: its fabrication export reports a stale contract and needs `gen.py` rerun.
 
+## PCBWay comparison (read 2026-12-07)
+
+PCBWay's online quote forms (pcbway.com, owner's account logged in), read without files, so no design review and "final price is subject to our review". Same order shape as above: 5 boards made, 2 assembled, 6 layers, 1.6 mm, green, ENIG, 5–6 day build. PCBWay sets S1000H TG150 laminate on 6 layers. Its inner copper starts at 1 oz (no 0.5 oz option).
+
+| Board, stack | PCBWay bare boards, tented vias | PCBWay, all vias resin-filled and capped | JLC bare boards (filled vias free on 6 layers) |
+|---|---|---|---|
+| Core, 130 × 116, 2/1 oz, 8/8 mil | 216.80 | **299.03** | 116.36 ENIG (99.42 OSP, quoted with files) |
+| Core, 2/1 oz, 6/6 mil | — | 622.26 (11–12 day build) | — |
+| PDN2, 100 × 64, 1/1 oz, 6/6 mil | 190.28 | **273.44** | 49.30 (1/0.5 oz, quoted with files) |
+
+The core has 510 vias inside SMD pads and PDN2 102, so the filled-via column is the comparable one. At 2 oz outer PCBWay asks for at least 6.5/6.5 mil track and gap on sample orders and charges 8/8 mil or coarser at the 299.03 rate; the core's clearance rule is 0.16 mm (6.3 mil) and its actual outer-layer gaps were not measured, so the core price is 299.03 if every outer gap is 8 mil or more, otherwise 622.26.
+
+**Assembly** (PCBWay turnkey, top side, 2 boards): 98.39 for either board. The core was entered as 86 unique parts, 229 SMD, 11 through-hole; PDN2 as 51 unique, 86 SMD, 3 QFN. The figure did not move with the counts, so it is PCBWay's minimum at this quantity. PCBWay charges no fee per part type, but parts are priced only after a BOM review and are not in this figure. Assembly shipping (28.95) showed an equal promotional discount; board shipping by DHL is 26.55.
+
+| Board | PCBWay boards + assembly, parts excluded | JLC boards + setup, stencil, Extended fees, joints, parts excluded |
+|---|---|---|
+| Core | 299.03 + 98.39 = **397.42** | 99.42 + 25.75 + 8.27 + 132.33 + 9.81 = **275.58** |
+| PDN2 | 273.44 + 98.39 = **371.83** | 49.30 + 8.24 + 1.55 + 71.07 + 6.16 = **136.32** (before the 2026-12-07 circuit cuts, 24 Extended types; about 124 at 20) |
+
+PCBWay saves the Extended-type fee (132 on the core, about 59 on PDN2) but its 6-layer boards cost 180–225 more per design, so JLC is cheaper by about 120 (core) and 235–250 (PDN2) before parts. Parts would widen the gap: JLC's Basic and Preferred parts come from its own stock, while PCBWay buys from distributors.
+
 ## Not checked here
 
 - Colours other than green, other thicknesses, impedance control, and faster builds (2–3 days cost $66 more on a 4-layer board).
