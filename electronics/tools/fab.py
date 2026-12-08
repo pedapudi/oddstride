@@ -75,7 +75,7 @@ def summary(c,checks,folder,assembly):
         cv.setFont('Helvetica',size);cv.drawString(40,y,t);y-=19
     line(c.name+' board summary',18);y-=8
     line(f"Board: {c.config['size_mm'][0]} x {c.config['size_mm'][1]} mm, six layers, ENIG")
-    line('Stackup request: JLC06161H-7628; 2 oz outer / 1 oz inner; 1.6 mm')
+    line('Stackup request: '+stack_label(*copper_oz(c.config)))
     line('Adjusted dielectric dimensions require fabricator confirmation before ordering.')
     line(f"Contract: {len(c.parts)} parts, {len(c.nets)} nets; fitted {assembly['parts_fitted']} parts")
     line(f"DRC: {checks['drc_errors']} errors, {checks['drc_warnings']} warnings; unconnected {checks['unconnected']}")

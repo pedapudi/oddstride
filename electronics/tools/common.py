@@ -24,6 +24,47 @@ HEADERS = {
  'subsystems': 'subsystem,title,edge,neighbors,notes',
  'netclasses': 'class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,impedance_ohm,notes'}
 
+# Six-layer stack, JLC06161H-7628 topology, 1.6 mm finished. Copper weight is set per board by
+# "copper_oz": [outer, inner] in the board's layout.json; the default 2/1 oz is the core's (D79, 60 A).
+# DIELECTRIC_2_1 is the dielectric that makes 1.6 mm with 2/1 oz copper. Thinner copper keeps the
+# 1.6 mm finish by scaling every dielectric layer in proportion. That is an estimate: the fabricator's
+# build sets the real values (D6).
+OZ_MM = .035
+DIELECTRIC_2_1 = (.180, .400, .140, .400, .180)
+MASK_MM, FINISHED_MM = .01, 1.6
+
+def copper_oz(config):
+    outer, inner = config.get('copper_oz', (2, 1))
+    return float(outer), float(inner)
+
+def stack(outer_oz, inner_oz):
+    """Copper and dielectric thicknesses in mm, top to bottom."""
+    copper = [outer_oz*OZ_MM] + [inner_oz*OZ_MM]*4 + [outer_oz*OZ_MM]
+    k = (FINISHED_MM - 2*MASK_MM - sum(copper))/sum(DIELECTRIC_2_1)
+    return [round(t, 4) for t in copper], [round(d*k, 4) for d in DIELECTRIC_2_1]
+
+def stack_label(outer_oz, inner_oz):
+    return f'JLC06161H-7628; {outer_oz:g} oz outer / {inner_oz:g} oz inner; 1.6 mm; verify dielectric build with fabricator'
+
+def stackup_sexp(outer_oz, inner_oz):
+    copper, die = stack(outer_oz, inner_oz)
+    s = '(stackup (layer "F.SilkS" (type "Top Silk Screen")) (layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))'
+    for i, l in enumerate(LAYER_NAMES):
+        s += f'(layer {q(l)} (type "copper") (thickness {copper[i]}))'
+        if i < 5: s += (f'(layer "dielectric {i+1}" (type "{"core" if i in (1,3) else "prepreg"}") (thickness {die[i]}) '
+                        f'(material "{"FR4" if i in (1,3) else "7628"}") (epsilon_r 4.4) (loss_tangent 0.02))')
+    return s + '(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01)) (layer "B.SilkS" (type "Bottom Silk Screen")) (copper_finish "ENIG") (dielectric_constraints no))'
+
+def restack(path, outer_oz, inner_oz):
+    """Replace the stackup block and the Stackup property of a saved .kicad_pcb in place."""
+    text = Path(path).read_text(); i = text.index('(stackup'); depth = 0
+    for j in range(i, len(text)):
+        depth += {'(': 1, ')': -1}.get(text[j], 0)
+        if depth == 0: break
+    text = text[:i] + stackup_sexp(outer_oz, inner_oz) + text[j+1:]
+    text = re.sub(r'\(property "Stackup" "[^"]*"\)', f'(property "Stackup" {q(stack_label(outer_oz, inner_oz))})', text)
+    Path(path).write_text(text)
+
 def output(path):
     p = Path(path).resolve()
     if not p.is_relative_to(ROOT) or any(x in ('.git','.agents','.codex','.aws') for x in p.relative_to(ROOT).parts):

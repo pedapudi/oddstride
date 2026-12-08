@@ -561,7 +561,9 @@ _bad=sorted({(net,P[r]['footprint'].split(':')[1]) for r,d in ref_pads.items() f
 flag(f'LAY-2: no net class asks for more spacing than its parts have {_bad[:3]}',not _bad)
 PADW={'VBAT_AUX': 1.75, '+12V_SUP': 0.24, '+12V_LOGIC': 0.24, '+12V_EXT': 0.3, G: 0.24}
 _bad=sorted(n for n,w_ in PADW.items() if float(_cls(n)['track_mm'])>w_+1e-9); flag(f'LAY-2: no power net class asks for a track wider than its narrowest pad {_bad[:3]}',not _bad)
-_ipc=lambda a:((a/(.048*20**.44))**(1/.725))/(2*1.378)*.0254
+import json as _js
+_OZ=_js.load(open(f'{HERE}/../tools/out/pdn2/layout.json')).get('copper_oz',[2,1])[0]   # outer copper, oz (D6)
+_ipc=lambda a:((a/(.048*20**.44))**(1/.725))/(_OZ*1.378)*.0254
 for _c in _NC:
     if _c['method'] in('pour','plane') and 'needs about' in _c['notes']: ck(f"LAY-2: {_c['class']} copper width in its note against its current (mm)",float(re.search(r'needs about ([\d.]+) mm|total ([\d.]+)',_c['notes'])[1]),_ipc(float(_c['current_a']))-.1)
 _bad=[]

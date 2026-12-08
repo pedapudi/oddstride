@@ -8,7 +8,8 @@ pushes the worst-case current from source to loads, and reads off voltage drop, 
 copper and the current in EACH via. Vias that share a current are never assumed to share it evenly.
 
 Assumptions (change them here, nowhere else):
-  copper 70 um outside, 35 um inside (2 oz / 1 oz); resistivity 2.0e-8 ohm m, copper at about 60 C
+  copper thickness and layer depths read from the board file's stackup (D6: 1 oz outside, 0.5 oz inside since 2026-12-07);
+  resistivity 2.0e-8 ohm m, copper at about 60 C
   via wall 20 um. Steady rating: 1.0 A per 0.3 mm hole (larger holes in proportion to barrel area). IPC-2152 puts an
   outer-layer 0.3 mm via with about 18 um plating near 1.5 A for a 10 C rise; 1.0 A is two thirds of that, which also
   covers a via plated thinner than its neighbours. Moderate confidence: board stack, neighbours and airflow move the
@@ -34,8 +35,8 @@ except ImportError: shapely = None   # only the solver needs it; preflight() run
 
 LAYERS = [pcb.F_Cu, pcb.In1_Cu, pcb.In2_Cu, pcb.In3_Cu, pcb.In4_Cu, pcb.B_Cu]
 NAMES = ['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu']
-THICK = [.07, .035, .035, .035, .035, .07]
-DEPTH = [0, .25, .685, .86, 1.295, 1.51]
+THICK = [.07, .035, .035, .035, .035, .07]   # replaced by the board's stackup in main()
+DEPTH = [0, .25, .685, .86, 1.295, 1.51]     # top of each copper layer, mm from the top face
 RHO = 2.0e-5; KCU = .385; PLATE = .020; VIA_J = 1.0/(math.pi*.3*.020); VIA_UNEVEN = 1.0; VIA_FAULT = 2.9/1.0   # fault rating over steady
 H_PLANE = .3e-3/.21; H_AIR = 10e-6*2
 DROP_MAX = {'default': .05}; RISE_MAX = 20.0
@@ -318,6 +319,10 @@ def main():
         print(f'{len(pre)} terminal mismatches; 0 of {len(CASES)} copper cases solved')
         return 1
     b = pcb.LoadBoard(a.pcb); bad = 0; out = []
+    global THICK, DEPTH
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools')); from post import stackup
+    st = stackup(a.pcb); THICK = [float(t) for t in st['t_mm']]; DEPTH = [float(z) for z in st['ztop']]
+    print('copper um', [round(t*1e3, 1) for t in THICK], 'layer depth mm', [round(z, 3) for z in DEPTH])
     if a.drop_vias:
         vs = [t for t in b.GetTracks() if t.Type() == pcb.PCB_VIA_T and t.GetNetname() == a.drop_vias[0]]; vs.sort(key=lambda t: (t.GetPosition().x, t.GetPosition().y))
         for t in vs[int(a.drop_vias[1]):]: b.RemoveNative(t)

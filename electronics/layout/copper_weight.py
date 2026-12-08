@@ -5,6 +5,8 @@ usage (from electronics/tools):
   ../layout/copper_weight.py spec pdn2|logic           write layout/<board>/post-spec.json from the design sources
   ../layout/copper_weight.py run pdn2|logic TAG [--pcb FILE]
       solve the board (or a copy) and write layout/<board>/copper/TAG-post.json and TAG-mounted.json
+  ../layout/copper_weight.py restack FILE OUTER_OZ INNER_OZ
+      rewrite a .kicad_pcb stackup (common.stack: dielectric scaled to keep 1.6 mm)
 
 Loads. PDN2: the buck at its 12.5 A rating, split as pdn2/verify.py does (logic outlet 7.69 A, 12V EXT
 55 W / 11.53 V = 4.77 A). D3 margins give the copper-check currents: +20 % on the modelled logic peak,
@@ -156,7 +158,29 @@ def spec_logic():
                 pairs=old['pairs'])
 
 
-def mounted_pdn2(board, spec, copper):
+def over_screen_vias(board, spec, dc, temperature_at):
+    """Vias over the spec's per-via current screen, judged by temperature: the board temperature at the via
+    (mounted model) plus the barrel's own rise. A barrel of length L between plane landings, carrying I with
+    uniform heating, peaks at its middle by I^2 rho L^2 / (8 k A^2), A = pi d t (plating); L is taken as the
+    full board thickness, an upper bound."""
+    rho = 1.72e-8 * (1 + .0039 * (spec['temperature_c'] - 20))
+    t = spec['plating_um'] * 1e-6; L = board.st['thickness_mm'] * 1e-3
+    rows = []
+    for n in dc:
+        for v in n['vias']['over_limit']:
+            m = re.fullmatch(r'via@([-\d.]+),([-\d.]+)', v['label'])
+            if not m:
+                continue
+            x, y = float(m[1]), float(m[2])
+            d = min(b['d_mm'] for b in board.barrels if abs(b['x'] - x) < .01 and abs(b['y'] - y) < .01) * 1e-3
+            a = math.pi * d * t
+            rows.append(dict(net=n['net'], x_mm=x, y_mm=y, amps=v['amps'], screen_a=v['limit_a'],
+                             barrel_rise_k=round(v['amps']**2 * rho * L * L / (8 * 385 * a * a), 3),
+                             board_c=round(temperature_at(x, y), 1)))
+    return rows
+
+
+def mounted_pdn2(board, spec, copper, dc):
     sys.path[:0] = [str(E / 'layout/pdn2'), str(E / 'pdn2')]
     from d84_thermal import PlateModel
     from replace_150w import CONTACTS
@@ -201,13 +225,19 @@ def mounted_pdn2(board, spec, copper):
     margin_amps = next(p['amps'] for n in spec['dc'] if n['net'] == 'BUCK_RAW' for p in n['paths'])
     rated_copper = copper * (12.5 / margin_amps)**2
     copper_rise, _ = coupled(model.source({}, copper))
+    margin_rise, _ = coupled(model.source(margin, copper))
+
+    def at(x, y):
+        i = model.idx[model.cell_at(x, y)]
+        return 40 + float(margin_rise[i::model.n].max())
     return dict(copper_only_peak_rise_k=float(copper_rise.max()),
+                over_screen_vias_margin_40c=over_screen_vias(board, spec, dc, at),
                 margin_load=summarize(40, margin, copper),
                 rated_load=summarize(40, rated, rated_copper),
                 rated_at_bay_ceiling=summarize(50.3, rated, rated_copper))
 
 
-def mounted_logic(board, spec, copper):
+def mounted_logic(board, spec, copper, dc):
     sys.path[:0] = [str(E / 'layout/logic')]
     import post
     import land_thermal as land
@@ -260,7 +290,12 @@ def mounted_logic(board, spec, copper):
     rows = sorted((dict(ref=r, temperature_c=ambient + sites[r] + add, limit_c=lim)
                    for r, (lim, add, _) in ratings.items() if r in sites),
                   key=lambda x: x['limit_c'] - x['temperature_c'])
+    x0, y0 = board.xy_of(0, 0, .5)
+
+    def at(x, y):
+        return ambient + float(rise[math.floor((y - y0) / .5 + .5), math.floor((x - x0) / .5 + .5)])
     return dict(ambient_c=ambient, heat_w=total, land_area_mm2=area * 1e6,
+                over_screen_vias=over_screen_vias(board, spec, dc, at),
                 copper_only_peak_rise_k=float(np.nanmax(copper_rise)), peak_rise_k=float(np.nanmax(rise)),
                 peak_c=ambient + float(np.nanmax(rise)), plate_c=ambient + plate_rise, rated_sites=rows)
 
@@ -283,7 +318,8 @@ def run(board_name, tag, pcb_file=None):
     status = post.main()
     board = captured['board']
     try:
-        mounted = (mounted_pdn2 if board_name == 'pdn2' else mounted_logic)(board, captured['spec'], captured['copper'])
+        dc = json.loads(out.read_text())['dc']
+        mounted = (mounted_pdn2 if board_name == 'pdn2' else mounted_logic)(board, captured['spec'], captured['copper'], dc)
     finally:
         os.chdir(TOOLS)
     mounted.update(board_sha256=post.hashfile(board.path), copper_um=(board.st['t_mm'] * 1e3).round(2).tolist(),
@@ -300,6 +336,9 @@ def main():
     elif cmd == 'run':
         pcb_file = Path(args[args.index('--pcb') + 1]).resolve() if '--pcb' in args else None
         return run(args[0], args[1], pcb_file)
+    elif cmd == 'restack':
+        from common import restack
+        restack(args[0], float(args[1]), float(args[2]))
     else:
         raise SystemExit(__doc__)
     return 0
