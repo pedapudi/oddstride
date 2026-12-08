@@ -1,0 +1,52 @@
+{
+ "V_SNS_SCP_mV": {
+  "R_ISCP 2.1k": {
+   "model": 39.9984,
+   "sheet": "35 / 40 / 45 (6.5)"
+  },
+  "R_ISCP 750": {
+   "model": 18.9384,
+   "sheet": "19 typ (6.5)"
+  }
+ },
+ "V_SNS_WRN_mV": {
+  "R_IWRN 39.7k": {
+   "model": 29.974811083123424,
+   "sheet": "29.2 / 30.6 / 31.5 (6.5)"
+  },
+  "R_IWRN 120k": {
+   "model": 9.916666666666668,
+   "sheet": "8 / 10 / 12 (6.5)"
+  }
+ },
+ "PD_47nF_12V_to_1V_ns": {
+  "typ": 141.70000000001065,
+  "max": 184.7000000000139
+ },
+ "internal_delay_us": {
+  "typ": 1.0182999999999893,
+  "max": 1.4152999999999862,
+  "note": "tSC (6.6) minus the simulated 47 nF discharge"
+ },
+ "tOC_22nF_us": {
+  "model_typ": 346.9600000000013,
+  "model_range": [
+   293.96000000000004,
+   421.960000000003
+  ],
+  "sheet": "370 typ (6.6)"
+ },
+ "board": {
+  "trip_A": [
+   182.48399999999998,
+   207.792,
+   234.432
+  ],
+  "trip_A_with_1pct_resistors": [
+   177.06042343364768,
+   241.655420602789
+  ],
+  "warn_A": 126.59574468085107,
+  "note": "R_SHUNT 0.2 mohm, R_HS_ISCP 2.2 k, R_HS_IWRN 47 k, R_HS_SET 100 ohm (electronics/pdn/netlist.csv)"
+ }
+}
