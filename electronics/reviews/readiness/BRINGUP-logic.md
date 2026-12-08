@@ -66,7 +66,7 @@ Raise the supply limit to 1 A. Load each bank with 1–2 A (a resistor or electr
 
 1. Fit a XIAO ESP32 in U_XIAO_SUP_5, component side up, USB end to the south (toward J_USBC_SUP). Fit the strap.
 2. Power up. XIAO_SUP_VBUS_5V_IN (D_XIAO_SUP_VBUS pad 1) should read about 4.7–4.9 V: 5.09 V minus the Schottky drop.
-3. **Flash.** Use a C-to-C cable from the PC or Pi straight into the module's own USB-C. J_USBC_SUP cannot take a standard cable (finding S1).
+3. **Flash.** Use a C-to-C cable into the module's own USB-C, from the PC, or from camera port USB 1 or USB 2 so that the Pi reaches the module through hub 2. J_USBC_SUP cannot take a standard cable (finding S1). D_XIAO_SUP_VBUS keeps the port's VBUS out of the board's 5 V.
 4. **I2C scan** on D4/D5: expect 0x22. Write the TCA9534 registers and check each line:
    - P0–P3 driven low: XIAOn_NRST_PAD at the R_REC_NRST_n pad reads 0 V.
    - P4 driven low: SUP_REC_BOOT reads 3.3 V. With no limb modules fitted, each XIAOn_BOOT0_PAD (R_REC_BOOT_n far end) reads 3.0 V: 1 k into the 10 k pull-down. With limb modules fitted it reads about 2.97 V (1 k into 10 k in parallel with the module's 100 k).
@@ -82,7 +82,7 @@ Raise the supply limit to 1 A. Load each bank with 1–2 A (a resistor or electr
    - USB_HOST_VBUS_RAW at C_SBCHDR_OUT: 5.15 V once the Pi presents Rd. It is 0 V with no device attached; U_USBC_UP_CC holds the socket cold.
    - USB_NO_VBUS: goes to 0 V.
    - USB_HUB_TREE_RST_N: goes high. **If it stays low or floats, check finding V1 (no confirmed pull-up on CH334 pin 9).**
-3. On the Pi, `lsusb` should show two cascaded CH334 hubs (WCH, vendor 1a86). Port 2 of hub 2 is the supervisor and appears only while J_USBC_SUP is looped (S1).
+3. On the Pi, `lsusb` should show two cascaded CH334 hubs (WCH, vendor 1a86). J_USBC_SUP cannot be looped (S1), so hub 2 port 2 stays empty; the supervisor appears behind USB 1 or USB 2 when its module is cabled there.
 4. Check the hub crystals with a scope through a 10× probe on HUB1_XO and HUB2_XO: 12 MHz. Measuring the crystal capacitance is not possible, so enumeration is the test.
 
 ## Stage 6: the camera ports

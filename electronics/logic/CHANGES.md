@@ -1,5 +1,19 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · J_USBC_SUP cannot mate: supervisor flashed through USB 1 or USB 2 (readiness S1)
+
+No board change. A plug cannot reach J_USBC_SUP:
+- it is a top-mount receptacle mid-board with no cutout, so the plug overmould reaches below the board surface;
+- LED_CANFD1_ACT, R_SUP_CANFD_TXD_PU and U_SUP_CANFD_PHY sit 1.7-3.7 mm in front of its mouth.
+
+A fix needs a board cutout and moved parts, which is not a small late change.
+
+Workaround, now in `placement_notes.md` and BRINGUP-logic.md:
+- Use a C-to-C cable from camera port USB 1 or USB 2 (hub 2) into the module's own USB-C.
+- The port's VBUS then also reaches the module's VBUS pin, which the board feeds through D_XIAO_SUP_VBUS. That diode's cathode is on the module side, so neither supply back-feeds the other.
+
+J_USBC_SUP, Q_SUP_USB_DM/DP and the hub 2 port 2 route stay fitted and unused. Removing them is the owner's choice.
+
 ## 2026-12-08 · Plug relief notches at the three west USB-C receptacles (readiness S2)
 
 J_USBC_UPSTREAM_DATA, J_USBC_DATA_15W_2 and J_USBC_DATA_15W_1 had a 1.41 mm board lip in front of their mouths, not 0.95 mm as reported. The 0.95 mm is the gap from the receptacle face to the board edge, but HRO's recommended layout (TYPE-C-31-M-12, LCSC C165948) puts the PCB edge 5.79 mm from the 0.60 mm locating holes. That leaves the face 0.46 mm past the edge, so the lower half of the plug overmould, which reaches below the board surface on a top-mount receptacle, has no board in front of it.
