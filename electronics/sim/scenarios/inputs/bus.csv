@@ -1,0 +1,37 @@
+name,value,unit,source,kind,confidence
+pack.ocv_m18pair,30-42,V,"[AMPACE-JP40] 4.2 V charge limit x 5 series per pack x 2 packs (cell count: ours, electronics/BATTERIES.md:13); 30 V low end is the 10S cutoff region (ours, electronics/pdn/verify.py:97-99)",datasheet (cell) + our-estimate (pack),full voltage likely; empty end set by our cutoff
+pack.ocv_14s,58.8,V,"14 x 4.2 V ([AMPACE-JP40]-class Li-ion charge limit); 14S support: ours, electronics/pdn/verify.py:82 (D34)",physics,exact for a full 14S Li-ion pack
+pack.R_int,0.015-0.060,ohm,"not published ([MIL-M18]; ours, electronics/BATTERIES.md:35). Lower end 15 mohm: 10S2P JP40 cells at 4 mohm AC each ([AMPACE-JP40]) before contacts. Upper 60 mohm: FORGE 12.0 at 17.4 V under 40 A ([VT-BLOG]) from an unknown start",our-estimate,low; bench test 5/6 of BATTERIES.md settles it
+pack.L_loop,0.5e-6-2e-6,H,ours: electronics/pdn/placement_notes.md battery rule (2 uH or less) taken as the upper end,our-limit,the rule is ours; the real loop is not measured
+id.R_on,0.5e-3-0.85e-3,ohm,"[HY-HYG015] p1 RDS(on) 1.5 mohm max at 25 C; x1.7 hot from its figure 7 as read in ours, electronics/layout/pdn/overload_transient.py:41-56",datasheet,good
+id.reverse,blocks,-,"[TI-LM5050] section 8.3 reverse-current turn-off; OFF pin grounded (ours, electronics/pdn/CHANGES.md:330)",datasheet,good
+id.reenhance_s,0.005-0.020,s,"[TI-LM5050] PSpice model run with 3 HYG015 gave 5.67 ms (SIMULATION-PLAN.md probe 2, another agent); 20 ms is that run scaled to the minimum gate current and maximum Qg ([HY-HYG015] p2)",vendor-model,moderate
+id.body_drop,0.8,V,[HY-HYG015] p2 VSD body-diode forward voltage at 30-100 A,datasheet,moderate
+hs.R_path,0.7e-3-1.1e-3,ohm,"R_SHUNT 0.2 mohm (ours, electronics/pdn/parts.csv) + 3 x [HY-HYG015] 1.5 mohm in parallel, cold to hot",datasheet,good
+hs.I_oc,112-142,A,"[TI-TPS4811] 25 mV +-2 mV overload threshold with R_HS_SET/R_HS_IWRN; ours, electronics/pdn/verify.py:178",datasheet,good
+hs.I_sc,177-242,A,"[TI-TPS4811] equation 11 with R_HS_ISCP; ours, electronics/pdn/verify.py:175",datasheet,good
+hs.I_tmr,73-91,uA,[TI-TPS4811] electrical characteristics I(TMR_SRC_CB),datasheet,good
+hs.V_tmr_oc,1.112-1.30,V,[TI-TPS4811] electrical characteristics V(TMR_OC),datasheet,good
+hs.C_tmr,188e-6 x 0.62-1.27,F,"4 x 47 uF X7R (ours, electronics/pdn/parts.csv:29) with tolerance, temperature, bias and ageing factors (ours, electronics/pdn/pisi_ratings.py:20)",datasheet + our-estimate (bias),moderate
+hs.R_tmr,39e3 +-2.1 % (|| 200 kohm hot leakage),ohm,"R_HS_TMR 39 k (ours, electronics/pdn/parts.csv:151); tolerance and hot leakage (ours, electronics/pdn/pisi_ratings.py:21-22)",datasheet + our-estimate,good
+hs.tmr_reset,instant to R_tmr only,-,[TI-TPS4811] section 8.3.3.1: below t_OC an internal pulldown of unpublished strength discharges the timer; the bounds (instant reset; the 39 k bleeder alone) are physics,datasheet + physics bound,bound is exact; truth unknown
+bus.C_board,1084e-6 x 0.8-1.2,F,"ours: electronics/pdn/distributed_ripple.py:26-37 BOARD_NOMINAL (core 116 uF + brake 10 x 22 uF + two breakouts 374 uF each), MIN_C/MAX_C",datasheet,good
+bus.C_prot,550e-6 x 0.8-1.2,F,ours: electronics/pdn/parts.csv:16-17 C_PROT_BULK 220 uF + C_PROT_DAMP 330 uF,datasheet,good
+bus.C_pdn2,253e-6-306e-6,F,ours: PDN2 fitted input capacitance (electronics/POWER-SEQUENCE.md interface),datasheet,good
+bus.C_motor_total,0-4e-3,F,"not published (ours: electronics/ACTUATORS.md:179-203, section 7); 4 mF is our precharge design bound",our-estimate,unknown; bench LCR test
+bus.R_bleed,3.4e3,ohm,ours: electronics/pdn/parts.csv:96 R_BLEED_1 || R_BLEED_2 6.8 k,datasheet,good
+brake.k_track,1.0117-1.0276,x VBAT_RAW,"[TI-LM2903B] offset with R_CR_T/R_CR_T2/R_CR_B; ours, electronics/pdn/verify.py:342-352",datasheet,good
+brake.V_fixed,59.16-59.92,V,"[ADI-ADR02] table 3 (0.1 % initial + drift) with 0.1 % R_CB_* resistors; ours, electronics/pdn/verify.py:345-358",datasheet,good
+brake.hys,0.26,V,ours: electronics/pdn/verify.py:353 (R_CHOP_HYS),datasheet,good
+brake.R_dump,2.2,ohm,"ours: electronics/pdn/parts.csv:120 J_BRAKE_DUMP, owner-fitted resistor of 2.2 ohm or more",our-limit,the 2.2 ohm is the board's minimum; a larger resistor brakes less
+brake.R_path,0.011,ohm,ours: electronics/pdn/distributed_brake.py (choke DCR 4 mohm + fuse 4 mohm) + [HY-HYG015] 1.5 mohm x1.7 hot,datasheet,moderate
+brake.fuse,30,A,ours: electronics/pdn/parts.csv:218 F_BRAKE 30 A 58 V ATO,datasheet,good
+pdn2.P,150,W,brief: PDN2 as a 150 W constant-power load (its 12.5 A x 12 V rating at about 0.85 efficiency is 176 W),our-estimate,the computers' real draw is unmeasured; 15 W is used as the light end for overvoltage
+pdn2.uvlo,24.38-27.75 (nominal 25.91) falling; 27.16 rising,V,"ours: electronics/pdn2/CHANGES.md:169 (27.16 V on, 25.91 V off nominal; 24.38-27.75 V falling over the corners)",datasheet,good
+motor.trip_V,60.0,V,"[M06] p22, [M03] p23, [M04] p24 overvoltage fault at 60 V; [FW] p9, p11, p13-14 trip at once (ours: electronics/ACTUATORS.md:153-157)",datasheet,tolerance not published (verify.py: a 1 % high reading trips at 59.4 V)
+motor.uv_V,12,V,[M06] p22 undervoltage fault at 12 V (ours: electronics/ACTUATORS.md:154),datasheet,good
+motor.standby,0.018,A per RS06,[S] maximum standby current printed in mA (ours: electronics/ACTUATORS.md:40),datasheet,good
+seq.pch_I,0.915-1.301,A,"[TI-TPS4811]-driven precharge regulation; ours, electronics/pdn/verify.py precharge section",datasheet,good
+seq.pch_ready,0.939 x 1.006 of VBAT + 9 mV offset,-,ours: electronics/pdn/sim.py:147-173 ready comparator ratio,datasheet,good
+seq.pch_delay,0.0164,s,ours: electronics/pdn/soft_power_round2.py:17 START_DELAY_S (246 nC at 15 uA),datasheet,good
+seq.arm_window,0.858-1.906,s,ours: electronics/pdn/sim.py:147 arm window,datasheet,good

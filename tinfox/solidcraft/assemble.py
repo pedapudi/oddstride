@@ -9,6 +9,7 @@
   ./assemble.py all
   ./assemble.py --frame=A all   the same robot on the frame A body (frames/A.json) -> build/asm_A/
   ./assemble.py --frame=B all   superseded frame B body -> build/asm/
+  TINFOX_URDF_CHORD=0.6 ./assemble.py export   mesh chord (mm) for the exported STLs; chassis E needs 0.6 to stay under MuJoCo's 200000-face limit
   TINFOX_ASM_TAG=x ./assemble.py ...   write to build/asm_D_x/ (private output)
   ./assemble.py --lite all      same without bearings, spacers and sleeves -> build/asm_lite_D/
                                 (their line-to-line fits read as contact in mesh-based motion checks)
@@ -380,7 +381,7 @@ def export_sim():
     (ex / "urdf").mkdir(parents=True, exist_ok=True)
     (ex / "mjcf").mkdir(parents=True, exist_ok=True)
     for src, cmd, params in (
-        ("tinfox_sim", "file.export_urdf", {"path": str(ex / "urdf" / "tinfox.urdf"), "mimic": True, "chord": 0.3}),
+        ("tinfox_sim", "file.export_urdf", {"path": str(ex / "urdf" / "tinfox.urdf"), "mimic": True, "chord": float(os.environ.get("TINFOX_URDF_CHORD", "0.3"))}),
         ("tinfox", "file.export_mjcf", {"path": str(ex / "mjcf" / "tinfox.xml")})):
         t = time.time()
         r = subprocess.run([SC, "exec", "--in", str(ASM / f"{src}.sc"), cmd, json.dumps(params)],

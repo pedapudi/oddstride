@@ -1,0 +1,223 @@
+{
+ "inputs": {
+  "board": "/home/sunil/git/oddstride/electronics/tools/out/pdn/pdn.kicad_pcb",
+  "board_sha256": "5372b92ca5149fe3a260023d1c2fef948fe2c571c5d29a9b1b17e12ae8aa3d58",
+  "ipt025_datasheet": "/home/sunil/git/oddstride/electronics/tools/out/pdn/.work/pisi-round3/ipt025-datasheet.pdf",
+  "ipt025_datasheet_sha256": "fadbb40c35ef3d4c85856a7e8f7720531f9e2fae5f104bc970cab7b80a1496a5"
+ },
+ "validation": {
+  "minimal footprint": {
+   "datasheet_K_W": 62.0,
+   "copper_mm2": 75.3,
+   "drain_pad_mm2": 75.3,
+   "solver_h10_K_W": 178.7,
+   "solver_h10_error_pct": 188.2,
+   "closed_form_h": {
+    "1 W": {
+     "h_conv": 6.95,
+     "h_rad": 5.76,
+     "mean_surface_rise_K": 24.0,
+     "rthja_K_W": 157.2,
+     "error_pct": 153.6
+    },
+    "1.5 W": {
+     "h_conv": 7.5,
+     "h_rad": 6.05,
+     "mean_surface_rise_K": 33.8,
+     "rthja_K_W": 151.9,
+     "error_pct": 144.9
+    },
+    "2 W": {
+     "h_conv": 7.91,
+     "h_rad": 6.32,
+     "mean_surface_rise_K": 42.9,
+     "rthja_K_W": 147.8,
+     "error_pct": 138.4
+    }
+   }
+  },
+  "6 cm2 drain copper": {
+   "datasheet_K_W": 40.0,
+   "copper_mm2": 600.0,
+   "drain_pad_mm2": 75.3,
+   "solver_h10_K_W": 55.7,
+   "solver_h10_error_pct": 39.2,
+   "closed_form_h": {
+    "1 W": {
+     "h_conv": 6.96,
+     "h_rad": 5.76,
+     "mean_surface_rise_K": 24.2,
+     "rthja_K_W": 47.2,
+     "error_pct": 17.9
+    },
+    "1.5 W": {
+     "h_conv": 7.51,
+     "h_rad": 6.05,
+     "mean_surface_rise_K": 34.0,
+     "rthja_K_W": 45.1,
+     "error_pct": 12.9
+    },
+    "2 W": {
+     "h_conv": 7.92,
+     "h_rad": 6.33,
+     "mean_surface_rise_K": 43.1,
+     "rthja_K_W": 43.7,
+     "error_pct": 9.2
+    }
+   }
+  }
+ },
+ "board": {
+  "air_C": 40.0,
+  "ina237_xy_mm": [
+   33.0,
+   62.5
+  ],
+  "scenarios": {
+   "jump trace 36 V every 1.5 s on 60 A": {
+    "tj_peak_C": 71.9,
+    "board_copper_peak_C": 64.8,
+    "ina237_peak_C": 56.1,
+    "q_chop_tj_peak_C": 54.7,
+    "tj_margin_to_175_K": 103.1,
+    "copper_margin_to_130_K": 65.2,
+    "ina_trips_at_107": false,
+    "ina_trip_s": null,
+    "t175_s": null,
+    "busiest": [
+     "Q_ID_3",
+     "Q_HS_3"
+    ],
+    "start": "60 A steady state",
+    "duration_s": 30,
+    "burst_window_ms": 801.4,
+    "burst_peak_A": 254.4,
+    "ms_over_112A": 50.8,
+    "cycle_rms_A": 77.7,
+    "cycle_average_steady_tj_C": 68.3
+   },
+   "jump trace 30 V pack (x308/254) every 1.5 s on 60 A": {
+    "tj_peak_C": 81.1,
+    "board_copper_peak_C": 70.3,
+    "ina237_peak_C": 58.3,
+    "q_chop_tj_peak_C": 56.4,
+    "tj_margin_to_175_K": 93.9,
+    "copper_margin_to_130_K": 59.7,
+    "ina_trips_at_107": false,
+    "ina_trip_s": null,
+    "t175_s": null,
+    "busiest": [
+     "Q_ID_3",
+     "Q_HS_3"
+    ],
+    "start": "60 A steady state",
+    "duration_s": 30,
+    "burst_window_ms": 801.4,
+    "burst_peak_A": 308.0,
+    "ms_over_112A": 255.9,
+    "cycle_rms_A": 87.0,
+    "cycle_average_steady_tj_C": 76.3
+   },
+   "scenario trot_fwd HOT-36 0.5": {
+    "tj_peak_C": 41.5,
+    "board_copper_peak_C": 41.4,
+    "ina237_peak_C": 41.0,
+    "q_chop_tj_peak_C": 41.0,
+    "tj_margin_to_175_K": 133.5,
+    "copper_margin_to_130_K": 88.6,
+    "ina_trips_at_107": false,
+    "ina_trip_s": null,
+    "t175_s": null,
+    "busiest": [
+     "Q_ID_3",
+     "Q_HS_3"
+    ],
+    "start": "steady state at the scenario RMS current",
+    "rms_A": 17.4,
+    "peak_A": 40.5
+   },
+   "brake drop30 OV-42 0.5": {
+    "tj_peak_C": 55.8,
+    "board_copper_peak_C": 55.8,
+    "ina237_peak_C": 52.8,
+    "q_chop_tj_peak_C": 56.6,
+    "tj_margin_to_175_K": 119.2,
+    "copper_margin_to_130_K": 74.2,
+    "ina_trips_at_107": false,
+    "ina_trip_s": null,
+    "t175_s": null,
+    "busiest": [
+     "Q_ID_3",
+     "Q_HS_3"
+    ],
+    "start": "60 A steady state (warm board)",
+    "q_chop_energy_J": 0.306,
+    "q_chop_peak_W": 8.81,
+    "dump_resistor_energy_J": 10.67,
+    "dump_resistor_peak_W": 607.0
+   }
+  }
+ },
+ "validation_fr4_0.8_W_mK": {
+  "minimal footprint": {
+   "datasheet_K_W": 62.0,
+   "copper_mm2": 75.3,
+   "drain_pad_mm2": 75.3,
+   "solver_h10_K_W": 111.3,
+   "solver_h10_error_pct": 79.5,
+   "closed_form_h": {
+    "1 W": {
+     "h_conv": 6.96,
+     "h_rad": 5.76,
+     "mean_surface_rise_K": 24.2,
+     "rthja_K_W": 99.3,
+     "error_pct": 60.1
+    },
+    "1.5 W": {
+     "h_conv": 7.51,
+     "h_rad": 6.05,
+     "mean_surface_rise_K": 34.0,
+     "rthja_K_W": 96.3,
+     "error_pct": 55.3
+    },
+    "2 W": {
+     "h_conv": 7.92,
+     "h_rad": 6.33,
+     "mean_surface_rise_K": 43.1,
+     "rthja_K_W": 94.0,
+     "error_pct": 51.6
+    }
+   }
+  },
+  "6 cm2 drain copper": {
+   "datasheet_K_W": 40.0,
+   "copper_mm2": 600.0,
+   "drain_pad_mm2": 75.3,
+   "solver_h10_K_W": 46.9,
+   "solver_h10_error_pct": 17.4,
+   "closed_form_h": {
+    "1 W": {
+     "h_conv": 6.96,
+     "h_rad": 5.77,
+     "mean_surface_rise_K": 24.3,
+     "rthja_K_W": 39.6,
+     "error_pct": -0.9
+    },
+    "1.5 W": {
+     "h_conv": 7.52,
+     "h_rad": 6.06,
+     "mean_surface_rise_K": 34.2,
+     "rthja_K_W": 37.9,
+     "error_pct": -5.2
+    },
+    "2 W": {
+     "h_conv": 7.93,
+     "h_rad": 6.34,
+     "mean_surface_rise_K": 43.4,
+     "rthja_K_W": 36.7,
+     "error_pct": -8.3
+    }
+   }
+  }
+ }
+}

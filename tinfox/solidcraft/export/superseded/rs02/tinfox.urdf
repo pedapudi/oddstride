@@ -1,0 +1,579 @@
+<?xml version="1.0"?>
+<!-- Exported by SolidCraft; units: m, kg, rad -->
+<robot name="tinfox">
+  <link name="base_link">
+  </link>
+  <link name="Body">
+    <inertial>
+      <origin xyz="0.027847871762454138 0.008604720862887329 0.027837537181860737" rpy="0 0 0"/>
+      <mass value="5.620731030937662"/>
+      <inertia ixx="0.028990359890309306" ixy="0.0011598400604058362" ixz="-0.00921881341777247" iyy="0.0753676025619891" iyz="0.001648619218604245" izz="0.07408584001112259"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-Body.stl"/></geometry>
+      <material name="Body_color"><color rgba="0.6039215922355652 0.6078431606292725 0.5960784554481506 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-Body.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FL_rollfixed">
+    <inertial>
+      <origin xyz="-0.08360905679627974 -0.00391797711723499 -1.4794161498671892e-18" rpy="0 0 0"/>
+      <mass value="0.7942821675870642"/>
+      <inertia ixx="8.461919429063253e-4" ixy="4.7125037339050966e-5" ixz="-9.062560484654525e-10" iyy="6.835988963186328e-4" iyz="4.1196985899373335e-7" izz="8.035614557994376e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-FL_rollfixed.stl"/></geometry>
+      <material name="FL_rollfixed_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-FL_rollfixed.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FR_rollfixed">
+    <inertial>
+      <origin xyz="-0.08360905679627974 -0.00391797711723499 -1.4794161498671892e-18" rpy="0 0 0"/>
+      <mass value="0.7942821675870642"/>
+      <inertia ixx="8.461919429063253e-4" ixy="4.7125037339050966e-5" ixz="-9.062560484654525e-10" iyy="6.835988963186328e-4" iyz="4.1196985899373335e-7" izz="8.035614557994376e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-FR_rollfixed.stl"/></geometry>
+      <material name="FR_rollfixed_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-FR_rollfixed.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RL_rollfixed">
+    <inertial>
+      <origin xyz="-0.08360905679627974 -0.00391797711723499 -1.4794161498671892e-18" rpy="0 0 0"/>
+      <mass value="0.7942821675870642"/>
+      <inertia ixx="8.461919429063253e-4" ixy="4.7125037339050966e-5" ixz="-9.062560484654525e-10" iyy="6.835988963186328e-4" iyz="4.1196985899373335e-7" izz="8.035614557994376e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-RL_rollfixed.stl"/></geometry>
+      <material name="RL_rollfixed_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-RL_rollfixed.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RR_rollfixed">
+    <inertial>
+      <origin xyz="-0.08360905679627974 -0.00391797711723499 -1.4794161498671892e-18" rpy="0 0 0"/>
+      <mass value="0.7942821675870642"/>
+      <inertia ixx="8.461919429063253e-4" ixy="4.7125037339050966e-5" ixz="-9.062560484654525e-10" iyy="6.835988963186328e-4" iyz="4.1196985899373335e-7" izz="8.035614557994376e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-RR_rollfixed.stl"/></geometry>
+      <material name="RR_rollfixed_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="tinfox-RR_rollfixed.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FL_carrier">
+    <inertial>
+      <origin xyz="-9.526314574937493e-18 0.015322130652439156 0.04968576068820014" rpy="0 0 0"/>
+      <mass value="0.8085959027093168"/>
+      <inertia ixx="0.0011681916139741101" ixy="-2.709766931245963e-9" ixz="4.1875994785138293e-7" iyy="0.0013106253606830155" iyz="-1.9627575087152618e-4" izz="5.726423393212258e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.06645000000000002" rpy="0 -1.5707963267948966 -3.141592653589793"/>
+      <geometry><mesh filename="tinfox-FL_carrier.stl"/></geometry>
+      <material name="FL_carrier_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.06645000000000002" rpy="0 -1.5707963267948966 -3.141592653589793"/>
+      <geometry><mesh filename="tinfox-FL_carrier.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FR_carrier">
+    <inertial>
+      <origin xyz="-9.526314574937493e-18 0.015322130652439156 0.04968576068820014" rpy="0 0 0"/>
+      <mass value="0.8085959027093168"/>
+      <inertia ixx="0.0011681916139741101" ixy="-2.709766931245963e-9" ixz="4.1875994785138293e-7" iyy="0.0013106253606830155" iyz="-1.9627575087152618e-4" izz="5.726423393212258e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.06645000000000002" rpy="0 -1.5707963267948966 -3.141592653589793"/>
+      <geometry><mesh filename="tinfox-FR_carrier.stl"/></geometry>
+      <material name="FR_carrier_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.06645000000000002" rpy="0 -1.5707963267948966 -3.141592653589793"/>
+      <geometry><mesh filename="tinfox-FR_carrier.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RL_carrier">
+    <inertial>
+      <origin xyz="9.526314574937493e-18 0.015322130652439156 -0.04968576068820014" rpy="0 0 0"/>
+      <mass value="0.8085959027093168"/>
+      <inertia ixx="0.0011681916139741101" ixy="2.709766931245963e-9" ixz="4.1875994785138293e-7" iyy="0.0013106253606830155" iyz="1.9627575087152618e-4" izz="5.726423393212258e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06645000000000002" rpy="0 1.5707963267948966 -3.141592653589793"/>
+      <geometry><mesh filename="tinfox-RL_carrier.stl"/></geometry>
+      <material name="RL_carrier_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06645000000000002" rpy="0 1.5707963267948966 -3.141592653589793"/>
+      <geometry><mesh filename="tinfox-RL_carrier.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RR_carrier">
+    <inertial>
+      <origin xyz="9.526314574937493e-18 0.015322130652439156 -0.04968576068820014" rpy="0 0 0"/>
+      <mass value="0.8085959027093168"/>
+      <inertia ixx="0.0011681916139741101" ixy="2.709766931245963e-9" ixz="4.1875994785138293e-7" iyy="0.0013106253606830155" iyz="1.9627575087152618e-4" izz="5.726423393212258e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06645000000000002" rpy="0 1.5707963267948966 -3.141592653589793"/>
+      <geometry><mesh filename="tinfox-RR_carrier.stl"/></geometry>
+      <material name="RR_carrier_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06645000000000002" rpy="0 1.5707963267948966 -3.141592653589793"/>
+      <geometry><mesh filename="tinfox-RR_carrier.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FL_thigh">
+    <inertial>
+      <origin xyz="0.024445900892044976 0.003556444239361373 0.047717242171397875" rpy="0 0 0"/>
+      <mass value="0.8173269505593826"/>
+      <inertia ixx="9.433124438504422e-4" ixy="-2.1650907289877936e-4" ixz="-4.649802198109329e-4" iyy="0.0027183493209584253" iyz="-7.498676141161125e-5" izz="0.00257534724321796"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FL_thigh.stl"/></geometry>
+      <material name="FL_thigh_color"><color rgba="0.9137254953384399 0.886274516582489 0.8156862854957581 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FL_thigh.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FR_thigh">
+    <inertial>
+      <origin xyz="0.02444590089204498 0.0035564442393613695 -0.04771724217139789" rpy="0 0 0"/>
+      <mass value="0.8173269505593828"/>
+      <inertia ixx="9.433124418070074e-4" ixy="-2.173284731340787e-4" ixz="4.649800507294561e-4" iyy="0.0027183492946350044" iyz="7.498675923938763e-5" izz="0.0025753472154650945"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FR_thigh.stl"/></geometry>
+      <material name="FR_thigh_color"><color rgba="0.9137254953384399 0.886274516582489 0.8156862854957581 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FR_thigh.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RL_thigh">
+    <inertial>
+      <origin xyz="-0.024445900892044976 -0.0035564442393613695 0.047717242171397875" rpy="0 0 0"/>
+      <mass value="0.8173269505593826"/>
+      <inertia ixx="9.433124438504418e-4" ixy="-2.165090728987791e-4" ixz="4.649802198109329e-4" iyy="0.0027183493209584253" iyz="7.498676141161119e-5" izz="0.00257534724321796"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RL_thigh.stl"/></geometry>
+      <material name="RL_thigh_color"><color rgba="0.9137254953384399 0.886274516582489 0.8156862854957581 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RL_thigh.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RR_thigh">
+    <inertial>
+      <origin xyz="-0.02444590089204498 -0.0035564442393613655 -0.04771724217139789" rpy="0 0 0"/>
+      <mass value="0.8173269505593828"/>
+      <inertia ixx="9.433124418070074e-4" ixy="-2.1732847313407847e-4" ixz="-4.649800507294561e-4" iyy="0.0027183492946350044" iyz="-7.498675923938755e-5" izz="0.0025753472154650945"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RR_thigh.stl"/></geometry>
+      <material name="RR_thigh_color"><color rgba="0.9137254953384399 0.886274516582489 0.8156862854957581 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RR_thigh.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FL_shin">
+    <inertial>
+      <origin xyz="0.05519093576683919 -1.4873003601108496e-5 -4.192799831473623e-5" rpy="0 0 0"/>
+      <mass value="0.2890259892016061"/>
+      <inertia ixx="5.678960705489185e-5" ixy="-1.4521232157811798e-6" ixz="-7.889180614499001e-7" iyy="9.671789366058148e-4" iyz="-1.2388028647833666e-7" izz="9.641095606172821e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.17 1.4210854715202004e-17 -0.07100000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FL_shin.stl"/></geometry>
+      <material name="FL_shin_color"><color rgba="0.6039215922355652 0.6078431606292725 0.5960784554481506 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="-0.17 1.4210854715202004e-17 -0.07100000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FL_shin.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FL_crank_2">
+    <inertial>
+      <origin xyz="-0.008208702849603799 -0.0028302695588540163 0.008120104713706607" rpy="0 0 0"/>
+      <mass value="0.03336885064809997"/>
+      <inertia ixx="4.3490753202976066e-6" ixy="-1.553335625866162e-6" ixz="1.7517499044816552e-6" iyy="8.198923431749048e-6" iyz="6.081494923798884e-7" izz="1.0007780338838137e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.05740000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FL_crank.stl"/></geometry>
+      <material name="FL_crank_2_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.05740000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FL_crank.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FR_shin">
+    <inertial>
+      <origin xyz="0.055190935766839165 -1.487300360111409e-5 4.19279983147517e-5" rpy="0 0 0"/>
+      <mass value="0.28902598920160605"/>
+      <inertia ixx="5.678960971172735e-5" ixy="-1.452111507177634e-6" ixz="7.889192860411259e-7" iyy="9.671788859153863e-4" iyz="1.2388055815729765e-7" izz="9.641095112599846e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.17 1.4210854715202004e-17 0.07100000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FR_shin.stl"/></geometry>
+      <material name="FR_shin_color"><color rgba="0.6039215922355652 0.6078431606292725 0.5960784554481506 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="-0.17 1.4210854715202004e-17 0.07100000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FR_shin.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FR_crank_2">
+    <inertial>
+      <origin xyz="-0.00820870284960382 -0.002830269558854026 -0.008120104713706607" rpy="0 0 0"/>
+      <mass value="0.033368850648099906"/>
+      <inertia ixx="4.349075320297765e-6" ixy="-1.5533356258661536e-6" ixz="-1.7517499044815868e-6" iyy="8.198923431749204e-6" iyz="-6.081494923798497e-7" izz="1.0007780338838085e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.05740000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FR_crank.stl"/></geometry>
+      <material name="FR_crank_2_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05740000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FR_crank.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RL_shin">
+    <inertial>
+      <origin xyz="0.05519093576683919 -1.4873003601179557e-5 -4.192799831473623e-5" rpy="0 0 0"/>
+      <mass value="0.2890259892016061"/>
+      <inertia ixx="5.678960705489185e-5" ixy="-1.4521232157811798e-6" ixz="-7.889180614499001e-7" iyy="9.671789366058148e-4" iyz="-1.2388028647833666e-7" izz="9.641095606172821e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.17 -5.684341886080802e-17 -0.07100000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RL_shin.stl"/></geometry>
+      <material name="RL_shin_color"><color rgba="0.6039215922355652 0.6078431606292725 0.5960784554481506 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="-0.17 -5.684341886080802e-17 -0.07100000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RL_shin.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RL_crank_2">
+    <inertial>
+      <origin xyz="-0.008208702849603799 -0.0028302695588540163 0.008120104713706607" rpy="0 0 0"/>
+      <mass value="0.03336885064809997"/>
+      <inertia ixx="4.3490753202976066e-6" ixy="-1.553335625866162e-6" ixz="1.7517499044816552e-6" iyy="8.198923431749048e-6" iyz="6.081494923798884e-7" izz="1.0007780338838137e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.05740000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RL_crank.stl"/></geometry>
+      <material name="RL_crank_2_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.05740000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RL_crank.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RR_shin">
+    <inertial>
+      <origin xyz="0.055190935766839165 -1.4873003601185142e-5 4.19279983147517e-5" rpy="0 0 0"/>
+      <mass value="0.28902598920160605"/>
+      <inertia ixx="5.678960971172735e-5" ixy="-1.452111507177634e-6" ixz="7.889192860411259e-7" iyy="9.671788859153863e-4" iyz="1.2388055815729765e-7" izz="9.641095112599846e-4"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.17 -5.684341886080802e-17 0.07100000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RR_shin.stl"/></geometry>
+      <material name="RR_shin_color"><color rgba="0.6039215922355652 0.6078431606292725 0.5960784554481506 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="-0.17 -5.684341886080802e-17 0.07100000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RR_shin.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RR_crank_2">
+    <inertial>
+      <origin xyz="-0.00820870284960382 -0.002830269558854026 -0.008120104713706607" rpy="0 0 0"/>
+      <mass value="0.033368850648099906"/>
+      <inertia ixx="4.349075320297765e-6" ixy="-1.5533356258661536e-6" ixz="-1.7517499044815868e-6" iyy="8.198923431749204e-6" iyz="-6.081494923798497e-7" izz="1.0007780338838085e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.05740000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RR_crank.stl"/></geometry>
+      <material name="RR_crank_2_color"><color rgba="0.11764705926179886 0.12941177189350128 0.12156862765550613 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05740000000000001" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RR_crank.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FL_rod">
+    <inertial>
+      <origin xyz="0.08499999999999987 -2.3980817331903378e-17 0" rpy="0 0 0"/>
+      <mass value="0.029756876795358607"/>
+      <inertia ixx="3.701075898666891e-7" ixy="-3.144005650461781e-20" ixz="-3.219461786072864e-19" iyy="8.307456318340884e-5" iyz="8.04865446518216e-20" izz="8.324469216251017e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.02738813282054656 0.005821527342897241 -0.073" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FL_rod.stl"/></geometry>
+      <material name="FL_rod_color"><color rgba="0.6039215922355652 0.6078431606292725 0.5960784554481506 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0.02738813282054656 0.005821527342897241 -0.073" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FL_rod.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="FR_rod">
+    <inertial>
+      <origin xyz="0.08499999999999988 -2.575717417130363e-17 0" rpy="0 0 0"/>
+      <mass value="0.029756876795358614"/>
+      <inertia ixx="3.70107589865945e-7" ixy="8.803215821292963e-21" ixz="-6.640139933775265e-19" iyy="8.307456318340842e-5" iyz="-3.5212863285171854e-20" izz="8.32446921625105e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.02738813282054656 0.005821527342897241 0.073" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FR_rod.stl"/></geometry>
+      <material name="FR_rod_color"><color rgba="0.6039215922355652 0.6078431606292725 0.5960784554481506 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0.02738813282054656 0.005821527342897241 0.073" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-FR_rod.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RL_rod">
+    <inertial>
+      <origin xyz="0.08499999999999988 4.4408920985006255e-18 0" rpy="0 0 0"/>
+      <mass value="0.029756876795358607"/>
+      <inertia ixx="3.701075898666891e-7" ixy="-3.144005650461781e-20" ixz="-3.219461786072864e-19" iyy="8.307456318340884e-5" iyz="8.04865446518216e-20" izz="8.324469216251017e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.027388132820546574 0.0058215273428972696 -0.073" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RL_rod.stl"/></geometry>
+      <material name="RL_rod_color"><color rgba="0.6039215922355652 0.6078431606292725 0.5960784554481506 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0.027388132820546574 0.0058215273428972696 -0.073" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RL_rod.stl"/></geometry>
+    </collision>
+  </link>
+  <link name="RR_rod">
+    <inertial>
+      <origin xyz="0.08499999999999988 2.6645352591003758e-18 0" rpy="0 0 0"/>
+      <mass value="0.029756876795358614"/>
+      <inertia ixx="3.70107589865945e-7" ixy="8.803215821292963e-21" ixz="-6.640139933775265e-19" iyy="8.307456318340842e-5" iyz="-3.5212863285171854e-20" izz="8.32446921625105e-5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.027388132820546574 0.0058215273428972696 0.073" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RR_rod.stl"/></geometry>
+      <material name="RR_rod_color"><color rgba="0.6039215922355652 0.6078431606292725 0.5960784554481506 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0.027388132820546574 0.0058215273428972696 0.073" rpy="1.5707963267948966 0 -1.5707963267948966"/>
+      <geometry><mesh filename="tinfox-RR_rod.stl"/></geometry>
+    </collision>
+  </link>
+  <joint name="Body_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="Body"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <joint name="Rigid_Group_2_5" type="fixed">
+    <parent link="Body"/>
+    <child link="FL_rollfixed"/>
+    <origin xyz="0.22190000000000001 0.068 0" rpy="0 0 0"/>
+  </joint>
+  <joint name="Rigid_Group_2_29" type="fixed">
+    <parent link="Body"/>
+    <child link="FR_rollfixed"/>
+    <origin xyz="0.22190000000000001 -0.068 0" rpy="3.141592653589793 0 0"/>
+  </joint>
+  <joint name="Rigid_Group_2_53" type="fixed">
+    <parent link="Body"/>
+    <child link="RL_rollfixed"/>
+    <origin xyz="-0.22190000000000001 0.068 0" rpy="3.141592653589793 0 3.141592653589793"/>
+  </joint>
+  <joint name="Rigid_Group_2_77" type="fixed">
+    <parent link="Body"/>
+    <child link="RR_rollfixed"/>
+    <origin xyz="-0.22190000000000001 -0.068 0" rpy="0 0 3.141592653589793"/>
+  </joint>
+  <joint name="FL_roll" type="revolute">
+    <parent link="FL_rollfixed"/>
+    <child link="FL_carrier"/>
+    <origin xyz="-0.06645000000000002 0 0" rpy="0 -1.5707963267948966 -3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0471975511965976" upper="1.0471975511965976" effort="17" velocity="43"/>
+  </joint>
+  <joint name="FR_roll" type="revolute">
+    <parent link="FR_rollfixed"/>
+    <child link="FR_carrier"/>
+    <origin xyz="-0.06645000000000002 0 0" rpy="0 -1.5707963267948966 -3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0471975511965976" upper="1.0471975511965976" effort="17" velocity="43"/>
+  </joint>
+  <joint name="RL_roll" type="revolute">
+    <parent link="RL_rollfixed"/>
+    <child link="RL_carrier"/>
+    <origin xyz="-0.06645000000000002 0 0" rpy="0 1.5707963267948966 -3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0471975511965976" upper="1.0471975511965976" effort="17" velocity="43"/>
+  </joint>
+  <joint name="RR_roll" type="revolute">
+    <parent link="RR_rollfixed"/>
+    <child link="RR_carrier"/>
+    <origin xyz="-0.06645000000000002 0 0" rpy="0 1.5707963267948966 -3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0471975511965976" upper="1.0471975511965976" effort="17" velocity="43"/>
+  </joint>
+  <joint name="FL_hip" type="revolute">
+    <parent link="FL_carrier"/>
+    <child link="FL_thigh"/>
+    <origin xyz="0 0 0.06645000000000002" rpy="-1.5707963267948966 0 3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.5707963267948966" upper="3.490658503988659" effort="17" velocity="43"/>
+  </joint>
+  <joint name="FR_hip" type="revolute">
+    <parent link="FR_carrier"/>
+    <child link="FR_thigh"/>
+    <origin xyz="0 0 0.06645000000000002" rpy="-1.5707963267948966 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.5707963267948966" upper="3.490658503988659" effort="17" velocity="43"/>
+  </joint>
+  <joint name="RL_hip" type="revolute">
+    <parent link="RL_carrier"/>
+    <child link="RL_thigh"/>
+    <origin xyz="0 0 -0.06645000000000002" rpy="1.5707963267948966 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.5235987755982988" upper="4.537856055185257" effort="17" velocity="43"/>
+  </joint>
+  <joint name="RR_hip" type="revolute">
+    <parent link="RR_carrier"/>
+    <child link="RR_thigh"/>
+    <origin xyz="0 0 -0.06645000000000002" rpy="1.5707963267948966 0 3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.5235987755982988" upper="4.537856055185257" effort="17" velocity="43"/>
+  </joint>
+  <joint name="FL_knee" type="revolute">
+    <parent link="FL_thigh"/>
+    <child link="FL_shin"/>
+    <origin xyz="0.17 -2.842170943040401e-17 0.07100000000000001" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.722713633111154" upper="-0.8377580409572782" effort="17" velocity="43"/>
+  </joint>
+  <joint name="FL_crank" type="continuous">
+    <parent link="FL_thigh"/>
+    <child link="FL_crank_2"/>
+    <origin xyz="0 0 0.05740000000000001" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1000" velocity="10"/>
+    <mimic joint="FL_knee" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="FR_knee" type="revolute">
+    <parent link="FR_thigh"/>
+    <child link="FR_shin"/>
+    <origin xyz="0.17 -2.842170943040401e-17 -0.07100000000000001" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.722713633111154" upper="-0.8377580409572782" effort="17" velocity="43"/>
+  </joint>
+  <joint name="FR_crank" type="continuous">
+    <parent link="FR_thigh"/>
+    <child link="FR_crank_2"/>
+    <origin xyz="0 0 -0.05740000000000001" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1000" velocity="10"/>
+    <mimic joint="FR_knee" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="RL_knee" type="revolute">
+    <parent link="RL_thigh"/>
+    <child link="RL_shin"/>
+    <origin xyz="-0.17 -2.842170943040401e-17 0.07100000000000001" rpy="0 0 3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.722713633111154" upper="-0.8377580409572782" effort="17" velocity="43"/>
+  </joint>
+  <joint name="RL_crank" type="continuous">
+    <parent link="RL_thigh"/>
+    <child link="RL_crank_2"/>
+    <origin xyz="0 0 0.05740000000000001" rpy="0 0 3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1000" velocity="10"/>
+    <mimic joint="RL_knee" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="RR_knee" type="revolute">
+    <parent link="RR_thigh"/>
+    <child link="RR_shin"/>
+    <origin xyz="-0.17 -2.842170943040401e-17 -0.07100000000000001" rpy="0 0 3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.722713633111154" upper="-0.8377580409572782" effort="17" velocity="43"/>
+  </joint>
+  <joint name="RR_crank" type="continuous">
+    <parent link="RR_thigh"/>
+    <child link="RR_crank_2"/>
+    <origin xyz="0 0 -0.05740000000000001" rpy="0 0 3.141592653589793"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1000" velocity="10"/>
+    <mimic joint="RR_knee" multiplier="1" offset="0"/>
+  </joint>
+  <joint name="FL_crankpin" type="continuous">
+    <parent link="FL_crank_2"/>
+    <child link="FL_rod"/>
+    <origin xyz="-0.02738813282054656 -0.0058215273428972696 0.015599999999999994" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1000" velocity="10"/>
+    <mimic joint="FL_knee" multiplier="-1" offset="0"/>
+  </joint>
+  <joint name="FR_crankpin" type="continuous">
+    <parent link="FR_crank_2"/>
+    <child link="FR_rod"/>
+    <origin xyz="-0.02738813282054656 -0.0058215273428972696 -0.015599999999999994" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1000" velocity="10"/>
+    <mimic joint="FR_knee" multiplier="-1" offset="0"/>
+  </joint>
+  <joint name="RL_crankpin" type="continuous">
+    <parent link="RL_crank_2"/>
+    <child link="RL_rod"/>
+    <origin xyz="-0.027388132820546546 -0.0058215273428972696 0.015599999999999994" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1000" velocity="10"/>
+    <mimic joint="RL_knee" multiplier="-1" offset="0"/>
+  </joint>
+  <joint name="RR_crankpin" type="continuous">
+    <parent link="RR_crank_2"/>
+    <child link="RR_rod"/>
+    <origin xyz="-0.027388132820546546 -0.0058215273428972696 -0.015599999999999994" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="1000" velocity="10"/>
+    <mimic joint="RR_knee" multiplier="-1" offset="0"/>
+  </joint>
+</robot>

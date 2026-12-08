@@ -1,0 +1,49 @@
+name,value,unit,source,kind,confidence
+RS06.Ke,7.6,Vrms line-line per 1000 rotor rpm,"[S] p31 back-EMF 7.6 Vrms/krpm +-10 %; read as rotor-side line-line (ours: electronics/ACTUATORS.md:96, ours), confirmed by the no-load speed check in motor.py",datasheet,+-10 % printed
+RS06.R_line,0.23,ohm line-line at 25 C,[S] p31 line resistance 0.23 ohm +-10 %,datasheet,+-10 % printed
+RS06.L_line,0.165e-3,H line-line,[S] p31 inductance 0.165 mH +-10 %; line-line reading is ours: read as phase inductance the T-N validation misses by 2x,datasheet,+-10 % printed; line-line reading is ours (validated)
+RS06.gear,9,-,[S] p31 reduction 9:1,datasheet,exact
+RS06.pole_pairs,14,-,[S] p31 28 poles,datasheet,exact
+RS06.I_noload,0.98,Arms,[S] p31 no-load current 0.98 Arms +-10 %; [M06] p7-8,datasheet,+-10 %
+RS06.tau_rated,11,N m,[S] p31 rated torque; [M06] p7 (130x160 mm plate),datasheet,printed
+RS06.I_rated,14.3,Apk,[S] p31; [M06] p7-8 rated load phase current (peak),datasheet,+-10 %
+RS06.tau_peak,36,N m,[S] p31 peak torque,datasheet,printed
+RS06.I_peak,57,Apk,[S] p31; [M06] p7-8 maximum load phase current (peak),datasheet,+-10 %
+RS06.cmd_torque,36,N m,"[M06] command limits, read in ours: electronics/ACTUATORS.md:219",datasheet,printed
+RS06.cmd_speed,50,rad/s,"[M06] command limits, read in ours: electronics/ACTUATORS.md:219",datasheet,printed
+RS06.inertia_out,0.012,kg m2,[S] p31 output-side equivalent inertia,datasheet,printed
+RS06.TN48,"5@430,11@426,20@390,30@320,36@280",N m@rpm,[S] p32 torque-speed table at 48 V (validation target; not used to build the model),datasheet,read from the printed table
+RS06.TN48_canfd,"36.5@250,30@337,25@372,15@377,5@382",N m@rpm,[F06] p7 CAN-FD manual curve read by eye (ours: electronics/ACTUATORS.md:123),datasheet,+-5 rpm reading
+RS06.trip_V,60,V,[M06] p22 overvoltage fault at 60 V; [FW] p13-14: firmware 0.6.0.3 and later trip at once,datasheet,tolerance not published
+RS06.T_wind_max,145,C,[M06] p8 winding limit 145 C (set limit; real 180 C) (ours: electronics/ACTUATORS.md:118),datasheet,printed
+RS03.Ke,17,Vrms per krpm,[M03] p7 back-EMF 17 Vrms/krpm +-10 %,datasheet,+-10 %
+RS03.R_line,0.39,ohm,[S] p19,datasheet,+-10 %
+RS03.L_line,0.275e-3,H,[S] p19,datasheet,+-10 %
+RS03.gear,9,-,[S] p19,datasheet,exact
+RS03.pole_pairs,21,-,[S] p19 (42 poles),datasheet,exact
+RS03.I_noload,0.6,Arms,[S] p19 (F03 manual says 2 Arms),datasheet,sources disagree
+RS03.tau_rated,20,N m,[M03] p6 ([S] p19: 21),datasheet,sources disagree by 5 %
+RS03.I_rated,13,Apk,[M03] p6-7,datasheet,+-10 %; driver table 12
+RS03.tau_peak,60,N m,[S] p19,datasheet,printed
+RS03.I_peak,43,Apk,[S] p19; [M03] p6-7,datasheet,+-10 %
+RS03.inertia_out,0.02,kg m2,[S] p19,datasheet,printed
+RS03.TN48,"10@188,20@187,30@178,50@145,60@120",N m@rpm,[S] p20 torque-speed table at 48 V,datasheet,printed table
+RS04.Ke,16.9,Vrms per krpm,[M04] p8 back-EMF 16.9 Vrms/krpm +-10 %,datasheet,+-10 %
+RS04.R_line,0.16,ohm,[S] p23,datasheet,+-10 %
+RS04.L_line,0.211e-3,H,[S] p23,datasheet,+-10 %
+RS04.gear,9,-,[S] p23,datasheet,exact
+RS04.pole_pairs,21,-,[S] p23 (42 poles),datasheet,exact
+RS04.I_noload,0.7,Arms,[S] p23 (manuals 2 Arms),datasheet,sources disagree
+RS04.tau_rated,40,N m,[M04] p7-8 (345x345 mm plate),datasheet,printed
+RS04.I_rated,27,Apk,[M04] p7-8,datasheet,+-10 %
+RS04.tau_peak,120,N m,[S] p23,datasheet,printed
+RS04.I_peak,90,Apk,[S] p23; [M04] p7-8,datasheet,+-10 %
+RS04.inertia_out,0.04,kg m2,[S] p23,datasheet,printed
+RS04.TN48,"10@190,40@184,60@160,80@148,120@95",N m@rpm,[S] p24 torque-speed table at 48 V,datasheet,printed table
+all.copper_alpha,0.00393,1/K,annealed copper resistivity temperature coefficient at 20 C (IEC 60028 0.00393 /K),physics,exact
+all.V_lim_factor,1.0,x Vbus/sqrt(3) phase peak,space-vector modulation linear range Vbus/sqrt(3); checked by the T-N validation (results/motor_validation.json),physics,overmodulation could reach 1.1
+all.I_map,piecewise linear through (0 N m: no-load current) (rated) (peak),-,"[S] and manuals give only the no-load, rated and peak points; straight lines between them are ours",our-estimate,the maker gives only the end points; between them the curve shape is ours
+all.gear_eff,0.90-1.00,-,not published (ours: electronics/ACTUATORS.md:72-96); 0.97 implied by printed Kt over Ke-derived Kt at rated,our-estimate,low: both Kt and Ke are +-10 %
+all.P_drv,0-3 % of electrical power + 0-1 W,W,"not published; driver conduction and switching loss, ours",our-estimate,low
+all.P_noload,0 to Kt x I_noload x omega,W,[S] no-load current at the no-load speed read as drag (upper bound); zero at the regen_max end,datasheet-derived,an upper bound: part of the no-load current may be d-axis current
+all.regen_fraction,0-1,-,not published; ours: electronics/ACTUATORS.md:163-178 (section 6) reads the manuals: in damping mode the supply must absorb it,our-estimate,unknown; results at both ends

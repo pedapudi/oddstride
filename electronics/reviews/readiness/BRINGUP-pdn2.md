@@ -114,3 +114,12 @@ Raise supply A's limit to 7 A at 30 V. The output stage is 150 W, about 5.8 A in
 ## 9. Link-plug behaviour
 - Pull the GH J_LINK_SIG while the board is loaded. BUCK_EN and OVP_INP fall, and all 12 V outputs turn off. There must be no restart until the plug is back and AUX_EN is high again.
 - Reconnect at 30 V with the ramp limited as in step 2. Confirm the start current stays under the P27 limit: at most 2.80 A raw-bank charging current, measured on supply A.
+
+## 10. Predictions from the scenario simulations
+
+These values come from `electronics/sim/scenarios/pdn2_line.py`; the method and its validation are in `electronics/sim/scenarios/REPORT.md`. They were written before any board existed. A result outside the stated range means the model is wrong in the way the last column says.
+
+| # | Prediction | How to measure | A result that means the model is wrong |
+|---|---|---|---|
+| L1 | **Line step.** Step VBAT_PROT from 30 V to 36 V in under 100 µs with a 12.5 A load. The raw 12 V rail rises by less than 55 mV, and the overvoltage comparator does not trip. | AC-coupled probe on the raw-rail test point at 20 mV/div, triggered on the input step. Use a second supply switched in through a MOSFET or diode-OR. | A rise over 100 mV. The LM5146's feed-forward then lags the input by more than one switching period, which is our assumption; TI does not publish the lag. |
+| L2 | **Load step 0 to 12.5 A** at 36 V. The protected rail dips by 48 mV/A or less, about 600 mV at most, and recovers within about 50 µs. | Electronic load in fast step mode, AC-coupled probe on +12V_LOGIC. | A deeper dip, or a ringing recovery. Either means the loop model in `pdn2/buck_loop.py` is wrong. Against TI's measured curves the model overstates the dip by 13–27 %, so a measured dip near 80 % of the prediction is expected. |
