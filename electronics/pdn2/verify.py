@@ -488,12 +488,29 @@ flag('D84: thermistor second stage gone',
 flag('D84: comparator threshold uses the precision divider (0.1 %), which sets the OV trip and the battery UVLO',
      all(P[r]['mpn'].startswith('RT0603BRD07') for r in ('R_STOP_REF','R_STOP_GND')))
 # Mounted thermal model (layout/copper_weight.py: d84_thermal plate model, replace_150w contact windows, 1.9 K/W plate to
-# bay air; about +-15 % on rises), 1 oz outer / 0.5 oz inner copper (D6, 2026-12-07): at 58.8 V, 12.5 A and the D92
-# 50.3 C bay ceiling the TMP1075 land reads 86.8 C and the high-side junction 128.4 C (2/1 oz: 84.0 and 114.6 C;
-# layout/pdn2/copper/). The compact board runs near-isothermal away from the plate contacts.
-TMP_FULL_LOAD_CEILING = 86.8
-ck('D84: TMP1075 power-up limit (80 C, +-1 C) above the modeled full-load sensor temperature at the bay ceiling (K; model estimate)',80-1-TMP_FULL_LOAD_CEILING,0)
-openitem('D84: the TMP1075 land models 86.8 C at 58.8 V, 12.5 A and the 50.3 C bay ceiling (1/0.5 oz copper), over the 80 C power-up limit: measure TMP1075 and high-side temperatures at 58.8 V and 12.5 A, then set the TMP1075 THIGH/TLOW from firmware (power-up 80/75 C)')
+# bay air; about +-15 % on rises), 1 oz outer / 0.5 oz inner copper, two disconnect MOSFETs (PDN2 review, 2026-12-07):
+# at 58.8 V, 12.5 A and the D92 50.3 C bay ceiling the TMP1075 land and the high-side junction read the values below
+# (layout/pdn2/copper/1-05-review-mounted.json; one disconnect MOSFET: 86.8 and 128.4 C). The compact board runs
+# near-isothermal away from the plate contacts.
+BAY_CEILING = 50.3
+TMP_FULL_LOAD_CEILING = 85.5
+HS_FULL_LOAD_CEILING = 126.8
+# TMP1075 limits (PDN2 review, 2026-12-07). The power-up default (THIGH 80 C, TLOW 75 C) only acts until the
+# supervisor's STARTING writes; the board is then at bay temperature, no warmer than the ceiling, because the buck
+# has not yet run. Firmware writes THIGH 92 C and TLOW 87 C: the full-load reading with the model's +15 % on its rise
+# (90.8 C) stays under THIGH less the sensor's 1 C, so the stage does not shed 12V EXT in rated operation. The one case
+# outside this is a warm restart of
+# +3V3_TELEM alone (the sensor resets to 80 C while the board is hot): 12V EXT then stays off until the rewrite, which
+# sheds load and is accepted.
+TMP_THIGH, TMP_TLOW = 92., 87.
+ck('D84: TMP1075 power-up limit (80 C, -1 C accuracy) above the board at a cold start, the bay ceiling (K)',80-1-BAY_CEILING,0)
+ck(f'D84: firmware THIGH ({TMP_THIGH:g} C, -1 C) above the modelled full-load sensor temperature at the bay ceiling (K; D3: 10 % of the {TMP_FULL_LOAD_CEILING-BAY_CEILING:.1f} K sensor rise)',
+   TMP_THIGH-1-TMP_FULL_LOAD_CEILING,.1*(TMP_FULL_LOAD_CEILING-BAY_CEILING))
+# At the trip (sensor true value THIGH + 1 C) with the extra heat from load or loss, the rises scale together.
+_trip_hs = BAY_CEILING+(TMP_THIGH+1-BAY_CEILING)/(TMP_FULL_LOAD_CEILING-BAY_CEILING)*(HS_FULL_LOAD_CEILING-BAY_CEILING)
+ck('D84: high-side junction when the TMP1075 trips, rises scaled from the full-load model (C; BSC070N10NS5 150 C maximum)',_trip_hs,None,150.)
+flag('D84: TMP1075 hysteresis keeps TLOW under THIGH',TMP_TLOW<TMP_THIGH)
+openitem(f'D84: firmware writes TMP1075 THIGH {TMP_THIGH:g} C and TLOW {TMP_TLOW:g} C at STARTING (CONTROLLERS.md); measure the TMP1075 and high-side temperatures at 58.8 V and 12.5 A and confirm the {TMP_THIGH-1-TMP_FULL_LOAD_CEILING:.1f} K margin')
 
 flag('D81: raw capacitors return to the common plane',
      all(ref_pads[f'C_RAW_{k}']=={'1':'BUCK_RAW','2':G} for k in range(1,4)))

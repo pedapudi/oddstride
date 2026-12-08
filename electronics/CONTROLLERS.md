@@ -80,7 +80,7 @@ A controller may *sense* any protection circuit, but it never holds a protection
   - balance between the two series packs, from the middle wire, which the ESP32's own ADC can read: the difference it looks for is about 21 V against 12 V.
 - **Precharge supervision:** it decides that the rail is ready and reports a slow ramp. The cutoff that protects the precharge MOSFET's safe operating area stays in hardware.
 - **Fault reporting over CAN:** E-stop pressed or link pulled, hot-swap trip, overvoltage, brake chopper activity (its on-time estimates the brake resistor's heat), blown fuses, overtemperature.
-- **PDN2:** reading its sensors and power-good and fault lines over a local link between the core and PDN2 only. It also writes PDN2's TMP1075 alarm limit at start-up; that sensor powers up with an 80 °C limit that would trip at full load.
+- **PDN2:** reading its sensors and power-good and fault lines over a local link between the core and PDN2 only. It also writes PDN2's TMP1075 alarm limits at start-up (THIGH 92 °C, TLOW 87 °C); that sensor powers up with an 80 °C limit that would trip at full load (85.5 °C modeled at the 50.3 °C bay ceiling).
 - **Low-pack standby cutoff:** when the packs are low it stops listening and sleeps until the button is pressed, so a robot left on a shelf does not over-discharge them.
 
 **Not responsible for:** anything in the protection layer, and not for the decision to arm. The supervisor decides; the core carries it out.
@@ -208,4 +208,4 @@ Two FORGE 8.0 packs in series hold about 288 Wh, so even 15 mW lasts about two y
 - **Core power controller:** the `pdn_mcu` design, its comparison and its firmware requirements file are in progress. Adopting it needs the owner's decision.
 - **Cable route:** how the core's CAN cable reaches the logic board, and the connector it needs there.
 - **Datasheet currents:** the ESP32-C5's Bluetooth LE and Wi-Fi power-save currents, from Espressif's datasheet, replacing the estimates above.
-- **PDN2 alarm limit:** the firmware write of PDN2's TMP1075 limit. It is done by the core controller if adopted, otherwise by the supervisor.
+- **PDN2 alarm limit:** the firmware write of PDN2's TMP1075 limits (THIGH 92 °C, TLOW 87 °C). It is done by the core controller if adopted, otherwise by the supervisor.
