@@ -1,5 +1,25 @@
 # Logic board layout
 
+## Copper weight: 1 oz outer, 0.5 oz inner · 2026-12-07
+
+D6 moves this board from 2/1 oz to 1/0.5 oz to cut the order cost (owner: "continue driving PCB prices down"); the layer thicknesses in the power-plane plan below are updated. `layout/copper_weight.py run logic TAG` rebuilds the load spec from `logic/power_check.py`'s loads with D3 margins, solves the copper with `tools/post.py` and runs the L69 land and fin-sink model (3.67 K/W, 40 °C bay air). `logic/power_check.py` now reads copper thickness and layer depth from the board file. Results are in [copper/](copper/): `2-1-*`, `1-05-*` (same copper) and `1-05-vias-*` (adopted).
+
+Four 0.3/0.6 mm through vias were added: +12V_LOGIC at (25.00, 25.30) and (21.02, 56.96), +5V_USBC_BANK2 at (17.20, 50.35) and LOGIC_GND at (18.00, 87.90), each beside a via over the 1 A screen. The two vias still over it carry 1.05–1.06 A and rise 0.07 K above the board.
+
+| Logic board, 40 °C bay air | 2/1 oz | 1/0.5 oz | 1/0.5 oz + 4 vias |
+|---|---|---|---|
+| Copper loss | 0.53 W | 1.03 W | 1.03 W |
+| Inlet to bank 1 (post.py) | 28.1 mV | 55.0 mV | 55.0 mV |
+| 12 V in, all loads (power_check) | 22.1 mV | 43.4 mV | 43.4 mV |
+| Hottest 85 °C site (C_BUCK5_B2_IN2) | 78.5 °C | 83.5 °C | 83.5 °C |
+| RT6243B junction, bank 1 | 110.6 °C | 120.3 °C | 120.3 °C |
+| Board peak | 83.7 °C | 93.5 °C | 93.5 °C |
+| Busiest via over 1 A | 1.67 A | 1.67 A | 1.06 A |
+
+The hottest 85 °C site has 1.5 K left, inside the model's ±15 % on a 43 K rise; the copper adds about 3 K of it, the bucks the rest. Measure the bank 2 input capacitors at full load. The RT6243B junction stays under the 125 °C design limit, 30 K under its 150 °C maximum.
+
+Limits relaxed (L78): the +12V_LOGIC drop limit is 114 mV (1 % of the 11.4 V low line used for the bank input currents), the 5 V rails keep 50 mV; the IPC-2221 width screen for copper away from pins is reported, not failed, because it treats a strip 0.18 mm over a plane as an isolated trace (21–54 °C where the solver gives 1–7 K). `power_check.py`: 35 of 35 cases pass.
+
 ## Passes A and B: XT30 plugs, one via size, detours · 2026-12-06
 
 Run `layout/logic/pass_a.sh` from `electronics/` (it works in `tools/out/logic/passA-work/`), check, then
@@ -107,12 +127,12 @@ The existing power copper still passes five of 39 cases. Sixteen cases have disc
 
 | Layer | Copper allocation |
 |---|---|
-| F.Cu, 70 µm | Components, the four 480 Mbit/s pairs, short feedback and switch-node landings, and local high-current collectors at the taps, fuse, bucks and ports. |
-| In1.Cu, 35 µm | Solid logic ground immediately below the USB pairs. Reserve the reference envelope from signal traces and via antipads. |
-| In2.Cu, 35 µm | Signal crossings and local LiPo and RGB supply bridges. The ground plane on In1 is its reference. |
-| In3.Cu, 35 µm | Split supply plane. The 12 V spine runs down the west-centre regulator column, bank 2 follows the USB connectors to the west, and bank 1 serves the centre and CAN clusters. Clean 3.3 V serves the central headers and the VIO row on the east. Separate Orin input and output islands sit at the north. |
-| In4.Cu, 35 µm | Solid logic ground, including under the bottom collectors. |
-| B.Cu, 70 µm | Parallel 12 V and 5 V copper, separate protected VBUS pours for the three USB-C ports, and the Orin return and power collectors. |
+| F.Cu, 35 µm (1 oz, D6 2026-12-07; was 70 µm) | Components, the four 480 Mbit/s pairs, short feedback and switch-node landings, and local high-current collectors at the taps, fuse, bucks and ports. |
+| In1.Cu, 17.5 µm | Solid logic ground immediately below the USB pairs. Reserve the reference envelope from signal traces and via antipads. |
+| In2.Cu, 17.5 µm | Signal crossings and local LiPo and RGB supply bridges. The ground plane on In1 is its reference. |
+| In3.Cu, 17.5 µm | Split supply plane. The 12 V spine runs down the west-centre regulator column, bank 2 follows the USB connectors to the west, and bank 1 serves the centre and CAN clusters. Clean 3.3 V serves the central headers and the VIO row on the east. Separate Orin input and output islands sit at the north. |
+| In4.Cu, 17.5 µm | Solid logic ground, including under the bottom collectors. |
+| B.Cu, 35 µm | Parallel 12 V and 5 V copper, separate protected VBUS pours for the three USB-C ports, and the Orin return and power collectors. |
 
 | Parts | Power entry and return |
 |---|---|

@@ -1,5 +1,22 @@
 # Logic board: changes from v8.6
 
+## 2026-12-07 · Copper weight: 1 oz outer, 0.5 oz inner
+
+Owner: "continue driving PCB prices down. remember, don't overengineer the PCBs". D6's 2 oz outer copper was a provisional blanket choice; at 1/0.5 oz the board takes Economic assembly, about $78 less per order (`../JLC-PRICES.md`). The copper derivation is ours: [layout notes](../layout/logic/NOTES.md#copper-weight-1-oz-outer-05-oz-inner--2026-12-07), results in `layout/logic/copper/`.
+
+- **Stack.** `tools/out/logic/layout.json` sets `copper_oz` [1, 0.5]; `power_check.py` reads the stack from the board file. The board file was restacked in place.
+- **Copper.** Four 0.3/0.6 mm through vias: +12V_LOGIC at (25.00, 25.30) and (21.02, 56.96), +5V_USBC_BANK2 at (17.20, 50.35), LOGIC_GND at (18.00, 87.90). DRC 0 errors, 114 warnings, 0 unconnected, 0 parity, as before.
+- **Limits (L78).** +12V_LOGIC steady drop 114 mV (was 50 mV); IPC-2221 width screen reported, not failed; vias over 1 A judged by barrel rise (0.07 K).
+
+| 40 °C bay air | 2/1 oz | 1/0.5 oz, adopted |
+|---|---|---|
+| 12 V in, all loads | 22.1 mV | 43.4 mV |
+| Hottest 85 °C site | 78.5 °C | 83.5 °C |
+| RT6243B junction | 110.6 °C | 120.3 °C |
+| Busiest via over 1 A | 1.67 A | 1.06 A |
+
+`power_check.py` 35 of 35; `verify.py` 545 of 547 (the two D40 items, as before).
+
 ## 2026-12-07 · Circuit cuts: single LEDs, no board sensor, Orange Pi port on its own switch, fan eFuses
 
 Owner: "Continue simplifying the circuits too, because it's possible you need extended parts because the circuit itself is over engineered and can be simplified because it's solving problems that don't exist." For the Orange Pi port: "orange pi simplification: yes proceed". Extended types fall from 22 to 20: TJ-S1615SW6TGLCRK-A5 and TMP1075DGKR go, and no type is added. Fitted parts stay at 261: 15 go and 15 come, ten of them the fan eFuses that D84 needs. `layout/logic/circuit_cuts.py` (stages `sources`, `board`, `route`, `adopt`) makes the change; the replaced sources and board are in `superseded/before-circuit-cuts/` here and in `tools/out/logic/`.

@@ -1,5 +1,23 @@
 # Computer power layout
 
+## Copper weight: 1 oz outer, 0.5 oz inner (2026-12-07)
+
+D6 moves this board from 2/1 oz to 1/0.5 oz to cut the order cost (owner: "continue driving PCB prices down"). `layout/copper_weight.py run pdn2 TAG` rebuilds the load spec from the buck analysis and the outlet loads with D3 margins, solves the copper with `tools/post.py` and runs the mounted plate model (d84_thermal, 1.9 K/W plate to bay air, about ±15 % on rises). Results are in [copper/](copper/): `2-1-*` the board at 2/1 oz, `1-05-*` the same copper at 1/0.5 oz, `1-05-vias-*` the adopted board.
+
+Three 0.4/0.8 mm through vias were added: VBAT_AUX at (27.00, 40.55), the high-side drain beside the existing (26.30, 40.55) and now in the via-in-pad schedule; +12V_SUP at (68.05, 57.00), beside the busiest output via; BUCK_LS_SOURCE at (25.30, 53.05). There is no room beside the +12V_SUP via at (88.45, 20.80). The five +12V_SUP vias still over the 2 A screen carry 2.03–2.31 A; each barrel rises at most 0.21 K above board copper at 86–91 °C, so the screen is not a limit here.
+
+| 12.5 A at 58.8 V | 2/1 oz | 1/0.5 oz | 1/0.5 oz + 3 vias |
+|---|---|---|---|
+| Copper loss (margin load) | 0.76 W | 1.41 W | 1.38 W |
+| High-side junction, 40 °C bay | 104.3 °C | 119.1 °C | 118.1 °C |
+| High-side junction, 50.3 °C bay ceiling | 114.6 °C | 129.4 °C | 128.4 °C |
+| Board surface, 40 °C bay / ceiling | 98.0 / 108.3 °C | 112.8 / 123.1 °C | 111.8 / 122.1 °C |
+| Winding, 40 °C bay | 95.4 °C | 100.4 °C | 100.2 °C |
+| Disconnect to logic eFuse | 25.0 mV | 46.8 mV | 45.7 mV |
+| Busiest via | 2.82 A | 2.89 A | 2.31 A |
+
+At 40 °C bay air the high-side junction stays under P38's 125 °C. At the 50.3 °C bay ceiling it reaches 128.4 °C, 21.6 K under the device's 150 °C maximum; P38's 125 °C target is ours and is passed only in that corner. The surface stays under 130 °C in every case (125.2 °C at the margin load). The TMP1075 land reads 86.8 °C at the ceiling (84.0 °C at 2/1 oz), which leaves the D84 power-up item failing by 7.8 K instead of 3.4 K; that item is still to be settled by measurement.
+
 ## Re-placed at 100 × 64 mm (2026-12-07)
 
 `replace_150w.py` re-places the board for the 2026-12-07 circuit; the summary, heat figures and parts changes are in `../../pdn2/CHANGES.md` ("Re-placed at 100 × 64 mm"). Stages: `stage1` (parts, outline, the buck core moved as one block with its reviewed copper), `stage2` (power pours, ground fills, keep-outs), `finish` (board finisher), `fix` and `refinish` (hand corrections where the finisher found no path or the 0.6 mm battery spacing), `tidy` (stubs, labels, plate windows), `vias` (12 V via budget), `swap` (Basic-part footprints), `final`, `adopt`. The input board is `ref-before-replace/`; the planner output is `replace-plan.json`. Renders: `renders/replace-150w/`.
@@ -61,7 +79,7 @@ Two BSS138 (gate on +3V3_TELEM, source on the 3.3 V side, drain on the 5 V side)
 
 ## Floor plate interface
 
-Specify the JLCPCB 1.6 mm six-layer 7628 stack geometry with 2 oz finished outer copper, 1 oz inner copper and Tg155 FR-4. The board-surface limit is 130 °C, 25 K below Tg. The power MOSFET junction limit is 125 °C against a 175 °C rating. [Fabrication capabilities](https://jlcpcb.com/6-layer-pcb/), [MOSFET datasheet](https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc070n10ns5-datasheet-en.pdf)
+Specify the JLCPCB 1.6 mm six-layer 7628 stack with 1 oz finished outer copper, 0.5 oz inner copper (D6, 2026-12-07; the dielectric thicknesses in the board file are an estimate for the fabricator to confirm) and Tg155 FR-4. The board-surface limit is 130 °C, 25 K below Tg. The power MOSFET junction limit is 125 °C (P38, our target) against the BSC070N10NS5's 150 °C maximum (Infineon Rev. 2.3, Table 2). [Fabrication capabilities](https://jlcpcb.com/6-layer-pcb/), [MOSFET datasheet](https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc070n10ns5-datasheet-en.pdf)
 
 Keep each thermal contact electrically insulated from the chassis. The backside openings expose ENIG copper and copper-capped barrels. Apply Bergquist TGP 10000ULM silicone at 1.016 mm nominal thickness and 10% compression. Use hard stops at 0.914 mm compressed thickness and insulated shoulder washers at the four M2 holes. The 173 kPa datasheet modulus gives about 30 N total over the contact rectangles at 10% strain. Confirm contact pressure and dielectric integrity on the assembly. The pad has a published 3.2 kV dielectric breakdown on a 40 mil sample. [Pad datasheet](https://datasheets.tdx.henkel.com/BERGQUIST-GAP-PAD-TGP-10000ULM-en_GL.pdf)
 

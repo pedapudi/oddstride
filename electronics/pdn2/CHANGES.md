@@ -4,6 +4,23 @@ D81 replaces the isolated supply with a 100 V synchronous buck, an independent h
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
 
+## Copper weight: 1 oz outer, 0.5 oz inner (2026-12-07)
+
+Owner: "continue driving PCB prices down. remember, don't overengineer the PCBs". D6's 2 oz outer copper was a provisional blanket choice; at 1/0.5 oz the board takes Economic assembly, about $76 less per order ([JLC prices](../JLC-PRICES.md)). The copper derivation is ours: [layout notes](../layout/pdn2/NOTES.md#copper-weight-1-oz-outer-05-oz-inner-2026-12-07), results in `layout/pdn2/copper/`.
+
+- **Stack.** `tools/out/pdn2/layout.json` sets `copper_oz` [1, 0.5]; `tools/common.py` derives the stack (dielectric scaled to keep 1.6 mm, an estimate until the fabricator confirms) and `gen.py`, `fab.py`, `check.py` and `verify.py` read it. The board file was restacked in place.
+- **Copper.** Three 0.4/0.8 mm through vias: the high-side drain at (27.00, 40.55), +12V_SUP at (68.05, 57.00) and BUCK_LS_SOURCE at (25.30, 53.05). Nothing else moved. DRC 0 errors, 12 warnings, 0 unconnected, 0 parity, as before.
+- **Limits.** The 2 A per 0.4 mm via screen is judged by temperature: the five +12V_SUP vias at 2.03–2.31 A rise at most 0.21 K over the board. OUT12 and EXT12 netclass notes give the 1 oz IPC-2221 widths (5.3 and 3.4 mm) as screens.
+
+| 12.5 A at 58.8 V | 2/1 oz | 1/0.5 oz, adopted |
+|---|---|---|
+| High-side junction, 40 °C / 50.3 °C bay | 104.3 / 114.6 °C | 118.1 / 128.4 °C |
+| Board surface, 40 °C / 50.3 °C bay | 98.0 / 108.3 °C | 111.8 / 122.1 °C |
+| Disconnect to logic eFuse | 25.0 mV | 45.7 mV |
+| TMP1075 land, 50.3 °C bay | 84.0 °C | 86.8 °C |
+
+At the bay ceiling the high-side junction passes P38's 125 °C target by 3.4 K and sits 21.6 K under the 150 °C maximum. `verify.py`: the same four failures (F5 and two table rows from the read-only logic table; D84 TMP1075 power-up limit, now -7.8 K against -3.4 K).
+
 ## Circuit cuts: gate-bias regulator, expander, second thermal stage, I2C buffer (2026-12-07)
 
 Owner (2026-12-07): "Continue simplifying the circuits too, because it's possible you need extended parts because the circuit itself is over engineered and can be simplified because it's solving problems that don't exist."
