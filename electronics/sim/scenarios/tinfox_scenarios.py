@@ -113,15 +113,17 @@ def scenario(name):
         return 4.0, dict(), lambda t: (pose(trot(t) if t > .3 else stand_feet()), 'pd'), []
     if name == 'trot_fwd':
         return 4.0, dict(), lambda t: (pose(trot(t, stride=.10 * smooth((t - .3) / .5)) if t > .3 else stand_feet()), 'pd'), []
-    if name == 'crouch_jump':
+    if name.startswith('crouch_jump'):   # crouch_jump_ext<ms>: the push-off reference takes <ms> (default 60 ms)
+        ext = int(name.split('_ext')[1]) / 1e3 if '_ext' in name else .06
         def f(t):
             if t < .3:
                 return STAND_Q, 'pd'
             if t < .9:
                 return pose(stand_feet(dz=.085 * smooth((t - .3) / .6))), 'pd'
-            if t < 1.0:
-                return pose(stand_feet(dz=.085 - .115 * smooth((t - .9) / .06))), 'pd'
-            return STAND_Q, 'pd'
+            t1 = .9 + ext + .04                 # push done; return to the stand height over 0.15 s, no step
+            if t < t1:
+                return pose(stand_feet(dz=.085 - .115 * smooth((t - .9) / ext))), 'pd'
+            return pose(stand_feet(dz=-.03 * (1 - smooth((t - t1) / .15)))), 'pd'
         return 2.5, dict(), f, []
     if name.startswith('drop'):
         h = int(name[4:]) / 100
@@ -244,14 +246,14 @@ def checks(name, gain, r):
                energy_ok=bool(contact > -.02 * max(W_in, 1.) and W_out <= W_in + E_lost_max + .02 * max(W_in, 1.)),
                W_out_bound_J=round(W_in + E_lost_max, 1))
     # landing: first contact after the start of flight to the lowest base height
-    if name.startswith('drop') or name == 'crouch_jump':
+    if name.startswith('drop') or name.startswith('crouch_jump'):
         z = r['z']
         k_land = int(np.argmax(r['contact_n'] > 0)) if name.startswith('drop') else \
             int(np.argmax(z)) + int(np.argmax(r['contact_n'][int(np.argmax(z)):] > 0))
         k_low = k_land + int(np.argmin(z[k_land:k_land + 600]))
         out['landing_s'] = round(float(r['t'][k_low] - r['t'][k_land]), 4)
         out['landing_W_out_J'] = round(float(-np.sum(np.minimum(P[k_land:k_low + 200], 0)) * dt), 1)
-        out['jump_height_m'] = round(float(z.max() - z[0]), 3) if name == 'crouch_jump' else None
+        out['jump_height_m'] = round(float(z.max() - z[0]), 3) if name.startswith('crouch_jump') else None
     return out
 
 

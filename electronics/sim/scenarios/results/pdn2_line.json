@@ -1,0 +1,163 @@
+{
+ "validation_ti_circuit1": {
+  "6 to 12 A": {
+   "measured": {
+    "step": 6.0,
+    "rise_us": 15.0,
+    "dip_mV": 125.0,
+    "t_min_us": 10.0,
+    "recover_us": 45.0
+   },
+   "model": [
+    {
+     "dip_mV": 143.2,
+     "t_min_us": 13.4,
+     "recover_us": 58.7,
+     "bias": 0.35,
+     "esr_ohm": 0.002
+    },
+    {
+     "dip_mV": 142.4,
+     "t_min_us": 13.8,
+     "recover_us": 25.6,
+     "bias": 0.35,
+     "esr_ohm": 0.005
+    },
+    {
+     "dip_mV": 155.2,
+     "t_min_us": 16.6,
+     "recover_us": 67.8,
+     "bias": 0.6,
+     "esr_ohm": 0.002
+    },
+    {
+     "dip_mV": 153.8,
+     "t_min_us": 16.5,
+     "recover_us": 67.9,
+     "bias": 0.6,
+     "esr_ohm": 0.005
+    }
+   ],
+   "model_dip_mV": [
+    142.4,
+    155.2
+   ],
+   "error_pct": [
+    13.9,
+    24.2
+   ],
+   "closed_form_mV": 214.0
+  },
+  "0 to 12 A": {
+   "measured": {
+    "step": 12.0,
+    "rise_us": 10.0,
+    "dip_mV": 320.0,
+    "t_min_us": 10.0,
+    "recover_us": 40.0
+   },
+   "model": [
+    {
+     "dip_mV": 407.3,
+     "t_min_us": 11.0,
+     "recover_us": 113.8,
+     "bias": 0.35,
+     "esr_ohm": 0.002
+    },
+    {
+     "dip_mV": 403.2,
+     "t_min_us": 11.0,
+     "recover_us": 113.8,
+     "bias": 0.35,
+     "esr_ohm": 0.005
+    },
+    {
+     "dip_mV": 365.5,
+     "t_min_us": 13.2,
+     "recover_us": 112.5,
+     "bias": 0.6,
+     "esr_ohm": 0.002
+    },
+    {
+     "dip_mV": 361.1,
+     "t_min_us": 13.0,
+     "recover_us": 112.4,
+     "bias": 0.6,
+     "esr_ohm": 0.005
+    }
+   ],
+   "model_dip_mV": [
+    361.1,
+    407.3
+   ],
+   "error_pct": [
+    12.8,
+    27.3
+   ],
+   "closed_form_mV": 428.0
+  }
+ },
+ "identity_check": {
+  "buck_loop_V_per_A": -0.04787,
+  "this_model_V_per_A": -0.04787
+ },
+ "trace_fastest": {
+  "raw_rise_mV": 26.379,
+  "raw_fall_mV": 5.65,
+  "prot_rise_mV": 26.382,
+  "prot_fall_mV": 5.65,
+  "source": "drop30 HOT-36 2.0",
+  "vin_min": 29.58,
+  "vin_max": 35.93,
+  "max_slew_V_per_ms": 48.8
+ },
+ "trace_highest": {
+  "raw_rise_mV": 1.822,
+  "raw_fall_mV": 0.748,
+  "prot_rise_mV": 1.822,
+  "prot_fall_mV": 0.749,
+  "source": "drop30 OV-42 0.5",
+  "vin_min": 40.48,
+  "vin_max": 43.12,
+  "max_slew_V_per_ms": 3.8
+ },
+ "trace_crouch_jump_HOT-36": {
+  "raw_rise_mV": 26.063,
+  "raw_fall_mV": 5.6,
+  "prot_rise_mV": 26.066,
+  "prot_fall_mV": 5.601,
+  "source": "crouch_jump HOT-36",
+  "vin_min": 29.66,
+  "vin_max": 35.93,
+  "max_slew_V_per_ms": 48.3
+ },
+ "trace_crouch_jump_COOL-36": {
+  "raw_rise_mV": 2.021,
+  "raw_fall_mV": 0.555,
+  "prot_rise_mV": 2.021,
+  "prot_fall_mV": 0.555,
+  "source": "crouch_jump COOL-36",
+  "vin_min": 33.85,
+  "vin_max": 36.64,
+  "max_slew_V_per_ms": 3.6
+ },
+ "synthetic_step": {
+  "raw_rise_mV": 52.056,
+  "raw_fall_mV": 6.913,
+  "prot_rise_mV": 52.065,
+  "prot_fall_mV": 6.913,
+  "step_V": 6.35,
+  "from_V": 29.58
+ },
+ "verdict": {
+  "raw_rail_peak_line_only_V": 12.342,
+  "raw_rail_peak_line_plus_full_release_V": 12.858,
+  "ov_trip_min_V": 12.89,
+  "protected_rail_peak_V": 12.342,
+  "rt6243_recommended_max_V": 17.0,
+  "lm5146_vcc_abs_V": 14.0,
+  "lowest_vin_for_regulation_V": 13.45,
+  "pdn2_uvlo_off_V": 25.91
+ },
+ "pdn2_uvlo": {}
+}
