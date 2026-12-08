@@ -1,0 +1,132 @@
+{
+ "temperature_c": 100,
+ "ambient_c": 40,
+ "cell_mm": 0.25,
+ "plating_um": 18,
+ "via_limits_a": {
+  "0.3": 2.0,
+  "0.4": 3.0
+ },
+ "dc": [
+  {
+   "net": "VBUS_MOTOR",
+   "paths": [
+    {
+     "name": "feed",
+     "source": [
+      "Q_HS_1.2",
+      "Q_HS_2.2",
+      "Q_HS_3.2"
+     ],
+     "sink": [
+      "L_BRAKE_FEED.1"
+     ],
+     "amps": 20,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  },
+  {
+   "net": "BRAKE_FEED",
+   "paths": [
+    {
+     "name": "choke",
+     "source": [
+      "L_BRAKE_FEED.2"
+     ],
+     "sink": [
+      "XF_BRAKE_1.*"
+     ],
+     "amps": 20,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  },
+  {
+   "net": "BRAKE_POS",
+   "paths": [
+    {
+     "name": "pos",
+     "source": [
+      "XF_BRAKE_2.*"
+     ],
+     "sink": [
+      "J_BRAKE_DUMP.1"
+     ],
+     "amps": 20,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  },
+  {
+   "net": "BRAKE_DRAIN",
+   "paths": [
+    {
+     "name": "drain",
+     "source": [
+      "J_BRAKE_DUMP.2"
+     ],
+     "sink": [
+      "Q_CHOP.3"
+     ],
+     "amps": 20,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  },
+  {
+   "net": "PWR_GND",
+   "paths": [
+    {
+     "name": "ret",
+     "source": [
+      "Q_CHOP.2"
+     ],
+     "sink": [
+      "P_OUT_MINUS.*",
+      "P_OUT_MINUS_2.*"
+     ],
+     "amps": 20,
+     "source_split": "shared",
+     "sink_split": "shared"
+    }
+   ]
+  }
+ ],
+ "series": [],
+ "thermal": {
+  "cell_mm": 0.5,
+  "h_w_m2k": 10,
+  "k_fr4": 0.3,
+  "max_rise_c": 20,
+  "sources": [
+   {
+    "ref": "Q_CHOP",
+    "w": 6.42
+   },
+   {
+    "ref": "F_BRAKE",
+    "w": 2.5
+   },
+   {
+    "ref": "J_BRAKE_DUMP",
+    "w": 0.4
+   }
+  ],
+  "heatsinks": [
+   {
+    "rect_mm": [
+     24.5,
+     23.5,
+     85.5,
+     81.5
+    ],
+    "k_per_w": 1.8
+   }
+  ]
+ }
+}

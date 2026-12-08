@@ -2,7 +2,7 @@
 """Board 1 motor core: copper cross-section and via counts on the main current paths.
 For each path and copper layer, the bottleneck width is the largest 2r for which the filled copper of the
 net, eroded by r, still has one connected piece reaching both terminals (within r). Widths are summed as
-2 oz outer equivalent (outer 70 um counts 1, inner 35 um counts 0.5). The layers are only credited in
+2 oz outer equivalent (each layer counts its copper_oz from layout.json / 2: 1/1 oz since P53, so every layer 0.5). The layers are only credited in
 parallel; this is a lower bound because the cuts on different layers may lie at different places.
 Usage: measure.py [board] [--json out]"""
 import sys, json, math, argparse
@@ -12,6 +12,7 @@ sys.path.insert(0, str(E / 'tools'))
 from common import *  # noqa
 from shapely.geometry import Point, box
 from shapely.ops import unary_union
+CU_OZ = copper_oz(json.loads((E / 'tools/out/pdn/layout.json').read_text()))   # [outer, inner] oz, D6
 
 
 def ipc_width(amps, oz=2, inner=False, temp=20):
@@ -55,7 +56,7 @@ def mincut(b, net, cu, t1, t2, W, Hh, vias_xy):
     def link(a, c, cap):
         rows.append(a); cols.append(c); caps.append(cap); rows.append(c); cols.append(a); caps.append(cap)
     for li in range(6):
-        w = 2 if li in (0, 5) else 1; I = idx[li]
+        w = CU_OZ[0] if li in (0, 5) else CU_OZ[1]; I = idx[li]
         m = (I[:, :-1] >= 0) & (I[:, 1:] >= 0); link(I[:, :-1][m], I[:, 1:][m], np.full(m.sum(), w))
         m = (I[:-1, :] >= 0) & (I[1:, :] >= 0); link(I[:-1, :][m], I[1:, :][m], np.full(m.sum(), w))
     # vertical joins: vias and plated holes of this net
@@ -140,7 +141,7 @@ BRAKE_A = 30.0
 
 def paths(b):
     q = lambda refs, nums: sum((pads_of(b, r, nums) for r in refs), [])
-    QID = ['Q_ID_1', 'Q_ID_2']; QHS = ['Q_HS_1', 'Q_HS_2']
+    QID = ['Q_ID_1', 'Q_ID_2', 'Q_ID_3']; QHS = ['Q_HS_1', 'Q_HS_2', 'Q_HS_3']
     brake_feed = [
         ('VBUS_MOTOR', BRAKE_A, 'Q_HS sources -> XF_BRAKE_1 (brake feed)', q(QHS, ['2']), pads_of(b, 'XF_BRAKE_1')),
     ]

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """SPICE runs for board 1 (motor power) (uses libngspice). Run: python3 sim.py  Exit 1 if a case fails.
 
-What is modelled: battery + cable, shunt, three main FETs as one level-1 switch, the controller's measured
+What is modelled: battery + cable, shunt, the three main FETs of a stage as one level-1 switch, the controller's measured
 delays, controlled precharge path and failed-FET pulse, motor rail capacitors, standby load, the soft turn-on.
 What is not: the real FET die, trace inductance, heat spreading in the board, the exact controller silicon.
 Heat in a FET is worked out as power x time through the datasheet thermal curve, for ONE FET taking all of it."""
-import ctypes as C, csv, math, os, re, sys, itertools
-from pisi_ratings import (BRAKE_DIODE_V, BRAKE_FET_V, BRAKE_FILTER_TOL, GATE_CHARGE_C,
+import ctypes as C, csv, json, math, os, re, sys, itertools
+from pisi_ratings import (BRAKE_DIODE_V, BRAKE_FET_V, BRAKE_FILTER_TOL, BRAKE_RATE_MAX_HZ, GATE_CHARGE_C,
                           SWITCH_CHARGE_UPPER_C, brake_edges, brake_losses, timer_bounds)
 from soft_power import (ACTUATOR_IDLE_A, ARM_LIMIT_S, FAILED_FET_TRANSIENT_S,
                         failed_fet_pulse, fault_timer_s, power_limits, regulated_current, short_limits)
@@ -22,7 +22,9 @@ D88_FITTED = 'L_BRAKE_FEED' in P
 if D88_FITTED:
     CB_ = d88.BOARD_NOMINAL
 def val(r):
-    m=re.match(r'([\d.]+)\s*(p|n|u|m|k|M)?',P[r]['value'].replace('ohm','')); return float(m[1])*{'p':1e-12,'n':1e-9,'u':1e-6,'m':1e-3,'k':1e3,'M':1e6,None:1}[m[2]]
+    m=re.match(r'([\d.]+)\s*(p|n|u|m|k|M)?',P[r]['value'].replace('ohm','')); return float(m[1])*{'p':1e-12,'n':1e-9,'u':1e-6,'m':1e-3,'k':1e3,'M':1e6,None:1}[m[2]]+sum(val(r_) for r_ in LEGS.get(r,()) if r_ in P)
+LEGS={'R_CB_B':('R_CB_TRIM',),'R_CHOP_HYS':('R_CHOP_HYS_2',),'C_CB':('C_CB_2',)}   # P54: legs of two parts, values add (series R, parallel C)
+TVS_RT={'5.0SMDJ60CA':.447,'SMDJ60CA':.745}[P['D_TVS_IN_1']['mpn']]   # ohm each, as verify.py
 class V(C.Structure): _fields_=[('n',C.c_char_p),('t',C.c_int),('f',C.c_short),('r',C.POINTER(C.c_double)),('c',C.c_void_p),('l',C.c_int)]
 L=C.CDLL('libngspice.so.0'); L.ngGet_Vec_Info.restype=C.POINTER(V); out=[]
 F=C.CFUNCTYPE(C.c_int,C.c_char_p,C.c_int,C.c_void_p); X=C.CFUNCTYPE(C.c_int,C.c_int,C.c_bool,C.c_bool,C.c_int,C.c_void_p)
@@ -94,7 +96,7 @@ RCE ce1 ce2 {RE_DAMP}
 LCE ce2 0 30n IC=0
 RCC cc1 cc2 0.004
 LCC cc2 0 10n IC=0
-BTV c 0 I={{V(c)>81.1 ? (V(c)-81.1)/0.2235 : 0}}
+BTV c 0 I={{V(c)>81.1 ? (V(c)-81.1)/{TVS_RT/2:.4f} : 0}}
 RSH c d0 {RS}
 LSH d0 d 10n IC=0
 RLSH d0 d 5
@@ -253,7 +255,7 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
             L.extend(['VSYS sys_pwr_en 0 10', 'RAUXLOAD aux_en 0 1MEG'])
     else:
         master_feed = ('R_MSTR', 'D_MSTR', 'R_SYS_EN_PD', 'R_LED_MB')
-        contact = nm(NL['J_MASTER_PWR']['2'])
+        contact = nm(NL['J_MASTER_PWR']['1'])          # D104 GH-3: 1 contact, 2 lamp, 3 ground
         service = nm(NL['SW_ONBOARD_MASTER_PWR']['2'])
         L.extend([f'VBUTTON button 0 PWL({button})', f'VLOCK lock 0 PWL({lock})',
                   f'BBUTTON {contact} 0 I=V({contact})*(10+10*tanh(8*(V(button)-2.5))+1e-10)',
@@ -448,7 +450,7 @@ for c in(.1e-3,.4e-3,1e-3,2e-3,4e-3):
     x=[pre(vb,c,.48,k) for vb in VB for k in(.95,1.10)]; print(f'   {c*1e3:.1f} mF: rail at 12 V after {min(y[0] for y in x)*1e3:.1f} to {max(y[0] for y in x)*1e3:.1f} ms, 24 V after {max(y[1] for y in x)*1e3:.1f} ms, ready after {max(y[2] for y in x)*1e3:.0f} ms')
 print('   the maker never says how slow a rise breaks the first enable, so no board change can prove it safe; software must send enable again after 1 s and check')
 print('-- J2: brake against energy coming back. Brake starts at the lower of (battery x 1.0187) and the fixed level. Rail 0.44 mF + 0.22 mF in front, -20 %, and 4 mF of motors')
-FIXHI=59.90   # verify.py J2 highest fixed level with the ADR02A reference (59.85 with the REF5050I)
+FIXHI=59.92   # verify.py J2 highest fixed level with the ADR02A reference (59.90 before P54's 10.1k / 110k legs)
 RTB=val('R_CB_T1')+val('R_CB_T2'); RBB=1/(1/val('R_CB_B')+1/val('R_CHOP_HYS')); FIX=5*(1+RTB/RBB); KT=(val('R_CR_B')/(val('R_CR_T')+val('R_CR_T2')+val('R_CR_B')))/(RBB/(RTB+RBB))
 HYST=14.3*RTB/val('R_CHOP_HYS')
 BRAKE_RC = val('C_CB') / (1/RTB + 1/RBB)
@@ -515,7 +517,7 @@ f3=fmax; IG=driver_current; PV=(59.5-drive_voltage)*IG
 print(f'   highest brake rate {f3/1e3:.0f} kHz: chopper supply {IG*1e3:.1f} mA, heat in the supply transistor {PV:.2f} W')
 ck('B1-2: rail peak, nominal parts, main switch on (V; motors trip at 60)',pkv,None,60.0)
 ck('B1-2: rail peak, nominal parts, main switch off (V; motors trip at 60)',pkv2,None,60.0)
-ck('B1-2: chopper supply transistor heat (W; 1.5 W at 25 C, 1.0 W allowed)',PV,None,1.0 if P['Q_VCHOP']['mpn']=='PZTA42T1G' else .2)
+ck('B1-2: chopper supply transistor heat (W; 1.0 W allowed of the PZTA42 1.5 W at 25 C, the same 2/3 of the BCP56-16 1.33 W)',PV,None,{'PZTA42T1G':1.0,'BCP56-16':.89}[P['Q_VCHOP']['mpn']])
 ck('B1-2: the chopper supply keeps its 15 V at 30 V rail: collector-to-emitter room at 30 V (V)',30-15-.7,10)
 ck('J2: the same, brake resistor 5 % high (V)',brk(25,4,Rb=2.31)[2],None,60.0)
 wf=[brk(25,n,von=FIXHI,tau=BRAKE_RC*(1+BRAKE_FILTER_TOL)) for n in(4,3)]
@@ -525,15 +527,20 @@ print(f'OPEN B1-2: accepted under D34, bench item: worst parts (fixed level {FIX
 peak_rail = max(case[3] for case in wf)
 if D88_FITTED:
     peak_rail = max(peak_rail, *(brk(i,n)[3] for i in (10, 13.5, 20) for n in (4, 3)))
-gate_r = val('R_CHOP_G')   # one 10 ohm since 2026-12-07 (6.67 ohm with the 20 ohm pair before)
-vds, diode_reverse = brake_edges(peak_rail, gate_r)
+gate_r = val('R_CHOP_G')   # 20 ohm since P55 (10 ohm from 2026-12-07, 6.67 ohm with the 20 ohm pair before)
+# P55: the edge peaks come from layout/pdn/brake_edge.py (ngspice, fitted diode, HF capacitors, snubber, brake bank and
+# choke) at report-4's 27.1 nH routed-loop estimate; the owner's margin (10-20 %, D3) is taken at its top, 1.2.
+_be = json.load(open(f'{HERE}/../tools/out/pdn/brake-edge.json'))
+_be = next(c_ for c_ in _be['cases'] if c_['fet'] == P['Q_CHOP']['mpn'] and c_['r_chop_g'] == gate_r and c_['loop_nH'] == 27.1)
+vds, diode_reverse = _be['peak_vds'], _be['diode_reverse']
 losses = [brake_losses(peak_rail, frequency, duty, gate_r)
           for frequency, duty in brake_cases]
 conduction, switching = max(losses, key=sum)
 conservative = max(sum(brake_losses(peak_rail, f, d, gate_r, SWITCH_CHARGE_UPPER_C))
                    for f,d in brake_cases)
-ck('Brake: 150 V chopper peak at modeled edge (V)', vds, None, .8 * BRAKE_FET_V)
-ck('Brake: 150 V freewheel reverse peak (V)', diode_reverse, None, .8 * BRAKE_DIODE_V)
+ck(f'Brake: chopper drain peak x 1.2, ngspice at 27.1 nH (V; {BRAKE_FET_V} V part)', 1.2 * vds, None, BRAKE_FET_V)
+ck(f'Brake: freewheel reverse peak x 1.2 at turn-on (V; {BRAKE_DIODE_V} V part)', 1.2 * diode_reverse, None, BRAKE_DIODE_V)
+ck('Brake: highest brake rate within the rate verify.py uses for the gate resistor (Hz)', f3, None, BRAKE_RATE_MAX_HZ)
 ck('Brake: hottest chopper case with upper switching charge (W)',conservative,None,12.5)
 print(f'   hottest chopper case has {conduction:.2f} W conduction and {switching:.2f} W switching')
 ck('J2: a pack at rest and full: the brake stays off (rail never moves, V)',brake(58.8,.53e-3,0),None,58.81)
