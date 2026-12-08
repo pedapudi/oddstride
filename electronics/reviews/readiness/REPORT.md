@@ -48,6 +48,7 @@ To rerun the checks from `W/electronics`:
      - pdn2 is held by LED_12V.
      - logic is held by 49 parts: 32 pogo pins, 10 XIAO sockets, 5 KT-0603R LEDs and U_EFUSE_FAN_1/2.
      - pdn on main is held by 14 parts: 4 HYG015 TOLL, the ASR shunt, 2 MBRB30150CT, R_CHOP_HYS, R_CB_T2, D_PCH_OUT and 4 KT-0603R LEDs.
+     - pdn after core-cuts (branch `core-finish`, 3947ffb) is held by 15 parts: Q_CHOP, Q_HS_1–3, Q_ID_1–3 (HYG015 TOLL: JLC's record draws 9 pads against the footprint's 3), R_SHUNT, D_BRAKE_FREEWHEEL and D_VBUS_NEG (MBRB30150CT, no EasyEDA record), D_PCH_OUT, and LED_5V, LED_CHOP, LED_MASTER, LED_VBUS (KT-0603R). R_CHOP_HYS and R_CB_T2 now resolve. Before that gate, `fab.py pdn` stops at `tools/check.py`: its IPC via-barrel and track-width screens, and five edge connectors whose courtyards pass the outline (J_BAT_MID, J_ESTOP, J_LINK_SIG, J_LINK_PWR, J_MASTER_PWR).
    - To release a part, check it in JLC's placement preview, then set `verified` 1 and record the check in `evidence`.
    - No `rotation_offsets.csv` exists, so `fab.py` writes KiCad's rotation unchanged and lists every part for "rotation review".
    - `data/jlc-rotation.csv` aligns each KiCad footprint to JLC's footprint for the LCSC part. It finds 99 parts that need a non-zero offset (logic 41, pdn 32, pdn2 14, breakout6 12):
@@ -63,15 +64,19 @@ To rerun the checks from `W/electronics`:
      - XT30(2+2), 1.61 mm;
      - radial capacitors, 1.25 or 2.5 mm.
    - **Fix:** write `rotation_offsets.csv` from the `cpl_rot_needed` column and use the origin columns. Then check pin 1 of every IC, diode and connector in JLC's preview.
-   - [core-cuts] Regenerate this file after that branch lands.
+   - [core-cuts] Regenerate this file after that branch lands. **Done in 3947ffb** on `core-finish`: 82 part numbers, 77 resolved; overlay 227 of 236 land.
 
 ## Should fix (cheap, before ordering)
 
 **pdn (4).**
 - **S1, link connector signal holes.** `XT30PW-2P2-M` signal holes are 0.9 mm for 0.60 mm square pins, whose diagonal is 0.85 mm. A pin may not enter at the low end of the drill tolerance. Drill 1.0 mm. This footprint is shared with pdn2.
+  - **Fixed in 1800732** (pdn): 1.0 mm drill on 1.52 mm pads, ring 0.26 mm, checked in the exported copper and Excellon. pdn2 should take the same pads.
 - **S2, TOLL drain-tab paste.** The drain tabs have solid paste instead of Infineon's windowed stencil, which risks float or tilt. Use about -50 % paste and filled, capped vias. [core-cuts: the third transistors use the same footprint.]
+  - **Fixed in ca62699**: Infineon's stencil, 42 × 1.0 mm openings, 33.0 of 75.3 mm² (44 %) on each of the seven tabs, measured in the F.Paste Gerber (`renders/pdn-toll-paste.png`). The tab vias rely on JLC's six-layer POFV default.
 - **S3, LM5017 exposed pad.** It has no vias; add 4-6.
+  - **Fixed in 6f35767**: four 0.3 mm ground vias in the quarter no inner track crosses, joining all six layers (`renders/pdn-buck5-ep-vias.png`).
 - **S4, INA237 85 V rating.** The INA237 is rated 85 V against the 96.8 V TVS clamp. This is the known item P08: measure the plug-in peak at bring-up. [core-cuts: if the INA237 is replaced, recheck the new part.]
+  - **Closed in 53a0615 without a part**: the modelled peak passes 85 V only for battery loops under about 10 mΩ (88.0 V at 5 mΩ, 2 µH). The battery rule now sets a 15 mΩ floor (82.2 V, 2.8 V margin), checked by `verify.py` P08 and measured before first plug-in (BRINGUP-pdn step 6).
 
 **pdn2 (3).**
 - **XT30PW-F polarity.** Confirm which contact is + on a real part. 12V EXT feeds third-party leads.

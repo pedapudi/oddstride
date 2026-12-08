@@ -638,6 +638,10 @@ VPW=max(plug_in(e_,vb_,R_=r_,L_=l_,dc=c_,desr=d_) for e_ in(.03,.015) for vb_ in
 ck('P08: battery plugged in, any lead from 5 to 60 mohm and 0.5 to 2 uH, damper warm or at -25 C (V; computer board 100 V parts)',VPW,None,90)
 ck('Neon review: the damper lowers the plug-in peak at the rule corners (V below the undamped model)',max(plug_in(e_,vb_) for e_ in(.03,.015) for vb_ in(66.7,73.7,81.1))-max(VPI),5)
 ck('P08: battery plugged in bare: highest voltage on the INA237 pins (V; limit 85)',max(VPI),None,85)
+# INA237 absolute maximum 85 V on VBUS, IN+ and IN- (SBOSA20A Table 6.1). The wide-lead corner above (5 mohm, 2 uH) reaches 88 V;
+# under 10 mohm the battery loop is stiffer than any pack this board takes: a 14S pack of 4 mohm (AC) cells needs 4P
+# before its own cells fall to 14 mohm, without contacts, fuse or wire. The rule in placement_notes.md sets the floor at 15 mohm.
+ck('P08: battery plugged in, loop at the 15 mohm source floor and 2 uH, damper warm or at -25 C: INA237 pins (V; absolute maximum 85)',max(plug_in(e_,vb_,R_=.015,L_=2e-6,dc=c_,desr=d_) for e_ in(.03,.015) for vb_ in(66.7,73.7,81.1) for c_,d_ in _DC),None,85)
 ck('P08: ... on the 12 V supply input (100 V for 100 ms by its sheet) and the 5 V converter (100) (V)',max(VPI),None,90)
 # Use the pdn2 58.8 V ceramic bias factor at the low capacitance corner.
 link_cases = itertools.product((.015,.03),(.4*.85*.9,1.1*1.15),(0.,.50e-6,2.30e-6),(.010,.030))
