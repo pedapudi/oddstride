@@ -270,7 +270,7 @@ def design():
 
 
 CHOSEN = (3.0, 1.5, 4.0)          # tool (gap) mm, fin thickness mm, base mm
-BUILT = dict(rails=(6.0, 5.0), interior=10)   # the part as built: tinfox/solidcraft/parts/pdn2_heatsink.json
+BUILT = dict(rails=(6.0, 5.0), interior=10)   # the part as built: tinfox/solidcraft/parts/superseded/pdn2_heatsink.json
 
 
 def report(g, t, tb, label, weights=None, **built):

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """PDN2 heatsink (machined 6061) and its printed fan adapter: writes parts/pdn2_heatsink.json and
 parts/pdn2_fan_adapter.json.  Run: python3 scratch/pdn2_heatsink/gen.py  (then ./build.py parts/pdn2_heatsink.json ...)
+SUPERSEDED 2026-12-07: both parts moved to parts/superseded/ (Tinfox runs PDN2 bare; heavy robots use the stock SK 630,
+scratch/pdn2_sk630/gen.py). Rerunning this writes them back into parts/: do not, except as a reference build.
 
 Frame (both parts): the PDN2 board frame, mm. X along the board from its front end (board x), Y down from the board's
 top edge (board y, as KiCad), Z behind the board's back face (Z = 0 on the back copper, positive toward the fin tips).

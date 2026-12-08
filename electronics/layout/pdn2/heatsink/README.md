@@ -1,4 +1,15 @@
-# PDN2 on a machined heatsink with its own 60 mm fan
+# PDN2 heatsink: which robots need one, and the stock SK 630 kit
+
+**Status (2026-12-07, later the same day).**
+
+- **Bare board without the Jetson:** robots without the Jetson (Tinfox, the agile biped) mount PDN2 bare. Section 0
+  shows why, and section 7 gives Tinfox's mount.
+- **SK 630 kit for the Jetson:** robots that carry the Jetson fit a stock Fischer Elektronik SK 630 100 AL, which
+  the owner drills and taps from a 1:1 template, and the same 60 mm fan on a printed shroud (section 6).
+- **Machined heatsink superseded:** sections 1–5 describe the machined one-piece 6061 heatsink. It is superseded on
+  cost: JLCCNC quoted $64–72 for one (price section at the end), against about $4 for the extrusion. Its part files
+  are in `tinfox/solidcraft/parts/superseded/`. Sections 1–5 stay as the record of the method and of the first
+  answer.
 
 Owner, 2026-12-07: "can you configure the PCB so that it can be mounted to a CNC heatsink and a 60mm fan can be
 mounted to that assembly?" PDN2, the heatsink and the fan become one unit that goes in and out of the robot
@@ -8,7 +19,102 @@ together. This replaces the specified 60 × 50 × 2.2 mm spreader, the 1.9 K/W p
 All temperatures are for the board on main after merge 0b106e5 (`electronics/tools/out/pdn2/pdn2.kicad_pcb`,
 sha256 `8fdf59ff…`): output cans removed, second disconnect MOSFET Q_OVP_FWD_2 fitted.
 
-## 1. What the heatsink and fan achieve
+## 0. Which robots need a heatsink (bare board, 2026-12-07)
+
+Owner, 2026-12-07: "i'm also assuming the heatsink is not needed for tinfox or agile biped but will be needed for the
+heavy load robots".
+
+**Answer.** The physics agrees. Without the Jetson, the bare board stays inside every limit at Tinfox's worst load,
+with 11 K of junction margin even in still air at the 50.3 °C ceiling. The agile biped is also fine with any bay
+airflow at PDN2, but at the logic outlet's full bound in still air at the ceiling it reaches the limits exactly. The
+heavy robots exceed the limits bare in every case, so they need the heatsink. The full 150 W case is 68 K over.
+
+**Each robot's worst 12 V load.** Every robot runs from two M18 FORGE packs in series, 30–42 V (`../../../ROBOTS.md`,
+`BATTERIES.md`). The board heat is highest at 42 V, because switching loss grows with input voltage faster than
+conduction loss falls, so 42 V is shown (the 30 V results are in `bare.json`, 8–12 K cooler).
+
+- **Logic board:** 6.02 A at 11.4 V (logic `CHANGES.md` 12 V budget). This covers the Orange Pi's 5 V 3 A port, both
+  15 W camera ports, ARGB, the modules and the radios on USB, all at their peaks.
+- **Fans:** Tinfox's three at maker power (belly NF-F12 iPPC-3000 3.6 W, booster NF-A6x25 0.96 W, logic sink
+  NF-A4x20 0.6 W). The agile biped has no body yet, so it takes the outlet bound of four 5 W fans.
+- **Lidar:** one at a time (owner, 2026-12-06). The L2 at 10 W on 12V EXT is the worse of the two; the C1 runs
+  from the logic board's 5 V.
+- **Jetson:** heavy robots only, 45 W cap on 12V EXT (D93).
+
+**Model.** `bare.py` → `bare.json` uses `layout/copper_weight.py`'s `mounted_pdn2` board model on the current board
+(sha256 `502156e7…`; the 12-07 relax changes values only, no copper). It keeps the same copper-loss map, FET
+junction terms and losses (`buck_analysis.losses` at the slow-switching corner and 115 °C winding,
+`ramped_input.input_heat`, and each eFuse at its own outlet current), but it has no plate. Heat leaves through both
+board faces to bay air. The face coefficients are derived, not set:
+
+- **Natural convection:** vertical plate (chassis E holds PDN2 upright, 64.3 mm tall), Churchill–Chu form with
+  air properties at the film temperature: 6–7 W/m²K.
+- **Radiation:** to surroundings at bay air temperature, emissivity 0.9 for the mask and 0.1 for the bare copper
+  windows. It is computed per cell: 7–9 W/m²K, about half the heat.
+- **Forced flow:** laminar flat plate, combined with natural convection as (h_f³ + h_n³)^1/3. The belly fan's flow
+  at PDN2 is taken as **0.5 m/s** past both faces over the 64 mm height. That is half the 1.0 m/s the air study
+  (`fans_e.json`) finds in the bay above the core, because PDN2 sits at the bay's edge in a side passage the study
+  did not resolve. Low confidence; 11.4 W/m²K.
+
+| 42 V, bare board | Tinfox | Agile biped (outlet bound) | Heavy robots | 150 W rating (58.8 V) |
+|---|---:|---:|---:|---:|
+| 12 V load | 7.34 A, 88 W | 8.64 A, 104 W | 12.54 A, 151 W | 12.5 A, 150 W |
+| Heat on the board | 4.7 W | 5.8 W | 9.9 W | 11.6 W |
+| High-side junction, still air, 40 / 50.3 °C | 104.9 / **114.0** | 116.4 / **125.3** | 156.0 / 164.3 | 185.0 / 193.0 |
+| High-side junction, belly flow 0.5 m/s, 40 / 50.3 °C | 96.2 / **105.8** | 106.6 / **116.0** | 143.2 / 152.1 | 171.1 / 179.7 |
+| High-side junction, 25 mm fan on the buck, else still air, 40 / 50.3 °C | 100.2 / 109.6 | 111.0 / 120.2 | 148.6 / 157.2 | 176.7 / 185.0 |
+| Board surface, still air / belly flow, 50.3 °C | 111.3 / 103.1 | 122.2 / 112.9 | 159.8 / 147.6 | 186.7 / 173.4 |
+| Inductor winding, still air / belly flow, 50.3 °C | 105.1 / 96.9 | 115.1 / 105.8 | 152.4 / 140.2 | 167.4 / 154.2 |
+| TMP1075 land, still air / belly flow, 50.3 °C | 81.9 / 74.1 | 87.8 / 79.0 | 108.0 / 96.5 | 118.3 / 105.8 |
+| Verdict | passes all limits | passes with bay flow; on the limits in still air at the ceiling | fails | fails |
+
+Limits: high-side junction 125 °C target (P38) and 150 °C device maximum; board surface 130 °C; winding 115 °C.
+
+**A 25 mm fan on the buck instead** (owner, 2026-12-07: "would a small 25mm fan for the PDN board to encourage
+airflow be easier?"). The answer is no: it gains 4–8 K, which is less than the belly fan's general bay flow already
+gives, and it cannot replace the heatsink on the heavy robots.
+
+- **Fan modelled:** Orion OD2510-12MB02A, 25 × 25 × 10 mm, 12 V. Its distributor listing gives 2.2 CFM (1.04 L/s)
+  free air, 0.17 inH2O (42 Pa) shut-off, 10,000 rpm, 24 dBA and 0.08 A. The maker's curve was not readable here.
+- **Placement:** held at the board's x = 0 edge, blowing along +x across the controller, both buck MOSFETs and the
+  shunt into the inductor's side. Across an open board it runs near free air, about 0.9 L/s, or about 2.8 m/s
+  through its 320 mm² annulus.
+- **Airflow assumed:** 2.0 m/s mean over a 25 mm strip and a 32 mm run, after spreading and the hub's wake.
+  Laminar flat plate gives 31 W/m²K, with no credit for the jet's turbulence.
+- **What the air reaches:** only the board between the parts, 661 mm². The jet does not count where a package
+  covers the board. The BSC070N10NS5 sends its heat down through the drain pad into the copper. Its plastic top
+  (about 0.6 mm of mould at roughly 0.7 W/mK over 30 mm², then 31 W/m²K to the air) is about 1,100 K/W in series. It
+  passes about 0.05 W at a 60 K rise, against the MOSFET's 1.7–4.0 W.
+- **Why the gain is small:** the board spreads the switch heat over its whole 128 cm² of faces before the air takes
+  it. Cooling 6.6 cm² of one face moves the junction by only a few kelvin. The belly fan's 0.5 m/s over both whole
+  faces does more (105.8 against 109.6 °C for Tinfox at the ceiling).
+- **High-side junction at 50.3 °C:** Tinfox 109.6 °C (114.0 without the fan); agile biped 120.2 °C (125.3);
+  heavy robot at 150 W 185.0 °C (193.0), still far over.
+- **Mounting:** it needs a printed bracket clamped to the board. PDN2 has no spare holes, so the bracket would share
+  H_MOUNT_4 or H_THERM_1, or grip the board edge.
+- **Connector:** PDN2 has had no fan header since 12-06. The fan would run from the spare place on the logic board's
+  FAN 1 (kept for a Jetson-bay fan), with its lead crossing to PDN2, or PDN2 would need a new header and circuit.
+- **Noise and life:** 25 mm fans run at 10,000–14,000 rpm with a high-pitched tone (20–26 dBA rated). Makers rate
+  sleeve and ball bearings at about 30,000–50,000 h L10, usually at 25–40 °C, so less at the 50 °C ceiling. Their
+  small blades also clog with dust sooner than a 60 or 120 mm fan.
+
+**TMP1075 shed.** The 92 °C trip does not act for Tinfox or the agile biped, whose land peaks at 82 and 88 °C. It
+would act for the heavy robots, but it only opens 12V EXT (the Jetson and lidar outlet) and leaves the logic outlet on.
+By then the junction is already over 150 °C in still air, so it is not a substitute for the heatsink.
+
+**Confidence.** The board model is the one the PDN2 notes rate at about ±15 % on rises. The face coefficients are
+about ±30 %: natural convection in a confined bay, radiation that assumes the board sees surfaces at bay air
+temperature, and the 0.5 m/s guess. Tinfox's worst case keeps 11 K of a 64 K rise (17 %) in still air, and 19 K
+(34 %) with the belly fan running. Still air is the case where the belly fan has failed. The agile biped's still-air
+case has no margin, but it assumes four 5 W fans with every one off. Any body that runs a fan gives it the
+flow-case margin. Measure the high-side case temperature and the TMP1075 reading on the first Tinfox build at a
+known load.
+
+**What follows.** Tinfox and the agile biped mount PDN2 bare; the heatsink kit is for the robots that carry the
+Jetson (section 6; Tinfox's bare mount is section 7). A heavy robot without its Jetson fitted still uses the kit, because the board is common
+and its body is designed for the full load.
+
+## 1. What the heatsink and fan achieve (machined part, superseded)
 
 **Answer.** A one-piece 6061 straight-fin heatsink over the whole board back (100.5 × 64.3 × 19 mm, 163 g), with
 the NF-A6x25 PWM blowing along its fins through a short printed adapter, measures **1.50 K/W** from the contact
@@ -125,7 +231,7 @@ load (fan-off was not modelled).
   and the TMP1075 reading at 58.8 V and 12.5 A; the winding temperature. The plate-to-air resistance is then
   known directly and the junction estimate can be corrected.
 
-## 2. The assembly
+## 2. The assembly (machined part, superseded)
 
 - **Fan along the fins.** The fan stays where the air study put it (centre x −74.5, y −36.5, z 19, axis +x), drawing
   from the rear rise under the deck and blowing forward into a printed plenum. The plenum feeds the fin slots at
@@ -155,7 +261,7 @@ load (fan-off was not modelled).
   ear screws; belly off (four screws, it drops); slide the unit straight out sideways (−y). The fastcheck path
   for that slide is clear (0.05 mm to the deck underside, which it slides along). Refit in reverse.
 
-## 3. The parts
+## 3. The parts (machined part, superseded; files now in `parts/superseded/`)
 
 - `tinfox/solidcraft/parts/pdn2_heatsink.json` → `build/pdn2_heatsink.sc`, STEP for the JLCCNC quote
   `tinfox/solidcraft/build/step/pdn2_heatsink.step`. 6061-T6 from 105 × 68 × 22 plate, 163 g. Generated by
@@ -171,7 +277,7 @@ load (fan-off was not modelled).
 - `tinfox/solidcraft/parts/pdn2_fan_adapter.json`, printed on its front face; STEP
   `tinfox/solidcraft/build/step/pdn2_fan_adapter.step`.
 
-## 4. Fit in chassis E
+## 4. Fit in chassis E (machined part, superseded by section 7)
 
 Changes: `frames/E.json` places both parts (the board frame mapped by x = 46 − X, y = −47 − Z, z = 48.875 − Y);
 the deck gains the ear and two holes in place of the booster taps; the PDN2 envelope keeps only the board and
@@ -187,14 +293,171 @@ parts; the right flank louvres start at x 49; the booster bracket goes to `parts
   and is not affected; the new assembly neither helps nor worsens it.
 - Renders: `tinfox/solidcraft/scratch/pdn2_heatsink/renders/`.
 
-## 5. Board changes
+## 5. Board changes (machined part)
 
 None to holes or copper; rule areas, an assembly note and retired notes: `board-changes.md`.
 
 Files: `sink.py` → `sink.json` (fin sizing and scans); `thermal.py` → `thermal.json` (board cases) and
 `post.json` (copper solve); `board_features.py` → `board_features.json` (holes, windows, tails).
 
-## JLCCNC price (read 2026-12-07)
+## 6. The stock SK 630 heatsink kit (robots that carry the Jetson)
+
+Owner's choice on cost: a stock Fischer Elektronik **SK 630 100 AL** (DigiKey 5496-SK630100AL-ND, DigiKey
+Marketplace, shipped by Fischer in about 10 days, $4.00 each in fives) drilled and tapped by the owner from a 1:1
+template, in place of the machined part ($64–72 at JLCCNC). The same NF-A6x25 PWM blows along its fins through a
+printed shroud.
+
+**Geometry: source and assumptions.** The 59.69 × 15 mm profile, 3.9 mm base and 100 mm length are from the
+distributor's listing as given in the brief. Fischer's own card, TME, DigiKey and TraceParts could not be read
+(403 errors, empty pages or time-outs). **Fin count and fin thickness are not published anywhere we could reach.**
+They are inferred from the maker's 5.6 K/W still-air rating: `sk630.py natural_check()` gives 5.7–5.8 K/W for 7–9
+fins and 8.5 K/W for 13 fins of 1.2 mm, so the model carries **8 fins of 1.8 mm** (gap 6.47, pitch 8.27). That is
+also the lower-area, conservative case under forced air. Treat it as about ±1 fin. Measure the first part and
+rerun `sk630.py`.
+
+**Thermal result** (`sk630.py` → `sk630.json`; same method as `sink.py` and the same board model as `bare.py`;
+board sha256 `502156e7…`; 150 W at 58.8 V; pad 0.8 mm compressed on the flat base):
+
+| Case | Sink R (K/W) | HS junction, 40 / 50.3 °C | Board peak at 50.3 °C | Winding at 50.3 °C | TMP1075 at 50.3 °C |
+|---|---:|---|---:|---:|---:|
+| SK 630, 8 fins × 1.8 (carried) | 2.05 | 114.4 / **124.7** | 118.4 | 107.3 | 84.5 |
+| SK 630, 13 fins × 1.2 (optimistic bound) | 1.37 | 108.6 / 118.9 | 112.6 | 101.7 | 79.8 |
+| Machined part, same code and losses | 1.50 | 110.5 / 120.8 | 114.5 | 103.4 | 81.1 |
+
+- At 8 fins the fan moves 1.69 L/s at 3.4 m/s between the fins (h 32 W/m²K, fin efficiency 0.99, 9 Pa). With a
+  fan 20 % weak, R is 2.09 K/W.
+- The machined part's recorded 119.9 °C becomes 120.8 °C on today's losses. `buck_analysis` now splits the
+  disconnect heat between Q_OVP_FWD and Q_OVP_FWD_2 by measured share, and the old `thermal.py` divided it by 4.
+- **Verdict.** On the carried geometry the SK 630 meets the 125 °C target at 150 W in the 50.3 °C ceiling with
+  0.3 K to spare. Every other limit has margin: the 150 °C maximum, the 130 °C surface, the 115 °C winding and the
+  92 °C shed. A 9-fin or finer profile gives more margin. If the measured profile turns out to have fewer or thicker
+  fins than assumed, the fix is a stronger 60 × 25 fan in the same shroud, not a different sink. Rerun first;
+  that decision follows from the measured fins.
+
+**Alignment.** The extrusion's 59.69 mm width runs across the board's 64 mm height. Its 100 mm length runs along
+the board. It overhangs the board's lower edge by 0.5 mm, so it spans board y 4.81–64.5. That covers all four
+pad windows: window 4 reaches y 63.6, leaving 0.9 mm of base below it. The fan sits at the board's x = 0 end, so
+the coolest air meets the buck windows first (x 10–39).
+
+**Holes in the base (board side), from the template** (`sk630-holes.json`; board coordinates, mm):
+
+| Hole | x | y | Drill | Thread | Fastener (ISO 4762) |
+|---|---:|---:|---|---|---|
+| H_MOUNT_1..4 | 4.0 / 76.3 / 48.9 / 4.0 | 60.0 / 21.4 / 9.6 / 37.8 | Ø2.5, 3.9 deep | M3 × 0.5 | M3 × 6 (3.6 mm engagement), or the chassis standoffs below |
+| H_THERM_1..4 | 11.0 / 21.0 / 70.3 / 58.0 | 31.0 / 60.55 / 60.6 / 32.2 | Ø1.6, 3.9 deep | M2 × 0.4 | M2 × 6, nylon washer under the head and a nylon stop (2.8 mm engagement) |
+| Shroud, base end face at x = 0 | — | sink-local 15 and 44.69, base mid-thickness | Ø1.6, 6 deep | M2 × 0.4 | M2 × 6 |
+| Lead clearance | 7 at Ø12 (C_RAW_1/2/3, C_BUCK_IN, both XT30 contact pairs, J_LINK_PWR), 4 at Ø6 (XT30 pegs), 1 at Ø8 (J_LINK_PWR loop) | | step drill, through | — | — |
+
+- Each lead clearance hole's edge is at least 1.5 mm from every pad. The thinnest webs are 0.97 mm (J_LINK_PWR)
+  and 1.1 mm (C_RAW_1/2). Drill the small holes first and the Ø12 holes last.
+- **Fin roots.** The tapped holes go 3.9 deep, the full base. Under a fin gap they break through into the gap; under
+  a fin root they stay blind. On the assumed fins, H_MOUNT_1, _3, H_THERM_2 and _3 break through. H_MOUNT_2, _4
+  and H_THERM_1 meet a fin root, and H_THERM_4 is marginal. The blind ones need a bottoming tap after the plug tap.
+- **Edge distances.** H_MOUNT_1 and _4 sit 2.75 mm from the base's end face, which leaves a 1.5 mm wall beside an
+  M3 tap drill. That is enough for a clamp screw. The two M2 shroud taps leave a 0.95 mm wall to each face of the
+  3.9 mm base. They carry only the printed shroud.
+
+**Stack and pad.**
+- Pad: TGP 10000ULM, 1.016 mm, cut in three pieces from the template. A covers windows 1 and 3 (28.5 × 17.0), B
+  covers window 2 (13.5 × 8.0) and C covers window 4 (8.3 × 8.0).
+- Compression: the pad is held at 0.8 mm (21 %) by 0.8 mm stop washers, which replace the machined part's lands.
+  ISO 7093 M3 steel washers (3.2 × 9 × 0.8) sit at H_MOUNT, inside the 9.2 mm keep-outs. Essentra 16M02050080
+  nylon M2 washers (2.15 × 5 × 0.8) sit at H_THERM.
+- Insulation: the sink floats electrically, as the machined one did.
+
+**Shroud and fan.** One printed part (PETG or ASA, 28 g):
+- a lid over the fin tips with 0.3 mm print clearance, and two side walls;
+- an 8 mm plenum from the fan's 60 × 60 face into the fin inlet;
+- four fan bosses for the fan's own screws;
+- two M2 × 6 into the base's end face.
+
+The fan lead goes to the logic board's FAN 2, as before; PDN2 has no fan header.
+
+**Chassis attachment.** PDN2 always mounts by its four H_MOUNT holes on M3 hex standoffs: this is the interface
+common to all robots. On the heavy unit, M3 male-female standoffs replace the four M3 × 6. Their 6 mm male threads
+pass the board and stop washer into the base taps, and the chassis bracket screws into their female ends from the
+component side. They must be at least 25 mm long to clear the 20.5 mm parts; the robot's chassis sets the exact
+length.
+
+**Deliverables.**
+- Template: `sk630-template.pdf` and `.svg`, produced by `template.py`. It prints 1:1 on A4 and Letter and carries
+  a 50 mm scale bar. It shows the board and sink outlines, every hole with its drill and tap, the edge names, the
+  pad windows and the cutting view for the three pad pieces. Check the scale bar before drilling.
+- CAD: `tinfox/solidcraft/scratch/pdn2_sk630/gen.py` writes three parts:
+  - `parts/pdn2_heatsink_sk630.json` (96 g, parameters `sk_*`);
+  - `parts/pdn2_sk630_shroud.json` (parameters `sh_*`);
+  - `parts/pdn2_unit_board.json` (the board, its part envelope and the fan, placed in the board frame).
+- Renders: `tinfox/solidcraft/scratch/pdn2_sk630/renders/`.
+
+**Tools the owner needs (owns no taps).**
+- Taps: M3 × 0.5 and M2 × 0.4, a plug and a bottoming tap of each, and a tap wrench.
+- Drills: Ø2.5 and Ø1.6 HSS.
+- A 4–20 mm step drill for the Ø6, Ø8 and Ø12 holes.
+- A drill press with a depth stop for the 3.9 mm holes, and a centre punch.
+
+The bill of materials is in `electronics/pdn2/HAND-FIT.md`, "Heatsink kit".
+
+## 7. Tinfox (chassis E): bare PDN2 on standoffs and a printed carrier
+
+Section 0 shows that Tinfox needs neither a heatsink nor a PDN2 fan. The mount only has to hold the board where the
+heatsink unit was, keep the deck-ear hanging point and the slide-out service path, and leave the board's back face
+in air.
+
+**Design** (`tinfox/solidcraft/scratch/pdn2_bare_e/gen.py` → `parts/pdn2_carrier_e.json`):
+- **Standoffs.** Four M3 female-female hex standoffs, 6 mm long, at H_MOUNT_1..4 on the board's back. They clear
+  the through-hole tails, which stop 2.5 mm behind the board. M3 × 6 ISO 4762 go through the board into them.
+- **Carrier.** One printed carrier (PETG or ASA, 28 g) stands where the heatsink stood, inside its old 19 mm
+  envelope (6 to 18 mm behind the board).
+  - It has a top rail under the deck ear, bearing on it as the heatsink did, with two M3 heat-set inserts for the
+    two existing M3 × 8 deck-ear screws.
+  - A tab carries H_MOUNT_2, and a front stile carries H_MOUNT_1 and _4.
+  - M3 × 8 ISO 4762 go from outboard through counterbores into the standoffs.
+  - It prints on its board-side face with no overhangs or roofed pockets.
+- **Air path.** The rest of the back face stays open: about 19 mm of air to the flank, with 6 mm under the top rail
+  as the chimney's exit. The bare-board model treats the back face as a free plate. The carrier shades the back
+  face's x 0–8.5 band and its top 14 mm, away from the buck windows. The effect is small, but it is not modelled.
+
+**Options compared** (pieces and fastening operations; the two deck-ear screws are common to all three and not
+counted):
+
+| Option | Made pieces | Bought pieces | Operations | Cost |
+|---|---|---|---|---|
+| **Bare board, standoffs and printed carrier (recommended)** | 1 print | 4 standoffs, 4 M3 × 6, 4 M3 × 8, 2 inserts = 14 | 8 screws, 2 inserts | about $2 |
+| SK 630 fitted anyway as the mount | 1 drilled sink (8 taps, 12 clearance holes) and 1 printed hanger | 3 pad pieces, 4 M3 stops, 8 nylon washers, 8 screws, plus the hanger's inserts and screws: about 27 | about 14, plus drilling and tapping | about $4, plus the pad and the tools |
+| Machined heatsink unit (superseded) | 1 machined part and 1 adapter | fan, 4 pad pieces, 16 screws and washers | about 14 | $64–72 |
+
+The SK 630 has no rail to hang from: its edges are a 1.8 mm fin and the base. Fitted to Tinfox, it would still
+need a printed hanger. It would add the pad, the taps and the drilling for no thermal need. **Recommendation: the
+bare board on standoffs and the carrier.** The SK 630 stays for the robots that carry the Jetson.
+
+**Booster fan (FAN 2's PDN2 fan): not needed.** At Tinfox's worst load the high-side junction is:
+- 114.0 °C in still air at the 50.3 °C ceiling;
+- 105.8 °C with the belly fan's bay flow;
+- 102.6 °C with a 60 mm fan along both faces.
+
+The target is 125 °C, so the fan buys about 3 K that Tinfox does not need. Removing it saves:
+- the NF-A6x25 and its lead;
+- the tub pocket;
+- 0.96 W on FAN 2, which keeps the logic sink fan.
+
+The fan is still in chassis E's fan list (`design-notes/chassis-ideas/small-body/fans_e.py`), with its tub pocket
+and the "right PDN2 window" outlet that its fin channel fed. Removing it changes the bay airflow model, so that is
+left as a follow-up for the chassis E air study.
+
+**Fit and checks** (private build `build/asm_lite_E_pdnb`, fastcheck at chord 0.05, assembly sha256 `cffba62e…`):
+- `frames/E.json` now places `pdn2_carrier_e` with the old heatsink's matrix, and the fan adapter entry is gone.
+- **Static.** Still 31 overlaps, the same pre-existing set. The carrier is 0.05 mm from the deck, where it bears.
+  It is 0.68 mm from the power-button GH2 cable and 1.0 mm from the core and the logic board. The PDN2 parts face is
+  unchanged.
+- **Service path.** The unit (board, standoffs and carrier) slides straight out along −y, 80 mm, with the belly off.
+  The path is clear (0.05 mm along the deck underside).
+- **Ear screws.** A straight Ø3 tool from each hole upward is free with the lid off.
+- **Other screws.** The carrier screws and the board screws are fitted on the bench. Service is the old unit's
+  sequence without the fan lead: lid off, five plugs, two ear screws, belly off, slide out.
+- **Renders.** `tinfox/solidcraft/scratch/pdn2_bare_e/renders/` (open and closed side, close-ups from outboard and
+  inboard).
+
+## JLCCNC price (read 2026-12-07; history: the machined part is superseded)
 
 `tinfox/solidcraft/build/step/pdn2_heatsink.step` (the build folder is git-ignored; regenerate it from
 `tinfox/solidcraft/scratch/pdn2_heatsink/gen.py`) uploaded to jlccnc.com's instant quote, owner's account. No

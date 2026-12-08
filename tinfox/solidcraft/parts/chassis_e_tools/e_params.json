@@ -797,7 +797,7 @@
    "params": {
     "name": "e_pdn2_y0",
     "expression": "-66 mm",
-    "comment": "PDN2 fin face, 1.6 inside the belly flank (67.6)"
+    "comment": "PDN2 outboard face of its envelope, 1.6 inside the belly flank (67.6); since 2026-12-07 the bare board's carrier (parts/pdn2_carrier_e.json) stands in Z 6..18 of the old 19 mm fin space, the rest is air"
    }
   },
   {
@@ -805,7 +805,7 @@
    "params": {
     "name": "e_pdn2_d",
     "expression": "41 mm",
-    "comment": "PDN2 depth: parts 20.5 + PCB 1.6 + heatsink 19 (parts/pdn2_heatsink.json)"
+    "comment": "PDN2 depth: parts 20.5 + PCB 1.6 + 19 behind the board (was the machined heatsink, now parts/superseded/; the bare board's standoffs and carrier use 18 of it and the open gap is the board's back-face air path, electronics/layout/pdn2/heatsink/README.md sections 0 and 7)"
    }
   },
   {

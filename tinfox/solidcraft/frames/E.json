@@ -1,5 +1,5 @@
 {
- "_comment": "Chassis E: small body, shoulder-extension form with a centred brow (scratch/chassis_e/NOTES.md). Body coordinates at DL 56.7: the hips sit at x +-e_hip_x (hip_px + e_dl/2). Every E part loads parts/chassis_e_tools/e_params.json. The rear frame is its own recipe (deck land instead of the spine post) turned 180 deg about Z. Fans: chassis_e_fans reads the fan list in design-notes/chassis-ideas/small-body/fans_e.json (belly 120 first). Board set: swap chassis_e_boards for chassis_e_boards_merged (and set e_core_l 176) if PDN2 merges into the core.",
+ "_comment": "Chassis E: small body, shoulder-extension form with a centred brow (scratch/chassis_e/NOTES.md). Body coordinates at DL 56.7: the hips sit at x +-e_hip_x (hip_px + e_dl/2). Every E part loads parts/chassis_e_tools/e_params.json. The rear frame is its own recipe (deck land instead of the spine post) turned 180 deg about Z. Fans: chassis_e_fans reads the fan list in design-notes/chassis-ideas/small-body/fans_e.json (belly 120 first). Board set: swap chassis_e_boards for chassis_e_boards_merged (and set e_core_l 176) if PDN2 merges into the core. PDN2 (2026-12-07): bare board on four M3 standoffs and a printed carrier hung from the deck ear (parts/pdn2_carrier_e.json); the machined heatsink and its fan adapter are in parts/superseded/ (electronics/layout/pdn2/heatsink/README.md).",
  "params_recipe": "parts/chassis_e_tools/e_params.json",
  "hip_px": "e_hip_x",
  "parts": [
@@ -33,26 +33,8 @@
    "name": "TunnelRear"
   },
   {
-   "part": "pdn2_heatsink",
-   "name": "Pdn2Heatsink",
-   "matrix": [
-    -1,
-    0,
-    0,
-    46,
-    0,
-    0,
-    -1,
-    -47,
-    0,
-    -1,
-    0,
-    48.875
-   ]
-  },
-  {
-   "part": "pdn2_fan_adapter",
-   "name": "Pdn2FanAdapter",
+   "part": "pdn2_carrier_e",
+   "name": "Pdn2Carrier",
    "matrix": [
     -1,
     0,

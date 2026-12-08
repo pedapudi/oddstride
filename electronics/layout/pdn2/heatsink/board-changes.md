@@ -1,9 +1,40 @@
-# PDN2 board changes for the machined heatsink
+# PDN2 board changes for its heatsink (machined part superseded by the stock SK 630, 2026-12-07)
+
+## Current mounting (2026-12-07): no board changes
+
+Two mounts now use the board's holes as they are. Neither needs a hole, copper or rule-area change.
+
+- **Robots that carry the Jetson: stock SK 630 100 AL** (README section 6).
+  - **Stops in place of lands.** The flat base has no lands. Four ISO 7093 M3 steel washers (Ø9 × 0.8) at
+    H_MOUNT_1..4 and four nylon M2 washers (Ø5 × 0.8, Essentra 16M02050080) at H_THERM_1..4 set the pad to
+    0.8 mm.
+  - **Washer clearances.** The steel washers sit inside the existing 9.2 mm all-layer keep-outs. The nylon stop at
+    H_THERM_3 reaches 0.2 mm over the edge of window 4's copper. Pad piece C stops at its rim, so that copper is
+    covered by pad or nylon and the floating sink stays insulated.
+  - **Screws.** The M3 heads still sit on keep-out laminate, and the M2 heads on nylon washers.
+  - **Through-holes in place of pockets.** Every through-hole lead and peg passes a clearance hole drilled through
+    the base, with its edge at least 1.5 mm from the pad. The tail-trim rule (2.5 mm at most) still applies, and
+    the bound is no longer critical. A new through-hole part needs a new hole on the template: re-run
+    `board_features.py` and `template.py`.
+  - **Pad and windows.** The pad is the same TGP 10000ULM in three pieces cut from the template. It covers only
+    the four windows tabled below; the windows are unchanged.
+- **Tinfox and other robots without the Jetson: bare board** (README sections 0 and 7).
+  - Four M3 female-female hex standoffs, 6 mm long, at H_MOUNT_1..4 on the back face, with M3 × 6 ISO 4762
+    through the board. Their 5.5 mm hex sits inside the 9.2 mm keep-outs.
+  - The back-face windows stay bare and exposed to air. They carry no potential the chassis can touch: the
+    carrier is printed, and it stands 6 mm off the board.
+- **The rule areas below still apply.** The H_THERM back keep-out exists for the stop washers' flatness. The
+  H_MOUNT keep-outs exist for the steel washers and standoffs.
+
+The text from here on is the record for the machined heatsink (`tinfox/solidcraft/parts/superseded/pdn2_heatsink.json`).
+Its hole table, windows and electrical notes still hold. Its lands, pockets and four-piece pad cut are superseded
+by the section above.
+
 
 Board read: `electronics/tools/out/pdn2/pdn2.kicad_pcb` in the main checkout after merge 0b106e5 (sha256
 `8fdf59ff4850…`). It has the second disconnect MOSFET Q_OVP_FWD_2 and no output cans. All positions come from
 `board_features.py` → `board_features.json`, in millimetres from the outline's upper-left corner, y down (KiCad).
-The heatsink is `tinfox/solidcraft/parts/pdn2_heatsink.json`, generated from the same file.
+The heatsink was `tinfox/solidcraft/parts/pdn2_heatsink.json` (now in `parts/superseded/`), generated from the same file.
 
 **The heatsink fits the board as it is: no holes to add, move or remove, and no copper to move.** The changes
 below are rule areas that protect what the heatsink relies on, an assembly note, and stale notes to retire.
