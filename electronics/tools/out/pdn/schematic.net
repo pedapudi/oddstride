@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn.kicad_sch</source>
-    <date>2026-12-08T02:42:57-0800</date>
+    <date>2026-12-08T10:38:13-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -670,7 +670,7 @@
       <tstamps>de6dc636-3002-5294-b387-40181a6314cf</tstamps>
     </comp>
     <comp ref="R_HS_G1">
-      <value>22ohm 1%</value>
+      <value>120ohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -684,7 +684,7 @@
       <tstamps>05d2ed72-fcfe-58cb-9171-cdc5ab892dbc</tstamps>
     </comp>
     <comp ref="R_HS_G2">
-      <value>22ohm 1%</value>
+      <value>120ohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -698,7 +698,7 @@
       <tstamps>f7a014d7-d47d-5136-98b8-1e87183551d0</tstamps>
     </comp>
     <comp ref="R_HS_G3">
-      <value>22ohm 1%</value>
+      <value>120ohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -864,6 +864,20 @@
       <property name="Sheetfile" value="sheet_3.kicad_sch"/>
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>7d5455a6-98c2-55f7-a074-67b6807a7654</tstamps>
+    </comp>
+    <comp ref="C_UV_FILT">
+      <value>4.7uF 25V X5R</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_UV_FILT" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>c249d389-989f-5bef-a0b6-27f977dffaab</tstamps>
     </comp>
     <comp ref="C_VB">
       <value>100nF 50V X7R</value>
@@ -5078,6 +5092,19 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_C_UV_FILT">
+      <fields>
+        <field name="Reference">C_UV_FILT</field>
+        <field name="Value">4.7uF 25V X5R</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_C_VB">
       <fields>
         <field name="Reference">C_VB</field>
@@ -6627,7 +6654,7 @@
     <libpart lib="" part="Part_R_HS_G1">
       <fields>
         <field name="Reference">R_HS_G1</field>
-        <field name="Value">22ohm 1%</field>
+        <field name="Value">120ohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6640,7 +6667,7 @@
     <libpart lib="" part="Part_R_HS_G2">
       <fields>
         <field name="Reference">R_HS_G2</field>
-        <field name="Value">22ohm 1%</field>
+        <field name="Value">120ohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6653,7 +6680,7 @@
     <libpart lib="" part="Part_R_HS_G3">
       <fields>
         <field name="Reference">R_HS_G3</field>
-        <field name="Value">22ohm 1%</field>
+        <field name="Value">120ohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -8519,6 +8546,7 @@
       <node ref="U_HOTSWAP" pin="9" pinfunction="TMR" pintype="passive"/>
     </net>
     <net code="55" name="HS_UVLO_NODE" class="Default">
+      <node ref="C_UV_FILT" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_UV_14S" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_UV_14SB" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_UV_BOT" pin="1" pinfunction="1" pintype="passive"/>
@@ -8816,6 +8844,7 @@
       <node ref="C_PROT_DAMP" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C_PROT_HF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_RAW_HF" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_UV_FILT" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_VB" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_VBUS_BULK_1" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C_VBUS_BULK_2" pin="2" pinfunction="-" pintype="passive"/>
