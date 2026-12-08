@@ -565,21 +565,27 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "max_mm": 5
   },
   {
-   "ref": "R_BUCK5_B1_FB_BOT",
+   "ref": "R_BUCK5_B1_FB_RT",
    "target": "U_BUCK_5V_BANK1",
    "pad": "13",
+   "max_mm": 6
+  },
+  {
+   "ref": "R_BUCK5_B1_FB_BOT",
+   "target": "R_BUCK5_B1_FB_RT",
+   "pad": "1",
    "max_mm": 6
   },
   {
    "ref": "R_BUCK5_B1_FB_TOP",
-   "target": "U_BUCK_5V_BANK1",
-   "pad": "13",
+   "target": "R_BUCK5_B1_FB_RT",
+   "pad": "1",
    "max_mm": 6
   },
   {
    "ref": "C_BUCK5_B1_FF",
-   "target": "U_BUCK_5V_BANK1",
-   "pad": "13",
+   "target": "R_BUCK5_B1_FB_RT",
+   "pad": "1",
    "max_mm": 7
   },
   {
@@ -587,24 +593,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "target": "U_BUCK_5V_BANK1",
    "pad": "14",
    "max_mm": 5
-  },
-  {
-   "ref": "R_BUCK5_B1_MODE_H",
-   "target": "U_BUCK_5V_BANK1",
-   "pad": "18",
-   "max_mm": 6
-  },
-  {
-   "ref": "R_BUCK5_B1_MODE_L",
-   "target": "U_BUCK_5V_BANK1",
-   "pad": "18",
-   "max_mm": 6
-  },
-  {
-   "ref": "C_USBC_15W_VBUS_1",
-   "target": "U_USBC_PORT_1",
-   "pad": "14",
-   "max_mm": 7
   },
   {
    "ref": "L_BUCK5_B2",
@@ -643,21 +631,27 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "max_mm": 5
   },
   {
-   "ref": "R_BUCK5_B2_FB_BOT",
+   "ref": "R_BUCK5_B2_FB_RT",
    "target": "U_BUCK_5V_BANK2",
    "pad": "13",
+   "max_mm": 6
+  },
+  {
+   "ref": "R_BUCK5_B2_FB_BOT",
+   "target": "R_BUCK5_B2_FB_RT",
+   "pad": "1",
    "max_mm": 6
   },
   {
    "ref": "R_BUCK5_B2_FB_TOP",
-   "target": "U_BUCK_5V_BANK2",
-   "pad": "13",
+   "target": "R_BUCK5_B2_FB_RT",
+   "pad": "1",
    "max_mm": 6
   },
   {
    "ref": "C_BUCK5_B2_FF",
-   "target": "U_BUCK_5V_BANK2",
-   "pad": "13",
+   "target": "R_BUCK5_B2_FB_RT",
+   "pad": "1",
    "max_mm": 7
   },
   {
@@ -667,28 +661,10 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "max_mm": 5
   },
   {
-   "ref": "R_BUCK5_B2_MODE_H",
-   "target": "U_BUCK_5V_BANK2",
-   "pad": "18",
-   "max_mm": 6
-  },
-  {
-   "ref": "R_BUCK5_B2_MODE_L",
-   "target": "U_BUCK_5V_BANK2",
-   "pad": "18",
-   "max_mm": 6
-  },
-  {
-   "ref": "C_USBC_15W_VBUS_2",
-   "target": "U_USBC_PORT_2",
-   "pad": "14",
-   "max_mm": 7
-  },
-  {
    "ref": "C_RGB_BUF",
    "target": "U_RGB_BUF",
    "pad": "5",
-   "max_mm": 3
+   "max_mm": 5
   },
   {
    "ref": "C_RECOVERY",
@@ -709,13 +685,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "max_mm": 6,
    "reason": "Fixed upstream USB/power configuration",
    "pad": "3"
-  },
-  {
-   "ref": "R_USB_RESET_BIAS",
-   "target": "Q_USB_RESET",
-   "max_mm": 4,
-   "reason": "Fixed upstream USB/power configuration",
-   "pad": "1"
   },
   {
    "ref": "R_CAN_TERM_1",

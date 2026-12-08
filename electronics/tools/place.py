@@ -166,9 +166,13 @@ def evaluate(c,b):
         a=fps[rule['ref']]; host=fps[rule['target']]
         pads=[p for p in host.Pads() if p.GetNumber()==str(rule['pad'])]
         if not pads: errors.append(f'close rule has no target pad: {rule}'); continue
-        length=min(math.dist((mm(a.GetPosition().x),mm(a.GetPosition().y)),(mm(p.GetPosition().x),mm(p.GetPosition().y))) for p in pads)
-        close.append(dict(ref=rule['ref'],target=rule['target'],distance_mm=length,max_mm=rule['max_mm']))
-        if length>rule['max_mm']: errors.append(f"{rule['ref']}: too far from {rule['target']}.{rule['pad']}: {length:.2f} mm")
+        # A close rule keeps a connection short, so it measures the copper gap from the part's pad on the target pin's
+        # net to that pin; a rule whose part has no pad on that net names the wrong pin.
+        mine=[q for q in a.Pads() if q.GetNetname()==pads[0].GetNetname()]
+        if not mine: errors.append(f"close rule {rule['ref']} -> {rule['target']}.{rule['pad']}: the part has no pad on {pads[0].GetNetname()}"); continue
+        length=min(pad_shape(q).distance(pad_shape(p)) for q in mine for p in pads)
+        close.append(dict(ref=rule['ref'],target=rule['target'],gap_mm=round(length,3),max_mm=rule['max_mm']))
+        if length>rule['max_mm']: errors.append(f"{rule['ref']}: {length:.2f} mm of copper gap to {rule['target']}.{rule['pad']}, over {rule['max_mm']} mm")
     for loop in c.config.get('hot_loops',[]):
         pts=[fps[r].GetPosition() for r in loop['refs']]
         span=max(math.hypot(mm(p.x-q.x),mm(p.y-q.y)) for p in pts for q in pts)
