@@ -1,0 +1,11 @@
+pin,datasheet_name,type,abs_max_v,abs_min_v,required,source
+1,A1,input,,,must not float,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40)
+2,A0,input,,,must not float,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40)
+3,ALERT,open_drain,VS+0.3,-0.3,pull-up,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40)
+4,SDA,open_drain,6,-0.3,pull-up,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40)
+5,SCL,input,6,-0.3,pull-up,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40)
+6,VS,power_in,6,,,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40)
+7,GND,ground,,,gnd,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40)
+8,VBUS,analog,85,-0.3,,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40)
+9,IN-,analog,85,-0.3,,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40); high side: load side of shunt
+10,IN+,analog,85,-0.3,,https://www.ti.com/lit/ds/symlink/ina237.pdf SBOSA20A (May 2022) Table 5-1 (DGS VSSOP-10); abs max Sec 6.1; address Table 7-2 (A1=A0=GND -> 1000000 = 0x40); high side: supply side of shunt

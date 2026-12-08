@@ -1,0 +1,57 @@
+net,normal_min_v,normal_max_v,fault_min_v,fault_max_v,basis,i_cont_a,i_peak_a,class,i_basis
++12V_EXT,0,12.81,-0.8,17,"12V EXT eFuse output; D_EXT_CLAMP Schottky clamps the fast-trip negative spike per TPS25982 guidance (not quantified; -0.8 V is the OUT abs min); P45 (12.81 V full-load release, OV trip 12.89-14.01 V), P46 (welded-switch peak 16.17 V against 17 V)",5.9,7.7@trip,power,upper bound: TPS259827 trip 5.9-7.7 A (parts.csv value)
++12V_LOGIC,0,12.81,-0.8,17,"logic eFuse output; D_LOGIC_OUT Schottky clamps the fast-trip negative spike per TPS25982 SLVSEI3D sec. 8.4 guidance (magnitude not quantified in the design files; -0.8 V is the OUT abs min); P45 (12.81 V full-load release, OV trip 12.89-14.01 V), P46 (welded-switch peak 16.17 V against 17 V)",8.5,10.8@trip,power,upper bound: TPS259827 trip 8.5-10.8 A (parts.csv value); budget split not in pdn2 files
++12V_SUP,0,12.81,0,17,"protected 12 V; P45 (12.81 V full-load release, OV trip 12.89-14.01 V), P46 (welded-switch peak 16.17 V against 17 V)",12.5,,power,"P8 150 W budget, 12.46-12.54 A (P45)"
++3V3_TELEM,3.2,3.4,0,3.6,logic board +3V3_CLEAN on J_PDN_TELEM_QWIIC pin 2,0.001,,power,"TMP1075 and BSS138 gates, microamps-milliamps"
++5V_LINK,4.75,5.25,0,5.5,motor-core 5 V on J_LINK_SIG pin 5 (estimate +-5 %),0.003,,power,LM4040 2.1 mA + LM2903B + 10k pull-up (estimate)
+AUX_EN,0,5.25,0,5.5,"motor-core latch output (POWER-SEQUENCE D91); level set on the core, coordinator check",,,digital,signal
+BUCK_BST,0,54.2,0,109,"SW + VCC (12.19 V, P39); fault 96.8 + 12.19",,,gate_drive,gate charge pulses
+BUCK_COMP,0,3.5,0,5,LM5146 error-amp output (estimate; abs max 6 V),,,sensitive_analog,signal
+BUCK_COMP_Z,0,3.5,0,5,compensation zero node (estimate),,,sensitive_analog,signal
+BUCK_DAMP_A,-0.25,0.25,,,estimate: midpoint of the two 0.22 ohm dampers (P35),,,power,as BUCK_DAMP_LOW
+BUCK_DAMP_LOW,-0.5,0.5,,,estimate: C_BUCK_IN ripple current x 0.44 ohm damping branch (P35); fault not analysed,,,power,"C_BUCK_IN ripple current (input_ripple.py), not restated here"
+BUCK_EN,0,5.25,0,5.5,"AUX_EN through 1k over 47k, pulled low by LM2903B OUT2 (UVLO)",,,digital,signal
+BUCK_FB,0,0.8,0,1.1,LM5146 FB 0.8 V regulated; fault from BUCK_RAW 17 V x 2k/30k,,,sensitive_analog,signal
+BUCK_FF,0,12.81,0,17,DC equals BUCK_RAW through R_BUCK_FF,,,sensitive_analog,feed-forward network
+BUCK_HG,-1,54.2,-1,109,Q_BUCK_HS gate through R_BUCK_HG,,,gate_drive,as BUCK_HO
+BUCK_HO,-1,54.2,-1,109,between SW and BST,,,gate_drive,"LM5146 HO peak drive, datasheet"
+BUCK_ILIM,-0.1,0.2,-1,0.4,ILIM pin = shunt voltage + I_RS x 680 ohm (P45); -1 V abs min is the P46 limit,,,sensitive_analog,"LM5146 ILIM source current, microamps"
+BUCK_ILIM_K,-0.15,0.15,-1.03,0.3,Kelvin tap of BUCK_LS_SOURCE at R_BUCK_CS pad 1 (P29/P46),,,kelvin_sense,sense only
+BUCK_LG,0,12.19,-0.5,13.7,0..VCC through R_BUCK_LG,,,gate_drive,as BUCK_LO
+BUCK_LO,0,12.19,-0.5,13.7,0..VCC (P39),,,gate_drive,"LM5146 LO peak drive, datasheet"
+BUCK_LS_SOURCE,-0.15,0.15,-1.03,0.3,5 mohm shunt x valley/peak inductor current; fault -1.03 V at 205 A (P46 ILIM limit),12.5,57.7@hiccup,power,"P8, P46"
+BUCK_PGND_K,0,0,,,Kelvin pickup of GND at R_BUCK_CS pad 2,,,kelvin_sense,"LM5146 PGND pin current only (gate-drive return), datasheet"
+BUCK_RAW,0,12.81,0,17,"raw 12 V buck output; P45 (12.81 V full-load release, OV trip 12.89-14.01 V), P46 (welded-switch peak 16.17 V against 17 V)",12.5,29@first pulse,power,P8; P45 first-pulse peak
+BUCK_RT,0,1.5,0,1.5,RT pin bias (estimate),,,sensitive_analog,signal
+BUCK_RT_LO,0,0.2,0,0.2,RT divider low node (estimate),,,sensitive_analog,signal
+BUCK_SS,0,1,0,1,"SS/TRK 10 uA into 100 nF, clamped FB + 115 mV (LM5146 DS)",,,sensitive_analog,signal
+BUCK_SW,-1,42,-1,96.8,"switch node: VBAT_AUX high, LS body diode low (DC -1 V; LM5146 allows -5 V for 20 ns); verify.py lines 170-194 (96.8 V core-clamp surge), P21 (30-42 V running, 58.8 V envelope)",12.5,57.7@hiccup,switch_node,P8 12.5 A load; P46 cycle-by-cycle short peak 57.7 A at 58.8 V
+BUCK_VCC,7.5,12.19,0,13.7,"LM5146 VCC: internal 7.5 V LDO at start, 11.11-12.19 V from +12V_SUP via D_GATE_BIAS (P39); fault = 14.01 V OV trip less diode (P45; welded-switch case excluded by P45)",,,power,"gate drive average, tens of mA (buck_analysis.py), not restated"
+BUCK_VIN_BIAS,29.3,41.3,0,96.8,"VBAT_AUX less D_BUCK_VIN drop; verify.py lines 170-194 (96.8 V core-clamp surge), P21 (30-42 V running, 58.8 V envelope)",,,power,"LM5146 VIN bias, about 2 mA (parts.csv D_BUCK_VIN note)"
+CMP_THRESHOLD,2.1,2.13,0,2.13,2.5 V x 28k/(28k+5.1k) (P45),,,sensitive_analog,comparator threshold
+CUT_REF,2.49,2.51,0,2.51,LM4040A 2.5 V 0.1 %,,,sensitive_analog,reference
+FAN_EN,0,2.31,0,3.07,+12V_SUP x 22k/122k with 22 uF delay,,,digital,signal
+GND,0,0,,,board ground,,,ground,return of the 12.5 A output (P8)
+LED_12V_A,0,2.1,0,2.1,red LED forward voltage (estimate),0.002,,digital,(12-2)/4.7k
+LINK_LOOP,0,5.5,0,5.5,"estimate (core logic level, not stated in pdn2 files): arm loop passes through J_LINK_PWR pins 3-4 only; levels set on the motor core",,,digital,loop current set on the motor core
+LOGIC_DVDT,0,3,0,3,"estimate (not analysed in the design files): TPS25982 dVdt pin, internally limited, not analysed",,,sensitive_analog,slew capacitor
+LOGIC_ILM,0,3,0,3,"estimate (not analysed in the design files): TPS25982 ILIM resistor node, not analysed",,,sensitive_analog,"ILIM current, microamps"
+LOGIC_RTRY,0,3,0,3,"estimate (not analysed in the design files): TPS25982 RETRY_DLY, internally limited, not analysed",,,sensitive_analog,timer capacitor
+OVP_BST,0,24.8,0,29,TPS48111 BST = SRC + 12 V charge pump; fault 17 + 12,,,gate_drive,charge pump 100 uA (TPS4811 DS)
+OVP_GATE,0,24.8,0,29,between SRC and BST (TPS4811 DS); fault 17 + 12,,,gate_drive,gate charge
+OVP_GATE_2,0,24.8,0,29,as OVP_GATE through R_OVP_G2,,,gate_drive,gate charge
+OVP_INP,0,5.25,0,5.5,"10k pull-up to PROT_5V, LM2903B OUT1 pulls low",,,digital,signal
+OVP_OV,0,2.02,0,2.67,BUCK_RAW x 28k/178k (P45),,,sensitive_analog,comparator input
+OVP_PU,0,24.8,0,29,"TPS48111 PU, through 1M to gate",,,gate_drive,gate charge
+OVP_SLEW,0,24.8,0,29,slew capacitor node via 10 ohm from gate,,,gate_drive,"slew capacitor current 2.15 A max? no: gate cap current, microamps (POWER-SEQUENCE step 3)","gate slew capacitor current, milliamps (POWER-SEQUENCE step 3)"
+PDN_I2C_SCL,0,3.4,0,3.6,"3.3 V telemetry segment, pull-ups on the logic board",,,digital,signal
+PDN_I2C_SDA,0,3.4,0,3.6,"3.3 V telemetry segment, pull-ups on the logic board",,,digital,signal
+PDN_PRI_I2C_SCL,0,5.25,0,5.5,"5 V link segment, pull-ups on the motor core (P23)",,,digital,signal
+PDN_PRI_I2C_SDA,0,5.25,0,5.5,"5 V link segment, pull-ups on the motor core (P23)",,,digital,signal
+PROT_5V,4.7,5.25,0,5.5,+5V_LINK through R_PROT_FEED 10 ohm,0.003,,power,as +5V_LINK
+USBC_DVDT,0,3,0,3,"estimate (not analysed in the design files): TPS25982 dVdt pin, internally limited, not analysed",,,sensitive_analog,slew capacitor
+USBC_EN,0,2.31,0,3.07,+12V_SUP x 22k/122k; TMP1075 ALERT pulls low (P26/P28),,,digital,signal
+USBC_ILM,0,3,0,3,"estimate (not analysed in the design files): TPS25982 ILIM resistor node, not analysed",,,sensitive_analog,"ILIM current, microamps"
+USBC_RTRY,0,3,0,3,"estimate (not analysed in the design files): TPS25982 RETRY_DLY, internally limited, not analysed",,,sensitive_analog,timer capacitor
+VBAT_AUX,30,42,0,96.8,"verify.py lines 170-194 (96.8 V core-clamp surge), P21 (30-42 V running, 58.8 V envelope)",5.8,20@fuse,power,estimate: 150 W / 30 V / 0.87; peak bound = motor-core 20 A F_AUX (POWER-SEQUENCE step 1)
+VBAT_UV_SENSE,2.39,3.35,0,7.72,VBAT_AUX x 13k/163k plus 470k hysteresis (P45); fault 96.8 V,,,sensitive_analog,comparator input

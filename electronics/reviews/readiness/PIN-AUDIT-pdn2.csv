@@ -1,0 +1,187 @@
+ref,pin,name,netlist_name,net,range,rules,result,detail
+C_BUCK_IN,1,+,+,VBAT_AUX,30..42 (fault 0..96.8),abs_max,PASS,
+C_BUCK_IN,2,-,-,BUCK_DAMP_LOW,-0.5..0.5 (fault -0.5..0.5),,PASS,
+C_RAW_1,1,+,1,BUCK_RAW,0..12.81 (fault 0..17),name | abs_max | abs_min | table row unsure,REVIEW,"name: netlist '1' vs datasheet '+' | table row unsure: UNSURE: LKML2502A331MF (LCSC C443153) sheet not retrieved; 330 uF 100 V radial aluminium electrolytic, + = long lead = KiCad CP_Radial pad 1; reverse voltage not allowed"
+C_RAW_1,2,-,2,GND,0..0 (fault 0..0),name | table row unsure,REVIEW,"name: netlist '2' vs datasheet '-' | table row unsure: UNSURE: LKML2502A331MF (LCSC C443153) sheet not retrieved; 330 uF 100 V radial aluminium electrolytic, + = long lead = KiCad CP_Radial pad 1; reverse voltage not allowed"
+C_RAW_2,1,+,1,BUCK_RAW,0..12.81 (fault 0..17),name | abs_max,REVIEW,name: netlist '1' vs datasheet '+'
+C_RAW_2,2,-,2,GND,0..0 (fault 0..0),name,REVIEW,name: netlist '2' vs datasheet '-'
+C_RAW_3,1,+,1,BUCK_RAW,0..12.81 (fault 0..17),name | abs_max,REVIEW,name: netlist '1' vs datasheet '+'
+C_RAW_3,2,-,2,GND,0..0 (fault 0..0),name,REVIEW,name: netlist '2' vs datasheet '-'
+D_BUCK_VIN,1,K,K,BUCK_VIN_BIAS,29.3..41.3 (fault 0..96.8),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+1000 | table row unsure: UNSURE: SM4007PL (LCSC C64898) sheet not retrieved; SOD-123FL 1000 V rectifier, cathode band = KiCad D_SOD-123F pad 1"
+D_BUCK_VIN,2,A,A,VBAT_AUX,30..42 (fault 0..96.8),table row unsure,REVIEW,"table row unsure: UNSURE: SM4007PL (LCSC C64898) sheet not retrieved; SOD-123FL 1000 V rectifier, cathode band = KiCad D_SOD-123F pad 1"
+D_EXT_CLAMP,1,K,K,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+40 | table row unsure: UNSURE: B5819W SL (LCSC C8598) sheet not retrieved; SOD-123 Schottky 40 V, cathode band = KiCad D_SOD-123 pad 1"
+D_EXT_CLAMP,2,A,A,GND,0..0 (fault 0..0),table row unsure,REVIEW,"table row unsure: UNSURE: B5819W SL (LCSC C8598) sheet not retrieved; SOD-123 Schottky 40 V, cathode band = KiCad D_SOD-123 pad 1"
+D_GATE_BIAS,1,K,K,BUCK_VCC,7.5..12.19 (fault 0..13.7),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+40 | table row unsure: UNSURE: B5819W SL (LCSC C8598) sheet not retrieved; SOD-123 Schottky 40 V, cathode band = KiCad D_SOD-123 pad 1"
+D_GATE_BIAS,2,A,A,+12V_SUP,0..12.81 (fault 0..17),table row unsure,REVIEW,"table row unsure: UNSURE: B5819W SL (LCSC C8598) sheet not retrieved; SOD-123 Schottky 40 V, cathode band = KiCad D_SOD-123 pad 1"
+D_LOGIC_OUT,1,K,K,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+100 | table row unsure: UNSURE: SS210 (LCSC C14996) sheet not opened; DO-214AC (SMA) Schottky 100 V 2 A, band = cathode; KiCad D_SMA pad 1 = cathode"
+D_LOGIC_OUT,2,A,A,GND,0..0 (fault 0..0),table row unsure,REVIEW,"table row unsure: UNSURE: SS210 (LCSC C14996) sheet not opened; DO-214AC (SMA) Schottky 100 V 2 A, band = cathode; KiCad D_SMA pad 1 = cathode"
+D_RAW_CLAMP,1,A1,A1,BUCK_RAW,0..12.81 (fault 0..17),,PASS,
+D_RAW_CLAMP,2,K,K,VBAT_AUX,30..42 (fault 0..96.8),abs_max | tab and centre lead are the common cathode,REVIEW,abs_max: relative limit A1+100 | tab and centre lead are the common cathode: free text
+D_RAW_CLAMP,3,A2,A2,BUCK_RAW,0..12.81 (fault 0..17),,PASS,
+J_LINK_PWR,1,+,VBAT,VBAT_AUX,30..42 (fault 0..96.8),name,REVIEW,name: netlist 'VBAT' vs datasheet '+'
+J_LINK_PWR,2,-,GND,GND,0..0 (fault 0..0),name,REVIEW,name: netlist 'GND' vs datasheet '-'
+J_LINK_PWR,3,S1,LOOP_B,LINK_LOOP,0..5.5 (fault 0..5.5),name | table row unsure,REVIEW,"name: netlist 'LOOP_B' vs datasheet 'S1' | table row unsure: UNSURE: https://datasheet.lcsc.com/datasheet/pdf/8944965b55f2e42f32b9c15cf057ec85.pdf Amass XT30PW(2+2)-M spec p.3 installation hole drawing (power pins 5.00 pitch, signal pins 0.60 sq 2.00 apart, 3.85 from the near power pin); which signal contact is 3 vs 4 not shown (harmless here: pdn2 joins both)"
+J_LINK_PWR,4,S2,LOOP_A,LINK_LOOP,0..5.5 (fault 0..5.5),name | table row unsure,REVIEW,"name: netlist 'LOOP_A' vs datasheet 'S2' | table row unsure: UNSURE: https://datasheet.lcsc.com/datasheet/pdf/8944965b55f2e42f32b9c15cf057ec85.pdf Amass XT30PW(2+2)-M spec p.3 installation hole drawing (power pins 5.00 pitch, signal pins 0.60 sq 2.00 apart, 3.85 from the near power pin); which signal contact is 3 vs 4 not shown"
+J_LINK_SIG,1,circuit 1,AUX_EN,AUX_EN,0..5.25 (fault 0..5.5),name | abs_max,REVIEW,name: netlist 'AUX_EN' vs datasheet 'circuit 1'
+J_LINK_SIG,2,circuit 2,GND,GND,0..0 (fault 0..0),name | abs_max,REVIEW,name: netlist 'GND' vs datasheet 'circuit 2'
+J_LINK_SIG,3,circuit 3,SDA,PDN_PRI_I2C_SDA,0..5.25 (fault 0..5.5),name | abs_max,REVIEW,name: netlist 'SDA' vs datasheet 'circuit 3'
+J_LINK_SIG,4,circuit 4,SCL,PDN_PRI_I2C_SCL,0..5.25 (fault 0..5.5),name | abs_max,REVIEW,name: netlist 'SCL' vs datasheet 'circuit 4'
+J_LINK_SIG,5,circuit 5,5V,+5V_LINK,4.75..5.25 (fault 0..5.5),name | abs_max,REVIEW,name: netlist '5V' vs datasheet 'circuit 5'
+J_LINK_SIG,MP,nail,mount,,,name,REVIEW,name: netlist 'mount' vs datasheet 'nail'
+J_PDN_EXT_XT30,1,+,+,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | table row unsure,REVIEW,"table row unsure: UNSURE: Amass XT30PW-F specification V1.2 p.2 mounting-hole diagram (2 x d1.7 contacts 5.00 pitch, 2 x d1.0 pegs 11.00 apart) and rated 500 V DC; UNSURE which contact is + (drawing carries no polarity mark)"
+J_PDN_EXT_XT30,2,-,-,GND,0..0 (fault 0..0),table row unsure,REVIEW,"table row unsure: UNSURE: Amass XT30PW-F specification V1.2 p.2 mounting-hole diagram (2 x d1.7 contacts 5.00 pitch, 2 x d1.0 pegs 11.00 apart) and rated 500 V DC; UNSURE which contact is + (drawing carries no polarity mark)"
+J_PDN_EXT_XT30,MP,peg,peg,,,leave open,PASS,
+J_PDN_TELEM_QWIIC,1,1,NC,,,name,REVIEW,name: netlist 'NC' vs datasheet '1'
+J_PDN_TELEM_QWIIC,2,2,3V3,+3V3_TELEM,3.2..3.4 (fault 0..3.6),name,REVIEW,name: netlist '3V3' vs datasheet '2'
+J_PDN_TELEM_QWIIC,3,3,SDA,PDN_I2C_SDA,0..3.4 (fault 0..3.6),name,REVIEW,name: netlist 'SDA' vs datasheet '3'
+J_PDN_TELEM_QWIIC,4,4,SCL,PDN_I2C_SCL,0..3.4 (fault 0..3.6),name,REVIEW,name: netlist 'SCL' vs datasheet '4'
+J_PDN_TELEM_QWIIC,MP,MP,MP,,,,PASS,
+J_UMBILICAL_PDN,1,+,+,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | table row unsure,REVIEW,"table row unsure: UNSURE: Amass XT30PW-F specification V1.2 p.2 mounting-hole diagram (2 x d1.7 contacts 5.00 pitch, 2 x d1.0 pegs 11.00 apart) and rated 500 V DC; UNSURE which contact is + (drawing carries no polarity mark)"
+J_UMBILICAL_PDN,2,-,-,GND,0..0 (fault 0..0),table row unsure,REVIEW,"table row unsure: UNSURE: Amass XT30PW-F specification V1.2 p.2 mounting-hole diagram (2 x d1.7 contacts 5.00 pitch, 2 x d1.0 pegs 11.00 apart) and rated 500 V DC; UNSURE which contact is + (drawing carries no polarity mark)"
+J_UMBILICAL_PDN,MP,peg,peg,,,leave open,PASS,
+LED_12V,1,K,K,GND,0..0 (fault 0..0),abs_max,REVIEW,abs_max: relative limit A+5
+LED_12V,2,A,A,LED_12V_A,0..2.1 (fault 0..2.1),,PASS,
+L_BUCK,1,1,1,BUCK_SW,-1..42 (fault -1..96.8),,PASS,
+L_BUCK,2,2,2,BUCK_RAW,0..12.81 (fault 0..17),,PASS,
+L_BUCK,3,Mounting,Mounting,,,"mechanical terminal, no net",REVIEW,"mechanical terminal, no net: free text"
+Q_BUCK_HS,1,S,S,BUCK_SW,-1..42 (fault -1..96.8),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_BUCK_HS,2,S,S,BUCK_SW,-1..42 (fault -1..96.8),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_BUCK_HS,3,S,S,BUCK_SW,-1..42 (fault -1..96.8),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_BUCK_HS,4,G,G,BUCK_HG,-1..54.2 (fault -1..109),abs_max | abs_min | must not float | table row unsure,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20 | table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_BUCK_HS,5,D,D,VBAT_AUX,30..42 (fault 0..96.8),abs_max | KiCad pad 5 = pins 5-8 and the drain tab | table row unsure,REVIEW,abs_max: relative limit S+100 | KiCad pad 5 = pins 5-8 and the drain tab: free text | table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_BUCK_LS,1,S,S,BUCK_LS_SOURCE,-0.15..0.15 (fault -1.03..0.3),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_BUCK_LS,2,S,S,BUCK_LS_SOURCE,-0.15..0.15 (fault -1.03..0.3),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_BUCK_LS,3,S,S,BUCK_LS_SOURCE,-0.15..0.15 (fault -1.03..0.3),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_BUCK_LS,4,G,G,BUCK_LG,0..12.19 (fault -0.5..13.7),abs_max | abs_min | must not float | table row unsure,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20 | table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_BUCK_LS,5,D,D,BUCK_SW,-1..42 (fault -1..96.8),abs_max | KiCad pad 5 = pins 5-8 and the drain tab | table row unsure,REVIEW,abs_max: relative limit S+100 | KiCad pad 5 = pins 5-8 and the drain tab: free text | table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_I2C_SCL,1,G,G,+3V3_TELEM,3.2..3.4 (fault 0..3.6),abs_max | abs_min | must not float | table row unsure,REVIEW,"abs_max: relative limit S+20 | abs_min: relative limit S-20 | table row unsure: UNSURE: R+O BSS138 (LCSC C7420339) sheet not retrieved; standard SOT-23 N-MOSFET pin-out 1 G 2 S 3 D, VDS 50 V and VGS +-20 V as the generic BSS138 (onsemi BSS138 DS)"
+Q_I2C_SCL,2,S,S,PDN_I2C_SCL,0..3.4 (fault 0..3.6),table row unsure,REVIEW,"table row unsure: UNSURE: R+O BSS138 (LCSC C7420339) sheet not retrieved; standard SOT-23 N-MOSFET pin-out 1 G 2 S 3 D, VDS 50 V and VGS +-20 V as the generic BSS138 (onsemi BSS138 DS)"
+Q_I2C_SCL,3,D,D,PDN_PRI_I2C_SCL,0..5.25 (fault 0..5.5),abs_max | table row unsure,REVIEW,"abs_max: relative limit S+50 | table row unsure: UNSURE: R+O BSS138 (LCSC C7420339) sheet not retrieved; standard SOT-23 N-MOSFET pin-out 1 G 2 S 3 D, VDS 50 V and VGS +-20 V as the generic BSS138 (onsemi BSS138 DS)"
+Q_I2C_SDA,1,G,G,+3V3_TELEM,3.2..3.4 (fault 0..3.6),abs_max | abs_min | must not float | table row unsure,REVIEW,"abs_max: relative limit S+20 | abs_min: relative limit S-20 | table row unsure: UNSURE: R+O BSS138 (LCSC C7420339) sheet not retrieved; standard SOT-23 N-MOSFET pin-out 1 G 2 S 3 D, VDS 50 V and VGS +-20 V as the generic BSS138 (onsemi BSS138 DS)"
+Q_I2C_SDA,2,S,S,PDN_I2C_SDA,0..3.4 (fault 0..3.6),table row unsure,REVIEW,"table row unsure: UNSURE: R+O BSS138 (LCSC C7420339) sheet not retrieved; standard SOT-23 N-MOSFET pin-out 1 G 2 S 3 D, VDS 50 V and VGS +-20 V as the generic BSS138 (onsemi BSS138 DS)"
+Q_I2C_SDA,3,D,D,PDN_PRI_I2C_SDA,0..5.25 (fault 0..5.5),abs_max | table row unsure,REVIEW,"abs_max: relative limit S+50 | table row unsure: UNSURE: R+O BSS138 (LCSC C7420339) sheet not retrieved; standard SOT-23 N-MOSFET pin-out 1 G 2 S 3 D, VDS 50 V and VGS +-20 V as the generic BSS138 (onsemi BSS138 DS)"
+Q_OVP_FWD,1,S,S,+12V_SUP,0..12.81 (fault 0..17),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_OVP_FWD,2,S,S,+12V_SUP,0..12.81 (fault 0..17),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_OVP_FWD,3,S,S,+12V_SUP,0..12.81 (fault 0..17),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_OVP_FWD,4,G,G,OVP_GATE,0..24.8 (fault 0..29),abs_max | abs_min | must not float | table row unsure,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20 | table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_OVP_FWD,5,D,D,BUCK_RAW,0..12.81 (fault 0..17),abs_max | KiCad pad 5 = pins 5-8 and the drain tab | table row unsure,REVIEW,abs_max: relative limit S+100 | KiCad pad 5 = pins 5-8 and the drain tab: free text | table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_OVP_FWD_2,1,S,S,+12V_SUP,0..12.81 (fault 0..17),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_OVP_FWD_2,2,S,S,+12V_SUP,0..12.81 (fault 0..17),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_OVP_FWD_2,3,S,S,+12V_SUP,0..12.81 (fault 0..17),table row unsure,REVIEW,table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_OVP_FWD_2,4,G,G,OVP_GATE_2,0..24.8 (fault 0..29),abs_max | abs_min | must not float | table row unsure,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20 | table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+Q_OVP_FWD_2,5,D,D,BUCK_RAW,0..12.81 (fault 0..17),abs_max | KiCad pad 5 = pins 5-8 and the drain tab | table row unsure,REVIEW,abs_max: relative limit S+100 | KiCad pad 5 = pins 5-8 and the drain tab: free text | table row unsure: UNSURE: BSC070N10NS5 sheet itself not retrieved; pin map and VGS from Infineon BSC040N10NS5 Final Data Sheet Rev 2.3 2019-10-31 p.1 pin diagram and p.2 Table 2 (same OptiMOS 5 100 V PG-TDSON-8 family); VDS 100 V from the part number and LCSC C534364
+R_BUCK_CS,1,1,1,BUCK_LS_SOURCE,-0.15..0.15 (fault -1.03..0.3),table row unsure,REVIEW,table row unsure: UNSURE: HoYLR2512 (LCSC C5375461) sheet not retrieved; 2512 two-terminal current-sense resistor; pads 3/4 are board footprint R_2512_Kelvin_Dual sense taps
+R_BUCK_CS,2,2,2,GND,0..0 (fault 0..0),table row unsure,REVIEW,table row unsure: UNSURE: HoYLR2512 (LCSC C5375461) sheet not retrieved; 2512 two-terminal current-sense resistor; pads 3/4 are board footprint R_2512_Kelvin_Dual sense taps
+R_BUCK_CS,3,SENSE,SENSE,BUCK_ILIM_K,-0.15..0.15 (fault -1.03..0.3),"footprint Kelvin tap on pad 1 (net tie), not a datasheet terminal | table row unsure",REVIEW,"footprint Kelvin tap on pad 1 (net tie), not a datasheet terminal: free text | table row unsure: UNSURE: HoYLR2512 (LCSC C5375461) sheet not retrieved; 2512 two-terminal current-sense resistor; pads 3/4 are board footprint R_2512_Kelvin_Dual sense taps"
+R_BUCK_CS,4,SENSE,SENSE,BUCK_PGND_K,0..0 (fault 0..0),"footprint Kelvin tap on pad 2 (net tie), not a datasheet terminal | table row unsure",REVIEW,"footprint Kelvin tap on pad 2 (net tie), not a datasheet terminal: free text | table row unsure: UNSURE: HoYLR2512 (LCSC C5375461) sheet not retrieved; 2512 two-terminal current-sense resistor; pads 3/4 are board footprint R_2512_Kelvin_Dual sense taps"
+U_BUCK,1,EN/UVLO,EN/UVLO,BUCK_EN,0..5.25 (fault 0..5.5),abs_max | abs_min | must not float,PASS,
+U_BUCK,2,RT,RT,BUCK_RT,0..1.5 (fault 0..1.5),abs_max | abs_min | resistor RT to AGND required (Table 6-1),REVIEW,resistor RT to AGND required (Table 6-1): free text
+U_BUCK,3,SS/TRK,SS/TRK,BUCK_SS,0..1 (fault 0..1),abs_max | abs_min | capacitor >= 2.2 nF to AGND (Table 6-1),REVIEW,capacitor >= 2.2 nF to AGND (Table 6-1): free text
+U_BUCK,4,COMP,COMP,BUCK_COMP,0..3.5 (fault 0..5),abs_max | abs_min,PASS,
+U_BUCK,5,FB,FB,BUCK_FB,0..0.8 (fault 0..1.1),abs_max | abs_min | must not float,PASS,
+U_BUCK,6,AGND,AGND,GND,0..0 (fault 0..0),gnd,PASS,
+U_BUCK,7,SYNCOUT,SYNCOUT,,,,PASS,
+U_BUCK,8,SYNCIN,SYNCIN,GND,0..0 (fault 0..0),abs_max | abs_min | must not float,PASS,
+U_BUCK,9,NC,NC,,,,PASS,
+U_BUCK,10,PGOOD,PGOOD,,,,PASS,
+U_BUCK,11,ILIM,ILIM,BUCK_ILIM,-0.1..0.2 (fault -1..0.4),abs_max | abs_min | resistor to LS drain (RDSon) or to the LS-source shunt (Table 6-1),REVIEW,resistor to LS drain (RDSon) or to the LS-source shunt (Table 6-1): free text
+U_BUCK,12,PGND,PGND,BUCK_PGND_K,0..0 (fault 0..0),gnd,PASS,
+U_BUCK,13,LO,LO,BUCK_LO,0..12.19 (fault -0.5..13.7),,PASS,
+U_BUCK,14,VCC,VCC,BUCK_VCC,7.5..12.19 (fault 0..13.7),abs_max | abs_min,PASS,
+U_BUCK,15,EP,EP,GND,0..0 (fault 0..0),"pin internally tied to the exposed pad, electrically isolated (Table 6-1)",REVIEW,"pin internally tied to the exposed pad, electrically isolated (Table 6-1): free text"
+U_BUCK,16,NC,NC,,,,PASS,
+U_BUCK,17,BST,BST,BUCK_BST,0..54.2 (fault 0..109),abs_max | abs_min | BST to SW <= 14 V (by hand),REVIEW,BST to SW <= 14 V (by hand): free text
+U_BUCK,18,HO,HO,BUCK_HO,-1..54.2 (fault -1..109),,PASS,
+U_BUCK,19,SW,SW,BUCK_SW,-1..42 (fault -1..96.8),abs_max | abs_min,PASS,
+U_BUCK,20,VIN,VIN,BUCK_VIN_BIAS,29.3..41.3 (fault 0..96.8),abs_max | abs_min,PASS,
+U_BUCK,21,EP,EP,GND,0..0 (fault 0..0),gnd | exposed pad connected,PASS,
+U_BUCK_TEMP,1,SDA,SDA,PDN_I2C_SDA,0..3.4 (fault 0..3.6),abs_max | abs_min | pull-up,FAIL,pull-up: none on this board
+U_BUCK_TEMP,2,SCL,SCL,PDN_I2C_SCL,0..3.4 (fault 0..3.6),abs_max | abs_min | pull-up,FAIL,pull-up: none on this board
+U_BUCK_TEMP,3,ALERT,ALERT,USBC_EN,0..2.31 (fault 0..3.07),pull-up,PASS,
+U_BUCK_TEMP,4,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
+U_BUCK_TEMP,5,A2,A2,GND,0..0 (fault 0..0),abs_min | must not float,PASS,
+U_BUCK_TEMP,6,A1,A1,+3V3_TELEM,3.2..3.4 (fault 0..3.6),abs_max | abs_min | must not float,PASS,
+U_BUCK_TEMP,7,A0,A0,GND,0..0 (fault 0..0),abs_max | abs_min | must not float,PASS,
+U_BUCK_TEMP,8,V+,V+,+3V3_TELEM,3.2..3.4 (fault 0..3.6),abs_max,PASS,
+U_CUT_REF,1,CATHODE,K,CUT_REF,2.49..2.51 (fault 0..2.51),name,REVIEW,name: netlist 'K' vs datasheet 'CATHODE'
+U_CUT_REF,2,ANODE,A,GND,0..0 (fault 0..0),name | gnd,REVIEW,name: netlist 'A' vs datasheet 'ANODE'
+U_CUT_REF,3,*,NC,,,name | leave open,REVIEW,name: netlist 'NC' vs datasheet '*'
+U_LOGIC_EFUSE,1,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,2,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,3,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,4,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
+U_LOGIC_EFUSE,5,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
+U_LOGIC_EFUSE,6,EN/UVLO,EN,FAN_EN,0..2.31 (fault 0..3.07),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'EN' vs datasheet 'EN/UVLO'
+U_LOGIC_EFUSE,7,ITIMER,ITIMER,,,open allowed (fastest response),REVIEW,open allowed (fastest response): free text
+U_LOGIC_EFUSE,8,ILIM,ILIM,LOGIC_ILM,0..3 (fault 0..3),pull-down,PASS,
+U_LOGIC_EFUSE,9,IMON,IMON,,,,PASS,
+U_LOGIC_EFUSE,10,RETRY_DLY,RETRY_DLY,LOGIC_RTRY,0..3 (fault 0..3),,PASS,
+U_LOGIC_EFUSE,11,NRETRY,NRETRY,GND,0..0 (fault 0..0),,PASS,
+U_LOGIC_EFUSE,12,LDSTRT,LDSTRT,GND,0..0 (fault 0..0),abs_max | must not float,PASS,
+U_LOGIC_EFUSE,13,PG,PG,,,,PASS,
+U_LOGIC_EFUSE,14,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
+U_LOGIC_EFUSE,15,dVdt,dVdt,LOGIC_DVDT,0..3 (fault 0..3),,PASS,
+U_LOGIC_EFUSE,16,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,17,OUT,OUT,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,18,OUT,OUT,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,19,OUT,OUT,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,20,OUT,OUT,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,21,OUT,OUT,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,22,OUT,OUT,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,23,OUT,OUT,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,24,OUT,OUT,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_LOGIC_EFUSE,25,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min | tie to IN | exposed pad connected,PASS,
+U_LOGIC_EFUSE,26,GND,GND,GND,0..0 (fault 0..0),gnd | exposed pad connected,PASS,
+U_OVP,1,EN/UVLO,EN/UVLO,BUCK_EN,0..5.25 (fault 0..5.5),abs_max | abs_min | must not float,PASS,
+U_OVP,2,INP_G,INP_G,GND,0..0 (fault 0..0),abs_max | abs_min | gnd,PASS,
+U_OVP,3,INP,INP,OVP_INP,0..5.25 (fault 0..5.5),abs_max | abs_min | must not float,PASS,
+U_OVP,4,FLT_T,FLT_T,,,,PASS,
+U_OVP,5,FLT_I,FLT_I,,,pull-up,REVIEW,pull-up: pin unused
+U_OVP,6,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
+U_OVP,7,IMON,IMON,GND,0..0 (fault 0..0),"abs_max | abs_min | IMON resistor to GND, or GND if unused",REVIEW,"IMON resistor to GND, or GND if unused: free text"
+U_OVP,8,IWRN,IWRN,GND,0..0 (fault 0..0),abs_max | abs_min | resistor to GND sets OCP threshold (GND disables),REVIEW,resistor to GND sets OCP threshold (GND disables): free text
+U_OVP,9,TMR,TMR,GND,0..0 (fault 0..0),"abs_max | abs_min | capacitor to GND (open = fastest, GND disables OCP)",REVIEW,"capacitor to GND (open = fastest, GND disables OCP): free text"
+U_OVP,10,DIODE,DIODE,GND,0..0 (fault 0..0),abs_max | abs_min | MMBT3904 diode or GND if OT protection unused,REVIEW,MMBT3904 diode or GND if OT protection unused: free text
+U_OVP,11,G,G,,,leave open,PASS,
+U_OVP,12,BST,BST,OVP_BST,0..24.8 (fault 0..29),abs_max | abs_min | capacitor > Qg(tot) from BST to SRC,REVIEW,abs_max: relative limit SRC+16 | abs_min: relative limit SRC-0.3 | capacitor > Qg(tot) from BST to SRC: free text
+U_OVP,13,SRC,SRC,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_OVP,14,PD,PD,OVP_GATE,0..24.8 (fault 0..29),abs_max | abs_min,REVIEW,abs_max: relative limit SRC+16 | abs_min: relative limit SRC-0.3
+U_OVP,15,PU,PU,OVP_PU,0..24.8 (fault 0..29),abs_max | abs_min,REVIEW,abs_max: relative limit SRC+16 | abs_min: relative limit SRC-0.3
+U_OVP,17,CS-,CS-,BUCK_RAW,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_OVP,18,CS+,CS+,BUCK_RAW,0..12.81 (fault 0..17),abs_max | abs_min | 50-100 ohm series resistor to sense resistor,REVIEW,50-100 ohm series resistor to sense resistor: free text
+U_OVP,19,ISCP,ISCP,BUCK_RAW,0..12.81 (fault 0..17),abs_max | abs_min | RISCP to CS+ side (or tie to CS- to disable SCP),REVIEW,RISCP to CS+ side (or tie to CS- to disable SCP): free text
+U_OVP,20,VS,VS,BUCK_RAW,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_OV_CMP,1,1OUT,OUT1,OVP_INP,0..5.25 (fault 0..5.5),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT1' vs datasheet '1OUT'
+U_OV_CMP,2,1IN-,IN1-,OVP_OV,0..2.02 (fault 0..2.67),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1-' vs datasheet '1IN-'
+U_OV_CMP,3,1IN+,IN1+,CMP_THRESHOLD,2.1..2.13 (fault 0..2.13),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1+' vs datasheet '1IN+'
+U_OV_CMP,4,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
+U_OV_CMP,5,2IN+,IN2+,VBAT_UV_SENSE,2.39..3.35 (fault 0..7.72),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2+' vs datasheet '2IN+'
+U_OV_CMP,6,2IN-,IN2-,CMP_THRESHOLD,2.1..2.13 (fault 0..2.13),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2-' vs datasheet '2IN-'
+U_OV_CMP,7,2OUT,OUT2,BUCK_EN,0..5.25 (fault 0..5.5),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT2' vs datasheet '2OUT'
+U_OV_CMP,8,VCC,VCC,PROT_5V,4.7..5.25 (fault 0..5.5),abs_max | abs_min,PASS,
+U_USBC_EFUSE,1,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,2,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,3,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,4,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
+U_USBC_EFUSE,5,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
+U_USBC_EFUSE,6,EN/UVLO,EN,USBC_EN,0..2.31 (fault 0..3.07),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'EN' vs datasheet 'EN/UVLO'
+U_USBC_EFUSE,7,ITIMER,ITIMER,,,open allowed (fastest response),REVIEW,open allowed (fastest response): free text
+U_USBC_EFUSE,8,ILIM,ILIM,USBC_ILM,0..3 (fault 0..3),pull-down,PASS,
+U_USBC_EFUSE,9,IMON,IMON,,,,PASS,
+U_USBC_EFUSE,10,RETRY_DLY,RETRY_DLY,USBC_RTRY,0..3 (fault 0..3),,PASS,
+U_USBC_EFUSE,11,NRETRY,NRETRY,GND,0..0 (fault 0..0),,PASS,
+U_USBC_EFUSE,12,LDSTRT,LDSTRT,GND,0..0 (fault 0..0),abs_max | must not float,PASS,
+U_USBC_EFUSE,13,PG,PG,,,,PASS,
+U_USBC_EFUSE,14,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
+U_USBC_EFUSE,15,dVdt,dVdt,USBC_DVDT,0..3 (fault 0..3),,PASS,
+U_USBC_EFUSE,16,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,17,OUT,OUT,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,18,OUT,OUT,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,19,OUT,OUT,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,20,OUT,OUT,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,21,OUT,OUT,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,22,OUT,OUT,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,23,OUT,OUT,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,24,OUT,OUT,+12V_EXT,0..12.81 (fault -0.8..17),abs_max | abs_min,PASS,
+U_USBC_EFUSE,25,IN,IN,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min | tie to IN | exposed pad connected,PASS,
+U_USBC_EFUSE,26,GND,GND,GND,0..0 (fault 0..0),gnd | exposed pad connected,PASS,

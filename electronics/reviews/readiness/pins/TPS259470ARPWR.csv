@@ -1,0 +1,11 @@
+pin,datasheet_name,type,abs_max_v,abs_min_v,required,source
+1,EN/UVLO,analog,6.5,-0.3,must not float; pull-up from VIN >= 350k allowed (6.3 note 2),"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"
+2,OVLO,analog,6.5,-0.3,must not float; low = enabled,"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"
+3,AUXOFF,open_drain,6.5,-0.3,,"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"
+4,FLT,open_drain,6.5,-0.3,,"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"
+5,IN,power_in,28,-15,,"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"
+6,OUT,output,28,-0.3,,"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"
+7,DVDT,output,,,capacitor to GND or open,"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"
+8,GND,ground,,,gnd,"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"
+9,ILM,output,,,must not float; 549-6650 ohm to GND,"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"
+10,ITIMER,output,,,capacitor to GND or open,"https://www.ti.com/lit/ds/symlink/tps25947.pdf SLVSFC9C May 2026, p.5-6 Table 5-1 (TPS259470x), p.7 6.1, p.8 6.3, p.72-73 RPW0010A"

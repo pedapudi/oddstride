@@ -1,0 +1,124 @@
+net,normal_min_v,normal_max_v,fault_min_v,fault_max_v,basis,i_cont_a,i_peak_a,class,i_basis
++5V_LINK,0,5.06,0,5.06,"+5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V through 2 x 200 ohm strings (P13)",0.03,,power,P13: 100 ohm effective limits current; estimate
++5V_PRI,0,5.06,0,5.06,"+5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",0.15,0.6@1ms,power,board 5 V loads plus link 5 V through 100 ohm; LM5017 0.6 A rating; estimate
+ARM_LOOP_B,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+AUX_EN,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+BAT_ID,0,5.06,0,5.06,"100k pull-up to +5V_PRI, adapter ties to minus for 10S-13S (P2)",,,digital,
+BAT_MID_IN,0,29.4,0,58.8,"battery middle wire, about half pack; fault = wire on pack plus (estimate, not analysed)",,,sensitive_analog,
+BRAKE_DRAIN,0,58.8,-1,102.5,"chopper drain, P48 modelled peak 102.5 V",,27@1s,switch_node,as BRAKE_POS
+BRAKE_FEED,0,58.8,0,96.8,"brake bank after L_BRAKE_FEED/F_BRAKE; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,27@1s,power,"F_BRAKE 30 A, dump 2.2 ohm min (J_BRAKE_DUMP): 58.8/2.2 = 26.7 A while braking; duty unknown, estimate"
+BRAKE_POS,0,58.8,0,96.8,"brake bank after L_BRAKE_FEED/F_BRAKE; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,27@1s,power,"F_BRAKE 30 A, dump 2.2 ohm min (J_BRAKE_DUMP): 58.8/2.2 = 26.7 A while braking; duty unknown, estimate"
+BRAKE_SNUB_MID,0,58.8,-1,102.5,snubber RC mid node (P48),,1@20ns,switch_node,10 ohm snubber; estimate
+BUCK5_BST,0,66.4,0,104,SW + VCC (7.6 V),,0.1@100ns,gate_drive,estimate
+BUCK5_FB,0,1.225,0,5,LM5017 FB,,,sensitive_analog,
+BUCK5_RIP,0,5.2,0,5.2,ripple injection node near +5V (estimate),,,sensitive_analog,
+BUCK5_RON,0,58.8,0,96.8,RON pin via 220k from VBAT_AUX (pin level is low; bounded by VIN),,,sensitive_analog,
+BUCK5_SW,-1.5,58.8,-5,96.8,"LM5017 switch node, VIN = VBAT_AUX",0.3,0.7@1us,switch_node,LM5017 600 mA class; 5 V load estimate
+BUCK5_VCC,0,7.6,0,7.6,LM5017 VCC regulator,,,power,internal bias
+BUTTON_DIS,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+BUTTON_EDGE,0,15.75,0,21,edge RC node; release step couples above MASTER_SRC (estimate),,,digital,
+BUTTON_FB,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+BUTTON_HOLD_N,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+BUTTON_PRESSED,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+BUTTON_RC,0,5.06,0,5.06,press timer RC from +5V_PRI,,,sensitive_analog,
+BUTTON_SENSE,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+CB_A,0,9.3,0,15.4,VBUS x 18.87/118.87,,,sensitive_analog,
+CHASSIS_PE,0,0,,,"chassis earth on heatsink holes, 1 nF Y-cap to ground; potential vs ground not defined by the design",,,ground,Y-cap only
+CHOPPER_GATE,0,15.75,0,15.75,UCC27517 output from VCHOP,,4@20ns,gate_drive,UCC27517 4 A peak
+CHOP_DRV_OUT,0,15.75,0,15.75,"UCC27517 OUT, VDD = VCHOP",,4@20ns,gate_drive,UCC27517 4 A peak
+CHOP_LED_SINK,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+CHOP_N,0,15.2,0,15.75,LM2903B outputs pulled to VCHOP,,,digital,
+CHOP_REF_ESR,0,5.0,0,5.0,ESR resistor node on REF_CHOP cap,,,sensitive_analog,
+CORE_CAP_DAMPED,0,58.8,0,96.8,"core motor-rail caps behind R_CORE_DAMP; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",4.55,,power,P37 ripple 4.55 A RMS per cap
+CW_SW,0,5.06,0,5.06,Q_ARM drain via 150k to VCW,,,digital,
+DONE,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+DONE_G,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+DONE_SNS,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+ESTOP_LOOP_A,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+ESTOP_LOOP_L,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+FAULT_N,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+FLED_BRAKE,0,58.8,0,96.8,fuse LED node between BRAKE_FEED and BRAKE_POS,,,digital,
+HS_BST,0,70.8,0,100,TPS48111 BST = SRC (VBUS) + 12 V charge pump,,4@1us,gate_drive,TPS48111 PU 3.7 A / PD 4 A peak
+HS_CSP,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
+HS_DRAIN_NODE,30,58.8,0,96.8,"pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
+HS_GATE_COMMON,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
+HS_GATE_Q1,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
+HS_GATE_Q2,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
+HS_ISCP,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
+HS_IWRN,0,2,0,5.5,TPS48111 IWRN resistor node (estimate),,,sensitive_analog,
+HS_SENSE_KELVIN,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
+HS_TMR,0,1.2,0,5.5,TPS48111 TMR (1.1 V fault threshold),,,sensitive_analog,
+HS_UVLO_NODE,0,4.6,0,4.6,LOOP_SENSE x 10/34 max (estimate),,,sensitive_analog,
+HS_VIN_KELVIN,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
+ID_GATE,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
+ID_GATE_Q1,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
+ID_GATE_Q2,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
+ID_GND,0,0.5,0,0.5,LM5050 GND one SS210 drop above PWR_GND,,,ground,"LM5050 bias, mA"
+ID_OPEN,0,5.06,0,15.75,"BAT_ID via 100k, 15 V zener D_IDZ",,,digital,
+ID_VS,30,58.8,0,96.8,LM5050 VS via 100 ohm from VBAT_PROT,,,power,"LM5050 bias, mA"
+INA_IN_MINUS_FILT,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
+INA_IN_PLUS_FILT,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
+LATCH_X,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+LED_5V_A,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+LED_CHOP_A,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+LED_M_A,0,58.8,0,96.8,"LED anode, LED string from VBAT_PROT",,,digital,
+LED_M_B,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+LED_M_K,0,58.8,0,96.8,"MMBT5551 collector, up to VBAT_PROT when off",,,digital,
+LED_M_M,0,58.8,0,96.8,22k/22k LED string from VBAT_PROT,,,digital,
+LED_VBUS_A,0,58.8,0,96.8,LED anode on VBUS string,,,digital,
+LED_VB_M,0,58.8,0,96.8,22k/22k LED string from VBUS,,,digital,
+LINK5_M1,0,5.06,0,5.06,mid of 2 x 100 ohm link-5V string,,,power,
+LINK5_M2,0,5.06,0,5.06,mid of 2 x 100 ohm link-5V string,,,power,
+LOOP_MID,0,37.3,0,56,mid of 9.1k/9.1k between VBAT_PROT and the 15 V loop clamp,,,digital,
+LOOP_SENSE,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+MASTER_CONTACT,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+MASTER_SRC,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+MID_OK,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+MID_SNS,0,2.7,0,5.35,BAT_MID_IN x 10/110,,,sensitive_analog,
+MODE14,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+OFF_HOLD_BASE,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+OFF_HOLD_GATE,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+OFF_REF,0,2.3,0,2.3,+5V_PRI x 10/22,,,sensitive_analog,
+OV_DIV,0,5,0,8.5,OV ladder tap (estimate),,,sensitive_analog,
+OV_LOW,0,1.5,0,2.5,OV ladder bottom (1.5k to ground / 2N7002DW) (estimate),,,sensitive_analog,
+OV_MID,0,52,0,86,VBAT_PROT ladder 100k/10k/4.7k(+1.5k) (estimate),,,sensitive_analog,
+PCH_DRAIN,30,58.8,0,96.8,"precharge drain, VBAT_PROT minus R_PCH_CS drop; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",1.3,59.9@10us,power,P47 0.92-1.30 A; P39 59.9 A pulse if Q_PCH shorts
+PCH_GATE,0,71,0,100,"TPS2490 gate, up to about OUT+12 V (estimate from TPS2490 gate drive)",,0.1@1us,gate_drive,estimate
+PCH_GATE_Q,0,71,0,100,as PCH_GATE behind 10 ohm,,0.1@1us,gate_drive,estimate
+PCH_OUT,0,58.8,-0.5,96.8,TPS2490 OUT via 560 ohm to VBUS; BAT46W clamps below ground,,,sensitive_analog,
+PCH_PROG,0,4,0,6,TPS2490 PROG from VREF via 47k,,,sensitive_analog,
+PCH_REF,0,4,0,6,TPS2490 VREF output (4 V typ per TPS2490 DS),,,sensitive_analog,
+PCH_SENSE,30,58.8,0,96.8,"TPS2490 SENSE, VBAT_PROT minus <=50 mV",,,kelvin_sense,
+PCH_TIMER,0,4,0,6,TPS2490 TIMER cap 22 uF,,,sensitive_analog,
+PC_OFF,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+PC_OFF_G,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+PDN_PRI_I2C_SCL,0,5.06,0,5.06,4.7k pull-ups to +5V_LINK (P13),,,digital,
+PDN_PRI_I2C_SDA,0,5.06,0,5.06,4.7k pull-ups to +5V_LINK (P13),,,digital,
+PDN_SOFT_DISARM_GATE,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+PWR_GND,0,0,0,0,"board ground (star, P29)",60,100@10s,ground,"D79/P27: 60 A continuous, 100 A for 10 s"
+REF25,0,2.5,0,2.5,LM4040 2.5 V,,,sensitive_analog,
+REF_CHOP,0,5.0,0,5.0,ADR02 5.000 V,,,sensitive_analog,
+RUN_B,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+SYS_PWR_EN,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+UV_14SB_SW,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+UV_14S_SW,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
+V5_KILL,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+VBAT_AUX,30,58.8,0,96.8,"fused link feed (F_AUX 20 A); pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",15,20@1s,power,link wire rule 15 A (placement_notes Wire rule); F_AUX 20 A; estimate
+VBAT_PROT,30,58.8,0,96.8,"pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
+VBAT_RAW,30,58.8,0,96.8,"pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
+VBUS_DIV,0,2.64,0,4.35,VBUS x 4.7/104.7,,,sensitive_analog,
+VBUS_MOTOR,0,58.8,0,96.8,"motor rail, 0 when disarmed; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
+VBUS_SNS,0,4.95,0,8.2,VBUS x 10/(100+8.87+10),,,sensitive_analog,
+VCHOP,0,15.2,0,15.75,"PZTA42 follower from the 15 V zener, about 14.3 V",0.02,,power,"comparator, ADR02 and UCC27517 bias; estimate"
+VCHOP_Z,0,15.75,0,15.75,1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
+VCW,0,5.06,0,5.06,arm window RC from +5V_PRI,,,sensitive_analog,
+VPROT_DIV,0,2.47,0,4.1,VBAT_PROT x 4.7/111.5,,,sensitive_analog,
+VP_A,0,5.3,0,8.8,VBAT_PROT x 11.5/111.5,,,sensitive_analog,
+VRAW_M,0,8.5,0,14,VBAT_RAW x 16.8/116.8,,,sensitive_analog,
+VRAW_SNS,0,5.03,0,8.3,VBAT_RAW x 10/(100+6.8+10),,,sensitive_analog,
+VW_A,0,33.8,0,55.7,VBAT_PROT x 135.5/235.5,,,sensitive_analog,
+VW_C,0,8.9,0,14.6,VBAT_PROT x 35.5/235.5,,,sensitive_analog,
+VW_HI,0,2.87,0,4.7,VBAT_PROT x 11.5/235.5,,,sensitive_analog,
+VW_LO,0,2.5,0,4.1,VBAT_PROT x 10/235.5,,,sensitive_analog,
+VZ_MID,0,37.3,0,56.3,midpoint of 10k/10k between VBUS_MOTOR and VCHOP_Z (estimate),,,sensitive_analog,
+WIN,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,

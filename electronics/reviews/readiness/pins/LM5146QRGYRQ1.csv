@@ -1,0 +1,22 @@
+pin,datasheet_name,type,abs_max_v,abs_min_v,required,source
+1,EN/UVLO,input,100,-0.3,must not float,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+2,RT,analog,6,-0.3,resistor RT to AGND required (Table 6-1),https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+3,SS/TRK,analog,6,-0.3,capacitor >= 2.2 nF to AGND (Table 6-1),https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+4,COMP,output,6,-0.3,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+5,FB,analog,6,-0.3,must not float,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+6,AGND,ground,,,gnd,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+7,SYNCOUT,output,,,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+8,SYNCIN,input,14,-0.3,must not float,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+9,NC,nc,,,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+10,PGOOD,open_drain,14,-0.3,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+11,ILIM,analog,100,-1,resistor to LS drain (RDSon) or to the LS-source shunt (Table 6-1),https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+12,PGND,ground,,,gnd,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+13,LO,output,,,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+14,VCC,power_in,14,-0.3,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+15,EP,passive,,,"pin internally tied to the exposed pad, electrically isolated (Table 6-1)",https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+16,NC,nc,,,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+17,BST,power_in,110,-0.3,BST to SW <= 14 V (by hand),https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+18,HO,output,,,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+19,SW,passive,100,-1,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+20,VIN,power_in,100,-0.3,,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
+21,EP,exposed_pad,,,gnd,https://www.ti.com/lit/ds/symlink/lm5146-q1.pdf SNVSB32B (rev. Jun 2021): p.4-5 Fig 6-1/Table 6-1 pins; p.6 Table 7.1 abs max; p.55-56 RGY0020E outline and land pattern
