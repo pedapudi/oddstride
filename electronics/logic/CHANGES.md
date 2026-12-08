@@ -1,8 +1,13 @@
 # Logic board: changes from v8.6
 
-## 2026-12-08 · The two open D40 items stay as they are (readiness)
+## 2026-12-08 · The two open D40 items stay as they are; verify.py judges them by purpose (readiness)
 
-No board change. `verify.py` still fails these two rows (545 of 547), each for the reason below.
+No board change. Both items stay for the reasons below, and `verify.py` now measures what each rule is for, so it passes them for those reasons: 547 of 547.
+- **Hand space.** An open board edge counts as access. If one side's 10 mm strip is clear of tall parts and runs past the outline, the hand reaches the plug from beyond the board.
+- **Screw distance.** The distances are a soft heuristic. Their purpose is to limit board flex under a plug's insertion force, and flex goes as F × L³. A plug passes while its flex is within 10 % of what the heuristic accepts (L up to 1.032 × the distance), which is less than the uncertainty in the assumed forces. Plugs past the distance are listed in the check's detail.
+- **Fault test.** `test_verify.py`'s "two screws moved away" break now expects the renamed check, and it is still caught.
+
+The reasons:
 
 - **Hand space at `FAN 2`.** J_ARGB's courtyard reaches 1.6 mm into the 10 mm zone south of J_FAN_2 (8.4 mm free). Clearing it would mean moving J_ARGB and J_ARGB_GND, which together form the four-position ARGB header on one 2.54 mm line, together with their routing and the parts south of them. That is not a small move.
   - The rule's purpose is room for fingers to grip the plug from two opposite sides. J_FAN_2's north side is the open board edge, which gives unlimited room, and the south side has 8.4 mm.

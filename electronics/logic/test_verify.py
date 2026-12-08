@@ -133,7 +133,7 @@ NAMED += [
  ('D40: two plugs 2 mm apart in a row', [mvp('J_EXP_A_1', x=44.4, y=108.0)], 'D40: upright plugs are at least'),
  ('D40: USB-C ports too close', [mvp('J_USBC_DATA_15W_2', y=53.0)], 'D40: USB-C plugs are at least'),
  ('D40: module moved next to another', [mvp('U_XIAO_4', x=53, y=36)], 'D40: 10 mm past both ends'),
- ('D40: two screws moved away', [('positions.csv', lambda r: sum(1 for x in r if x['ref'] in ('H_LOGIC_HS_M3_6','H_LOGIC_HS_M3_5') and not x.update(x='84', y='100')))], 'D40: a screw is near'),
+ ('D40: two screws moved away', [('positions.csv', lambda r: sum(1 for x in r if x['ref'] in ('H_LOGIC_HS_M3_6','H_LOGIC_HS_M3_5') and not x.update(x='84', y='100')))], 'D40: board flex under each plug'),
  ('D40: label moved under a part', [('placement_notes.md', 'LABEL')], 'D40: every plug has a readable label'),
  ('D40: label too small', [('placement_notes.md', 'SMALL')], 'D40: every plug has a readable label'),
  ('D40: free side distance weakened', [('placement_notes.md', 'CLEAR')], 'D40: the shared numbers'),

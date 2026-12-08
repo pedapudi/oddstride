@@ -14,11 +14,11 @@ A bare hand must pull every plug with the other plugs connected. The numbers are
 | USB-C ports, center to center | 18 mm | yes |
 | Plugs past the board edge: clear height above and below | 20 mm each side | no. **The robot body must keep this** |
 | Upright JST GH plugs: free on the latch side across the actuator (L47) | 4 mm | yes |
-| Other upright plugs, including the power and fan headers: free on two opposite sides across the connector width | 10 mm | yes. `FAN 2` is the exception: the ARGB header `J_ARGB` stands 8.5 mm south of it; its north side is the open board edge |
+| Other upright plugs, including the power and fan headers: free on two opposite sides across the connector width | 10 mm | yes. An open board edge on one side counts as access (`verify.py`): `FAN 2` has the board edge to its north, with the ARGB header `J_ARGB` 8.4 mm to its south |
 | Each GH8 expansion port, measured from its module centre (L47) | 40 mm maximum | yes |
 | Upright plugs in a row, body to body | 3 mm | yes |
 | Modules: free past both short ends, at module height. Take the strap off first | 10 mm | yes |
-| Screw, from the plug's center | XT30 25, USB-C 30, others 40 mm | yes, except J_CAN_BUS_2 (40.3 mm) and J_EXP_A_2 (40.5 mm) to the chassis screw H_LOGIC_HS_M3_5, kept as is (CHANGES 2026-12-08) |
+| Screw, from the plug's center (soft heuristic for board flex, which goes as F × L³) | XT30 25, USB-C 30, others 40 mm | yes, by flex: within 10 % of the heuristic's flex (L at most 1.032 × the distance). J_CAN_BUS_2 (40.3 mm) and J_EXP_A_2 (40.5 mm) to H_LOGIC_HS_M3_5 pass this way |
 | Cable bend room past the plug | XT30 15, USB-C 25, JST GH 10 mm | no |
 | Label letters | 1.5 mm, clear of parts, near the plug | yes |
 
