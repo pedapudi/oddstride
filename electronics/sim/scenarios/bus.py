@@ -56,6 +56,7 @@ class P:
     P_pdn2: float = 150.
     pdn2_uvlo: tuple = (25.91, 27.16)
     trip_V: float = 60.0
+    uv_cut: float = 0.             # core undervoltage cutoff on the battery side (FAULT_N; verify.py 10S 27.83-29.84 V)
     uv_V: float = 12.0
     standby: float = 12 * .018
     standby_ramp: bool = False      # sim.py's shape: standby x min(1, V/12)
@@ -71,12 +72,15 @@ def corners(vpack):
     base = P(voc=vpack)
     return {
         # least capacitance, most returned power absorbed by nothing else: overvoltage stress
-        'ov': replace(base, R_int=.060, C_board=1084e-6 * .8, C_motor=0., C_prot=550e-6 * .8, C_pdn2=253e-6,
+        'ov': replace(base, R_int=.060, uv_cut=27.83 if vpack < 43 else 40.95, C_board=1084e-6 * .8, C_motor=0., C_prot=550e-6 * .8, C_pdn2=253e-6,
                       P_pdn2=15., k_track=1.0276, V_fixed=59.92, id_reenhance=.020),
         # stiffest supply is not worst here; highest resistance and slowest timer reset: current and sag stress
-        'stress': replace(base, R_int=.060, L_loop=2e-6, id_R=.85e-3, hs_R=1.1e-3, I_oc=112., I_sc=177.,
+        'stress': replace(base, R_int=.060, L_loop=2e-6, uv_cut=29.84 if vpack < 43 else 44.03, id_R=.85e-3, hs_R=1.1e-3, I_oc=112., I_sc=177.,
                           I_tmr=91e-6, V_tmr_oc=1.112, C_tmr=188e-6 * .62, R_tmr=39e3 * 1.021,
                           tmr_reset='slow', C_motor=4e-3, P_pdn2=150., id_reenhance=.020),
+        # least current: stiff pack, nominal trip levels, timer reset at once, lowest cutoff
+        'light': replace(base, R_int=.015, L_loop=.5e-6, tmr_reset='fast', uv_cut=27.83 if vpack < 43 else 40.95,
+                         C_motor=4e-3, P_pdn2=150.),
         'nominal': base,
     }
 
@@ -210,6 +214,8 @@ def simulate(t_grid, p_motor, p, events=(), state='RUN', v0=None, p_pdn2=None):
                 vt = 0. if p.tmr_reset == 'fast' else vt * math.exp(-dt / (p.R_tmr * p.C_tmr))
         else:
             vt = 0. if state in ('OFF', 'DISARMED') else vt
+        if state == 'RUN' and p.uv_cut and p.voc - p.R_int * ib < p.uv_cut:
+            state = 'DISARMED'; log.append((tk, f'undervoltage cutoff, battery {p.voc - p.R_int * ib:.2f} V'))
         if motors_tripped is None and vm >= p.trip_V:
             motors_tripped = tk; log.append((tk, f'actuator overvoltage trip at {vm:.2f} V'))
         # losses for the thermal models (per transistor: three in parallel, equal share here)
@@ -273,6 +279,9 @@ def summarize(o, p, tripped):
         battery_peak_A=round(float(o['ib'].max()), 1),
         timer_peak_frac=round(float(o['vt'].max() / p.V_tmr_oc), 3),
         latched=bool((o['state'] == 5).any()),
+        uv_cutoff=any('undervoltage' in b for _, b in o['log']),
+        pdn2_off_s=round(float(np.sum(o['vp'] < p.pdn2_uvlo[0]) * dt), 4),
+        battery_min_V=round(float(np.min(p.voc - p.R_int * o['ib'])), 2),
         diode_blocks=int(np.sum(np.diff((o['ib'] > 0).astype(int)) < 0)),
         qid_body_J=round(float(np.sum(o['pqid'][o['pqid'] > 0]) * dt), 2),
         log=[(round(a, 4), b) for a, b in o['log'] if not b.startswith('event')][:12],
