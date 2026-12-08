@@ -388,8 +388,8 @@ def tongue_spans(side):
     lo, hi = -(gen._ENV["e_nose_x0"] - 1.0), gen._ENV["e_nose_x0"] - 4.0
     if side > 0:
         return [(lo, hi)]
-    f = next(e for e in FANS["envelopes"] if "pocket" in e.get("grille", ""))
-    xb0 = f["centre"][0] - f["size"][0] / 2 - 0.3 - 2.4 - 2.0        # booster bracket's rear cheek, less 2
+    f = next(e for e in FANS["envelopes"] if e["name"] == "PDN2 booster")
+    xb0 = f["centre"][0] - f["size"][0] / 2 - 0.3 - 2.4 - 2.0        # behind the PDN2 unit's fan, less 2
     xp1 = gen._ENV["e_pdn2_x0"] + gen._ENV["e_pdn2_l"] + 1.0
     return [(lo, xb0), (xp1, hi)]
 
@@ -420,8 +420,10 @@ def belly():
     # outlets: one louvre field per flank (the air study's flank windows, fans_e.json), on the flat flank between the
     # booster and the front tunnel end, 3 under the split
     tv = 0.0
-    for s_, n in ((1, "L"), (-1, "R")):
-        kk, a_ = louvre_band(f"FlankVent{n}", s_, -56.0, 110.0, -14.0, 47.0)
+    # right flank: plain over the PDN2 heatsink (x -54.5..46), where it closes the fin channels 1.6 beyond the fin
+    # tips; the louvres start ahead of the fin outlet, where the fin air and the bay air leave
+    for s_, n, x0 in ((1, "L", -56.0), (-1, "R", 49.0)):
+        kk, a_ = louvre_band(f"FlankVent{n}", s_, x0, 110.0, -14.0, 47.0)
         k += kk; tv += a_
     TUB_VENT_MM2[0] = round(tv)
     # fan seats: the fan's four corners, a pin in each corner hole; the belly screws (outside the fan) clamp the fan
@@ -488,7 +490,7 @@ def nose():
 
 
 def write_parts():
-    lid(); tunnel_end(True); tunnel_end(False); booster_bracket(); dock(); brow(); belly(); nose()
+    lid(); tunnel_end(True); tunnel_end(False); dock(); brow(); belly(); nose()   # booster_bracket(): superseded by the PDN2 unit
 
 
 if __name__ == "__main__":

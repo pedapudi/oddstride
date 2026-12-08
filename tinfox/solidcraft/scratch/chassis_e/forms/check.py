@@ -16,7 +16,7 @@ import fastcheck_kernels as K
 import masters as M
 
 CACHE = ROOT / "build/fastcheck_cache/e2e2199e45edde7c-chord0.05"
-INSIDE = ["Floor", "Deck", "Spine", "BellyFan", "Pdn2Booster", "LogicSinkFan", "Core", "CoreCap", "CoreSink", "PDN2", "Logic",
+INSIDE = ["Floor", "Deck", "Spine", "BellyFan", "Pdn2Booster", "Heatsink", "FanAdapter", "LogicSinkFan", "Core", "CoreCap", "CoreSink", "PDN2", "Logic",
           "LogicSink", "OrangePi", "BreakoutRear", "BreakoutFront", "EndFrame", "EndFrame (2)"]
 DRUMS = ["RollHousing", "RollRetainer", "RS06"]
 

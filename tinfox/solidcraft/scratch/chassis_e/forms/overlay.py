@@ -14,7 +14,7 @@ import masters as M
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 CACHE = ROOT / "build/fastcheck_cache/b6d69f1b80b22ab6-chord0.05"
-INNER = ["Floor", "Deck", "Spine", "BellyFan", "Pdn2Booster", "LogicSinkFan", "Core", "CoreCap", "CoreSink", "PDN2", "Logic",
+INNER = ["Floor", "Deck", "Spine", "BellyFan", "Pdn2Booster", "Heatsink", "FanAdapter", "LogicSinkFan", "Core", "CoreCap", "CoreSink", "PDN2", "Logic",
          "LogicSink", "OrangePi", "BreakoutRear", "BreakoutFront", "EndFrame", "EndFrame (2)", "TTrack", "TTrack (TrackLeft:2)"]
 FIXED = ["RollHousing", "RollRetainer", "RS06", "Pack"]
 

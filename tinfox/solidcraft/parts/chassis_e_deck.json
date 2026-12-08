@@ -376,16 +376,54 @@
    }
   },
   {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "e_deck_z0",
+    "name": "DeckEar"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "e_pack_x1 - 3 mm",
+     "-e_deck_hw"
+    ],
+    "p1": [
+     "-24 mm",
+     "-48 mm"
+    ],
+    "radius": "e_R2"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "DeckEar",
+    "distance": "e_sheet",
+    "operation": "join",
+    "targets": [
+     "Deck"
+    ],
+    "name": "DeckEarSheet"
+   }
+  },
+  {
    "command": "solid.cylinder",
    "params": {
-    "name": "BoosterTap0",
+    "name": "Pdn2Hang0",
     "base": [
-     "-93.70 mm",
-     "-46.5 mm",
+     "-52 mm",
+     "-58 mm",
      "e_deck_z0 - 1 mm"
     ],
     "axis": "Z",
-    "diameter": "2.5 mm",
+    "diameter": "3.4 mm",
     "height": "e_sheet + 2 mm",
     "operation": "cut"
    }
@@ -393,14 +431,14 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "name": "BoosterTap1",
+    "name": "Pdn2Hang1",
     "base": [
-     "-93.70 mm",
-     "-26.5 mm",
+     "-30 mm",
+     "-58 mm",
      "e_deck_z0 - 1 mm"
     ],
     "axis": "Z",
-    "diameter": "2.5 mm",
+    "diameter": "3.4 mm",
     "height": "e_sheet + 2 mm",
     "operation": "cut"
    }

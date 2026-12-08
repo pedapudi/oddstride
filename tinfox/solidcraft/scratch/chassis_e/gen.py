@@ -128,7 +128,7 @@ PARAMS = [
     ("e_core_z0", "e_belly_in + 1.5 mm", "core face-down parts bottom"),
     ("e_core_top", "e_core_z0 + 29.7 mm", "core plate top (parts 20.5 + PCB 1.6 + gap 6 + plate 1.6)"),
     ("e_pdn2_y0", "-66 mm", "PDN2 fin face, 1.6 inside the belly flank (67.6)"),
-    ("e_pdn2_d", "41 mm", "PDN2 depth: parts 20.5 + PCB 1.6 + fins 19"),
+    ("e_pdn2_d", "41 mm", "PDN2 depth: parts 20.5 + PCB 1.6 + heatsink 19 (parts/pdn2_heatsink.json)"),
     ("e_pdn2_h", "64 mm", "PDN2 height on edge: 100 x 64 board (pdn2.kicad_pcb, 2026-12-07 re-placement)"),
     ("e_pdn2_z0", "-15.125 mm", "PDN2 bottom edge: kept where it was so the fin band covers the booster's 60 face (z -11..49); the top (48.9) is now under the split and 2 under the logic PCB"),
     ("e_logic_x0", "47 mm", "logic board rear"),
@@ -423,11 +423,13 @@ def deck():
     k.append(cyl("LidPass", [LID_SCREWS[0], "0 mm", f"{tz} - 1 mm"], "Z", "3.4 mm", h))
     k.append(cyl("EStopHole", ["e_estop_x", "0 mm", f"{tz} - 1 mm"], "Z", "22.3 mm", h))
     k.append(cyl("PowerHole", ["e_pwr_x", "0 mm", f"{tz} - 1 mm"], "Z", "16.2 mm", h))
-    # PDN2 booster bracket (split.booster_bracket): two M3 taps behind the fan, the bracket screwed up from below on the bench
-    f = next(e for e in FANS["envelopes"] if "pocket" in e.get("grille", ""))
-    xb = f["centre"][0] - f["size"][0] / 2 - 0.3 - 2.4 - 4.0
-    for i, yy in enumerate((f["centre"][1] - 10.0, f["centre"][1] + 10.0)):
-        k.append(cyl(f"BoosterTap{i}", [f"{xb:.2f} mm", f"{yy} mm", "e_deck_z0 - 1 mm"], "Z", "2.5 mm", "e_sheet + 2 mm"))
+    # PDN2 unit (PDN2 + heatsink + fan, electronics/layout/pdn2/heatsink): an ear of the deck sheet over the heatsink's
+    # top rail, behind the board (y -64.8..-48, clear of the plugs on the parts side); two M3 x 8 down through it into
+    # the rail (taps at heatsink X 98 / 76, chassis x -52 / -30, y -58), reached from above with the lid off
+    k += rrect("DeckEar", "XY", "e_deck_z0", ["e_pack_x1 - 3 mm", "-e_deck_hw"], ["-24 mm", "-48 mm"], R2)
+    k.append(c("solid.extrude", sketch="DeckEar", distance="e_sheet", operation="join", targets=["Deck"], name="DeckEarSheet"))
+    for i, xx in enumerate(("-52 mm", "-30 mm")):
+        k.append(cyl(f"Pdn2Hang{i}", [xx, "-58 mm", "e_deck_z0 - 1 mm"], "Z", "3.4 mm", "e_sheet + 2 mm"))
     sys.path.insert(0, str(ROOT / "scratch/chassis_e/lower"))
     import routes
     k += routes.deck_passes()      # battery leads and the pack GH4 through the deck (notches where they pass its front edge)
@@ -921,7 +923,8 @@ def boards(merged):
     k[-1]["params"]["body_name"] = "CoreCap"; k.append(c("appearance.assign", bodies=["CoreCap"], color="#2d5a3a"))
     b("CoreSink", "-20.5 mm", "40.5 mm", "-23.5 mm", "34.5 mm", "e_core_top + 1 mm", "e_core_top + 17.4 mm", col="#8c9196")   # 61 x 58 on the patch holes, board (55, 52.5)
     if not merged:
-        b("PDN2", "e_pdn2_x0", "e_pdn2_x0 + e_pdn2_l", "e_pdn2_y0", "e_pdn2_y0 + e_pdn2_d", "e_pdn2_z0", "e_pdn2_z0 + e_pdn2_h")
+        # board and parts only: the heatsink and fan are parts (parts/pdn2_heatsink.json, pdn2_fan_adapter.json, frames/E.json)
+        b("PDN2", "e_pdn2_x0", "e_pdn2_x0 + e_pdn2_l", "e_pdn2_y0 + 19 mm", "e_pdn2_y0 + e_pdn2_d", "e_pdn2_z0", "e_pdn2_z0 + e_pdn2_h")
     b("Logic", "e_logic_x0", "e_logic_x0 + e_logic_l", "-e_logic_hw", "e_logic_hw", "e_logic_z0", "e_spine_z0 - 0.525 mm")
     b("LogicSink", "54.5 mm", "93 mm", "-43.5 mm", "-2 mm", "e_logic_z0 - 15.5 mm", "e_logic_z0", col="#8c9196")
     b("OrangePi", "-50 mm", "15 mm", "22 mm", "54 mm", "2.275 mm", "26.975 mm")
@@ -956,7 +959,7 @@ WAITS = {
     "e_head_dx": "head position from the plans study (current: dome front 126.5 ahead of the front hip axis)",
     "e_core_l": "PDN2/core merge decision (then drop the PDN2 envelope: chassis_e_boards_merged)",
     "e_pdn2_l": "PDN2/core merge decision (drop the envelope if merged)",
-    "e_pdn2_d": "PDN2 back-plate fin height (19 assumed)", "e_cap_x": "core layout (C_PROT_DAMP position)", "e_cap_y": "core layout",
+    "e_cap_x": "core layout (C_PROT_DAMP position)", "e_cap_y": "core layout",
     "e_logic_x0": "logic board layout", "e_logic_l": "logic board layout", "e_logic_hw": "logic board layout",
     "e_fan_d": "owner's yes on the 120 belly fan (fallback 2 x 60 would drop the belly line by 33 less)",
     "e_plenum": "owner's yes on the belly fan", "e_bot_z": "owner's yes on the belly fan",
