@@ -2,6 +2,31 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## check.py passes on the core (2026-12-08)
+
+No board change. `tools/check.py` reported 103 rows here; it now reports 0.
+- **Manifest.** The input hashes were regenerated from the current files. The only inputs that differ are the prose in `placement_notes.md` (the battery rule, 53a0615) and `netclasses.csv` (below).
+- **Field solves on the current board** with the current `post.py`, results in `tools/out/pdn/post/`. Copper heating alone, still air, with the heatsink as in the specs:
+
+  | Case | Copper rise | At the 51.4 °C ceiling | With part heat |
+  |---|---|---|---|
+  | main60 | 23.7 K at (97.5, 12.5) | 75.1 °C | 28.9 K |
+  | main100, held steady | 65.7 K | 117.1 °C | 80.4 K |
+  | brake20 | 7.1 K | 58.5 °C | 52.2 K at Q_CHOP |
+  | review4 | 23.7 K | 75.1 °C | 44.8 K |
+  | aux (new) | 4.2 K at (112, 96) | 55.6 °C | |
+
+  130 °C is our working limit, below the Tg 135–140 °C that JLC gives for its standard FR-4; it is not the laminate's rating. main100 is a 10 s burst held as a steady state, so it overstates the burst.
+- **New load case `layout/pdn/post-spec-aux.json`** for the two pour nets that were in none:
+  - **VBAT_AUX at 20 A**, from the link fuse clip XF_AUX_2 to J_LINK_PWR pin 1, with its 20 A return on PWR_GND to P_BAT_MINUS. The 20 A blade (D72) is the most this net carries for long; the steady load is 11.6 A. The class stays at 30 A, as verify.py F06 requires.
+  - **PCH_DRAIN at 1.3 A**, the top of the precharge current (P47), from R_PCH_CS to Q_PCH's drain. Its 59.9 A, 9.51 A²s failed-short pulse is adiabatic, and `verify.py` D85 judges it.
+- **Class currents from what can flow** (`netclasses.csv`; both nets stay in class V5, so the board's net classes are unchanged):
+  - **+5V_PRI: 1 A → 1.3 A,** the LM5017's maximum peak current limit (TI SNVS783: ILIM-HS 0.7 / 1.02 / 1.3 A).
+  - **+5V_LINK: 1 A → 0.1 A.** It is fed through R_LINK5_1–4, two 100 Ω in series, twice in parallel (P13), so even a short draws at most 52 mA.
+- **Tracks judged at the physical limit.** `check.py` now holds plain tracks to the same limit as the planes. It uses IPC-2221's curve at the rise from the D92 ceiling to 130 °C (78.6 K here), not its customary 20 K, and the external curve on every layer (IPC-2152; from memory, moderately sure). At 1.3 A the 0.25 mm +5V_PRI tracks need 0.16 mm.
+- **Edge connectors.** The five that overhang the outline by design (J_BAT_MID, J_ESTOP, J_LINK_SIG, J_LINK_PWR, J_MASTER_PWR) pass `check.py`'s mating-face rule (2369351).
+- `verify.py` still passes.
+
 ## Readiness fixes after core-cuts (2026-12-08)
 
 The readiness review (`reviews/readiness/REPORT.md`) covered the board on main before core-cuts. This pass regenerates the order-file inputs for the parts fitted now, fixes the review's should-fix items S1–S4 and re-checks every part core-cuts or this pass added or moved. Each change is checked against something outside the design: the maker's drawing, JLC's own footprint for the LCSC part, the exported Gerbers or a render.

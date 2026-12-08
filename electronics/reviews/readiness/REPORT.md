@@ -49,15 +49,11 @@ To rerun the checks from `W/electronics`:
      - logic is held by 49 parts: 32 pogo pins, 10 XIAO sockets, 5 KT-0603R LEDs and U_EFUSE_FAN_1/2. **Released in cdbdbc5**, each with evidence: the KT-0603R and TPS259470 from JLC's EasyEDA data, the socket rows from JLC's footprint on the routed holes, and the pogo pins from the maker's drawing (a body of revolution).
      - pdn on main is held by 14 parts: 4 HYG015 TOLL, the ASR shunt, 2 MBRB30150CT, R_CHOP_HYS, R_CB_T2, D_PCH_OUT and 4 KT-0603R LEDs.
      - pdn after core-cuts (branch `core-finish`, 3947ffb) is held by 15 parts: Q_CHOP, Q_HS_1–3, Q_ID_1–3 (HYG015 TOLL: JLC's record draws 9 pads against the footprint's 3), R_SHUNT, D_BRAKE_FREEWHEEL and D_VBUS_NEG (MBRB30150CT, no EasyEDA record), D_PCH_OUT, and LED_5V, LED_CHOP, LED_MASTER, LED_VBUS (KT-0603R). R_CHOP_HYS and R_CB_T2 now resolve. Before that gate, `fab.py pdn` stops at `tools/check.py`: its IPC via-barrel and track-width screens, and five edge connectors whose courtyards pass the outline (J_BAT_MID, J_ESTOP, J_LINK_SIG, J_LINK_PWR, J_MASTER_PWR).
-       - **Since 2369351**, `check.py` accepts an edge connector whose body runs to its mating face at the edge, so those five pass.
-       - It judges plane and pour nets by the board's `post.py` load cases, and keeps IPC-2221 only for plain tracks.
-       - On pdn it now reports 103 rows:
-         - the four load cases have no result for the current board file;
-         - VBAT_AUX and PCH_DRAIN are pours in no load case;
-         - +5V_PRI and +5V_LINK tracks and vias fail at their 1 A class current. +5V_LINK's real current is at most 52 mA (P13).
-       - Its freshness guard also stops on pdn: `placement_notes.md` changed after the manifest was written.
-       - Run from `electronics/`, each case in turn: `tools/.venv/bin/python tools/post.py pdn --spec layout/pdn/post-spec-<case>.json --out tools/out/pdn/post/post-<case>.json` for main60, main100, brake20 and review4.
-       - Run on this board into a scratch folder, the copper's own heating is 23.7, 65.7, 7.1 and 23.7 K. The worst, main100 held as a steady state, is 117 °C at the 51.4 °C ceiling, against 130 °C.
+       - **Since 2369351 and da1ce21**, `check.py` reports: 0 rows.
+         - Its manifest is regenerated, and the four load cases plus a new aux case (VBAT_AUX 20 A at its fuse, PCH_DRAIN 1.3 A precharge) are solved on the current board, in `tools/out/pdn/post/`.
+         - +5V_PRI is rated at the LM5017's 1.3 A current limit and +5V_LINK at 0.1 A.
+         - Edge connectors pass by their mating face at the edge.
+         - The worst copper is main100 held steady: 117 °C at the 51.4 °C ceiling.
    - To release a part, check it in JLC's placement preview, then set `verified` 1 and record the check in `evidence`.
    - No `rotation_offsets.csv` exists, so `fab.py` writes KiCad's rotation unchanged and lists every part for "rotation review".
    - `data/jlc-rotation.csv` aligns each KiCad footprint to JLC's footprint for the LCSC part. It finds 99 parts that need a non-zero offset (logic 41, pdn 32, pdn2 14, breakout6 12):
@@ -166,6 +162,23 @@ To rerun the checks from `W/electronics`:
   - **Narrow sections:** the narrow-section rows over the screen on logic are pad entries (an RT6243 VIN pin, USB-C VBUS pins).
   - **Coupling:** two REVIEW rows on pdn. BUCK5_FB runs 2.1 mm near the LM5017 switch copper at 0.25 mm. HS_SENSE_KELVIN runs 3.1 mm near the static hot-swap gate. Neither is respin-relevant; watch the 5 V ripple at bring-up.
 
+## Board checker (`tools/check.py`), 2026-12-08
+
+It passes or fails for stated reasons:
+- **Plane and pour nets** are judged by each board's `post.py` load cases, matched to the board file by hash. The copper's own heating at the D92 ambient ceiling must stay under 130 °C. That is **our working limit**: below the Tg 135–140 °C that JLC gives for its standard FR-4, and not a laminate rating.
+- **Plain tracks and their vias** are judged by IPC-2221's external curve at the rise to that same limit.
+- **PTH rings** are judged at JLC's multilayer figure for the board's copper: 0.15 mm at 1 oz, 0.254 mm at 2 oz.
+- **Close rules** measure the copper gap on the shared net.
+- **No-connect pins drawn as touching pads** carry one net.
+- **Edge connectors** may overhang when their mating face is at the edge.
+
+| Board | `check.py` | Commit |
+|---|---|---|
+| pdn | 0 failures | da1ce21 |
+| pdn2 | 0 failures | 2369351 |
+| breakout6 | 0 failures | 2369351 |
+| logic | 2 failures, both real against RT6243B's layout guide, not fixed here (logic CHANGES): C_BUCK5_B1_BOOT 6.05 mm from BOOT through two vias; R_BUCK5_B2_FB_TOP 9.7 mm from its FB_DIV junction | d740296 |
+
 ## Could not verify
 
 | Item | Why | What resolves it |
@@ -174,7 +187,7 @@ To rerun the checks from `W/electronics`:
 | XT30PW-F + contact; XT30(2+2) real pin size | The Amass drawings carry no polarity mark and no pin tolerance | Look at a part in hand |
 | BSC070N10NS5 | Its own sheet could not be retrieved, so the family sheet was used | Same PG-TDSON-8 pinout across the family; high confidence |
 | SS210, 1N4148W/WS, MMBT5551/5401, BSS138, B5819W, SM4007PL and LED sheets | Not opened; standard pinouts assumed and the rows marked UNSURE | Second extraction |
-| pdn and breakout6 current capacity | No `post.py` result exists for the current copper (latest results predate the last commits), and heavy solves were kept off the shared machine | Run `post.py` on both boards before ordering. **breakout6 done in 2369351**: the copper peaks at 79.4 °C at the 51.4 °C ceiling, with 25 A held on each of two outlets. pdn: the command is under Must fix 3 |
+| pdn and breakout6 current capacity | No `post.py` result exists for the current copper (latest results predate the last commits), and heavy solves were kept off the shared machine | Run `post.py` on both boards before ordering. **breakout6 done in 2369351**: the copper peaks at 79.4 °C at the 51.4 °C ceiling, with 25 A held on each of two outlets. pdn done in da1ce21: 117 °C worst, main100 held steady (130 °C is our working limit, below JLC FR-4 Tg 135–140 °C) |
 | STM32C5 shipped option bytes; ROM UART with the sync tick running; the module's CAN standby default | Need a module in hand | Check on the bench |
 | MODE14 with BAT_ID tied and no middle wire | The netlist gives 14S; whether that is decision P2's intent needs the owner | Owner decision; bench step 6 |
 | IPC-2221B Table 6-1 values | Transcribed second-hand | Medium confidence |

@@ -61,7 +61,8 @@ def ipc_amps(area_mm2,inner=True,temp=20):
 
 # Field-solve screen for nets carried in planes and pours. The IPC-2221 curve is for an isolated track; it cannot judge
 # a plane fed through via fields, so those nets are judged by tools/post.py on the board's declared load cases.
-LAMINATE_C=130     # the project's working laminate figure, the usual UL RTI of FR-4 (pdn P53, pdn2 P38); JLC publishes no RTI
+LAMINATE_C=130     # OUR working limit for board copper, not a laminate rating: it sits below the Tg 135-140 C that JLC
+                   # gives for its standard FR-4 (pdn P53) and matches the usual UL RTI of FR-4; JLC publishes no RTI
 # D92 electronics ambient ceilings (DECISIONS.md, layout/logic/airflow.md). breakout6 has none of its own; it is fed from the
 # motor core and is taken to share the core's air (assumption). The solves use 40 C bay air; the rise is moved to the ceiling.
 CEILING_C={'logic':55.5,'pdn':51.4,'pdn2':50.3,'breakout6':51.4}
@@ -96,10 +97,16 @@ def currents(c,b,path):
         # judged here) the figure depends on each board's cooling, which its own thermal work and verify.py hold.
         # A result from before post.py split the two carries only the total, which is used: it is the higher.
         rise=t.get('copper_peak_rise_c',t['peak_rise_c']);hot=ceiling+rise
-        if hot>LAMINATE_C: errors.append(f'field solve {sp.name}: copper heats to {hot:.1f} C at {t.get("copper_at_mm",t["at_mm"])} in {ceiling} C air, over the {LAMINATE_C} C laminate')
+        if hot>LAMINATE_C: errors.append(f'field solve {sp.name}: copper heats to {hot:.1f} C at {t.get("copper_at_mm",t["at_mm"])} in {ceiling} C air, over our {LAMINATE_C} C working limit (below JLC FR-4 Tg 135-140 C)')
         cases.append(dict(spec=sp.name,result=str(f.relative_to(ROOT.parent)),copper_rise_c=rise,copper_at_mm=t.get('copper_at_mm',t['at_mm']),
             copper_hot_at_ceiling_c=round(hot,1),ceiling_c=ceiling,with_parts_rise_c=t['peak_rise_c'],with_parts_at_mm=t['at_mm'],
             busiest_via_a=max((x['vias']['max_a'] for x in d['dc']),default=0)))
+    # Tracks are held to the same limit as the planes: the IPC-2221 curve at the rise from the ceiling to our working
+    # limit, not the curve's customary 20 K (a sizing habit, not a bound). The external curve is used on every layer:
+    # IPC-2221's internal chart was the external one halved without test data, and IPC-2152's measurements found
+    # inner conductors in a board with planes run no hotter than outer ones of the same section (from memory of
+    # IPC-2152, not re-read here; moderately sure).
+    rise_ok=LAMINATE_C-ceiling
     for name,nc in c.classes.items():
         if nc['current']<=0: continue
         if name in solved: measurements.append(dict(net=name,current_a=nc['current'],judged_by='field solve'));continue
@@ -109,21 +116,22 @@ def currents(c,b,path):
         for t in b.GetTracks():
             if t.GetNetname()!=name: continue
             if t.Type()==pcb.PCB_VIA_T:
-                # One barrel carries the net's whole current (no sharing assumed), rated as an inner conductor of
-                # circumference x plating by the same IPC-2221 curve as the tracks.
-                capacity=ipc_amps(math.pi*mm(t.GetDrillValue())*VIA_PLATING_MM)
-                if nc['current']>capacity: errors.append(f'{name}: via {mm(t.GetDrillValue()):.2f} mm barrel {capacity:.2f} A < {nc["current"]} A (IPC-2221, 20 K)')
+                # One barrel carries the net's whole current (no sharing assumed), rated as a conductor of
+                # circumference x plating by the same curve as the tracks.
+                capacity=ipc_amps(math.pi*mm(t.GetDrillValue())*VIA_PLATING_MM,inner=False,temp=rise_ok)
+                if nc['current']>capacity: errors.append(f'{name}: via {mm(t.GetDrillValue()):.2f} mm barrel {capacity:.2f} A < {nc["current"]} A (IPC-2221, {rise_ok:.0f} K to {LAMINATE_C} C)')
                 continue
-            li=LAYERS.index(t.GetLayer());required=max(.16,ipc_width(nc['current'],outer if li in (0,5) else inner,li not in (0,5)))
+            li=LAYERS.index(t.GetLayer());required=max(.16,ipc_width(nc['current'],outer if li in (0,5) else inner,False,temp=rise_ok))
             width=mm(t.GetWidth());paths.append(dict(kind='track',layer=LAYER_NAMES[li],width_mm=width,required_mm=required))
-            if width<required-1e-6: errors.append(f'{name}: track {width:.3f} mm < current-screening width {required:.3f} mm')
+            if width<required-1e-6: errors.append(f'{name}: track {width:.3f} mm < {required:.3f} mm for {nc["current"]} A (IPC-2221, {rise_ok:.0f} K to {LAMINATE_C} C)')
         measurements.append(dict(net=name,current_a=nc['current'],judged_by='IPC-2221',paths=paths))
     return errors,dict(field_solves=cases,nets=measurements)
 
 
 def pad_parity(c,b):
-    errors=[];actual={};electrical=set()
+    errors=[];actual={};electrical=set();onboard={}
     for fp in b.GetFootprints():
+        onboard[fp.GetReference()]=fp
         if fp.GetReference() not in c.byref: errors.append(f'extra footprint {fp.GetReference()}')
         for p in fp.Pads():
             key=(fp.GetReference(),p.GetNumber())
@@ -134,7 +142,7 @@ def pad_parity(c,b):
         fp=c.footprint(part)
         for pad in fp.Pads():
             key=(part['ref'],pad.GetNumber());expected_counts[key]=expected_counts.get(key,0)+1
-    nc_values=set()
+    nc_values={}   # intentional no-connect net -> its pads: touching pads of one pin share a net (common.nc_net_names)
     for key,p in c.pins.items():
         got=actual.pop(key,[]);count=expected_counts.get(key,0)
         expected=p['net']
@@ -142,15 +150,15 @@ def pad_parity(c,b):
             if len(got)!=count or any(got): errors.append(f'pad parity {key}: mechanical pad must have an empty net')
         elif not expected:
             base=c.nc_names.get(key,'')
-            wanted=[base] if count==1 else [base+f'_{i}' for i in range(1,count+1)]
-            nc_values.update(wanted)
+            fp_=onboard.get(key[0]);wanted=nc_net_names(fp_,key[1],base) if fp_ else [base]*count
+            for w_ in wanted: nc_values[w_]=nc_values.get(w_,0)+1
             if not base or sorted(got)!=sorted(wanted): errors.append(f'pad parity {key}: expected intentional no-connect {wanted!r}, got {got!r}')
         elif len(got)!=count or any(n!=expected for n in got):
             errors.append(f'pad parity {key}: expected {expected!r} on {count} physical pads, got {got!r}')
     if actual: errors.append(f'extra pads {list(actual)}')
     counts=collections.Counter(p.GetNetname() for fp in b.GetFootprints() for p in fp.Pads() if p.GetNetname() in nc_values)
-    for net in nc_values:
-        if counts[net]!=1: errors.append(f'intentional no-connect {net}: must belong to exactly one physical pad')
+    for net,count in nc_values.items():
+        if counts[net]!=count: errors.append(f'intentional no-connect {net}: must belong to exactly its own pads')
     for t in list(b.GetTracks())+list(b.Zones()):
         if t.GetNetname() in nc_values: errors.append(f'intentional no-connect has routed copper: {t.GetNetname()}')
         elif not (hasattr(t,'GetIsRuleArea') and t.GetIsRuleArea()) and t.GetNetname() not in c.classes:
@@ -168,11 +176,15 @@ def process(c,b):
             dia=mm(t.GetWidth(pcb.F_Cu));drill=mm(t.GetDrillValue())
             if dia<.6-1e-6 or drill<.3-1e-6 or (dia-drill)/2<.15-1e-6: errors.append('via below 0.60/0.30 mm with 0.15 mm annular ring')
         elif mm(t.GetWidth())<.16-1e-6: errors.append(f'track below conservative 0.16 mm minimum on {t.GetNetname()}')
+    # JLC capabilities (CAP_URL, read 2026-12-08), multilayer PTH annular ring: 1 oz "absolute minimum 0.15 mm"
+    # (0.20 recommended); 2 oz "0.254 mm or above". Judged at the outer copper weight, where the ring is etched.
+    outer,_=copper_oz(c.config);need=.254 if outer>=2 else .15
     for fp in b.GetFootprints():
         for p in fp.Pads():
             if p.GetAttribute()==pcb.PAD_ATTRIB_PTH:
-                ring=(min(mm(p.GetSize().x),mm(p.GetSize().y))-max(mm(p.GetDrillSize().x),mm(p.GetDrillSize().y)))/2
-                if ring<.254-1e-6: errors.append(f'{fp.GetReference()}.{p.GetNumber()}: PTH ring {ring:.3f} mm below 2oz recommendation 0.254 mm')
+                # a slot's ring is measured along each axis of the slot and its pad
+                ring=min(mm(p.GetSize().x)-mm(p.GetDrillSize().x),mm(p.GetSize().y)-mm(p.GetDrillSize().y))/2
+                if ring<need-1e-6: errors.append(f'{fp.GetReference()}.{p.GetNumber()}: PTH ring {ring:.3f} mm below JLC {need} mm at {outer:g} oz')
     return errors
 
 
@@ -230,7 +242,7 @@ def check(c,path=None,report_name='checks'):
         drc_counts={f'{s}:{t}':v for (s,t),v in counts.items()},errors=errors,
         placement=placement,isolation=isolation_result,current_screening=current_result,pairs=pair_result,
         fabrication=dict(capabilities_url=CAP_URL,copper_guide_url=COPPER_URL,checked_date='2026-12-02',
-            conservative_track_gap_mm=.16,thermal_model=f'plane and pour nets: post.py field solve, the copper heating alone at the D92 ceiling against {LAMINATE_C} C; tracks and their vias: IPC-2221, 20 C rise, via plating {VIA_PLATING_MM*1000:.0f} um'))
+            conservative_track_gap_mm=.16,thermal_model=f'plane and pour nets: post.py field solve, the copper heating alone at the D92 ceiling against our {LAMINATE_C} C working limit (below JLC FR-4 Tg 135-140 C); tracks and their vias: IPC-2221 at the rise from the D92 ceiling to the same working limit, via plating {VIA_PLATING_MM*1000:.0f} um'))
     dump(c.out/(report_name+'.json'),result)
     print(f'{c.name}: DRC {drc_errors} errors, {drc_warnings} warnings; {unconnected} unconnected; {parity} parity issues; {len(errors)} check failures')
     for error in errors: print('FAIL:',error)

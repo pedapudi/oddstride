@@ -232,6 +232,17 @@ def pad_shape(p,layer=None):
     p.TransformShapeToPolygon(poly, layer if layer is not None else p.GetLayer(),0,nm(.002),pcb.ERROR_OUTSIDE)
     return shape(poly)
 
+def nc_net_names(fp,num,base):
+    """No-connect net names for the pads numbered num, in fp.Pads() order. Pads that touch are one terminal (TI's L-shaped
+    corner pins) and share one net; separate pads (two mounting pegs) each get their own, so no copper is owed between."""
+    pads=[p for p in fp.Pads() if p.GetNumber()==num]; shapes=[pad_shape(p) for p in pads]; group=list(range(len(pads)))
+    for i in range(len(pads)):
+        for j in range(i):
+            if shapes[i].distance(shapes[j])<1e-6:
+                gi,gj=group[i],group[j]; group=[gj if g==gi else g for g in group]
+    order=sorted(set(group),key=group.index)
+    return [base]*len(pads) if len(order)==1 else [f'{base}_{order.index(g)+1}' for g in group]
+
 def courtyard(fp):
     fp.BuildCourtyardCaches()
     layer=pcb.B_CrtYd if fp.IsFlipped() else pcb.F_CrtYd

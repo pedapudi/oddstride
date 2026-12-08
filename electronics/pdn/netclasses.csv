@@ -5,6 +5,7 @@ LIMB_XT30,VBUS_X30_*,30,2.9,0.5,0.4,0.8,pour,,,"track_mm is the narrowest pad to
 BRAKE,BRAKE_POS BRAKE_DRAIN BRAKE_FEED,27.3,0.8,0.4,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; 27.3 A braking; needs about 9.4 mm of 2 oz outer copper for 20 K
 AUX,VBAT_AUX,30,0.6,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; behind the 20 A link fuse (D72; class kept at 30 A) (load 11.6 A); needs about 10.7 mm of 2 oz outer copper for 20 K
 PCH,PCH_DRAIN,60,0.8,0.4,0.4,0.8,pour,,,59.9 A peak with 9.51 A2s when Q_PCH shorts into an empty rail. Use at least 0.80 mm of 2 oz-equivalent copper.
-V5,+5V_PRI +5V_LINK,1,0.25,0.2,0.3,0.6,track,,,track_mm is the narrowest pad to reach; use 0.8 mm where there is room
+V5,+5V_PRI,1.3,0.25,0.2,0.3,0.6,track,,,"track_mm is the narrowest pad to reach; use 0.8 mm where there is room. Current: the most the LM5017 can deliver, its 1.3 A maximum peak current limit (TI SNVS783, ILIM-HS 0.7/1.02/1.3 A)"
+V5,+5V_LINK,0.1,0.25,0.2,0.3,0.6,track,,,"Same class as +5V_PRI. Current: fed from +5V_PRI through R_LINK5_1-4, two 100 ohm in series twice in parallel (P13), so even a short on the link draws at most 52 mA"
 CAN,CAN*_H_PDN CAN*_L_PDN,0.1,0.2,0.2,0.3,0.6,track,CAN,120,route each pair together
 SIG,*,0.2,0.2,0.2,0.3,0.6,track,,,everything else

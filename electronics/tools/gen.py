@@ -163,9 +163,6 @@ def pcb_board(c,root_uuid,metadata):
         fp.SetPosition(vec(5+(index%15)*6,5+(index//15)*6))
         fp.SetPath(pcb.KIID_PATH('/'+root_uuid+'/'+metadata[part['ref']]['sheet']+'/'+metadata[part['ref']]['uuid']))
         if part['populate']=='0': fp.SetAttributes(fp.GetAttributes() | pcb.FP_DNP)
-        nc_ordinals={}
-        pad_counts={}
-        for pad in fp.Pads(): pad_counts[pad.GetNumber()]=pad_counts.get(pad.GetNumber(),0)+1
         for p in fp.Pads():
             row=c.pins[part['ref'],p.GetNumber()]; p.SetPinFunction(row['pin_name']); p.SetPinType('passive' if row['net'] else 'no_connect')
             net=row['net']
@@ -173,8 +170,8 @@ def pcb_board(c,root_uuid,metadata):
                 if net: raise ValueError(f'{part["ref"]}: non-electrical mechanical pad cannot have a net')
                 continue
             if not net:
-                num=p.GetNumber();nc_ordinals[num]=nc_ordinals.get(num,0)+1
-                net=c.nc_names[(part['ref'],num)]+(f'_{nc_ordinals[num]}' if pad_counts[num]>1 else '')
+                num=p.GetNumber();names=nc_net_names(fp,num,c.nc_names[(part['ref'],num)])
+                net=names[[q for q in fp.Pads() if q.GetNumber()==num].index(p)]
                 if b.FindNet(net) is None: b.Add(pcb.NETINFO_ITEM(b,net))
             p.SetNet(b.FindNet(net))
         fp.Reference().SetVisible(False); fp.Value().SetVisible(False)

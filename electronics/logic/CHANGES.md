@@ -1,5 +1,27 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · check.py on logic: rings, close rules and no-connect names judged by what they are for
+
+No board change. `check.py` reported 57 rows on this board; it now reports 2, both real layout findings (below).
+- **PTH rings (34 rows).**
+  - **The figure.** The ring is now judged against JLC's multilayer figure for the board's outer copper. The capabilities page (read 2026-12-08) gives an absolute minimum of 0.15 mm (0.20 recommended) at 1 oz, and 0.254 mm at 2 oz. The checker used to apply 0.254 mm everywhere.
+  - **Slots.** A slot's ring is now measured along each axis. The USB-C shell slots have 0.26 mm. They read negative before because the slot's long axis was subtracted from the pad's short one.
+  - The TPS25810 exposed-pad vias have 0.15 mm, at the minimum.
+- **Close rules (11 rows).** A rule now measures the copper gap from the part's pad on the target pin's net to that pin, not from the part's centre. A rule whose part has no pad on that net names the wrong pin.
+  - **Feedback dividers.** R_BUCK5_Bn_FB_TOP, _FB_BOT and C_BUCK5_Bn_FF sit on FB_DIV, not on the FB pin: R_BUCK5_Bn_FB_RT is between them. Their rules now target FB_RT's FB_DIV pad, and a new rule keeps FB_RT within 6 mm of FB.
+  - **Rules dropped.** Each was keeping short a connection that has no loop and no node sensitive to length:
+    - the MODE dividers (four): a DC level;
+    - C_USBC_15W_VBUS_1/2: 10 µF bulk on a VBUS pour;
+    - R_USB_RESET_BIAS: a 100 k bias on a net that is 39 mm long wherever the resistor sits.
+  - **C_RGB_BUF: 3 mm → 5 mm,** the figure the board's other single-chip decouplers use. At 3.95 mm it decouples one logic gate.
+- **No-connect names on U_EFUSE_FAN_1/2 (12 rows).**
+  - **The pins.** TI's TPS25947 datasheet (SLVSFC9C, table 5-1) allows both to be open: ITIMER "Leave this pin open for fastest response", and FLT is an open-drain output, left open in TI's own test conditions. The netlist is right.
+  - **The fault was in the rule.** TI's RPW land pattern draws each corner pin as two touching rectangles with one number. The board correctly puts both on one no-connect net. `check.py` expected two nets (`_1`, `_2`), which would short.
+  - **The fix.** Touching pads of one number now share one net, while separate pads keep their own nets (`common.nc_net_names`). The two separate mounting pegs of J_UMBILICAL_LOGIC are an example. `gen.py` names them the same way.
+- **What remains, real and not fixed here.** Both go against RT6243B's layout guide (Richtek: "Place bootstrap capacitor, CBOOT, as close to IC as possible"; "Place resistors R1 and R2 very close to the FB pin"). Fixing either means re-placing parts in the dense bank-1 or bank-2 buck area, so they are left for a decision rather than changed late.
+  - **Bank 1 boot capacitor.** C_BUCK5_B1_BOOT is 6.05 mm from BOOT, through 10 mm of track and two vias. Its pad sits north of the IC, while BOOT is on the south side. Bank 2's capacitor sits 3.9 mm from its pin.
+  - **Bank 2 feedback divider.** R_BUCK5_B2_FB_TOP is 9.7 mm from the FB_DIV junction, on In3 between planes. Bank 1's is 5.1 mm.
+
 ## 2026-12-08 · Current screening by the field solve (readiness item 6)
 
 `tools/check.py` now judges plane and pour nets by `post.py` on `layout/logic/post-spec.json`. It keeps the IPC-2221 width only for plain tracks and their vias.
