@@ -27,7 +27,7 @@ from run_bus import joint_power
 
 HERE = pathlib.Path(__file__).resolve().parent
 RS06 = Motor('RS06')
-EXT_MS = (400, 300, 200, 150, 100, 80, 60)
+EXT_MS = (400, 300, 200, 150, 140, 130, 120, 110, 100, 80, 60)
 GAINS = (1., 2.)
 # end: (motor.py loss end, regen fraction, pack resistance, actuator capacitance, winding C, current factor, R factor)
 ENDS = {'cool': ('regen_max', 1., .015, 4e-3, 25., .9, .9), 'hot15': ('loss_max', 0., .015, 0., 145., 1.1, 1.1),

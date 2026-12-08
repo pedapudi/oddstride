@@ -237,8 +237,13 @@ The hot end at 60 mΩ collapses from 16 cm upward, because the demand exceeds th
 | 2 cm | 0.5 m/s | 10–15 A | 17–28 A | 0 and 0 ms |
 | 4 cm | 1.0–1.1 m/s | 22–24 A | 40–42 A | 0 and 0 ms |
 | 7–8 cm | 1.3–1.45 m/s | 38–41 A | 71–74 A | 0 and 0 ms |
+| 9–11 cm | 1.5–1.6 m/s | 47–55 A | 85–100 A (60 mΩ: 99–120 A) | not tabulated |
+| 11–12 cm | 1.6–1.75 m/s | 61–65 A | 117–118 A (60 mΩ: 140–142 A) | not tabulated |
+| 13–14 cm | 1.75–1.85 m/s | 74–77 A | 143 A (60 mΩ: 191–193 A) | not tabulated |
 | 16 cm | 1.9–2.0 m/s | 92 A | 175–181 A | 41–55 and 0–9 ms |
 | 20–22 cm (scripted) | 2.2–2.3 m/s | 131–139 A | 245–259 A | 45–68 and 33–41 ms |
+
+The 9–14 cm rows were added on 2026-12-08 (push-off 140–110 ms) to place the jump limit, on a fresh export whose `tinfox_sim.xml` hash matches `tinfox/solidcraft/export/README.md`. They also give the 60 mΩ end, which does not collapse below 16 cm. Between 12 and 13 cm its current rises from 142 A to 191 A, because the sagging pack must supply the same power at a lower voltage. The short trip now starts at 181 A (decision P58). Every condition stays below that up to about 12 cm, with 27 % margin at the worn, hot end. That sets Tinfox's jump limit at 12 cm (decision D113).
 
 ![Figure 2](figures/jump_current.png)
 
