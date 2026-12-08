@@ -6,7 +6,7 @@
 | 1 / 1 oz | 122.7 °C | 115.7 °C | 100.7 °C |
 | 1 / 0.5 oz | 125.3 °C | 118.3 °C | 102.5 °C |
 
-All three cases use 58.8 V input, 12.5 A output, 40 °C bay air and the same component losses, including 4.45 W in the high-side MOSFET. The mounted model uses the same dielectric geometry, 18 µm via plating, gap pad, spreader and 1.9 K/W plate-to-bay-air resistance. The 0.8 mm thermal model uses the routed DC loss map for each stack, scaled from the 14.475 A copper check to 12.5 A as in the original comparison. The 1/1 oz run changes the two outer layers to 35 µm. The 1/0.5 oz replay reproduces the saved rated-load temperatures. [Plate model](../d84_thermal.py) · [Contact windows](../replace_150w.py) · [Original comparison](summary.md)
+All three cases use 58.8 V input, 12.5 A output, 40 °C bay air and the same component losses, including 4.45 W in the high-side MOSFET. The mounted model uses the same dielectric geometry, 18 µm via plating, gap pad, spreader and 1.9 K/W plate-to-bay-air resistance. The 0.8 mm thermal model uses the routed DC loss map for each stack, scaled from the 14.475 A copper check to 12.5 A as in the original comparison. The 1/1 oz run changes the two outer layers to 35 µm. The 1/0.5 oz replay reproduces the saved rated-load temperatures. [Plate model](../../d84_thermal.py) · [Contact windows](../../replace_150w.py) · [Original comparison](summary.md)
 
 At 1/1 oz, the routed DC model gives 0.928 W of copper loss at the margin current and 25.9 mV from the disconnect to the logic eFuse. The busiest disconnect-source via on `+12V_SUP` at (67.95, 57.70) mm carries 2.63 A. The busiest low-side-to-shunt via on `BUCK_LS_SOURCE` at (24.90, 53.65) mm carries 2.27 A. Both exceed the 2 A via screen.
 
@@ -20,4 +20,4 @@ Adding the drill and barrel to the thermal model gives **124.4 °C junction, 117
 
 ## P38 is 25 K below the device maximum
 
-Infineon specifies **150 °C** maximum junction temperature for the BSC070N10NS5 in Rev. 2.3, Table 2. P38's 125 °C coordinator acceptance target is 25 K below that absolute maximum. The 175 °C figure in the floor-plate notes overstates the rating by 25 K. [Infineon BSC070N10NS5 datasheet](https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc070n10ns5-datasheet-en.pdf#page=3) · [P38](../../../pdn2/DECISIONS.md) · [Floor-plate notes](../NOTES.md#floor-plate-interface)
+Infineon specifies **150 °C** maximum junction temperature for the BSC070N10NS5 in Rev. 2.3, Table 2. P38's 125 °C coordinator acceptance target is 25 K below that absolute maximum. The 175 °C figure in the floor-plate notes overstates the rating by 25 K. [Infineon BSC070N10NS5 datasheet](https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc070n10ns5-datasheet-en.pdf#page=3) · [P38](../../../../pdn2/DECISIONS.md) · [Floor-plate notes](../../NOTES.md#floor-plate-interface)

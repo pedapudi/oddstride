@@ -33,22 +33,22 @@
      "amps": 3.6324
     },
     {
-     "name": "F_FAN_1",
+     "name": "U_EFUSE_FAN_1",
      "source": [
       "J_UMBILICAL_LOGIC.1"
      ],
      "sink": [
-      "F_FAN_1.1"
+      "U_EFUSE_FAN_1.5"
      ],
      "amps": 0.9166667
     },
     {
-     "name": "F_FAN_2",
+     "name": "U_EFUSE_FAN_2",
      "source": [
       "J_UMBILICAL_LOGIC.1"
      ],
      "sink": [
-      "F_FAN_2.1"
+      "U_EFUSE_FAN_2.5"
      ],
      "amps": 0.9166667
     }
@@ -75,7 +75,7 @@
      "sink": [
       "U_LDO_3V3_CLEAN.3"
      ],
-     "amps": 0.38316
+     "amps": 0.38304
     },
     {
      "name": "U_USB_HUB_1",
@@ -225,12 +225,13 @@
      "amps": 3.3
     },
     {
-     "name": "U_EFUSE_SBC_HDR",
+     "name": "U_USBC_UP_CC",
      "source": [
       "L_BUCK5_B2.2"
      ],
      "sink": [
-      "U_EFUSE_SBC_HDR.5"
+      "U_USBC_UP_CC.2",
+      "U_USBC_UP_CC.3"
      ],
      "amps": 3.3132
     }
@@ -240,9 +241,10 @@
    "net": "USB_HOST_VBUS_RAW",
    "paths": [
     {
-     "name": "SBC-eFuse-to-USB-C",
+     "name": "Orange-Pi-switch-to-USB-C",
      "source": [
-      "U_EFUSE_SBC_HDR.6"
+      "U_USBC_UP_CC.14",
+      "U_USBC_UP_CC.15"
      ],
      "sink": [
       "J_USBC_UPSTREAM_DATA.A4",
@@ -281,7 +283,7 @@
      "sink": [
       "L_BUCK5_B1.1"
      ],
-     "amps": 6.9517255
+     "amps": 6.951606
     }
    ]
   },
@@ -308,9 +310,9 @@
    "net": "FAN1_12V",
    "paths": [
     {
-     "name": "fan-fuse-to-header",
+     "name": "fan-eFuse-to-header",
      "source": [
-      "F_FAN_1.2"
+      "U_EFUSE_FAN_1.6"
      ],
      "sink": [
       "J_FAN_1.2"
@@ -334,7 +336,7 @@
       "U_BUCK_5V_BANK1.2",
       "U_BUCK_5V_BANK1.11"
      ],
-     "amps": 3.490087,
+     "amps": 3.4900275,
      "source_split": "equal"
     }
    ]
@@ -359,7 +361,7 @@
       "C_BUCK5_B1_IN3.2",
       "C_BUCK5_B1_IN4.2"
      ],
-     "amps": 3.490087,
+     "amps": 3.4900275,
      "sink_split": "equal"
     }
    ]
@@ -403,9 +405,9 @@
    "net": "FAN2_12V",
    "paths": [
     {
-     "name": "fan-fuse-to-header",
+     "name": "fan-eFuse-to-header",
      "source": [
-      "F_FAN_2.2"
+      "U_EFUSE_FAN_2.6"
      ],
      "sink": [
       "J_FAN_2.2"
@@ -531,16 +533,6 @@
       "U_RECOVERY.16"
      ],
      "amps": 0.0012
-    },
-    {
-     "name": "U_LOGIC_TEMP",
-     "source": [
-      "U_LDO_3V3_CLEAN.2"
-     ],
-     "sink": [
-      "U_LOGIC_TEMP.8"
-     ],
-     "amps": 0.00012
     },
     {
      "name": "R_LED_CANFD1_ACT",
@@ -728,7 +720,7 @@
      "amps": 3.3
     },
     {
-     "name": "SBC-USB-C-return",
+     "name": "Orange-Pi-USB-C-return",
      "source": [
       "J_USBC_UPSTREAM_DATA.A1",
       "J_USBC_UPSTREAM_DATA.B1",
@@ -810,24 +802,6 @@
       "U_BUCK_5V_BANK1.12"
      ],
      "amps": 0.012
-    },
-    {
-     "name": "U_LOGIC_TEMP",
-     "source": [
-      "U_LOGIC_TEMP.4",
-      "U_LOGIC_TEMP.5",
-      "U_LOGIC_TEMP.6"
-     ],
-     "sink": [
-      "U_BUCK_5V_BANK1.3",
-      "U_BUCK_5V_BANK1.4",
-      "U_BUCK_5V_BANK1.5",
-      "U_BUCK_5V_BANK1.8",
-      "U_BUCK_5V_BANK1.9",
-      "U_BUCK_5V_BANK1.10",
-      "U_BUCK_5V_BANK1.12"
-     ],
-     "amps": 0.00012
     },
     {
      "name": "U_USB_HUB_1",
@@ -991,9 +965,9 @@
      "amps": 0.0006268
     },
     {
-     "name": "LED_BI_PWR_12V_5V",
+     "name": "LED_LOGIC_5V",
      "source": [
-      "LED_BI_PWR_12V_5V.4"
+      "LED_LOGIC_5V.1"
      ],
      "sink": [
       "U_BUCK_5V_BANK1.3",
@@ -1309,19 +1283,19 @@
   "sources": [
    {
     "ref": "L_BUCK5_B1",
-    "w": 0.41805
+    "w": 0.41804
    },
    {
     "ref": "U_BUCK_5V_BANK1",
-    "w": 3.15818
+    "w": 3.15813
    },
    {
     "ref": "U_USBC_PORT_1",
     "w": 0.59895
    },
    {
-    "ref": "F_FAN_1",
-    "w": 0.16806
+    "ref": "U_EFUSE_FAN_1",
+    "w": 0.03781
    },
    {
     "ref": "L_BUCK5_B2",
@@ -1336,16 +1310,12 @@
     "w": 0.59895
    },
    {
-    "ref": "F_FAN_2",
-    "w": 0.16806
-   },
-   {
-    "ref": "U_EFUSE_SBC_HDR",
-    "w": 0.49005
+    "ref": "U_EFUSE_FAN_2",
+    "w": 0.03781
    },
    {
     "ref": "U_USBC_UP_CC",
-    "w": 0.03656
+    "w": 0.63551
    },
    {
     "ref": "R_UP_VBUS_BLEED",
@@ -1353,7 +1323,7 @@
    },
    {
     "ref": "U_LDO_3V3_CLEAN",
-    "w": 0.73682
+    "w": 0.73659
    },
    {
     "ref": "U_XIAO_SUP_5",

@@ -22,7 +22,7 @@ Owner: "Continue simplifying the circuits too, because it's possible you need ex
 
 ## 2026-12-07 · Copper weight check (on the board before the circuit cuts)
 
-The routed board fails at 1 oz outer and 0.5 oz inner copper because the 12 V bank 1 feed exceeds its drop limit, the inlet plane exceeds its wide-copper screen, and five vias exceed their current screen. [Copper-weight comparison](../layout/logic/copper-1oz/summary.md)
+The routed board fails at 1 oz outer and 0.5 oz inner copper because the 12 V bank 1 feed exceeds its drop limit, the inlet plane exceeds its wide-copper screen, and five vias exceed their current screen. [Copper-weight comparison](../layout/logic/superseded/copper-1oz-before-circuit-cuts/summary.md)
 
 ## 2026-12-07 · Rounded outline corners
 

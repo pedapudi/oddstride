@@ -31,7 +31,7 @@ The core's `pdn/cross_check.py` and `pdn_mcu/cross_check.py` still expect the TC
 
 ## Copper weight check (2026-12-07, on the board before the circuit cuts)
 
-The routed board fails at 1 oz outer and 0.5 oz inner copper because the disconnect and shunt vias exceed their current screen and the high-side MOSFET exceeds its junction limit. [Copper-weight comparison](../layout/pdn2/copper-1oz/summary.md)
+The routed board fails at 1 oz outer and 0.5 oz inner copper because the disconnect and shunt vias exceed their current screen and the high-side MOSFET exceeds its junction limit. [Copper-weight comparison](../layout/pdn2/superseded/copper-1oz-before-circuit-cuts/summary.md)
 
 ## Rounded outline corners (2026-12-07)
 
@@ -261,7 +261,7 @@ All eight underside parts move to the component face. The LM2903B now handles br
 
 ## Part temperature limits and Kelvin pickups
 
-The six-layer Tg155 stackup sets a 130 °C board-surface limit. The 175 °C power MOSFETs have a 125 °C junction limit. The verification retains the separate reservoir, winding, damping-resistor and USB-C ratings. The buck and output disconnect use shunt-pad Kelvin routes. The brake and thermistor comparators use the existing hardware shutdown paths.
+The six-layer Tg155 stackup sets a 130 °C board-surface limit. The power MOSFETs have a 125 °C junction limit (P38, our target; the BSC070N10NS5 maximum is 150 °C, Infineon Rev. 2.3 Table 2, corrected 2026-12-07 from 175 °C). The verification retains the separate reservoir, winding, damping-resistor and USB-C ratings. The buck and output disconnect use shunt-pad Kelvin routes. The brake and thermistor comparators use the existing hardware shutdown paths.
 
 ## Buck review acceptance
 
