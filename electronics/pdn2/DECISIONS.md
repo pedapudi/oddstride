@@ -5,7 +5,7 @@
 | P4 | USB-C power comes from the protected 12 V rail. Two ports share one 5.97 A limit: 45 W alone, 24 W each together, with PPS | D28 (owner: more power, PPS) and arithmetic | the budget changes |
 | P6 | MAX31790 (two of six channels used) with two transistors per fan | D47 (stock) | the chip is unavailable |
 | P10 | MPQ4242B for USB-C | evidence | stock runs out |
-| P8 | One 240 W supply with independent branch limiters for the logic outlet, each fan header and USB-C. Each fan header supplies 2 A continuously | D84 | The budget or fan chain changes |
+| P8 | One 150 W (12.5 A) supply with independent electronic-fuse limiters on the logic outlet and 12V EXT (was 240 W with fan-header and USB-C limiters; the fan headers, 2 A each by D84, moved to the logic board behind their own PTCs, and USB-C to the usbpd board). The logic-outlet limiter stays: without it a sustained logic-board short makes the disconnect MOSFET restart into the short at every buck hiccup, outside its SOA at the slow gate-ramp corner (2026-12-07, CHANGES.md) | D84 | The budget or fan chain changes, or the disconnect gets a linear-mode-rated MOSFET or its own short-circuit limit |
 | P11 | MPQ4242B with settings written at every startup. CC lines open unless a 5 ms software heartbeat runs | evidence (F4) | a stocked chip that needs no writing has a published power cap |
 | P12 | The 12 V budget is one table in both boards files | D28, F5 | a load changes |
 | P18 | USB-C current is sensed on the positive wire through INA240A1 | F05 | bench test of the sense pins |

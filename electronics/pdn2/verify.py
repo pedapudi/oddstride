@@ -419,6 +419,12 @@ for stage, values in stages.items():
     description = f'{stage}, {values["cap_uf"]:.1f} µF at {values["max_v_ms"]:.3f} V/ms'
     ck(f'D85: charging current (A) for {description}',values['inrush_a'],None,limits[stage])
     print(f'   {stage}: nominal {values["nominal_v_ms"]:.3f} V/ms')
+from power_sequence import soa_12v, ramp_stress
+# Output ramp at the fastest corner: the protected bank charges through Q_OVP_FWD with 12 V across it at the start.
+# Case at the D92 50.3 C bay ceiling (a cold start; the board is no warmer when it starts).
+_ri, _rt = ramp_stress(stages['output switch']['cap_uf']*1e-6, stages['output switch']['max_v_ms']*1e3)
+ck(f'D85: disconnect MOSFET inside its 12 V SOA during the fastest output ramp, case 50.3 C (x; {_ri:.2f} A for {_rt*1e3:.1f} ms equivalent, sheet SOA read about +-15 %)',
+   soa_12v(_rt,50.3)/_ri,1.)
 ck('D85: overlapping main-rail and 12V EXT capacitor charging (A)',
    sum(stages[s]['inrush_a'] for s in ('output switch','12V EXT')),None,IBR)
 # A load on 12V EXT cannot draw its running current while its own input capacitance is still charging through the

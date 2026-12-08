@@ -59,6 +59,29 @@ def soft_start(resistance, cap, raw, protected, logic, usb, fans, orin_dvdt, ori
     return t_ss, raw*buck_slope, stages, gate_start_max, cutoff_estimate, (delay, delay_min)
 
 
+# Q_OVP_FWD (BSC070N10NS5) safe operating area at 12 V drain-source, read from its sheet (Rev. 2.3, Diagram 3,
+# TC = 25 C, single pulse) at 12 V: 58 A for 0.1 ms, 7.7 A for 1 ms, 2.4 A for 10 ms, 1.16 A DC (taken as 0.1 s).
+# Readings off a log-log plot: about +-15 %. Above about 3 V the lines fall as 1/V^2, steeper than constant power
+# (OptiMOS 5 is not rated for linear mode), so a ramp is checked at its highest drain-source voltage.
+SOA_12V = ((1e-4, 58.), (1e-3, 7.7), (1e-2, 2.4), (1e-1, 1.16))
+
+
+def soa_12v(seconds, case_c):
+    """Allowed drain current at 12 V for a single pulse of this length, interpolated in log-log between the
+    readings and derated linearly from TC = 25 C to the 150 C junction limit."""
+    t = min(max(seconds, SOA_12V[0][0]), SOA_12V[-1][0])
+    for (t0, i0), (t1, i1) in zip(SOA_12V, SOA_12V[1:]):
+        if t <= t1:
+            f = log(t/t0)/log(t1/t0); amps = i0*(i1/i0)**f; break
+    return amps*(150.-case_c)/125.
+
+
+def ramp_stress(cap_f, slope_v_s):
+    """Disconnect MOSFET during the output ramp: the capacitor charging current at the start, with the full 12 V
+    across it, and the length of the energy-equivalent rectangle (the triangle's peak for half the ramp)."""
+    return cap_f*slope_v_s, .5*12./slope_v_s
+
+
 def undervoltage(resistance):
     # LM4040A reference and LM2903B offset and bias match the D84 thermostat.
     # The core's measured minimum and its 15 V Zener with ±5% define AUX_EN.
