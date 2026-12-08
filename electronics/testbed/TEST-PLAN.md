@@ -12,7 +12,7 @@ Every section below names the decision or main-board risk it retires. A candidat
 - **One design**, two copper layers, 1 oz, lead-free HASL, 1.6 mm, about 120 x 100 mm. JLC makes 5 and assembles 2 (its minimums). Only one working board is needed; the second is a spare.
 - **Why two layers.** No section needs the main boards' stack-up for its purpose:
   - the hot-swap section runs at a scaled current of under 1 A;
-  - the 250 A pack path is pulsed (1 s at most) and its posts sit beside the transistor and shunt;
+  - the pack path is pulsed: the robot's own peaks last about 50 ms, and a hardware timer ends any pulse after 0.1–0.2 s. Its posts sit beside the transistor and shunt, and a transient heat solve of the routed copper sets its ratings (section P);
   - the CAN and I2C runs are short.
 - **What two layers give up.** The core's TOLL tabs sit on about 50 filled, capped vias (POFV) with a windowed stencil. The test board does not reproduce that: its TOLL pads have no vias in the pad. The test board proves the land pattern and JLC's placement and rotation, not the core's via-in-pad solder joint.
 - **One microcontroller.** A XIAO ESP32 sits on the logic board's socket rows. The ESP32-C6 suits classic CAN at 1 Mbps; the ESP32-C5, the robot's supervisor module, also does CAN FD. Its USB is the log link to a laptop.
@@ -30,7 +30,7 @@ Every section below names the decision or main-board risk it retires. A candidat
 - TCAN1042HGV on the XIAO's D9 (TXD) and D8 (RXD), wired as the logic board's supervisor transceiver (`logic/parts.csv` U_SUP_CANFD_PHY), with a 120 Ω terminator.
 - The CAN bus reaches two places:
   - pins 3 (CAN_L) and 4 (CAN_H) of both actuator ports, so a stock 4-wire XT30(2+2) lead commands an RS02 or RS06;
-  - a vertical JST GH 3-pin header with the logic board's leg-header pinout (1 CAN_H, 2 open, 3 CAN_L; `logic/parts.csv` J_CAN_BUS_1). The robot's own leg harness plugs in there, for example to reach RS03 and RS04 CAN on GH1.25 (ACTUATORS.md section 7).
+  - a row of three plated holes, CAN_H, GND, CAN_L, for a GH1.25 pigtail to the RS03 and RS04, whose CAN is on a separate GH1.25 2-pin plug (ACTUATORS.md section 7). A JST GH header here would only repeat the logic board's leg header, whose JLC fit is already verified (`logic/rotation_offsets.csv`), so it is not worth its type fee.
 - Two NTC thermistor inputs on the XIAO's A0 and A1, for transistor tabs, resistor bodies and pack cases.
 - A scope trigger output on D10.
 - Plated test points with a ground point beside each.
@@ -39,7 +39,7 @@ Every section below names the decision or main-board risk it retires. A candidat
 - It is the instrument for sections H, R and P.
 - It also proves, before the logic board is ordered, that the supervisor's CAN circuit (XIAO ESP32 D8/D9, TCAN1042, STB grounded) commands real RobStride motors with the robot's harness and termination (D74, D80).
 
-**Extended types:** INA237, TCAN1042HGV, GH 3-pin vertical and the XIAO socket. All four are already on the core or logic board.
+**Extended types:** INA237, TCAN1042HGV and the XIAO socket. All three are already on the core or logic board. The socket stays with JLC, as on the logic board (D110), because the logic board's 70 socket joints depend on it.
 
 ### H. Hot-swap unit test (core `HOTSWAP` subsystem, scaled)
 
@@ -87,7 +87,7 @@ Every section below names the decision or main-board risk it retires. A candidat
 
 **What it is.**
 - A supply input (bench supply or M18 pair), through an MBRB30150CT (the core's D2PAK diode), to an actuator bus with a hand-fitted 100 V electrolytic. The supply can push power in but never absorb it.
-- Two actuator ports, XT30(2+2) male (the breakout's part, JLC fitted), each through its own 0.2 mΩ ASR shunt read by INA A or INA B.
+- Two actuator ports, XT30(2+2) male (the breakout's part, C19268030), each through its own 0.2 mΩ ASR shunt read by INA A or INA B. The owner fits the two plugs (8 joints), as on the core (D110). A through-hole plug cannot go in the wrong way round, so JLC fitting it would prove nothing; the board still checks which signal hole is CAN_H, an open item on the breakout's footprint.
 - As the clamp, a copy of the core's `CHOPPER` comparator and drive:
   - U_CHOP_COMP LM2903B, with the 0.1 % dividers, hysteresis resistors and filter capacitors at the core's values;
   - the ADR02 reference;
@@ -110,7 +110,8 @@ Every section below names the decision or main-board risk it retires. A candidat
 - One idle actuator sits on the bus. A bench supply is raised slowly, directly onto the bus terminal.
 - INA A's bus voltage (checked against a 0.05 % DMM) is logged against the actuator's own `VBUS` report and its fault bit 3.
 - With the clamp at the core's level, the test answers the design question directly: does an actuator trip inside the brake's 59.16–59.92 V band?
-- Bridging one solder jumper (JP_OV) puts 330 kΩ across the lower leg of the fixed-level divider. That moves the clamp to about 61.1 V, inside the core's own cutoff band of 60.18–61.85 V (P3), so the trip itself can be found. A 0–60 V supply reaches only 60 V. Two supplies in series can go higher, and the clamp still holds the bus.
+- That default test is the design question, and it never puts more than the clamp's 59.92 V on the actuator. JP_OV ships open.
+- **Optional, at the owner's risk, with one actuator the owner is willing to lose.** The actuators' absolute maximum voltage is not published, and an RS06 or RS04 costs far more than the board. Bridging one solder jumper (JP_OV) puts 330 kΩ across the lower leg of the fixed-level divider. That moves the clamp to about 61.1 V, inside the core's own cutoff band of 60.18–61.85 V (P3), so the trip itself can be found if it lies above the brake band. A 0–60 V supply reaches only 60 V. Two supplies in series can go higher, and the clamp still holds the bus.
 - **What it decides.** 14S support (option a, b or c of section 11.3).
 
 **R3. Brake-chopper replica (core `CHOPPER`; BRINGUP-pdn step 4).**
@@ -123,7 +124,7 @@ Every section below names the decision or main-board risk it retires. A candidat
   - JLC fitting the MBRB30150CT D2PAK, which has no EasyEDA model, on three parts.
 - **Left out, because they are specific to the core's layout and checked at its bring-up:** L_BRAKE_FEED, R_BRAKE_DAMP, the ten-capacitor brake bank, the brake fuse and its LED.
 
-**Extended types:** XT30(2+2), ASR-M-5-0.2F, MBRB30150CT, LM2903B, UCC27517, ADR02, the 100 kΩ and 10 kΩ 0.1 % resistors. All are on the core or breakout6. The 5.1 MΩ (C13320), BCP56-16 and 1SMA4744A are Preferred parts on the core (P54), with Preferred status unconfirmed.
+**Extended types:** ASR-M-5-0.2F, MBRB30150CT, LM2903B, UCC27517, ADR02, the 100 kΩ and 10 kΩ 0.1 % resistors. All are on the core or breakout6. The 5.1 MΩ (C13320), BCP56-16 and 1SMA4744A are Preferred parts on the core (P54), with Preferred status unconfirmed.
 
 ### P. Pack step load (M18 resistance, sag and protection trip)
 
@@ -134,10 +135,10 @@ Every section below names the decision or main-board risk it retires. A candidat
 - An MBRB30150CT freewheel diode across the external resistor bank.
 - A hand-fitted 100 V electrolytic and two 100 nF capacitors on PACK+.
 - A PACK_SENSE terminal for a sense wire to the pack terminal, which INA P's bus input reads.
-- **A hardware limit on the on-time, independent of the firmware.** The driver input is AC-coupled from the XIAO (D2) through 4.7 µF into 100 kΩ, so a stuck-high pin turns the load off after 0.4–0.6 s. A solder jumper (JP_HOLD) bridges the coupling capacitor for the owner's 10 s steps at 60 A or less.
+- **A hardware limit on the on-time, independent of the firmware.** The driver input is AC-coupled from the XIAO (D2) through a capacitor into a pull-down, so a stuck-high pin turns the load off after 0.1–0.2 s. That is twice the robot's own pulse or more: a hot full jump holds 125–155 A for about 50 ms (scenarios REPORT.md section 6). A solder jumper (JP_HOLD) bridges the coupling capacitor for BATTERIES.md test 5 (steps up to 60 A for 10 s), where the resistor bank sets the current.
 
 **What it measures.**
-- Pack resistance from current steps of 20, 40, 60, 100 and 150 A, logged at up to 5 kHz (BATTERIES.md "Measure this" tests 5 and 6).
+- Pack resistance from current steps: 5–60 A held 10 s with JP_HOLD (BATTERIES.md test 5), and 100–170 A pulses of 50–100 ms (test 6: 1.2 times the 142 A jump peak of D113), logged at up to 5 kHz.
 - The sag waveform.
 - Whether and when the pack's own protection turns off.
 
@@ -150,11 +151,10 @@ Every section below names the decision or main-board risk it retires. A candidat
 - The ASR land with Kelvin pads (`SHUNT_ASR5_KELVIN`), which the core's 60 A path and its INA237 depend on. Here INA P's reading is checked against a DMM's 10 A range.
 - The TOLL at real current.
 
+**Pulse ratings come from the copper, not from a hope.** At 250 A a 10 mm pour on both sides of a 1 oz board carries about 360 A/mm² and heats at about 600 K/s without spreading. So the board is rated from a transient heat solve of the routed path (`layout/testbed/pulse_thermal.py`: post.py's current solve for the copper heat, the transistor's I²R at its own temperature, and the heat capacity of copper, FR4, posts and package), at four cases: 250 A for 0.1 s (the robot's pulse, doubled), 150 A for 1 s, 60 A for 10 s and 250 A for 1 s. The limit is 130 °C copper (the project's laminate limit, below FR4's Tg) and 175 °C junction. The results and the ratings they set are in `PROCEDURES.md`. No decision needs 250 A for a full second: the robot's peaks last about 50 ms, so a pack protection that has not turned off after 0.1 s at 250 A does not turn off in a jump either.
+
 **The 250 A pack-limit test.**
-- The board side costs nothing extra:
-  - the copper is sized for 1 s pulses at 250 A, with the posts within one part-length of Q_LOAD and the shunt;
-  - the HYG015 is rated for 1200 A pulses;
-  - the ASR is 0.2 mΩ, which is 50 mV at 250 A, inside INA P's ±163.84 mV range.
+- The board side costs nothing extra: the HYG015 is rated for 1200 A pulses, and the ASR's 50 mV at 250 A sits inside INA P's ±163.84 mV range. The hardware timer limits each pulse.
 - Off the board it needs:
   - a resistor bank of about 0.12 Ω (eight 1 Ω 100 W aluminium resistors in parallel);
   - a 300 A fuse;
@@ -175,7 +175,22 @@ Every section below names the decision or main-board risk it retires. A candidat
 | TPS2490 precharge (Sim 7, never run) | TI's TPS2490 model is not encrypted, so the cheaper retirement is to run Sim 7. A hardware copy needs the core's whole precharge stage. |
 | Undervoltage filter (S4) | It is a value on the core's own divider (P57), measured on the core. A copy here would test a capacitor, not the core's circuit. |
 | A bleeder-based regeneration measurement (S1 as written) | Replaced by direct per-actuator power measurement (section R1), which needs no model figure. |
+| JST GH 3-pin header | It would repeat the logic board's verified leg header. Three plated holes take a GH pigtail instead (section A). Saves one type. |
+| XT30(2+2) fitted by JLC | The owner fits them (D110). Saves one type. |
 | SMDJ60CA clamps | The test board needs no plug-in clamp. Its pack path has slow edges and a bulk capacitor, and the actuator bus has the chopper. |
+
+## Extended types reviewed for cost
+
+Each remaining type was checked for a hand-fit or a shared part that keeps what its section retires:
+
+- **TPS48111, HYG015, 47 µF 1210:** the hot-swap copy is the board's main purpose; a different timer capacitor would not test the core's timer bank and its DC-bias loss.
+- **INA237, ASR-M-5-0.2F:** the core's monitor and shunt land, used four and three times here.
+- **LM2903B, ADR02, 100 kΩ and 10 kΩ 0.1 %:** the brake comparator. With 1 % Basic resistors the fixed level could move by about 2 %, past the actuators' 60 V trip, so the clamp would neither protect the actuators nor test the core's values.
+- **UCC27517, MBRB30150CT:** each serves two sections (chopper and pack load; actuator-bus diode and both freewheel diodes).
+- **TCAN1042HGV:** the supervisor's CAN circuit. The owner's RobStride USB-CAN adapter could command the motors, but the regeneration test needs the motors' torque and speed on the same clock as INA A and B, and the logic board's CAN circuit would go unproven.
+- **XIAO socket:** stays with JLC (D110).
+
+The three Preferred parts (5.1 MΩ, BCP56-16, 1SMA4744A) are the chopper's own supply and hysteresis, copied so that its levels are the core's.
 
 ## Cost estimate (JLC Economic PCBA; 5 boards made, 2 assembled, read 2026-12-08)
 
@@ -185,11 +200,11 @@ Board and assembly fees are from `JLC-PRICES.md`; part prices are JLC catalogue 
 |---|---|
 | Bare boards, 2 layers 1 oz HASL, about 120 x 100 mm, 5 pcs | $12 |
 | Assembly setup and stencil (Economic) | $9.79 |
-| Extended-type fees: 15 types x $2.96 (plus up to 3 Preferred types, $8.88, if JLC charges them) | $44.40 (up to $53.28) |
+| Extended-type fees: 13 types x $2.96 (plus up to 3 Preferred types, $8.88, if JLC charges them) | $38.48 (up to $47.36) |
 | Parts for 2 boards (5 HYG015, 4 INA237, 1 TPS48111, 1 ADR02 per board and the rest) | about $70 |
-| Joints and THT hand-soldering (sockets, XT30) | about $8 |
+| Joints and THT hand-soldering (the XIAO sockets) | about $8 |
 | Shipping | about $25 |
-| **Order total** | **about $170, or $85 per assembled board** |
+| **Order total** | **about $165, or $82 per assembled board** |
 | Off-board items (XIAO, posts, fuses, resistors, wire), see `OFF-BOARD.md` | about $60–100 without the 250 A option |
 
 ## What the test board cannot settle
