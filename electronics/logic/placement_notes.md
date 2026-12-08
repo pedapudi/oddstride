@@ -69,7 +69,7 @@ The socket fits any XIAO ESP32: the S3, C5, C6 and C3 share the 14 edge pins. Th
 | 3V3 | - | Open | The module's regulator powers only the module |
 | 5V | - | Supervisor 5 V through `D_XIAO_SUP_VBUS` | |
 
-Power: the board loads that used to hang on the module's 3.3 V (I2C pull-ups, the CAN transceiver's I/O side, the expander, the display, the power-board link, the expansion port and `U_LOGIC_TEMP`) run from the board's `+3V3_CLEAN`. The module draws at most 0.55 A at 5 V: the C5's 408 mA radio peak at 3.3 V through an 85 % converter from 4.6 V, plus its 200 mA cell charger. Bank 1 carries that allowance.
+Power: the board loads that used to hang on the module's 3.3 V (I2C pull-ups, the CAN transceiver's I/O side, the expander, the display, the power-board link, the expansion port) run from the board's `+3V3_CLEAN`. The module draws at most 0.55 A at 5 V: the C5's 408 mA radio peak at 3.3 V through an 85 % converter from 4.6 V, plus its 200 mA cell charger. Bank 1 carries that allowance.
 
 Flashing: `J_USBC_SUP` is a USB-C receptacle between the socket rows, mouth toward the module's own USB-C port. A short C-to-C cable (or a right-angle adapter) joins the two. D+ and D- come from hub 2 port 2 through `Q_SUP_USB_DM/DP`, so the Orange Pi (or a Jetson on the hub) sees the module's own USB: USB-Serial/JTAG on the S3, C5, C6 and C3. esptool resets the module over that link, so the board has no reset button. VBUS, CC and SBU on `J_USBC_SUP` are unconnected: the module takes 5 V from its 5V pin and the cable's VBUS goes nowhere, so neither side can back-feed the other. A cable with an e-marker is harmless; CC is open.
 
@@ -128,11 +128,11 @@ Connect the Orange Pi Zero 3W USB 2.0 power port to SBC using one USB-C cable. P
 
 ## Fan headers
 
-Two 4-wire fan headers, `FAN 1` (`J_FAN_1`) and `FAN 2` (`J_FAN_2`), take 12 V from the logic input through one 1.5 A PTC each (`F_FAN_1`, `F_FAN_2`). Each header may carry two daisy-chained 5 W fans, 0.83 A; the PTC holds 1.02 A at the 55.5 °C logic ceiling and trips at 3.0 A at 25 °C. A hard short current-limits the computer board's logic outlet until the PTC trips, so this board may brown out and restart; that is accepted for a rare fault.
+Two 4-wire fan headers, `FAN 1` (`J_FAN_1`) and `FAN 2` (`J_FAN_2`), take 12 V from the logic input through one TPS259470A eFuse each (`U_EFUSE_FAN_1`, `U_EFUSE_FAN_2`, L77), on the axis of header pin 2. Each header supplies 2 A continuously (D84); the eFuse limits at 2.45-3.12 A, under the 4 A KK contact and far below the computer board's logic outlet limit, so a shorted fan cable no longer pulls this board's 12 V down. The fitted load is two daisy-chained 5 W fans, 0.83 A.
 
 PWM: the supervisor drives D7 at 25 kHz into both AO3400A switches, which pull each fan's PWM input low (open drain; the fan has its own pull-up). Both headers get the same duty. A 2.2 kΩ gate pull-down keeps the switches off while the supervisor is off or in reset, so the fans then run at full speed. Tach: each fan's open-collector output has a 2.2 kΩ pull-up to clean 3.3 V and reaches the supervisor through 10 kΩ, on D10 (fan 1) and D6 (fan 2). The series resistor holds a mis-plugged 12 V under 1 mA into the pin clamp. A daisy-chained pair reports only one fan's tach. D6 and D7 are the module's UART0 pins: firmware must leave that UART unused.
 
-Temperature: the supervisor reads `U_LOGIC_TEMP`, a TMP1075 at 0x49 on its own I2C, which sits on the top side over the 5 V stage land between the two converters, the hottest region of this board. It also reads TMP1075 sensors at 0x4A (computer power board buck) and 0x48 (motor core) through `J_QWIIC_SUP_PDN`. Fan duty follows the hottest of the three.
+Temperature: the supervisor reads TMP1075 sensors at 0x4A (computer power board buck) and 0x48 (motor core) through `J_QWIIC_SUP_PDN`, and the modules' die sensors. Fan duty follows the hottest. This board's own TMP1075 (0x49) was removed on 2026-12-07 (L76).
 
 Expander `0x22`: P6 reads `LOGIC_5V_PGOOD` (both 5 V stages in regulation). P5 is on `J_EXP_SUP` pin 7 and its bare tap. P7 is a spare with a 10 kΩ pull-up to clean 3.3 V (`R_REC_P7_PU`).
 
@@ -142,7 +142,8 @@ Expander `0x22`: P6 reads `LOGIC_5V_PGOOD` (both 5 V stages in regulation). P5 i
 |---|---|---|
 | RT6243B bank 1 | 100 nF SS, 10 ms nominal, 231.40 µF directly across the rail | 0.119 A nominal, 0.193 A with fast SS and high capacitance |
 | RT6243B bank 2 | 100 nF SS, 10 ms nominal, 216.20 µF directly across the rail | 0.111 A nominal, 0.180 A with fast SS and high capacitance |
-| TPS259470A on the Orange Pi port | 10 nF DVDT, 0.20 V/ms typical, 4.7 µF fitted | 0.94 mA on the board, plus 0.20 mA per µF in the attached device. At 470 µF total, about 0.094 A typical. |
+| TPS259470A on each fan header (L77) | 10 nF DVDT, 0.20 V/ms typical, 10 µF fitted | 2 mA on the board; the fans start as the 12 V rises over 60 ms. |
+| TPS25810 on the Orange Pi port (L75) | OUT rise 1.2 ms minimum (0.5 to 4.5 V), 10 µF fitted | 33 mA on the board, plus 3.3 mA per µF in the Pi. |
 | TPS25810 on each camera port (L71) | OUT rise 1.2 ms minimum (0.5 to 4.5 V), 10 µF fitted per port | 33 mA on the board, plus 3.3 mA per µF in the attached device. At 470 µF total, about 1.6 A at the fastest rise, inside the 3.16 A minimum current limit. |
 
 The values use `I = C × dV/dt`. Buck values count capacitance directly across the rails. The dV/dt model excludes running load current and unknown computer, cable and camera capacitance. Check the installed loads and concurrent startup on the bench. The two buck checks include their allocated running loads against the 11.73 A minimum valley limit. [TPS56C215 §§5.5 and 6.3.5](https://www.ti.com/lit/ds/symlink/tps56c215.pdf) · [TPS25947 §7.3.5.1](https://www.ti.com/lit/ds/symlink/tps25947.pdf)
@@ -522,12 +523,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "max_mm": 9
   },
   {
-   "ref": "C_SBCHDR_IN",
-   "target": "U_EFUSE_SBC_HDR",
-   "pad": "5",
-   "max_mm": 5
-  },
-  {
    "ref": "C_LDO3V3_IN",
    "target": "U_LDO_3V3_CLEAN",
    "pad": "3",
@@ -725,13 +720,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "ref": "R_USB_RESET_BIAS",
    "target": "Q_USB_RESET",
    "max_mm": 4,
-   "reason": "Fixed upstream USB/power configuration",
-   "pad": "1"
-  },
-  {
-   "ref": "R_SBCHDR_EN_PU",
-   "target": "U_EFUSE_SBC_HDR",
-   "max_mm": 5,
    "reason": "Fixed upstream USB/power configuration",
    "pad": "1"
   },
@@ -1013,7 +1001,7 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
   },
   "exempt": ["J_USBC_SUP"],
   "screwdriver": [],
-  "labels": {"J_UMBILICAL_LOGIC": {"text": "12V IN", "x": 16.7, "y": 6.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 90}, "J_FAN_1": {"text": "FAN 1", "x": 30.66, "y": 8.35, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_FAN_2": {"text": "FAN 2", "x": 44.85, "y": 8.35, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_USBC_UPSTREAM_DATA": {"text": "SBC", "x": 3.0, "y": 28.4, "w_mm": 3.61, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_1": {"text": "USB 1", "x": 4.16, "y": 64.8, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_2": {"text": "USB 2", "x": 4.16, "y": 47.5, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_1": {"text": "CAN1", "x": 103.4, "y": 18.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_2": {"text": "CAN2", "x": 103.4, "y": 41.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_3": {"text": "CAN3", "x": 101.9, "y": 65.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_4": {"text": "CAN4", "x": 102.9, "y": 94.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_LOGIC_OLED_I2C": {"text": "OLED", "x": 68.56, "y": 103.485, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_QWIIC_SUP_PDN": {"text": "PDN I2C", "x": 76.0, "y": 103.5, "w_mm": 8.41, "h_mm": 1.5, "rot": 0}, "U_XIAO_SUP_5": {"text": "SUPV", "x": 39.5, "y": 43.6, "w_mm": 4.81, "h_mm": 1.5, "rot": 90}, "U_XIAO_1": {"text": "LIMB 1", "x": 69.6, "y": 12.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_2": {"text": "LIMB 2", "x": 69.6, "y": 36.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_3": {"text": "LIMB 3", "x": 69.6, "y": 59.8, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_4": {"text": "LIMB 4", "x": 69.6, "y": 88.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "J_SBC_SYNC": {"text": "SBC SYNC", "x": 50.25, "y": 106.1, "w_mm": 10.98, "h_mm": 1.5, "rot": 90}, "J_ARGB": {"text": "5V ARGB", "x": 51.21, "y": 21.27, "w_mm": 9.28, "h_mm": 1.5, "rot": 90}, "J_EXP_A_1": {"text": "A", "x": 63.6, "y": 11.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_1": {"text": "B", "x": 63.6, "y": 13.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_2": {"text": "A", "x": 63.6, "y": 34.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_2": {"text": "B", "x": 63.6, "y": 37.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_3": {"text": "A", "x": 63.6, "y": 58.7, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_3": {"text": "B", "x": 63.6, "y": 60.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_4": {"text": "A", "x": 63.6, "y": 87.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_4": {"text": "B", "x": 63.6, "y": 89.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_SUP": {"text": "SUPV", "x": 55.95, "y": 28.8, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}},
+  "labels": {"J_UMBILICAL_LOGIC": {"text": "12V IN", "x": 16.7, "y": 6.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 90}, "J_FAN_1": {"text": "FAN 1", "x": 32.2, "y": 8.35, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_FAN_2": {"text": "FAN 2", "x": 44.85, "y": 8.35, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_USBC_UPSTREAM_DATA": {"text": "SBC", "x": 3.0, "y": 28.4, "w_mm": 3.61, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_1": {"text": "USB 1", "x": 4.16, "y": 64.8, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_USBC_DATA_15W_2": {"text": "USB 2", "x": 4.16, "y": 47.5, "w_mm": 6.01, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_1": {"text": "CAN1", "x": 103.4, "y": 18.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_2": {"text": "CAN2", "x": 103.4, "y": 41.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_3": {"text": "CAN3", "x": 101.9, "y": 65.85, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_CAN_BUS_4": {"text": "CAN4", "x": 102.9, "y": 94.05, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_LOGIC_OLED_I2C": {"text": "OLED", "x": 68.56, "y": 103.485, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}, "J_QWIIC_SUP_PDN": {"text": "PDN I2C", "x": 76.0, "y": 103.5, "w_mm": 8.41, "h_mm": 1.5, "rot": 0}, "U_XIAO_SUP_5": {"text": "SUPV", "x": 39.5, "y": 43.6, "w_mm": 4.81, "h_mm": 1.5, "rot": 90}, "U_XIAO_1": {"text": "LIMB 1", "x": 69.6, "y": 12.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_2": {"text": "LIMB 2", "x": 69.6, "y": 36.0, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_3": {"text": "LIMB 3", "x": 69.6, "y": 59.8, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "U_XIAO_4": {"text": "LIMB 4", "x": 69.6, "y": 88.2, "w_mm": 7.21, "h_mm": 1.5, "rot": 0}, "J_SBC_SYNC": {"text": "SBC SYNC", "x": 50.25, "y": 106.1, "w_mm": 10.98, "h_mm": 1.5, "rot": 90}, "J_ARGB": {"text": "5V ARGB", "x": 51.21, "y": 21.27, "w_mm": 9.28, "h_mm": 1.5, "rot": 90}, "J_EXP_A_1": {"text": "A", "x": 63.6, "y": 11.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_1": {"text": "B", "x": 63.6, "y": 13.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_2": {"text": "A", "x": 63.6, "y": 34.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_2": {"text": "B", "x": 63.6, "y": 37.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_3": {"text": "A", "x": 63.6, "y": 58.7, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_3": {"text": "B", "x": 63.6, "y": 60.9, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_A_4": {"text": "A", "x": 63.6, "y": 87.1, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_B_4": {"text": "B", "x": 63.6, "y": 89.3, "w_mm": 1.21, "h_mm": 1.5, "rot": 0}, "J_EXP_SUP": {"text": "SUPV", "x": 55.95, "y": 28.8, "w_mm": 4.81, "h_mm": 1.5, "rot": 0}},
   "shunt_label_mm": 1.0,
   "marks": {},
   "pin_legends": {

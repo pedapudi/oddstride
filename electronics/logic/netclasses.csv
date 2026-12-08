@@ -1,10 +1,10 @@
 class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,impedance_ohm,notes
 GND,LOGIC_GND,15,0.3,0.16,0.3,0.6,plane,,,Continuous ground reference on In1 and In4.
 P12V,+12V_LOGIC,17.5,1.2,0.16,0.3,0.6,pour,,,Includes upstream eFuse limit at the bare wire tap.
-P12V_FAN,FAN1_12V FAN2_12V,3.0,0.8,0.16,0.3,0.6,pour,,,Fan fuse output: the fuse trip current at 25 C (the most it can pass indefinitely).
+P12V_FAN,FAN1_12V FAN2_12V,3.12,0.8,0.16,0.3,0.6,pour,,,"Fan eFuse output: the most its current limit passes (1.2 kohm, 3334/R x 1.11/0.99)."
 P5V,+5V_SYS,15.87,1.0,0.16,0.3,0.6,pour,,,Raw bank-1 tap. 15.87 A valley limit before ripple. Expansion pin 7 is open.
 P5V_B2,+5V_USBC_BANK2,9.02,2.0,0.16,0.3,0.6,pour,,,
-P5V_SBC,USB_HOST_VBUS_RAW,4.56,1.0,0.16,0.3,0.6,pour,,,
+P5V_SBC,USB_HOST_VBUS_RAW,3.64,1.0,0.16,0.3,0.6,pour,,,"Orange Pi port: the TPS25810 current limit, 3.16-3.64 A."
 P5V_PORT,USBC_DATA_15W_1_VBUS USBC_DATA_15W_2_VBUS,4.6,0.8,0.16,0.3,0.6,pour,,,
 P5V_AUX,+5V_AUX,1.5,0.8,0.16,0.3,0.6,pour,,,
 SW,BUCK5_B1_SW BUCK5_B2_SW,13.5,2.0,0.16,0.3,0.6,pour,,,Smallest area that carries the current; F.Cu only

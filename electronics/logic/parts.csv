@@ -4,7 +4,6 @@ F_AUX_5V,PTC 1.5 A hold 24 V,BSMD1812-150-24V,C883153,Fuse:Fuse_1812_4532Metric,
 R_LED_LOGIC_12V,4.7k 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,Alternative: RC0603FR-074K7L C99782 (Extended)
 R_LED_LOGIC_5V,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,Alternative: RC0603FR-071KL C22548 (Extended)
 R_LED_LOGIC_3V3,470R 1%,0603WAF4700T5E,C23179,Resistor_SMD:R_0603_1608Metric,POWER_IN,1,Basic,Alternative: RC0603FR-07470RL C114669 (Extended)
-LED_BI_PWR_12V_5V,red/green LED,TJ-S1615SW6TGLCRK-A5,C273608,board:LED_TJ-S1615SW6,POWER_IN,1,Extended,"Red 12 V, green 5 V. Alternative: NCD0805R1 C84256 (Basic)"
 H_LOGIC_HS_M3_1,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,POWER_IN,0,none,"Bare non-plated hole, not connected to any net"
 H_LOGIC_HS_M3_2,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,POWER_IN,0,none,"Bare non-plated hole, not connected to any net"
 H_LOGIC_HS_M3_3,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,POWER_IN,0,none,"Bare non-plated hole, not connected to any net"
@@ -71,11 +70,7 @@ U_USBC_15W_ESD_2,USBLC6-2SC6Y,USBLC6-2SC6Y,C2969755,Package_TO_SOT_SMD:SOT-23-6,
 R_UP_VBUS_BLEED,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,USB_UP,1,Basic,Discharges local port VBUS after detach. Alternative: RC0603FR-0710KL C98220 (Extended)
 J_USBC_UPSTREAM_DATA,USB-C 16 pin,TYPE-C-31-M-12,C165948,board:USB_C_HRO_TYPE-C-31-M-12_WideShellPads,USB_UP,1,Extended,"Orange Pi only. Local Rp and eFuse supply 5 V and 3 A, USB data to hub upstream. Alternative: TYPE-C-31-M-12A C5337088 (Extended)"
 U_USB_ESD,USBLC6-2SC6Y,USBLC6-2SC6Y,C2969755,Package_TO_SOT_SMD:SOT-23-6,USB_UP,1,Extended,Alternative: USBLC6-2SC6 C2827654 (Extended)
-U_EFUSE_SBC_HDR,TPS259470A eFuse,TPS259470ARPWR,C3662799,board:VQFN-HR-10_RPW0010A_2x2mm,USB_UP,1,Extended,Alternative: TPS259472ARPWR C3662789 (Extended)
-R_SBCHDR_ILM,820R 1%,0603WAF8200T5E,C23253,Resistor_SMD:R_0603_1608Metric,USB_UP,1,Basic,Alternative: RC0603FR-07820RL C114638 (Extended)
-C_SBCHDR_DVDT,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,USB_UP,1,Basic,Alternative: CC0603KRX7R9BB103 C100042 (Extended); CC0603JRX7R9BB103 C115056 (Extended)
-C_SBCHDR_IN,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,USB_UP,1,Basic,Alternative: TCC0805X5R106K250FT C5448891 (Extended); CSA0805X5R106K250MT C20070397 (Extended)
-C_SBCHDR_OUT,4.7uF 25V X5R,CL21A475KAQNNNE,C1779,Capacitor_SMD:C_0805_2012Metric,USB_UP,1,Basic,Alternative: CS2012X5R475K250NRE C2918489 (Extended); CC0805KKX5R8BB475 C132173 (Extended)
+C_SBCHDR_OUT,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,USB_UP,1,Basic,"TPS25810 OUT capacitor for the Orange Pi port, 10 uF ceramic per the datasheet (8.2.1.1.1), as on the camera ports. Alternative: TCC0805X5R106K250FT C5448891 (Extended); CSA0805X5R106K250MT C20070397 (Extended)"
 U_USB_HUB_1,CH334R,CH334R,C4154405,Package_SO:QSOP-16_3.9x4.9mm_P0.635mm,USB_HUBS,1,Extended,Alternative: CH334P C5373042 (Extended); CH334F C5187527 (Extended)
 U_USB_HUB_2,CH334R,CH334R,C4154405,Package_SO:QSOP-16_3.9x4.9mm_P0.635mm,USB_HUBS,1,Extended,Alternative: CH334P C5373042 (Extended); CH334F C5187527 (Extended)
 C_USB_HUB1_DEC,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,USB_HUBS,1,Basic,Alternative: CSA0603X5R105K500JT C20070310 (Extended); TCC0603X5R105M500CT C20539427 (Extended)
@@ -99,7 +94,6 @@ C_RGB_BUF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric
 R_RGB_PD,100k 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,RGB,1,Basic,Alternative: RC0603FR-07100KL C14675 (Extended)
 R_SUP_CANFD_TXD_PU,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SUP_CAN,1,Basic,Alternative: RC0603FR-0710KL C98220 (Extended)
 R_LED_CANFD1_ACT,470R 1%,0603WAF4700T5E,C23179,Resistor_SMD:R_0603_1608Metric,SUP_CAN,1,Basic,Alternative: RC0603FR-07470RL C114669 (Extended)
-LED_BI_CANFD_ACT,red/green LED,TJ-S1615SW6TGLCRK-A5,C273608,board:LED_TJ-S1615SW6,SUP_CAN,1,Extended,Green indicates dominant bits transmitted by the supervisor. The TX pin (D9) sinks the LED through 470 ohms. Alternative: NCD0805R1 C84256 (Basic)
 U_SUP_CANFD_PHY,TCAN1042HGV CAN FD transceiver,TCAN1042HGVDRQ1,C132550,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SUP_CAN,1,Extended,"Internal bus. TXD from supervisor D9, RXD to D8. VIO on +3V3_CLEAN; STB (pin 8) grounded: normal mode. TCAN1042HGV, the motor-bus type (2026-12-07, was TJA1051T/3: one Extended type fewer; same SOIC-8 pin-out, pin 8 grounded is normal mode on both): 5 Mbit/s FD, loop delay 175 ns max; bus speed is a firmware choice (D109). Fallback: TJA1051T/3/1J C38695 (Extended, 141k in stock; pin 8 S grounded is normal mode); TCAN1042HGVDR C124014 (Extended)"
 C_SUP_PHY_VIO,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SUP_CAN,1,Basic,Alternative: AC0603KRX7R9BB104 C149620 (Extended); CC0603JRX7R9BB104 C91183 (Extended)
 C_SUP_PHY_VCC,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,SUP_CAN,1,Basic,Alternative: CSA0603X5R105K500JT C20070310 (Extended); TCC0603X5R105M500CT C20539427 (Extended)
@@ -114,7 +108,6 @@ R_SYNC_3,100R 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,SYNC,1,Bas
 R_SYNC_4,100R 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,SYNC,1,Basic,Alternative: RC0603FR-07100RL C105588 (Extended)
 R_SYNC_SUP,100R 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,SYNC,1,Basic,Alternative: RC0603FR-07100RL C105588 (Extended)
 R_LED_SYNC_1KHZ,470R 1%,0603WAF4700T5E,C23179,Resistor_SMD:R_0603_1608Metric,SYNC,1,Basic,Alternative: RC0603FR-07470RL C114669 (Extended)
-LED_BI_3V3_SYNC,red/green LED,TJ-S1615SW6TGLCRK-A5,C273608,board:LED_TJ-S1615SW6,SYNC,1,Extended,Alternative: NCD0805R1 C84256 (Basic)
 D_XIAO_VBUS_1,B5819W,B5819W SL,C8598,Diode_SMD:D_SOD-123,LIMB1,1,Basic,Alternative: B5819W C64885 (Preferred)
 C_XIAO_3V3_1,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,LIMB1,1,Basic,Alternative: CSA0603X5R105K500JT C20070310 (Extended); TCC0603X5R105M500CT C20539427 (Extended)
 U_XIAO_1,XIAO STM32C5,,,board:XIAO_Socket_2x7_StrapSlots,LIMB1,0,none,Module electrical footprint and strap slots. Two separately populated 8.5 mm socket rows use its plated holes.
@@ -238,7 +231,6 @@ R_REC_NRST_3,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB3,1,
 R_REC_BOOT_3,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB3,1,Basic,Alternative: RC0603FR-071KL C22548 (Extended)
 R_REC_NRST_4,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB4,1,Basic,Alternative: RC0603FR-071KL C22548 (Extended)
 R_REC_BOOT_4,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB4,1,Basic,Alternative: RC0603FR-071KL C22548 (Extended)
-R_SBCHDR_EN_PU,470k 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,USB_UP,1,Basic,Top of attach-gated eFuse enable divider. Alternative: RC0603FR-07470KL C114622 (Extended)
 Q_USB_VBUS_SENSE,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,USB_UP,1,Basic,Local switched 5 V VBUS qualifies hub reset. Alternative: AO3400A C347475 (Extended)
 Q_USB_RESET,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,USB_UP,1,Basic,Open drain reset when host VBUS is absent. Alternative: AO3400A C347475 (Extended)
 R_USB_RESET_BIAS,100k 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USB_UP,1,Basic,"Default asserted reset, released by upstream VBUS. Alternative: RC0603FR-07100KL C14675 (Extended)"
@@ -247,13 +239,10 @@ TP_TAP_5V,2 x 3 mm wire pad,,,board:WireTap_2x3mm,POWER_IN,0,,Bare solder pad; e
 TP_TAP_3V3,2 x 3 mm wire pad,,,board:WireTap_2x3mm,POWER_IN,0,,Bare solder pad; exclude from BOM and position files
 TP_TAP_GND_1,2 x 3 mm wire pad,,,board:WireTap_2x3mm,POWER_IN,0,,Bare solder pad; exclude from BOM and position files
 TP_TAP_GND_2,2 x 3 mm wire pad,,,board:WireTap_2x3mm,POWER_IN,0,,Bare solder pad; exclude from BOM and position files
-U_USBC_UP_CC,TPS25810,TPS25810RVCR,C473913,board:WQFN-20_RVC0020A_3x4mm_P0.5mm,USB_UP,1,Extended,Alternative: TPS25810ATWRVCRQ1 C2674419 (Extended)
+U_USBC_UP_CC,TPS25810,TPS25810RVCR,C473913,board:WQFN-20_RVC0020A_3x4mm_P0.5mm,USB_UP,1,Extended,"Own VBUS switch feeds the Orange Pi port (2026-12-07): OUT 14-15 to VBUS, 3 A Rp, limit 3.16-3.64 A, cold until a sink attaches; UFP open. Alternative: TPS25810ATWRVCRQ1 C2674419 (Extended)"
 R_USBUP_REF,100k 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USB_UP,1,Basic,Alternative: RC0603FR-07100KL C14675 (Extended)
 C_USBUP_IN,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,USB_UP,1,Basic,Alternative: TCC0805X5R106K250FT C5448891 (Extended); CSA0805X5R106K250MT C20070397 (Extended)
 C_USBUP_IN_HF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,USB_UP,1,Basic,Alternative: AC0603KRX7R9BB104 C149620 (Extended); CC0603JRX7R9BB104 C91183 (Extended)
-R_UP_ATTACH_PU,100k 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,USB_UP,1,Basic,Alternative: RC0603FR-07100KL C14675 (Extended)
-R_SBCUSB_EN_B,470k 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,USB_UP,1,Basic,Alternative: RC0603FR-07470KL C114622 (Extended)
-Q_SBCUSB_EN,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,USB_UP,1,Basic,Off until a device is attached. Alternative: AO3400A C347475 (Extended)
 TP_SUP_D7,2 x 3 mm wire pad,,,board:WireTap_2x3mm,SUPERVISOR,0,,Bare SMD access beside J_EXP_SUP; fan PWM probe (supervisor D7)
 TP_SUP_REC_P5,2 x 3 mm wire pad,,,board:WireTap_2x3mm,SUPERVISOR,0,,Bare SMD access beside J_EXP_SUP; also on J_EXP_SUP pin 7
 C_BUCK5_B1_IN4,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,BUCK1,1,Basic,Alternative: CGA1206X5R106K500NT C6119958 (Extended); CS3216X5R106K500NRI C513774 (Extended)
@@ -272,13 +261,11 @@ R_CAN_RX_SER_2,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB2,
 R_CAN_RX_SER_3,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB3,1,Basic,Limits current to an unpowered limb RX input. Alternative: RC0603FR-071KL C22548 (Extended)
 R_CAN_RX_SER_4,1k 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,LIMB4,1,Basic,Limits current to an unpowered limb RX input. Alternative: RC0603FR-071KL C22548 (Extended)
 J_FAN_1,"4-pin fan header, user fitted",470531000,C240840,board:FanPinHeader_1x04_P2.54mm_Vertical,FANS,0,Extended,"User fitted, through-hole, hand solder (2026-12-07): removes a JLC Extended loading fee; see HAND-FIT.md. Fallback: back to populate 1 (JLC fits it). FAN 1. 1 GND, 2 +12 V, 3 tach, 4 PWM. Up to two daisy-chained 5 W fans (0.83 A); 4 A per contact with 22 AWG. Alternative: B-2100S04P-A110 C124378 (Extended)"
-F_FAN_1,PTC 1.5 A hold 24 V,BSMD1812-150-24V,C883153,Fuse:Fuse_1812_4532Metric,FANS,1,Extended,Keeps a shorted fan cable from holding the logic 12 V down. Hold 1.02 A at the 55.5 C logic ceiling; trip 3.0 A at 25 C. Alternative: BSMD1812-150-33V C883154 (Extended)
 Q_FAN_1_PWM,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,FANS,1,Basic,"Open-drain PWM; gate low (supervisor off, reset or loader) means full speed. Gate on supervisor D7 with Q_FAN_2_PWM. Alternative: AO3400A C347475 (Extended)"
 R_FAN_PWM_PD,2.2k 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,"Holds both PWM switches off while the supervisor pin floats (reset, ROM, download loader): 2.2k against the module pin's weak pull-up keeps the gate under 0.25 V. Alternative: RC0603FR-072K2L C114662 (Extended)"
 R_FAN_1_TACH_PU,2.2k 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,"Tach pull-up to 3.3 V, 1.5 mA. Alternative: RC0603FR-072K2L C114662 (Extended)"
 R_FAN_1_TACH,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Series to the supervisor pin: 12 V on the tach wire puts under 1 mA into its clamp. Alternative: RC0603FR-0710KL C98220 (Extended)
 J_FAN_2,"4-pin fan header, user fitted",470531000,C240840,board:FanPinHeader_1x04_P2.54mm_Vertical,FANS,0,Extended,"User fitted, through-hole, hand solder (2026-12-07): removes a JLC Extended loading fee; see HAND-FIT.md. Fallback: back to populate 1 (JLC fits it). FAN 2. 1 GND, 2 +12 V, 3 tach, 4 PWM. Up to two daisy-chained 5 W fans (0.83 A); 4 A per contact with 22 AWG. Alternative: B-2100S04P-A110 C124378 (Extended)"
-F_FAN_2,PTC 1.5 A hold 24 V,BSMD1812-150-24V,C883153,Fuse:Fuse_1812_4532Metric,FANS,1,Extended,Keeps a shorted fan cable from holding the logic 12 V down. Hold 1.02 A at the 55.5 C logic ceiling; trip 3.0 A at 25 C. Alternative: BSMD1812-150-33V C883154 (Extended)
 Q_FAN_2_PWM,AO3400A,AO3400A,C20917,Package_TO_SOT_SMD:SOT-23,FANS,1,Basic,"Open-drain PWM; gate low (supervisor off, reset or loader) means full speed. Gate on supervisor D7 with Q_FAN_1_PWM. Alternative: AO3400A C347475 (Extended)"
 R_FAN_2_TACH_PU,2.2k 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,"Tach pull-up to 3.3 V, 1.5 mA. Alternative: RC0603FR-072K2L C114662 (Extended)"
 R_FAN_2_TACH,10k 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Series to the supervisor pin: 12 V on the tach wire puts under 1 mA into its clamp. Alternative: RC0603FR-0710KL C98220 (Extended)
@@ -287,8 +274,21 @@ R_BUCK5_EN_T,100k 1%,0402WGF1003TCE,C25741,Resistor_SMD:R_0402_1005Metric,BUCK1,
 R_BUCK5_EN_B,22k 1%,0402WGF2202TCE,C25768,Resistor_SMD:R_0402_1005Metric,BUCK1,1,Basic,"EN divider bottom, both stages. Alternative: RC0603FR-0722KL C114065 (Extended)"
 R_BUCK5_B1_FB_RT,100R 1%,0402WGF1000TCE,C25076,Resistor_SMD:R_0402_1005Metric,BUCK1,1,Basic,"Between divider and FB pin, at the pin; Richtek requires it with a feed-forward capacitor (Table 2 note 2). Alternative: RC0603FR-07100RL C105588 (Extended)"
 R_BUCK5_B2_FB_RT,100R 1%,0402WGF1000TCE,C25076,Resistor_SMD:R_0402_1005Metric,BUCK2,1,Basic,"Between divider and FB pin, at the pin; Richtek requires it with a feed-forward capacitor (Table 2 note 2). Alternative: RC0603FR-07100RL C105588 (Extended)"
-U_LOGIC_TEMP,TMP1075 board temperature,TMP1075DGKR,C2864807,board:VSSOP-8_3x3mm_P0.65mm_DGK,SUPERVISOR,1,Extended,"Address 0x49 (A0 at 3.3 V, A1 and A2 at GND). Over the 5 V stage land between the converters; the supervisor reads it for fan control. ALERT open. Alternative: TMP1075DSGR C2870250 (Extended)"
-C_LOGIC_TEMP,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SUPERVISOR,1,Basic,Alternative: AC0603KRX7R9BB104 C149620 (Extended); CC0603JRX7R9BB104 C91183 (Extended)
 J_SBC_SYNC,"1x2 header (SYNC), user fitted",HX PZ2.54-1x2P ZZ,C32713268,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,USB_UP,0,Extended,"User fitted, through-hole, hand solder (2026-12-07): removes a JLC Extended loading fee; see HAND-FIT.md. Fallback: back to populate 1 (JLC fits it). Orange Pi sync input. Pin 1 ground, pin 2 sync (1 kHz, 3.3 V)"
 J_ARGB,"1x2 header (ARGB 5V, DATA), user fitted",HX PZ2.54-1x2P ZZ,C32713268,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,SUPERVISOR,0,Extended,"User fitted, through-hole, hand solder (2026-12-07): removes a JLC Extended loading fee; see HAND-FIT.md. Fallback: back to populate 1 (JLC fits it). Standard 5 V ARGB header positions 1-2 (5V, DATA); position 3 is the key (no pin); J_ARGB_GND is position 4."
 J_ARGB_GND,"1x1 header (ARGB GND), user fitted",2.54-1*1PPin,C81276,Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical,SUPERVISOR,0,Extended,"User fitted, through-hole, hand solder (2026-12-07): removes a JLC Extended loading fee; see HAND-FIT.md. Fallback: back to populate 1 (JLC fits it). Standard 5 V ARGB header position 4 (GND), 7.62 mm from J_ARGB pin 1 on the same line"
+LED_LOGIC_12V,Red LED,KT-0603R,C2286,LED_SMD:LED_0603_1608Metric,POWER_IN,1,Basic,"12 V. Red LED, KT-0603R (C2286, Basic), replaces a red/green TJ-S1615 half (2026-12-07). Fallback: SZYY0603R (C434419, Extended, check brightness match)"
+LED_LOGIC_5V,Red LED,KT-0603R,C2286,LED_SMD:LED_0603_1608Metric,POWER_IN,1,Basic,"5 V. Red LED, KT-0603R (C2286, Basic), replaces a red/green TJ-S1615 half (2026-12-07). Fallback: SZYY0603R (C434419, Extended, check brightness match)"
+LED_CANFD1_ACT,Red LED,KT-0603R,C2286,LED_SMD:LED_0603_1608Metric,SUP_CAN,1,Basic,"CAN TX: lit while the supervisor sends dominant bits; the TX pin sinks it. Red LED, KT-0603R (C2286, Basic), replaces a red/green TJ-S1615 half (2026-12-07). Fallback: SZYY0603R (C434419, Extended, check brightness match)"
+LED_SYNC_1KHZ,Red LED,KT-0603R,C2286,LED_SMD:LED_0603_1608Metric,SYNC,1,Basic,"1 kHz sync. Red LED, KT-0603R (C2286, Basic), replaces a red/green TJ-S1615 half (2026-12-07). Fallback: SZYY0603R (C434419, Extended, check brightness match)"
+LED_LOGIC_3V3,Red LED,KT-0603R,C2286,LED_SMD:LED_0603_1608Metric,SYNC,1,Basic,"3.3 V. Red LED, KT-0603R (C2286, Basic), replaces a red/green TJ-S1615 half (2026-12-07). Fallback: SZYY0603R (C434419, Extended, check brightness match)"
+U_EFUSE_FAN_1,TPS259470A eFuse,TPS259470ARPWR,C3662799,board:VQFN-HR-10_RPW0010A_2x2mm,FANS,1,Extended,"TPS259470A eFuse for fan header 1 (D84, 2 A continuous; 2026-12-07, replaces the 1812 PTC): limit 2.45-3.12 A with R_FAN1_ILM, auto-retry; AUXOFF, FLT and ITIMER open. Same type as the camera and Orange Pi eFuses it outlived. Alternative: TPS259472ARPWR C3662789 (Extended)"
+R_FAN1_ILM,1.2k 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Fan eFuse current limit 3334/1200 = 2.78 A nominal. Alternative: RC0603FR-071K2L C22558 (Extended)
+C_FAN1_DVDT,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,FANS,1,Basic,Fan eFuse output slew 0.2 V/ms. Alternative: CC0603KRX7R9BB103 C100042 (Extended)
+R_FAN1_EN,470k 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Fan eFuse enable from the 12 V: 350k or more above 5 V (TPS25947 6.3 note 2). Alternative: RC0603FR-07470KL C114622 (Extended)
+C_FAN1_OUT,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,FANS,1,Basic,Fan header 12 V: holds the output up against the cable inductance when the eFuse opens. Alternative: TCC0805X5R106K250FT C5448891 (Extended)
+U_EFUSE_FAN_2,TPS259470A eFuse,TPS259470ARPWR,C3662799,board:VQFN-HR-10_RPW0010A_2x2mm,FANS,1,Extended,"TPS259470A eFuse for fan header 2 (D84, 2 A continuous; 2026-12-07, replaces the 1812 PTC): limit 2.45-3.12 A with R_FAN2_ILM, auto-retry; AUXOFF, FLT and ITIMER open. Same type as the camera and Orange Pi eFuses it outlived. Alternative: TPS259472ARPWR C3662789 (Extended)"
+R_FAN2_ILM,1.2k 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Fan eFuse current limit 3334/1200 = 2.78 A nominal. Alternative: RC0603FR-071K2L C22558 (Extended)
+C_FAN2_DVDT,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,FANS,1,Basic,Fan eFuse output slew 0.2 V/ms. Alternative: CC0603KRX7R9BB103 C100042 (Extended)
+R_FAN2_EN,470k 1%,0603WAF4703T5E,C23178,Resistor_SMD:R_0603_1608Metric,FANS,1,Basic,Fan eFuse enable from the 12 V: 350k or more above 5 V (TPS25947 6.3 note 2). Alternative: RC0603FR-07470KL C114622 (Extended)
+C_FAN2_OUT,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,FANS,1,Basic,Fan header 12 V: holds the output up against the cable inductance when the eFuse opens. Alternative: TCC0805X5R106K250FT C5448891 (Extended)
