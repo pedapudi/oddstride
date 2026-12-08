@@ -1,6 +1,6 @@
 {
  "temperature_c": 100,
- "ambient_c": 45,
+ "ambient_c": 40,
  "cell_mm": 0.25,
  "plating_um": 18,
  "via_limits_a": {
@@ -18,7 +18,8 @@
      ],
      "sink": [
       "Q_ID_1.2",
-      "Q_ID_2.2"
+      "Q_ID_2.2",
+      "Q_ID_3.2"
      ],
      "amps": 100,
      "source_split": "shared",
@@ -33,7 +34,8 @@
      "name": "prot",
      "source": [
       "Q_ID_1.3",
-      "Q_ID_2.3"
+      "Q_ID_2.3",
+      "Q_ID_3.3"
      ],
      "sink": [
       "R_SHUNT.1"
@@ -54,7 +56,8 @@
      ],
      "sink": [
       "Q_HS_1.3",
-      "Q_HS_2.3"
+      "Q_HS_2.3",
+      "Q_HS_3.3"
      ],
      "amps": 100,
      "source_split": "shared",
@@ -69,7 +72,8 @@
      "name": "vbus",
      "source": [
       "Q_HS_1.2",
-      "Q_HS_2.2"
+      "Q_HS_2.2",
+      "Q_HS_3.2"
      ],
      "sink": [
       "P_OUT_PLUS.*"
@@ -131,19 +135,27 @@
   "sources": [
    {
     "ref": "Q_ID_1",
-    "w": 10.8
+    "w": 4.79
    },
    {
     "ref": "Q_ID_2",
-    "w": 10.8
+    "w": 4.79
+   },
+   {
+    "ref": "Q_ID_3",
+    "w": 4.79
    },
    {
     "ref": "Q_HS_1",
-    "w": 10.8
+    "w": 4.79
    },
    {
     "ref": "Q_HS_2",
-    "w": 10.8
+    "w": 4.79
+   },
+   {
+    "ref": "Q_HS_3",
+    "w": 4.79
    }
   ],
   "heatsinks": [
