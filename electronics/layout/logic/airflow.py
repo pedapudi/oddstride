@@ -53,11 +53,11 @@ RATINGS = [
 ]
 # junction parts: (ref pattern, watts, psi_JB K/W, TJ limit, source)
 JUNCTION = [
-    (r'U_EFUSE_SBC_HDR$', 3**2*.045, 40, 125, 'TPS259470A at 3 A, 45 mOhm; psi_JB screen 40 K/W'),
+    (r'U_EFUSE_FAN_\d$', 2**2*.045, 40, 125, 'TPS259470A fan eFuse at the D84 2 A, 45 mOhm; psi_JB screen 40 K/W'),
     (r'U_USBC_PORT_\d$', 3**2*.055, 40, 125, 'TPS25810 OUT switch at 3 A, 55 mOhm max at TJ <= 125 C; psi_JB screen 40 K/W'),
     (r'U_EFUSE_ORIN$', 3.91**2*.0084, 40, 125, 'TPS259814L at 3.91 A (45 W); psi_JB screen 40 K/W'),
     (r'U_LDO_3V3_CLEAN$', None, 15, 125, 'TLV1117LV SOT-223; psi_JB screen 15 K/W'),
-    (r'U_USBC_UP_CC$', .007*5.223, 40, 125, 'TPS25810 quiescent'),
+    (r'U_USBC_UP_CC$', 3**2*.055, 40, 125, 'TPS25810 OUT switch for the Orange Pi at 3 A, 55 mOhm max (2026-12-07); psi_JB screen 40 K/W'),
 ]
 
 

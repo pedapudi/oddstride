@@ -7,6 +7,6 @@ U_USBC_EFUSE,TPS259827ONRGER,fuse,12V EXT outlet; limit 5.86 to 7.72 A,7.72,7.72
 U_LOGIC_EFUSE,TPS259827ONRGER,fuse,12 V feed to the logic board; limit 8.51 to 10.81 A,7.28,10.81,60,13.2,15,24,15 A continuous,2.060,1.1,0.24,4.5 mohm hot; board copper,TPS25982 datasheet C2155765 p5-6,PASS
 Q_BUCK_HS,BSC070N10NS5,fet,buck or output disconnect,12.5,32,0.001,80,80,100,Current rating at controlled case temperature,6.400,1.1,3.2,"buck_analysis.losses: 12.5 A at 58.8 V, 239.8 kHz","Infineon BSC070N10NS5 Rev 2.3, JLCPCB C534364",PASS
 Q_BUCK_LS,BSC070N10NS5,fet,buck or output disconnect,12.5,32,0.001,80,80,100,Current rating at controlled case temperature,6.400,1.1,2.3,"buck_analysis.losses: 12.5 A at 58.8 V, 239.8 kHz","Infineon BSC070N10NS5 Rev 2.3, JLCPCB C534364",PASS
-Q_OTP,AO3400A,signal,Pull down buck and series disconnect enable,.001,.001,60,5.35,5.7,30,48 mΩ max at 2.5 V gate,5700.00,1.1,0,Signal,AO3400A C20917 datasheet,PASS
 Q_OVP_FWD,BSC070N10NS5,fet,"12 V output disconnect (overvoltage, enable, temperature)",12.5,32,0.001,80,80,100,Current rating at controlled case temperature,6.400,1.1,1.9,7.0 mOhm x 1.7 hot at 12.5 A,"Infineon BSC070N10NS5 Rev 2.3, JLCPCB C534364",PASS
-Q_USB_SEQUENCE_OFF,AO3400A,signal,Fast-charge eFuse enable pull-down,0.00013,0.00013,60,13.2,5.7,30,AO3400A 30 V MOSFET,43846.15,1.1,0.0,signal,AO3400A datasheet C20917,PASS
+Q_I2C_SDA,BSS138,signal,link I2C SDA level shifter,0.0035,0.0035,60,5.35,0.34,50,340 mA continuous drain current (C7420339 listing),97.14,1.1,0,Signal,BSS138 C7420339; bus sink current about 3 mA,PASS
+Q_I2C_SCL,BSS138,signal,link I2C SCL level shifter,0.0035,0.0035,60,5.35,0.34,50,340 mA continuous drain current (C7420339 listing),97.14,1.1,0,Signal,BSS138 C7420339; bus sink current about 3 mA,PASS

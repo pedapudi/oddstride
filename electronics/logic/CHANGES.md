@@ -1,5 +1,25 @@
 # Logic board: changes from v8.6
 
+## 2026-12-07 · Circuit cuts: single LEDs, no board sensor, Orange Pi port on its own switch, fan eFuses
+
+Owner: "Continue simplifying the circuits too, because it's possible you need extended parts because the circuit itself is over engineered and can be simplified because it's solving problems that don't exist." For the Orange Pi port: "orange pi simplification: yes proceed". Extended types fall from 22 to 20: TJ-S1615SW6TGLCRK-A5 and TMP1075DGKR go, and no type is added. Fitted parts stay at 261: 15 go and 15 come, ten of them the fan eFuses that D84 needs. `layout/logic/circuit_cuts.py` (stages `sources`, `board`, `route`, `adopt`) makes the change; the replaced sources and board are in `superseded/before-circuit-cuts/` here and in `tools/out/logic/`.
+
+- **La, single LEDs (L74).** The three red/green TJ-S1615 packages become five red KT-0603R (C2286, Basic, the LED on pdn and pdn2): `LED_LOGIC_12V`, `LED_LOGIC_5V`, `LED_LOGIC_3V3`, `LED_SYNC_1KHZ` and `LED_CANFD1_ACT`, each where its half sat, on the same anode net and resistor. Every indication stays; the labels, not the colour, tell them apart.
+- **Lb, no board temperature sensor (L76).** `U_LOGIC_TEMP` (TMP1075 at 0x49) and its capacitor go. Fan control reads 0x48, 0x4A and the module die sensors, as before L73. The I2C address table loses 0x49.
+- **Lc, Orange Pi port on the TPS25810 switch (L75; amends L60 and L62).** `U_USBC_UP_CC` OUT (pins 14 and 15) feeds `USB_HOST_VBUS_RAW`, as on the camera ports (L71): 3 A Rp, limit 3.16-3.64 A over TJ -40 to 125 C against the Pi's 3 A budget (about 1.4 A at full CPU load), 46 mohm at most, VBUS off until a sink's Rd attaches, discharged through 400-600 ohm. `Q_USB_VBUS_SENSE` still reads port VBUS for the hub reset. Removed: `U_EFUSE_SBC_HDR` and its four parts, `R_SBCUSB_EN_B`, `Q_SBCUSB_EN`, `R_UP_ATTACH_PU`; `C_SBCHDR_OUT` becomes 10 uF (C15850). Lost: reverse blocking while the controller is powered. The Pi is the only host (D82), and a host that sources VBUS presents Rp, so two sources do not attach.
+- **Fan headers, 2 A each (D84, L77).** Each 1.5 A PTC (`F_FAN_k`) becomes a TPS259470A (`U_EFUSE_FAN_k`, the type the Orange Pi port used) with 1.2 k ILM (limit 2.45-3.12 A, 1.22x of 2 A at the 55.5 C ceiling), 10 nF dV/dt, 470 k EN pull-up from 12 V and a 10 uF output capacitor. The limit stays under the 4 A KK contact and far under the computer board's logic-outlet minimum (8.51 A), so a shorted fan cable no longer browns out this board. No 1812 PTC does both: the smallest that holds 2 A with margin at 55 C (BSMD1812-350-16V, 2.49 A hold) trips at 7 A at 25 C and near 8 A in the cold, close to the outlet limit it should stay under. Before: 1.02 A hold at 55.5 C, 3.0 A trip at 25 C, header short limited only by the logic outlet.
+
+**Board.** Local edit; nothing outside the changed parts moved except `TP_5V_BANK2`. The VBUS landing runs from the receptacle pour through the freed eFuse place down the west column to the OUT pads (34 mm2, narrowest 1.9 mm); six bank-2 vias and three bank-2 sheets that fed only the eFuse input are gone. The Pi's 3 A now enters the controller's IN pins 2-6 from the bank-2 sheet east of them; four vias join the one that fed it to the In3 bank-2 plane (busiest 0.96 A against power_check's 1 A per 0.3 mm via). `R_USBUP_REF` moves to the freed `C_SBCHDR_IN` place, with REF and REF_RTN drawn so they do not cross. Each fan eFuse sits on its PTC's axis, IN landing south into the 12 V fan feed, OUT landing north into the header column; ILM and dV/dt sit either side of ground pin 8, which takes its own via. Fan 2's EN resistor sits on its 12 V landing (east is the ARGB PTC). `C_FAN1_OUT` sits west of the FAN 1 column, so the FAN 1 label moves 1.54 mm east (placement_notes.md and board). `TP_5V_BANK2` moves to the bank-2 sheet by camera port 2 (11.6, 64.7): its old place is inside the VBUS landing and the sheet west of it carries the USB 2 label.
+
+**Checks.**
+- DRC: 0 errors, 0 unconnected, 0 parity, 114 warnings (116 before). New warnings: silk outlines of the stacked single LEDs touch (cosmetic).
+- `verify.py`: 545 of 547 as before; the two failures are the existing D40 items (FAN 2 to ARGB hand space, screw distance for J_CAN_BUS_2 and J_EXP_A_2). Limits changed: the bank-2 fault case is the bank load with one port at 3.64 A (b2 + 0.64 A; was b2 + 1.56 A with the 4.56 A eFuse); fan output class 3.12 A; Orange Pi port class 3.64 A; the 0603 LED height is taken as 0.8 mm (typical for the package, not read from the KT-0603R sheet).
+- `power_check.py`: all 35 copper cases pass. Fan outputs at 2 A and at the 3.12 A limit: 0.3 and 0.6 C rise. Orange Pi VBUS at 3.64 A from the switch pins: 2.3 C. 12 V in with a fan header at its eFuse limit: 10.0 A, 0.4-1.0 C. Copper heat 1.81 W.
+- `sim_can.py`, `sim_chain.py` and `sim_short.py` pass (sim_short: 12 required cases, none over 26 A). `sim_surge.py` still stops on the removed `C_ORIN_DVDT`, as before.
+- Fab export (`fab.fabrication`): 49 BOM lines, 261 placements, 20 Extended types (22 before).
+
+**Open.** A fan load near 2 A may start above the eFuse's 2.45 A minimum limit; the eFuse then holds the current at its limit until the fan is up to speed or the part warms to thermal shutdown and retries. Check the start of the fitted fans on the bench. `test_verify.py` names the new parts in its fan and Orange Pi cases but was not run (it was already stale).
+
 ## 2026-12-07 · Rounded outline corners
 
 R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body (`corner_radius_mm` beside `size_mm` in `placement_notes.md`, applied by `layout/round_corners.py`): no part, hole, track or via moved, pours refilled, DRC with parity 0/0/0 and 116 warnings as before. At top-left the arc passes 0.2 mm under the north-west corner of `J_UMBILICAL_LOGIC`'s body, which already stands 0.55 mm past the north edge (D103); its pads allow 6.5 mm (`tools/out/logic/corners.json`). Previous board: `tools/out/logic/superseded/before-round-corners/`.
@@ -416,15 +436,13 @@ All chips share the two wires of the display and the power-board cable. Run at 1
 
 | Address | Chip | Board |
 |---|---|---|
-| 0x20 | TCA9534: P2 12 V EXT off request, P3 LTC4368 fault input | 2 |
 | 0x21 | TCA9534: P0 soft disarm, P1 brake, P2 armed, P3 fault, P4 computer power off, P5 battery mode | 1 |
 | 0x22 | TCA9534 recovery. P0–P3 reset limbs 1–4, P4 asserts common BOOT, P5 on the supervisor expansion port pin 7, P6 reads LOGIC_5V_PGOOD | logic |
 | 0x2E | MAX31790 fans | 2 |
 | 0x3C | Display on this board's connector (hand fitted) | logic |
 | 0x40 | INA237 motor current and battery voltage (D99) | 1 |
 | 0x48 | TMP1075 | 1 |
-| 0x49 | TMP1075 `U_LOGIC_TEMP`, over this board's 5 V stage land (A0 at 3.3 V) | logic |
-| 0x4A | TMP1075 `U_BUCK_TEMP`, buck temperature (A1 at 3.3 V) | 2 |
+| 0x4A | TMP1075 `U_BUCK_TEMP`, buck temperature (A1 at 3.3 V); its ALERT is also the 12V EXT off request (THIGH = TLOW = -128 C), which replaced the 0x20 TCA9534 on 2026-12-07 | 2 |
 
 **Telemetry wires.** Board 2 has an I2C buffer, `U_I2C_BUF` (CA-IS3020S), between our plug and its chips 0x20, 0x61, 0x62 and 0x2E. Firmware needs no extra steps for it. When a board 1 or board 2 chip answers, our wires go down only to 0.63 to 0.76 V. The ESP32-S3 reads below 0.82 V as low at 3.29 V; it needs 3.04 V or more.
 

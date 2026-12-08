@@ -57,7 +57,7 @@ Provide **0.50–2.30 µH total series inductance** from the motor-core low-impe
 
 ## Link I²C
 
-A TCA9517DR translates between the supervisor's 3.3 V segment and the motor core's 5 V segment. It presents high-impedance bus pins when powered off. The adjacent boards provide one 2.2 kΩ and one 4.7 kΩ pull-up per signal on the 3.3 V and 5 V segments respectively. At 100 kHz, the 30–70% RC estimates are 471 ns at 250 pF and 905 ns at 225 pF with 1% pull-ups. Both meet the 1 µs standard-mode limit. Measure the bus capacitance and confirm the low level during acknowledgment on the 5 V side. [Translator datasheet](https://www.ti.com/lit/ds/symlink/tca9517.pdf)
+Two BSS138 (gate on +3V3_TELEM, source on the 3.3 V side, drain on the 5 V side) translate between the supervisor's 3.3 V segment and the motor core's 5 V segment; they replaced a TCA9517DR on 2026-12-07 (CHANGES.md). The segments are joined, not buffered: a driver sinks every pull-up (3.25 mA at 0.4 V, checked as a low level in verify.py), and with +5V_LINK down and +3V3_TELEM up the dead core's pull-ups would drag the telemetry bus, a state the power order does not produce. Before 2026-12-07: a TCA9517DR, which presented high-impedance bus pins when powered off. The adjacent boards provide one 2.2 kΩ and one 4.7 kΩ pull-up per signal on the 3.3 V and 5 V segments respectively. At 100 kHz, the 30–70% RC estimates are 471 ns at 250 pF and 905 ns at 225 pF with 1% pull-ups. Both meet the 1 µs standard-mode limit. Measure the bus capacitance and confirm the low level during acknowledgment on the 5 V side. [Translator datasheet](https://www.ti.com/lit/ds/symlink/tca9517.pdf)
 
 ## Floor plate interface
 
