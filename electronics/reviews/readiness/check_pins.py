@@ -52,6 +52,7 @@ def rng(net):
     r = nets.get(net)
     if not r: return None
     lo, hi = num(r['normal_min_v']), num(r['normal_max_v'])
+    if lo is None or hi is None: return None   # range not given: limits are reported for review
     flo, fhi = num(r['fault_min_v']), num(r['fault_max_v'])
     return lo, hi, lo if flo is None else flo, hi if fhi is None else fhi
 def is_gnd(net):
@@ -122,7 +123,10 @@ for ref, t in sorted(tables.items()):
             q = req.lower()
             if q == 'gnd': a(req, bool(net) and is_gnd(net), net)
             elif q == 'must not float': a(req, bool(net) and defined(net, (ref, pad)), net or 'unconnected')
-            elif q == 'pull-up': x = bool(net) and resistor_to(net, (ref, pad), 'up'); a(req, bool(x), x or 'none')
+            elif q == 'pull-up':
+                x = bool(net) and resistor_to(net, (ref, pad), 'up')
+                unused = not net or len(on_net[net]) <= 1   # an open-drain pin left open needs no pull-up
+                a(req, True if x else None if unused else False, x or ('pin unused' if unused else 'none on this board'))
             elif q == 'pull-down': x = bool(net) and resistor_to(net, (ref, pad), 'down'); a(req, bool(x), x or 'none')
             elif q == 'leave open': a(req, not net or len(on_net[net]) <= 1, net)
             elif q.startswith('tie to '):
@@ -132,9 +136,10 @@ for ref, t in sorted(tables.items()):
             else: a(req, None, 'free text')
         if d['type'] in ('input', 'analog') and (not net or not defined(net, (ref, pad))):
             a('floating input', False, net or 'unconnected')
-        if d['type'] == 'output' and net:
+        if d['type'] == 'output' and net and not is_gnd(net):  # a pin the datasheet ties to ground is not a driver
             drivers = [x for x in on_net[net] if typ(*x) == 'output']
-            if len(drivers) > 1: a('one driver', False, ' '.join(f'{x}.{y}' for x, y in drivers))
+            # pins of one part paralleled on a net are one driver
+            if len({x for x, _ in drivers}) > 1: a('one driver', False, ' '.join(f'{x}.{y}' for x, y in drivers))
         if d['type'] == 'exposed_pad': a('exposed pad connected', bool(net), net or 'unconnected')
         if d['type'] == 'nc' and net and len(on_net[net]) > 1: a('nc pin', None, f'connected to {net}')
         if d['source'].startswith('UNSURE'): a('table row unsure', None, d['source'])

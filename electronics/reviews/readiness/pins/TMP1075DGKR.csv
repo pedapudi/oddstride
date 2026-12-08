@@ -1,0 +1,9 @@
+pin,datasheet_name,type,abs_max_v,abs_min_v,required,source
+1,SDA,open_drain,6.5,-0.3,pull-up,https://www.ti.com/lit/ds/symlink/tmp1075.pdf SBOS854F (Jun 2024) Table 5-1 (VSSOP column); abs max Sec 6.1 (TMP1075 non-N); Table 7-2 address (all GND -> 1001000 = 0x48)
+2,SCL,input,6.5,-0.3,pull-up,https://www.ti.com/lit/ds/symlink/tmp1075.pdf SBOS854F (Jun 2024) Table 5-1 (VSSOP column); abs max Sec 6.1 (TMP1075 non-N); Table 7-2 address (all GND -> 1001000 = 0x48)
+3,ALERT,open_drain,,,pull-up,https://www.ti.com/lit/ds/symlink/tmp1075.pdf SBOS854F (Jun 2024) Table 5-1 (VSSOP column); abs max Sec 6.1 (TMP1075 non-N); Table 7-2 address (all GND -> 1001000 = 0x48); non-N ALERT may be pulled above V+
+4,GND,ground,,,gnd,https://www.ti.com/lit/ds/symlink/tmp1075.pdf SBOS854F (Jun 2024) Table 5-1 (VSSOP column); abs max Sec 6.1 (TMP1075 non-N); Table 7-2 address (all GND -> 1001000 = 0x48)
+5,A2,input,,-0.3,must not float,"https://www.ti.com/lit/ds/symlink/tmp1075.pdf SBOS854F (Jun 2024) Table 5-1 (VSSOP column); abs max Sec 6.1 (TMP1075 non-N); Table 7-2 address (all GND -> 1001000 = 0x48); A2 abs max is (V+)+0.3, GND or V+ only"
+6,A1,input,6.5,-0.3,must not float,https://www.ti.com/lit/ds/symlink/tmp1075.pdf SBOS854F (Jun 2024) Table 5-1 (VSSOP column); abs max Sec 6.1 (TMP1075 non-N); Table 7-2 address (all GND -> 1001000 = 0x48)
+7,A0,input,6.5,-0.3,must not float,https://www.ti.com/lit/ds/symlink/tmp1075.pdf SBOS854F (Jun 2024) Table 5-1 (VSSOP column); abs max Sec 6.1 (TMP1075 non-N); Table 7-2 address (all GND -> 1001000 = 0x48)
+8,V+,power_in,6.5,,,https://www.ti.com/lit/ds/symlink/tmp1075.pdf SBOS854F (Jun 2024) Table 5-1 (VSSOP column); abs max Sec 6.1 (TMP1075 non-N); Table 7-2 address (all GND -> 1001000 = 0x48)

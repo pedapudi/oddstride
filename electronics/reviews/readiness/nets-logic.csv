@@ -1,0 +1,196 @@
+net,normal_min_v,normal_max_v,fault_min_v,fault_max_v,basis,i_cont_a,i_peak_a,class,i_basis
++12V_LOGIC,11.4,12.6,0,14.04,"+12V_LOGIC from pdn2 logic eFuse; 11.4 V low line (L78), 12.6 V high estimate; fault max 14.04 V = what the pdn2 over-voltage path lets through (layout/logic/buck_rt6243.py docstring)",7.25,10.62@modelled peak,power,placement_notes.md wire taps 7.25 A; verify.py D3 12 V plug check 10.62 A total
++3V3_CLEAN,3.25,3.35,,,"TLV1117LV33 output (TLV1117LV DS 6.5, ±1.5 % estimate)",0.32,1.65@LDO current limit,power,placement_notes wire taps (0.32 A reserved)
++5V_AUX,0,5.223,,,+5V_SYS through F_AUX_5V PTC,0.8,3.0@PTC trip,power,placement_notes ARGB budget
++5V_SYS,5.074,5.223,,,"bank 1 RT6243B output, 46.4k/6.2k (L73, CHANGES 2026-12-07)",6.02,15.87@valley limit,power,verify.py bank 1 load; RT6243 ILIM_1 max 15.87 A
++5V_USBC_BANK2,5.07,5.22,,,"bank 2 RT6243B output, 47k/6.2k (L35, L73)",6.012,15.87@valley limit,power,L67 bank 2 budget
+BUCK5_B1_BOOT,0,17.8,0,19.5,BOOT = SW + about 5 V (RT6243 abs max BOOT-SW 6 V); relative to SW,,,gate_drive,
+BUCK5_B1_FB,0.594,0.606,,,FB reference 0.6 V ±1 % (DS6243 Electrical Characteristics),,,sensitive_analog,
+BUCK5_B1_FB_DIV,0.594,0.606,,,FB reference 0.6 V ±1 % (DS6243 Electrical Characteristics),,,sensitive_analog,
+BUCK5_B1_MODE,0.2,0.25,,,"VCC x 10k/210k = 0.22 V (MODE 2, DS6243 Table 1)",,,sensitive_analog,
+BUCK5_B1_SS,0,0.7,,,soft-start ramp (DS6243 Figure 1); estimate,,,sensitive_analog,
+BUCK5_B1_SW,-0.7,12.6,-1,14.04,"buck switch node, VIN to body-diode drop; negative excursion is the dead-time body-diode drop, tens of ns (RT6243 allows -5 V for t <= 100 ns)",6.02,15.87@valley limit,switch_node,bank load
+BUCK5_B1_VREG5,4.5,4.9,,,RT6243 VCC 4.7 V internal LDO (DS6243 pin table),,,power,"internal LDO, not to be loaded"
+BUCK5_B2_BOOT,0,17.8,0,19.5,BOOT = SW + about 5 V (RT6243 abs max BOOT-SW 6 V); relative to SW,,,gate_drive,
+BUCK5_B2_FB,0.594,0.606,,,FB reference 0.6 V ±1 % (DS6243 Electrical Characteristics),,,sensitive_analog,
+BUCK5_B2_FB_DIV,0.594,0.606,,,FB reference 0.6 V ±1 % (DS6243 Electrical Characteristics),,,sensitive_analog,
+BUCK5_B2_MODE,0.2,0.25,,,"VCC x 10k/210k = 0.22 V (MODE 2, DS6243 Table 1)",,,sensitive_analog,
+BUCK5_B2_SS,0,0.7,,,soft-start ramp (DS6243 Figure 1); estimate,,,sensitive_analog,
+BUCK5_B2_SW,-0.7,12.6,-1,14.04,"buck switch node, VIN to body-diode drop; negative excursion is the dead-time body-diode drop, tens of ns (RT6243 allows -5 V for t <= 100 ns)",6.012,15.87@valley limit,switch_node,bank load
+BUCK5_B2_VREG5,4.5,4.9,,,RT6243 VCC 4.7 V internal LDO (DS6243 pin table),,,power,"internal LDO, not to be loaded"
+BUCK5_EN,2.06,2.27,0,2.53,"100k/22k divider from +12V_LOGIC: 2.16 V at 12 V, 2.53 V at 14.04 V (L73)",,,sensitive_analog,
+CAN1_H_OUT,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+CAN1_L_OUT,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+CAN1_MCU_RXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN1_MCU_TXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN1_PHY_RXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN2_H_OUT,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+CAN2_L_OUT,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+CAN2_MCU_RXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN2_MCU_TXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN2_PHY_RXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN3_H_OUT,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+CAN3_L_OUT,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+CAN3_MCU_RXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN3_MCU_TXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN3_PHY_RXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN4_H_OUT,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+CAN4_L_OUT,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+CAN4_MCU_RXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN4_MCU_TXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+CAN4_PHY_RXD,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+FAN1_12V,0,12.6,0,14.04,eFuse output of +12V_LOGIC (L77); 0 when off,2.0,3.12@eFuse limit,power,D84 2 A per header; L77 limit 2.45-3.12 A
+FAN1_DVDT,0,12.6,0,14.04,dVdt ramp follows OUT (TPS25947 7.3.5.1); estimate,,,sensitive_analog,
+FAN1_EN,0,5,,,"470k from +12V_LOGIC into EN/UVLO; pin held by internal clamp (TPS25947 DS note 2, 6.3); UNSURE of exact clamp voltage, 5 V assumed (rec max)",,,sensitive_analog,
+FAN1_ILM,0,1.5,,,ILM monitor voltage; estimate (TPS25947 7.3.5),,,sensitive_analog,
+FAN1_PWM,0,5.5,0,14.04,"fan open-collector PWM input, pulled up inside the fan (Intel 4-wire spec 5.25 V max); fault = mis-plugged 12 V",0.005,,digital,verify.py Q_FAN 5 mA
+FAN1_TACH,0,3.3,0,14.04,2.2k pull-up to +3V3_CLEAN; fault = mis-plugged 12 V (placement_notes Fan headers),,,digital,
+FAN2_12V,0,12.6,0,14.04,eFuse output of +12V_LOGIC (L77); 0 when off,2.0,3.12@eFuse limit,power,D84 2 A per header; L77 limit 2.45-3.12 A
+FAN2_DVDT,0,12.6,0,14.04,dVdt ramp follows OUT (TPS25947 7.3.5.1); estimate,,,sensitive_analog,
+FAN2_EN,0,5,,,"470k from +12V_LOGIC into EN/UVLO; pin held by internal clamp (TPS25947 DS note 2, 6.3); UNSURE of exact clamp voltage, 5 V assumed (rec max)",,,sensitive_analog,
+FAN2_ILM,0,1.5,,,ILM monitor voltage; estimate (TPS25947 7.3.5),,,sensitive_analog,
+FAN2_PWM,0,5.5,0,14.04,"fan open-collector PWM input, pulled up inside the fan (Intel 4-wire spec 5.25 V max); fault = mis-plugged 12 V",0.005,,digital,verify.py Q_FAN 5 mA
+FAN2_TACH,0,3.3,0,14.04,2.2k pull-up to +3V3_CLEAN; fault = mis-plugged 12 V (placement_notes Fan headers),,,digital,
+HUB1_UP_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+HUB1_UP_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+HUB1_VDD33_LOCAL,3.0,3.6,,,CH334 internal 3.3 V regulator output (UNSURE: CH334 datasheet not obtained),0.1,,power,verify.py hub 0.10 A each at 5 V (estimate)
+HUB1_XI,0,3.3,,,12 MHz crystal node,,,sensitive_analog,
+HUB1_XO,0,3.3,,,12 MHz crystal node,,,sensitive_analog,
+HUB2_SUP_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+HUB2_SUP_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+HUB2_VDD33_LOCAL,3.0,3.6,,,CH334 internal 3.3 V regulator output (UNSURE: CH334 datasheet not obtained),0.1,,power,verify.py hub 0.10 A each at 5 V (estimate)
+HUB2_XI,0,3.3,,,12 MHz crystal node,,,sensitive_analog,
+HUB2_XO,0,3.3,,,12 MHz crystal node,,,sensitive_analog,
+HUB_CASCADE2_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+HUB_CASCADE2_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+LED_LOGIC_12V_A,0,2.2,,,"LED anode node, about 2 V when lit; follows its resistor rail when off",0.003,,digital,L74 2-3 mA
+LED_LOGIC_3V3_A,0,3.3,,,"LED anode node, about 2 V when lit; follows its resistor rail when off",0.003,,digital,L74 2-3 mA
+LED_LOGIC_5V_A,0,5.2,,,"LED anode node, about 2 V when lit; follows its resistor rail when off",0.003,,digital,L74 2-3 mA
+LED_SYNC_1KHZ_A,0,3.3,,,"LED anode node, about 2 V when lit; follows its resistor rail when off",0.003,,digital,L74 2-3 mA
+LOGIC_5V_PGOOD,0,3.35,,,"open drain, 10k pull-up to +3V3_CLEAN",,,digital,
+LOGIC_GND,0,0,,,"board ground (L61, one logic ground)",7.25,,ground,return of +12V_LOGIC; placement_notes.md wire taps (7.25 A logic plus fans)
+SBC_SYNC_RAW,0,3.3,,,Orange Pi 3.3 V GPIO,,,digital,
+SUP_D0_WS2812_RGB,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_D2_GPIO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_D3_GPIO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_FAN1_TACH,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_FAN2_TACH,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_FAN_PWM,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_I2C_SCL,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_I2C_SDA,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_REC_BOOT,0,3.35,,,AO3401A drain from +3V3_CLEAN,0.012,,digital,4 x 3 mA through 1k
+SUP_REC_BOOT_EN_N,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_REC_P5,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_REC_P7,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_REC_RST1,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_REC_RST2,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_REC_RST3,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_REC_RST4,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SUP_TWAI1_RX_NET,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+SUP_TWAI1_TX_NET,0,3.35,,,"3.3 V logic (VIO = +3V3_CLEAN, module 3V3)",,,digital,
+SUP_TWAI_ACT_LED_A,0,3.3,,,"LED anode node, about 2 V when lit; follows its resistor rail when off",0.003,,digital,L74 2-3 mA
+SUP_USBC_VBUS_OPEN1,0,5.25,,,unconnected VBUS pad pair of J_USBC_SUP; only a cable could drive it,,,power,none (open)
+SUP_USBC_VBUS_OPEN2,0,5.25,,,unconnected VBUS pad pair of J_USBC_SUP; only a cable could drive it,,,power,none (open)
+SUP_WS2812_EXT_CHAIN,0,5.223,,,SN74LV1T34 output at VCC = +5V_SYS,,,digital,
+SYNC_1,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SYNC_2,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SYNC_3,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SYNC_4,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SYNC_BUF_OUT,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+SYNC_SUP,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+UART1_FTDI_RX,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+UART1_FTDI_TX,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+UART2_FTDI_RX,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+UART2_FTDI_TX,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+UART3_FTDI_RX,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+UART3_FTDI_TX,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+UART4_FTDI_RX,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+UART4_FTDI_TX,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+USBC1_REF,0,1.0,,,TPS25810 REF resistor node; estimate,,,sensitive_analog,
+USBC1_REF_RTN,0,1.0,,,TPS25810 REF resistor node; estimate,,,sensitive_analog,
+USBC2_REF,0,1.0,,,TPS25810 REF resistor node; estimate,,,sensitive_analog,
+USBC2_REF_RTN,0,1.0,,,TPS25810 REF resistor node; estimate,,,sensitive_analog,
+USBC_15W_1_DN_CONN,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+USBC_15W_1_DP_CONN,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+USBC_15W_2_DN_CONN,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+USBC_15W_2_DP_CONN,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+USBC_DATA_15W_1_CC1,0,5.5,,,Type-C CC with Rp/VCONN (TPS25810 IN2 = 5 V),0.0,1@VCONN abs max,digital,TPS25810 VCONN not budgeted (no e-marked loads expected)
+USBC_DATA_15W_1_CC2,0,5.5,,,Type-C CC with Rp/VCONN (TPS25810 IN2 = 5 V),0.0,1@VCONN abs max,digital,TPS25810 VCONN not budgeted (no e-marked loads expected)
+USBC_DATA_15W_1_VBUS,0,5.223,,,"TPS25810 OUT from its bank, 0 until a sink attaches (L71, L75)",3.0,3.64@TPS25810 limit,power,D29/D14 3 A; L71 limit 3.16-3.64 A
+USBC_DATA_15W_2_CC1,0,5.5,,,Type-C CC with Rp/VCONN (TPS25810 IN2 = 5 V),0.0,1@VCONN abs max,digital,TPS25810 VCONN not budgeted (no e-marked loads expected)
+USBC_DATA_15W_2_CC2,0,5.5,,,Type-C CC with Rp/VCONN (TPS25810 IN2 = 5 V),0.0,1@VCONN abs max,digital,TPS25810 VCONN not budgeted (no e-marked loads expected)
+USBC_DATA_15W_2_VBUS,0,5.223,,,"TPS25810 OUT from its bank, 0 until a sink attaches (L71, L75)",3.0,3.64@TPS25810 limit,power,D29/D14 3 A; L71 limit 3.16-3.64 A
+USBUP_REF,0,1.0,,,TPS25810 REF resistor node; estimate,,,sensitive_analog,
+USBUP_REF_RTN,0,1.0,,,TPS25810 REF resistor node; estimate,,,sensitive_analog,
+USB_EXP1_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+USB_EXP1_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+USB_EXP2_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+USB_EXP2_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+USB_HOST_VBUS_RAW,0,5.223,,,"TPS25810 OUT from its bank, 0 until a sink attaches (L71, L75)",3.0,3.64@TPS25810 limit,power,D29/D14 3 A; L71 limit 3.16-3.64 A
+USB_HUB_TREE_RST_N,0,3.35,,,"100k pull-up to +3V3_CLEAN / CH334 RESET# (internal level, UNSURE)",,,digital,
+USB_NO_VBUS,0,3.35,,,"100k pull-up to +3V3_CLEAN / CH334 RESET# (internal level, UNSURE)",,,digital,
+USB_UP_CC1,0,5.5,,,Type-C CC with Rp/VCONN,,,digital,
+USB_UP_CC2,0,5.5,,,Type-C CC with Rp/VCONN,,,digital,
+USB_UP_DN_CONN,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+USB_UP_DP_CONN,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO1_3V3_LOCAL_OUT,3.2,3.4,,,module 3V3 regulator output (Seeed XIAO STM32C5 module.kicad_pcb VOUT_3V3); estimate,0.05,,power,estimate: J_EXP_B pin 2 load not budgeted
+XIAO1_BOOT0_PAD,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_D0_PA0_PWM,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_D10_SPI3_MOSI,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_D2_PA2_ADC_CS,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_D3_PA3_GPIO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_D8_SPI3_SCK,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_D9_SPI3_MISO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_I2C1_SCL,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_I2C1_SDA,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_NRST_PAD,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO1_USB_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO1_USB_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO1_VBUS_5V_IN,4.6,5.223,,,+5V_SYS through B5819W; may also be fed by the module USB-C at 5.25 V,0.20,,power,verify.py SUPMOD 0.55 A / limb module 0.20 A
+XIAO2_3V3_LOCAL_OUT,3.2,3.4,,,module 3V3 regulator output (Seeed XIAO STM32C5 module.kicad_pcb VOUT_3V3); estimate,0.05,,power,estimate: J_EXP_B pin 2 load not budgeted
+XIAO2_BOOT0_PAD,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_D0_PA0_PWM,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_D10_SPI3_MOSI,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_D2_PA2_ADC_CS,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_D3_PA3_GPIO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_D8_SPI3_SCK,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_D9_SPI3_MISO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_I2C1_SCL,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_I2C1_SDA,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_NRST_PAD,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO2_USB_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO2_USB_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO2_VBUS_5V_IN,4.6,5.223,,,+5V_SYS through B5819W; may also be fed by the module USB-C at 5.25 V,0.20,,power,verify.py SUPMOD 0.55 A / limb module 0.20 A
+XIAO3_3V3_LOCAL_OUT,3.2,3.4,,,module 3V3 regulator output (Seeed XIAO STM32C5 module.kicad_pcb VOUT_3V3); estimate,0.05,,power,estimate: J_EXP_B pin 2 load not budgeted
+XIAO3_BOOT0_PAD,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_D0_PA0_PWM,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_D10_SPI3_MOSI,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_D2_PA2_ADC_CS,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_D3_PA3_GPIO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_D8_SPI3_SCK,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_D9_SPI3_MISO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_I2C1_SCL,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_I2C1_SDA,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_NRST_PAD,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO3_USB_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO3_USB_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO3_VBUS_5V_IN,4.6,5.223,,,+5V_SYS through B5819W; may also be fed by the module USB-C at 5.25 V,0.20,,power,verify.py SUPMOD 0.55 A / limb module 0.20 A
+XIAO4_3V3_LOCAL_OUT,3.2,3.4,,,module 3V3 regulator output (Seeed XIAO STM32C5 module.kicad_pcb VOUT_3V3); estimate,0.05,,power,estimate: J_EXP_B pin 2 load not budgeted
+XIAO4_BOOT0_PAD,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_D0_PA0_PWM,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_D10_SPI3_MOSI,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_D2_PA2_ADC_CS,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_D3_PA3_GPIO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_D8_SPI3_SCK,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_D9_SPI3_MISO,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_I2C1_SCL,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_I2C1_SDA,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_NRST_PAD,0,3.35,,,3.3 V logic (+3V3_CLEAN or module 3V3),,,digital,
+XIAO4_USB_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO4_USB_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO4_VBUS_5V_IN,4.6,5.223,,,+5V_SYS through B5819W; may also be fed by the module USB-C at 5.25 V,0.20,,power,verify.py SUPMOD 0.55 A / limb module 0.20 A
+XIAO_INTERNAL_CANFD2_H,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+XIAO_INTERNAL_CANFD2_L,0.5,4.5,,,CAN bus levels (TCAN1042 DS 7.5),0.07,,diff_pair,"TCAN1042 driver current, datasheet"
+XIAO_SUP_USB_DM,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO_SUP_USB_DP,0,3.6,,,USB 2.0 D+/D- signalling,,,diff_pair,
+XIAO_SUP_VBUS_5V_IN,4.6,5.223,,,+5V_SYS through B5819W; may also be fed by the module USB-C at 5.25 V,0.55,,power,verify.py SUPMOD 0.55 A / limb module 0.20 A

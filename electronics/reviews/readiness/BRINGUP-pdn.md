@@ -1,0 +1,125 @@
+# Motor core (`pdn`): first bring-up
+
+The plan powers one stage at a time from a current-limited bench supply. Each step states what to fit, what to apply, what to measure and the expected value, with the design file it comes from. Stop at the first value that is wrong. Values marked *derived* were worked out here from the netlist and are not stated in a design file.
+
+**Equipment:**
+- one bench supply 0–60 V, 0–3 A, with a current limit;
+- for step 5, a second supply of 0–60 V and 1 A;
+- a DMM;
+- a two-channel scope;
+- a 5 V USB–I²C adapter;
+- jumper leads;
+- a 2.2 Ω or larger power resistor for the brake terminal;
+- a 10 Ω 25 W resistor for the optional fault test.
+
+**Probe points on the board:**
+- test points `TP_VBAT_RAW`, `TP_VBAT_PROT`, `TP_VBUS_MOTOR`, `TP_5V_PRI`, `TP_SYS_PWR_EN`, `TP_DONE`, `TP_MODE14`, `TP_VCHOP` and `TP_PWR_GND`;
+- for anything else, the component pads named in each step.
+
+There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resistor pads are reachable, so this is not a defect.
+
+## 0. Before any power (board as delivered, plus hand-fit parts)
+1. Inspect the board.
+   - Polarity: every polymer `+` (square pad) should be on the rail side.
+   - LED and diode cathode bands should match the silk.
+   - Check the 2N7002DW and TCA9534 pin-1 dots.
+   - The TOLL packages should sit flat; look for tilt (findings S2).
+2. Fit the hand-fit parts in the HAND-FIT.md order.
+   - Do **not** fit F_AUX or F_BRAKE yet.
+   - Leave the E-stop plug and the link cables off.
+   - Set SW_ONBOARD_MASTER_PWR to LOCK and SW_ONBOARD_ARM to DISARMED.
+3. Measure resistance to `TP_PWR_GND`:
+   - `TP_VBAT_RAW`: no short. It reads tens of kΩ and creeps upward as the capacitors charge.
+   - `TP_VBUS_MOTOR`: about 3 kΩ (R_BLEED_1 ∥ R_BLEED_2 = 3.4 kΩ, in parallel with dividers of about 100 kΩ; *derived*).
+   - `TP_5V_PRI`: no short.
+   - Between `TP_VBAT_RAW` and `TP_VBUS_MOTOR`: open, with no conduction in either direction beyond the dividers. This means the main switch and the precharge switch are off.
+
+## 1. Battery input, protection and the always-on nodes (master locked)
+- **Apply:** 30 V at a 50 mA limit, into P_BAT_PLUS (+) and P_BAT_MINUS (−).
+- **Expect:**
+  - Supply current of a few mA. The design figure is 3.44 mA off at 36 V (P38), and the 42 V standby budget is 4.592 mA (POWER-SEQUENCE.md). It is lower here because the E-stop loop is open.
+  - `TP_VBAT_PROT` within about 50 mV of `TP_VBAT_RAW`: LM5050 drives Q_ID_1/2 on.
+  - LM5050 GATE (pad 5 of `U_IDEAL_DIODE`, or `R_ID_G1`) about 12 V above VBAT_RAW (SNVS629F).
+  - MASTER_SRC (cathode of `D_MSTR`) about 15 V (zener, 14.25–15.75 V).
+  - `TP_SYS_PWR_EN` 0 V. `TP_5V_PRI` 0 V. `TP_VBUS_MOTOR` 0 V.
+  - Every LED dark.
+- Step the supply to 42 V, then 58.8 V, still at a 50 mA limit. The current should stay in the low mA. MASTER_SRC should stay at about 15 V.
+
+## 2. Master on: 5 V supply, latch and computer enable
+- **Fit:** F_AUX (20 A blade). VBAT_AUX should equal VBAT_PROT; measure at the C_AUX_1 pads.
+- **Apply:** 36 V at a 200 mA limit. Set SW_ONBOARD_MASTER_PWR to RUN.
+- **Press the button:** short J_MASTER_PWR pin 2 to pin 1 for under 1 s.
+- **Expect:**
+  - `TP_SYS_PWR_EN` about 11–15 V (*derived*: MASTER_SRC less the PNP saturation voltage).
+  - `TP_5V_PRI` 5.06 V (1.225 V x (1 + 47k/15k), LM5017).
+  - LED_5V and LED_MASTER on.
+  - AUX_EN at J_LINK_SIG pin 1 about equal to SYS_PWR_EN, through 100 kΩ.
+  - +5V_LINK at J_LINK_SIG pin 5 about 5 V.
+  - REF25 2.50 V (`U_REF` pin 1).
+  - `TP_DONE` 0 V.
+  - Supply current up by some tens of mA.
+- **Scope:** BUCK5_SW (`L_BUCK5` pad 1) shows clean switching. The 5 V rise is monotonic, with no overshoot above 5.5 V.
+- **I²C:** connect the 5 V adapter to J_LINK_SIG (pin 2 GND, 3 SDA, 4 SCL). The pull-ups are on the board, so do not use the adapter's own.
+  - Scan: 0x21 (TCA9534), 0x40 (INA237) and 0x48 (TMP1075), nothing else.
+  - INA237 DEVICE_ID should read 0x237x (the part is INA237, not INA238).
+  - VBUS register at 3.125 mV/LSB: within about 0.4 V of the supply (CHANGES "Reads within 0.36 V at 58.8 V").
+  - TMP1075: room temperature.
+  - TCA9534 input port: P0 = 1 (disarm pull-up, P31); P2 DONE_SNS = 1 (DONE low; read inverted, P22); P4 = 0; P6 = 0 with the button released; P7 = 0.
+- **Button checks (D91):**
+  - A short press reads P6 = 1 during the press and 0 after, and the power stays on.
+  - Holding the button turns the board off after 4.1–7.9 s (POWER-SEQUENCE.md: 5.73 s nominal).
+  - LOCK drops SYS_PWR_EN to 0 at once.
+  - Return to RUN, then press again to restart.
+
+## 3. Arm loop and precharge (no motors, no brake fuse)
+- **Fit:** close the arm loop.
+  - Mate J_LINK_PWR to pdn2 through the real link cable, or plug in an XT30(2+2) female with pins 3 and 4 joined.
+  - Plug a 3-way GH into J_ESTOP with pins 1 and 2 joined (E-stop closed).
+- **Apply:** 36 V at a 2 A limit. Press to start. Over I²C, set TCA9534 P0 to an output and write it low (supervisor permit).
+- **Arm:** set SW_ONBOARD_ARM to ARMED.
+- **Expect:**
+  - LOOP_SENSE (J_ESTOP pin 2) about 10–15 V. It reaches the 15 V clamp only at higher pack voltage; *derived*.
+  - The precharge current pulse is 0.92–1.30 A (P47). It is very short here, because the board holds only about 0.12 mF (*derived*: C_VBUS_BULK 47 + 47 + 22 µF), so watch it on the supply or with a current probe.
+  - `TP_VBUS_MOTOR` rises to the supply voltage.
+  - `TP_DONE` goes high (about LOOP_SENSE); P2 reads 0.
+  - Q_HS gates (`R_HS_G1` pads) about 10–12 V above VBUS (TPS48111 charge pump).
+  - LED_VBUS on. `TP_VCHOP` about 14 V (PZTA42 follower from the 15 V zener).
+- **Disarm:** set ARMED back to DISARMED. DONE should fall at once, and VBUS should decay through the 3.4 kΩ bleeders.
+- **Also check the disarm paths:**
+  - Write P0 high: the board disarms.
+  - Unplug the J_ESTOP jumper: the board disarms.
+  - Unplug J_LINK_PWR: the board disarms (P12).
+- **Optional fault check** of a failed precharge (P47): put 10 Ω across P_OUT_PLUS and P_OUT_MINUS and arm at 30 V.
+  - The rail stays near 11 V. Precharge ends within the 0.86–1.90 s arm window and the board does not arm.
+  - Q_PCH takes about 40 J (*derived*), well under the 145 J allowance.
+  - Do this test once only.
+
+## 4. Brake chopper (F_BRAKE fitted)
+- **Fit:** F_BRAKE (30 A blade) and a 2.2 Ω or larger power resistor on J_BRAKE_DUMP. The brake bank of 10 x 22 µF charges through L_BRAKE_FEED.
+- With the board armed at 40 V, LED_FUSE_BRAKE should be off; it lights only when the fuse is open (P24). Pull F_BRAKE: the LED lights.
+- **Ratio trip:** connect the second supply (+ to P_OUT_PLUS, − to P_OUT_MINUS) at a 0.5 A limit and raise it slowly above 40 V. The ideal diode stops it pushing into the first supply.
+  - The chopper should start a little above the battery voltage. The rail-to-battery comparator trips at about 1.8 % above battery (*derived* from the 10k/118.87k and 10k/116.8k dividers, before the 6.2 MΩ hysteresis).
+  - Expect LED_CHOP on and the second supply's current limit taken by the dump resistor.
+  - Scope BRAKE_DRAIN (the `Q_CHOP` tab): clean edges. The P48 model gives a peak of up to 102.5 V at full current, far less at 0.5 A.
+- **Fixed-level trip:** this needs both supplies near 60 V, so do it only with 60 V-rated gear. It should trip at 59.11–59.87 V, with cutoff at 60.18–61.85 V (P3).
+
+## 5. Battery identity and pack mode
+Use J_BAT_MID (pin 1 middle wire, pin 2 BAT_ID).
+
+| BAT_ID | Middle wire | Expected `TP_MODE14` and TCA9534 P5 |
+|---|---|---|
+| Open | Any | High (14S) |
+| Tied to minus | Half the supply on pin 1 | Low |
+| Tied to minus | Absent | High |
+
+All three rows are *derived* from the netlist. Confirm the third row against P2's intent (findings, "Could not verify").
+
+## 6. Plug-in transient (findings S4)
+Use the real battery and the real cable, with the link mated first (placement notes, "Battery rules"). Capture `TP_VBAT_PROT` on the scope at plug-in. P08's model gives 82.3 V. The INA237 is rated 85 V, so a capture near 85 V reopens P08.
+
+## 7. Heat and load (later, with the heatsink fitted)
+- 60 A continuous and 100 A for 10 s (P27).
+- The TMP1075 trips FAULT_N at its 80 °C default.
+- The overload trip is at 112–142 A with a 1.55–6.18 s wait (P9, P36).
+
+These are the bench items in `reviews/test-pcb-plan-neon.md`, Wave 2. They need the robot's supply or a load bank, so they are outside first power-up.
