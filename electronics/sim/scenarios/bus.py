@@ -20,8 +20,8 @@ State machine (POWER-SEQUENCE.md): OFF -> STARTING (PDN2 load on) -> PRECHARGE (
 16.4 ms gate delay; regulated current until the ready comparator) -> RUN (hot-swap on) -> DISARMED (E-stop,
 P0 or a hot-swap trip opens the hot-swap at once; the motor rail is then fed by nothing) -> OFF (AUX off).
 A core undervoltage cutoff (uv_cut, the 10S 27.83-29.84 V comparator of electronics/pdn/verify.py:97-99) turns
-the motors off when the battery terminal voltage falls below it; the comparator node has no filter capacitor
-(electronics/pdn/netlist.csv HS_UVLO_NODE rows), so the model applies it on the 0.1 ms step.
+the motors off when VBAT_PROT, as the comparator sees it, falls below it. Without a filter the model applies it on
+the 0.1 ms step; uv_tau gives the first-order filter of C_UV_FILT on the comparator node HS_UVLO_NODE.
 
 Sources (full entries in inputs/sources.csv; every value's source is in inputs/bus.csv):
   [TI-TPS4811] SLUSEE5E (revised April 2026): overload and short-trip thresholds, timer current and threshold,
@@ -68,6 +68,7 @@ class P:
     pdn2_uvlo: tuple = (27.75, 29.0)    # highest falling corner (pdn2/CHANGES.md:169) and that plus the 1.25 V nominal hysteresis
     trip_V: float = 60.0
     uv_cut: float = 0.             # core undervoltage cutoff on the battery side (FAULT_N; verify.py 10S 27.83-29.84 V)
+    uv_tau: float = 0.             # time constant of the cutoff's sense filter (C_UV_FILT on HS_UVLO_NODE); 0 = none
     uv_V: float = 12.0
     standby: float = 12 * .018
     standby_ramp: bool = False      # sim.py's shape: standby x min(1, V/12)
@@ -114,6 +115,7 @@ def simulate(t_grid, p_motor, p, events=(), state='RUN', v0=None, p_pdn2=None):
     vc = vm
     ib = 0.
     vt = 0.
+    vf = vp                      # the cutoff comparator's filtered view of VBAT_PROT
     diode = 'on'; d_since = 0.
     pdn2_on = state in ('RUN', 'STARTING', 'DISARMED', 'PRECHARGE')
     pch_t0 = None
@@ -225,8 +227,11 @@ def simulate(t_grid, p_motor, p, events=(), state='RUN', v0=None, p_pdn2=None):
                 vt = 0. if p.tmr_reset == 'fast' else vt * math.exp(-dt / (p.R_tmr * p.C_tmr))
         else:
             vt = 0. if state in ('OFF', 'DISARMED') else vt
-        if state == 'RUN' and p.uv_cut and p.voc - p.R_int * ib < p.uv_cut:
-            state = 'DISARMED'; log.append((tk, f'undervoltage cutoff, battery {p.voc - p.R_int * ib:.2f} V'))
+        # undervoltage cutoff: the comparator sees VBAT_PROT through the loop divider; with C_UV_FILT that view is
+        # low-pass filtered with time constant uv_tau (a linear divider below the 15 V loop clamp)
+        vf = vp if p.uv_tau <= 0 else vf + (vp - vf) * (1 - math.exp(-dt / p.uv_tau))
+        if state == 'RUN' and p.uv_cut and vf < p.uv_cut:
+            state = 'DISARMED'; log.append((tk, f'undervoltage cutoff, VBAT_PROT {vp:.2f} V, filtered {vf:.2f} V'))
         if motors_tripped is None and vm >= p.trip_V:
             motors_tripped = tk; log.append((tk, f'actuator overvoltage trip at {vm:.2f} V'))
         # losses for the thermal models (per transistor: three in parallel, equal share here)

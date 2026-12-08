@@ -13,7 +13,7 @@ The scripts, and the commands that run them, are in `README.md`. Every input val
   - On a full 14S pack (58.8 V), the bus peaks at 59.75–59.85 V, which is the brake regulating as designed.
   - A full 14S pack leaves 1.2 V below 60 V. The brake's tolerance and the charger's ripple use all but 0.08 V of it, and the actuators' trip tolerance is not published (section 5.4).
 - **Pack current in a jump.** Tinfox's scripted 20–22 cm crouch-jump draws 131–139 A from a 36 V pack with the windings at 25 °C, and 251–259 A with them at 145 °C. The TPS48111 short-circuit trip is set to 177–242 A. Jumps up to about 16 cm stay below 177 A at either winding temperature (section 6).
-- **Undervoltage cutoff.** On a 60 mΩ pack at half charge, a trot or jump with hot windings pulls the battery terminals below the 10S cutoff (27.83–29.84 V) for a few milliseconds. That turns the motors off. The cutoff comparator has no filter capacitor (section 5.3).
+- **Undervoltage cutoff.** On a 60 mΩ pack at half charge, a trot or jump with hot windings pulls the battery terminals below the 10S cutoff (27.83–29.84 V) for a few milliseconds. On the board as simulated here that turns the motors off, because the cutoff comparator had no filter (section 5.3). The board now has one, `C_UV_FILT` (section 11.2): trots and downhill walks ride through, and so does the 30 cm drop except with every filter tolerance at its low end; the hot-winding jump at 60 mΩ still fails, because the pack cannot deliver its power.
 - **Heavy robots.**
   - If their actuators return all braking power to the bus, most 15 cm and 30 cm landings return more than the 1.64 kW the 2.2 Ω brake can absorb at 60 V. The actuators then trip within milliseconds.
   - If they return the same share as Tinfox's RS06 (0.29 of m·g·h), every landing stays within the brake (section 7).
@@ -211,7 +211,7 @@ Each value is the worst over the three gain sets (`results/bus_scenarios.json`).
 - A jump sags it by 2.1–10.9 V with cool windings (15–60 mΩ), and by 3.9–9.4 V with hot windings (15–30 mΩ).
 - At 60 mΩ with hot windings, the jump's demand of 7.9 kW exceeds the most the pack can deliver, Voc²/4R = 5.4 kW, and the rail collapses.
 
-A scenario runs without a cutoff only while the pack's voltage stays above the cutoff level (27.83–29.84 V) plus its sag. For a hot-winding trot on a 60 mΩ pack, that means 37.2 V or more. The comparator node HS_UVLO_NODE has no filter capacitor (ours: `electronics/pdn/netlist.csv`, the HS_UVLO_NODE rows), so a dip of a few milliseconds is enough to turn the motors off.
+A scenario runs without a cutoff only while the pack's voltage stays above the cutoff level (27.83–29.84 V) plus its sag. For a hot-winding trot on a 60 mΩ pack, that means 37.2 V or more. The comparator node HS_UVLO_NODE had no filter capacitor when these runs were made (it has one now, section 11.2; ours: `electronics/pdn/netlist.csv`, the HS_UVLO_NODE rows), so a dip of a few milliseconds is enough to turn the motors off.
 
 ### 5.4 Room below 60 V on a full 14S pack
 
@@ -440,7 +440,26 @@ Either way, first settle whether a FORGE pack can deliver 250–300 A pulses at 
 
 The 10S cutoff protects the cells from over-discharge, which builds up over minutes. A load sag lasts milliseconds. A filter of about 10–50 ms on the cutoff comparator would ride through jump and trot sags without weakening that protection.
 
-The E-stop loop shares HS_UVLO_NODE through LOOP_SENSE, so a filter on that node would delay the E-stop by the same time. Filtering only the battery-voltage part of the divider avoids that delay. Decide after bench prediction S4.
+The E-stop loop feeds HS_UVLO_NODE through LOOP_SENSE, so a filter there might seem to delay the E-stop. It does not: DONE follows LOOP_SENSE through R_DONE, upstream of the filter (below).
+
+**Done (2026-12-08, `electronics/pdn/CHANGES.md`, decision P57).** `C_UV_FILT`, 4.7 µF 25 V X5R, sits on HS_UVLO_NODE, the comparator's own input. DONE follows LOOP_SENSE through R_DONE, upstream of it, so the E-stop and a pulled link still cut DONE at once (`pdn/sim.py`: 0.02 ms with or without the capacitor). Through the divider's 7.52 kΩ (10S) it gives 35 ms nominal and 20.5–39 ms over tolerance, temperature, ageing and DC bias (the bias is our estimate). Battery monitors delay their own undervoltage response by 1–16 s [BQ76920], so even the high end gives up nothing the cutoff exists for.
+
+The capacitor is not on ESTOP_LOOP_A, the battery-only part of the divider suggested above: with the loop open, that node sits at D_LOOP's 15 V clamp, and a capacitor there carries that charge into the next arm and shows the comparator a full battery. In `pdn/sim.py` a 25 V pack then armed for about 0.4 s. On HS_UVLO_NODE the capacitor starts empty at each arm, so arming waits 35–63 ms longer instead.
+
+`uv_filter.py` runs every scenario through `bus.py` with the filter (`bus.P.uv_tau`, a first-order view of VBAT_PROT) at HOT-36 and COOL-36, all gains, with and without the hot-swap trips (`results/uv_filter.json`):
+
+| Time constant | HOT-36 trot (place, forward) | HOT-36 drop 30 cm | HOT-36 downhill 15° | HOT-36 crouch-jump | COOL-36 |
+|---|---|---|---|---|---|
+| none (before) | cutoff at 2× gain | cutoff at 2× gain | cutoff at 2× gain | cutoff at all gains | no cutoff |
+| 10 ms | rides through | cutoff at 2× gain | rides through | short-trip latch at all gains | no cutoff |
+| 20.5 ms (lowest fitted) | rides through | cutoff at 2× gain | rides through | short-trip latch | no cutoff |
+| 21 ms | rides through | rides through | rides through | short-trip latch | no cutoff |
+| 35 ms (nominal), 39 ms (highest) | rides through | rides through | rides through | short-trip latch | no cutoff |
+
+- The drop is the deciding case: VBAT_PROT stays 3.3 V below the 29.84 V cutoff for 25 ms. For a step that deep from the running voltage, a first-order filter trips after τ ln((m + d)/d), 21.9 ms at τ = 21 ms. The simulated sag is shallower at its ends, so 21 ms just rides through. At the lowest fitted value, with every tolerance at its low end at once and the hot 60 mΩ pack at 2× gain, the drop still cuts the motors.
+- The hot-winding jump at 60 mΩ is not an undervoltage problem. Its 7.9 kW demand exceeds the 5.4 kW the pack can deliver (section 5.3), the rail collapses, and the short trip latches. With the trips disarmed the cutoff still acts, as it should for a collapsing pack.
+- A pack that is really low still turns the motors off. A trot on a pack 0.5 V above the cutoff (open circuit) cuts at 139 ms without the filter and 156–175 ms with it (20.5–39 ms). A pack voltage falling through the cutoff cuts one time constant late.
+- Bench prediction S4 measures the time constant.
 
 ### 11.3 14S packs with RobStride actuators
 
@@ -472,6 +491,7 @@ Full entries, with URLs, are in `inputs/sources.csv`.
 - [ADI-ADR02] Analog Devices, ADR01/ADR02/ADR03/ADR06 datasheet, Rev. R.
 - [HY-HYG015] HUAYI, HYG015N10NS1TA datasheet, V1.0. LCSC C2979263.
 - [IFX-IPT025] Infineon, IPT025N15NM6 final datasheet, Rev. 2.0, 2024-04-16, Table 3 and note 5.
+- [BQ76920] Texas Instruments, BQ769x0 battery monitor datasheet, SLUSBK2I, revised March 2022, Electrical Characteristics: UV delay options 1, 4, 8 and 16 s. ti.com/lit/ds/symlink/bq76920.pdf.
 - [AMPACE-JP40] Ampace, 21700A (JP40) cell specification, revision A, 2023-06-19.
 - [MIL-M18] Milwaukee, M18 battery pack operator's manual 58-22-1815D21.
 - [VT-BLOG] Value Tools, Milwaukee M18 battery guide, 2026-09-08. A seller blog; no test method is given.
