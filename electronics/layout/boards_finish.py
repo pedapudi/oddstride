@@ -227,7 +227,21 @@ def pdn2_ext_polarity(board):
     return save(b, path)
 
 
+# ---------------------------------------------------------------- item 5: breakout6 link-post polarity
+# The three link posts are 15 mm exposed rings on one line (x 12.6). A reversed lug puts -58.8 V on six motor ports.
+# Each label sits 8.4 mm from its post centre, in the free band toward its neighbour, 1.2 mm text so its edge stays
+# 0.3 mm outside the 7.5 mm ring. The two ground labels share the band between the two ground posts; the band
+# between P_IN_MINUS and P_IN_PLUS holds only + VBUS, next to P_IN_PLUS, so no band mixes polarities.
+def breakout6_post_silk(board):
+    b = pcb.LoadBoard(str(work(board)))
+    for text, ref, dy in (('+ VBUS', 'P_IN_PLUS', -8.4), ('- GND', 'P_IN_MINUS', -8.4), ('- GND', 'P_IN_MINUS_2', 8.4)):
+        f = b.FindFootprintByReference(ref); x, y = mm(f.GetPosition().x), mm(f.GetPosition().y)
+        silk(b, text, x, y + dy, h=1.2); print(f'  {text!r} at ({x}, {y + dy:.1f}) for {ref}')
+    return save(b, E / 'tools/out' / board / 'finish-work' / f'{board}.kicad_pcb')
+
+
 EDITS = {
+    'breakout6-post-silk': (['breakout6'], breakout6_post_silk),
     'pdn2-ext-polarity': (['pdn2'], pdn2_ext_polarity),
     'pdn2-testpads': (['pdn2'], pdn2_testpads),
     'xt30-holes': (['pdn2', 'breakout6'], xt30_holes),
