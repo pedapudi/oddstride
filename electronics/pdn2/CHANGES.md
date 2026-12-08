@@ -10,6 +10,8 @@ Should-fix items from `reviews/readiness/REPORT.md`, each the smallest change th
 
 - **Supervisor bus map.** The motor core's TMP1075 (0x48) left with pdn P52; its INA237 at 0x40 is now also the core temperature. `verify.py` checks this board's TMP1075 address (0x4A, from its strap pins) against 0x21, 0x22, 0x3C and 0x40. No clash. No board change.
 
+- **XT30(2+2) signal holes (REPORT.md S1).** `XT30PW-2P2-M` pads 3 and 4 (J_LINK_PWR, the LINK_LOOP pins) are drilled 1.0 mm on 1.52 mm pads; they were 0.9 mm on 1.42 mm. Amass's drawing (C19268030 p.3) gives the signal pins as 0.60 x 0.60 mm square, a 0.85 mm diagonal, and no hole size. A 0.9 mm drill finishes at 0.82 mm at JLC's -0.08 mm plated-hole tolerance, under the diagonal; 1.0 mm finishes at 0.92 mm or more. The copper ring stays 0.26 mm, over the 0.254 mm of LAY-3 and `tools/check.py`. The same footprint file is used on breakout6; pdn uses the same change on its own branch. Checks: DRC with parity 0/0/0 after refill, 9 warnings as before; `verify.py` passes; `check_footprints.py` now passes this footprint against the drawing; the exported Excellon file has the two 1.0 mm holes at the J_LINK_PWR signal positions; JLC's footprint still lands (`check_cpl.py`, 86 of 86). `layout/boards_finish.py xt30-holes`; previous board in `tools/out/pdn2/superseded/before-xt30-holes/`.
+
 ## U_BUCK land pattern (2026-12-08)
 
 The readiness review (`reviews/readiness/REPORT.md`, must-fix 1) found that `board:VQFN-20_RGY0020G` did not match the LM5146-Q1 package. It had nine pads on each long side and pins 10/11 at x = ±0.375, so every side lead fell between two pads and pins 1, 20, 10 and 11 had no pad. The footprint is now TI's RGY0020E land pattern (SNVSB32B p.56; RGY0020B on p.59 is the same):

@@ -4,6 +4,12 @@ Board 95.95 x 67.0 mm (outline x 0..95.95, y 1..68), four layers (JLC04161H-7628
 
 For a clean build, run `build_copper.py` from tools/ with the tool environment (`.venv/bin/python ../layout/breakout6/build_copper.py`). It takes footprints, nets and the stackup from `ref-before-motif/breakout6.kicad_pcb` and regenerates the outline, placement, pours, planes, tracks, vias and legends from `geometry.py` and `place_breakout.py`. Then run KiCad DRC with schematic parity and `measure.py`.
 
+## Readiness fixes (2026-12-08)
+
+Should-fix items from `reviews/readiness/REPORT.md`, each the smallest change that clears it. Script: `layout/boards_finish.py`; previous boards in `tools/out/breakout6/superseded/before-<edit>/`.
+
+- **XT30(2+2) signal holes.** Pads 3 and 4 of the six outlets (no copper but their own, D74) are drilled 1.0 mm on 1.52 mm pads; they were 0.9 mm on 1.42 mm. Amass's drawing (C19268030 p.3) gives 0.60 x 0.60 mm square signal pins, a 0.85 mm diagonal, and no hole size; a 0.9 mm drill finishes at 0.82 mm at JLC's -0.08 mm plated-hole tolerance, so a pin might not enter. The ring stays 0.26 mm. The footprint file is the one pdn2 uses. Checks: DRC with parity 0/0/0 after refill, the same 12 silk warnings; `check_footprints.py` passes the footprint against the drawing; the exported Excellon file has twelve 1.0 mm holes at the signal positions; JLC's footprint lands on all 44 parts (`check_cpl.py`).
+
 ## Rounded outline corners (2026-12-07)
 
 R3 tangent arcs on all four outline corners, for handling and the fit inside the rounded body: `CORNER_R` in `geometry.py`, written to layout.json by `place_breakout.py` and drawn by `build_copper.py`; `layout/round_corners.py` applied it to the committed board with no part, hole, track or via moved and the pours refilled. DRC with parity 0/0/0, 12 warnings as before. The nearest copper (a via 6.4 mm from the south-west corner) and the corner plug courtyards (5.0 mm) allow more (`tools/out/breakout6/corners.json`). Previous board: `tools/out/breakout6/superseded/before-round-corners/`.
