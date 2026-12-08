@@ -53,6 +53,8 @@
 
 | P49 | The eleven 22 µF 100 V radial polymers (`C_VBUS_BULK_3`, `C_BRAKE_BULK_1`–`10`, PA100V22M6X9, C49233038) are fitted by the owner (HAND-FIT.md): populate 0, DNP and out of the placement file. Their pour-joined pins get 0.6 mm spokes with a 0.5 mm gap, except the + pins of `C_BRAKE_BULK_3` and `C_VBUS_BULK_3`, which join one 1 oz inner pour; every pin keeps 1.24 mm or more of 2 oz-equivalent copper against 0.41 mm for the 2.8 A worst ripple. `C_VBUS_BULK_3`'s ground pin has one In4 spoke (a DRC rule allows it) and five other layers. No through-hole part is left at JLC. | Owner, 2026-12-07: "sure, i can do that" | the owner prefers JLC to fit them, or a can fails its ripple temperature |
 
+| P50 | `J_MASTER_PWR` is the genuine JST GH 3-pin (SM03B-GHS-TB, C514175, `J_ESTOP`'s type): pin 1 MASTER_CONTACT, pin 2 lamp feed (+5V_PRI, `R_BTN_LED` 1 kΩ, `D_BTN_LED` 1N4148WS, about 2.3 mA), pin 3 ground; `J_ESTOP` pin 3 stays open. Cross-plugging the E-stop and button leads is harmless (D104). The HCTL GH-2 clone (C2845397) is gone. The plug keeps its row; LED_MASTER moves 0.25 mm south and the two lamp-feed parts sit at (72.25, 105.35) and (77.75, 91.1). | Owner, 2026-12-07: "proceed with the jst gh 3 pin" | a GH 3 housing is found to seat the wrong way round, or the owner's button lamp needs another feed |
+
 ## Rejected
 
 - **P1:** TPS48111 alone, with no diode: braking current could enter the packs. LM5069: cannot guard 60 A, because its sense voltage is under 5 mV. The diode chip stays.

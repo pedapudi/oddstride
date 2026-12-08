@@ -14,7 +14,7 @@ Items (the records are in pdn/CHANGES.md and pdn/DECISIONS.md):
 
 usage (from electronics/): tools/.venv/bin/python layout/pdn/core_cuts.py ITEM [--sources | --adopt]
   --sources  apply ITEM's parts.csv / netlist.csv edits (idempotent)
-  (none)     build ITEM's board in layout/pdn/work/core-cuts/ITEM/ from the adopted board and run DRC
+  (none)     build ITEM's board in tools/out/pdn/core-cuts-work/ITEM/ from the adopted board and run DRC
   --adopt    copy the work board, sheets and nets into tools/out/pdn/ (needs DRC 0/0/0)
 """
 import copy, csv, json, math, shutil, subprocess, sys, time
@@ -28,7 +28,7 @@ from shapely.ops import unary_union
 
 mm, nm = pcb.ToMM, pcb.FromMM
 SRC, OUT = E / 'pdn', E / 'tools/out/pdn'
-ROOT_WORK = HERE / 'work' / 'core-cuts'                 # ignored by git (electronics/.gitignore)
+ROOT_WORK = OUT / 'core-cuts-work'                      # ignored by git (tools/.gitignore); gen.py writes only under tools/
 
 
 def rows(path):
@@ -42,6 +42,98 @@ def write(path, head, data):
 
 def P(v): return (round(mm(v.x), 3), round(mm(v.y), 3))
 def vec(p): return pcb.VECTOR2I(nm(p[0]), nm(p[1]))
+
+
+
+# ------------------------------------------------------------------------------------------------ board rework
+def rework(c, b, removed=(), moved=None, new=None, refoot_=(), boxed_extra=()):
+    """Remove the removed parts and re-place the moved ones (dict ref -> (xy, rot)), add new ones (same form), give
+    refoot_ parts their parts.csv land in place; prune the copper this leaves dangling around them (simplify.prune,
+    with ground pruned only near the changed parts), and drop copper of nets that no longer exist. The finisher
+    (route.route_open) then joins what DRC lists as unconnected."""
+    import simplify as S
+    moved, new = moved or {}, new or {}
+    ref_b = pcb.LoadBoard(str(b.GetFileName()))        # copper already dangling before stays as it was
+    before = {S.key(t) for t in ref_b.GetTracks()}
+    S.prune(ref_b, set(c.nets), [], boxed=())
+    protect = before - {S.key(t) for t in ref_b.GetTracks()}
+    box = lambda f, m=2: (lambda bb: (mm(bb.GetX()) - m, mm(bb.GetY()) - m, mm(bb.GetRight()) + m, mm(bb.GetBottom()) + m))(f.GetBoundingBox())
+    boxes, nets, ground = list(boxed_extra), set(), []
+    for ref in tuple(removed) + tuple(moved):
+        f = b.FindFootprintByReference(ref); boxes.append(box(f))
+        nets |= {q.GetNetname() for q in f.Pads()}
+        ground += [P(q.GetPosition()) for q in f.Pads() if q.GetNetname() == 'PWR_GND']
+        b.RemoveNative(f)
+    for ref in refoot_:
+        f = b.FindFootprintByReference(ref); boxes.append(box(f)); nets |= {q.GetNetname() for q in f.Pads()}
+        S.refoot(c, b, ref).SetPath(pcb.KIID_PATH(c.meta_path(ref)))
+    fan = sum(S.fanout(b, 'PWR_GND', q) for q in ground)
+    live = set(c.nets)
+    for t in list(b.GetTracks()):
+        if t.GetNetname() and t.GetNetname() not in live: b.RemoveNative(t)
+    for z in list(b.Zones()):
+        if not z.GetIsRuleArea() and z.GetNetname() and z.GetNetname() not in live: print('  zone of a removed net:', z.GetNetname(), z.GetZoneName())
+    nets = {n_ for n_ in nets if n_ in live}
+    pcb.ZONE_FILLER(b).Fill(b.Zones())
+    pruned = fan + S.prune(b, nets, boxes, protect=protect)
+    placed = {}
+    for ref, (xy, rot) in {**moved, **new}.items():
+        placed[ref] = S.place(c, b, ref, xy, rot, c.meta_path(ref))
+    for ref in c.byref:                                 # values and DNP follow parts.csv
+        f = b.FindFootprintByReference(ref)
+        if f and f.GetValue() != c.byref[ref]['value']: f.SetValue(c.byref[ref]['value'])
+    print(f'  rework: removed {len(removed)}, moved {len(moved)}, new {len(new)}, pruned {pruned} copper items')
+    return placed
+
+
+def site(c, b, ref, target, radius=6., rots=(0, 90, 180, 270), step=.25, clear=.2, avoid=(), keep_out=()):
+    """Nearest legal place for ref's parts.csv land to target (mm): courtyard clear of every other courtyard and of
+    holes and the outline (0.5 mm), pads clear of other nets' tracks, vias and pads by clear. Returns (xy, rot)."""
+    from shapely.geometry import box as sbox, Point
+    f = c.footprint(c.byref[ref])
+    for g in b.GetFootprints(): g.BuildCourtyardCaches()
+    crt = lambda g: shape(g.GetCourtyard(pcb.F_CrtYd)) if g.GetCourtyard(pcb.F_CrtYd).OutlineCount() else None
+    others = [crt(g) for g in b.GetFootprints() if g.GetReference() not in avoid and crt(g) is not None]
+    others = unary_union([o for o in others if o is not None and not o.is_empty])
+    edge = b.GetBoardEdgesBoundingBox(); ex0, ey0, ex1, ey1 = mm(edge.GetX()), mm(edge.GetY()), mm(edge.GetRight()), mm(edge.GetBottom())
+    holes = unary_union([Point(*P(q.GetPosition())).buffer(mm(q.GetDrillSize().x) / 2 + .5) for g in b.GetFootprints()
+                         for q in g.Pads() if q.GetAttribute() == pcb.PAD_ATTRIB_NPTH] or [Point(-99, -99).buffer(.1)])
+    cu = {}
+    for t in b.GetTracks():
+        lay = [pcb.F_Cu] if t.Type() == pcb.PCB_VIA_T else [t.GetLayer()]
+        if t.Type() == pcb.PCB_VIA_T: g = Point(*P(t.GetPosition())).buffer(mm(t.GetWidth(pcb.F_Cu)) / 2)
+        else:
+            from shapely.geometry import LineString
+            g = LineString([P(t.GetStart()), P(t.GetEnd())]).buffer(mm(t.GetWidth()) / 2)
+        for l in lay: cu.setdefault((l, t.GetNetname()), []).append(g)
+    for g in b.GetFootprints():
+        for q in g.Pads():
+            if q.IsOnLayer(pcb.F_Cu): cu.setdefault((pcb.F_Cu, q.GetNetname()), []).append(pad_shape(q, pcb.F_Cu))
+    cu = {k: unary_union(v) for k, v in cu.items()}
+    nets = {q.GetNumber(): c.pins[ref, q.GetNumber()]['net'] for q in f.Pads()}
+    ko = unary_union([sbox(*k) for k in keep_out]) if keep_out else None
+    cands = []
+    n = int(radius / step)
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            xy = (round(target[0] + i * step, 3), round(target[1] + j * step, 3))
+            if math.dist(xy, target) <= radius: cands.append(xy)
+    cands.sort(key=lambda q: math.dist(q, target))
+    for xy in cands:
+        for rot in rots:
+            f.SetPosition(vec(xy)); f.SetOrientationDegrees(rot); f.BuildCourtyardCaches()
+            g = crt(f)
+            x0, y0, x1, y1 = g.bounds
+            if x0 < ex0 + .5 or y0 < ey0 + .5 or x1 > ex1 - .5 or y1 > ey1 - .5: continue
+            if g.intersects(others) or g.intersects(holes) or (ko is not None and g.intersects(ko)): continue
+            bad = False
+            for q in f.Pads():
+                ps = pad_shape(q, pcb.F_Cu).buffer(clear)
+                for (l, net), geo in cu.items():
+                    if l == pcb.F_Cu and net != nets[q.GetNumber()] and ps.intersects(geo): bad = True; break
+                if bad: break
+            if not bad: return xy, rot
+    raise SystemExit(f'no site for {ref} within {radius} mm of {target}')
 
 
 # ------------------------------------------------------------------------------------------------------ handfit
@@ -126,8 +218,119 @@ HANDFIT_DRU = ('(rule "hand-fit core polymer ground pin: In4 tracks leave room f
                '  (condition "A.memberOfFootprint(\'C_VBUS_BULK_3\') || B.memberOfFootprint(\'C_VBUS_BULK_3\')")\n'
                '  (constraint min_resolved_spokes 1))\n')
 
+# ---------------------------------------------------------------------------------------------------------- gh3
+GH3 = 'Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal'
+GH3_NOTE = ('pin 1 MASTER_CONTACT, pin 2 LED (+5V_PRI through R_BTN_LED 1 kohm and D_BTN_LED, about 2.3 mA into a red '
+            'LED to pin 3, lit while the master is on), pin 3 ground: an external momentary normally open button from '
+            'pin 1 to pin 3, and its lamp, if any, from pin 2 to pin 3. Owner 2026-12-07: "proceed with the jst gh 3 pin". '
+            'Same genuine JST type as J_ESTOP, so no added fee. Cross-plugging is harmless (D104): the E-stop lead here '
+            'joins pins 1 and 2, and D_BTN_LED blocks MASTER_CONTACT (about 15 V idle) from the LED feed, so there is '
+            'no press; the button lead in J_ESTOP joins ARM_LOOP_B to the open pin 3 when pressed and puts its lamp '
+            'from LOOP_SENSE to the open pin, so the loop stays open and the motors cannot arm. The 4-pin battery lead '
+            'fits neither 3-pin socket. Mating face at the board edge; print beside it: POWER BTN. Lead: pre-crimped '
+            'GH 1.25 wires in a GHR-03V-S housing. Fallback (PARTS-ALTERNATIVES.csv): C54582898 XY-SM03B-GHS-TB '
+            '(Extended, 3,142 in stock; XY-SM03B: GH-compatible; check housing fit)')
+GH3_NEW = {
+    'R_BTN_LED': (dict(value='1kohm 1%', mpn='0603WAF1001T5E', lcsc='C21190', footprint='Resistor_SMD:R_0603_1608Metric',
+                       subsystem='AUX', populate='1', **{'class': 'Basic'},
+                       notes='Power-button lamp feed from +5V_PRI: (5 - 0.7 - 2.0) V / 1 kohm = 2.3 mA into a red LED; '
+                             '5 mA and 25 mW if pin 2 is shorted to ground. Fallback (PARTS-ALTERNATIVES.csv): C21190 '
+                             'is Basic; any 1 kohm 0603'),
+                  [('1', '1', '+5V_PRI'), ('2', '2', 'BTN_LED_A')]),
+    'D_BTN_LED': (dict(value='1N4148WS', mpn='1N4148WS', lcsc='C2128', footprint='Diode_SMD:D_SOD-323', subsystem='AUX',
+                       populate='1', **{'class': 'Basic'},
+                       notes='Blocks the power-button lamp feed: an E-stop lead plugged into J_MASTER_PWR joins '
+                             'MASTER_CONTACT (about 15 V idle) to pin 2; the diode keeps the 5 V feed from pulling it '
+                             'down, so no press is seen. The board\'s D_OFF_EDGE type. Fallback (PARTS-ALTERNATIVES.csv): as '
+                             'D_OFF_EDGE: C437156 1N4148WS (Preferred, 859,431 in stock)'),
+                  [('1', 'K', 'BTN_LED'), ('2', 'A', 'BTN_LED_A')]),
+}
+
+
+def sources_gh3():
+    parts = rows(SRC / 'parts.csv'); head = list(parts[0])
+    nl = rows(SRC / 'netlist.csv'); nhead = list(nl[0])
+    for r in parts:
+        if r['ref'] == 'J_MASTER_PWR':
+            r.update(value='JST GH 3 right angle: external momentary power button and lamp', mpn='SM03B-GHS-TB(LF)(SN)',
+                     lcsc='C514175', footprint=GH3, notes=GH3_NOTE)
+    parts = [r for r in parts if r['ref'] not in GH3_NEW] + [dict(ref=ref, **row) for ref, (row, _) in GH3_NEW.items()]
+    nl = [r for r in nl if r['ref'] not in ('J_MASTER_PWR', *GH3_NEW)]
+    nl += [dict(ref='J_MASTER_PWR', pad=a, pin_name=b_, net=n_) for a, b_, n_ in
+           (('1', 'PUSH', 'MASTER_CONTACT'), ('2', 'LED', 'BTN_LED'), ('3', 'GROUND', 'PWR_GND'), ('MP', 'mount', ''))]
+    for ref, (_, pins) in GH3_NEW.items():
+        nl += [dict(ref=ref, pad=a, pin_name=b_, net=n_) for a, b_, n_ in pins]
+    write(SRC / 'parts.csv', head, parts); write(SRC / 'netlist.csv', nhead, nl)
+    print('sources: gh3')
+
+
+def board_gh3(c, b, work):
+    # The 3-pin plug is 1.25 mm wider than the 2-pin one: its courtyard needs 8.3 mm between SW_ONBOARD_MASTER_PWR
+    # (east edge 59.99) and the LED_MASTER / C_RAC / R_LED_M1 column (west edges 68.22-68.28), which had 8.23 mm.
+    # The plug keeps its row on the south edge, its west courtyard edge 0.03 mm from the switch's, and the three small
+    # parts are placed again east of it, nearest their old places, with the two new lamp-feed parts.
+    old = b.FindFootprintByReference('J_MASTER_PWR')
+    y = mm(old.GetPosition().y)
+    f = c.footprint(c.byref['J_MASTER_PWR']); f.SetPosition(vec((0, y))); f.BuildCourtyardCaches()
+    g = shape(f.GetCourtyard(pcb.F_CrtYd)); dx = 60.02 - g.bounds[0]
+    olds = {r: (P(b.FindFootprintByReference(r).GetPosition()), b.FindFootprintByReference(r).GetOrientationDegrees())
+            for r in ('LED_MASTER', 'C_RAC', 'R_LED_M1')}
+    placed = rework(c, b, removed=tuple(olds), moved={'J_MASTER_PWR': ((round(dx, 3), y), 0)})
+    nc_nets(c, b, placed['J_MASTER_PWR'], work)
+    clear_under(c, b, placed['J_MASTER_PWR'])
+    new = {}
+    for ref, target, rots in (('LED_MASTER', olds['LED_MASTER'][0], (0, 180)), ('C_RAC', olds['C_RAC'][0], (0, 90, 180, 270)),
+                              ('R_LED_M1', olds['R_LED_M1'][0], (90, 270, 0, 180)),
+                              ('D_BTN_LED', (65.0, 108.6), (0, 90, 180, 270)), ('R_BTN_LED', (65.0, 108.6), (0, 90, 180, 270))):
+        texts = [(60.77, 108.06, 68.83, 109.64), (71.6, 107.04, 73.24, 115.36)] if 'BTN' in ref else []  # 'POWER BTN', 'MASTER ON'
+        new[ref] = site(c, b, ref, target, radius=25 if ref == 'R_BTN_LED' else 16, rots=rots, keep_out=texts)
+        S_place(c, b, ref, *new[ref])
+        print('  ', ref, 'at', new[ref])
+    return dict(new=new)
+
+
+def clear_under(c, b, f, clear=.25):
+    """Remove other nets' tracks and vias that a newly placed part's pads would hit (with the hole rule for vias),
+    then prune what that leaves dangling; the finisher routes those nets again."""
+    import simplify as S
+    from shapely.geometry import LineString, Point
+    pads = [(q.GetNetname(), pad_shape(q, pcb.F_Cu)) for q in f.Pads()]
+    gone, nets = [], set()
+    for t in b.GetTracks():
+        if t.Type() == pcb.PCB_VIA_T:
+            g = Point(*P(t.GetPosition())).buffer(mm(t.GetWidth(pcb.F_Cu)) / 2 + .1)
+        elif t.GetLayer() == pcb.F_Cu:
+            g = LineString([P(t.GetStart()), P(t.GetEnd())]).buffer(mm(t.GetWidth()) / 2)
+        else: continue
+        if any(n_ != t.GetNetname() and ps.buffer(clear).intersects(g) for n_, ps in pads):
+            gone.append(t); nets.add(t.GetNetname())
+    for t in gone: b.RemoveNative(t)
+    pcb.ZONE_FILLER(b).Fill(b.Zones())
+    n = S.prune(b, nets, [])
+    print(f'  cleared {len(gone)} items of {sorted(nets)} under {f.GetReference()}, pruned {n}')
+
+
+def nc_nets(c, b, f, work):
+    """Unconnected pads (mounting pads) take the schematic's no-connect net names, for parity."""
+    names = {(r['ref'], r['pad']): r['kicad_net'] for r in json.loads((work / 'nc-map.json').read_text())}
+    seen = {}
+    for q in sorted(f.Pads(), key=lambda q: P(q.GetPosition())):
+        n_ = names.get((f.GetReference(), q.GetNumber()))
+        if n_ and sum(1 for x in f.Pads() if x.GetNumber() == q.GetNumber()) > 1:      # KiCad suffixes repeated pads
+            seen[n_] = seen.get(n_, 0) + 1; n_ = f'{n_}_{seen[n_]}'
+        if n_ and not q.GetNetname():
+            if not b.FindNet(n_): b.Add(pcb.NETINFO_ITEM(b, n_))
+            q.SetNet(b.FindNet(n_))
+
+
+def S_place(c, b, ref, xy, rot):
+    import simplify as S
+    return S.place(c, b, ref, xy, rot, c.meta_path(ref))
+
+
 ITEMS = {
     'handfit': dict(sources=sources_handfit, board=board_handfit, check=check_handfit, dru=HANDFIT_DRU),
+    'gh3': dict(sources=sources_gh3, board=board_gh3),
 }
 
 
@@ -197,14 +400,13 @@ def adopt(item):
     b = pcb.LoadBoard(str(OUT / 'pdn.kicad_pcb'))
     p = OUT / 'positions.csv'
     with p.open(newline='') as f: pos = list(csv.DictReader(f))
-    pos = [r for r in pos if r['ref'] in {f.GetReference() for f in b.GetFootprints()}]
-    have = {r['ref'] for r in pos}
-    for f in b.GetFootprints():
-        ref = f.GetReference()
-        if ref not in have and ref in spec.get('new', {}) or ref in spec.get('moved', ()):
-            row = dict(ref=ref, x=round(mm(f.GetPosition().x), 3), y=round(mm(f.GetPosition().y), 3),
-                       rotation=f.GetOrientationDegrees(), side='bottom' if f.IsFlipped() else 'top')
-            pos = [r for r in pos if r['ref'] != ref] + [row]
+    pos = {r['ref']: r for r in pos if r['ref'] in {f.GetReference() for f in b.GetFootprints()}}
+    for f in b.GetFootprints():                       # new or moved parts take the board's place
+        ref = f.GetReference(); x, y = round(mm(f.GetPosition().x), 3), round(mm(f.GetPosition().y), 3)
+        r = pos.get(ref)
+        if r and abs(float(r['x']) - x) < 1e-3 and abs(float(r['y']) - y) < 1e-3 and abs(float(r['rotation']) - f.GetOrientationDegrees()) < 1e-3: continue
+        pos[ref] = dict(ref=ref, x=x, y=y, rotation=f.GetOrientationDegrees(), side='bottom' if f.IsFlipped() else 'top')
+    pos = list(pos.values())                          # dicts keep the file's order; new parts at the end
     with p.open('w', newline='') as f:
         w = csv.DictWriter(f, ['ref', 'x', 'y', 'rotation', 'side'], lineterminator='\n'); w.writeheader(); w.writerows(pos)
     c = Contract(SRC)

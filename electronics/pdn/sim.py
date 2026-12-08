@@ -253,7 +253,7 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
             L.extend(['VSYS sys_pwr_en 0 10', 'RAUXLOAD aux_en 0 1MEG'])
     else:
         master_feed = ('R_MSTR', 'D_MSTR', 'R_SYS_EN_PD', 'R_LED_MB')
-        contact = nm(NL['J_MASTER_PWR']['2'])
+        contact = nm(NL['J_MASTER_PWR']['1'])          # D104 GH-3: 1 contact, 2 lamp, 3 ground
         service = nm(NL['SW_ONBOARD_MASTER_PWR']['2'])
         L.extend([f'VBUTTON button 0 PWL({button})', f'VLOCK lock 0 PWL({lock})',
                   f'BBUTTON {contact} 0 I=V({contact})*(10+10*tanh(8*(V(button)-2.5))+1e-10)',

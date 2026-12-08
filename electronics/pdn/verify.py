@@ -143,9 +143,19 @@ flag('H6: the middle wire is ignored while the identity wire is open',ref_pads['
 flag('H6: identity input',ref_pads['J_BAT_MID']=={'1':'BAT_MID_IN','2':'BAT_ID','3':'','4':'','MP':''} and ref_pads['R_ID_PU']=={'1':'+5V_PRI','2':'BAT_ID'} and ref_pads['R_ID_G']=={'1':'BAT_ID','2':'ID_OPEN'} and ref_pads['D_IDZ']=={'1':'ID_OPEN','2':G} and ref_pads['C_ID']=={'1':'ID_OPEN','2':G})
 flag('H6: no cell-count switch a person can set wrong','SW_CELLS' not in P)
 _gh=lambda r:sum(k.isdigit() for k in ref_pads[r])
-flag('D104: E-stop, power button and battery leads are GH plugs with different pin counts; the battery socket has the most, so the battery lead (pin 1 about 21 V) fits neither other socket nor the 5-pin link socket',
-     all('JST_GH_' in P[r]['footprint'] for r in ('J_BAT_MID','J_ESTOP','J_MASTER_PWR')) and _gh('J_BAT_MID')>_gh('J_ESTOP')>_gh('J_MASTER_PWR') and _gh('J_BAT_MID')!=_gh('J_LINK_SIG')
+flag('D104: E-stop, power button and battery leads are GH plugs; the battery socket has the most pins, so the battery lead (pin 1 about 21 V) fits neither 3-pin socket nor the 5-pin link socket',
+     all('JST_GH_' in P[r]['footprint'] for r in ('J_BAT_MID','J_ESTOP','J_MASTER_PWR')) and _gh('J_BAT_MID')>_gh('J_ESTOP')==_gh('J_MASTER_PWR')==3 and _gh('J_BAT_MID')!=_gh('J_LINK_SIG')
      and ref_pads['J_ESTOP']=={'1':'ARM_LOOP_B','2':'LOOP_SENSE','3':'','MP':''})
+# D104 (owner 2026-12-07: "proceed with the jst gh 3 pin"): the E-stop and button leads now fit each other's socket. Button lead:
+# switch pin 1 to 3, lamp pin 2 to 3. E-stop lead: contact pin 1 to 2. In J_ESTOP the button joins ARM_LOOP_B to the open pin 3 and
+# its lamp hangs from LOOP_SENSE to the open pin, so the loop stays open. In J_MASTER_PWR the E-stop contact joins MASTER_CONTACT
+# (idle at the master zener) to the lamp feed, which D_BTN_LED blocks, so no press is seen.
+flag('D104: cross-plugging the E-stop and button leads is harmless: button 1 contact, 2 lamp through a series diode from 5 V, 3 ground; E-stop pin 3 open',
+     ref_pads['J_MASTER_PWR']=={'1':'MASTER_CONTACT','2':'BTN_LED','3':G,'MP':''} and ref_pads['R_BTN_LED']=={'1':'+5V_PRI','2':'BTN_LED_A'}
+     and ref_pads['D_BTN_LED']=={'1':'BTN_LED','2':'BTN_LED_A'} and sorted(q for q,d in ref_pads.items() if 'BTN_LED' in d.values())==['D_BTN_LED','J_MASTER_PWR'])
+ck('D104: E-stop lead in the button socket: reverse voltage on D_BTN_LED, master zener high (V; 1N4148WS 75 V)',15.75,None,75*.5)
+ck('D104: button lamp current, red LED 1.8 V, diode 0.6 V, 5 V low (mA)',(4.85-.6-1.8)/R('R_BTN_LED')*1e3,1.0)
+ck('D104: lamp pin shorted to ground: resistor heat (mW; 0603 100)',5.15**2/R('R_BTN_LED')*1e3,None,50)
 ck('H6: identity wire open: gate (V; 2N7002 turns on at up to 2.5; zener leak 5 uA at 25 C)',4.9-5e-6*(R('R_ID_PU')+R('R_ID_G')),3.5); ck('H6: identity wire on battery + at 58.8 V: gate (V; limit 20)',15.8,None,20); ck('H6: ... current pushed into the 5 V rail (mA)',1e3*(58.8-5)/R('R_ID_PU'),None,.57); ck('H6: ... heat in the pull-up (mW; 100)',1e3*(58.8-5)**2/R('R_ID_PU'),None,60)
 print('-- overvoltage')
 ov=lambda a,b:2.5*(a+b)/b
@@ -485,7 +495,7 @@ v5 = '+5V_PRI'
 def pinout(ref, *nets):
     return ref_pads.get(ref) == {str(i):net for i,net in enumerate(nets,1)}
 flag('D91: external button starts the high-side latch only on the falling edge; service OFF grounds SYS',
-     ref_pads['J_MASTER_PWR']=={'1':G,'2':'MASTER_CONTACT','MP':''}
+     ref_pads['J_MASTER_PWR']['1']=='MASTER_CONTACT' and ref_pads['J_MASTER_PWR']['3']==G
      and ref_pads['SW_ONBOARD_MASTER_PWR']=={'1':'','2':'SYS_PWR_EN','3':G,'SH':G}
      and pinout('R_OFF_RESET','MASTER_CONTACT','BUTTON_SENSE')
      and pinout('C_BTN_EDGE','BUTTON_SENSE','BUTTON_EDGE')
