@@ -403,7 +403,7 @@ RS04's 53.7 A for 10 s fits when the motor was drawing less than about 9.7 A bef
 - Open bench test: plug temperature at 21 A steady, and at 54 A for 10 s after 10 A steady, on the board XT30(2+2) with 12 AWG wire (`pdn/CHANGES.md`, RS04 rows).
 - The outlet fuse, not the plug, sets the RS04 limit first: the 40 A blade carries 53.7 A at 134 % of its rating, where the Littelfuse TAC sheet promises nothing (P16, D68).
 
-**Breakout link current.** Each breakout board feeds six motors (D77). Tinfox carries twelve RS02, so one breakout carries at most 6 × 6.05 = 36.3 A, with every motor at rated torque and top speed. Load robots carry 30 A continuous per breakout (half of D79's 60 A main path) and 50 A for 10 s. A board-mount XT90 (30 A) does not cover either ceiling. A cable-mount XT90 in the link harness, with the board keeping its M5 posts, would cover both if its 45 A rating is confirmed on the maker's sheet (open).
+**Breakout link current.** Each breakout board feeds six motors (D77). Tinfox carries twelve RS06 (2026-12-08), so one breakout would carry about 6 × 11.6 = 70 A with every motor at rated torque and top speed at once (section 10, 36 V row); that is a ceiling no gait reaches, not a design case. The breakout is sized, like the load robots, to D79's 30 A continuous per breakout and 50 A for 10 s. Load robots carry 30 A continuous per breakout (half of D79's 60 A main path) and 50 A for 10 s. A board-mount XT90 (30 A) does not cover either ceiling. A cable-mount XT90 in the link harness, with the board keeping its M5 posts, would cover both if its 45 A rating is confirmed on the maker's sheet (open).
 
 ## 12. Conflicts with our files
 
