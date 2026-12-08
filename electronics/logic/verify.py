@@ -402,9 +402,11 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
        'D81: the computer board 12 V return reaches the motor-core star through J_LINK_PWR')
     ok([PN.get(('J_PDN_TELEM_QWIIC', k)) for k in '1234'] == ['','+3V3_TELEM','PDN_I2C_SDA','PDN_I2C_SCL']
        and pin['J_QWIIC_SUP_PDN', '1'] == G, 'D81: local telemetry pin 1 is grounded and the remote pin remains open')
-    ok(PP.get('U_LINK_I2C',{}).get('mpn') == 'TCA9517DR' and
-       [PN.get(('U_LINK_I2C', k)) for k in '12345678'] ==
-       ['+3V3_TELEM','PDN_I2C_SCL','PDN_I2C_SDA',remote_gnd,'+5V_LINK','PDN_PRI_I2C_SDA','PDN_PRI_I2C_SCL','+5V_LINK'],
+    # 2026-12-07: two BSS138 replace the TCA9517 (gate on the telemetry 3.3 V, source on the telemetry side, drain on
+    # the 5 V link side); the joined-bus low level and rise time are checked in pdn2/verify.py
+    ok(all(PP.get(f'Q_I2C_{s}',{}).get('mpn') == 'BSS138' and
+           [PN.get((f'Q_I2C_{s}', k)) for k in '123'] == ['+3V3_TELEM',f'PDN_I2C_{s}',f'PDN_PRI_I2C_{s}'] for s in ('SDA','SCL'))
+       and 'U_LINK_I2C' not in PP,
        'D81: power-board telemetry uses the non-isolated level shifter on shared ground')
     # H8: I2C addresses, worked out from the address pins of every chip on both power boards. All share one wire pair with our display
     def tie(u, p): return 0 if PN[u, p] in ('PWR_GND','LOGIC_GND','GND') else 1
@@ -421,7 +423,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     # this board's own TMP1075 at the 5 V stages (2026-12-07): pin 7 A0, 6 A1, 5 A2
     AD['U_LOGIC_TEMP'] = 0x48 + (pin['U_LOGIC_TEMP','7'] == V3) + 2*(pin['U_LOGIC_TEMP','6'] == V3) + 4*(pin['U_LOGIC_TEMP','5'] == V3)
     # the fan controller at 0x2E left the computer power board when the fan headers moved here (D106)
-    EXPECT = {'U_RECOVERY':0x22,'display, hand fitted':0x3C,'U_USB_IOX':0x20,'U_PDN_IO_EXP':0x21,'U_PDN_INA238':0x40,'U_PDN_TEMP':0x48,'U_BUCK_TEMP':0x4A,'U_LOGIC_TEMP':0x49}   # D99: one motor-core monitor; the USB-C PD chips are on the usbpd board
+    EXPECT = {'U_RECOVERY':0x22,'display, hand fitted':0x3C,'U_PDN_IO_EXP':0x21,'U_PDN_INA238':0x40,'U_PDN_TEMP':0x48,'U_BUCK_TEMP':0x4A,'U_LOGIC_TEMP':0x49}   # D99: one motor-core monitor; the USB-C PD chips are on the usbpd board
     ok(AD == EXPECT, 'H8: addresses on both power boards are the ones in CHANGES.md', {k: hex(v) for k, v in AD.items() if EXPECT.get(k) != v} or ', '.join(f'0x{v:02X}' for v in sorted(AD.values())))
     ok(len(set(AD.values())) == len(AD) and all(0x08 <= v <= 0x77 for v in AD.values()), 'H8: no two chips share an address', sorted(hex(v) for v in AD.values()))
     dd = (SRC/'CHANGES.md').read_text()
@@ -769,20 +771,22 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     for u, k in (('U_SUP_CANFD_PHY','5'),('J_LOGIC_OLED_I2C','2'),('J_QWIIC_SUP_PDN','2'),('U_RECOVERY','16'),('U_LOGIC_TEMP','8')): ok(pin[u, k] == V3, f'{u} runs from the clean 3.3 V rail')
     open_(False, 'D17 battery mode', 'With a cell on the module, the display, expander and power-board telemetry are off when main power is lost; only the module and its radio run. The owner confirms this replaces D17\'s backup display and telemetry. Firmware treats an I2C NACK as main power lost and sets its pins to inputs.')
     # 3.3 V the supervisor's board loads draw from the clean rail: this board (CAN transceiver, TX activity LED, TMP1075 and pull-ups; the two bus pull-ups held low are bus3), the display (allowance, none chosen), and the power board's parts, read from its netlist
-    KNOWN = {'U_LINK_I2C':.001, 'Q_PD1_SDA':1e-6, 'Q_PD1_SCL':1e-6, 'Q_PD2_SDA':1e-6, 'Q_PD2_SCL':1e-6, 'U_PDN_FAN_CTRL':.003, 'U_USB_IOX':.001, 'Q_FAN_T_1':1e-6, 'Q_FAN_T_2':1e-6, 'U_BUCK_TEMP':4e-5}   # TMP1075: 40 uA typical with the bus at 2.85 MHz
+    KNOWN = {'Q_I2C_SDA':1e-6, 'Q_I2C_SCL':1e-6, 'Q_PD1_SDA':1e-6, 'Q_PD1_SCL':1e-6, 'Q_PD2_SDA':1e-6, 'Q_PD2_SCL':1e-6, 'U_PDN_FAN_CTRL':.003, 'Q_FAN_T_1':1e-6, 'Q_FAN_T_2':1e-6, 'U_BUCK_TEMP':4e-5}   # TMP1075: 40 uA typical with the bus at 2.85 MHz
     net3 = PN.get(('J_PDN_TELEM_QWIIC', '2')); far3 = {r for (r, k), n in PN.items() if n and n == net3}; odd3 = [r for r in far3 if r.startswith(('U_', 'Q_', 'D_', 'LED', 'L_')) and r not in KNOWN]
     pull3 = sum(3.4/float(re.match(r'([\d.]+)k', PP[r]['value'])[1])/1e3 for r in far3 if r.startswith('R_'))
-    # TCA9517 §7.5: the A side holds at most 0.2 V at 6 mA. Allow a 0.15 V
-    # shift between board grounds and preserve the display's lower sink limit.
+    # Since 2026-12-07 the power board joins this bus to its 5 V link segment through two BSS138 (no buffer), so a
+    # driver here also sinks the motor-core 4.7k to +5V_LINK (5.35 V at most). Open-drain outputs are resistive near
+    # VOL: estimate VOL as 0.4 V scaled by the sink current over the 3 mA specification point, add the 0.15 V shift
+    # between board grounds, and hold it under the ESP32-S3 VIL at its lowest supply (0.3 x (3.04 - 0.15) V).
     PUS = ('R_SUP_I2C_SDA_PU', 'R_SUP_I2C_SCL_PU'); pu = {r: val(r) for r in PUS}; bus3 = sum(3.4/(v*.984) for v in pu.values())
     g = lambda v, d: 1/(v*.984)+1/45e3+1/d
-    loads = [(3.6-.2)*g(v,4700*.95) for v in pu.values()]
-    drv = [(3.6-.4)*g(v,4700*.95) for v in pu.values()]
+    core = (5.35-.4)/(4700*.99)
+    drv = [(3.6-.4)*g(v,4700*.95)+core for v in pu.values()]
     rise = [.8473*v*1.016*100e-12 for v in pu.values()]
-    ok(.4+.15 <= .3*(3.04-.15) and .2+.15 <= .3*3.04,
-       'F9/D81: A-side driver and receiver low levels allow 0.15 V ground shift')
-    ok(max(loads) <= .006 and max(drv) <= .003,
-       'F9/D81: A-side buffer and display sink the pull-up loads', f'{max(loads)*1e3:.2f} and {max(drv)*1e3:.2f} mA')
+    ok(.4*max(drv)/.003+.15 <= .3*(3.04-.15),
+       'F9/D81: joined-bus low level with 0.15 V ground shift under the receiver VIL (estimate)', f'{.4*max(drv)/.003+.15:.2f} V at {max(drv)*1e3:.2f} mA')
+    ok(max(drv) <= .006,
+       'F9/D81: drivers sink every pull-up on the joined bus within the fast-mode 6 mA point', f'{max(drv)*1e3:.2f} mA')
     ok(max(rise) <= 300e-9, 'F9: rise time into 100 pF within 300 ns', f'{max(rise)*1e9:.0f} ns')
     link3 = sum(a for r, a in KNOWN.items() if r in far3)+pull3; own3 = .0016+.005+.001+.004+.0001 + 3.6/.99/val('R_REC_P7_PU'); add = own3+bus3+.050+link3
     ok(net3 and not odd3, 'every power board part on our 3.3 V has a known current', odd3 or sorted(far3 & set(KNOWN)))

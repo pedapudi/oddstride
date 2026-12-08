@@ -12,10 +12,13 @@ FSW = 1e10/TIMING_OHMS
 FSW_LO_RATIO = .95/1.0175
 FSW_HI_RATIO = 1.05/.9825
 RATED_A = 12.5
-# Gate drive: the LP2951 makes 8.29 V minimum at LM5146 VCC from the protected 12 V rail. Dropping it
-# (internal 7.3-7.7 V regulator from VIN) was evaluated on 2026-12-07 and rejected: at 240 kHz the gate
-# charge drawn from 58.8 V adds about 1 W inside the LM5146 and lifts the stage-2 thermistor about 4 K.
-GATE_BIAS_V = 8.29
+# Gate drive: LM5146 VCC comes from the protected 12 V rail through a B5819W (LM5146 Figure 8-2), 11.0 V at
+# least and 12.2 V at most (verify.py). The external bias keeps the gate charge off the 58.8 V input: the
+# internal 7.3-7.7 V regulator from VIN would add about 1 W inside the LM5146 at 240 kHz. The LP2951 that made
+# 8.3-9.6 V from the same rail was removed on 2026-12-07; the LM5146 takes 8-13 V directly. Switching times use
+# the lowest bias, driver dissipation the highest.
+GATE_BIAS_V = 11.0
+GATE_BIAS_MAX_V = 12.2
 GATE_SERIES_OHM = 0.    # R_BUCK_HG is a Basic 0 Ohm link, kept as a pad for tuning switch-node ringing
 
 # MTP2915-6R8MC (C881788): 6.8 uH +-20 % at zero bias, 2.0 mOhm maximum DCR, and one published saturation
@@ -87,8 +90,7 @@ def losses(load, vin, *, slow_miller=False, fsw=FSW, winding_c=100.):
         'R_BUCK_CS':rms_sq*(1-duty)*BUCK_SHUNT_OHM,
         # Core loss: a 0.65 W allowance at 11.46 A peak-to-peak ripple, scaled with ripple (estimate).
         'L_BUCK':rms_sq*dcr+.65*ripple/11.46,
-        'U_BUCK':vin*.0021 + GATE_BIAS_V*(gate_current+.0023),
-        'U_GATE_BIAS':(VOUT-GATE_BIAS_V)*(gate_current+.0023) + VOUT*.012,   # LP2951 dropout plus its ground-current allowance
+        'U_BUCK':vin*.0021 + GATE_BIAS_MAX_V*(gate_current+.0023),
         # Output disconnect: one BSC070N10NS5 driven 11 V or more above its source by the TPS48111 pump.
         'Q_OVP_FWD':load**2*FET['r10']*HOT_RDS,
     }

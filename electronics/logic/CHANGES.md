@@ -416,7 +416,6 @@ All chips share the two wires of the display and the power-board cable. Run at 1
 
 | Address | Chip | Board |
 |---|---|---|
-| 0x20 | TCA9534: P2 12 V EXT off request, P3 LTC4368 fault input | 2 |
 | 0x21 | TCA9534: P0 soft disarm, P1 brake, P2 armed, P3 fault, P4 computer power off, P5 battery mode | 1 |
 | 0x22 | TCA9534 recovery. P0–P3 reset limbs 1–4, P4 asserts common BOOT, P5 on the supervisor expansion port pin 7, P6 reads LOGIC_5V_PGOOD | logic |
 | 0x2E | MAX31790 fans | 2 |
@@ -424,7 +423,7 @@ All chips share the two wires of the display and the power-board cable. Run at 1
 | 0x40 | INA237 motor current and battery voltage (D99) | 1 |
 | 0x48 | TMP1075 | 1 |
 | 0x49 | TMP1075 `U_LOGIC_TEMP`, over this board's 5 V stage land (A0 at 3.3 V) | logic |
-| 0x4A | TMP1075 `U_BUCK_TEMP`, buck temperature (A1 at 3.3 V) | 2 |
+| 0x4A | TMP1075 `U_BUCK_TEMP`, buck temperature (A1 at 3.3 V); its ALERT is also the 12V EXT off request (THIGH = TLOW = -128 C), which replaced the 0x20 TCA9534 on 2026-12-07 | 2 |
 
 **Telemetry wires.** Board 2 has an I2C buffer, `U_I2C_BUF` (CA-IS3020S), between our plug and its chips 0x20, 0x61, 0x62 and 0x2E. Firmware needs no extra steps for it. When a board 1 or board 2 chip answers, our wires go down only to 0.63 to 0.76 V. The ESP32-S3 reads below 0.82 V as low at 3.29 V; it needs 3.04 V or more.
 

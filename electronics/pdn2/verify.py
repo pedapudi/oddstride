@@ -109,8 +109,8 @@ flag('TPS48111: INP is the overvoltage comparator output, pulled up from the pro
      op['3']==ref_pads['U_OV_CMP']['1']=='OVP_INP' and ref_pads['R_OVP_INP_PU']=={'1':'PROT_5V','2':'OVP_INP'}
      and ref_pads['R_OVP_SLEW']=={'1':op['15'],'2':'OVP_GATE'} and ref_pads['R_OVP_DAMP']=={'1':'OVP_GATE','2':'OVP_SLEW'}
      and ref_pads['C_OVP_SLEW']=={'1':'OVP_SLEW','2':G} and ref_pads['C_OVP_BST']=={'1':op['12'],'2':SUP12})
-flag('Overvoltage comparator: raw-rail divider on IN1-, the 0.1 % stop threshold on IN1+, channel 2 parked, on the protection 5 V',
-     ref_pads['U_OV_CMP']=={'1':'OVP_INP','2':'OVP_OV','3':'THERM_STOP_THRESHOLD','4':G,'5':G,'6':'THERM_STOP_THRESHOLD','7':'','8':'PROT_5V'}
+flag('Comparator: channel 1 raw-rail divider on IN1-, channel 2 battery divider on IN2+, the 0.1 % threshold on IN1+ and IN2-, on the protection 5 V',
+     ref_pads['U_OV_CMP']=={'1':'OVP_INP','2':'OVP_OV','3':'CMP_THRESHOLD','4':G,'5':'VBAT_UV_SENSE','6':'CMP_THRESHOLD','7':'BUCK_EN','8':'PROT_5V'}
      and ref_pads['R_OVP_OV_T']=={'1':'BUCK_RAW','2':'OVP_OV'} and ref_pads['R_OVP_OV_B']=={'1':'OVP_OV','2':G}
      and ref_pads['C_OV_CMP']=={'1':'PROT_5V','2':G})
 ck('TPS48111 bootstrap capacitor over Qg plus ten times the slew capacitor (x; datasheet eq. 4), at -40 % bias and tolerance',
@@ -120,27 +120,17 @@ buck_voltage = .8*(1+R('R_BUCK_FB_T')/R('R_BUCK_FB_B'))
 switch_hz = 1e10/(R('R_BUCK_RT')+R('R_BUCK_RT_2'))
 ck('D81: nominal 12 V raw setpoint (V)', buck_voltage, 11.99, 12.01)
 from buck_analysis import (TIMING_OHMS, FSW_LO_RATIO, FSW_HI_RATIO, L_TYP, L_TOL,
-                           L_SATURATION_A, L_SATURATION_HOT_A, HOT_FACTOR, GATE_BIAS_V, GATE_SERIES_OHM, BUCK_SHUNT_OHM, limited_peak)
+                           L_SATURATION_A, L_SATURATION_HOT_A, HOT_FACTOR, GATE_BIAS_V, GATE_BIAS_MAX_V, GATE_SERIES_OHM, BUCK_SHUNT_OHM, limited_peak)
 ck('Bay switching frequency stays above the controller minimum (kHz)',FSW_LO_RATIO*switch_hz/1e3,100)
 flag('Bay loss model uses the installed buck timing resistors',R('R_BUCK_RT')+R('R_BUCK_RT_2')==TIMING_OHMS and ref_pads['R_BUCK_RT']=={'1':'BUCK_RT','2':'BUCK_RT_LO'} and ref_pads['R_BUCK_RT_2']=={'1':'BUCK_RT_LO','2':G})
 flag('Inductor third pad has no net',ref_pads['L_BUCK']['3']=='')
-# LP2951C full-range reference and 0603 resistance including temperature.
-bias_error = .01+100e-6*100
-bias_regulation = .004
-bias_divider_ratio = R('R_GATE_BIAS_TOP')/R('R_GATE_BIAS_BOTTOM')
-bias_low = 1.185*(1+bias_divider_ratio*(1-bias_error)/(1+bias_error))*(1-bias_regulation)-.60
-bias_low -= 40e-9*R('R_GATE_BIAS_TOP')
-bias_high = 1.285*(1+bias_divider_ratio*(1+bias_error)/(1-bias_error))*(1+bias_regulation)
-bias_high += 40e-9*R('R_GATE_BIAS_TOP')
-ck('Bay LM5146 external VCC lower bound (V)',bias_low,GATE_BIAS_V)
 flag('Bay switching loss uses the fitted high-side gate resistance',R('R_BUCK_HG')==GATE_SERIES_OHM)
-ck('Bay LM5146 external VCC upper bound (V)',bias_high,None,13.)
-ck('Bay bias regulator preload at its minimum reference (mA)',
-   1e3*1.185/(R('R_GATE_BIAS_BOTTOM')*(1+bias_error)),1.)
+# External bias (2026-12-07): LM5146 VCC from the protected 12 V rail through D_GATE_BIAS (LM5146 Figure 8-2).
+# The LP2951 that made 8.3-9.6 V is gone; the bias bounds are checked below, once the rail's regulation and ripple
+# are known.
 flag('External bias only from the protected rail and cannot re-energize battery feed',
      ref_pads['D_BUCK_VIN']=={'1':'BUCK_VIN_BIAS','2':'VBAT_AUX'}
-     and ref_pads['D_GATE_BIAS']=={'1':'BUCK_VCC','2':'GATE_BIAS_OUT'}
-     and ref_pads['U_GATE_BIAS']['8']==SUP12 and ref_pads['U_GATE_BIAS']['1']=='GATE_BIAS_OUT')
+     and ref_pads['D_GATE_BIAS']=={'1':'BUCK_VCC','2':SUP12} and 'U_GATE_BIAS' not in P)
 flag('One MOSFET type: buck high side, low side and output disconnect are BSC070N10NS5',
      {P[r]['lcsc'] for r in ('Q_BUCK_HS','Q_BUCK_LS','Q_OVP_FWD')}=={'C534364'} and 'Q_OVP' not in P)
 from buck_loop import phase_margins
@@ -168,6 +158,10 @@ _pk = RATED_A+12*(1-12/80)/(2*switch_hz*_lf)
 for _v in (80., 96.8):
     ck(f'D81: {_v:g} V welded high-side switch: protected-rail peak below the logic TPS56C215 17 V recommended input (V; disconnect {DISCONNECT_S*1e6:.1f} us estimate)',
        fault_peak(_v, math.sqrt(_pk**2+2*C_RAW_MIN*(_v-12)*(ov_max-12)/_lf), ov_max, DISCONNECT_S), None, 17.)
+_vcc_fault = fault_peak(96.8, math.sqrt(_pk**2+2*C_RAW_MIN*(96.8-12)*(ov_max-12)/_lf), ov_max, DISCONNECT_S)-.10
+ck('D81: 96.8 V welded high-side switch: LM5146 VCC and BST-SW below the 14 V absolute maximum (V; protected-rail peak less 0.10 V diode, estimate)',
+   _vcc_fault,None,14.)
+openitem(f'D81: LM5146 VCC reaches about {_vcc_fault:.2f} V in the 96.8 V welded-switch fault, an estimate (disconnect time and diode drop not measured) against the 14 V absolute maximum; measure the protected-rail overshoot on the first board')
 openitem('D81: the 96.8 V core-clamp figure leaves 3 % under the 100 V ratings of the LM5146, both buck MOSFETs, the disconnect MOSFET, the TPS48111 VS pin and the raw clamp diode; the motor-core SPICE model gives 82.3 V at plug-in (21 %). Measure the auxiliary-feed peak on the core')
 for temperature,states in phase_margins(R,C).items():
     condition = f'{temperature} C' if isinstance(temperature,int) else temperature
@@ -219,10 +213,15 @@ pp_max = 12*(1-12/58.8)/(L_TYP*(1-L_TOL)*.9*switch_hz*FSW_LO_RATIO)
 # Credit only the two polymers. Use 150% of their initial 100 kHz ESR.
 raw_ripple_peak = pp_max/2*(.045/2 + 1/(8*FSW_LO_RATIO*switch_hz*2*220e-6*.8))
 ck('D84: buck feedback and raw rail ripple below OV trip (V)',reg_max+raw_ripple_peak,None,ov_min)
-# Full rated load through the hot disconnect MOSFET (7.0 mOhm x 1.7).
-# LP2951C line regulation is specified from nominal output plus 1 V.
-bias_input_min = reg_min - raw_ripple_peak - IBR*.0119
-ck('LP2951 minimum input-to-output headroom at rated load (V)',bias_input_min-bias_high,1.)
+# LM5146 VCC = protected rail less the B5819W drop. Protected rail: regulation and ripple less full rated load
+# through the hot disconnect MOSFET (7.0 mOhm x 1.7). B5819W drop at the few-mA to 20 mA VCC current: 0.45 V at
+# -40 C, 0.10 V hot and lightly loaded (estimates from the 1 A curves; no low-current maximum is published).
+# LM5146 8.3.3: external bias 8-13 V recommended (14 V absolute maximum on VCC and BST-SW).
+bias_low = reg_min - raw_ripple_peak - IBR*.0119 - .45
+bias_high = reg_max + raw_ripple_peak - .10
+ck('Bay LM5146 external VCC lower bound (V)',bias_low,max(8.,GATE_BIAS_V))
+ck('Bay LM5146 external VCC upper bound (V)',bias_high,None,13.)
+flag('Bay gate-drive loss uses the highest bias',GATE_BIAS_MAX_V>=bias_high)
 ck('D81: maximum OV threshold (V)',ov_max,None,13.40)
 
 # TPS25982 (TPS259827O) limit: 1460/R + 0.11 A (datasheet table 6.5 rows). Tolerance at 220 Ohm interpolated in 1/R
@@ -262,37 +261,55 @@ openitem('12V EXT: a load plugged onto the live outlet can reach the TPS25982 fa
 openitem('12V EXT: XT30PW-F and XT30PW-M pin order (which pin is plus) is taken from the KiCad mated pair; confirm on the first parts')
 _um=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_UMBILICAL_PDN'); IST=ILOG+1.64     # logic board maximum plus half of one 3.25 A USB-C port on an accessory such as the usbpd board, shared by two good ground wires (estimate, agreed with the logic board)
 openitem(f'F05: 12 V plug (XT30PW-F, 15 A drawing) ground with a broken charging-cable ground: {15/(ILOG+3.3):.2f}x for one, {15/(ILOG+6.6):.2f}x for two (logic board {ILOG:.2f} A plus 3.3 and 6.6 A)')
-# Standard-mode I2C, split by the translator. The pull-ups are on the two adjacent boards.
+# Standard-mode I2C, 3.3 V telemetry side and 5 V link side joined by two BSS138 (2026-12-07, replaces the TCA9517):
+# gate on +3V3_TELEM, source on the 3.3 V side, drain on the 5 V side. The pull-ups are on the two adjacent boards.
 bus=lambda net: {q for q,d in ref_pads.items() if net in d.values()}
-flag('D81: translator pinout, two supplies and common ground',
-     ref_pads['U_LINK_I2C']=={'1':'+3V3_TELEM','2':'PDN_I2C_SCL','3':'PDN_I2C_SDA','4':G,
-                             '5':'+5V_LINK','6':'PDN_PRI_I2C_SDA','7':'PDN_PRI_I2C_SCL','8':'+5V_LINK'})
+flag('D81: TCA9517 and its bypass capacitors gone', not {'U_LINK_I2C','C_LINK_5V','C_LINK_3V3'} & P.keys())
 for signal in ('SDA','SCL'):
-    flag(f'D81: {signal} local bus reaches the supervisor, expander and board temperature sensor',
-         bus(f'PDN_I2C_{signal}')=={'U_LINK_I2C','J_PDN_TELEM_QWIIC','U_USB_IOX','U_BUCK_TEMP'})
-    flag(f'D81: {signal} link-side bus reaches only the translator and link on pdn2',
-         bus(f'PDN_PRI_I2C_{signal}')=={'U_LINK_I2C','J_LINK_SIG'})
+    q=f'Q_I2C_{signal}'
+    flag(f'D81: {signal} level shifter: BSS138 gate on +3V3_TELEM, source on the telemetry side, drain on the link side',
+         ref_pads.get(q)=={'1':'+3V3_TELEM','2':f'PDN_I2C_{signal}','3':f'PDN_PRI_I2C_{signal}'} and P[q]['lcsc']=='C7420339')
+    flag(f'D81: {signal} local bus reaches the supervisor, board temperature sensor and the shifter',
+         bus(f'PDN_I2C_{signal}')=={q,'J_PDN_TELEM_QWIIC','U_BUCK_TEMP'})
+    flag(f'D81: {signal} link-side bus reaches only the shifter and link on pdn2',
+         bus(f'PDN_PRI_I2C_{signal}')=={q,'J_LINK_SIG'})
 def remote_resistor(which, ref):
     with open(f'{HERE}/../{which}/parts.csv') as stream:
         value = next(row['value'] for row in csv.DictReader(stream) if row['ref']==ref)
     return float(re.match(r'([\d.]+)k',value)[1])*1e3
+# A low on either side is a low on both (through the channel or the body diode), so the device pulling low sinks
+# every pull-up: the logic board 2.2k and the display module's own pull-ups (4.7k, typical of the hand-fitted
+# module, not in our BOM) to 3.3 V, and the core 4.7k to +5V_LINK. Pull-up rails at their highest (3.6 and 5.35 V).
+# The 3 mA point of the I2C specification is where devices guarantee 0.4 V; the purpose is a low level well under
+# VIL. Open-drain outputs are resistive near VOL, so VOL is estimated as 0.4 V scaled by the sink current and held
+# against VIL (0.3 x 3.3 V) less the 0.1 x VDD noise margin. Fast-mode devices (TMP1075, INA238, XIAO) are also
+# specified at 6 mA and 0.6 V, which this estimate stays inside.
+R_SUP=remote_resistor('logic','R_SUP_I2C_SDA_PU'); R_DISP=4.7e3; R_CORE=remote_resistor('pdn','R_PDN_PRI_SDA_PU')
+I_JOIN=(3.6-.4)/(R_SUP*.99)+(3.6-.4)/(R_DISP*.95)+(5.35-.4)/(R_CORE*.99)
+print(f'   joined-bus sink current at 0.4 V {1e3*I_JOIN:.2f} mA ({100*(I_JOIN/3e-3-1):+.0f} % on the 3 mA specification point)')
+ck('D81: joined-bus low level, estimate (V; VIL 0.99 V less 0.33 V noise margin)',.4*I_JOIN/3e-3,None,.3*3.3-.1*3.3)
+ck('D81: joined-bus sink current within the fast-mode 6 mA point (mA)',1e3*I_JOIN,None,6)
 for board, prefix, cap_pf, volts in [('logic','R_SUP_I2C_',250,3.6),('pdn','R_PDN_PRI_',225,5.35)]:
     for signal in ('SDA','SCL'):
         resistance=remote_resistor(board,f'{prefix}{signal}_PU')
-        ck(f'D81: {board} {signal} 30–70% rise at 100 kHz (ns)',.8473*resistance*1.01*cap_pf/1000,None,1000)
-        ck(f'D81: {board} {signal} pull-up current at 0.4 V (mA)',(volts-.4)/(resistance*.99)*1e3,None,3)
-openitem('D81: scope both I2C segments at 100 kHz and confirm motor-side low during ACK contention')
+        ck(f'D81: {board} {signal} 30–70% rise at 100 kHz, own segment (ns)',.8473*resistance*1.01*cap_pf/1000,None,1000)
+# The 3.3 V side rises through the 30-70 % band with the FET still on (it turns off near 3.3 V less its threshold), so
+# it charges both segments with both sets of pull-ups.
+ck('D81: telemetry side 30-70% rise with both segments joined (ns)',
+   .8473*1.01/(1/R_SUP+1/R_DISP+1/R_CORE)*(250+225)/1000,None,1000)
+openitem('D81: scope both I2C segments at 100 kHz through the BSS138 shifter; the joined-bus low level is an estimate')
 VTHLO,VTHHI=.65,1.70  # BSS138 C7420339 sheet: 0.8 to 1.6 V at 25 C; 0.15 V less hot and 0.1 V more cold are our allowances
-iox=ref_pads['U_USB_IOX']
-flag('expander 0x20 on logic ground and the telemetry I2C: P2 is the 12V EXT off request (D85 soft-off after the shutdown acknowledgement); P3 (the LTC4368 fault) and other ports unused',
-     iox['8']==LG and iox['16']=='+3V3_TELEM' and (iox['14'],iox['15'])==('PDN_I2C_SCL','PDN_I2C_SDA') and all(iox[x]==LG for x in '123')
-     and iox['6']=='USB_SEQUENCE_OFF' and not any(iox[x] for x in ('4','5','7','9','10','11','12')))
+ck('D81: BSS138 conducts with the 3.3 V side low (gate-source V over the highest threshold, x)',3.3*.95/VTHHI,1.5)
+flag('D85: the 12V EXT soft-off expander and its switch are gone (the TMP1075 ALERT makes the request)',
+     not {'U_USB_IOX','C_USB_IOX','Q_USB_SEQUENCE_OFF','R_USB_SEQUENCE_PD'} & P.keys())
 # Board temperature for fan control (owner, 2026-12-05). TMP1075 (SLVSE91): address 1001 A2 A1 A0 on pins 5, 6, 7; 1.62-5.5 V; ALERT open drain.
 # Since 2026-12-07 ALERT is also the first thermal stage: in its power-up comparator mode (THIGH 80 C, TLOW 75 C,
 # active low, one fault) it pulls the 12V EXT eFuse enable low. The non-N TMP1075 ALERT pin is rated 6.5 V
-# independent of its supply, so an unpowered sensor leaves the enable alone (the stage-2 cutoff still acts).
+# independent of its supply, so an unpowered sensor leaves the enable alone.
+# Since 2026-12-07 it is also the D85 soft-off: the supervisor writes THIGH = TLOW = -128 C (SBOS854 comparator mode:
+# ALERT stays active until the temperature falls below TLOW), and writes the limits back to release the outlet.
 _tp=ref_pads['U_BUCK_TEMP']; _ta=0x48+4*(_tp['5']=='+3V3_TELEM')+2*(_tp['6']=='+3V3_TELEM')+(_tp['7']=='+3V3_TELEM')
-SUPERVISOR_BUS={0x20:'U_USB_IOX',0x21:'pdn expander',0x22:'logic recovery expander',0x3C:'logic display',0x40:'pdn INA237',0x48:'pdn U_PDN_TEMP'}
+SUPERVISOR_BUS={0x21:'pdn expander',0x22:'logic recovery expander',0x3C:'logic display',0x40:'pdn INA237',0x48:'pdn U_PDN_TEMP'}
 flag('board temperature sensor: TMP1075 on the telemetry I2C and 3.3 V, address pins strapped to rails, ALERT on the 12V EXT enable, 100 nF at its supply',
      P['U_BUCK_TEMP']['mpn']=='TMP1075DGKR' and (_tp['1'],_tp['2'])==('PDN_I2C_SDA','PDN_I2C_SCL') and _tp['4']==LG and _tp['8']=='+3V3_TELEM'
      and all(_tp[x] in (LG,'+3V3_TELEM') for x in '567') and _tp['3']=='USBC_EN'==ref_pads['U_USBC_EFUSE']['6'] and ref_pads['C_BUCK_TEMP']=={'1':'+3V3_TELEM','2':LG})
@@ -330,17 +347,16 @@ flag('the arm loop is only joined at the link power plug (one wire on this board
 flag('D81: AUX_EN controls both high-side stages',
      ref_pads['R_BUCK_EN']=={'1':'AUX_EN','2':'BUCK_EN'}
      and ref_pads['R_BUCK_EN_PD']=={'1':'BUCK_EN','2':G}
-     and ref_pads['U_BUCK']['1']==ref_pads['U_OVP']['1']=='BUCK_EN'
-     and ref_pads['Q_OTP']=={'1':'OTP_OFF','2':G,'3':'BUCK_EN'})
+     and ref_pads['U_BUCK']['1']==ref_pads['U_OVP']['1']=='BUCK_EN')
 ck('D81: minimum LM5146 enable with 8 V and 114 kΩ motor-core source (V)',
    8*R('R_BUCK_EN_PD')*.99/(114e3+R('R_BUCK_EN')*1.01+R('R_BUCK_EN_PD')*.99), 1.236)
 # The TPS48111 EN/UVLO shares BUCK_EN: 1.20 V maximum rising threshold, under the LM5146's 1.236 V check above.
 from power_sequence import soft_start, undervoltage
 voltage_uvlo = undervoltage(R)
-flag('D85: the spare comparator senses the battery and inhibits the buck',
-     ref_pads['U_OTP']['5']=='VBAT_UV_SENSE'
-     and ref_pads['U_OTP']['6']=='THERM_STOP_THRESHOLD'
-     and ref_pads['U_OTP']['7']=='BUCK_EN'
+flag('D85: comparator channel 2 senses the battery and inhibits the buck',
+     ref_pads['U_OV_CMP']['5']=='VBAT_UV_SENSE'
+     and ref_pads['U_OV_CMP']['6']=='CMP_THRESHOLD'
+     and ref_pads['U_OV_CMP']['7']=='BUCK_EN'
      and ref_pads['R_VBAT_UV_T']=={'1':'VBAT_AUX','2':'VBAT_UV_SENSE'}
      and ref_pads['R_VBAT_UV_B']=={'1':'VBAT_UV_SENSE','2':G}
      and ref_pads['R_VBAT_UV_H']=={'1':'BUCK_EN','2':'VBAT_UV_SENSE'})
@@ -411,11 +427,9 @@ ck('D85: logic outlet at its peak plus both outlets charging, after the main ram
    LOGIC_OUT+sum(stages[s]['inrush_a'] for s in ('logic','12V EXT')),None,IBR)
 openitem('D85: a Jetson that starts drawing before its 12V EXT ramp ends adds its boot current to the 1 A charging current; at the worst-case running load that would reach the buck limit for a few ms. Scope a cold start with the Jetson fitted')
 print(f'   gate fast-off charge estimate {1e6*cutoff:.2f} µs at the specified gate-charge test point')
-flag('D85: expander P2 can disable 12V EXT without dropping the buck or the logic outlet',
-     ref_pads['U_USB_IOX']['6']=='USB_SEQUENCE_OFF'
-     and ref_pads['Q_USB_SEQUENCE_OFF']=={'1':'USB_SEQUENCE_OFF','2':G,'3':'USBC_EN'}
-     and ref_pads['R_USB_SEQUENCE_PD']=={'1':'USB_SEQUENCE_OFF','2':G}
-     and ref_pads['U_USBC_EFUSE']['6']=='USBC_EN')
+flag('D85: the TMP1075 ALERT can disable 12V EXT without dropping the buck or the logic outlet',
+     ref_pads['U_BUCK_TEMP']['3']=='USBC_EN'==ref_pads['U_USBC_EFUSE']['6']
+     and {q for q,d in ref_pads.items() if 'USBC_EN' in d.values()}=={'U_BUCK_TEMP','U_USBC_EFUSE','R_USBC_EN_T','R_USBC_EN_B','C_USBC_EN'})
 openitem('D85: scope the loaded ramps, pass MOSFET turn-off and branch release. Measure the connected fan and Orin capacitance and confirm the gate capacitor bias allowance')
 openitem('D85: confirm early heartbeat stop and the upstream hold of AUX_EN, VBAT_AUX and +5V_LINK through supervisor release or the motor-core timeout')
 openitem('D81: short the high-side switch on a current-limited fixture to measure peak protected voltage and disconnect timing')
@@ -434,8 +448,7 @@ def ncur(net):
     return float(s[0]['current_a'])
 NEED={'+12V_SUP':IBR,G:IBR,'+12V_LOGIC':IHI,'+12V_EXT':UL[3]}
 for n_,a_ in NEED.items(): ck(f'F06: declared current of {n_} against its load (A)',ncur(n_),a_*.999)
-from protection import parallel, thresholds
-print('-- D84: hardware temperature cutoff (stage 2) and the TMP1075 first stage')
+print('-- D84: the TMP1075 thermal stage')
 flag('D84: the total-current monitor, its filter and threshold parts are gone; the logic eFuse IMON pin stays open',
      not {'U_OUT_SENSE','R_IMON_S','C_IMON','R_TOTAL_REF','R_TOTAL_GND','R_TOTAL_HYS','R_TOTAL_PU'} & P.keys() and not u['9'])
 # 2026-12-07: the battery-voltage brake shed (it cut 12V EXT at 42.94-46.63 V rising, ordinary 14S operation, against
@@ -444,27 +457,22 @@ flag('D84: the total-current monitor, its filter and threshold parts are gone; t
 flag('D84: brake shed and comparator thermal shed are gone',
      not {'U_BRAKE_SHED','R_BRAKE_T','R_BRAKE_B','R_BRAKE_B_HI','R_BRAKE_RT','R_BRAKE_RB','R_BRAKE_H','C_BRAKE',
           'U_USB_CUT','R_SHED_REF','R_SHED_GND','R_SHED_HYS','R_SHED_PU','D_USB_SHED'} & P.keys())
-flag('D84: the thermostat stays powered when the buck is off and drops both enable pins',
-     ref_pads['RT_BUCK']=={'1':'CUT_REF','2':'THERM_SENSE'}
-     and ref_pads['R_PROT_FEED']=={'1':'+5V_LINK','2':'PROT_5V'}
-     and ref_pads['R_CUT_REF']=={'1':'PROT_5V','2':'CUT_REF'}
-     and ref_pads['U_OTP']['8']=='PROT_5V' and ref_pads['U_OTP']['1']=='OTP_OFF'
-     and ref_pads['U_OVP']['1']==ref_pads['U_BUCK']['1']==ref_pads['Q_OTP']['3']=='BUCK_EN')
-flag('D84: whole-output thermostat uses the precision divider (0.1 %: with 1 % parts the trip window widens from 9.8 to 12.5 K, more than the room between full-load operation and the MOSFET limit)',
-     all(P[r]['mpn'].startswith('RT0603BRD07') for r in ('R_STOP_REF','R_STOP_GND')))   # Yageo RT 0.1 % 25 ppm/K (2026-12-07: 6.9k over 28k, the 28k shared with R_BUCK_FB_T)
-trip = thresholds(R,stop_divider_tolerance=.001+25e-6*75+.002)
-print(f"   stage-2 cutoff {trip['all_hot'][0]:.1f} .. {trip['all_hot'][1]:.1f} C, releases {trip['all_cool'][0]:.1f} .. {trip['all_cool'][1]:.1f} C")
+# 2026-12-07: the thermistor second stage (RT_BUCK, U_OTP channel 1, Q_OTP and four resistors, 90.2-99.3 C on
+# BUCK_EN) left the board. The TMP1075 stage sheds 12V EXT, the load that makes the full-load case; the supervisor
+# reads the sensor and can release AUX_EN; the LM5146 and eFuses have their own thermal shutdown. Its window sat
+# 2.1 K over the modeled full-load reading, a nuisance-trip risk. pdn2/superseded/before-circuit-cuts/verify.py
+# keeps its checks.
+flag('D84: thermistor second stage gone',
+     not {'RT_BUCK','R_THERM_GND','R_STOP_IN','R_STOP_HYS','R_STOP_PU','Q_OTP','U_OTP','C_OTP'} & P.keys())
+flag('D84: comparator threshold uses the precision divider (0.1 %), which sets the OV trip and the battery UVLO',
+     all(P[r]['mpn'].startswith('RT0603BRD07') for r in ('R_STOP_REF','R_STOP_GND')))
 # Mounted thermal model (scratch item-7/item-4 plate model, option F losses, on the re-placed 100 x 64 mm 6-layer board,
 # 2026-12-07; about +-15 % on rises): at 58.8 V, 12.5 A and the D92 50.3 C bay ceiling the thermistor reads 88.1 C, the
 # TMP1075 82.4 C and the high-side junction 112.9 C. The thermistor reads 100.2 C when the junction reaches 125 C with the
 # same offset (hotter bay). The compact board runs near-isothermal (about 80 C away from the plate contacts).
-RT_FULL_LOAD_CEILING, TMP_FULL_LOAD_CEILING, RT_AT_JUNCTION_LIMIT = 88.1, 82.4, 100.2
-ck('D84: lowest stage-2 trip above the modeled full-load thermistor temperature at the bay ceiling (K; model estimate)',trip['all_hot'][0]-RT_FULL_LOAD_CEILING,0)
-ck('D84: highest stage-2 trip against the thermistor reading at the 125 C junction limit (K; model estimate, margin thin)',RT_AT_JUNCTION_LIMIT-trip['all_hot'][1],0)
+TMP_FULL_LOAD_CEILING = 82.4
 ck('D84: TMP1075 power-up limit (80 C, +-1 C) above the modeled full-load sensor temperature at the bay ceiling (K; model estimate)',80-1-TMP_FULL_LOAD_CEILING,0)
-ck('D84: whole-output minimum thermal hysteresis (°C)',trip['all_hysteresis_c'],0)
-openitem('D84: thermal stages sit 3-5 K from full-load operation at 58.8 V and the 50.3 C bay ceiling, inside the model uncertainty: measure thermistor, TMP1075 and high-side temperatures at 58.8 V and 12.5 A, then set the TMP1075 THIGH/TLOW from firmware (power-up 80/75 C) and confirm the stage-2 divider')
-openitem('D84: measure substrate-to-thermistor tracking on the clamped board and the thermal cutoff timing')
+openitem('D84: thermal stages sit 3-5 K from full-load operation at 58.8 V and the 50.3 C bay ceiling, inside the model uncertainty: measure TMP1075 and high-side temperatures at 58.8 V and 12.5 A, then set the TMP1075 THIGH/TLOW from firmware (power-up 80/75 C)')
 
 flag('D81: raw capacitors return to the common plane',
      all(ref_pads[f'C_RAW_{k}']=={'1':'BUCK_RAW','2':G} for k in range(1,4)))

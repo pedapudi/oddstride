@@ -1,0 +1,12 @@
+class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,impedance_ohm,notes
+AUX,VBAT_AUX,20,1.75,0.4,0.4,0.8,pour,,,Five link contacts behind F_AUX. Main pour maintains 0.6 mm clearance on outer layers.
+SUP12,+12V_SUP,20,0.24,0.2,0.4,0.8,pour,,,Protected 12 V after the series disconnect. Route in parallel copper where required.
+OUT12,+12V_LOGIC,10.9,0.24,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; logic outlet at its limiter top (10.81 A); needs about 2.6 mm of 2 oz outer copper for 20 K
+EXT12,+12V_EXT,7.75,0.3,0.2,0.4,0.8,pour,,,track_mm is the narrowest pad to reach; 12V EXT outlet at its 7.72 A limit top (TPS25982); needs about 1.8 mm of 2 oz outer copper for 20 K
+V5,+5V_LINK,1,0.6,0.2,0.3,0.6,track,,,track_mm is the narrowest pad to reach; use 0.8 mm where there is room
+SIG,*,0.2,0.2,0.2,0.3,0.6,track,,,everything else
+GNDMAIN,GND,20,0.2,0.2,0.4,0.8,plane,,,Continuous return planes and local power-loop copper
+BUCKPWR,BUCK_SW BUCK_RAW BUCK_LS_SOURCE,20,0.2,0.2,0.4,0.8,pour,,,Route each power connection on wide copper with short Kelvin branches
+GATEBIAS,GATE_BIAS_FB GATE_BIAS_OUT,0.05,0.2,0.2,0.3,0.6,track,,,Protected external LM5146 gate supply.
+Input damping,BUCK_DAMP_LOW BUCK_DAMP_A,3.5,0.35,0.2,0.4,0.8,track,,,Rate each branch for the polymer ripple limit.
+Kelvin pickups,BUCK_ILIM_K BUCK_PGND_K,0.1,0.18,0.17,0.3,0.6,track,,,Sense from the inner corners of the buck shunt.
