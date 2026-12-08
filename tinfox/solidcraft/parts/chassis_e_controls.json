@@ -1,0 +1,259 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "EStopHead",
+   "EStopBody",
+   "PowerButton"
+  ],
+  "material": "Purchased",
+  "process": "E-stop: Schneider Electric XB5AS8442 (Harmony XB5, 22 mm, red mushroom 40, turn to release, 1 NC); power: 16 mm momentary vandal-resistant push button, flat stainless head, 1 NO, solder lugs (generic)",
+  "setups": "both through the deck tongue (3.175 6061, holes in the laser program), heads up through round openings in the lid roof so the lid lifts past them; leads to the core's J_ESTOP (GH3) and J_MASTER_PWR (GH2)"
+ },
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "EStopBezel",
+    "base": [
+     "-20.0 mm",
+     "0 mm",
+     "70.925 mm"
+    ],
+    "axis": "Z",
+    "diameter": "30 mm",
+    "height": "11 mm",
+    "operation": "new",
+    "body_name": "EStopBody"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "EStopStem",
+    "base": [
+     "-20.0 mm",
+     "0 mm",
+     "81.825 mm"
+    ],
+    "axis": "Z",
+    "diameter": "24 mm",
+    "height": "2 mm",
+    "operation": "join",
+    "targets": [
+     "EStopBody"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(1.000 mm) - (-41.000 mm)",
+    "width": "(16.000 mm) - (-16.000 mm)",
+    "height": "(67.750 mm) - (21.750 mm)",
+    "corner": [
+     "-41.000 mm",
+     "-16.000 mm",
+     "21.750 mm"
+    ],
+    "operation": "join",
+    "name": "EStopBack",
+    "targets": [
+     "EStopBody"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "EStopBush",
+    "base": [
+     "-20.0 mm",
+     "0 mm",
+     "67.55 mm"
+    ],
+    "axis": "Z",
+    "diameter": "22 mm",
+    "height": "3.574999999999997 mm",
+    "operation": "join",
+    "targets": [
+     "EStopBody"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "EStopCollar",
+    "base": [
+     "-20.0 mm",
+     "0 mm",
+     "63.75 mm"
+    ],
+    "axis": "Z",
+    "diameter": "30 mm",
+    "height": "4.0 mm",
+    "operation": "join",
+    "targets": [
+     "EStopBody"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "EStopHead",
+    "base": [
+     "-20.0 mm",
+     "0 mm",
+     "83.725 mm"
+    ],
+    "axis": "Z",
+    "diameter": "40 mm",
+    "height": "16 mm",
+    "operation": "new",
+    "body_name": "EStopHead"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "EStopHead",
+    "faces": [
+     [
+      -20.0,
+      0,
+      99.725
+     ]
+    ],
+    "radius": "6 mm",
+    "name": "HeadDome"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PwrBezel",
+    "base": [
+     "16.0 mm",
+     "0 mm",
+     "70.925 mm"
+    ],
+    "axis": "Z",
+    "diameter": "19 mm",
+    "height": "2 mm",
+    "operation": "new",
+    "body_name": "PowerButton"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PwrBody",
+    "base": [
+     "16.0 mm",
+     "0 mm",
+     "41.75 mm"
+    ],
+    "axis": "Z",
+    "diameter": "16 mm",
+    "height": "26 mm",
+    "operation": "join",
+    "targets": [
+     "PowerButton"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PwrBush",
+    "base": [
+     "16.0 mm",
+     "0 mm",
+     "67.55 mm"
+    ],
+    "axis": "Z",
+    "diameter": "16 mm",
+    "height": "3.574999999999997 mm",
+    "operation": "join",
+    "targets": [
+     "PowerButton"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PwrNut",
+    "base": [
+     "16.0 mm",
+     "0 mm",
+     "64.75 mm"
+    ],
+    "axis": "Z",
+    "diameter": "20 mm",
+    "height": "3 mm",
+    "operation": "join",
+    "targets": [
+     "PowerButton"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "EStopHead"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "EStopHead"
+    ],
+    "color": "#b3261e"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "EStopBody"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "EStopBody"
+    ],
+    "color": "#2b2d2f"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "PowerButton"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PowerButton"
+    ],
+    "color": "#b8bcc0"
+   }
+  }
+ ]
+}

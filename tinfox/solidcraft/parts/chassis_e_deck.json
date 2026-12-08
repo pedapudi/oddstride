@@ -245,7 +245,7 @@
    "params": {
     "name": "SpineHole0",
     "base": [
-     "-39 mm",
+     "e_spine_x0 + 4 mm",
      "-12 mm",
      "e_spine_z0 + e_spine_t - 1 mm"
     ],
@@ -260,7 +260,7 @@
    "params": {
     "name": "SpineHole1",
     "base": [
-     "-39 mm",
+     "e_spine_x0 + 4 mm",
      "12 mm",
      "e_spine_z0 + e_spine_t - 1 mm"
     ],
@@ -275,7 +275,7 @@
    "params": {
     "name": "SpineHole2",
     "base": [
-     "-30 mm",
+     "e_spine_x0 + 14 mm",
      "-12 mm",
      "e_spine_z0 + e_spine_t - 1 mm"
     ],
@@ -290,7 +290,7 @@
    "params": {
     "name": "SpineHole3",
     "base": [
-     "-30 mm",
+     "e_spine_x0 + 14 mm",
      "12 mm",
      "e_spine_z0 + e_spine_t - 1 mm"
     ],
@@ -305,7 +305,7 @@
    "params": {
     "name": "TongueDowel0",
     "base": [
-     "-34.5 mm",
+     "e_spine_x0 + 6.5 mm",
      "6 mm",
      "e_spine_z0 + e_spine_t - 1 mm"
     ],
@@ -320,12 +320,57 @@
    "params": {
     "name": "TongueDowel1",
     "base": [
-     "-34.5 mm",
+     "e_spine_x0 + 11.5 mm",
      "-6 mm",
      "e_spine_z0 + e_spine_t - 1 mm"
     ],
     "axis": "Z",
     "diameter": "4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "LidPass",
+    "base": [
+     "e_spine_x0 + 9 mm",
+     "0 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "3.4 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "EStopHole",
+    "base": [
+     "e_estop_x",
+     "0 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "22.3 mm",
+    "height": "e_sheet + 2 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PowerHole",
+    "base": [
+     "e_pwr_x",
+     "0 mm",
+     "e_spine_z0 + e_spine_t - 1 mm"
+    ],
+    "axis": "Z",
+    "diameter": "16.2 mm",
     "height": "e_sheet + 2 mm",
     "operation": "cut"
    }
@@ -361,73 +406,48 @@
    }
   },
   {
-   "command": "sketch.create",
+   "command": "solid.cylinder",
    "params": {
-    "plane": "XY",
-    "offset": "e_deck_z0 - 1 mm",
-    "name": "LeadNotch0"
-   }
-  },
-  {
-   "command": "sketch.rectangle.rounded",
-   "params": {
-    "p0": [
-     "-76.0 mm",
-     "54.5 mm"
+    "name": "DeckPassBatterym0",
+    "base": [
+     "-60.35 mm",
+     "42.95 mm",
+     "48.25 mm"
     ],
-    "p1": [
-     "-60.0 mm",
-     "65.8 mm"
+    "axis": "Z",
+    "diameter": "8.50 mm",
+    "height": "5.17 mm",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "DeckPassBatteryp0",
+    "base": [
+     "-109.98 mm",
+     "-49.99 mm",
+     "48.25 mm"
     ],
-    "radius": "e_R2"
+    "axis": "Z",
+    "diameter": "8.50 mm",
+    "height": "5.17 mm",
+    "operation": "cut"
    }
   },
   {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.extrude",
+   "command": "solid.cylinder",
    "params": {
-    "sketch": "LeadNotch0",
-    "distance": "e_sheet + 2 mm",
-    "operation": "cut",
-    "name": "LeadNotch0Cut"
-   }
-  },
-  {
-   "command": "sketch.create",
-   "params": {
-    "plane": "XY",
-    "offset": "e_deck_z0 - 1 mm",
-    "name": "LeadNotch1"
-   }
-  },
-  {
-   "command": "sketch.rectangle.rounded",
-   "params": {
-    "p0": [
-     "-114.0 mm",
-     "-65.8 mm"
+    "name": "DeckPassPackMidGh40",
+    "base": [
+     "-103.00 mm",
+     "-57.50 mm",
+     "48.25 mm"
     ],
-    "p1": [
-     "-98.0 mm",
-     "-57.0 mm"
-    ],
-    "radius": "e_R2"
-   }
-  },
-  {
-   "command": "sketch.finish",
-   "params": {}
-  },
-  {
-   "command": "solid.extrude",
-   "params": {
-    "sketch": "LeadNotch1",
-    "distance": "e_sheet + 2 mm",
-    "operation": "cut",
-    "name": "LeadNotch1Cut"
+    "axis": "Z",
+    "diameter": "4.60 mm",
+    "height": "5.17 mm",
+    "operation": "cut"
    }
   },
   {
@@ -450,7 +470,7 @@
    "params": {
     "name": "DockTap1",
     "base": [
-     "-75 mm",
+     "-125 mm",
      "0 mm",
      "e_deck_z0 - 1 mm"
     ],

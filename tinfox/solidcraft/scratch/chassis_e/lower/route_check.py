@@ -1,16 +1,14 @@
 #!/home/sunil/git/oddstride/tinfox/.venv/bin/python
 """Core cable routes in the closed body (belly and nose on): does each thick cable fit along its path?
 
-Each cable is a centre line through corner points, every corner rounded at the bend radius given for it (stated
-against 5 x the outer diameter, D41's working assumption). Spheres of the cable's radius every 1 mm along the line are
-tested against every body of the assembly (fastcheck cache of build/asm_lite_E_e) and against the core's underside:
-the board and plate as one slab (x +-65, y +-58, z -25.33..-16.13) and every footprint courtyard from core_map.json
-as a block hanging to its part height (heights by part type below; small SMD parts 3 mm). The first and last few
-mm (the cable's own lug or plug) skip the item it is fixed to.
-
-Not modelled, so the routes end at them: the pack adapters (leads end at the pack's underside, where the adapter sits),
-the breakouts' input posts (the leads end at the breakout's face) and PDN2's link plug (the link ends over PDN2's
-top edge). Writes checks/fastcheck-core-routes-asm_lite_E_e.json.
+The routes are in routes.py (the same centre lines fit.py models as pipes): every corner rounded at 2 x the cable's
+outer diameter (D41), straight runs kept past each lug's or plug's heat-shrink. Spheres of the cable's radius every
+1 mm along the line are tested against every body of the assembly (fastcheck cache of build/asm_lite_E_e; the cable
+pipes themselves left out) and against the core's underside: the board and plate as one slab (x +-65, y +-58,
+z -25.33..-16.13) and every footprint courtyard from core_map.json as a block hanging to its part height (heights by
+part type below; small SMD parts 3 mm). Along each end's straight run the item it is fixed to (lug post, plug, pack,
+board) is skipped. Each cable is also checked against the other cables (centre-line distance less the two radii).
+Writes checks/fastcheck-core-routes-asm_lite_E_e.json with each cable's length, bend radii and smallest clearance.
 """
 import json, math, sys, pathlib
 import numpy as np, fcl
@@ -34,80 +32,11 @@ def lug_block(x, y):
     return (x - 6, x + 6, y - 6, y + 6, ZP - 22.2, ZP - 14.0)
 
 
-# ---------------------------------------------------------------- the routes
-# (name, outer diameter, bend radius, start item, end item, corner points); corners are rounded at the bend radius
-R8, R10, R12, R16 = 6.5, 5.3, 3.8, 6.0       # 8 AWG, 10 AWG, 12 AWG silicone; link: 2 x 16 AWG + GH5 lead bundle
-ROUTES = [
-    # battery -: lug pointing toward (90.8, 59), under the KF950, out past the board's front-left corner into the free
-    # corner beside the front breakout (x 65..117, y 40..64), up, then rear along the left wall above the plate (y 59,
-    # z 16, outboard of the Orange Pi) and up through the deck's left notch to the left pack's front end
-    ("battery-", R8, 32.5, "P_BAT_MINUS", "Pack", [(71.9, 34.6, -43), (90.8, 59, -43), (90.8, 59, 16), (-68, 59, 16), (-68, 59, 57)]),
-    # battery +: lug pointing -x; S-bend under the board's right half (only low parts there) to the right channel below
-    # the plate, rear past the link plugs, up the column behind the booster and through the deck's right notch
-    ("battery+", R8, 32.5, "P_BAT_PLUS", "Pack", [(30, -31, -43), (12, -31, -43), (-20, -61.5, -43), (-106, -61.5, -43), (-106, -61.5, 57)]),
-    # outputs to the rear breakout: one lug of each post pointing -x straight to the breakout's face (x -90)
-    ("out+ rear", R10, 26.5, "P_OUT_PLUS", "BreakoutRear", [(-79, 43, -42), (-90.5, 43, -42)]),
-    ("out- rear", R10, 26.5, "P_OUT_MINUS", "BreakoutRear", [(-79, 20, -42), (-90.5, 20, -42)]),
-    ("out-2 rear", R10, 26.5, "P_OUT_MINUS_2", "BreakoutRear", [(-79, -3, -42), (-90.5, -3, -42)]),
-    # outputs to the front breakout, the second lug of each post:
-    # + : lug toward +x+y past the board's left edge, forward beside it, up above the plate and over to the breakout's
-    #     +y end (its input posts are not placed; the lead ends at that face)
-    ("out+ front", R10, 26.5, "P_OUT_PLUS", "BreakoutFront", [(-30.9, 56, -42), (-15, 62.3, -42), (20, 62.3, -42), (45, 62.3, 26),
-                                                              (102, 62.3, 26), (102, 43.2, 5)]),
-    # - : under the board between the BAT- post and the KF950, stepping up over the BAT- lug at x 55
-    ("out- front", R10, 26.5, "P_OUT_MINUS", "BreakoutFront", [(-27.5, 20, -42), (0, 25, -42), (30, 25, -42), (55, 25, -35), (90.5, 25, -35)]),
-    # -2: under the board between the BAT+ lead and the BAT- post
-    ("out-2 front", R10, 26.5, "P_OUT_MINUS_2", "BreakoutFront", [(-28, -3, -42), (-10, -14, -42), (40, -14, -42), (70, -20, -42), (90.5, -20, -42)]),
-    # link to PDN2 (2 x 16 AWG, OD 2.3 each, and the GH5 lead, taken as a 6 mm bundle; bend ratios below are of the
-    # bundle, 2.6 times that for each 16 AWG wire): plug back at x -82 with the rear breakout 8 mm behind it, so it
-    # turns at once toward -y, out past the GH5,
-    # the column behind the booster beside battery +, across under the deck over the rear breakout, forward beside the
-    # booster, up past the deck's front edge to PDN2's top edge (its plug is not placed; the lead ends over PDN2)
-    ("link", R16, 30.0, "J_LINK_PWR", "PDN2", [(-82, -33, -30), (-86.5, -33, -30), (-86.5, -50, -30), (-108, -50, -30),
-                                               (-108, -50, 42, 12.0), (-108, 2, 42, 12.0), (-20, 2, 42), (-20, 2, 55, 8.0), (-20, -40, 55)]),
-    # brake resistor: KF950 wires leave along +x, rise before the front breakout, over it under the logic board, through
-    # the front tunnel end wall's grommet and down to the resistor land on the front frame (x 160.8, y +-10, z -30..-12)
-    ("brake", R12, 19.0, "J_BRAKE_DUMP", "resistor", [(65, 39.5, -30), (85, 39.5, -30), (85, 39.5, 38), (105, 10, 38), (135, 10, 38),
-                                                       (135, 10, -21), (158, 10, -21)]),
-]
-
-
-def fillet_path(pts, R, step=1.0):
-    """Corner points -> samples along straight runs joined by arcs of radius R (the largest that fits is used where
-    two corners are too close; the radius used is returned per corner)."""
-    Rs = [p[3] if len(p) > 3 else R for p in pts]
-    P = [np.array(p[:3], float) for p in pts]
-    if len(P) == 2:
-        n = max(2, int(np.linalg.norm(P[1] - P[0]) / step) + 1)
-        return np.linspace(P[0], P[1], n), []
-    out, used = [P[0]], []
-    cur = P[0]
-    for i in range(1, len(P) - 1):
-        a, b, c = P[i - 1], P[i], P[i + 1]
-        u = (b - a) / np.linalg.norm(b - a); v = (c - b) / np.linalg.norm(c - b)
-        th = math.acos(max(-1, min(1, float(u @ v))))
-        if th < 1e-6:
-            continue
-        R = Rs[i]
-        t = R * math.tan(th / 2)
-        lim = min(np.linalg.norm(b - a) / (2 if i > 1 else 1), np.linalg.norm(c - b) / (2 if i < len(P) - 2 else 1))
-        r = R if t <= lim else lim / math.tan(th / 2)
-        t = r * math.tan(th / 2)
-        p0, p1 = b - u * t, b + v * t
-        n = max(2, int(np.linalg.norm(p0 - cur) / step) + 1)
-        out += list(np.linspace(cur, p0, n))[1:]
-        # arc from p0 to p1 about centre
-        w = v - u; w /= np.linalg.norm(w)
-        cen = b + w * (r / math.cos(th / 2))
-        e0 = (p0 - cen) / r; e1 = (p1 - cen) / r
-        m = max(3, int(r * th / step) + 1)
-        for s in np.linspace(0, 1, m)[1:]:
-            q = math.sin((1 - s) * th) * e0 + math.sin(s * th) * e1
-            out.append(cen + r * q / math.sin(th))
-        used.append(round(r, 1)); cur = p1
-    n = max(2, int(np.linalg.norm(P[-1] - cur) / step) + 1)
-    out += list(np.linspace(cur, P[-1], n))[1:]
-    return np.array(out), used
+import routes as RT
+# lengths before the 2 x OD re-route (5 x OD radii; the old routes started 26 mm out from the posts and ended at the
+# pack underside, the breakout face or over PDN2), for the report
+BEFORE = {"battery-": 253, "battery+": 235, "out+ rear": 12, "out- rear": 12, "out-2 rear": 12, "out+ front": 189,
+          "out- front": 119, "out-2 front": 122, "link": 284, "brake": 204}
 
 
 def boxes_from_core(cm):
@@ -135,36 +64,67 @@ def main(cache):
     S = json.loads((cache / "scene.json").read_text()); z = np.load(cache / "meshes.npz")
     obs = []
     for i, b in enumerate(S["bodies"]):
-        if b["name"] in OFF:
+        if b["name"] in OFF or b["name"].startswith("Cable_"):
             continue
         v = z[f"v{i}"].astype(float)
         obs.append((b["name"], fcl.CollisionObject(K.bvh(v, z[f"f{i}"])), v.min(0), v.max(0)))
     for n, b in boxes_from_core(cm):
         obs.append((n, box_obj(b), np.array(b[0::2]), np.array(b[1::2])))
-    rows = []
-    for name, od, R, a, e, pts in ROUTES:
-        P, used = fillet_path(pts, R)
-        L = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum())
-        r = od / 2
+    rows, samples = [], {}
+    for r in RT.ROUTES:
+        name, kind, a, e = r["name"], r["kind"], r["a"], r["e"]
+        od, Rw = RT.OD[kind], RT.R[kind]
+        P, used, L, st0, st1 = RT.sample(r["pts"], Rw)
+        samples[name] = (P, od / 2)
+        cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+        rad = od / 2
         worst = (1e9, None, None)
+        hits = {}
         for k, p in enumerate(P):
-            s = fcl.CollisionObject(fcl.Sphere(r), fcl.Transform(p))
-            end = k < 4 or k > len(P) - 5
+            s = fcl.CollisionObject(fcl.Sphere(rad), fcl.Transform(p))
+            near0, near1 = cum[k] <= max(r["s0"], 4), cum[-1] - cum[k] <= max(r["s1"], 4)
             for n, o, lo, hi in obs:
-                if (lo > p + r + 30).any() or (hi < p - r - 30).any():
+                if (lo > p + rad + 30).any() or (hi < p - rad - 30).any():
                     continue
-                if end and (n.startswith(a) or n.startswith(e) or n == "CoreBoard"):
+                if (near0 and (n.startswith(a) or n == "CoreBoard")) or (near1 and (n.startswith(e) or n == "CoreBoard")):
+                    continue
+                if (near0 or near1) and (n.startswith("Pack") or n.startswith("ContactBlock") or n.startswith("Dock")) and "Pack" in (a, e):
                     continue
                 d, _ = K.dist(s, o)
+                if d <= 0.05 and n not in hits:
+                    hits[n] = np.round(p, 1).tolist()
                 if d < worst[0]:
                     worst = (d, n, np.round(p, 1).tolist())
         ok = worst[0] > 0.05       # mesh chord 0.05: below this the cable is taken to touch
-        rows.append(dict(cable=name, od_mm=od, bend_r_wanted=R, bend_r_used=used, r_over_od=[round(u / od, 1) for u in used],
-                         length_mm=round(L), from_=a, to=e, clear_mm=round(worst[0], 2), nearest=worst[1], at=worst[2], ok=bool(ok)))
-        print(f"{name:12s} OD {od:3.1f} bends {used} ({[round(u / od, 1) for u in used]} x OD) length {L:4.0f}  "
-              f"{'ok ' if ok else 'HIT'} {worst[0]:6.2f} to {worst[1]} at {worst[2]}")
-    out = dict(check="core cable routes, closed body", assembly=S["assembly"], assembly_sha256=S["assembly_sha256"],
-               method=__doc__.strip(), heights_mm=HEIGHT, routes=rows, all_ok=all(r["ok"] for r in rows))
+        bend_ok = all(u >= Rw - 0.05 for u in used if u is not None)
+        rows.append(dict(cable=name, kind=kind, od_mm=od, bend_r_wanted=Rw, bend_r_used=[round(u, 1) for u in used],
+                         r_over_od=[round(u / od, 2) for u in used], length_mm=round(L), length_before_mm=BEFORE.get(name),
+                         straight_start_mm=round(st0, 1), straight_start_wanted_mm=r["s0"], straight_end_mm=round(st1, 1),
+                         straight_end_wanted_mm=r["s1"], from_=a, to=e, clear_mm=round(worst[0], 2), nearest=worst[1],
+                         at=worst[2], hits=hits, ok=bool(ok), bends_ok=bool(bend_ok)))
+        print(f"{name:15s} OD {od:3.1f} bends {[round(u, 1) for u in used]} length {L:4.0f} (before {BEFORE.get(name, '-')}) "
+              f"straights {st0:4.1f}/{st1:4.1f}  {'ok ' if ok else 'HIT'} {worst[0]:6.2f} to {worst[1]} at {worst[2]}"
+              + (f"\n{'':17s}hits: " + "; ".join(f"{n} {v}" for n, v in hits.items()) if hits else ""))
+    # cable against cable
+    names = list(samples)
+    pairs = []
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            (A, ra), (Bp, rb) = samples[names[i]], samples[names[j]]
+            if (A.min(0) > Bp.max(0) + ra + rb).any() or (Bp.min(0) > A.max(0) + ra + rb).any():
+                continue
+            d = np.linalg.norm(A[:, None, :] - Bp[None, :, :], axis=2)
+            k = np.unravel_index(np.argmin(d), d.shape)
+            gap = float(d[k]) - ra - rb
+            ra_, rb_ = RT.route(names[i]), RT.route(names[j])
+            if ra_["a"] == rb_["a"] and min(np.linalg.norm(A[k[0]] - A[0]), np.linalg.norm(Bp[k[1]] - Bp[0])) <= max(ra_["s0"], rb_["s0"]):
+                continue           # two lugs on one post: their barrels part along their straights
+            if gap < 0.5:
+                pairs.append(dict(a=names[i], b=names[j], gap_mm=round(gap, 2), at=np.round(A[k[0]], 1).tolist()))
+                print(f"  cables {names[i]} / {names[j]}: gap {gap:5.2f} at {np.round(A[k[0]], 1).tolist()}")
+    out = dict(check="cable routes, closed body", assembly=S["assembly"], assembly_sha256=S["assembly_sha256"],
+               method=__doc__.strip(), heights_mm=HEIGHT, routes=rows, cable_pairs_under_0p5=pairs,
+               all_ok=all(r["ok"] for r in rows) and not [q for q in pairs if q["gap_mm"] < 0])
     (ROOT / "checks" / "fastcheck-core-routes-asm_lite_E_e.json").write_text(json.dumps(out, indent=1))
     print("all ok" if out["all_ok"] else "FAILURES")
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/home/sunil/git/oddstride/tinfox/.venv/bin/python
 """Chassis E (small body, shoulder-extension form, symmetric brow): writes the parameter block
 parts/chassis_e_tools/e_params.json and the part scripts parts/chassis_e_*.json.
 
@@ -55,7 +55,10 @@ PARAMS = [
     ("e_spine_hy", "19.05 mm", "spine half width: 1/4 x 1.5 in 6061 bar stock, cut to length and drilled (no profile cut); between the T-tracks (track edge |y| 22.5)"),
     ("e_post_hy", "22 mm", "front-frame post half width (spine and brow joints)"),
     ("e_tongue_x0", "-50 mm", "deck tongue riser, ahead of the pack front and the PDN2 start"),
-    ("e_tongue_x1", "-25 mm", "deck tongue end (overlap with the spine, four M4)"),
+    ("e_tongue_x1", "46 mm", "deck tongue end: the tongue runs forward from the riser as the top chord and the panel of the E-stop and power button (3.175 sheet, inside the 1-6 mm clamping range of 22 mm operators, which the 6.35 spine is not), then laps 18 over the spine (four M4, two dowels) ahead of them"),
+    ("e_spine_x0", "e_tongue_x1 - 18 mm", "spine rear end: 18 of lap under the tongue, as before; the void under the tongue (x -47..28, |y| < 22, z 17..67) takes the E-stop and button bodies"),
+    ("e_estop_x", "-20 mm", "E-stop axis on the tongue: the body behind the panel (Schneider XB5AS8442, 42 fore-aft x 32 across, assumed envelope) clears the deck riser (x -46.8) by 5.8 and the T-track trough walls (|y| 20.1) by 4.1"),
+    ("e_pwr_x", "16 mm", "power button axis on the tongue: its lid opening (21) keeps 4.7 of roof to the E-stop head's opening (41.6)"),
     ("e_ef_top", "42.8 mm", "end-frame top edge outboard of the post: lead gate floor (chassis D)"),
     # ---- tub
     ("e_tub_fz", "45.2 mm", "front tunnel end's wall top: logic PCB underside 46.775 - 1.5"),
@@ -329,7 +332,7 @@ def end_frame(front):
 # beside the body wall and passes up into the dock under its pack's front end, where the pack adapter sits (not yet
 # modelled). Left lead (battery -) at y 59 behind the core; right lead (battery +) at y -61.5 in the column behind the
 # PDN2 booster. Slots x c +- 8, from 4.5 inboard of the lead to the deck edge (an open notch in the 2D cut).
-LEAD_PASSES = [(-68.0, 59.0), (-106.0, -61.5)]
+LEAD_PASSES = [(-60.35, 42.95), (-110.0, -50.0), (-103.0, -57.5)]   # deck passes (lower/routes.py): battery -, battery +, pack GH4
 def gen_hw_deck():
     return _ENV['e_deck_hw']
 
@@ -375,13 +378,20 @@ def floor():
     # holes fall under core service windows, so it is held to the belly (M3 x 30 and a nut on its top flange)
     for i, (x, y) in enumerate(BELLY_SCREWS + NOSE_SCREWS):
         k.append(cyl(f"BellyTap{i}", [x, y, z], "Z", "2.5 mm", h))
-    k.append(cyl("CameraLeadHole", ["e_fo - 20 mm", "0 mm", z], "Z", "12 mm", h))
+    # camera ribbons (two 15-way FFC, 16 wide each) leave the camera's back and rise through one slot behind it, between the can tunnels
+    k += rrect("CameraFfcSlot", "XY", "e_belly - 1 mm", ["e_cam_x0 - 9 mm", "-22 mm"], ["e_cam_x0 - 3 mm", "22 mm"], "2.9 mm")
+    k.append(c("solid.extrude", sketch="CameraFfcSlot", distance="e_sheet + 2 mm", operation="cut", name="CameraFfcSlotCut"))
     k += finish("Floor", AL)
     write("chassis_e_floor", dict(bodies=["Floor"], material="6061-T6, 3.175 mm", process="Laser or waterjet, tap",
           setups="2D cut; taps from -Z; the windows are the core service openings (reached from below with the belly off) "
                  "and the belly fan's air inlet"), k)
 
 
+# lap joint of the tongue on the spine (18 long from e_spine_x0): 4 M4 and 2 dowels diagonally; the rear lid screw between
+TONGUE_M4 = [(f"e_spine_x0 + {dx} mm", f"{y} mm") for dx in (4, 14) for y in (-12, 12)]
+TONGUE_DOWELS = (("e_spine_x0 + 6.5 mm", "6 mm"), ("e_spine_x0 + 11.5 mm", "-6 mm"))
+LID_SCREWS = ("e_spine_x0 + 9 mm", "70 mm", "105 mm", "140 mm")    # lid to spine (the first through the lap)
+DOCK_SCREWS = ("-150 mm", "-125 mm")    # dock rib to deck; the second moved from -75 so the pack series jumper (x -97) passes ahead of it
 BELLY_SCREWS = [("-110 mm", "-35 mm"), ("-110 mm", "35 mm"), ("100 mm", "-30 mm"), ("100 mm", "30 mm")]   # outside the fan (|x| > 60)
 NOSE_SCREWS = [("e_nose_x0 + 10 mm", "-30 mm"), ("e_nose_x0 + 10 mm", "30 mm"), ("e_cam_x0 - 8 mm", "-40 mm"), ("e_cam_x0 - 8 mm", "40 mm")]   # on the flat bottom (|y| <= 47), behind the camera
 
@@ -406,20 +416,22 @@ def deck():
     for i, y in enumerate(("-16 mm", "-4 mm", "4 mm", "16 mm")):
         k.append(cyl(f"FrameHole{i}", ["-(e_fi + frame_t/2)", y, z], "Z", "4.5 mm", h))
     k += dowels("FrameDowel", (("-(e_fi + 3.5 mm)", "-10 mm"), ("-(e_fo - 3.5 mm)", "10 mm")), z, h)
-    for i, (x, y) in enumerate((("-39 mm", "-12 mm"), ("-39 mm", "12 mm"), ("-30 mm", "-12 mm"), ("-30 mm", "12 mm"))):
+    for i, (x, y) in enumerate(TONGUE_M4):
         k.append(cyl(f"SpineHole{i}", [x, y, f"{tz} - 1 mm"], "Z", "4.5 mm", h))
-    k += dowels("TongueDowel", (("-34.5 mm", "6 mm"), ("-34.5 mm", "-6 mm")), f"{tz} - 1 mm", h)
+    k += dowels("TongueDowel", TONGUE_DOWELS, f"{tz} - 1 mm", h)
+    # the rear lid screw passes the lap into the spine tap; E-stop and power button through the tongue (fit.py)
+    k.append(cyl("LidPass", [LID_SCREWS[0], "0 mm", f"{tz} - 1 mm"], "Z", "3.4 mm", h))
+    k.append(cyl("EStopHole", ["e_estop_x", "0 mm", f"{tz} - 1 mm"], "Z", "22.3 mm", h))
+    k.append(cyl("PowerHole", ["e_pwr_x", "0 mm", f"{tz} - 1 mm"], "Z", "16.2 mm", h))
     # PDN2 booster bracket (split.booster_bracket): two M3 taps behind the fan, the bracket screwed up from below on the bench
     f = next(e for e in FANS["envelopes"] if "pocket" in e.get("grille", ""))
     xb = f["centre"][0] - f["size"][0] / 2 - 0.3 - 2.4 - 4.0
     for i, yy in enumerate((f["centre"][1] - 10.0, f["centre"][1] + 10.0)):
         k.append(cyl(f"BoosterTap{i}", [f"{xb:.2f} mm", f"{yy} mm", "e_deck_z0 - 1 mm"], "Z", "2.5 mm", "e_sheet + 2 mm"))
-    for i, (x, y) in enumerate(LEAD_PASSES):
-        s_ = 1 if y > 0 else -1
-        y0, y1 = sorted((y - s_ * 4.5, s_ * (gen_hw_deck() + 1.0)))
-        k += rrect(f"LeadNotch{i}", "XY", "e_deck_z0 - 1 mm", [f"{x - 8} mm", f"{y0} mm"], [f"{x + 8} mm", f"{y1} mm"], R2)
-        k.append(c("solid.extrude", sketch=f"LeadNotch{i}", distance="e_sheet + 2 mm", operation="cut", name=f"LeadNotch{i}Cut"))
-    for i, x in enumerate(("-150 mm", "-75 mm")):        # dock screws down the hollow rib between the packs
+    sys.path.insert(0, str(ROOT / "scratch/chassis_e/lower"))
+    import routes
+    k += routes.deck_passes()      # battery leads and the pack GH4 through the deck (notches where they pass its front edge)
+    for i, x in enumerate(DOCK_SCREWS):        # dock screws down the hollow rib between the packs
         k.append(cyl(f"DockTap{i}", [x, "0 mm", z], "Z", "2.5 mm", h))
     k += finish("Deck", AL)
     write("chassis_e_deck", dict(bodies=["Deck"], material="6061-T6, 3.175 mm", process="Laser cut, two brake bends (R 3.2), tap",
@@ -429,17 +441,17 @@ def deck():
 # ---------------------------------------------------------------- spine (frame tie)
 def spine():
     k = [c("sketch.create", plane="XY", offset="e_spine_z0", name="SpinePlan"),
-         c("sketch.rectangle.rounded", p0=["e_tongue_x0 + 2*e_sheet + 0.5 mm", "-e_spine_hy"], p1=["e_fo", "e_spine_hy"], radius=R2),   # cut from 1/4 plate
+         c("sketch.rectangle.rounded", p0=["e_spine_x0", "-e_spine_hy"], p1=["e_fo", "e_spine_hy"], radius=R2),   # cut from 1/4 plate
          c("sketch.finish"),
          c("solid.extrude", sketch="SpinePlan", distance="e_spine_t", operation="new", body_name="Spine", name="Plate")]
     z, h = "e_spine_z0 - 1 mm", "e_spine_t + 2 mm"
     for i, y in enumerate(("-13 mm", "-4 mm", "4 mm", "13 mm")):       # inside the 38.1 bar
         k.append(cyl(f"PostHole{i}", ["e_fi + frame_t/2", y, z], "Z", "4.5 mm", h))
     k += dowels("PostDowel", (("e_fi + 3.5 mm", "8.5 mm"), ("e_fo - 3.5 mm", "-8.5 mm")), z, h)
-    k += dowels("TongueDowel", (("-34.5 mm", "6 mm"), ("-34.5 mm", "-6 mm")), z, h)
-    for i, (x, y) in enumerate((("-39 mm", "-12 mm"), ("-39 mm", "12 mm"), ("-30 mm", "-12 mm"), ("-30 mm", "12 mm"))):
+    k += dowels("TongueDowel", TONGUE_DOWELS, z, h)
+    for i, (x, y) in enumerate(TONGUE_M4):
         k.append(cyl(f"TongueTap{i}", [x, y, z], "Z", "3.3 mm", h))
-    for i, x in enumerate(("-10 mm", "40 mm", "95 mm", "140 mm")):
+    for i, x in enumerate(LID_SCREWS):
         k.append(cyl(f"LidTap{i}", [x, "0 mm", z], "Z", "2.5 mm", h))
     k += finish("Spine", AL)
     write("chassis_e_spine", dict(bodies=["Spine"], material="6061-T6 plate 6.35 (1/4 in)", process="Laser or waterjet with the floor and deck, tap",
@@ -974,6 +986,7 @@ if __name__ == "__main__":
     # the printed pieces are split from the one skin (forms/masters.py); the round-2 builders above (tub, lid, dock,
     # brow, belly, nose) are kept for reference and no longer called
     import split; split.write_parts()
-    boards(False); boards(True); fans(); l2(); camera()
+    boards(False); boards(True); fans(); l2()
+    import fit; fit.write_all()     # packs, sleds, controls, camera and its mount, cables
     notes_table()
     print("written")

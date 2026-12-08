@@ -276,8 +276,32 @@
    "command": "parameters.add",
    "params": {
     "name": "e_tongue_x1",
-    "expression": "-25 mm",
-    "comment": "deck tongue end (overlap with the spine, four M4)"
+    "expression": "46 mm",
+    "comment": "deck tongue end: the tongue runs forward from the riser as the top chord and the panel of the E-stop and power button (3.175 sheet, inside the 1-6 mm clamping range of 22 mm operators, which the 6.35 spine is not), then laps 18 over the spine (four M4, two dowels) ahead of them"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_spine_x0",
+    "expression": "e_tongue_x1 - 18 mm",
+    "comment": "spine rear end: 18 of lap under the tongue, as before; the void under the tongue (x -47..28, |y| < 22, z 17..67) takes the E-stop and button bodies"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_estop_x",
+    "expression": "-20 mm",
+    "comment": "E-stop axis on the tongue: the body behind the panel (Schneider XB5AS8442, 42 fore-aft x 32 across, assumed envelope) clears the deck riser (x -46.8) by 5.8 and the T-track trough walls (|y| 20.1) by 4.1"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "e_pwr_x",
+    "expression": "16 mm",
+    "comment": "power button axis on the tongue: its lid opening (21) keeps 4.7 of roof to the E-stop head's opening (41.6)"
    }
   },
   {

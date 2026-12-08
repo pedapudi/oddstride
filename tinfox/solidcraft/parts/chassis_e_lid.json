@@ -4718,7 +4718,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": "e_spine_z0 + e_spine_t",
+    "offset": "e_spine_z0 + e_spine_t + e_sheet",
     "name": "Boss0Plan"
    }
   },
@@ -4728,19 +4728,19 @@
     "closed": true,
     "points": [
      [
-      "-10 mm + 6.4 mm",
+      "e_spine_x0 + 9 mm + 6.4 mm",
       "0 mm"
      ],
      [
-      "-10 mm",
+      "e_spine_x0 + 9 mm",
       "6.4 mm"
      ],
      [
-      "-10 mm - 6.4 mm",
+      "e_spine_x0 + 9 mm - 6.4 mm",
       "0 mm"
      ],
      [
-      "-10 mm",
+      "e_spine_x0 + 9 mm",
       "-6.4 mm"
      ]
     ]
@@ -4754,7 +4754,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "Boss0Plan",
-    "distance": "e_roof - e_spine_z0 - e_spine_t - 1 mm",
+    "distance": "e_roof - (e_spine_z0 + e_spine_t + e_sheet) - 1 mm",
     "operation": "join",
     "targets": [
      "Skin"
@@ -4767,7 +4767,7 @@
    "params": {
     "name": "BossHole0",
     "base": [
-     "-10 mm",
+     "e_spine_x0 + 9 mm",
      "0 mm",
      "e_spine_z0"
     ],
@@ -4782,7 +4782,7 @@
    "params": {
     "name": "BossCbore0",
     "base": [
-     "-10 mm",
+     "e_spine_x0 + 9 mm",
      "0 mm",
      "e_roof - 3.4 mm"
     ],
@@ -4806,19 +4806,19 @@
     "closed": true,
     "points": [
      [
-      "40 mm + 6.4 mm",
+      "70 mm + 6.4 mm",
       "0 mm"
      ],
      [
-      "40 mm",
+      "70 mm",
       "6.4 mm"
      ],
      [
-      "40 mm - 6.4 mm",
+      "70 mm - 6.4 mm",
       "0 mm"
      ],
      [
-      "40 mm",
+      "70 mm",
       "-6.4 mm"
      ]
     ]
@@ -4832,7 +4832,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "Boss1Plan",
-    "distance": "e_roof - e_spine_z0 - e_spine_t - 1 mm",
+    "distance": "e_roof - (e_spine_z0 + e_spine_t) - 1 mm",
     "operation": "join",
     "targets": [
      "Skin"
@@ -4845,7 +4845,7 @@
    "params": {
     "name": "BossHole1",
     "base": [
-     "40 mm",
+     "70 mm",
      "0 mm",
      "e_spine_z0"
     ],
@@ -4860,7 +4860,7 @@
    "params": {
     "name": "BossCbore1",
     "base": [
-     "40 mm",
+     "70 mm",
      "0 mm",
      "e_roof - 3.4 mm"
     ],
@@ -4884,19 +4884,19 @@
     "closed": true,
     "points": [
      [
-      "95 mm + 6.4 mm",
+      "105 mm + 6.4 mm",
       "0 mm"
      ],
      [
-      "95 mm",
+      "105 mm",
       "6.4 mm"
      ],
      [
-      "95 mm - 6.4 mm",
+      "105 mm - 6.4 mm",
       "0 mm"
      ],
      [
-      "95 mm",
+      "105 mm",
       "-6.4 mm"
      ]
     ]
@@ -4910,7 +4910,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "Boss2Plan",
-    "distance": "e_roof - e_spine_z0 - e_spine_t - 1 mm",
+    "distance": "e_roof - (e_spine_z0 + e_spine_t) - 1 mm",
     "operation": "join",
     "targets": [
      "Skin"
@@ -4923,7 +4923,7 @@
    "params": {
     "name": "BossHole2",
     "base": [
-     "95 mm",
+     "105 mm",
      "0 mm",
      "e_spine_z0"
     ],
@@ -4938,7 +4938,7 @@
    "params": {
     "name": "BossCbore2",
     "base": [
-     "95 mm",
+     "105 mm",
      "0 mm",
      "e_roof - 3.4 mm"
     ],
@@ -4988,7 +4988,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "Boss3Plan",
-    "distance": "e_roof - e_spine_z0 - e_spine_t - 1 mm",
+    "distance": "e_roof - (e_spine_z0 + e_spine_t) - 1 mm",
     "operation": "join",
     "targets": [
      "Skin"
@@ -5592,6 +5592,36 @@
     "count1": 4,
     "spacing1": "26.750 mm",
     "name": "LogicVentRRibs"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "EStopOpening",
+    "base": [
+     "e_estop_x",
+     "0 mm",
+     "62.9 mm"
+    ],
+    "axis": "Z",
+    "diameter": "41.6 mm",
+    "height": "e_roof",
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "name": "PowerOpening",
+    "base": [
+     "e_pwr_x",
+     "0 mm",
+     "e_spine_z0 + e_spine_t + e_sheet + 0.2 mm"
+    ],
+    "axis": "Z",
+    "diameter": "21 mm",
+    "height": "e_roof",
+    "operation": "cut"
    }
   },
   {

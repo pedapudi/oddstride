@@ -842,18 +842,38 @@
    }
   },
   {
-   "command": "solid.cylinder",
+   "command": "sketch.create",
    "params": {
-    "name": "CameraLeadHole",
-    "base": [
-     "e_fo - 20 mm",
-     "0 mm",
-     "e_belly - 1 mm"
+    "plane": "XY",
+    "offset": "e_belly - 1 mm",
+    "name": "CameraFfcSlot"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "e_cam_x0 - 9 mm",
+     "-22 mm"
     ],
-    "axis": "Z",
-    "diameter": "12 mm",
-    "height": "e_sheet + 2 mm",
-    "operation": "cut"
+    "p1": [
+     "e_cam_x0 - 3 mm",
+     "22 mm"
+    ],
+    "radius": "2.9 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "CameraFfcSlot",
+    "distance": "e_sheet + 2 mm",
+    "operation": "cut",
+    "name": "CameraFfcSlotCut"
    }
   },
   {

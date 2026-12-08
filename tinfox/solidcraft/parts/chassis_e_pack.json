@@ -1,0 +1,476 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "Pack",
+   "RubberBase",
+   "Release-1",
+   "Release1"
+  ],
+  "material": "Purchased pack envelope",
+  "process": "Reference: Milwaukee M18 FORGE 8.0 (48-11-1881), seated upside down on its sled",
+  "setups": "envelope from electronics/M18-DIMENSIONS.md: body 134.6 x 86.4, 88.9 tall with rail and hump; head, neck and hump drawn from its rail table (head and hump lengths low confidence)"
+ },
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "75.39",
+    "name": "PackBody"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -67.3,
+     -43.2
+    ],
+    "p1": [
+     67.3,
+     43.2
+    ],
+    "radius": "4.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "PackBody",
+    "distance": "65.400 mm",
+    "operation": "new",
+    "name": "PackBodyX",
+    "body_name": "Pack"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Pack",
+    "faces": [
+     [
+      0,
+      0,
+      140.79
+     ]
+    ],
+    "radius": "4.5 mm",
+    "name": "TopRound"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "51.89",
+    "name": "Hump"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -67.3,
+     -35.0
+    ],
+    "p1": [
+     -13.400000000000006,
+     35.0
+    ],
+    "radius": "4.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Hump",
+    "distance": "23.800 mm",
+    "operation": "join",
+    "name": "HumpX",
+    "targets": [
+     "Pack"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(51.100 mm) - (-13.900 mm)",
+    "width": "(19.000 mm) - (-19.000 mm)",
+    "height": "(75.690 mm) - (69.190 mm)",
+    "corner": [
+     "-13.900 mm",
+     "-19.000 mm",
+     "69.190 mm"
+    ],
+    "operation": "join",
+    "name": "Neck",
+    "targets": [
+     "Pack"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(51.100 mm) - (-13.900 mm)",
+    "width": "(23.250 mm) - (-23.250 mm)",
+    "height": "(69.290 mm) - (62.390 mm)",
+    "corner": [
+     "-13.900 mm",
+     "-23.250 mm",
+     "62.390 mm"
+    ],
+    "operation": "join",
+    "name": "Head",
+    "targets": [
+     "Pack"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(51.200 mm) - (38.600 mm)",
+    "width": "(11.250 mm) - (-11.250 mm)",
+    "height": "(71.890 mm) - (62.290 mm)",
+    "corner": [
+     "38.600 mm",
+     "-11.250 mm",
+     "62.290 mm"
+    ],
+    "operation": "cut",
+    "name": "Notch",
+    "targets": [
+     "Pack"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(67.400 mm) - (51.000 mm)",
+    "width": "(14.000 mm) - (-14.000 mm)",
+    "height": "(80.200 mm) - (75.290 mm)",
+    "corner": [
+     "51.000 mm",
+     "-14.000 mm",
+     "75.290 mm"
+    ],
+    "operation": "cut",
+    "name": "BlockRecess",
+    "targets": [
+     "Pack"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "139.99",
+    "name": "BasePadProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -58.3,
+     -35.2
+    ],
+    "p1": [
+     58.3,
+     35.2
+    ],
+    "radius": "4.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "BasePadProfile",
+    "distance": "0.8 mm",
+    "operation": "cut",
+    "name": "BasePadProfileX",
+    "targets": [
+     "Pack"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "139.99",
+    "name": "RubberBaseProfile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -57.5,
+     -34.4
+    ],
+    "p1": [
+     57.5,
+     34.4
+    ],
+    "radius": "4.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RubberBaseProfile",
+    "distance": "0.6 mm",
+    "operation": "new",
+    "name": "RubberBaseProfileX",
+    "body_name": "RubberBase"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-43.2",
+    "name": "Release-1Pocket"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -59.3,
+     -87.39
+    ],
+    "p1": [
+     -39.3,
+     -77.39
+    ],
+    "radius": "0.8 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Release-1Pocket",
+    "distance": "1.55 mm",
+    "operation": "cut",
+    "name": "Release-1PocketX",
+    "targets": [
+     "Pack"
+    ],
+    "direction": "positive"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-41.800000000000004",
+    "name": "Release-1Btn"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -58.7,
+     -86.89
+    ],
+    "p1": [
+     -39.9,
+     -77.89
+    ],
+    "radius": "0.8 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Release-1Btn",
+    "distance": "1.1 mm",
+    "operation": "new",
+    "name": "Release-1BtnX",
+    "body_name": "Release-1",
+    "direction": "negative"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "43.2",
+    "name": "Release1Pocket"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -59.3,
+     -87.39
+    ],
+    "p1": [
+     -39.3,
+     -77.39
+    ],
+    "radius": "0.8 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Release1Pocket",
+    "distance": "1.55 mm",
+    "operation": "cut",
+    "name": "Release1PocketX",
+    "targets": [
+     "Pack"
+    ],
+    "direction": "negative"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "41.800000000000004",
+    "name": "Release1Btn"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -58.7,
+     -86.89
+    ],
+    "p1": [
+     -39.9,
+     -77.89
+    ],
+    "radius": "0.8 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Release1Btn",
+    "distance": "1.1 mm",
+    "operation": "new",
+    "name": "Release1BtnX",
+    "body_name": "Release1",
+    "direction": "positive"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Pack"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Pack"
+    ],
+    "color": "#744039"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RubberBase"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RubberBase"
+    ],
+    "color": "#302d2b"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Release-1"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Release-1"
+    ],
+    "color": "#d5824a"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Release1"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Release1"
+    ],
+    "color": "#d5824a"
+   }
+  }
+ ]
+}

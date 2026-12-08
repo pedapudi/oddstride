@@ -1,8 +1,8 @@
 {
- "check": "core cable routes, closed body",
+ "check": "cable routes, closed body",
  "assembly": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm_lite_E_e/tinfox.sc",
- "assembly_sha256": "e2e2199e45edde7c0d095d8951ae5350b450104bf09ce550b8d072e62ca57f33",
- "method": "Core cable routes in the closed body (belly and nose on): does each thick cable fit along its path?\n\nEach cable is a centre line through corner points, every corner rounded at the bend radius given for it (stated\nagainst 5 x the outer diameter, D41's working assumption). Spheres of the cable's radius every 1 mm along the line are\ntested against every body of the assembly (fastcheck cache of build/asm_lite_E_e) and against the core's underside:\nthe board and plate as one slab (x +-65, y +-58, z -25.33..-16.13) and every footprint courtyard from core_map.json\nas a block hanging to its part height (heights by part type below; small SMD parts 3 mm). The first and last few\nmm (the cable's own lug or plug) skip the item it is fixed to.\n\nNot modelled, so the routes end at them: the pack adapters (leads end at the pack's underside, where the adapter sits),\nthe breakouts' input posts (the leads end at the breakout's face) and PDN2's link plug (the link ends over PDN2's\ntop edge). Writes checks/fastcheck-core-routes-asm_lite_E_e.json.",
+ "assembly_sha256": "9d4a7237ea8e5f5dd136d3d29ed1a8240affd1d7dcd1e3d400601a8b554e9cae",
+ "method": "Core cable routes in the closed body (belly and nose on): does each thick cable fit along its path?\n\nThe routes are in routes.py (the same centre lines fit.py models as pipes): every corner rounded at 2 x the cable's\nouter diameter (D41), straight runs kept past each lug's or plug's heat-shrink. Spheres of the cable's radius every\n1 mm along the line are tested against every body of the assembly (fastcheck cache of build/asm_lite_E_e; the cable\npipes themselves left out) and against the core's underside: the board and plate as one slab (x +-65, y +-58,\nz -25.33..-16.13) and every footprint courtyard from core_map.json as a block hanging to its part height (heights by\npart type below; small SMD parts 3 mm). Along each end's straight run the item it is fixed to (lug post, plug, pack,\nboard) is skipped. Each cable is also checked against the other cables (centre-line distance less the two radii).\nWrites checks/fastcheck-core-routes-asm_lite_E_e.json with each cable's length, bend radii and smallest clearance.",
  "heights_mm": {
   "CP_Radial_D12.5mm_P5.00mm": 17.0,
   "CP_Radial_D8.0mm_P3.50mm": 11.5,
@@ -24,243 +24,414 @@
  "routes": [
   {
    "cable": "battery-",
+   "kind": "8awg",
    "od_mm": 6.5,
-   "bend_r_wanted": 32.5,
+   "bend_r_wanted": 13.0,
    "bend_r_used": [
-    29.5,
-    29.5,
-    32.5
+    13.0,
+    11.3,
+    13.0,
+    13.0
    ],
    "r_over_od": [
-    4.5,
-    4.5,
-    5.0
+    2.0,
+    1.74,
+    2.0,
+    2.0
    ],
-   "length_mm": 250,
+   "length_mm": 209,
+   "length_before_mm": 253,
+   "straight_start_mm": 27.9,
+   "straight_start_wanted_mm": 26.0,
+   "straight_end_mm": 19.5,
+   "straight_end_wanted_mm": 15,
    "from_": "P_BAT_MINUS",
    "to": "Pack",
-   "clear_mm": 1.1,
-   "nearest": "Pack (PackRight:2)",
+   "clear_mm": 0.25,
+   "nearest": "CoreBoard",
    "at": [
-    -68.0,
-    59.0,
-    52.8
+    3.3,
+    61.5,
+    -25.2
    ],
-   "ok": true
+   "hits": {},
+   "ok": true,
+   "bends_ok": false
   },
   {
    "cable": "battery+",
+   "kind": "8awg",
    "od_mm": 6.5,
-   "bend_r_wanted": 32.5,
+   "bend_r_wanted": 13.0,
    "bend_r_used": [
-    32.5,
-    32.5,
-    32.5
+    13.0,
+    13.0,
+    13.0,
+    13.0,
+    9.3,
+    13.0,
+    13.0
    ],
    "r_over_od": [
-    5.0,
-    5.0,
-    5.0
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    1.44,
+    2.0,
+    2.0
    ],
-   "length_mm": 232,
+   "length_mm": 322,
+   "length_before_mm": 235,
+   "straight_start_mm": 25.7,
+   "straight_start_wanted_mm": 26.0,
+   "straight_end_mm": 14.6,
+   "straight_end_wanted_mm": 15,
    "from_": "P_BAT_PLUS",
    "to": "Pack",
-   "clear_mm": 0.45,
-   "nearest": "Belly",
+   "clear_mm": 0.33,
+   "nearest": "Deck",
    "at": [
-    -106.0,
-    -61.5,
-    48.9
+    -75.0,
+    -43.0,
+    56.0
    ],
-   "ok": true
+   "hits": {},
+   "ok": true,
+   "bends_ok": false
+  },
+  {
+   "cable": "series jumper",
+   "kind": "8awg",
+   "od_mm": 6.5,
+   "bend_r_wanted": 13.0,
+   "bend_r_used": [
+    13.0,
+    13.0
+   ],
+   "r_over_od": [
+    2.0,
+    2.0
+   ],
+   "length_mm": 184,
+   "length_before_mm": null,
+   "straight_start_mm": 26.8,
+   "straight_start_wanted_mm": 15,
+   "straight_end_mm": 26.8,
+   "straight_end_wanted_mm": 15,
+   "from_": "Pack",
+   "to": "Pack",
+   "clear_mm": 0.28,
+   "nearest": "ContactBlock (SledRight:2)",
+   "at": [
+    -75.5,
+    62.4,
+    57.1
+   ],
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
+  },
+  {
+   "cable": "pack mid GH4",
+   "kind": "gh",
+   "od_mm": 2.6,
+   "bend_r_wanted": 2.5,
+   "bend_r_used": [
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.0,
+    2.0,
+    1.5
+   ],
+   "r_over_od": [
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.77,
+    0.77,
+    0.58
+   ],
+   "length_mm": 290,
+   "length_before_mm": null,
+   "straight_start_mm": 17.1,
+   "straight_start_wanted_mm": 8,
+   "straight_end_mm": 0.0,
+   "straight_end_wanted_mm": 4,
+   "from_": "Pack",
+   "to": "BatMidPlug",
+   "clear_mm": 0.49,
+   "nearest": "BatMidPlug",
+   "at": [
+    52.0,
+    -65.2,
+    -24.1
+   ],
+   "hits": {},
+   "ok": true,
+   "bends_ok": false
   },
   {
    "cable": "out+ rear",
+   "kind": "10awg",
    "od_mm": 5.3,
-   "bend_r_wanted": 26.5,
+   "bend_r_wanted": 10.6,
    "bend_r_used": [],
    "r_over_od": [],
-   "length_mm": 12,
+   "length_mm": 36,
+   "length_before_mm": 12,
+   "straight_start_mm": 36.0,
+   "straight_start_wanted_mm": 22.0,
+   "straight_end_mm": 36.0,
+   "straight_end_wanted_mm": 0,
    "from_": "P_OUT_PLUS",
    "to": "BreakoutRear",
-   "clear_mm": 1.03,
-   "nearest": "BreakoutRear",
+   "clear_mm": 2.68,
+   "nearest": "Floor",
    "at": [
-    -86.3,
+    -70.5,
     43.0,
     -42.0
    ],
-   "ok": true
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
   },
   {
    "cable": "out- rear",
+   "kind": "10awg",
    "od_mm": 5.3,
-   "bend_r_wanted": 26.5,
+   "bend_r_wanted": 10.6,
    "bend_r_used": [],
    "r_over_od": [],
-   "length_mm": 12,
+   "length_mm": 36,
+   "length_before_mm": 12,
+   "straight_start_mm": 36.0,
+   "straight_start_wanted_mm": 22.0,
+   "straight_end_mm": 36.0,
+   "straight_end_wanted_mm": 0,
    "from_": "P_OUT_MINUS",
    "to": "BreakoutRear",
-   "clear_mm": 1.03,
-   "nearest": "BreakoutRear",
+   "clear_mm": 2.68,
+   "nearest": "Floor",
    "at": [
-    -86.3,
+    -70.5,
     20.0,
     -42.0
    ],
-   "ok": true
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
   },
   {
    "cable": "out-2 rear",
+   "kind": "10awg",
    "od_mm": 5.3,
-   "bend_r_wanted": 26.5,
+   "bend_r_wanted": 10.6,
    "bend_r_used": [],
    "r_over_od": [],
-   "length_mm": 12,
+   "length_mm": 36,
+   "length_before_mm": 12,
+   "straight_start_mm": 36.0,
+   "straight_start_wanted_mm": 22.0,
+   "straight_end_mm": 36.0,
+   "straight_end_wanted_mm": 0,
    "from_": "P_OUT_MINUS_2",
    "to": "BreakoutRear",
-   "clear_mm": 1.03,
-   "nearest": "BreakoutRear",
+   "clear_mm": 2.68,
+   "nearest": "Floor",
    "at": [
-    -86.3,
+    -70.5,
     -3.0,
     -42.0
    ],
-   "ok": true
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
   },
   {
    "cable": "out+ front",
+   "kind": "10awg",
    "od_mm": 5.3,
-   "bend_r_wanted": 26.5,
+   "bend_r_wanted": 10.6,
    "bend_r_used": [
-    26.5,
-    25.1,
-    26.5,
-    26.5
+    10.6,
+    10.6
    ],
    "r_over_od": [
-    5.0,
-    4.7,
-    5.0,
-    5.0
+    2.0,
+    2.0
    ],
-   "length_mm": 189,
+   "length_mm": 165,
+   "length_before_mm": 189,
+   "straight_start_mm": 16.1,
+   "straight_start_wanted_mm": 22.0,
+   "straight_end_mm": 88.6,
+   "straight_end_wanted_mm": 0,
    "from_": "P_OUT_PLUS",
    "to": "BreakoutFront",
-   "clear_mm": 1.65,
-   "nearest": "CoreBoard",
+   "clear_mm": 1.88,
+   "nearest": "BreakoutFront",
    "at": [
-    26.4,
-    62.3,
-    -24.6
+    85.5,
+    0.0,
+    -42.0
    ],
-   "ok": true
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
   },
   {
    "cable": "out- front",
+   "kind": "10awg",
    "od_mm": 5.3,
-   "bend_r_wanted": 26.5,
+   "bend_r_wanted": 10.6,
    "bend_r_used": [
-    26.5,
-    26.5,
-    26.5
+    10.6,
+    10.6
    ],
    "r_over_od": [
-    5.0,
-    5.0,
-    5.0
+    2.0,
+    2.0
    ],
-   "length_mm": 119,
+   "length_mm": 155,
+   "length_before_mm": 119,
+   "straight_start_mm": 17.2,
+   "straight_start_wanted_mm": 22.0,
+   "straight_end_mm": 89.7,
+   "straight_end_wanted_mm": 0,
    "from_": "P_OUT_MINUS",
    "to": "BreakoutFront",
-   "clear_mm": 0.81,
-   "nearest": "C_BRAKE_BULK_3",
+   "clear_mm": 1.88,
+   "nearest": "BreakoutFront",
    "at": [
-    48.5,
-    25.0,
-    -36.8
+    85.5,
+    -10.0,
+    -42.0
    ],
-   "ok": true
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
   },
   {
    "cable": "out-2 front",
+   "kind": "10awg",
    "od_mm": 5.3,
-   "bend_r_wanted": 26.5,
+   "bend_r_wanted": 10.6,
    "bend_r_used": [
-    26.5,
-    26.5,
-    26.5
+    10.6,
+    10.6
    ],
    "r_over_od": [
-    5.0,
-    5.0,
-    5.0
+    2.0,
+    2.0
    ],
-   "length_mm": 122,
+   "length_mm": 148,
+   "length_before_mm": 122,
+   "straight_start_mm": 18.9,
+   "straight_start_wanted_mm": 22.0,
+   "straight_end_mm": 91.4,
+   "straight_end_wanted_mm": 0,
    "from_": "P_OUT_MINUS_2",
    "to": "BreakoutFront",
-   "clear_mm": 1.06,
-   "nearest": "BreakoutFront",
+   "clear_mm": 1.02,
+   "nearest": "R_PCH_CS",
    "at": [
-    86.3,
-    -20.0,
+    -37.8,
+    -3.0,
     -42.0
    ],
-   "ok": true
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
   },
   {
    "cable": "link",
+   "kind": "link",
    "od_mm": 6.0,
-   "bend_r_wanted": 30.0,
+   "bend_r_wanted": 12.0,
    "bend_r_used": [
-    4.5,
-    8.5,
-    10.8,
+    4.6,
+    4.6,
+    7.8,
     12.0,
     12.0,
-    6.5,
-    6.5
+    12.0,
+    10.3,
+    12.0,
+    6.0
    ],
    "r_over_od": [
-    0.8,
-    1.4,
-    1.8,
+    0.77,
+    0.77,
+    1.3,
     2.0,
     2.0,
-    1.1,
-    1.1
+    2.0,
+    1.72,
+    2.0,
+    1.0
    ],
-   "length_mm": 284,
-   "from_": "J_LINK_PWR",
-   "to": "PDN2",
-   "clear_mm": 0.5,
-   "nearest": "BreakoutRear",
+   "length_mm": 324,
+   "length_before_mm": 284,
+   "straight_start_mm": 0.0,
+   "straight_start_wanted_mm": 3,
+   "straight_end_mm": 0.0,
+   "straight_end_wanted_mm": 6,
+   "from_": "CoreLinkPlug",
+   "to": "Pdn2LinkPlug",
+   "clear_mm": 0.0,
+   "nearest": "TTrack (TrackLeft:2)",
    "at": [
-    -86.5,
-    -37.5,
-    -30.0
+    38.2,
+    -42.9,
+    71.9
    ],
-   "ok": true
+   "hits": {
+    "Lid": [
+     62.7,
+     -60.6,
+     66.0
+    ],
+    "TTrack (TrackLeft:2)": [
+     39.9,
+     -44.1,
+     72.0
+    ]
+   },
+   "ok": false,
+   "bends_ok": false
   },
   {
    "cable": "brake",
+   "kind": "12awg",
    "od_mm": 3.8,
-   "bend_r_wanted": 19.0,
+   "bend_r_wanted": 7.6,
    "bend_r_used": [
-    19.0,
-    17.8,
-    19.0,
-    15.0,
-    19.0
+    7.6,
+    7.6,
+    7.6,
+    7.6,
+    7.6
    ],
    "r_over_od": [
-    5.0,
-    4.7,
-    5.0,
-    3.9,
-    5.0
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
    ],
-   "length_mm": 204,
+   "length_mm": 198,
+   "length_before_mm": 204,
+   "straight_start_mm": 8.2,
+   "straight_start_wanted_mm": 10,
+   "straight_end_mm": 11.3,
+   "straight_end_wanted_mm": 10,
    "from_": "J_BRAKE_DUMP",
    "to": "resistor",
    "clear_mm": 0.9,
@@ -270,8 +441,246 @@
     10.0,
     -21.0
    ],
-   "ok": true
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
+  },
+  {
+   "cable": "estop GH3",
+   "kind": "gh",
+   "od_mm": 2.6,
+   "bend_r_wanted": 2.5,
+   "bend_r_used": [
+    1.5,
+    2.5,
+    2.5,
+    2.0,
+    2.5,
+    2.5
+   ],
+   "r_over_od": [
+    0.58,
+    0.96,
+    0.96,
+    0.77,
+    0.96,
+    0.96
+   ],
+   "length_mm": 183,
+   "length_before_mm": null,
+   "straight_start_mm": 0.0,
+   "straight_start_wanted_mm": 6,
+   "straight_end_mm": 47.3,
+   "straight_end_wanted_mm": 4,
+   "from_": "EStopPlug",
+   "to": "EStopBody",
+   "clear_mm": 0.8,
+   "nearest": "Belly",
+   "at": [
+    43.0,
+    -65.5,
+    -26.0
+   ],
+   "hits": {},
+   "ok": true,
+   "bends_ok": false
+  },
+  {
+   "cable": "power GH2",
+   "kind": "gh",
+   "od_mm": 2.6,
+   "bend_r_wanted": 2.5,
+   "bend_r_used": [
+    1.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "r_over_od": [
+    0.58,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96,
+    0.96
+   ],
+   "length_mm": 206,
+   "length_before_mm": null,
+   "straight_start_mm": 0.0,
+   "straight_start_wanted_mm": 6,
+   "straight_end_mm": 0.0,
+   "straight_end_wanted_mm": 4,
+   "from_": "PowerPlug",
+   "to": "PowerButton",
+   "clear_mm": 0.7,
+   "nearest": "PDN2",
+   "at": [
+    48.0,
+    -61.5,
+    -15.0
+   ],
+   "hits": {},
+   "ok": true,
+   "bends_ok": false
+  },
+  {
+   "cable": "computer USB-C",
+   "kind": "usb",
+   "od_mm": 4.0,
+   "bend_r_wanted": 8.0,
+   "bend_r_used": [
+    8.0,
+    8.0
+   ],
+   "r_over_od": [
+    2.0,
+    2.0
+   ],
+   "length_mm": 70,
+   "length_before_mm": null,
+   "straight_start_mm": 23.0,
+   "straight_start_wanted_mm": 3,
+   "straight_end_mm": 1.0,
+   "straight_end_wanted_mm": 3,
+   "from_": "UsbLogicPlug",
+   "to": "UsbPiPlug",
+   "clear_mm": 2.06,
+   "nearest": "UsbPiPlug",
+   "at": [
+    34.1,
+    38.0,
+    14.6
+   ],
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
+  },
+  {
+   "cable": "camera FFC L",
+   "kind": "ffc",
+   "od_mm": 1.5,
+   "bend_r_wanted": 3.0,
+   "bend_r_used": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "r_over_od": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "length_mm": 298,
+   "length_before_mm": null,
+   "straight_start_mm": 27.1,
+   "straight_start_wanted_mm": 6,
+   "straight_end_mm": 20.6,
+   "straight_end_wanted_mm": 3,
+   "from_": "StereoCamera",
+   "to": "OrangePi",
+   "clear_mm": 0.83,
+   "nearest": "Logic",
+   "at": [
+    103.8,
+    19.0,
+    45.2
+   ],
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
+  },
+  {
+   "cable": "camera FFC R",
+   "kind": "ffc",
+   "od_mm": 1.5,
+   "bend_r_wanted": 3.0,
+   "bend_r_used": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "r_over_od": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "length_mm": 285,
+   "length_before_mm": null,
+   "straight_start_mm": 10.2,
+   "straight_start_wanted_mm": 6,
+   "straight_end_mm": 19.6,
+   "straight_end_wanted_mm": 3,
+   "from_": "StereoCamera",
+   "to": "OrangePi",
+   "clear_mm": 1.53,
+   "nearest": "StereoCamera",
+   "at": [
+    148.4,
+    -18.9,
+    -54.0
+   ],
+   "hits": {},
+   "ok": true,
+   "bends_ok": true
   }
  ],
- "all_ok": true
+ "cable_pairs_under_0p5": [
+  {
+   "a": "battery+",
+   "b": "series jumper",
+   "gap_mm": 0.1,
+   "at": [
+    -96.9,
+    -46.4,
+    62.6
+   ]
+  },
+  {
+   "a": "pack mid GH4",
+   "b": "estop GH3",
+   "gap_mm": 0.2,
+   "at": [
+    49.0,
+    -61.5,
+    -23.1
+   ]
+  },
+  {
+   "a": "estop GH3",
+   "b": "power GH2",
+   "gap_mm": 0.39,
+   "at": [
+    46.3,
+    -62.2,
+    -20.3
+   ]
+  },
+  {
+   "a": "camera FFC L",
+   "b": "camera FFC R",
+   "gap_mm": 0.28,
+   "at": [
+    109.5,
+    8.4,
+    42.5
+   ]
+  }
+ ],
+ "all_ok": false
 }

@@ -1,7 +1,7 @@
 {
  "check": "core service from below, belly and nose off",
  "assembly": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm_lite_E_e/tinfox.sc",
- "assembly_sha256": "e2e2199e45edde7c0d095d8951ae5350b450104bf09ce550b8d072e62ca57f33",
+ "assembly_sha256": "9d4a7237ea8e5f5dd136d3d29ed1a8240affd1d7dcd1e3d400601a8b554e9cae",
  "mapping": "body x = 65 - board x, body y = 58 - board y; parts face -z",
  "method": "Core service from below with the belly and nose off: every connector, post, fuse, switch and the brake terminal.\n\nFor each item (positions from core_map.json, body coordinates) it checks boxes that must be free of every other body\nin the assembly (fastcheck cache of build/asm_lite_E_e): the plug or lug itself where it mates, its withdrawal\ntravel along the real mating direction, and the room the hand or tool needs, which comes up from below through the\nfloor windows. The core's own envelope (Core, CoreCap) is the item's board and is not an obstacle; the belly, its fan\nand the nose are off. Writes checks/fastcheck-core-access-asm_lite_E_e.json.\nHeights: PCB underside z -25.33 (e_core_top - plate - gap - PCB); posts 14 tall (lug face -39.3, M5 x 8 head to -47.5);\nhorizontal GH plugs and switches 6 below the PCB; the XT30 (2+2) plug 10 below; KF950 10 below. Tool and hand sizes:\nthe M5 lug (ring OD 12) and the 4 mm hex bit in its holder in a 12 mm cylinder on the post axis; fuse puller jaws 2 mm\non each broad face; a fingertip 10 wide under a GH latch or switch. The XT30 link plug is taken as 16 mm long (body\nand solder cups, from the receptacle face; an assumption, the cable plug is not modelled): reported is how far it\nwithdraws before it meets anything, and whether it then drops out through the floor window.\nThe core's own envelope (Core) is the board the item sits on and is not an obstacle; CoreCap (the damping capacitor\nhanging through the floor) is.",
  "all_ok": true,
@@ -19,8 +19,8 @@
     -140.0,
     -39.3
    ],
-   "clear_mm": 5.0,
-   "nearest": "Floor",
+   "clear_mm": 2.37,
+   "nearest": "Cable_Outm2Front",
    "ok": true
   },
   {
@@ -36,8 +36,8 @@
     -140.0,
     -39.3
    ],
-   "clear_mm": 7.0,
-   "nearest": "Floor",
+   "clear_mm": 5.35,
+   "nearest": "Cable_OutpFront",
    "ok": true
   },
   {
@@ -153,8 +153,8 @@
     -140.0,
     -35.3
    ],
-   "clear_mm": 11.5,
-   "nearest": "Floor",
+   "clear_mm": 7.28,
+   "nearest": "Cable_Batterym",
    "ok": true
   },
   {
@@ -202,8 +202,8 @@
     -31.3,
     -25.33
    ],
-   "clear_mm": 10.28,
-   "nearest": "PDN2",
+   "clear_mm": 0.75,
+   "nearest": "EStopPlug",
    "ok": true
   },
   {
@@ -234,8 +234,8 @@
     -31.3,
     -25.33
    ],
-   "clear_mm": 10.2,
-   "nearest": "PDN2",
+   "clear_mm": 0.88,
+   "nearest": "BatMidPlug",
    "ok": true
   },
   {
@@ -250,8 +250,8 @@
     -140.0,
     -31.3
    ],
-   "clear_mm": 9.5,
-   "nearest": "Floor",
+   "clear_mm": 1.7,
+   "nearest": "BatMidPlug",
    "ok": true
   },
   {
@@ -266,8 +266,8 @@
     -31.3,
     -25.33
    ],
-   "clear_mm": 10.2,
-   "nearest": "PDN2",
+   "clear_mm": 0.93,
+   "nearest": "Cable_PackMidGh4",
    "ok": true
   },
   {
@@ -282,8 +282,8 @@
     -140.0,
     -31.3
    ],
-   "clear_mm": 2.53,
-   "nearest": "Floor",
+   "clear_mm": 0.31,
+   "nearest": "Cable_Batteryp",
    "ok": true
   },
   {
@@ -298,8 +298,8 @@
     -31.3,
     -25.33
    ],
-   "clear_mm": 10.2,
-   "nearest": "PDN2",
+   "clear_mm": 0.93,
+   "nearest": "Cable_PackMidGh4",
    "ok": true
   },
   {
@@ -330,8 +330,8 @@
     -31.3,
     -25.33
    ],
-   "clear_mm": 10.2,
-   "nearest": "PDN2",
+   "clear_mm": 0.93,
+   "nearest": "Cable_PackMidGh4",
    "ok": true
   },
   {
@@ -362,8 +362,8 @@
     -31.3,
     -25.33
    ],
-   "clear_mm": 11.63,
-   "nearest": "Booster",
+   "clear_mm": 4.29,
+   "nearest": "Cable_PackMidGh4",
    "ok": true
   },
   {

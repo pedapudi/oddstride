@@ -5,25 +5,106 @@
   "bodies": [
    "StereoCamera"
   ],
-  "material": "Envelope",
-  "process": "Purchased",
-  "setups": "stereo camera reserve 85 x 24 x 18"
+  "material": "Purchased",
+  "process": "Waveshare IMX219-83 stereo camera (85 x 24, 60 baseline)",
+  "setups": "slides down into the nose's two end slots before the nose goes on; the floor sheet holds it down; its two FFC leave its back and rise through the floor slot"
  },
  "commands": [
   {
    "command": "solid.box",
    "params": {
-    "length": "(e_cam_x0 + e_cam_l - 0.2 mm) - (e_cam_x0 + 0.2 mm)",
-    "width": "(e_cam_hy - 0.2 mm) - (-e_cam_hy + 0.2 mm)",
-    "height": "(e_cam_z1) - (e_cam_z0 + 0.2 mm)",
+    "length": "(154.000 mm) - (152.400 mm)",
+    "width": "(42.500 mm) - (-42.500 mm)",
+    "height": "(-50.800 mm) - (-74.800 mm)",
     "corner": [
-     "e_cam_x0 + 0.2 mm",
-     "-e_cam_hy + 0.2 mm",
-     "e_cam_z0 + 0.2 mm"
+     "152.400 mm",
+     "-42.500 mm",
+     "-74.800 mm"
     ],
     "operation": "new",
-    "name": "CamX",
+    "name": "Board",
     "body_name": "StereoCamera"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(169.400 mm) - (154.000 mm)",
+    "width": "(-25.000 mm) - (-35.000 mm)",
+    "height": "(-57.800 mm) - (-67.800 mm)",
+    "corner": [
+     "154.000 mm",
+     "-35.000 mm",
+     "-67.800 mm"
+    ],
+    "operation": "join",
+    "name": "Lens0",
+    "targets": [
+     "StereoCamera"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(152.400 mm) - (149.400 mm)",
+    "width": "(-21.000 mm) - (-39.000 mm)",
+    "height": "(-52.800 mm) - (-58.800 mm)",
+    "corner": [
+     "149.400 mm",
+     "-39.000 mm",
+     "-58.800 mm"
+    ],
+    "operation": "join",
+    "name": "Ffc0",
+    "targets": [
+     "StereoCamera"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(169.400 mm) - (154.000 mm)",
+    "width": "(35.000 mm) - (25.000 mm)",
+    "height": "(-57.800 mm) - (-67.800 mm)",
+    "corner": [
+     "154.000 mm",
+     "25.000 mm",
+     "-67.800 mm"
+    ],
+    "operation": "join",
+    "name": "Lens1",
+    "targets": [
+     "StereoCamera"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(152.400 mm) - (149.400 mm)",
+    "width": "(39.000 mm) - (21.000 mm)",
+    "height": "(-52.800 mm) - (-58.800 mm)",
+    "corner": [
+     "149.400 mm",
+     "21.000 mm",
+     "-58.800 mm"
+    ],
+    "operation": "join",
+    "name": "Ffc1",
+    "targets": [
+     "StereoCamera"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "StereoCamera"
+    ],
+    "material": "PLA"
    }
   },
   {

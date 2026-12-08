@@ -156,14 +156,15 @@ def lid():
     # face down) it grows from the bed. It clears the deck tongue that laps over the spine (top e_spine_z0 + e_spine_t + e_sheet)
     k.append(box("Keel", f"e_pack_x1 + {RV}", "e_fo - e_reveal", "-1.5 mm", "1.5 mm", "e_spine_z0 + e_spine_t + e_sheet + 0.5 mm",
                  "e_roof - 1 mm", op="join", targets=["Skin"]))
-    for i, x in enumerate(("-10 mm", "40 mm", "95 mm", "140 mm")):
+    for i, x in enumerate(gen.LID_SCREWS):
         # diamond boss (square turned 45 deg): its faces lean 45 deg to the print direction, so it needs no support;
         # it lands on the spine top (the lid's height datum)
         h = "6.4 mm"
-        k += [c("sketch.create", plane="XY", offset="e_spine_z0 + e_spine_t", name=f"Boss{i}Plan"),
+        zb = "e_spine_z0 + e_spine_t" + (" + e_sheet" if i == 0 else "")      # the first lands on the tongue's lap
+        k += [c("sketch.create", plane="XY", offset=zb, name=f"Boss{i}Plan"),
               c("sketch.line", closed=True, points=[[f"{x} + {h}", "0 mm"], [x, h], [f"{x} - {h}", "0 mm"], [x, f"-{h}"]]),
               c("sketch.finish"),
-              c("solid.extrude", sketch=f"Boss{i}Plan", distance="e_roof - e_spine_z0 - e_spine_t - 1 mm", operation="join",
+              c("solid.extrude", sketch=f"Boss{i}Plan", distance=f"e_roof - ({zb}) - 1 mm", operation="join",
                 targets=["Skin"], name=f"Boss{i}"),
               cyl(f"BossHole{i}", [x, "0 mm", "e_spine_z0"], "Z", "3.4 mm", "e_roof - e_spine_z0 + 1 mm"),
               cyl(f"BossCbore{i}", [x, "0 mm", "e_roof - 3.4 mm"], "Z", "6.5 mm", "5 mm")]
@@ -188,6 +189,12 @@ def lid():
         kk, a_ = louvre_band(f"LogicVent{n}", s_, 50.0, 155.0, 54.6, 60.0, margin_z=1.0)
         k += kk; lo += a_
     LID_VENT_MM2[0] = round(lo)
+    # E-stop and power button: round openings in the roof over the deck tongue (fit.py). The lid lifts straight off past
+    # the E-stop's 40 head (opening 41.6) and the button's 19 bezel (opening 21, the button face 3 below the roof). The
+    # E-stop opening runs down to below the trough floors (z 63.9), so the trough walls (|y| 20.1) get a 0.7 relief
+    # where they pass the head as the lid lifts; the walls stay closed
+    for n, x, d, z0 in (("EStop", "e_estop_x", "41.6 mm", "62.9 mm"), ("Power", "e_pwr_x", "21 mm", "e_spine_z0 + e_spine_t + e_sheet + 0.2 mm")):
+        k.append(cyl(f"{n}Opening", [x, "0 mm", z0], "Z", d, "e_roof"))
     k.append(c("body.rename", body="Skin", name="Lid"))
     k += finish("Lid", IVORY, "PLA")
     k.append(c("body.print_face", body="Lid", point=num("e_fo - e_reveal", "60 mm", "57 mm")))
@@ -249,6 +256,9 @@ def tunnel_end(front):
     if front:   # brake resistor leads: one grommet hole (10 mm, for 2 x 12 AWG) through the end wall between the cans,
                 # over the front breakout and under the logic board (lower/route_check.py); the grommet keeps the wall closed
         k.append(cyl("BrakeGrommet", ["e_nose_x0 - 1 mm", "10 mm", "38 mm"], "X", "10 mm", f"{xw1} - e_nose_x0 + 2 mm"))
+        # camera ribbons (two 16 mm FFC, laid flat one over the other) beside it: a 16 x 5 slot
+        k.append(box("RibbonSlot", "e_nose_x0 - 1 mm", f"{xw1} + 1 mm", "-16 mm", "0 mm", "36.5 mm", "41.5 mm",
+                     op="cut", targets=["Skin"]))
     k.append(c("solid.remove", bodies=["Env"]))
     k.append(c("body.rename", body="Skin", name=nm))
     k += finish(nm, IVORY, "PLA")
@@ -301,10 +311,9 @@ def dock():
                  op="cut", targets=["Skin"]))
     yi = "(e_hw - e_skin/2)"
     k.append(box("Tray", "-e_fo + 0.5 mm", f"e_pack_x1 - {RV}", f"-{yi}", yi, f"e_split + {RV}", "e_pack_z0", op="join", targets=["Skin"]))
-    # battery lead holes through the tray over the deck's lead notches (gen.LEAD_PASSES)
-    for i, (x, y) in enumerate(gen.LEAD_PASSES):
-        k += rrect(f"LeadHole{i}", "XY", f"e_split - 1 mm", [f"{x - 6} mm", f"{y - 4.5} mm"], [f"{x + 6} mm", f"{y + 4.5} mm"], R2)
-        k.append(c("solid.extrude", sketch=f"LeadHole{i}", distance="20 mm", operation="cut", targets=["Skin"], name=f"LeadHole{i}Cut"))
+    # pack seats: pads under the packs' heads (rails, contact blocks, lead pockets and the series-jumper groove, fit.py)
+    import fit
+    k += fit.dock_seat()
     # grooves under the tray for the belly flanks' tongues (the belly drops out of them)
     t_in, t_w, t_h = TONGUE
     for s_, n in ((1, "L"), (-1, "R")):
@@ -321,16 +330,21 @@ def dock():
         y0 = M.PACK_Y0 - 1.0
         k.append(box(f"RibWall{n}", "-e_fo + 0.5 mm", f"e_pack_x1 - {RV}", f"{s}*{y0 - 2.4} mm" if s > 0 else f"-{y0} mm",
                      f"{y0} mm" if s > 0 else f"-{y0 - 2.4} mm", "e_pack_z0 - 1 mm", "e_roof - 1 mm", op="join", targets=["Skin"]))
-    for i, x in enumerate(("-150 mm", "-75 mm")):     # two M3 x 30 down the rib into the deck
+    for i, x in enumerate(gen.DOCK_SCREWS):     # two M3 x 30 down the rib into the deck
         k.append(cyl(f"RibBoss{i}", [x, "0 mm", f"e_split + {RV}"], "Z", "8 mm", f"e_roof - e_split - {RV} - 1 mm", op="join", targets=["Skin"]))
         k.append(cyl(f"RibHole{i}", [x, "0 mm", "e_split - 1 mm"], "Z", "3.4 mm", "e_roof - e_split + 2 mm"))
         k.append(cyl(f"RibCbore{i}", [x, "0 mm", "e_roof - 3.4 mm"], "Z", "6.5 mm", "5 mm"))
+    # lead grooves last, so the series jumper notches the rib walls' feet where it crosses between the packs
+    import routes
+    k += routes.dock_grooves()
     k.append(c("body.rename", body="Skin", name="Dock"))
     k += finish("Dock", IVORY, "PLA")
     # print face (front face down) is stated in setups: the kernel cannot mark it after the tray and rib joins
     write("chassis_e_dock", dict(assembly_from_step=True, bodies=["Dock"], material="PETG or ASA (PLA stand-in)", process="FDM, printed on end: front face on the bed",
           setups="on end, front face (the lid parting face) down: tray, rib and side strips vertical; the rib bosses bridge "
-                 "16 mm between the rib roof and the tray; 2 M3 x 30 through the rib into the deck; pack rails as chassis D (not detailed)"), k)
+                 "16 mm between the rib roof and the tray; 2 M3 x 30 through the rib into the deck; the pads under the pack heads "
+                 "carry the sled rails on M4 heat-set inserts and the contact blocks in through pockets; the pack leads and the "
+                 "series jumper run in grooves open on the underside (the deck closes them)"), k)
 
 
 # ---------------------------------------------------------------- brow (neck and collar)
@@ -427,6 +441,14 @@ def belly():
     k += rrect("GrilleSlot", "XY", "e_bot_z - 2 mm", ["-46 mm", "-46 mm"], ["46 mm", "-40.5 mm"], "2.7 mm")
     k.append(c("solid.extrude", sketch="GrilleSlot", distance="2*e_skin + 2 mm", operation="cut", targets=["Skin"], name="GrilleSlotCut"))
     k.append(c("solid.pattern.rectangular", features=["GrilleSlotCut"], dir1=[0, 1, 0], count1=12, spacing1="8 mm", name="Grille"))
+    # master and arm switches (core SW_ONBOARD_MASTER_PWR, SW_ONBOARD_ARM, slide actuators toward -y at the core's south
+    # edge) stay on the core as service lockouts: two slots in the right flank, along the build axis, let a pen or a
+    # small screwdriver reach each actuator (about 10 inside the flank)
+    for n, x in (("MasterPoke", 11.0), ("ArmPoke", 32.0)):     # actuators at core x 11 / 32, z about -28.5 (SK12D07VG3)
+        k += [c("sketch.create", plane="XZ", offset="-(e_hw + 1 mm)", name=n),
+              c("sketch.rectangle.rounded", p0=[f"{x - 7} mm", "26.5 mm"], p1=[f"{x + 7} mm", "30.5 mm"], radius="1.9 mm"),
+              c("sketch.finish"),
+              c("solid.extrude", sketch=n, distance="e_skin + 4 mm", operation="cut", targets=["Skin"], name=n + "Cut")]
     k.append(c("solid.remove", bodies=["Env"]))
     k.append(c("body.rename", body="Skin", name="Belly"))
     k += finish("Belly", DARK, "PLA")
@@ -451,6 +473,11 @@ def nose():
     # plain columns whose +x faces (down in print, hidden inside the nose) take a support
     for j, (x, y) in enumerate(gen.NOSE_SCREWS):
         k += screw_post(f"NosePost{j}", x, y, "e_belly", "e_bot_z + 1.5 mm", 1 if j < 2 else 0, x_clip="e_cam_x0 - 0.5 mm")
+    # camera mount: a block at each end of the camera board, grown from the front wall (it prints from the bed, front
+    # face down), with a slot the board's ends drop into before the nose goes on; the slot bottom is the board's stop
+    # (e_cam_z0) and the floor sheet holds it down. No screws (fit.py CAM for the board)
+    import fit
+    k += fit.camera_seats()
     k.append(c("solid.remove", bodies=["Env"]))
     k.append(c("body.rename", body="Skin", name="Nose"))
     k += finish("Nose", DARK, "PLA")

@@ -1,0 +1,342 @@
+{
+ "check": "8 mm spanner on the M5 posts",
+ "assembly": "/home/sunil/git/oddstride/tinfox/solidcraft/build/asm_lite_E_e/tinfox.sc",
+ "assembly_sha256": "9d4a7237ea8e5f5dd136d3d29ed1a8240affd1d7dcd1e3d400601a8b554e9cae",
+ "method": "Can an 8 mm open-end spanner hold each M5 post's hex while the lug screw is torqued from below?\n\nEach post is an M5 x 10 brass hex standoff, 8 mm across flats (electronics/pdn/parts.csv), standing down from the\ncore's underside (z -25.33) to its end at z -35.33, where the ring lug sits; the M5 x 8 lug screw is driven up from\nbelow through the floor window with a socket or hex bit, so the spanner only has to hold the hex against 2 N m (20 N\nat 100 mm), not turn it. The spanner lies flat in the floor-to-core gap on the flats, just above the lug, and is tested\nin the plane: its head a disc of the head width round the post, its handle a strip of the handle width out to its\nlength, at every handle direction in 1 degree steps, against the sections of every assembly body through the\nspanner's thickness (belly, its fan and the nose off; the cables in) and the core's underside parts that hang into\nthat band (core_map.json courtyards with route_check's part heights), with 0.5 clearance. Another post is its hex\n(circumscribed, 9.24). An open-end jaw is offset 15 degrees and can be flipped, so it engages a hex at any rotation\nwhen the free sector is at least 30 degrees wide; 60 degrees also leaves the 30-degree swing that turns a post.\nThe hand holds the handle outside the body side (|y| > 64, open with the belly off) or, through a floor window from\nbelow, on at least 20 mm of handle over the window. For each post the result is the longest spanner that fits over a\nwhole 30-degree sector of handle directions. Writes checks/fastcheck-spanner-asm_lite_E_e.json.",
+ "spanners": {
+  "standard 8 mm combination": {
+   "head": 19.0,
+   "handle": 9.0,
+   "t": 4.5,
+   "L": 115.0
+  },
+  "thin stubby 8 mm (ignition pattern)": {
+   "head": 16.0,
+   "handle": 7.0,
+   "t": 3.0,
+   "L": 85.0
+  }
+ },
+ "posts": [
+  {
+   "post": "P_BAT_PLUS",
+   "spanner": "standard 8 mm combination",
+   "at": [
+    56.0,
+    -31.0
+   ],
+   "band_z": [
+    -34.83,
+    -30.33
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     154,
+     1
+    ],
+    [
+     300,
+     17
+    ]
+   ],
+   "widest_full_length_deg": 17,
+   "best_30deg_sector_from_deg": 130,
+   "longest_in_that_sector_mm": 89.5,
+   "handle_end": [
+    -17.3,
+    20.4
+   ],
+   "handle_end_is": "held from below through a floor window (57 mm of handle over it)",
+   "missing_mm": 25.5,
+   "fits": false
+  },
+  {
+   "post": "P_OUT_MINUS",
+   "spanner": "standard 8 mm combination",
+   "at": [
+    -53.5,
+    20.0
+   ],
+   "band_z": [
+    -34.83,
+    -30.33
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     115,
+     18
+    ],
+    [
+     336,
+     12
+    ]
+   ],
+   "widest_full_length_deg": 18,
+   "best_30deg_sector_from_deg": 115,
+   "longest_in_that_sector_mm": 40.8,
+   "handle_end": [
+    -79.7,
+    51.2
+   ],
+   "handle_end_is": "no grip: the handle stays over the floor sheet",
+   "missing_mm": 74.2,
+   "fits": false
+  },
+  {
+   "post": "P_OUT_PLUS",
+   "spanner": "standard 8 mm combination",
+   "at": [
+    -53.5,
+    43.0
+   ],
+   "band_z": [
+    -34.83,
+    -30.33
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     54,
+     91
+    ]
+   ],
+   "widest_full_length_deg": 91,
+   "best_30deg_sector_from_deg": 54,
+   "longest_in_that_sector_mm": 200.0,
+   "handle_end": [
+    18.2,
+    229.7
+   ],
+   "handle_end_is": "out of the body side",
+   "missing_mm": 0.0,
+   "fits": true
+  },
+  {
+   "post": "P_OUT_MINUS_2",
+   "spanner": "standard 8 mm combination",
+   "at": [
+    -53.5,
+    -3.0
+   ],
+   "band_z": [
+    -34.83,
+    -30.33
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     115,
+     4
+    ]
+   ],
+   "widest_full_length_deg": 4,
+   "best_30deg_sector_from_deg": 115,
+   "longest_in_that_sector_mm": 40.8,
+   "handle_end": [
+    -79.7,
+    28.2
+   ],
+   "handle_end_is": "no grip: the handle stays over the floor sheet",
+   "missing_mm": 74.2,
+   "fits": false
+  },
+  {
+   "post": "P_BAT_MINUS",
+   "spanner": "standard 8 mm combination",
+   "at": [
+    56.0,
+    14.0
+   ],
+   "band_z": [
+    -34.83,
+    -30.33
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     182,
+     2
+    ],
+    [
+     283,
+     11
+    ]
+   ],
+   "widest_full_length_deg": 11,
+   "best_30deg_sector_from_deg": 191,
+   "longest_in_that_sector_mm": 86.4,
+   "handle_end": [
+    -21.6,
+    -23.9
+   ],
+   "handle_end_is": "held from below through a floor window (37 mm of handle over it)",
+   "missing_mm": 28.6,
+   "fits": false
+  },
+  {
+   "post": "P_BAT_PLUS",
+   "spanner": "thin stubby 8 mm (ignition pattern)",
+   "at": [
+    56.0,
+    -31.0
+   ],
+   "band_z": [
+    -34.83,
+    -31.83
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     68,
+     11
+    ],
+    [
+     108,
+     4
+    ],
+    [
+     129,
+     42
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     297,
+     23
+    ]
+   ],
+   "widest_full_length_deg": 42,
+   "best_30deg_sector_from_deg": 129,
+   "longest_in_that_sector_mm": 90.4,
+   "handle_end": [
+    -17.1,
+    22.1
+   ],
+   "handle_end_is": "held from below through a floor window (60 mm of handle over it)",
+   "missing_mm": 0.0,
+   "fits": true
+  },
+  {
+   "post": "P_OUT_MINUS",
+   "spanner": "thin stubby 8 mm (ignition pattern)",
+   "at": [
+    -53.5,
+    20.0
+   ],
+   "band_z": [
+    -34.83,
+    -31.83
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     113,
+     21
+    ],
+    [
+     334,
+     17
+    ]
+   ],
+   "widest_full_length_deg": 21,
+   "best_30deg_sector_from_deg": 113,
+   "longest_in_that_sector_mm": 42.4,
+   "handle_end": [
+    -79.6,
+    53.4
+   ],
+   "handle_end_is": "no grip: the handle stays over the floor sheet",
+   "missing_mm": 42.6,
+   "fits": false
+  },
+  {
+   "post": "P_OUT_PLUS",
+   "spanner": "thin stubby 8 mm (ignition pattern)",
+   "at": [
+    -53.5,
+    43.0
+   ],
+   "band_z": [
+    -34.83,
+    -31.83
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     51,
+     96
+    ]
+   ],
+   "widest_full_length_deg": 96,
+   "best_30deg_sector_from_deg": 51,
+   "longest_in_that_sector_mm": 200.0,
+   "handle_end": [
+    27.8,
+    225.7
+   ],
+   "handle_end_is": "out of the body side",
+   "missing_mm": 0.0,
+   "fits": true
+  },
+  {
+   "post": "P_OUT_MINUS_2",
+   "spanner": "thin stubby 8 mm (ignition pattern)",
+   "at": [
+    -53.5,
+    -3.0
+   ],
+   "band_z": [
+    -34.83,
+    -31.83
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     113,
+     7
+    ]
+   ],
+   "widest_full_length_deg": 7,
+   "best_30deg_sector_from_deg": 113,
+   "longest_in_that_sector_mm": 42.4,
+   "handle_end": [
+    -79.6,
+    30.4
+   ],
+   "handle_end_is": "no grip: the handle stays over the floor sheet",
+   "missing_mm": 42.6,
+   "fits": false
+  },
+  {
+   "post": "P_BAT_MINUS",
+   "spanner": "thin stubby 8 mm (ignition pattern)",
+   "at": [
+    56.0,
+    14.0
+   ],
+   "band_z": [
+    -34.83,
+    -31.83
+   ],
+   "full_length_free_sectors_deg": [
+    [
+     46,
+     1
+    ],
+    [
+     178,
+     45
+    ],
+    [
+     282,
+     12
+    ]
+   ],
+   "widest_full_length_deg": 45,
+   "best_30deg_sector_from_deg": 192,
+   "longest_in_that_sector_mm": 86.8,
+   "handle_end": [
+    -21.4,
+    -25.4
+   ],
+   "handle_end_is": "held from below through a floor window (36 mm of handle over it)",
+   "missing_mm": 0.0,
+   "fits": true
+  }
+ ]
+}

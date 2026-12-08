@@ -1,0 +1,614 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "RailA",
+   "RailB",
+   "ContactBlock"
+  ],
+  "material": "Rails: PETG-CF or ASA (printed on end); block purchased",
+  "process": "FDM rails; purchased generic 4-pin M18 terminal block (32 x 27 x 26, e.g. Amazon B0FM61LMCD)",
+  "setups": "rails: L section printed on end (layers across the lip, so the lip does not split along a layer), two M4 x 16 (ISO 4762) each through slotted counterbores (+-1 for the latch position) into M4 heat-set inserts (8 long, in 5.6 x 10 holes) in the dock pads: the outer rails stand past the deck edge, with no metal under them, so every rail uses the same insert fixing; the tooth pockets open toward the pack (cutter from +z)"
+ },
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(49.000 mm) - (-12.900 mm)",
+    "width": "(34.000 mm) - (23.500 mm)",
+    "height": "(75.090 mm) - (62.390 mm)",
+    "corner": [
+     "-12.900 mm",
+     "23.500 mm",
+     "62.390 mm"
+    ],
+    "operation": "new",
+    "name": "RailALeg",
+    "body_name": "RailA"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(49.000 mm) - (8.300 mm)",
+    "width": "(24.000 mm) - (19.250 mm)",
+    "height": "(75.090 mm) - (69.590 mm)",
+    "corner": [
+     "8.300 mm",
+     "19.250 mm",
+     "69.590 mm"
+    ],
+    "operation": "join",
+    "name": "RailALip",
+    "targets": [
+     "RailA"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(6.800 mm) - (-6.200 mm)",
+    "width": "(28.500 mm) - (23.400 mm)",
+    "height": "(69.590 mm) - (62.290 mm)",
+    "corner": [
+     "-6.200 mm",
+     "23.400 mm",
+     "62.290 mm"
+    ],
+    "operation": "cut",
+    "name": "RailAPocket",
+    "targets": [
+     "RailA"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "body": "RailA",
+    "edges": [
+     [
+      8.299999999999997,
+      21.375,
+      69.59
+     ]
+    ],
+    "distance": "1.5 mm",
+    "name": "RailALeadIn"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "61.39",
+    "name": "RailASlot0"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     12.549999999999997,
+     26.5
+    ],
+    "p1": [
+     19.049999999999997,
+     31.0
+    ],
+    "radius": "2.2 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RailASlot0",
+    "distance": "15 mm",
+    "operation": "cut",
+    "name": "RailASlot0X",
+    "targets": [
+     "RailA"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "70.69",
+    "name": "RailACb0"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     11.049999999999997,
+     25.0
+    ],
+    "p1": [
+     20.549999999999997,
+     32.5
+    ],
+    "radius": "3.7 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RailACb0",
+    "distance": "5 mm",
+    "operation": "cut",
+    "name": "RailACb0X",
+    "targets": [
+     "RailA"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "61.39",
+    "name": "RailASlot1"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     34.55,
+     26.5
+    ],
+    "p1": [
+     41.05,
+     31.0
+    ],
+    "radius": "2.2 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RailASlot1",
+    "distance": "15 mm",
+    "operation": "cut",
+    "name": "RailASlot1X",
+    "targets": [
+     "RailA"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "70.69",
+    "name": "RailACb1"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     33.05,
+     25.0
+    ],
+    "p1": [
+     42.55,
+     32.5
+    ],
+    "radius": "3.7 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RailACb1",
+    "distance": "5 mm",
+    "operation": "cut",
+    "name": "RailACb1X",
+    "targets": [
+     "RailA"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RailA"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RailA"
+    ],
+    "color": "#3a3d40"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(49.000 mm) - (-12.900 mm)",
+    "width": "(-23.500 mm) - (-34.000 mm)",
+    "height": "(75.090 mm) - (62.390 mm)",
+    "corner": [
+     "-12.900 mm",
+     "-34.000 mm",
+     "62.390 mm"
+    ],
+    "operation": "new",
+    "name": "RailBLeg",
+    "body_name": "RailB"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(49.000 mm) - (8.300 mm)",
+    "width": "(-19.250 mm) - (-24.000 mm)",
+    "height": "(75.090 mm) - (69.590 mm)",
+    "corner": [
+     "8.300 mm",
+     "-24.000 mm",
+     "69.590 mm"
+    ],
+    "operation": "join",
+    "name": "RailBLip",
+    "targets": [
+     "RailB"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(6.800 mm) - (-6.200 mm)",
+    "width": "(-23.400 mm) - (-28.500 mm)",
+    "height": "(69.590 mm) - (62.290 mm)",
+    "corner": [
+     "-6.200 mm",
+     "-28.500 mm",
+     "62.290 mm"
+    ],
+    "operation": "cut",
+    "name": "RailBPocket",
+    "targets": [
+     "RailB"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "body": "RailB",
+    "edges": [
+     [
+      8.299999999999997,
+      -21.375,
+      69.59
+     ]
+    ],
+    "distance": "1.5 mm",
+    "name": "RailBLeadIn"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "61.39",
+    "name": "RailBSlot0"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     12.549999999999997,
+     -31.0
+    ],
+    "p1": [
+     19.049999999999997,
+     -26.5
+    ],
+    "radius": "2.2 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RailBSlot0",
+    "distance": "15 mm",
+    "operation": "cut",
+    "name": "RailBSlot0X",
+    "targets": [
+     "RailB"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "70.69",
+    "name": "RailBCb0"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     11.049999999999997,
+     -32.5
+    ],
+    "p1": [
+     20.549999999999997,
+     -25.0
+    ],
+    "radius": "3.7 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RailBCb0",
+    "distance": "5 mm",
+    "operation": "cut",
+    "name": "RailBCb0X",
+    "targets": [
+     "RailB"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "61.39",
+    "name": "RailBSlot1"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     34.55,
+     -31.0
+    ],
+    "p1": [
+     41.05,
+     -26.5
+    ],
+    "radius": "2.2 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RailBSlot1",
+    "distance": "15 mm",
+    "operation": "cut",
+    "name": "RailBSlot1X",
+    "targets": [
+     "RailB"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "70.69",
+    "name": "RailBCb1"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     33.05,
+     -32.5
+    ],
+    "p1": [
+     42.55,
+     -25.0
+    ],
+    "radius": "3.7 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "RailBCb1",
+    "distance": "5 mm",
+    "operation": "cut",
+    "name": "RailBCb1X",
+    "targets": [
+     "RailB"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RailB"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RailB"
+    ],
+    "color": "#3a3d40"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(67.300 mm) - (51.100 mm)",
+    "width": "(13.500 mm) - (-13.500 mm)",
+    "height": "(79.800 mm) - (53.800 mm)",
+    "corner": [
+     "51.100 mm",
+     "-13.500 mm",
+     "53.800 mm"
+    ],
+    "operation": "new",
+    "name": "Block",
+    "body_name": "ContactBlock"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(51.600 mm) - (39.100 mm)",
+    "width": "(11.000 mm) - (-11.000 mm)",
+    "height": "(70.890 mm) - (62.890 mm)",
+    "corner": [
+     "39.100 mm",
+     "-11.000 mm",
+     "62.890 mm"
+    ],
+    "operation": "join",
+    "name": "BlockNose",
+    "targets": [
+     "ContactBlock"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(66.500 mm) - (60.100 mm)",
+    "width": "(-10.850 mm) - (-11.650 mm)",
+    "height": "(53.900 mm) - (50.800 mm)",
+    "corner": [
+     "60.100 mm",
+     "-11.650 mm",
+     "50.800 mm"
+    ],
+    "operation": "join",
+    "name": "Tab0",
+    "targets": [
+     "ContactBlock"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(66.500 mm) - (60.100 mm)",
+    "width": "(-5.230 mm) - (-6.030 mm)",
+    "height": "(53.900 mm) - (50.800 mm)",
+    "corner": [
+     "60.100 mm",
+     "-6.030 mm",
+     "50.800 mm"
+    ],
+    "operation": "join",
+    "name": "Tab1",
+    "targets": [
+     "ContactBlock"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(66.500 mm) - (60.100 mm)",
+    "width": "(6.030 mm) - (5.230 mm)",
+    "height": "(53.900 mm) - (50.800 mm)",
+    "corner": [
+     "60.100 mm",
+     "5.230 mm",
+     "50.800 mm"
+    ],
+    "operation": "join",
+    "name": "Tab2",
+    "targets": [
+     "ContactBlock"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(66.500 mm) - (60.100 mm)",
+    "width": "(11.650 mm) - (10.850 mm)",
+    "height": "(53.900 mm) - (50.800 mm)",
+    "corner": [
+     "60.100 mm",
+     "10.850 mm",
+     "50.800 mm"
+    ],
+    "operation": "join",
+    "name": "Tab3",
+    "targets": [
+     "ContactBlock"
+    ]
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "ContactBlock"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ContactBlock"
+    ],
+    "color": "#1d1f21"
+   }
+  }
+ ]
+}

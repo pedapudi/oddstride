@@ -11,11 +11,11 @@
   "procs": 4
  },
  "assembly": "build/asm_lite_E_e/tinfox.sc",
- "assembly_sha256": "e2e2199e45edde7c0d095d8951ae5350b450104bf09ce550b8d072e62ca57f33",
+ "assembly_sha256": "f3478e4301059c1d6d3b8131fcc4171c0044515c721883c0eb5b5ed65192ae23",
  "solidcraft_export": "solidcraft-cli 0.55.0",
- "cache": "build/fastcheck_cache/e2e2199e45edde7c-chord0.05",
- "bodies": 109,
- "triangles": 2171972,
+ "cache": "build/fastcheck_cache/f3478e4301059c1d-chord0.05",
+ "bodies": 145,
+ "triangles": 2486276,
  "tolerances": {
   "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
   "overlap_vs_touch_depth_mm": 0.1
@@ -23,25 +23,42 @@
  "timings_s": {
   "export_this_run": null,
   "export_recorded": {
-   "tree": 8.08,
-   "stl": 20.28,
-   "holes": 28.55,
-   "convert": 2.07,
-   "total": 58.98
+   "tree": 8.68,
+   "stl": 24.49,
+   "holes": 28.38,
+   "convert": 2.3,
+   "total": 63.85
   },
-  "load_and_bvh": 3.92,
-  "check": 0.45
+  "load_and_bvh": 21.85,
+  "check": 2.31
  },
- "utc": "2026-12-07T23:11:28Z",
+ "utc": "2026-12-08T03:07:45Z",
  "check": "path",
  "pose": "saved",
  "moved": "0,0,0;0,0,120",
  "moving": [
   "Body:1"
  ],
- "moving_bodies": 1,
- "obstacles": 100,
+ "moving_bodies": 7,
+ "obstacles": 113,
  "skipped": [
+  "Cable_Batterym",
+  "Cable_Batteryp",
+  "Cable_Brake",
+  "Cable_CameraFfcL",
+  "Cable_CameraFfcR",
+  "Cable_ComputerUsbmc",
+  "Cable_EstopGh3",
+  "Cable_Link",
+  "Cable_Outm2Front",
+  "Cable_Outm2Rear",
+  "Cable_OutmFront",
+  "Cable_OutmRear",
+  "Cable_OutpFront",
+  "Cable_OutpRear",
+  "Cable_PackMidGh4",
+  "Cable_PowerGh2",
+  "Cable_SeriesJumper",
   "Pack",
   "Pack (PackRight:2)",
   "Release-1",
@@ -106,13 +123,63 @@
    "points": [
     [
      -173.8,
-     -61.3,
+     -56.192,
      52.825
     ],
     [
      -173.8,
-     -61.3,
+     -56.192,
      52.425
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "ContactBlock",
+   "obstacle": "Lid",
+   "min_clear_mm": 0.75,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -56.35,
+     -67.094,
+     59.01
+    ],
+    [
+     -55.6,
+     -67.094,
+     59.01
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "ContactBlock (SledRight:2)",
+   "obstacle": "Lid",
+   "min_clear_mm": 0.75,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -56.35,
+     40.7,
+     73.6
+    ],
+    [
+     -55.6,
+     40.7,
+     73.6
     ]
    ],
    "max_depth_mm": 0.0,
@@ -131,13 +198,13 @@
    "points": [
     [
      -160.4,
-     -69.0,
-     51.61
+     -69.655,
+     52.025
     ],
     [
      -159.6,
-     -69.0,
-     51.61
+     -69.655,
+     52.025
     ]
    ],
    "max_depth_mm": 0.0,
@@ -156,13 +223,13 @@
    "points": [
     [
      -56.75,
-     -9.557,
-     75.825
+     -9.998,
+     76.0
     ],
     [
      -55.95,
-     -9.557,
-     75.825
+     -9.998,
+     76.0
     ]
    ],
    "max_depth_mm": 0.0,
@@ -180,12 +247,12 @@
    ],
    "points": [
     [
-     -164.438,
+     -165.125,
      -67.6,
      45.108
     ],
     [
-     -164.438,
+     -165.125,
      -67.6,
      43.55
     ]
@@ -206,13 +273,38 @@
    "points": [
     [
      -174.3,
-     -16.188,
+     -18.5,
      51.0
     ],
     [
      -173.8,
-     -16.188,
+     -18.5,
      49.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "ContactBlock (SledRight:2)",
+   "obstacle": "Belly",
+   "min_clear_mm": 1.985,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -63.44,
+     65.2,
+     56.01
+    ],
+    [
+     -63.44,
+     65.2,
+     54.025
     ]
    ],
    "max_depth_mm": 0.0,
@@ -280,14 +372,64 @@
    ],
    "points": [
     [
-     -97.7,
-     -47.927,
+     -93.0,
+     -23.228,
      52.825
     ],
     [
-     -97.7,
-     -47.927,
+     -93.0,
+     -23.228,
      49.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "ContactBlock",
+   "obstacle": "Deck",
+   "min_clear_mm": 3.585,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -57.15,
+     -60.23,
+     56.01
+    ],
+    [
+     -57.15,
+     -60.23,
+     52.425
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "ContactBlock (SledRight:2)",
+   "obstacle": "Deck",
+   "min_clear_mm": 3.585,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -57.15,
+     48.17,
+     56.01
+    ],
+    [
+     -57.15,
+     48.17,
+     52.425
     ]
    ],
    "max_depth_mm": 0.0,
@@ -305,13 +447,13 @@
    ],
    "points": [
     [
-     -87.0,
-     -52.187,
+     -85.082,
+     -66.5,
      52.825
     ],
     [
-     -87.0,
-     -52.187,
+     -85.082,
+     -66.5,
      49.0
     ]
    ],
@@ -345,6 +487,31 @@
    "overlap": null
   },
   {
+   "moving": "ContactBlock",
+   "obstacle": "Belly",
+   "min_clear_mm": 4.3523,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -61.95,
+     -65.85,
+     56.01
+    ],
+    [
+     -61.95,
+     -67.6,
+     52.025
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
    "moving": "Dock",
    "obstacle": "PDN2",
    "min_clear_mm": 4.813,
@@ -356,12 +523,12 @@
    "points": [
     [
      -56.75,
-     -61.569,
+     -25.0,
      52.825
     ],
     [
      -54.0,
-     -61.569,
+     -25.0,
      48.875
     ]
    ],
@@ -370,5 +537,5 @@
    "overlap": null
   }
  ],
- "secs": 0.45
+ "secs": 2.31
 }

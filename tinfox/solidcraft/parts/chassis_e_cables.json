@@ -1,0 +1,2554 @@
+{
+ "meta": {
+  "base_recipe": "parts/chassis_e_tools/e_params.json",
+  "mirror_y": false,
+  "bodies": [
+   "Cable_Batterym",
+   "Cable_Batteryp",
+   "Cable_SeriesJumper",
+   "Cable_PackMidGh4",
+   "Cable_OutpRear",
+   "Cable_OutmRear",
+   "Cable_Outm2Rear",
+   "Cable_OutpFront",
+   "Cable_OutmFront",
+   "Cable_Outm2Front",
+   "Cable_Link",
+   "Cable_Brake",
+   "Cable_EstopGh3",
+   "Cable_PowerGh2",
+   "Cable_ComputerUsbmc",
+   "Cable_CameraFfcL",
+   "Cable_CameraFfcR",
+   "CoreLinkPlug",
+   "CoreLinkSigPlug",
+   "Pdn2LinkPlug",
+   "BatMidPlug",
+   "EStopPlug",
+   "PowerPlug",
+   "UsbLogicPlug",
+   "UsbPiPlug"
+  ],
+  "material": "Cable envelopes (density not cable mass)",
+  "process": "Purchased wire, lugs and plugs",
+  "setups": "centre lines and bend radii from lower/routes.py (checked by lower/route_check.py)"
+ },
+ "commands": [
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_Batterym"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      56.0,
+      14.0,
+      -43.0
+     ],
+     [
+      36.8,
+      39.6,
+      -43.0
+     ],
+     [
+      36.0,
+      61.5,
+      -43.0
+     ],
+     [
+      -58.0,
+      61.5,
+      8.0
+     ],
+     [
+      -60.35,
+      42.95,
+      32.0
+     ],
+     [
+      -60.35,
+      42.95,
+      56.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "11.303 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w3",
+      "b": "w4"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w4",
+      "b": "w5"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_Batterym",
+    "path": [
+     "w1",
+     "w6",
+     "w2",
+     "w7",
+     "w3",
+     "w8",
+     "w4",
+     "w9",
+     "w5"
+    ],
+    "diameter": "6.5 mm",
+    "body_name": "Cable_Batterym"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_Batterym"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_Batterym"
+    ],
+    "color": "#b02e26"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_Batteryp"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      56.0,
+      -31.0,
+      -43.0
+     ],
+     [
+      26.0,
+      -31.0,
+      -43.0
+     ],
+     [
+      -15.0,
+      -61.5,
+      -43.0
+     ],
+     [
+      -104.0,
+      -61.5,
+      -43.0
+     ],
+     [
+      -110.0,
+      -50.0,
+      -10.0
+     ],
+     [
+      -110.0,
+      -50.0,
+      62.6
+     ],
+     [
+      -92.0,
+      -45.0,
+      62.6
+     ],
+     [
+      -78.0,
+      -42.95,
+      56.0
+     ],
+     [
+      -60.35,
+      -42.95,
+      56.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w3",
+      "b": "w4"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w4",
+      "b": "w5"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w5",
+      "b": "w6"
+     }
+    ],
+    "radius": "9.331 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w6",
+      "b": "w7"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w7",
+      "b": "w8"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_Batteryp",
+    "path": [
+     "w1",
+     "w9",
+     "w2",
+     "w10",
+     "w3",
+     "w11",
+     "w4",
+     "w12",
+     "w5",
+     "w13",
+     "w6",
+     "w14",
+     "w7",
+     "w15",
+     "w8"
+    ],
+    "diameter": "6.5 mm",
+    "body_name": "Cable_Batteryp"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_Batteryp"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_Batteryp"
+    ],
+    "color": "#b02e26"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_SeriesJumper"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -60.35,
+      65.45,
+      57.8
+     ],
+     [
+      -97.0,
+      58.0,
+      56.0
+     ],
+     [
+      -97.0,
+      -58.0,
+      56.0
+     ],
+     [
+      -60.35,
+      -65.45,
+      57.8
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "13.000 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_SeriesJumper",
+    "path": [
+     "w1",
+     "w4",
+     "w2",
+     "w5",
+     "w3"
+    ],
+    "diameter": "6.5 mm",
+    "body_name": "Cable_SeriesJumper"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_SeriesJumper"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_SeriesJumper"
+    ],
+    "color": "#b02e26"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_PackMidGh4"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -60.35,
+      -48.57,
+      56.5
+     ],
+     [
+      -78.0,
+      -48.5,
+      56.5
+     ],
+     [
+      -92.0,
+      -51.0,
+      62.6
+     ],
+     [
+      -103.0,
+      -57.5,
+      62.6
+     ],
+     [
+      -103.0,
+      -57.5,
+      -20.0
+     ],
+     [
+      -92.0,
+      -61.5,
+      -23.1
+     ],
+     [
+      52.0,
+      -61.5,
+      -23.1
+     ],
+     [
+      52.0,
+      -65.5,
+      -23.1
+     ],
+     [
+      52.0,
+      -65.5,
+      -27.5
+     ],
+     [
+      52.0,
+      -64.0,
+      -27.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w3",
+      "b": "w4"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w4",
+      "b": "w5"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w5",
+      "b": "w6"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w6",
+      "b": "w7"
+     }
+    ],
+    "radius": "1.998 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w7",
+      "b": "w8"
+     }
+    ],
+    "radius": "1.998 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w8",
+      "b": "w9"
+     }
+    ],
+    "radius": "1.499 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_PackMidGh4",
+    "path": [
+     "w1",
+     "w10",
+     "w2",
+     "w11",
+     "w3",
+     "w12",
+     "w4",
+     "w13",
+     "w5",
+     "w14",
+     "w6",
+     "w15",
+     "w7",
+     "w16",
+     "w8",
+     "w17",
+     "w9"
+    ],
+    "diameter": "2.6 mm",
+    "body_name": "Cable_PackMidGh4"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_PackMidGh4"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_PackMidGh4"
+    ],
+    "color": "#e0c341"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_OutpRear"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -53.5,
+      43.0,
+      -42.0
+     ],
+     [
+      -89.5,
+      43.0,
+      -42.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_OutpRear",
+    "path": [
+     "w1"
+    ],
+    "diameter": "5.3 mm",
+    "body_name": "Cable_OutpRear"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_OutpRear"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_OutpRear"
+    ],
+    "color": "#c4572a"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_OutmRear"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -53.5,
+      20.0,
+      -42.0
+     ],
+     [
+      -89.5,
+      20.0,
+      -42.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_OutmRear",
+    "path": [
+     "w1"
+    ],
+    "diameter": "5.3 mm",
+    "body_name": "Cable_OutmRear"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_OutmRear"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_OutmRear"
+    ],
+    "color": "#c4572a"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_Outm2Rear"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -53.5,
+      -3.0,
+      -42.0
+     ],
+     [
+      -89.5,
+      -3.0,
+      -42.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_Outm2Rear",
+    "path": [
+     "w1"
+    ],
+    "diameter": "5.3 mm",
+    "body_name": "Cable_Outm2Rear"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_Outm2Rear"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_Outm2Rear"
+    ],
+    "color": "#c4572a"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_OutpFront"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -53.5,
+      43.0,
+      -42.0
+     ],
+     [
+      -31.5,
+      43.0,
+      -42.0
+     ],
+     [
+      -5.0,
+      0.0,
+      -42.0
+     ],
+     [
+      89.5,
+      0.0,
+      -42.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "10.600 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "10.600 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_OutpFront",
+    "path": [
+     "w1",
+     "w4",
+     "w2",
+     "w5",
+     "w3"
+    ],
+    "diameter": "5.3 mm",
+    "body_name": "Cable_OutpFront"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_OutpFront"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_OutpFront"
+    ],
+    "color": "#c4572a"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_OutmFront"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -53.5,
+      20.0,
+      -42.0
+     ],
+     [
+      -31.5,
+      20.0,
+      -42.0
+     ],
+     [
+      -5.0,
+      -10.0,
+      -42.0
+     ],
+     [
+      89.5,
+      -10.0,
+      -42.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "10.600 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "10.600 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_OutmFront",
+    "path": [
+     "w1",
+     "w4",
+     "w2",
+     "w5",
+     "w3"
+    ],
+    "diameter": "5.3 mm",
+    "body_name": "Cable_OutmFront"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_OutmFront"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_OutmFront"
+    ],
+    "color": "#c4572a"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_Outm2Front"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -53.5,
+      -3.0,
+      -42.0
+     ],
+     [
+      -31.5,
+      -3.0,
+      -42.0
+     ],
+     [
+      -5.0,
+      -20.0,
+      -42.0
+     ],
+     [
+      89.5,
+      -20.0,
+      -42.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "10.600 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "10.600 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_Outm2Front",
+    "path": [
+     "w1",
+     "w4",
+     "w2",
+     "w5",
+     "w3"
+    ],
+    "diameter": "5.3 mm",
+    "body_name": "Cable_Outm2Front"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_Outm2Front"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_Outm2Front"
+    ],
+    "color": "#c4572a"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_Link"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      -82.0,
+      -33.3,
+      -30.3
+     ],
+     [
+      -86.6,
+      -33.3,
+      -30.3
+     ],
+     [
+      -86.6,
+      -47.0,
+      -30.3
+     ],
+     [
+      -86.6,
+      -61.5,
+      -36.0
+     ],
+     [
+      -20.0,
+      -61.5,
+      -36.0
+     ],
+     [
+      -8.0,
+      -50.0,
+      -35.0
+     ],
+     [
+      57.0,
+      -50.0,
+      -35.0
+     ],
+     [
+      64.0,
+      -61.5,
+      -30.0
+     ],
+     [
+      64.0,
+      -61.5,
+      72.0
+     ],
+     [
+      34.2,
+      -40.0,
+      72.0
+     ],
+     [
+      34.2,
+      -40.0,
+      66.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "4.595 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "4.600 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w3",
+      "b": "w4"
+     }
+    ],
+    "radius": "7.782 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w4",
+      "b": "w5"
+     }
+    ],
+    "radius": "12.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w5",
+      "b": "w6"
+     }
+    ],
+    "radius": "12.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w6",
+      "b": "w7"
+     }
+    ],
+    "radius": "12.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w7",
+      "b": "w8"
+     }
+    ],
+    "radius": "10.316 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w8",
+      "b": "w9"
+     }
+    ],
+    "radius": "12.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w9",
+      "b": "w10"
+     }
+    ],
+    "radius": "5.994 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_Link",
+    "path": [
+     "w1",
+     "w11",
+     "w2",
+     "w12",
+     "w3",
+     "w13",
+     "w4",
+     "w14",
+     "w5",
+     "w15",
+     "w6",
+     "w16",
+     "w7",
+     "w17",
+     "w8",
+     "w18",
+     "w9",
+     "w19",
+     "w10"
+    ],
+    "diameter": "6.0 mm",
+    "body_name": "Cable_Link"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_Link"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_Link"
+    ],
+    "color": "#2c4f7c"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_Brake"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      65.0,
+      39.5,
+      -30.0
+     ],
+     [
+      80.0,
+      39.5,
+      -30.0
+     ],
+     [
+      88.0,
+      32.0,
+      37.0
+     ],
+     [
+      112.0,
+      10.0,
+      38.0
+     ],
+     [
+      124.0,
+      10.0,
+      38.0
+     ],
+     [
+      141.0,
+      10.0,
+      -21.0
+     ],
+     [
+      158.0,
+      10.0,
+      -21.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "7.600 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "7.600 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w3",
+      "b": "w4"
+     }
+    ],
+    "radius": "7.600 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w4",
+      "b": "w5"
+     }
+    ],
+    "radius": "7.600 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w5",
+      "b": "w6"
+     }
+    ],
+    "radius": "7.600 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_Brake",
+    "path": [
+     "w1",
+     "w7",
+     "w2",
+     "w8",
+     "w3",
+     "w9",
+     "w4",
+     "w10",
+     "w5",
+     "w11",
+     "w6"
+    ],
+    "diameter": "3.8 mm",
+    "body_name": "Cable_Brake"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_Brake"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_Brake"
+    ],
+    "color": "#8a5a2b"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_EstopGh3"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      43.0,
+      -64.0,
+      -27.5
+     ],
+     [
+      43.0,
+      -65.5,
+      -27.5
+     ],
+     [
+      43.0,
+      -65.5,
+      -20.3
+     ],
+     [
+      47.0,
+      -61.5,
+      -20.3
+     ],
+     [
+      51.0,
+      -61.5,
+      -20.3
+     ],
+     [
+      51.0,
+      -61.5,
+      36.0
+     ],
+     [
+      51.0,
+      1.5,
+      36.0
+     ],
+     [
+      1.2,
+      1.5,
+      34.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "1.499 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w3",
+      "b": "w4"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w4",
+      "b": "w5"
+     }
+    ],
+    "radius": "1.998 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w5",
+      "b": "w6"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w6",
+      "b": "w7"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_EstopGh3",
+    "path": [
+     "w1",
+     "w8",
+     "w2",
+     "w9",
+     "w3",
+     "w10",
+     "w4",
+     "w11",
+     "w5",
+     "w12",
+     "w6",
+     "w13",
+     "w7"
+    ],
+    "diameter": "2.6 mm",
+    "body_name": "Cable_EstopGh3"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_EstopGh3"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_EstopGh3"
+    ],
+    "color": "#e0c341"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_PowerGh2"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      0.53,
+      -64.0,
+      -27.5
+     ],
+     [
+      0.53,
+      -65.5,
+      -27.5
+     ],
+     [
+      0.53,
+      -65.5,
+      -17.5
+     ],
+     [
+      4.5,
+      -61.5,
+      -17.5
+     ],
+     [
+      48.0,
+      -61.5,
+      -17.5
+     ],
+     [
+      48.0,
+      -61.5,
+      39.0
+     ],
+     [
+      48.0,
+      -1.5,
+      39.0
+     ],
+     [
+      16.0,
+      -1.5,
+      39.0
+     ],
+     [
+      16.0,
+      -1.5,
+      41.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "1.499 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w3",
+      "b": "w4"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w4",
+      "b": "w5"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w5",
+      "b": "w6"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w6",
+      "b": "w7"
+     }
+    ],
+    "radius": "2.500 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w7",
+      "b": "w8"
+     }
+    ],
+    "radius": "2.498 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_PowerGh2",
+    "path": [
+     "w1",
+     "w9",
+     "w2",
+     "w10",
+     "w3",
+     "w11",
+     "w4",
+     "w12",
+     "w5",
+     "w13",
+     "w6",
+     "w14",
+     "w7",
+     "w15",
+     "w8"
+    ],
+    "diameter": "2.6 mm",
+    "body_name": "Cable_PowerGh2"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_PowerGh2"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_PowerGh2"
+    ],
+    "color": "#e0c341"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_ComputerUsbmc"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      39.0,
+      7.0,
+      51.0
+     ],
+     [
+      39.0,
+      38.0,
+      51.0
+     ],
+     [
+      39.0,
+      38.0,
+      14.0
+     ],
+     [
+      30.0,
+      38.0,
+      14.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "8.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "8.000 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_ComputerUsbmc",
+    "path": [
+     "w1",
+     "w4",
+     "w2",
+     "w5",
+     "w3"
+    ],
+    "diameter": "4.0 mm",
+    "body_name": "Cable_ComputerUsbmc"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_ComputerUsbmc"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_ComputerUsbmc"
+    ],
+    "color": "#3d3d3d"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_CameraFfcL"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      149.2,
+      25.0,
+      -54.0
+     ],
+     [
+      147.5,
+      -5.0,
+      -54.0
+     ],
+     [
+      146.5,
+      -5.0,
+      -48.0
+     ],
+     [
+      146.5,
+      -5.0,
+      39.0
+     ],
+     [
+      114.0,
+      -5.0,
+      39.0
+     ],
+     [
+      106.0,
+      19.0,
+      45.2
+     ],
+     [
+      8.0,
+      19.0,
+      45.2
+     ],
+     [
+      8.0,
+      34.0,
+      27.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w3",
+      "b": "w4"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w4",
+      "b": "w5"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w5",
+      "b": "w6"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w6",
+      "b": "w7"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_CameraFfcL",
+    "path": [
+     "w1",
+     "w8",
+     "w2",
+     "w9",
+     "w3",
+     "w10",
+     "w4",
+     "w11",
+     "w5",
+     "w12",
+     "w6",
+     "w13",
+     "w7"
+    ],
+    "diameter": "1.5 mm",
+    "body_name": "Cable_CameraFfcL"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_CameraFfcL"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_CameraFfcL"
+    ],
+    "color": "#c8a165"
+   }
+  },
+  {
+   "command": "sketch.create3d",
+   "params": {
+    "name": "SkCable_CameraFfcR"
+   }
+  },
+  {
+   "command": "sketch.line3d",
+   "params": {
+    "points": [
+     [
+      149.2,
+      -25.0,
+      -54.0
+     ],
+     [
+      147.5,
+      -12.0,
+      -54.0
+     ],
+     [
+      146.5,
+      -12.0,
+      -48.0
+     ],
+     [
+      146.5,
+      -12.0,
+      39.0
+     ],
+     [
+      114.0,
+      -12.0,
+      39.0
+     ],
+     [
+      106.0,
+      14.0,
+      43.0
+     ],
+     [
+      5.0,
+      14.0,
+      43.0
+     ],
+     [
+      5.0,
+      30.0,
+      27.0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w1",
+      "b": "w2"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w2",
+      "b": "w3"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w3",
+      "b": "w4"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w4",
+      "b": "w5"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w5",
+      "b": "w6"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     {
+      "a": "w6",
+      "b": "w7"
+     }
+    ],
+    "radius": "3.000 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "SkCable_CameraFfcR",
+    "path": [
+     "w1",
+     "w8",
+     "w2",
+     "w9",
+     "w3",
+     "w10",
+     "w4",
+     "w11",
+     "w5",
+     "w12",
+     "w6",
+     "w13",
+     "w7"
+    ],
+    "diameter": "1.5 mm",
+    "body_name": "Cable_CameraFfcR"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Cable_CameraFfcR"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cable_CameraFfcR"
+    ],
+    "color": "#c8a165"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-66.000 mm) - (-82.000 mm)",
+    "width": "(-27.100 mm) - (-39.500 mm)",
+    "height": "(-27.300 mm) - (-33.300 mm)",
+    "corner": [
+     "-82.000 mm",
+     "-39.500 mm",
+     "-33.300 mm"
+    ],
+    "operation": "new",
+    "name": "CoreLinkPlug",
+    "body_name": "CoreLinkPlug"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "CoreLinkPlug"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CoreLinkPlug"
+    ],
+    "color": "#d9b44a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-66.000 mm) - (-72.000 mm)",
+    "width": "(-47.000 mm) - (-55.000 mm)",
+    "height": "(-25.400 mm) - (-29.600 mm)",
+    "corner": [
+     "-72.000 mm",
+     "-55.000 mm",
+     "-29.600 mm"
+    ],
+    "operation": "new",
+    "name": "CoreLinkSigPlug",
+    "body_name": "CoreLinkSigPlug"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "CoreLinkSigPlug"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "CoreLinkSigPlug"
+    ],
+    "color": "#efe7d6"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(40.400 mm) - (28.000 mm)",
+    "width": "(-37.400 mm) - (-42.600 mm)",
+    "height": "(66.000 mm) - (48.900 mm)",
+    "corner": [
+     "28.000 mm",
+     "-42.600 mm",
+     "48.900 mm"
+    ],
+    "operation": "new",
+    "name": "Pdn2LinkPlug",
+    "body_name": "Pdn2LinkPlug"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Pdn2LinkPlug"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Pdn2LinkPlug"
+    ],
+    "color": "#d9b44a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(56.000 mm) - (48.000 mm)",
+    "width": "(-58.000 mm) - (-64.000 mm)",
+    "height": "(-25.400 mm) - (-29.600 mm)",
+    "corner": [
+     "48.000 mm",
+     "-64.000 mm",
+     "-29.600 mm"
+    ],
+    "operation": "new",
+    "name": "BatMidPlug",
+    "body_name": "BatMidPlug"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "BatMidPlug"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "BatMidPlug"
+    ],
+    "color": "#efe7d6"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(46.500 mm) - (39.500 mm)",
+    "width": "(-58.000 mm) - (-64.000 mm)",
+    "height": "(-25.400 mm) - (-29.600 mm)",
+    "corner": [
+     "39.500 mm",
+     "-64.000 mm",
+     "-29.600 mm"
+    ],
+    "operation": "new",
+    "name": "EStopPlug",
+    "body_name": "EStopPlug"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "EStopPlug"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "EStopPlug"
+    ],
+    "color": "#efe7d6"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(3.500 mm) - (-2.500 mm)",
+    "width": "(-58.000 mm) - (-64.000 mm)",
+    "height": "(-25.400 mm) - (-29.600 mm)",
+    "corner": [
+     "-2.500 mm",
+     "-64.000 mm",
+     "-29.600 mm"
+    ],
+    "operation": "new",
+    "name": "PowerPlug",
+    "body_name": "PowerPlug"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "PowerPlug"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "PowerPlug"
+    ],
+    "color": "#efe7d6"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(47.000 mm) - (35.000 mm)",
+    "width": "(7.000 mm) - (-5.000 mm)",
+    "height": "(54.400 mm) - (47.600 mm)",
+    "corner": [
+     "35.000 mm",
+     "-5.000 mm",
+     "47.600 mm"
+    ],
+    "operation": "new",
+    "name": "UsbLogicPlug",
+    "body_name": "UsbLogicPlug"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "UsbLogicPlug"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "UsbLogicPlug"
+    ],
+    "color": "#3d3d3d"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(30.000 mm) - (15.000 mm)",
+    "width": "(42.000 mm) - (34.000 mm)",
+    "height": "(17.400 mm) - (10.600 mm)",
+    "corner": [
+     "15.000 mm",
+     "34.000 mm",
+     "10.600 mm"
+    ],
+    "operation": "new",
+    "name": "UsbPiPlug",
+    "body_name": "UsbPiPlug"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "UsbPiPlug"
+    ],
+    "material": "PLA"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "UsbPiPlug"
+    ],
+    "color": "#3d3d3d"
+   }
+  }
+ ]
+}

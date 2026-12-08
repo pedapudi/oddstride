@@ -49,8 +49,8 @@ footer{padding:0 max(4vw,16px) 28px;color:var(--mute);font-size:13px;max-width:1
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <header class="band">
-<h1>Tinfox, taken apart</h1>
-<p class="lede">The round 3 body concept with its chassis, boards and legs. <b>Drag the slider to pull the modules apart</b>, drag the model to turn it, scroll or pinch to zoom. <b>Click a part</b> or a module in the list to pick it out; untick a module to hide it.</p>
+<h1>Tinfox chassis E, taken apart</h1>
+<p class="lede">Chassis E with its boards, packs, controls, cables and legs. <b>Drag the slider to pull the modules apart</b>, drag the model to turn it, scroll or pinch to zoom. <b>Click a part</b> or a module in the list to pick it out; untick a module to hide it.</p>
 </header>
 <main>
 <section class="sheet" aria-label="3D model">
@@ -67,7 +67,7 @@ footer{padding:0 max(4vw,16px) 28px;color:var(--mute);font-size:13px;max-width:1
 <div class="row2"><button id="all">Show all</button><button id="nolegs">Hide legs</button><button id="inside">Inside only</button></div></section>
 </aside>
 </main>
-<footer>Model: the round 3 concept body (scratchpad/neon-v10concept) with the belly_top internal layout, chassis stretched 56.7 mm. The compact packing study (46.05 mm) is not in this model yet. Boards are shown as blockout boxes of their parts, sized from the KiCad footprints. The L2 build is shown; the C1 build is not.</footer>
+<footer>Model: the chassis E lite assembly (frames/E.json, build/asm_lite_E_e), meshed at 0.4 mm chord. Boards are envelope boxes. Cables are drawn at their outer diameter along their centre lines, with fixed bends at twice that diameter. The contact block, the E-stop body and the camera are outline shapes until the parts are measured. Colours only tell the pieces apart.</footer>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -75,10 +75,10 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 {
 const $=id=>document.getElementById(id);
 const GROUPS=[
- ['Outside, top',[['shell','Top shell','Removable top cover; carries the T-track'],['track','T-track, radio and GNSS','Flush T-track runs with the radio and GNSS blocks'],['l2','L2 lidar','Forward-facing in the nose, on its bracket'],['packs','Battery packs','Two M18 packs'],['dock','Pack dock','Twin receiver, catches, pivot pins, bridge']]],
- ['Outside, sides and ends',[['nose','Nose','Cowl, front cover and stop cap'],['camera','Stereo camera','Behind its pane in the belly front'],['rear','Rear cover','Closes the rear end frame'],['skinL','Left side skin','With the air inlet mesh'],['skinR','Right side skin','With the exhaust mesh'],['bottom','Bottom panel','Removable belly access panel']]],
- ['Inside',[['logic','Logic board','Leg CAN, USB, controller sockets, peripheral plugs'],['opi','Orange Pi','The robot computer, beside the logic board'],['pdn2','PDN2','Second power board'],['plates','Plates, webs and decks','The internal structure the boards mount to'],['fans','Fans','Two 60 mm fans'],['resistor','Brake resistor','Dumps regenerated energy'],['pdn','PDN core','Main power board'],['brkF','Front leg breakout','XT30 leg plugs and fuses, front pair'],['brkR','Rear leg breakout','XT30 leg plugs and fuses, rear pair']]],
- ['Chassis and legs',[['frameF','Front end frame','Carries the front roll actuators'],['frameR','Rear end frame','Carries the rear roll actuators'],['FL','Front-left leg',''],['FR','Front-right leg',''],['RL','Rear-left leg',''],['RR','Rear-right leg','']]]];
+ ['Top, packs and controls',[['lid','Lid and T-track','Removable top shell with the flush T-track runs either side'],['controls','E-stop and power button','Schneider XB5AS8442 E-stop (40 mm head, turn to release) and a 16 mm momentary button, both on the deck tongue and up through the lid'],['packs','Battery packs','Two M18 FORGE 8.0 packs, inverted, in series'],['sleds','Pack sleds','Two rails and a 4-blade contact block under each pack head'],['dock','Pack dock','Carries both packs; the leads and the series jumper run in grooves under it'],['brow','Brow','Neck and collar ahead of the front legs'],['l2','L2 lidar','Forward-facing on the brow']]],
+ ['Lower body and ends',[['nose','Nose','Front lower piece; holds the stereo camera in its window'],['camera','Stereo camera','Waveshare IMX219-83, two sensors 60 apart'],['belly','Belly','Lower body with both flanks and its fan; drops away with four screws'],['frameF','Front end frame','Carries the front roll actuators'],['frameR','Rear end frame','Carries the rear roll actuators'],['tunnelF','Front can tunnels','Wrap the front actuator cans; brake grommet and camera ribbon slot in the end wall'],['tunnelR','Rear can tunnels','Wrap the rear actuator cans']]],
+ ['Inside',[['core','Core power board','Hangs under the plate on eight 22 mm standoffs; battery and output posts underneath'],['pdn2','PDN2','Second power board and its booster fan'],['bracket','Booster fan bracket','Hangs from the deck beside PDN2'],['logic','Logic board','With its heat sink and fan'],['opi','Orange Pi','The robot computer'],['brkF','Front leg breakout','Leg plugs and fuses, front pair'],['brkR','Rear leg breakout','Leg plugs and fuses, rear pair'],['cables','Cables','Battery leads, series jumper, outputs, link, brake, GH leads, USB and camera ribbons, with their plugs'],['floor','Floor','Sheet under the core, with the service windows'],['deck','Deck','Sheet under the dock; its tongue is the control panel'],['spine','Spine','Ties the deck to the front frame']]],
+ ['Legs',[['FL','Front-left leg',''],['FR','Front-right leg',''],['RL','Rear-left leg',''],['RR','Rear-right leg','']]]];
 const INFO={};GROUPS.forEach(([s,gs])=>gs.forEach(([id,n,d])=>INFO[id]={n,d,s}));
 const LEGS=['FL','FR','RL','RR'],INSIDE=GROUPS[2][1].map(g=>g[0]);
 const stage=$('stage'),renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -127,7 +127,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons||e.pointerTy
 renderer.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function loop(){requestAnimationFrame(loop);if(Math.abs(target-s)>1e-3){s=reduce?target:s+(target-s)*0.12;$('ex').value=s;place()}controls.update();renderer.render(scene,camera)}
-Promise.all([fetch('parts.json').then(r=>r.json()),fetch('tinfox.glb.txt').then(async r=>{const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('load').textContent=`Loading the model: ${(n/1e6).toFixed(1)} of about 8.3 MB`}
+Promise.all([fetch('parts.json').then(r=>r.json()),fetch('tinfox.glb.txt').then(async r=>{const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('load').textContent=`Loading the model: ${(n/1e6).toFixed(1)} of about 7.8 MB`}
   const b64=new TextDecoder().decode(await new Blob(parts).arrayBuffer()),bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return new Promise((ok,no)=>new GLTFLoader().parse(u.buffer,'',ok,no))})])
 .then(([P,gltf])=>{

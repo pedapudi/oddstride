@@ -109,7 +109,24 @@ def link_plug(cm, objs):
                 ok=bool(free >= 7.0 and drop_min > 0))
 
 
+# each item's own cable-side plug and cable(s) (routes.py): they are fitted to it, so they are not obstacles to it
+PLUG_OF = {"J_BAT_MID": "BatMidPlug", "J_ESTOP": "EStopPlug", "J_MASTER_PWR": "PowerPlug", "J_LINK_PWR": "CoreLinkPlug",
+           "J_LINK_SIG": "CoreLinkPlug"}
+
+
+def own(item):
+    import routes
+    a = PLUG_OF.get(item, item)
+    names = {"Cable_" + routes.tag(r["name"]) for r in routes.ROUTES if a in (r["a"], r["e"])}
+    if item in PLUG_OF:
+        names.add(PLUG_OF[item])
+        if item.startswith("J_LINK"):
+            names.add("CoreLinkSigPlug")
+    return names
+
+
 def main(cache):
+    sys.path.insert(0, str(HERE))
     cm = json.loads((HERE / "core_map.json").read_text())
     S = json.loads((cache / "scene.json").read_text()); z = np.load(cache / "meshes.npz")
     objs = []
@@ -126,11 +143,12 @@ def main(cache):
             lo, hi = np.array([x - r, y - r, z0]), np.array([x + r, y + r, z1])
         else:
             b = it["box"]; lo, hi = np.array(b[0::2]), np.array(b[1::2])
-        d, n = nearest(o, objs, lo, hi)
+        mine = own(it["item"])
+        d, n = nearest(o, [q for q in objs if q[0] not in mine], lo, hi)
         it.update(clear_mm=round(d, 2) if n else None, nearest=n, ok=bool(n is None or d > 0))
         rows.append(it)
         print(f"{it['item']:22s} {'ok ' if it['ok'] else 'HIT'} {str(it['clear_mm']):>7s} to {str(it['nearest']):18s} {it['what']}")
-    lp = link_plug(cm, objs); rows.append(lp)
+    lp = link_plug(cm, [q for q in objs if q[0] not in own("J_LINK_PWR")]); rows.append(lp)
     print(f"{'J_LINK_PWR':22s} {'ok ' if lp['ok'] else 'HIT'} withdraws {lp['withdrawal_free_mm']} mm free; drop clear {lp['drop_clear_mm']} to {lp['drop_nearest']}")
     out = dict(check="core service from below, belly and nose off", assembly=S["assembly"], assembly_sha256=S["assembly_sha256"],
                mapping=cm["mapping"], method=__doc__.strip(), all_ok=all(r["ok"] for r in rows if r.get("required", True)), items=rows)

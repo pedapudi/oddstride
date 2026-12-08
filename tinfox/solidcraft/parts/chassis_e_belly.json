@@ -6681,6 +6681,82 @@
    }
   },
   {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(e_hw + 1 mm)",
+    "name": "MasterPoke"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "4.0 mm",
+     "26.5 mm"
+    ],
+    "p1": [
+     "18.0 mm",
+     "30.5 mm"
+    ],
+    "radius": "1.9 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "MasterPoke",
+    "distance": "e_skin + 4 mm",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "MasterPokeCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "-(e_hw + 1 mm)",
+    "name": "ArmPoke"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "25.0 mm",
+     "26.5 mm"
+    ],
+    "p1": [
+     "39.0 mm",
+     "30.5 mm"
+    ],
+    "radius": "1.9 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "ArmPoke",
+    "distance": "e_skin + 4 mm",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "ArmPokeCut"
+   }
+  },
+  {
    "command": "solid.remove",
    "params": {
     "bodies": [

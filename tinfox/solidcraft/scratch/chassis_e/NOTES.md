@@ -77,18 +77,59 @@ They are two different machined parts, a stated DFMA trade: a post on the rear f
 - link plugs at the rear edge: XT30 (2+2) at x −66, y −45..−22 and GH5 at (−62, −51), both mating along −x;
 - the right edge (y −58): power-button GH2, master and arm slide switches, e-stop GH3 and the pack-midpoint GH4, all mating along −y.
 
-**Floor windows** (`gen.FLOOR_WINDOWS`, R 3.5 corners) open under each of them with room for the hand or tool, and one air window under the core's middle; the 8 core standoffs keep 3 mm of land. The core hangs on 8 M3 female-female standoffs, 22 long (the floor-to-PCB gap), screwed into the floor's clearance holes and the board.
+**Floor windows** (`gen.FLOOR_WINDOWS`, R 3.5 corners) open under each of them with room for the hand or tool, and one air window under the core's middle; the 8 core standoffs keep 3 mm of land. The core hangs on 8 M3 × 22 female-female aluminium hex standoffs (the floor-to-PCB gap; the owner orders them at 22), screwed into the floor's clearance holes and the board.
 
 **Reach from below** (`lower/core_access.py`, belly and nose off): the five M5 posts keep 4.5–7 mm around a 12 mm lug-and-bit cylinder; F_BRAKE pulls down with 4 mm beside the puller jaws; the KF950's two screws and its wire entry are clear; every right-edge GH latch and switch takes a fingertip from below (0.5–9.5 mm) and its plug withdraws along −y with 10 mm to PDN2; the GH5 withdraws 8 mm along −x and its latch is reachable. The XT30 link plug (taken as 16 mm long) withdraws 7.75 mm along −x before it meets the rear breakout, past the 6 mm its contacts need, and then drops out through its window. F_AUX: the damping capacitor (Ø12.5, 25 tall) stands 1.2 mm from the fuse's broad face over its middle, so puller jaws grip the fuse's outer 6 mm (y −27.5..−21.4), which is clear.
 
-**Cables** (`lower/route_check.py`, closed body; `renders/chassisE_core_from_below_plan.png`). Each thick cable is a centre line with rounded bends, checked against every body and the core's underside parts (courtyards hung to their part heights):
-- battery − (8 AWG): lug toward the board's front-left corner, out under the KF950 into the free corner beside the front breakout, up, back along the left wall above the plate (outboard of the Orange Pi) and up through the deck's left notch at x −68 into the dock; bends 4.5–5 × OD, about 250 long;
-- battery + (8 AWG): lug toward −x, an S-bend under the board's right half (only low parts there) to the right channel below the plate, back past the link plugs and up the column behind the booster through the deck's right notch at x −106; bends 5 × OD, about 245 long;
-- outputs (10 AWG, one lug pair per post): to the rear breakout straight along −x (12 long); to the front breakout, the − and −2 leads under the board between the tall parts (the − lead steps up over the BAT− lug), the + lead out past the board's left edge, forward, up above the plate and over to the breakout's +y end; bends 3.6–5 × OD;
-- link to PDN2 (2 × 16 AWG with the GH5 lead): the rear breakout stands 8 mm behind the plug's back, so the lead turns at once (5 mm radius, about 2 × a 16 AWG wire's diameter), then runs out past the GH5, up the column beside battery +, across under the deck over the rear breakout, forward beside the booster and up past the deck's front edge to PDN2's top; about 270 long;
-- brake (2 × 12 AWG): out of the KF950 along +x, up before the front breakout, over it under the logic board, through the front tunnel end's grommet and down to the resistor land; bends 3.9–5 × OD, about 205 long.
+**Spanner on the posts** (`lower/spanner_check.py`, `checks/fastcheck-spanner-asm_lite_E_e.json`). Each post is an M5 × 10 brass hex standoff, 8 across flats (electronics/pdn/parts.csv), standing down from the board to z −35.33. The check lays an 8 mm open-end spanner flat on the flats, just above the lug. It finds the longest spanner that fits over a whole 30° range of handle directions, because a flipped 15° jaw meets any hex rotation within 30°. Obstacles are every body with the belly and nose off, the cables, and the core's parts that hang into that band. The figures are lengths from the jaw centre.
 
-The pack adapters, the breakouts' input posts and PDN2's link plug are not modelled, so those routes end at the dock tray, at each breakout's face and over PDN2's top edge.
+| Post | Room over the best 30° | Standard 8 mm (115 long) | Short 8 mm (about 85–90) |
+|---|---|---|---|
+| P_OUT_PLUS (−53.5, 43) | over 200, handle out of the left side | fits | fits |
+| P_BAT_PLUS (56, −31) | 90, handle over the centre floor window | 25 short | fits, held from below through the window |
+| P_BAT_MINUS (56, 14) | 87, handle over the centre floor window | 28 short | at the limit |
+| P_OUT_MINUS (−53.5, 20) | 41 | no | no: about 45 short |
+| P_OUT_MINUS_2 (−53.5, −3) | 41 | no | no: about 45 short |
+
+At the two middle output posts, the rear breakout's face is 36 behind the post. The neighbouring posts are 23 to either side, and the bulk capacitors are 12 ahead. No spanner with a handle fits there.
+
+A socket alone is enough to fit a lug. The lug screw's thread friction drags the post in the direction that tightens it on its own board screw. That drag is only part of the 2 N m applied, so it stays below the torque already holding the post. This is reasoned from the thread directions and the usual split of tightening torque between thread and head (medium confidence), not measured. Undoing a lug drags the post toward loosening, so the post may turn then. The two middle output posts then need a holding tool of about 40 reach, or the rear breakout taken out first. The parts list gives 10 for the post length, and `core_access.py` keeps 14 as before, which leaves more room below the post than the post needs.
+
+**Cables** (`lower/routes.py`; modelled by `fit.py` as `chassis_e_cables`; checked by `lower/route_check.py`). Each cable is a centre line. Fixed bends are at 2 × the cable's outer diameter (D41): 8 AWG at 13, 10 AWG at 10.6, 12 AWG at 7.6, the link bundle at 12 and GH leads at 2.5. Each lug or plug keeps a straight run past its barrel and heat-shrink before the first bend: 26 for 8 AWG and 22 for 10 AWG. The check tests each cable against every body and the core's underside parts, and against the other cables. Lengths run from the post or plug to the far end:
+
+| Cable | Before: 5 × OD | Now: 2 × OD | Route now |
+|---|---|---|---|
+| battery − (8 AWG) | 279 to the dock | 209 to the pack tab | lug toward the board's left edge, along the left wall (y 61.5), up through the deck at the left pack's inner B tab |
+| battery + (8 AWG) | 261 to the dock | 264 to the deck, 322 to the tab | lug −x, diagonally to the right channel, back past the link plug, up behind the booster (x −110), then forward in the dock's upper layer to the right pack's inner B tab |
+| series jumper (8 AWG) | not modelled | 184 | from the left pack's outer B+ tab to the right pack's outer B− tab, in the dock's lower layer under battery + |
+| out +, −, −2 rear (10 AWG) | 38 each | 36 each | straight −x to the rear breakout's face |
+| out + front | 215 | 165 | lanes y 0, −10 and −20 under the board, between the BAT− and BAT+ posts, to the front breakout's face |
+| out − front | 145 | 155 | as above |
+| out −2 front | 148 | 148 | as above |
+| link (2 × 16 AWG + GH5) | 284, ended over PDN2 | 324 to the plug, provisional | wires turn at once (4.6) clear of the rear breakout, right channel to x −20, inboard under the board (y −50) clear of the right-edge plugs, up at x 64, over to PDN2's top plug |
+| brake (2 × 12 AWG) | 204 | 198 | slanting up before the front breakout, through the end wall's grommet, slanting down to the resistor land |
+| pack mid (GH4) | not modelled | 290 | from the right pack's J tabs with battery +, down behind the booster, in the GH lane to J_BAT_MID |
+| E-stop (GH3), power button (GH2) | not modelled | 183, 206 | from the right-edge plugs up into one taped GH lane over the plugs (y −61.5, z −17.5..−23.1), up in front of PDN2, across under the tongue |
+| computer (USB-C) | not modelled | 70 | logic board bank-2 port, right-angle plug, to the Orange Pi |
+| camera ribbons (2 FFC) | not modelled | 298, 285 | under the floor slot, up between the front cans, through the end wall's ribbon slot, under the logic board to the Orange Pi |
+
+The "before" lengths are the 2026-12-06 routes plus the 26 or 22 lug run they started past, so they are comparable to the new ones.
+
+Only battery − gains from the tighter bends. It is 70 shorter, which saves about 10 mV and 0.75 W at 72 A (8 AWG, 2.06 mΩ/m). Battery + is set by the obstacles, not by the bends. PDN2 and the booster fill the right side from z −15 to 49 between x −98 and 46, so the lead has to go behind the booster. The 57 inside the dock is the run to the pack's contact block, which the old route did not reach. All three 8 AWG pieces together come to 715, which drops about 106 mV and dissipates about 7.6 W at 72 A.
+
+## Fit-out (packs, controls, camera, cable ends)
+
+`fit.py` places the purchased and small parts with their cables. It runs from `gen.py` and writes `chassis_e_pack`, `chassis_e_sled`, `chassis_e_controls`, `chassis_e_camera` and `chassis_e_cables`. The dock, lid, belly, nose, deck, spine, floor and front tunnel end carry the matching seats and openings. "Assumed" marks a size that is not measured.
+
+- **Packs:** two M18 FORGE 8.0 packs, upside down. Their sizes come from electronics/M18-DIMENSIONS.md. The hump and head lengths are photo-scaled, so confidence is low.
+- **Sleds:** each pack sits on a sled of two printed L rails (PETG-CF or ASA, printed on end) with the latch pockets cut in their inner faces. Each rail is held by 2 M4 × 16 (ISO 4762) in slotted counterbores (±1 for the latch) into M4 heat-set inserts in the dock pads. This departs from the body's no-insert rule because the outer rails stand past the deck edge with no metal under them, and all four rails use the same fixing.
+- **Contact blocks:** a generic 4-pin M18 terminal block under each pack head (Amazon B0FM61LMCD, about 32 × 27 × 26). Its shape is assumed. The blade order is B−, J2, C, J1, B+ (medium confidence), and B+ is on each pack's +y side.
+- **Pack wiring:** battery − leaves the left pack's inner B− tab and battery + leaves the right pack's inner B+ tab. The series jumper joins the two outer tabs. The leads run in grooves open on the dock's underside, which the deck closes.
+- **E-stop:** Schneider Electric XB5AS8442 (Harmony XB5, 22 mm, red 40 mushroom, turn to release, 1 NC). It is listed by Zoro, Mouser and DigiKey; stock was not checked. It sits on the deck tongue at x −20 (3.175 panel, inside its 1–6 range). Its head stands 8 to 24 above the roof, through a Ø41.6 lid opening. From above or behind, it is the highest point between the packs and the brow, so it is quick to reach. Hands lifting the robot by its sides or ends do not pass over it. The body behind the panel is taken as 42 × 32 × 46 (assumed), with its long side fore-aft so that it clears the T-track trough walls by 4.1.
+- **Power button:** a 16 mm momentary vandal-resistant button, 1 NO, flat stainless face. Several makers sell it on Amazon, and McMaster-Carr lists vandal-resistant pushbuttons; its dimensions are unverified. It sits on the tongue at x 16, with its face 3 below the roof in a Ø21 opening, so a palm on the lid does not press it.
+- **Master and arm switches:** these stay on the core (SW_ONBOARD_MASTER_PWR at x 11, SW_ONBOARD_ARM at x 32). They are reached with a small tool through two 14 × 4 slots in the right belly flank at z −30.5..−26.5.
+- **Camera:** a Waveshare IMX219-83 stereo camera (85 × 24, sensors 60 apart) stands in two printed slots in the nose's front wall, with no screws. It comes off with the nose. Its two ribbons rise through a 6 × 44 floor slot behind it.
+- **Cable ends now modelled:** the pack tabs, the right-edge GH plugs and their cable plugs, the core link plugs, PDN2's link plug (XT30 2+2, mating up at x 34.2), the logic and Orange Pi USB plugs, and the camera's FFC sockets (assumed). The breakouts' input posts are not landed (open items).
 
 ## Changes from the small-body layout (and why)
 
@@ -124,8 +165,8 @@ Before = the exposed-actuator split with one tub; after = the lower body split b
 | | Before | After |
 |---|---|---|
 | Fabricated metal | 5: 2 CNC frames, floor (laser), deck (laser, 2 bends), spine (bar, sawn and drilled) | 5: same; spine cut from 1/4 plate with the floor and deck |
-| Printed | 6: lid, brow, tub, belly, nose, dock | 8: lid, brow, dock, belly (with the flanks), nose, 2 tunnel ends, booster bracket |
-| Purchased | 2 T-tracks, 3 fans, inlet filter, 10 Ø4 dowels | same, + 8 M3 × 22 F-F core standoffs (the core's own mounting holes) |
+| Printed | 6: lid, brow, tub, belly, nose, dock | 8: lid, brow, dock, belly (with the flanks), nose, 2 tunnel ends, booster bracket; fit-out: + 4 sled rails |
+| Purchased | 2 T-tracks, 3 fans, inlet filter, 10 Ø4 dowels | same, + 8 M3 × 22 F-F aluminium core standoffs (the core's own mounting holes); fit-out: 2 contact blocks, E-stop, power button, camera, 8 M4 heat-set inserts |
 | Skin screws | 56 in 3 variants | 52 in 3 variants (+ the L2's own 4 M3) |
 | Fan screws | belly fan 4 (through the belly posts) | 0 (fan captured by the belly) |
 | Printed pieces needing support | brow (inside the L2 bore), tub (inside the can tunnels) | brow (inside the L2 bore), belly (its flanks' rear seam faces), nose (two post faces): all hidden |
@@ -142,8 +183,9 @@ The two extra printed pieces are what the removal directions cost: the tunnels m
 | M4 × 12 | 24 | frame–floor 8, front post–spine 4, rear frame–deck 4, tongue–spine 4, brow root 4 |
 | M3 × 10 | 18 | lid–spine 4, tracks 8, tunnel ends 4, booster bracket 2 |
 | M3 × 30 | 10 | belly 4, nose 4, dock 2 |
+| M4 × 16 | 8 | sled rails into the dock's heat-set inserts (fit-out) |
 
-**Assembly operations (after), 11 stages and one bench sub-assembly:** frames + floor (8 M4, 4 dowels); tunnel ends (4 M3); deck (4 M4, 2 dowels), with the booster bracket screwed under it on the bench (2 M3); boards and fans (core on 8 standoffs, booster fan slid into its bracket); spine (8 M4, 4 dowels); belly with fan (4 M3); nose with camera (4 M3); tracks onto the lid (8 M3) and the lid (4 M3); brow and L2 (4 M4 + 4 M3); dock (2 M3); packs (tool-less). Dowel holes in the sheets and the spine are reamed through the frames at first assembly.
+**Assembly operations (after), 11 stages and one bench sub-assembly:** frames + floor (8 M4, 4 dowels); tunnel ends (4 M3); deck (4 M4, 2 dowels), with the booster bracket screwed under it on the bench (2 M3); boards and fans (core on 8 standoffs, booster fan slid into its bracket); spine (8 M4, 4 dowels); belly with fan (4 M3); nose with camera (4 M3); tracks onto the lid (8 M3) and the lid (4 M3); brow and L2 (4 M4 + 4 M3); dock (2 M3), with the sled rails (8 M4 into inserts) and contact blocks fitted and the pack leads laid in its grooves on the bench; packs (tool-less). The E-stop and power button go into the deck tongue with the deck, before the spine. Dowel holes in the sheets and the spine are reamed through the frames at first assembly.
 
 **Mass: about 2.10 kg (PLA for the printed pieces).**
 - Metal about 1,070 g: front frame 249, rear frame 231, floor 300, deck about 148, spine about 139.
@@ -208,22 +250,21 @@ Measured on the built pieces by `forms/print_pieces.py` (results in `forms/print
 
 ## Open items and limits
 
-- **Core standoffs 22 long.** The floor-to-PCB gap makes them M3 × 22 F-F hex, a less common length than 20 or 25; check stock, or a 20 plus a 2 washer stack.
-- **Post hex hold.** The electronics notes ask for an 8 mm spanner on each M5 post's hex while the lug screw is torqued. From below the spanner has to swing in the 22 mm gap between floor and board among the core's parts; this has not been checked, and the front posts sit 25 mm from the front breakout.
-- **Link cable bend.** The rear breakout stands 8 mm behind the XT30 link plug's back, so the link wires turn at about 2 × their diameter there (D41 assumes 5 ×). A right-angle cable plug, if one exists for the (2+2), would remove it.
+- **PDN2's link plug has no room under the lid.** The XT30 (2+2) and GH5 on PDN2's top edge mate upward at z 48.9, under the right T-track trough (floor at 63.9). That leaves 15, where a plug and its cable need about 35. The link route is drawn to the plug and passes through the trough, and the lid cannot go on as designed. A plug on PDN2's lower or rear edge would let the link stay below the plate; that is a board change, so it is left to the owner.
+- **Right channel is crowded.** The channel between the core edge (y −58) and the belly flank's inner louvre slats (|y| 65.2) carries battery +, the link (to x −20) and the three GH leads. Each GH lead turns up at its plug back (y −64) and reaches y −66. As the belly drops, its slats pass the GH4's turn at J_BAT_MID (x 52) with 0.8 overlap; the GH2 and GH3 turns clear. The wire is thin, so the slats brush it rather than jam. Leaving out the flank slats over x 47..57, z −32..−20 removes the contact.
+- **Breakout input posts not landed.** At the rear, the three 10 AWG leads have 25 between the core's output posts and the breakout's post column. That is room for one riser after a 22 lug run and a 10.6 bend, and the column's order is reversed, so the leads must cross. At the front, each lug tongue lies in the breakout's face. The top post (MINUS_2, z 15.2) can take its lug only toward +y, because the logic sink fan blocks −y and the post below blocks −z, so that lead crosses the other two. Both leads end at the breakout faces for now.
+- **Middle output posts can't be held with a spanner** (Spanner, above). Only a socket is needed to fit the lugs. To undo them without turning the posts, take the rear breakout out first or use a holding tool of about 40 reach.
+- **Assumed sizes:** the contact block's shape, the E-stop body behind the panel, the camera's FFC sockets and the Orange Pi's USB-C and camera port positions. Check each at the fit test.
 - **F_AUX puller.** The damping capacitor stands 1.2 mm from F_AUX's broad face over the fuse's middle; a puller grips the fuse's outer 6 mm. Fine for a narrow-jaw puller; a board-side note, not a body change.
-- **Unmodelled cable ends.** The pack adapters, the breakouts' input posts and PDN2's link plug are not placed; the routes end at each pack's underside (through the deck notch and dock lead hole), the breakout faces and over PDN2. The battery+ lead passes 0.45 from the belly flank where it rises past the deck edge.
-- **Thin GH leads** (e-stop, power button, pack midpoint) leave the core's right edge along −y into the right channel below the plate; their far ends (switch positions on the body) are not placed yet.
 - **Louvre flow resistance.** Louvre open areas match the air study's (flank 6,750 against 6,589 mm²; logic top 504 against 497), but 45° slots discharge less freely than the study's ribbed windows; the air model has not been re-run with them.
 - **Brow seat support.** The L2 seat disc inside the bore is printed on support (Printability). Verify flatness on the first print.
-- **Camera mounting.** The camera reserve has a window in the nose face but no mount yet.
 - **Dock print face is not marked** in its part file (the kernel refused the pick on the on-end face); its print orientation is in the part notes.
 - **Joint slip.** The dowel answer rests on a hand estimate (Structure); an FE run or a twist test should confirm it.
 - **Arch-liner variant (A)** is kept at form stage only; it is not split.
 - **Colour.** Render colours only separate the pieces for review; there is no colour decision to make. `renders/chassisE_colour_*.png` are two render palettes, not options.
 - **Fillet picks are numbers taken at the default parameters** in a few places; a large parameter edit may need them re-read.
 
-## Review gate (2026-12-07, after the lower-body split)
+## Review gate (2026-12-07)
 
 Assembly `build/asm_lite_E_e/tinfox.sc` (`TINFOX_ASM_TAG=e ./assemble.py --lite --frame=E all`, fastcheck cache `e2e2199e45edde7c`), checks by `checks/fastcheck.py` and the two core scripts in `lower/`, all run by `scratch/chassis_e/integration.sh`; results in `checks/fastcheck-*-asm_lite_E_e*.json`. The core outline is the committed one with rounded corners (R3, R2 at the corner by the link plug); it sits well inside the R 23 lower round, so it sets nothing in the body.
 
@@ -257,6 +298,37 @@ Assembly `build/asm_lite_E_e/tinfox.sc` (`TINFOX_ASM_TAG=e ./assemble.py --lite 
 - exploded lower body: `renders/chassisE_exploded_lower.png` (`forms/explode_lower.json`);
 - the rounder lower half beside the previous body: `renders/chassisE_lower_round_vs_before_{q3front,side,front}.png`;
 - current views `renders/chassisE_{side,top,front,q3front,q3rear,haunch,under}.png`.
+
+### Fit-out round (packs, controls, camera, cable ends)
+
+The fit-out round re-ran the checks it touches on fastcheck cache `9d4a7237ea8e5f5d` (143 bodies). The cables are included as bodies.
+
+**Static:** the fit-out adds no new overlaps between solid parts. The one exception is the lid against PDN2's link plug (Open items). The cables touch only their own end items, the inside of the core envelope, and, for the link, the lid and the T-track (Open items).
+
+**Leg removal** (cache `f3478e4301059c1d`): FL, FR, RL and RR clear, minimum 0.5.
+
+**Service paths:**
+
+| Path | Result |
+|---|---|
+| Packs, each | 0.25, no overlap |
+| Dock with the sled rails and contact blocks | 0.3 |
+| Nose with the camera | 0.3 |
+| Lid | 0.2 to the end frame; it overlaps only the link and PDN2's link plug (Open items) |
+| Belly | 0.175 to the core capacitor; one overlap, the GH4 lead's turn at J_BAT_MID (0.8, Open items) |
+
+**Core from below** (`lower/core_access.py`): all ok, with each item's own plug and cables left out. The smallest margins are:
+- J_MASTER_PWR fingertip, 0.31 to battery +;
+- J_BAT_MID fingertip, 0.5;
+- link plug, 7.75 withdrawal and 1.0 drop clearance.
+
+**Cables** (`lower/route_check.py`): every cable is ok except the link. The closest pairs are battery + to the jumper 0.10, GH4 to GH3 0.20, GH3 to GH2 0.39, and the two FFCs 0.28.
+
+**Spanner** (`lower/spanner_check.py`, `checks/fastcheck-spanner-asm_lite_E_e.json`): see Spanner on the posts.
+
+**Views:** `renders/chassisE_fit_{q3rear,q3rear_open,controls,side,under,camera}.png`.
+
+The exploded viewer is in `viewers/exploded/site/`.
 
 ## Fans
 
@@ -313,7 +385,10 @@ Generated by `gen.py` from PARAMS (values in mm unless noted; angles in deg).
 | `e_spine_hy` | `19.05 mm` | 19.05 | spine half width: 1/4 x 1.5 in 6061 bar stock, cut to length and drilled (no profile cut); between the T-tracks (track edge |y| 22.5) |  |
 | `e_post_hy` | `22 mm` | 22.00 | front-frame post half width (spine and brow joints) |  |
 | `e_tongue_x0` | `-50 mm` | -50.00 | deck tongue riser, ahead of the pack front and the PDN2 start |  |
-| `e_tongue_x1` | `-25 mm` | -25.00 | deck tongue end (overlap with the spine, four M4) |  |
+| `e_tongue_x1` | `46 mm` | 46.00 | deck tongue end: the tongue runs forward from the riser as the top chord and the panel of the E-stop and power button (3.175 sheet, inside the 1-6 mm clamping range of 22 mm operators, which the 6.35 spine is not), then laps 18 over the spine (four M4, two dowels) ahead of them |  |
+| `e_spine_x0` | `e_tongue_x1 - 18 mm` | 28.00 | spine rear end: 18 of lap under the tongue, as before; the void under the tongue (x -47..28, |y| < 22, z 17..67) takes the E-stop and button bodies |  |
+| `e_estop_x` | `-20 mm` | -20.00 | E-stop axis on the tongue: the body behind the panel (Schneider XB5AS8442, 42 fore-aft x 32 across, assumed envelope) clears the deck riser (x -46.8) by 5.8 and the T-track trough walls (|y| 20.1) by 4.1 |  |
+| `e_pwr_x` | `16 mm` | 16.00 | power button axis on the tongue: its lid opening (21) keeps 4.7 of roof to the E-stop head's opening (41.6) |  |
 | `e_ef_top` | `42.8 mm` | 42.80 | end-frame top edge outboard of the post: lead gate floor (chassis D) |  |
 | `e_tub_fz` | `45.2 mm` | 45.20 | front tunnel end's wall top: logic PCB underside 46.775 - 1.5 |  |
 | `e_lip_w` | `7 mm` | 7.00 | floor lip width of the earlier parametric lower body (kept for its generator; the split pieces do not use it) |  |
