@@ -6,10 +6,10 @@ footprint. The rotation the CPL needs is the turn that carries the KiCad pads on
 JLC's pads, and the position is where JLC's footprint origin lands. This script
 pairs the two pad sets with the open-source `jlcfootprint` resolver from
 Bouni/kicad-jlcpcb-tools (downloaded separately; pass its parent folder) and
-reports, per populated part: the offset fab.py would need (fab.py writes KiCad's
-rotation with no offset because no rotation_offsets.csv exists), the fit grade
+reports, per populated part: the rotation offset fab.py adds to KiCad's rotation
+(write_offsets.py turns this table into each board's rotation_offsets.csv), the fit grade
 (count/pitch/mirror mismatches mean the LCSC part does not fit the footprint),
-and how far JLC's origin sits from the KiCad anchor that fab.py writes as Mid X/Y.
+and where JLC's package origin sits in the KiCad footprint frame (fab.py shifts Mid X/Y by it).
 
 Run: tools/.venv/bin/python -I reviews/readiness/jlc_rotation.py <vendor dir> <cache.json>
 Writes reviews/readiness/data/jlc-rotation.csv.
