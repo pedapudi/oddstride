@@ -145,7 +145,7 @@ def add_zone(board, net, layer, rectangle, nc, name):
 
 def pcb_board(c,root_uuid,metadata):
     b=pcb.BOARD(); b.SetCopperLayerCount(6)
-    props=b.GetProperties();props['Stackup']='JLC06161H-7628; requested 2 oz outer / 1 oz inner; verify dielectric build with fabricator';b.SetProperties(props)
+    props=b.GetProperties();props['Stackup']=stack_label(*copper_oz(c.config));b.SetProperties(props)
     ds=b.GetDesignSettings()
     ds.SetBoardThickness(nm(1.6))
     ds.m_TrackMinWidth=nm(.16); ds.m_MinClearance=nm(.16); ds.m_CopperEdgeClearance=nm(.3)
@@ -217,14 +217,7 @@ def pcb_board(c,root_uuid,metadata):
     pcb.SaveBoard(str(output(c.pcb)),b)
     # KiCad's Python stackup bindings are incomplete. Insert the native stackup S-expression.
     text=c.pcb.read_text(); start=text.index('(setup'); at=start+len('(setup')
-    copper=[.07,.035,.035,.035,.035,.07]
-    # JLC06161H-7628 topology; 2/1oz request totals 1.6 mm using adjusted prepreg.
-    die=[.180,.400,.140,.400,.180]
-    stack='\n(stackup (layer "F.SilkS" (type "Top Silk Screen")) (layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))'
-    for i,l in enumerate(LAYER_NAMES):
-        stack+=f'(layer {q(l)} (type "copper") (thickness {copper[i]}))'
-        if i<5: stack+=f'(layer "dielectric {i+1}" (type "{"core" if i in (1,3) else "prepreg"}") (thickness {die[i]}) (material "{"FR4" if i in (1,3) else "7628"}") (epsilon_r 4.4) (loss_tangent 0.02))'
-    stack+='(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01)) (layer "B.SilkS" (type "Bottom Silk Screen")) (copper_finish "ENIG") (dielectric_constraints no))\n'
+    stack='\n'+stackup_sexp(*copper_oz(c.config))+'\n'
     output(c.pcb).write_text(text[:at]+stack+text[at:])
     # Project-local libraries preserve board: paths and avoid global table writes.
     lib=c.out/'lib.pretty'; lib.mkdir(exist_ok=True)
@@ -241,7 +234,7 @@ def main():
     c=Contract(load_arg(__doc__).parse_args().board)
     project(c); root,meta=schematic(c); pcb_board(c,root,meta)
     dump(c.manifest,dict(inputs=c.input_hashes(),parts=len(c.parts),nets=len(c.nets),pins=len(c.pins),
-        stackup='JLC06161H-7628, requested 2oz outer / 1oz inner; adjusted dielectric thickness requires fabricator confirmation',
+        stackup=stack_label(*copper_oz(c.config)),
         cli_version=run(['kicad-cli','version']).strip()))
     print(f'{c.pcb.relative_to(ROOT)}: {len(c.parts)} parts, {len(c.nets)} nets; schematic export verified')
 

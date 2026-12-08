@@ -17,7 +17,6 @@ import post
 
 sys.path.insert(0, str(SRC))
 from buck_analysis import losses
-from protection import thresholds
 
 result_path = WORK
 
@@ -203,6 +202,9 @@ def resistor_values(parts_path=None):
 
 
 def evaluate(board,spec,q_dc,part_heat):
+    # protection.thresholds went with the second thermal stage (circuit cut C, 2026-12-07);
+    # evaluate() needs it, PlateModel does not.
+    from protection import thresholds
     model=PlateModel(board,spec)
     trips=thresholds(resistor_values())
     solutions={}

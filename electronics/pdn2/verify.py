@@ -472,13 +472,13 @@ flag('D84: thermistor second stage gone',
      not {'RT_BUCK','R_THERM_GND','R_STOP_IN','R_STOP_HYS','R_STOP_PU','Q_OTP','U_OTP','C_OTP'} & P.keys())
 flag('D84: comparator threshold uses the precision divider (0.1 %), which sets the OV trip and the battery UVLO',
      all(P[r]['mpn'].startswith('RT0603BRD07') for r in ('R_STOP_REF','R_STOP_GND')))
-# Mounted thermal model (scratch item-7/item-4 plate model, option F losses, on the re-placed 100 x 64 mm 6-layer board,
-# 2026-12-07; about +-15 % on rises): at 58.8 V, 12.5 A and the D92 50.3 C bay ceiling the thermistor reads 88.1 C, the
-# TMP1075 82.4 C and the high-side junction 112.9 C. The thermistor reads 100.2 C when the junction reaches 125 C with the
-# same offset (hotter bay). The compact board runs near-isothermal (about 80 C away from the plate contacts).
-TMP_FULL_LOAD_CEILING = 82.4
+# Mounted thermal model (layout/copper_weight.py: d84_thermal plate model, replace_150w contact windows, 1.9 K/W plate to
+# bay air; about +-15 % on rises), 1 oz outer / 0.5 oz inner copper (D6, 2026-12-07): at 58.8 V, 12.5 A and the D92
+# 50.3 C bay ceiling the TMP1075 land reads 86.8 C and the high-side junction 128.4 C (2/1 oz: 84.0 and 114.6 C;
+# layout/pdn2/copper/). The compact board runs near-isothermal away from the plate contacts.
+TMP_FULL_LOAD_CEILING = 86.8
 ck('D84: TMP1075 power-up limit (80 C, +-1 C) above the modeled full-load sensor temperature at the bay ceiling (K; model estimate)',80-1-TMP_FULL_LOAD_CEILING,0)
-openitem('D84: thermal stages sit 3-5 K from full-load operation at 58.8 V and the 50.3 C bay ceiling, inside the model uncertainty: measure TMP1075 and high-side temperatures at 58.8 V and 12.5 A, then set the TMP1075 THIGH/TLOW from firmware (power-up 80/75 C)')
+openitem('D84: the TMP1075 land models 86.8 C at 58.8 V, 12.5 A and the 50.3 C bay ceiling (1/0.5 oz copper), over the 80 C power-up limit: measure TMP1075 and high-side temperatures at 58.8 V and 12.5 A, then set the TMP1075 THIGH/TLOW from firmware (power-up 80/75 C)')
 
 flag('D81: raw capacitors return to the common plane',
      all(ref_pads[f'C_RAW_{k}']=={'1':'BUCK_RAW','2':G} for k in range(1,4)))
@@ -561,7 +561,9 @@ _bad=sorted({(net,P[r]['footprint'].split(':')[1]) for r,d in ref_pads.items() f
 flag(f'LAY-2: no net class asks for more spacing than its parts have {_bad[:3]}',not _bad)
 PADW={'VBAT_AUX': 1.75, '+12V_SUP': 0.24, '+12V_LOGIC': 0.24, '+12V_EXT': 0.3, G: 0.24}
 _bad=sorted(n for n,w_ in PADW.items() if float(_cls(n)['track_mm'])>w_+1e-9); flag(f'LAY-2: no power net class asks for a track wider than its narrowest pad {_bad[:3]}',not _bad)
-_ipc=lambda a:((a/(.048*20**.44))**(1/.725))/(2*1.378)*.0254
+import json as _js
+_OZ=_js.load(open(f'{HERE}/../tools/out/pdn2/layout.json')).get('copper_oz',[2,1])[0]   # outer copper, oz (D6)
+_ipc=lambda a:((a/(.048*20**.44))**(1/.725))/(_OZ*1.378)*.0254
 for _c in _NC:
     if _c['method'] in('pour','plane') and 'needs about' in _c['notes']: ck(f"LAY-2: {_c['class']} copper width in its note against its current (mm)",float(re.search(r'needs about ([\d.]+) mm|total ([\d.]+)',_c['notes'])[1]),_ipc(float(_c['current_a']))-.1)
 _bad=[]

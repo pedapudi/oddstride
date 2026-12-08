@@ -55,7 +55,7 @@ def ipc_width(amps,oz,inner=False,temp=20):
 
 
 def currents(c,b):
-    errors=[];measurements=[]
+    errors=[];measurements=[];outer,inner=copper_oz(c.config)
     for name,nc in c.classes.items():
         if nc['current']<=0: continue
         paths=[]
@@ -68,7 +68,7 @@ def currents(c,b):
                 if nc['current']>capacity:
                     errors.append(f'{name}: via barrel screening capacity {capacity:.2f} A < {nc["current"]} A; specify and verify parallel current vias')
                 continue
-            li=LAYERS.index(t.GetLayer());required=max(.16,ipc_width(nc['current'],2 if li in (0,5) else 1,li not in (0,5)))
+            li=LAYERS.index(t.GetLayer());required=max(.16,ipc_width(nc['current'],outer if li in (0,5) else inner,li not in (0,5)))
             width=mm(t.GetWidth());paths.append(dict(kind='track',layer=LAYER_NAMES[li],width_mm=width,required_mm=required))
             if width<required-1e-6: errors.append(f'{name}: track {width:.3f} mm < current-screening width {required:.3f} mm')
         if nc['method'] in ('pour','plane'):
@@ -77,7 +77,7 @@ def currents(c,b):
             for z in zones:
                 for li,l in enumerate(LAYERS):
                     if not z.IsOnLayer(l):continue
-                    required=max(.16,ipc_width(nc['current'],2 if li in (0,5) else 1,li not in (0,5)))
+                    required=max(.16,ipc_width(nc['current'],outer if li in (0,5) else inner,li not in (0,5)))
                     geom=shape(z.GetFilledPolysList(l));declared=mm(z.GetMinThickness())
                     # A nonempty eroded region is necessary; KiCad's minimum thickness also removes narrower necks.
                     eroded=geom.buffer(-required/2+.00001)
