@@ -1,5 +1,7 @@
 # Core power controller firmware requirements (pdn_mcu)
 
+**Note (2026-12-08).** This version is parked (D112). The analog core (`../pdn/`) has since removed its TMP1075 (`U_PDN_TEMP`, 0x48): the INA237's die sensor at 0x40 trips over-temperature on FAULT_N, and the supervisor writes TEMP_LIMIT 0x3580 (107 °C) before it permits arming and reads it back (pdn P52, `POWER-SEQUENCE.md`). This board's netlist still fits `U_PDN_TEMP`, so the rows below that name the core TMP1075 at 0x48 describe this parked board only. If it is revived, take P52 with the rest of the analog core: remove `U_PDN_TEMP` and `C_TMP`, and replace the 0x48 limit row with the INA237 TEMP_LIMIT write and readback.
+
 These are requirements for the firmware on the XIAO ESP32-C5 that sits on the controller version of board 1. They contain no code. Each threshold gives its source:
 - **calc**: calculated in `verify.py` or `sim.py`;
 - **sheet**: a datasheet value;

@@ -4,6 +4,12 @@ D81 replaces the isolated supply with a 100 V synchronous buck, an independent h
 
 The prior isolated design is recorded in [the archived changes](superseded/changes-isolated.md). The active design calculations and layout status are in [layout notes](../layout/pdn2/NOTES.md).
 
+## Readiness fixes (2026-12-08)
+
+Should-fix items from `reviews/readiness/REPORT.md`, each the smallest change that clears it.
+
+- **Supervisor bus map.** The motor core's TMP1075 (0x48) left with pdn P52; its INA237 at 0x40 is now also the core temperature. `verify.py` checks this board's TMP1075 address (0x4A, from its strap pins) against 0x21, 0x22, 0x3C and 0x40. No clash. No board change.
+
 ## U_BUCK land pattern (2026-12-08)
 
 The readiness review (`reviews/readiness/REPORT.md`, must-fix 1) found that `board:VQFN-20_RGY0020G` did not match the LM5146-Q1 package. It had nine pads on each long side and pins 10/11 at x = ±0.375, so every side lead fell between two pads and pins 1, 20, 10 and 11 had no pad. The footprint is now TI's RGY0020E land pattern (SNVSB32B p.56; RGY0020B on p.59 is the same):

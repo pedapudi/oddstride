@@ -419,10 +419,11 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     straps = [pin['U_RECOVERY', k] for k in '123']
     ok(all(n in (V3,G) for n in straps), 'recovery address straps are tied to logic rails')
     AD['U_RECOVERY'] = 0x20 + sum((n==V3) << i for i,n in enumerate(straps))
-    # this board's TMP1075 (0x49, L73) left on 2026-12-07: fan control reads 0x48, 0x4A and the module die sensors
+    # this board's TMP1075 (0x49, L73) left on 2026-12-07: fan control reads the motor core's INA237 die sensor (0x40; the
+    # core's TMP1075 at 0x48 left with pdn P52 on 2026-12-08), pdn2's TMP1075 (0x4A) and the module die sensors
     ok(not [r for r in parts if parts[r]['mpn'].startswith('TMP1075')], 'Lb: no temperature sensor on this board')
     # the fan controller at 0x2E left the computer power board when the fan headers moved here (D106)
-    EXPECT = {'U_RECOVERY':0x22,'display, hand fitted':0x3C,'U_PDN_IO_EXP':0x21,'U_PDN_INA238':0x40,'U_PDN_TEMP':0x48,'U_BUCK_TEMP':0x4A}   # D99: one motor-core monitor; the USB-C PD chips are on the usbpd board
+    EXPECT = {'U_RECOVERY':0x22,'display, hand fitted':0x3C,'U_PDN_IO_EXP':0x21,'U_PDN_INA238':0x40,'U_BUCK_TEMP':0x4A}   # D99: one motor-core monitor; the USB-C PD chips are on the usbpd board
     ok(AD == EXPECT, 'H8: addresses on both power boards are the ones in CHANGES.md', {k: hex(v) for k, v in AD.items() if EXPECT.get(k) != v} or ', '.join(f'0x{v:02X}' for v in sorted(AD.values())))
     ok(len(set(AD.values())) == len(AD) and all(0x08 <= v <= 0x77 for v in AD.values()), 'H8: no two chips share an address', sorted(hex(v) for v in AD.values()))
     dd = (SRC/'CHANGES.md').read_text()

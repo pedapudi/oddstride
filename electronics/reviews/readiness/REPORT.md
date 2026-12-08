@@ -119,12 +119,11 @@ To rerun the checks from `W/electronics`:
     |---|---|---|---|
     | INA237 | pdn | 0x40 | 5 V |
     | TCA9534, A0 high | pdn | 0x21 | 5 V |
-    | TMP1075 | pdn | 0x48 | 5 V |
     | TMP1075 | pdn2 | 0x4A | 3.3 V |
     | TCA9534 | logic | 0x22 | 3.3 V |
     | OLED | external connector | 0x3C, typical | — |
 
-    No two devices share an address. The pull-ups are 4.7 kΩ to +5V_LINK on the core and 2.2 kΩ to +3V3_CLEAN on logic. pdn2's only 3.3 V source is the logic board, over the GH cable. No back-power reaches an unpowered device in the robot.
+    No two devices share an address. The core's TMP1075 at 0x48 left with P52 (2026-12-08); the INA237's die sensor at 0x40 replaces it, and the logic board's fan control reads it there. The pull-ups are 4.7 kΩ to +5V_LINK on the core and 2.2 kΩ to +3V3_CLEAN on logic. pdn2's only 3.3 V source is the logic board, over the GH cable. No back-power reaches an unpowered device in the robot.
   - **Bench caveat.** With logic powered from USB and the core off, the shifter holds the 3.3 V segment low.
   - **Limb buses.** These are the four internal buses on logic. Each has 4.7 kΩ pull-ups to +3V3_CLEAN and goes only to its expansion connector.
 - **Cross-board connectors.**

@@ -132,7 +132,7 @@ Two 4-wire fan headers, `FAN 1` (`J_FAN_1`) and `FAN 2` (`J_FAN_2`), take 12 V f
 
 PWM: the supervisor drives D7 at 25 kHz into both AO3400A switches, which pull each fan's PWM input low (open drain; the fan has its own pull-up). Both headers get the same duty. A 2.2 kΩ gate pull-down keeps the switches off while the supervisor is off or in reset, so the fans then run at full speed. Tach: each fan's open-collector output has a 2.2 kΩ pull-up to clean 3.3 V and reaches the supervisor through 10 kΩ, on D10 (fan 1) and D6 (fan 2). The series resistor holds a mis-plugged 12 V under 1 mA into the pin clamp. A daisy-chained pair reports only one fan's tach. D6 and D7 are the module's UART0 pins: firmware must leave that UART unused.
 
-Temperature: the supervisor reads TMP1075 sensors at 0x4A (computer power board buck) and 0x48 (motor core) through `J_QWIIC_SUP_PDN`, and the modules' die sensors. Fan duty follows the hottest. This board's own TMP1075 (0x49) was removed on 2026-12-07 (L76).
+Temperature: the supervisor reads the computer power board's TMP1075 at 0x4A (buck) and the motor core's INA237 die temperature at 0x40 (DIETEMP register, pdn P52) through `J_QWIIC_SUP_PDN`, and the modules' die sensors. Fan duty follows the hottest. This board's own TMP1075 (0x49) was removed on 2026-12-07 (L76); the core's TMP1075 (0x48) was removed on 2026-12-08 (pdn P52).
 
 Expander `0x22`: P6 reads `LOGIC_5V_PGOOD` (both 5 V stages in regulation). P5 is on `J_EXP_SUP` pin 7 and its bare tap. P7 is a spare with a 10 kΩ pull-up to clean 3.3 V (`R_REC_P7_PU`).
 

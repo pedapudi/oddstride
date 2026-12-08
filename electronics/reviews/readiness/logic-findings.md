@@ -144,7 +144,7 @@ No defect found that would force a respin with high confidence. One item must be
 |---|---|---|---|---|
 | SUP_I2C (supervisor D4/D5) | U_RECOVERY TCA9534PWR | 0x22 (A2 L, A1 H, A0 L) | R_SUP_I2C_SDA_PU and _SCL_PU, 2.2 k to +3V3_CLEAN | 3.3 V; TCA9534 VCC +3V3_CLEAN |
 | SUP_I2C | Off-board through J_LOGIC_OLED_I2C (display, typically 0x3C; display not chosen) | — | same | 3.3 V on pin 2 |
-| SUP_I2C | Off-board through J_QWIIC_SUP_PDN to pdn2 J_PDN_TELEM_QWIIC; the notes name TMP1075 0x4A (pdn2), TMP1075 0x48 and expander 0x21 (motor core) | coordinator merges | same | 3.3 V on pin 2; pin 1 GND here (L68) |
+| SUP_I2C | Off-board through J_QWIIC_SUP_PDN to pdn2 J_PDN_TELEM_QWIIC; the notes name TMP1075 0x4A (pdn2), and INA237 0x40 (its die sensor is the core temperature since P52, replacing TMP1075 0x48) and expander 0x21 (motor core) | coordinator merges | same | 3.3 V on pin 2; pin 1 GND here (L68) |
 | SUP_I2C | Off-board through J_EXP_SUP pins 3–4 | — | same | 3.3 V |
 | XIAOn_I2C1, n = 1..4 (limb D4/D5) | No device on the board; only J_EXP_A_n pins 3–4 | — | R_QWIIC_SDA_n and _SCL_n, 4.7 k to +3V3_CLEAN; the module has none (module file) | 3.3 V |
 

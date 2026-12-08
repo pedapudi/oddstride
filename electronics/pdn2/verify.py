@@ -383,7 +383,7 @@ flag('D85: the 12V EXT soft-off expander and its switch are gone (the TMP1075 AL
 # Since 2026-12-07 it is also the D85 soft-off: the supervisor writes THIGH = TLOW = -128 C (SBOS854 comparator mode:
 # ALERT stays active until the temperature falls below TLOW), and writes the limits back to release the outlet.
 _tp=ref_pads['U_BUCK_TEMP']; _ta=0x48+4*(_tp['5']=='+3V3_TELEM')+2*(_tp['6']=='+3V3_TELEM')+(_tp['7']=='+3V3_TELEM')
-SUPERVISOR_BUS={0x21:'pdn expander',0x22:'logic recovery expander',0x3C:'logic display',0x40:'pdn INA237',0x48:'pdn U_PDN_TEMP'}
+SUPERVISOR_BUS={0x21:'pdn expander',0x22:'logic recovery expander',0x3C:'logic display',0x40:'pdn INA237 (also the core temperature, pdn P52)'}
 flag('board temperature sensor: TMP1075 on the telemetry I2C and 3.3 V, address pins strapped to rails, ALERT on the 12V EXT enable, 100 nF at its supply',
      P['U_BUCK_TEMP']['mpn']=='TMP1075DGKR' and (_tp['1'],_tp['2'])==('PDN_I2C_SDA','PDN_I2C_SCL') and _tp['4']==LG and _tp['8']=='+3V3_TELEM'
      and all(_tp[x] in (LG,'+3V3_TELEM') for x in '567') and _tp['3']=='USBC_EN'==ref_pads['U_USBC_EFUSE']['6'] and ref_pads['C_BUCK_TEMP']=={'1':'+3V3_TELEM','2':LG})

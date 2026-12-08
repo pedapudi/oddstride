@@ -60,10 +60,10 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
   - Supply current up by some tens of mA.
 - **Scope:** BUCK5_SW (`L_BUCK5` pad 1) shows clean switching. The 5 V rise is monotonic, with no overshoot above 5.5 V.
 - **I²C:** connect the 5 V adapter to J_LINK_SIG (pin 2 GND, 3 SDA, 4 SCL). The pull-ups are on the board, so do not use the adapter's own.
-  - Scan: 0x21 (TCA9534), 0x40 (INA237) and 0x48 (TMP1075), nothing else.
+  - Scan: 0x21 (TCA9534) and 0x40 (INA237), nothing else. The core has no TMP1075 since P52.
   - INA237 DEVICE_ID should read 0x237x (the part is INA237, not INA238).
   - VBUS register at 3.125 mV/LSB: within about 0.4 V of the supply (CHANGES "Reads within 0.36 V at 58.8 V").
-  - TMP1075: room temperature.
+  - INA237 DIETEMP: room temperature. TEMP_LIMIT reads its reset value after power-up; write 0x3580 (107 °C) and read it back, as the supervisor does before it permits arming (P52).
   - TCA9534 input port: P0 = 1 (disarm pull-up, P31); P2 DONE_SNS = 1 (DONE low; read inverted, P22); P4 = 0; P6 = 0 with the button released; P7 = 0.
 - **Button checks (D91):**
   - A short press reads P6 = 1 during the press and 0 after, and the power stays on.
@@ -119,7 +119,7 @@ Use the real battery and the real cable, with the link mated first (placement no
 
 ## 7. Heat and load (later, with the heatsink fitted)
 - 60 A continuous and 100 A for 10 s (P27).
-- The TMP1075 trips FAULT_N at its 80 °C default.
+- The INA237 die sensor trips FAULT_N at the written TEMP_LIMIT, 107 °C (P52). Check once by writing a limit just above the room reading and warming the INA237: FAULT_N must fall.
 - The overload trip is at 112–142 A with a 1.55–6.18 s wait (P9, P36).
 
 These are the bench items in `reviews/test-pcb-plan-neon.md`, Wave 2. They need the robot's supply or a load bank, so they are outside first power-up.

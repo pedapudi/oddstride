@@ -1,5 +1,20 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · Motor-core temperature is the INA237 die sensor (pdn P52)
+
+The motor core dropped its TMP1075 (`U_PDN_TEMP`, 0x48) for the INA237's own die sensor (pdn `DECISIONS.md` P52). Fan control now reads the motor-core temperature from the INA237's die sensor at 0x40, with pdn2's TMP1075 at 0x4A and the module die sensors as before. The supervisor also writes the INA237 TEMP_LIMIT 0x3580 (107 °C) before it first permits arming, and reads it back (`POWER-SEQUENCE.md`). No board change.
+
+- `verify.py` H8 expects 0x21, 0x22, 0x3C, 0x40 and 0x4A on the shared supervisor bus, read from the address pins of both power boards; no two devices share an address. It failed while it still expected 0x48.
+- `placement_notes.md`, `DECISIONS.md` L76, `layout/logic/NOTES.md` and `CONTROLLERS.md` name 0x40 for the core temperature.
+
+| Address | Device | Board |
+|---|---|---|
+| 0x21 | TCA9534 expander | 1 (pdn) |
+| 0x22 | TCA9534 recovery expander | logic |
+| 0x3C | display, hand fitted | logic connector |
+| 0x40 | INA237 current, battery voltage and die temperature | 1 (pdn) |
+| 0x4A | TMP1075 `U_BUCK_TEMP` | 2 (pdn2) |
+
 ## 2026-12-07 · Copper weight: 1 oz outer, 0.5 oz inner
 
 Owner: "continue driving PCB prices down. remember, don't overengineer the PCBs". D6's 2 oz outer copper was a provisional blanket choice; at 1/0.5 oz the board takes Economic assembly, about $78 less per order (`../JLC-PRICES.md`). The copper derivation is ours: [layout notes](../layout/logic/NOTES.md#copper-weight-1-oz-outer-05-oz-inner--2026-12-07), results in `layout/logic/copper/`.
