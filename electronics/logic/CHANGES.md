@@ -1,5 +1,16 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · Placement rotations of the 49 order-gate parts checked against outside data
+
+`fab.py` refused the order files while 49 fitted parts had no verified rotation. Each group is now settled by data that is not ours, recorded in `rotation_offsets.csv` (offset 0 for all four, no origin shift):
+
+- **KT-0603R LEDs (5).** JLC's EasyEDA symbol for C2286 names pin 2 K and pin 1 A; its footprint puts pad 2 at -0.75 mm. KiCad's LED_0603 has pad 1 (K) at -0.79 mm. The cathode lands on our K pad at rotation 0. JLC's preview shows its pin-1 dot at the anode end, which is right for this part.
+- **XIAO sockets PM2.54-1x7PZZ-H8.5 (10).** JLC's footprint is seven pads on its x axis, centred. With each anchor's KiCad rotation, those seven positions fall on the U_XIAO holes with 0.000 mm worst miss. The header is symmetric under 180 degrees.
+- **TPS259470ARPWR, U_EFUSE_FAN_1/2.** Every pad number of JLC's VQFN-10 footprint sits on the same-numbered pad of ours at rotation 0 (pad 1 top-left, 2-4 down that side, 5 and 6 in the middle).
+- **Pogo pins YZ02615125R-01 (32).** The maker's drawing is a body of revolution on a flat 2.00 mm round base, so rotation is immaterial and the centroid is the axis, our pad centre. JLC has no footprint for it.
+
+Check: `fab.placements` on the routed board now lists no unverified part (261 CPL rows). No board change.
+
 ## 2026-12-08 · Motor-core temperature is the INA237 die sensor (pdn P52)
 
 The motor core dropped its TMP1075 (`U_PDN_TEMP`, 0x48) for the INA237's own die sensor (pdn `DECISIONS.md` P52). Fan control now reads the motor-core temperature from the INA237's die sensor at 0x40, with pdn2's TMP1075 at 0x4A and the module die sensors as before. The supervisor also writes the INA237 TEMP_LIMIT 0x3580 (107 °C) before it first permits arming, and reads it back (`POWER-SEQUENCE.md`). No board change.
