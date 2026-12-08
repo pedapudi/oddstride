@@ -83,7 +83,7 @@ ILO,IHI=logic_limit_nominal*.8735*.99,logic_limit_nominal*1.087*1.01
 IBR = 12.5
 guaranteed = LOGIC_OUT + EXT_LOAD
 flag('D81: 100 V synchronous controller and MOSFETs',
-     P['U_BUCK']['mpn']=='LM5146QRGYRQ1' and all('100V' in P[r]['value'] for r in ('Q_BUCK_HS','Q_BUCK_LS','Q_OVP_FWD')))
+     P['U_BUCK']['mpn']=='LM5146QRGYRQ1' and all('100V' in P[r]['value'] for r in ('Q_BUCK_HS','Q_BUCK_LS','Q_OVP_FWD','Q_OVP_FWD_2')))
 kelvin='3' in ref_pads['R_BUCK_CS']
 if kelvin:
     flag('Each Kelvin pickup terminates on its shunt and the intended sense input',
@@ -95,14 +95,18 @@ flag('D81: high-side switch feeds the inductor and the return remains bonded',
      and ref_pads['Q_BUCK_HS']['1']==ref_pads['L_BUCK']['1']=='BUCK_SW'
      and ref_pads['R_BUCK_CS']['2']==G and (kelvin or ref_pads['U_BUCK']['12']==G)
      and ref_pads['Q_BUCK_LS']['1']==ref_pads['R_BUCK_CS']['1']=='BUCK_LS_SOURCE')
-# Output disconnect (2026-12-07): one BSC070N10NS5, drain on the raw rail and source on the protected rail, driven
-# by a TPS48111. It blocks forward current when off; its body diode passes reverse current. Nothing downstream
+# Output disconnect (2026-12-07): two BSC070N10NS5 in parallel (the second since the PDN2 review, to halve the
+# conduction heat), drains on the raw rail and sources on the protected rail, driven by a TPS48111. Q_OVP_FWD_2 sits
+# away from the buck, at the eFuse end of the rail, and takes the gate through its own 10 ohm R_OVP_G2, which damps
+# the loop between the two gates. It blocks forward current when off; its body diode passes reverse current. Nothing downstream
 # sources 12 V (the USB-C converters left the board), so reverse blocking and its shunt left with the LTC4368.
 op=ref_pads['U_OVP']
 flag('D81: the 12 V loads are downstream of the overvoltage disconnect',
      ref_pads['L_BUCK']['2']==ref_pads['Q_OVP_FWD']['5']==op['20']=='BUCK_RAW'
      and all(ref_pads['Q_OVP_FWD'][q]==SUP12 for q in '123') and op['13']==SUP12
-     and ref_pads['Q_OVP_FWD']['4']==op['14']=='OVP_GATE' and P['U_OVP']['mpn']=='TPS48111LQDGXRQ1')
+     and ref_pads['Q_OVP_FWD']['4']==op['14']=='OVP_GATE' and P['U_OVP']['mpn']=='TPS48111LQDGXRQ1'
+     and ref_pads['Q_OVP_FWD_2']['5']=='BUCK_RAW' and all(ref_pads['Q_OVP_FWD_2'][q]==SUP12 for q in '123')
+     and ref_pads['Q_OVP_FWD_2']['4']=='OVP_GATE_2' and ref_pads['R_OVP_G2']=={'1':'OVP_GATE','2':'OVP_GATE_2'})
 flag('TPS48111: current sense, timer, temperature diode and pre-charge driver unused (CS+, CS-, ISCP on VS; IWRN, TMR, IMON, DIODE, INP_G grounded; G and fault flags open)',
      op['17']==op['18']==op['19']=='BUCK_RAW' and all(op[q]==G for q in ('2','6','7','8','9','10')) and not op['11'] and not op['4'] and not op['5'])
 flag('TPS48111: INP is the overvoltage comparator output, pulled up from the protection 5 V; slew network PU-R-gate, gate-R-C to ground; bootstrap capacitor to SRC',
@@ -113,8 +117,9 @@ flag('Comparator: channel 1 raw-rail divider on IN1-, channel 2 battery divider 
      ref_pads['U_OV_CMP']=={'1':'OVP_INP','2':'OVP_OV','3':'CMP_THRESHOLD','4':G,'5':'VBAT_UV_SENSE','6':'CMP_THRESHOLD','7':'BUCK_EN','8':'PROT_5V'}
      and ref_pads['R_OVP_OV_T']=={'1':'BUCK_RAW','2':'OVP_OV'} and ref_pads['R_OVP_OV_B']=={'1':'OVP_OV','2':G}
      and ref_pads['C_OV_CMP']=={'1':'PROT_5V','2':G})
-ck('TPS48111 bootstrap capacitor over Qg plus ten times the slew capacitor (x; datasheet eq. 4), at -40 % bias and tolerance',
-   C('C_OVP_BST')*.6/(38e-9+10*C('C_OVP_SLEW')),1.)
+from power_sequence import DISCONNECT_FETS, QG, cutoff_time
+ck('TPS48111 bootstrap capacitor over both MOSFETs\' Qg plus ten times the slew capacitor (x; datasheet eq. 4), at -40 % bias and tolerance',
+   C('C_OVP_BST')*.6/(DISCONNECT_FETS*QG+10*C('C_OVP_SLEW')),1.)
 flag('Q_OVP_FWD gate drive within the TPS48111 16 V PU/PD-to-SRC limit and the 20 V gate rating',13.<16. and 13.<20.)
 buck_voltage = .8*(1+R('R_BUCK_FB_T')/R('R_BUCK_FB_B'))
 switch_hz = 1e10/(R('R_BUCK_RT')+R('R_BUCK_RT_2'))
@@ -132,7 +137,7 @@ flag('External bias only from the protected rail and cannot re-energize battery 
      ref_pads['D_BUCK_VIN']=={'1':'BUCK_VIN_BIAS','2':'VBAT_AUX'}
      and ref_pads['D_GATE_BIAS']=={'1':'BUCK_VCC','2':SUP12} and 'U_GATE_BIAS' not in P)
 flag('One MOSFET type: buck high side, low side and output disconnect are BSC070N10NS5',
-     {P[r]['lcsc'] for r in ('Q_BUCK_HS','Q_BUCK_LS','Q_OVP_FWD')}=={'C534364'} and 'Q_OVP' not in P)
+     {P[r]['lcsc'] for r in ('Q_BUCK_HS','Q_BUCK_LS','Q_OVP_FWD','Q_OVP_FWD_2')}=={'C534364'} and 'Q_OVP' not in P)
 from buck_loop import phase_margins
 flag('Mixed raw bank matches the temperature-corner model',
      P['C_RAW_1']['lcsc']=='C443153' and
@@ -148,15 +153,15 @@ _rat=[1+R('R_OVP_OV_T')*t/(R('R_OVP_OV_B')*b) for t in (.9825,1.0175) for b in (
 ov_min, ov_max = min(_th)*min(_rat), max(_th)*max(_rat)
 print(f'   overvoltage trip {ov_min:.2f} .. {ov_max:.2f} V, nominal {2.5*R("R_STOP_GND")/(R("R_STOP_REF")+R("R_STOP_GND"))*(1+R("R_OVP_OV_T")/R("R_OVP_OV_B")):.2f}')
 ck('LM2903B: the reference input stays inside the common-mode range at the lowest 4.15 V supply (V; VCC - 2)',max(_th),None,4.15-2)
-# Disconnect time, an estimate: comparator response 1.5 us (1 us typical, no maximum published), TPS48111 INP to PD
-# 1 us maximum, gate discharge 0.3 us (power_sequence.py). The inductor's welded-switch current is computed at fixed,
+# Disconnect time, an estimate (power_sequence.cutoff_time): comparator response 1.5 us (1 us typical, no maximum
+# published), TPS48111 INP to PD 1 us maximum, then the slew capacitor and both MOSFETs' gate charge. The inductor's welded-switch current is computed at fixed,
 # fully dropped inductance; the protected rail rises from the trip with the raw bank alone (protected bank ignored).
 from power_sequence import soft_start as _ss
-DISCONNECT_S = 1.5e-6+1e-6+.3e-6
+DISCONNECT_S = cutoff_time(R, C)
 _lf = L_TYP*(1-L_TOL)*(1-.2)
 _pk = RATED_A+12*(1-12/80)/(2*switch_hz*_lf)
 for _v in (80., 96.8):
-    ck(f'D81: {_v:g} V welded high-side switch: protected-rail peak below the logic TPS56C215 17 V recommended input (V; disconnect {DISCONNECT_S*1e6:.1f} us estimate)',
+    ck(f'D81: {_v:g} V welded high-side switch: protected-rail peak below 17 V, 1 V under the logic-board RT6243 18 V operating maximum (V; disconnect {DISCONNECT_S*1e6:.1f} us estimate)',
        fault_peak(_v, math.sqrt(_pk**2+2*C_RAW_MIN*(_v-12)*(ov_max-12)/_lf), ov_max, DISCONNECT_S), None, 17.)
 _vcc_fault = fault_peak(96.8, math.sqrt(_pk**2+2*C_RAW_MIN*(96.8-12)*(ov_max-12)/_lf), ov_max, DISCONNECT_S)-.10
 ck('D81: 96.8 V welded high-side switch: LM5146 VCC and BST-SW below the 14 V absolute maximum (V; protected-rail peak less 0.10 V diode, estimate)',
@@ -331,10 +336,20 @@ _n=[float(l.split('|')[2]) for l in B2[2:]]
 ck('table fans row matches four 5 W fans (A)',abs(_n[1]-LOGIC_FANS),None,.005); ck('table logic outlet row (A)',abs(_n[2]-LOGIC_OUT),None,.005)
 ck('table 12V EXT row (A)',abs(_n[3]-EXT_LOAD),None,.005); ck('table worst case matches (A)',abs(_n[4]-guaranteed),None,.005)
 ck('D84: table supply rating (A)',_n[5],IBR,IBR)
-COUT=[C(q) for q,d in ref_pads.items() if d.get('1')=='+12V_SUP' and d.get('2')==LG and q.startswith('C_') and C(q)>=200e-6]
-ck('supply output capacitance, -20 % (uF; needs 470)',sum(COUT)*.8*1e6,470)
+# Protected-rail load step (replaces the 470 uF polymer rule with the cans' removal, 2026-12-07): the whole 12.5 A
+# rating applied at once, closed-loop state-space model (buck_loop.load_step) over the inductance, clock, capacitor,
+# ESR, liquid-branch and disconnect-resistance corners; it includes the drop through the disconnect. The floor is the
+# 12V EXT eFuse's highest turn-off level with D3's 10 %: below it an outlet would drop out. The 11.4 V and 11.53 V low
+# lines of the load budgets are steady-state figures for constant-power loads, not transient floors.
+from buck_loop import load_step
+_step = load_step(R, C, IBR)
+_off = 1.08*(R('R_USBC_EN_T')*1.0175+R('R_USBC_EN_B')*.9825)/(R('R_USBC_EN_B')*.9825)
+ck(f'Protected rail at the lowest corner of a 0-12.5 A load step (V; {-1e3*_step/IBR:.1f} mV/A from the {reg_min:.2f} V regulation floor)',
+   reg_min+_step,1.1*_off)
+flag('Protected-rail ceramics C_12V_1 and C_12V_2 sit at the eFuse inputs (the polymer cans are gone)',
+     not {'C_12V_B','C_12V_C','C_12V_D'} & P.keys() and all(ref_pads[q]=={'1':SUP12,'2':LG} for q in ('C_12V_1','C_12V_2')))
 openitem('D81: confirm that the branch limiters coordinate with the buck hiccup protection during overload')
-openitem('electronic-fuse heat at the outlet limit is modeled in layout/pdn2/bay_thermal.py, not measured; bench test')
+openitem('electronic-fuse heat is modeled at the rated outlet currents in the mounted plate model (layout/copper_weight.py), not at the outlet limits, and not measured; bench test')
 openitem('right-angle plug pads: XT30PW-F pegs and holes follow the Amass V1.2 sheet; the XT30(2+2) signal hole order is not verified (the link joins both loop pins, so either order works); check the first parts')
 # D102 link: XT30(2+2) carries the feed, its return and the arm loop (pulling the power plug opens the loop);
 # GH 5 carries AUX_EN, ground, SDA, SCL and +5V_LINK. AUX_EN has only ground beside it (a short to +5V_LINK or a

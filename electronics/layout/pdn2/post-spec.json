@@ -102,9 +102,11 @@
       "L_BUCK.2"
      ],
      "sink": [
-      "Q_OVP_FWD.5"
+      "Q_OVP_FWD.5",
+      "Q_OVP_FWD_2.5"
      ],
-     "amps": 14.475
+     "amps": 14.475,
+     "sink_split": "equal"
     }
    ]
   },
@@ -116,7 +118,10 @@
      "source": [
       "Q_OVP_FWD.1",
       "Q_OVP_FWD.2",
-      "Q_OVP_FWD.3"
+      "Q_OVP_FWD.3",
+      "Q_OVP_FWD_2.1",
+      "Q_OVP_FWD_2.2",
+      "Q_OVP_FWD_2.3"
      ],
      "sink": [
       "U_LOGIC_EFUSE.1",
@@ -125,14 +130,18 @@
       "U_LOGIC_EFUSE.16",
       "U_LOGIC_EFUSE.25"
      ],
-     "amps": 9.228
+     "amps": 9.228,
+     "source_split": "equal"
     },
     {
      "name": "disconnect-to-ext-eFuse",
      "source": [
       "Q_OVP_FWD.1",
       "Q_OVP_FWD.2",
-      "Q_OVP_FWD.3"
+      "Q_OVP_FWD.3",
+      "Q_OVP_FWD_2.1",
+      "Q_OVP_FWD_2.2",
+      "Q_OVP_FWD_2.3"
      ],
      "sink": [
       "U_USBC_EFUSE.1",
@@ -141,7 +150,8 @@
       "U_USBC_EFUSE.16",
       "U_USBC_EFUSE.25"
      ],
-     "amps": 5.247
+     "amps": 5.247,
+     "source_split": "equal"
     }
    ]
   },
@@ -275,7 +285,11 @@
    },
    {
     "ref": "Q_OVP_FWD",
-    "w": 2.49335
+    "w": 0.81009
+   },
+   {
+    "ref": "Q_OVP_FWD_2",
+    "w": 0.46102
    },
    {
     "ref": "C_BUCK_IN",

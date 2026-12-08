@@ -13,6 +13,19 @@ GATE_CAP_MIN = .50
 DELAY_CAP_MIN = .50
 FAN_EXTERNAL = 100e-6
 ORIN_EXTERNAL = 1000e-6
+# Output disconnect: two BSC070N10NS5 in parallel since 2026-12-07 (Q_OVP_FWD, Q_OVP_FWD_2), 38 nC maximum gate
+# charge each at 10 V (Infineon Rev. 2.3).
+DISCONNECT_FETS = 2
+QG = 38e-9
+
+
+def cutoff_time(resistance, cap):
+    """Overvoltage turn-off, an estimate: LM2903B response (1 us typical at 5 mV overdrive; no maximum is published:
+    1.5 us allowed), TPS48111 INP-to-PD 1 us maximum (47 nF load), then the 4 A PD sink removes both MOSFETs' gate
+    charge and discharges the slew capacitor through R_OVP_DAMP (time constant about 0.1 us, three of them allowed).
+    Q_OVP_FWD_2's own gate resistor R_OVP_G2 with its input capacitance (about 11 ohm x 3.8 nF, 0.04 us) discharges
+    in parallel with the slew capacitor, so it adds no time of its own."""
+    return 1.5e-6+1e-6+3*(1.34+resistance('R_OVP_DAMP'))*cap('C_OVP_SLEW')*1.265+DISCONNECT_FETS*QG/4.
 
 
 def soft_start(resistance, cap, raw, protected, logic, usb, fans, orin_dvdt, orin_onboard):
@@ -27,16 +40,18 @@ def soft_start(resistance, cap, raw, protected, logic, usb, fans, orin_dvdt, ori
     # Output disconnect (TPS48111): once BST-SRC passes its 7.0-8.1 V UVLO, PU charges the gate through
     # R_OVP_SLEW into C_OVP_SLEW (to ground); the source follows the gate. The drive across R_OVP_SLEW is the
     # charge-pump voltage (11.0-13.0 V) less the gate-source voltage (BSC070N10NS5 threshold 2.2 V, plateau 4.8 V).
+    # The two MOSFETs' gate-drain capacitance adds to C_OVP_SLEW while the source follows the gate (Crss tens of pF
+    # at 50 V, a few hundred pF near 0 V, read roughly from the sheet): at most about 0.6 nF on 10 nF, a ramp up to
+    # 6 % slower. The fastest corner, which sets the inrush and the SOA stress, takes none of it.
     gate = cap('C_OVP_SLEW'); r_slew = resistance('R_OVP_SLEW')
     switch_slope = ((12.-4.)/(r_slew*gate), (13.-2.2)/(r_slew*.9825*gate*GATE_CAP_MIN))
     slope_min = (11.-4.8)/(r_slew*1.0175*gate*CERAMIC_MAX)
     bst = cap('C_OVP_BST')
     pump_delay_max = bst*CERAMIC_MAX*8.1/80e-6          # pump 80-126 uA from VS (the raw rail) to the BST UVLO
-    gate_start_max = pump_delay_max+13.2/slope_min        # end of the output ramp at the slowest corner
-    # Turn-off: LM2903B response (1 us typical at 5 mV overdrive; no maximum is published: 1.5 us allowed),
-    # TPS48111 INP-to-PD 1 us maximum (47 nF load), then the 4 A PD sink discharges Qg (38 nC max) and the
-    # slew capacitor through R_OVP_DAMP (time constant about 0.1 us, three of them allowed).
-    cutoff_estimate = 1.5e-6+1e-6+3*(1.34+resistance('R_OVP_DAMP'))*gate*1.265+38e-9/4.
+    # End of the output ramp at the slowest corner, with both MOSFETs' full gate charge drawn through R_OVP_SLEW at
+    # the slowest drive as an upper bound on their share.
+    gate_start_max = pump_delay_max+13.2/slope_min+DISCONNECT_FETS*QG*r_slew*1.0175/(11.-4.8)
+    cutoff_estimate = cutoff_time(resistance, cap)
 
     def slew(dvdt, nominal_gain, charging_current_max):
         return nominal_gain/dvdt, charging_current_max/(dvdt*CERAMIC_MIN)
@@ -59,7 +74,8 @@ def soft_start(resistance, cap, raw, protected, logic, usb, fans, orin_dvdt, ori
     return t_ss, raw*buck_slope, stages, gate_start_max, cutoff_estimate, (delay, delay_min)
 
 
-# Q_OVP_FWD (BSC070N10NS5) safe operating area at 12 V drain-source, read from its sheet (Rev. 2.3, Diagram 3,
+# Q_OVP_FWD (BSC070N10NS5) safe operating area at 12 V drain-source. Paralleled MOSFETs do not share current in
+# their linear region (the one with the lower threshold takes it), so one device is checked for the whole ramp, read from its sheet (Rev. 2.3, Diagram 3,
 # TC = 25 C, single pulse) at 12 V: 58 A for 0.1 ms, 7.7 A for 1 ms, 2.4 A for 10 ms, 1.16 A DC (taken as 0.1 s).
 # Readings off a log-log plot: about +-15 %. Above about 3 V the lines fall as 1/V^2, steeper than constant power
 # (OptiMOS 5 is not rated for linear mode), so a ramp is checked at its highest drain-source voltage.
