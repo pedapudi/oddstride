@@ -8,8 +8,8 @@ Exported 2026-12-08 from the chassis E lite assembly with RS06 on all 12 joints.
   Chosen because `assemble.py` defaults to chassis D, but the RS06 robot the owner means is chassis E (STATUS.md, "Chassis E (small body)"; the roll report's 20.6 kg is the E lite build `asm_lite_E_e`). Lite leaves out bearings, spacers and sleeves (a few grams; their line-to-line fits read as contact).
   `asm_lite_E_e` in the main checkout predates the PDN2 change (bare board on a printed carrier replaced the 0.17 kg heatsink and fan adapter), so it was rebuilt rather than reused. `pdn2_carrier_e.sc` was missing from this worktree's build/ and was built first.
 - SolidCraft 0.55.0, MuJoCo 4.1.0.
-- Source hashes: frames/E.json 25176656..., params.json 90aaaa81..., motors.json 9a1c947c... (sha256, first 8 hex).
-- `export/mjcf/tinfox_sim.xml` sha256 2dedd1f8c74d6a84a3573380325e09cbdf0d12187c416cb8bf1d6d4d99cd707b; `tinfox.xml` 0f90c524...
+- Source hashes (sha256): `frames/E.json` 25176656528b85fdce5e3bfb30066f71ce8e0584b993f93c339cba591226d66c, `params.json` 90aaaa8148e9674e16f18d31b028a555a3755041245a2d7cc0340401a29b8d6d, `motors.json` 9a1c947cea96e258729bd258e5e8f54628c6cd494b8d0f3c0c054429e5e162a6.
+- Output hashes (sha256): `export/mjcf/tinfox_sim.xml` 2dedd1f8c74d6a84a3573380325e09cbdf0d12187c416cb8bf1d6d4d99cd707b, `export/mjcf/tinfox.xml` 0f90c52452c48a80d7bdae159be152fefc271165b60bbb2b2fbe029034113a78, `export/urdf/tinfox.urdf` 6a24cec22990f5da89f75d50d3c52b8c5492a847b17cf5e4bd45512a19f3eba2.
 - The earlier RS02 export is in `export/superseded/rs02/`.
 
 ## Commands
@@ -24,7 +24,7 @@ Exported 2026-12-08 from the chassis E lite assembly with RS06 on all 12 joints.
 
 ## Mass
 
-Per-body masses and inertias are SolidCraft's, from the CAD solids. All 12 RS06 envelopes are 0.621 kg (datasheet, M06 p9).
+Per-body masses and inertias are SolidCraft's, from the CAD solids. All 12 RS06 envelopes are 0.621 kg (RS06 CAN manual, p9 [2]; the spec sheet gives 0.615 kg [1]).
 
 | | kg |
 |---|---|
@@ -43,8 +43,8 @@ Remaining uncertainty: the CAD total is +-1 kg (envelope blocks of boards, fans,
 
 | Value | Source | Confidence |
 |---|---|---|
-| Actuator force limit +-36 N m (position actuators, `forcerange`) | motors.json `peak_Nm` = RobStride command limit, electronics/ACTUATORS.md line 219 (RS06 manual). The exporter's own `<motor ctrlrange>` (from the CAD envelope) also reads 36; the script asserts they agree and then drops that block | High |
-| Armature 0.012 kg m2 on roll, hip, crank | Maker's output-side equivalent inertia, ACTUATORS.md section 3 (spec sheet S p31). RS02 0.0042 stays in the ARMATURE table | Medium: a datasheet figure for the reflected rotor and gear, not measured; the knee motor drives the crank, so it sits on the crank, 0 on the knee and rod pin |
+| Actuator force limit +-36 N m (position actuators, `forcerange`) | motors.json `peak_Nm` = RobStride command limit ±36 N m from the RS06 manual [2], read in electronics/ACTUATORS.md:219 (ours); the spec sheet's peak torque is also 36 N m (p31 [1]). The exporter's own `<motor ctrlrange>` (from the CAD envelope) also reads 36; the script asserts they agree and then drops that block | High |
+| Armature 0.012 kg m2 on roll, hip, crank | Maker's output-side equivalent inertia (低速端等效惯量) 0.012 kg m2, spec sheet p31 [1], read in electronics/ACTUATORS.md:81 (ours). RS02 0.0042 stays in the ARMATURE table | Medium: a datasheet figure for the reflected rotor and gear, not measured; the knee motor drives the crank, so it sits on the crank, 0 on the knee and rod pin |
 | Joint damping 0.05 N m s/rad | Assumption inherited from the first model, for numerical calm | Low; not measured |
 | kp 80, kv 2 | Assumption (position gains of the check, not the robot's controller) | Low |
 | Floor, friction 0.9 | Assumption | Low |
@@ -56,3 +56,10 @@ Remaining uncertainty: the CAD total is +-1 kg (envelope blocks of boards, fans,
 
 Stand 2 s: upright, base height 0.288 m (start 0.298), tilt 0.3 deg, peak 6.3 N m (RL crank), RMS up to 4.7 N m.
 Trot in place 4 s: upright, height 0.273 to 0.298 m, tilt 3.9 deg, peak 13.3 N m (RL crank), RMS up to 7.1 N m (crank), no actuator at the 36 N m limit, none above the 11 N m rated torque in RMS, loop error 0.017 mm, no unexpected contacts. Full numbers: checks/mujoco_check-results.json.
+
+## References
+
+1. RobStride, RS series product specification (灵足时代RS系列产品规格介绍(2026.010.09).pdf), 2026-10-09, RS06 pages p31-32. https://github.com/RobStride/Product_Information, commit 9dcbce6d.
+2. RobStride, RS06 user manual (CAN), RS06使用说明书261023.pdf, 2026-10-23: mass p9, phase currents p7-8, command limits. Same repository and commit.
+3. Ours: `electronics/ACTUATORS.md` (how the RobStride documents were read; command limits at line 219, constants table at lines 72-96). A claim to check, not outside truth.
+4. SolidCraft 0.55.0 mass properties (`assembly.mass_properties`) from the CAD solids; MuJoCo 4.1.0 for the model compile and checks.

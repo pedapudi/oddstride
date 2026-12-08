@@ -19,6 +19,17 @@ latches the hot-swap off at once.
 State machine (POWER-SEQUENCE.md): OFF -> STARTING (PDN2 load on) -> PRECHARGE (on the arm event, after the
 16.4 ms gate delay; regulated current until the ready comparator) -> RUN (hot-swap on) -> DISARMED (E-stop,
 P0 or a hot-swap trip opens the hot-swap at once; the motor rail is then fed by nothing) -> OFF (AUX off).
+A core undervoltage cutoff (uv_cut, the 10S 27.83-29.84 V comparator of electronics/pdn/verify.py:97-99) turns
+the motors off when the battery terminal voltage falls below it; the comparator node has no filter capacitor
+(electronics/pdn/netlist.csv HS_UVLO_NODE rows), so the model applies it on the 0.1 ms step.
+
+Sources (full entries in inputs/sources.csv; every value's source is in inputs/bus.csv):
+  [TI-TPS4811] SLUSEE5E (revised April 2026): overload and short-trip thresholds, timer current and threshold,
+  timer discharge (section 8.3.3.1). [TI-LM5050] SNVS629F: reverse-current turn-off. [HY-HYG015] V1.0:
+  RDS(on), body diode. [ADI-ADR02] Rev. R and [TI-LM2903B] SLCS005AH: brake thresholds through
+  electronics/pdn/verify.py:342-358 (ours). Board values (capacitors, resistors, fuse): electronics/pdn/parts.csv
+  (ours). State machine: electronics/POWER-SEQUENCE.md (ours). Battery resistance and loop inductance are our
+  estimates (inputs/bus.csv pack.R_int, pack.L_loop).
 """
 import csv, math, pathlib
 from dataclasses import dataclass, field, replace
@@ -54,7 +65,7 @@ class P:
     R_dump: float = 2.2
     R_bpath: float = .011
     P_pdn2: float = 150.
-    pdn2_uvlo: tuple = (25.91, 27.16)
+    pdn2_uvlo: tuple = (27.75, 29.0)    # highest falling corner (pdn2/CHANGES.md:169) and that plus the 1.25 V nominal hysteresis
     trip_V: float = 60.0
     uv_cut: float = 0.             # core undervoltage cutoff on the battery side (FAULT_N; verify.py 10S 27.83-29.84 V)
     uv_V: float = 12.0

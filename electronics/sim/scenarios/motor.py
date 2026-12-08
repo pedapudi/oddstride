@@ -14,6 +14,14 @@ Validation (run this file): the maker's 48 V torque-speed tables (S p20, p24, p3
 model. The model predicts the top speed at each printed torque from Ke, R, L and the current map, and the error
 is reported. An independent bound is also checked: battery current <= 0.87 x phase Apk (power through a
 Vbus/sqrt(3) phase voltage), ACTUATORS.md section 10.
+
+Sources (full entries in inputs/sources.csv; every constant's page is in inputs/motors.csv):
+  [S]   RobStride RS series spec sheet, 2026-10-09: R_line, L_line, poles, gear, no-load current, rated and
+        peak points, output inertia (RS06 p31-32, RS03 p19-20, RS04 p23-24); T-N tables p20, p24, p32.
+  [M03] [M04] [M06] RobStride CAN user manuals, 2026-10-23: back-EMF (p7-8), rated and peak phase currents.
+  Repository: https://github.com/RobStride/Product_Information at commit 9dcbce6d.
+  Ours, claims to check: electronics/ACTUATORS.md:72-145 (how the constants were read; the rotor-side
+  line-line reading of Ke at :96) and :243-338 (the 0.87 x Apk bus-current bound).
 """
 import csv, json, math, pathlib
 import numpy as np

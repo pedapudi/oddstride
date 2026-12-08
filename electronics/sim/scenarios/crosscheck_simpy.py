@@ -10,6 +10,14 @@ sim.py results compared (its printed output on this branch, 2026-12-08):
   * largest voltage step at hot-swap turn-on: 4.131 V (58.8 V pack, ready comparator at 0.939 of battery)
   * largest switch-on current: 153.4 A (58.8 V, 20 or 60 mohm, 1 uH, bank 0.4 mF or 5.3 mF, ESR pairs)
 A closed-form value is given beside each as a third, independent figure.
+
+Sources: the sim.py figures above are from running electronics/pdn/sim.py at commit ad71dfb (ours). The ready
+comparator divider (R_VP_T1, R_VP_T2, R_VP_B against R_VB_T, R_VB_B) is read from electronics/pdn/parts.csv and
+sim.py:147-173 (ours); the comparator offset 9 mV is sim.py's OFFV. Capacitor ESRs: C_PROT_BULK 30 mohm and
+C_PROT_DAMP 0.11 ohm from electronics/pdn/parts.csv:16-17 (part descriptions); the 0.454 ohm used for the
+330 uF electrolytic is sim.py:76's cold value (0.45 ohm at -25 C against 0.11 ohm max at 20 C), the least damping. Neither model is outside truth; the
+closed forms are the independent check. The deciding unknown (loop inductance) is settled at the bench
+(electronics/reviews/readiness/BRINGUP-pdn.md).
 """
 import json, math, pathlib
 import numpy as np
