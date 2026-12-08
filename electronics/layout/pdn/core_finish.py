@@ -15,8 +15,10 @@ Items:
   paste  S2: the TOLL drain tab (pad 3) loses its solid paste and takes Infineon's stencil: 42 apertures of 1.0 mm on a
          1.2 mm grid (IPT025N15NM6 datasheet rev 2.0 p.11 Fig. 2, the same PG-HSOF-8-1 land; KiCad's stock footprint
          carries the same pattern). The apertures are F.Paste graphics, not unnumbered pads, which the board tools refuse.
-  ep     S3: four to six 0.6/0.3 mm PWR_GND vias in the LM5017 exposed pad at TI's DDA0008B positions (1.3 mm pitch),
-         keeping only those clear of other nets' copper on every layer.
+  ep     S3: four 0.6/0.3 mm PWR_GND vias in the LM5017 exposed pad. TI's DDA0008B example grid (1.3 mm pitch) is taken
+         by inner tracks that cross under the pad (MASTER_SRC on In1, SYS_PWR_EN on In2, BUCK5_SW and BTN_LED_A on In3);
+         the south-east quarter is free of other nets on every layer, and holds a 2 x 2 group at 0.6 mm pitch (0.3 mm
+         between holes, over the 0.25 mm hole-to-hole rule), all inside the pad. No track moves.
 
 usage (from electronics/): tools/.venv/bin/python layout/pdn/core_finish.py ITEM [--sources | --adopt]
 """
@@ -117,7 +119,7 @@ def board_paste(c, b, work):
 
 
 # -------------------------------------------------------------------------------------------------------------- ep
-EP_SITES = [(x, y) for y in (-1.3, 0, 1.3) for x in (-.65, .65)]       # TI DDA0008B: 1.3 mm pitch about the pad centre
+EP_SITES = [(.2, .6), (.8, .6), (.2, 1.2), (.8, 1.2)]                   # footprint frame; the pad is 2.29 x 3.0 mm
 VIA_D, VIA_DRILL = .6, .3
 
 
@@ -140,12 +142,12 @@ def board_ep(c, b, work):
     placed = []
     for xy in EP_SITES:
         at = to_board(f, xy); v = Point(*at).buffer(VIA_D / 2)
-        hit = [g for g, cl in others if v.distance(g) < cl + .05]
-        if hit: print('  EP site', xy, 'skipped: other-net copper within 0.25 mm'); continue
+        hit = [g for g, cl in others if v.distance(g) < cl]          # the board's 0.2 mm clearance rule
+        if hit: print('  EP site', xy, 'skipped: other-net copper within 0.2 mm'); continue
         via = pcb.PCB_VIA(b); via.SetPosition(vec(at)); via.SetWidth(nm(VIA_D)); via.SetDrill(nm(VIA_DRILL))
         via.SetNet(b.FindNet('PWR_GND')); via.SetViaType(pcb.VIATYPE_THROUGH); b.Add(via); placed.append(at)
     print('  EP vias:', len(placed), placed)
-    if not 4 <= len(placed) <= 6: raise SystemExit(f'EP vias {len(placed)}, outside 4-6')
+    if len(placed) != len(EP_SITES): raise SystemExit(f'EP vias {len(placed)} of {len(EP_SITES)}')
     return dict(vias=placed)
 
 
