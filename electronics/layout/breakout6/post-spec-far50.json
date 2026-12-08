@@ -1,0 +1,100 @@
+{
+ "temperature_c": 100,
+ "ambient_c": 40,
+ "cell_mm": 0.25,
+ "plating_um": 18,
+ "via_limits_a": {
+  "0.3": 2.0,
+  "0.4": 3.0
+ },
+ "thermal": {
+  "cell_mm": 0.5,
+  "h_w_m2k": 10,
+  "k_fr4": 0.3,
+  "max_rise_c": 20
+ },
+ "dc": [
+  {
+   "net": "VBUS_MOTOR",
+   "paths": [
+    {
+     "name": "bus-to-fuse-3",
+     "source": [
+      "P_IN_PLUS.*"
+     ],
+     "sink": [
+      "XF_X30_3_1.*"
+     ],
+     "amps": 25.0
+    },
+    {
+     "name": "bus-to-fuse-6",
+     "source": [
+      "P_IN_PLUS.*"
+     ],
+     "sink": [
+      "XF_X30_6_1.*"
+     ],
+     "amps": 25.0
+    }
+   ]
+  },
+  {
+   "net": "PWR_GND",
+   "paths": [
+    {
+     "name": "return-3",
+     "source": [
+      "J_LIMB_XT30_2P2_3.2"
+     ],
+     "sink": [
+      "P_IN_MINUS.*",
+      "P_IN_MINUS_2.*"
+     ],
+     "amps": 25.0
+    },
+    {
+     "name": "return-6",
+     "source": [
+      "J_LIMB_XT30_2P2_6.2"
+     ],
+     "sink": [
+      "P_IN_MINUS.*",
+      "P_IN_MINUS_2.*"
+     ],
+     "amps": 25.0
+    }
+   ]
+  },
+  {
+   "net": "VBUS_X30_3",
+   "paths": [
+    {
+     "name": "outlet-3",
+     "source": [
+      "XF_X30_3_2.*"
+     ],
+     "sink": [
+      "J_LIMB_XT30_2P2_3.1"
+     ],
+     "amps": 25.0
+    }
+   ]
+  },
+  {
+   "net": "VBUS_X30_6",
+   "paths": [
+    {
+     "name": "outlet-6",
+     "source": [
+      "XF_X30_6_2.*"
+     ],
+     "sink": [
+      "J_LIMB_XT30_2P2_6.1"
+     ],
+     "amps": 25.0
+    }
+   ]
+  }
+ ]
+}

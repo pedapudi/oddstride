@@ -18,6 +18,12 @@ Should-fix items from `reviews/readiness/REPORT.md`, each the smallest change th
 
 - **Order gate: LED_12V rotation verified.** It is the same KT-0603R (C2286) on the same KiCad 0603 footprint as logic's LEDs. JLC's EasyEDA data puts the cathode on our pad 1, which is GND here, at rotation 0, so `rotation_offsets.csv` marks it verified with that evidence. `fab.py` now holds no pdn2 part.
 
+- **Current screening by the field solve (readiness item 6).** `tools/check.py` now judges plane and pour nets by `post.py` on this board's load case, and keeps the IPC-2221 width only for plain tracks. It reports 0 failures; it reported 463 before. Three inputs changed:
+  - **`+5V_LINK` class current: 1 A → 0.1 A.** The core feeds it through four 100 Ω resistors, two in series and two in parallel (core P13), so even a short on this board draws at most 52 mA.
+  - **The input damper branches join `layout/pdn2/post-spec.json`.** BUCK_DAMP_LOW (C_BUCK_IN.2 to R_BUCK_DAMP_1.1) and BUCK_DAMP_A (R_BUCK_DAMP_1.2 to R_BUCK_DAMP_2.1) carry 1.741 A each. That is the RMS current the spec's own 0.6668 W per 0.22 Ω resistor implies. On the old 3.5 A class figure (the polymer's ripple rating), the IPC curve failed the 0.35 mm and 0.2 mm tracks beside the 2512 resistors, whose own heat dominates there. Their copper loses 0.03 W and 0.06 W.
+  - **The rerun.** `post.py` was rerun on the current board; the result is in `tools/out/pdn2/post/post.json`. The copper's own heating peaks at 14.2 K at (65.0, 53.8), which is 64.5 °C at the 50.3 °C ceiling (D92), against 130 °C.
+  - **Still-air figure with part heat.** With the spec's 13.0 W of part heat in still air and no floor plate, the model's hottest point is 161 K above ambient at Q_BUCK_HS (27.4, 41.8). That is not a design figure: the spec has no `heatsinks` entry for the plate. The MOSFET and board temperatures are held by the plate work (P38, `layout/pdn2/heatsink/`).
+
 ## U_BUCK land pattern (2026-12-08)
 
 The readiness review (`reviews/readiness/REPORT.md`, must-fix 1) found that `board:VQFN-20_RGY0020G` did not match the LM5146-Q1 package. It had nine pads on each long side and pins 10/11 at x = ±0.375, so every side lead fell between two pads and pins 1, 20, 10 and 11 had no pad. The footprint is now TI's RGY0020E land pattern (SNVSB32B p.56; RGY0020B on p.59 is the same):

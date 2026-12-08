@@ -116,6 +116,29 @@ def apply_positions(c,b):
     return len(seen)
 
 
+FACE_PAST_EDGE_MM=1.0   # screening bound, not a maker figure: the right-angle plugs put the face 0.5 mm out, plus outline tolerance
+
+
+def edge_connector(fp,cy_,w,h):
+    """A right-angle connector overhangs by design: its body (F.Fab, drawn from the maker's drawing) runs from its
+    contacts to its mating face, and the face sits at the board edge. Its courtyard may then cross only the edge that
+    face points to, with every pad on the board and the face at most FACE_PAST_EDGE_MM past the edge."""
+    if not fp.GetReference().startswith('J_'): return False
+    pads=[(mm(p.GetPosition().x),mm(p.GetPosition().y)) for p in fp.Pads()]
+    if not pads or not all(0<=x<=w and 0<=y<=h for x,y in pads): return False
+    fab=pcb.B_Fab if fp.IsFlipped() else pcb.F_Fab;xs=[];ys=[]
+    for d in fp.GraphicalItems():
+        if d.GetLayer()==fab and d.GetClass() not in ('PCB_TEXT','PCB_FIELD'):
+            r=d.GetBoundingBox();xs+=[mm(r.GetLeft()),mm(r.GetRight())];ys+=[mm(r.GetTop()),mm(r.GetBottom())]
+    if not xs: return False
+    dx=(min(xs)+max(xs))/2-sum(x for x,_ in pads)/len(pads);dy=(min(ys)+max(ys))/2-sum(y for _,y in pads)/len(pads)
+    if max(abs(dx),abs(dy))<.5: return False   # body centred on its contacts: not a right-angle edge part
+    face=('E' if dx>0 else 'W') if abs(dx)>=abs(dy) else ('S' if dy>0 else 'N')
+    x0,y0,x1,y1=cy_.bounds
+    if {k for k,v in {'W':-x0,'N':-y0,'E':x1-w,'S':y1-h}.items() if v>1e-6}!={face}: return False
+    return {'W':-min(xs),'N':-min(ys),'E':max(xs)-w,'S':max(ys)-h}[face]<=FACE_PAST_EDGE_MM+1e-6
+
+
 def evaluate(c,b):
     errors=[]; w,h=c.config['size_mm']; wire=0
     if re.search(r'isolation|moat|galvanic',c.notes,re.I) and not c.gaps:
@@ -125,7 +148,7 @@ def evaluate(c,b):
         cy_=courtyard(fp)
         if cy_.is_empty:   # a body with no pads and no courtyard (e.g. a fuse blade in clips): its outline must still lie on the board
             bb_=fp.GetBoundingBox(False); cy_=box(mm(bb_.GetLeft()),mm(bb_.GetTop()),mm(bb_.GetRight()),mm(bb_.GetBottom()))
-        if not box(0,0,w,h).covers(cy_): errors.append(f'{fp.GetReference()}: courtyard outside board')
+        if not box(0,0,w,h).covers(cy_) and not edge_connector(fp,cy_,w,h): errors.append(f'{fp.GetReference()}: courtyard outside board')
         if not domain_ok(c,fp): errors.append(f'{fp.GetReference()}: wrong isolation domain')
         if fp.GetReference() not in c.config.get('bridges',[]) and any(courtyard(fp).intersection(g).area>1e-6 for g in c.gaps):
             errors.append(f'{fp.GetReference()}: courtyard intersects isolation gap')

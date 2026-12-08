@@ -1,5 +1,16 @@
 # Logic board: changes from v8.6
 
+## 2026-12-08 · Current screening by the field solve (readiness item 6)
+
+`tools/check.py` now judges plane and pour nets by `post.py` on `layout/logic/post-spec.json`. It keeps the IPC-2221 width only for plain tracks and their vias.
+- **The rerun.** `post.py` was rerun on the current board; the result is `tools/out/logic/post/post.json`, a 17-minute solve. The copper's own heating peaks at 6.3 K at (8.2, 59.4), which is 61.8 °C at the 55.5 °C ceiling (D92), against 130 °C. The busiest via carries 2.2 A.
+- **Still-air figure with part heat.** With the spec's 22.0 W of part heat, the model's hottest point is 197 K above ambient at (39.4, 55.4). That model has no heatsink or forced air, so it is not a design figure. The board's temperatures under the sink at 3 m/s are in `layout/logic/airflow.md`.
+- **Close-rule fix.** The close rules named `R_FAN_1_PWM_PD` and `R_FAN_2_PWM_PD`, which no longer exist, and `check.py` stopped with a KeyError. They are now one rule: `R_FAN_PWM_PD` within 6 mm of Q_FAN_1_PWM's gate. The one resistor holds both PWM gates, and it sits 3 mm from that pad.
+- **What `check.py` still reports on this board** (57 rows, none of them current):
+  - 34 PTH annular rings under its fixed 0.254 mm "2 oz" figure (this board is 1 oz);
+  - 11 close rules that `verify.py` passes with its 9 mm allowance;
+  - 12 no-connect naming rows on U_EFUSE_FAN_1/2, whose footprints have two pads per number.
+
 ## 2026-12-08 · The two open D40 items stay as they are; verify.py judges them by purpose (readiness)
 
 No board change. Both items stay for the reasons below, and `verify.py` now measures what each rule is for, so it passes them for those reasons: 547 of 547.

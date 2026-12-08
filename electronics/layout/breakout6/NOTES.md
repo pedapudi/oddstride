@@ -10,6 +10,20 @@ Should-fix items from `reviews/readiness/REPORT.md`, each the smallest change th
 
 - **XT30(2+2) signal holes.** Pads 3 and 4 of the six outlets (no copper but their own, D74) are drilled 1.0 mm on 1.52 mm pads; they were 0.9 mm on 1.42 mm. Amass's drawing (C19268030 p.3) gives 0.60 x 0.60 mm square signal pins, a 0.85 mm diagonal, and no hole size; a 0.9 mm drill finishes at 0.82 mm at JLC's -0.08 mm plated-hole tolerance, so a pin might not enter. The ring stays 0.26 mm. The footprint file is the one pdn2 uses. Checks: DRC with parity 0/0/0 after refill, the same 12 silk warnings; `check_footprints.py` passes the footprint against the drawing; the exported Excellon file has twelve 1.0 mm holes at the signal positions; JLC's footprint lands on all 44 parts (`check_cpl.py`).
 - **Link-post polarity silk (readiness REPORT).** `+ VBUS` above P_IN_PLUS at (12.6, 49.1), `- GND` above P_IN_MINUS at (12.6, 26.1) and below P_IN_MINUS_2 at (12.6, 19.9), 1.2 mm letters, 8.4 mm from each post centre so the text stays 0.3 mm outside the 7.5 mm ring. A reversed lug would put -58.8 V on six motor ports. The band between P_IN_MINUS and P_IN_PLUS holds only `+ VBUS`, beside P_IN_PLUS; both `- GND` labels share the band between the two ground posts. Checks: DRC with parity 0/0/0 after refill, the same 12 warnings (the six plug outlines at the edge); `measure.py` 30 of 30 pass, including the 7.5 mm free ring and text 3.5 mm clear of hardware (3.70 mm); the exported F.Silkscreen Gerber, plotted, shows the three labels beside their posts. `layout/boards_finish.py breakout6-post-silk`; previous board in `tools/out/breakout6/superseded/before-breakout6-post-silk/`.
+- **Current check on the current copper (readiness: no `post.py` result for this board).** The board carries 30 A continuous and 50 A for 10 s (D79). `tools/post.py` was run on the board as it stands now (after the two fixes above), for four cases. The new `post-spec-far50.json` puts 25 A on each of outlets 3 and 6; the other three specs are unchanged. Results are in `tools/out/breakout6/post/`. Still air (10 W/m²K), copper resistivity at 100 °C, no part heat: this board has only copper loss.
+
+  | Case | Copper rise | Hottest point | At 40 °C bay air | At 51.4 °C (the pdn ceiling, D92) | Busiest via |
+  |---|---|---|---|---|---|
+  | even30: 5 A on each of six | 6.8 K | (19.5, 42.0) | 46.8 °C | 58.2 °C | 1.43 A |
+  | far30: 15 A on each of two | 10.1 K | (24.0, 45.5) | 50.1 °C | 61.5 °C | 1.82 A |
+  | even50: 8.33 A on each of six | 18.8 K | (19.5, 42.0) | 58.8 °C | 70.2 °C | 2.38 A |
+  | far50: 25 A on each of two | 28.0 K | (24.0, 45.5) | 68.0 °C | 79.4 °C | 3.04 A |
+
+  - **Margin.** The hottest point is at least 50 K under the 130 °C laminate figure.
+  - **The 50 A rows overstate the burst.** They are steady states, and the 50 A load lasts 10 s.
+  - **Via limit.** One via in far50 passes post.py's 3.0 A model figure. That figure is a screen, not a rating; the via's heat is in the thermal model.
+  - **Board placement.** This board has no D92 ceiling of its own. It is taken to share the core's air (assumption).
+- **Four copper layers declared to the checker.** `tools/out/breakout6/layout.json` now states `"copper_layers": 4`, the JLC04161H-7628 stack this board is built on (top of this file). `tools/check.py` checks the board against that number, not against six. `check.py` passes with 0 failures.
 
 ## Rounded outline corners (2026-12-07)
 

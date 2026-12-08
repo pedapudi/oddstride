@@ -331,7 +331,7 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "max_mm": 12
   },
   {
-   "ref": "R_FAN_1_PWM_PD",
+   "ref": "R_FAN_PWM_PD",
    "target": "Q_FAN_1_PWM",
    "pad": "1",
    "max_mm": 6
@@ -341,12 +341,6 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "target": "J_FAN_2",
    "pad": "4",
    "max_mm": 14
-  },
-  {
-   "ref": "R_FAN_2_PWM_PD",
-   "target": "Q_FAN_2_PWM",
-   "pad": "1",
-   "max_mm": 6
   },
   {
    "ref": "C_CAN_PHY_VCC_4",

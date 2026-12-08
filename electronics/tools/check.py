@@ -54,38 +54,71 @@ def ipc_width(amps,oz,inner=False,temp=20):
     return area/(oz*1.378)*.0254
 
 
-def currents(c,b):
-    errors=[];measurements=[];outer,inner=copper_oz(c.config)
+def ipc_amps(area_mm2,inner=True,temp=20):
+    # The same IPC-2221 curve, read the other way: current for a conductor cross-section.
+    return (.024 if inner else .048)*temp**.44*(area_mm2/.0254**2)**.725
+
+
+# Field-solve screen for nets carried in planes and pours. The IPC-2221 curve is for an isolated track; it cannot judge
+# a plane fed through via fields, so those nets are judged by tools/post.py on the board's declared load cases.
+LAMINATE_C=130     # the project's working laminate figure, the usual UL RTI of FR-4 (pdn P53, pdn2 P38); JLC publishes no RTI
+# D92 electronics ambient ceilings (DECISIONS.md, layout/logic/airflow.md). breakout6 has none of its own; it is fed from the
+# motor core and is taken to share the core's air (assumption). The solves use 40 C bay air; the rise is moved to the ceiling.
+CEILING_C={'logic':55.5,'pdn':51.4,'pdn2':50.3,'breakout6':51.4}
+VIA_PLATING_MM=.018   # hole-wall copper, as the post.py specs assume; not checked against JLC's stated minimum
+
+
+def field_solves(c,path):
+    """The board's load cases are layout/<board>/post-spec*.json. A post.py result counts only for the board file and
+    the spec it was run on: post.py records both sha256 hashes."""
+    lay=ROOT.parent/'layout'/c.name;board=hashfile(path)
+    specs={hashfile(p):p for p in sorted(lay.glob('post-spec*.json'))};found={}
+    for f in sorted({*lay.glob('**/post*.json'),*c.out.glob('**/post*.json')}):
+        if f.name.startswith('post-spec') or 'superseded' in f.parts: continue
+        try: d=json.loads(f.read_text())
+        except Exception: continue
+        if isinstance(d,dict) and d.get('board_sha256')==board and d.get('spec_sha256') in specs: found[specs[d['spec_sha256']]]=(f,d)
+    return list(specs.values()),found
+
+
+def currents(c,b,path):
+    errors=[];measurements=[];cases=[];outer,inner=copper_oz(c.config)
+    specs,found=field_solves(c,path);solved=set();ceiling=CEILING_C.get(c.name,max(CEILING_C.values()))
+    for sp in specs:
+        solved|={x['net'] for x in json.loads(sp.read_text()).get('dc',[])}
+        cmd=f'tools/post.py {c.src.relative_to(ROOT.parent)} --spec {sp.relative_to(ROOT.parent)} --out tools/out/{c.name}/post/{sp.stem.replace("post-spec","post")}.json'
+        if sp not in found: errors.append(f'field solve {sp.name}: no result for this board file; run {cmd}');continue
+        f,d=found[sp];t=d.get('thermal') or {}
+        errors+=[f'field solve {sp.name}: {x["net"]}: {e}' for x in d['dc'] for e in x['errors']]
+        errors+=[f'field solve {sp.name}: {p["name"]}: {p["error"]}' for x in d['dc'] for p in x['paths'] if 'error' in p]
+        if 'peak_rise_c' not in t: errors.append(f'field solve {sp.name}: no thermal model in the spec, so no temperature to judge');continue
+        # Judged: the copper's own heating, which the IPC curve stood in for. With the parts' heat as well (reported, not
+        # judged here) the figure depends on each board's cooling, which its own thermal work and verify.py hold.
+        # A result from before post.py split the two carries only the total, which is used: it is the higher.
+        rise=t.get('copper_peak_rise_c',t['peak_rise_c']);hot=ceiling+rise
+        if hot>LAMINATE_C: errors.append(f'field solve {sp.name}: copper heats to {hot:.1f} C at {t.get("copper_at_mm",t["at_mm"])} in {ceiling} C air, over the {LAMINATE_C} C laminate')
+        cases.append(dict(spec=sp.name,result=str(f.relative_to(ROOT.parent)),copper_rise_c=rise,copper_at_mm=t.get('copper_at_mm',t['at_mm']),
+            copper_hot_at_ceiling_c=round(hot,1),ceiling_c=ceiling,with_parts_rise_c=t['peak_rise_c'],with_parts_at_mm=t['at_mm'],
+            busiest_via_a=max((x['vias']['max_a'] for x in d['dc']),default=0)))
     for name,nc in c.classes.items():
         if nc['current']<=0: continue
+        if name in solved: measurements.append(dict(net=name,current_a=nc['current'],judged_by='field solve'));continue
+        if nc['method'] in ('pour','plane'):
+            errors.append(f'{name}: {nc["current"]} A {nc["method"]} net is in no field-solve load case (layout/{c.name}/post-spec*.json)');continue
         paths=[]
         for t in b.GetTracks():
             if t.GetNetname()!=name: continue
             if t.Type()==pcb.PCB_VIA_T:
-                # Barrel area is evaluated independently; current sharing is not assumed.
-                area=math.pi*mm(t.GetDrillValue())*.025 # 25 um plating assumption
-                capacity=area*10 # conservative 10 A/mm^2 screening bound
-                if nc['current']>capacity:
-                    errors.append(f'{name}: via barrel screening capacity {capacity:.2f} A < {nc["current"]} A; specify and verify parallel current vias')
+                # One barrel carries the net's whole current (no sharing assumed), rated as an inner conductor of
+                # circumference x plating by the same IPC-2221 curve as the tracks.
+                capacity=ipc_amps(math.pi*mm(t.GetDrillValue())*VIA_PLATING_MM)
+                if nc['current']>capacity: errors.append(f'{name}: via {mm(t.GetDrillValue()):.2f} mm barrel {capacity:.2f} A < {nc["current"]} A (IPC-2221, 20 K)')
                 continue
             li=LAYERS.index(t.GetLayer());required=max(.16,ipc_width(nc['current'],outer if li in (0,5) else inner,li not in (0,5)))
             width=mm(t.GetWidth());paths.append(dict(kind='track',layer=LAYER_NAMES[li],width_mm=width,required_mm=required))
             if width<required-1e-6: errors.append(f'{name}: track {width:.3f} mm < current-screening width {required:.3f} mm')
-        if nc['method'] in ('pour','plane'):
-            zones=[z for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname()==name]
-            if not zones: errors.append(f'{name}: no requested {nc["method"]}')
-            for z in zones:
-                for li,l in enumerate(LAYERS):
-                    if not z.IsOnLayer(l):continue
-                    required=max(.16,ipc_width(nc['current'],outer if li in (0,5) else inner,li not in (0,5)))
-                    geom=shape(z.GetFilledPolysList(l));declared=mm(z.GetMinThickness())
-                    # A nonempty eroded region is necessary; KiCad's minimum thickness also removes narrower necks.
-                    eroded=geom.buffer(-required/2+.00001)
-                    paths.append(dict(kind='pour',layer=LAYER_NAMES[li],minimum_width_mm=declared,required_mm=required,area_mm2=geom.area))
-                    if geom.is_empty or eroded.is_empty: errors.append(f'{name}: empty or too narrow filled pour on {LAYER_NAMES[li]}')
-                    if declared<required-1e-6: errors.append(f'{name}: pour minimum width {declared:.3f} mm < {required:.3f} mm on {LAYER_NAMES[li]}')
-        measurements.append(dict(net=name,current_a=nc['current'],paths=paths))
-    return errors,measurements
+        measurements.append(dict(net=name,current_a=nc['current'],judged_by='IPC-2221',paths=paths))
+    return errors,dict(field_solves=cases,nets=measurements)
 
 
 def pad_parity(c,b):
@@ -128,7 +161,8 @@ def pad_parity(c,b):
 
 def process(c,b):
     errors=[]
-    if b.GetCopperLayerCount()!=6: errors.append('not a six-layer board')
+    want=c.config.get('copper_layers',6)   # the contract's stackup; six unless the board says otherwise
+    if b.GetCopperLayerCount()!=want: errors.append(f'{b.GetCopperLayerCount()} copper layers; the contract says {want}')
     for t in b.GetTracks():
         if t.Type()==pcb.PCB_VIA_T:
             dia=mm(t.GetWidth(pcb.F_Cu));drill=mm(t.GetDrillValue())
@@ -184,7 +218,7 @@ def check(c,path=None,report_name='checks'):
     errors+=pad_parity(c,b);errors+=process(c,b)
     placement=evaluate(c,b);errors+=placement['errors']
     isolation_errors,isolation_result=isolation(c,b);errors+=isolation_errors
-    current_errors,current_result=currents(c,b);errors+=current_errors
+    current_errors,current_result=currents(c,b,path);errors+=current_errors
     pair_errors,pair_result=pair_checks(c,b);errors+=pair_errors
     pro=json.loads((c.out/f'{c.name}.kicad_pro').read_text())
     if pro.get('board',{}).get('design_settings',{}).get('drc_exclusions'): errors.append('project has DRC exclusions')
@@ -196,7 +230,7 @@ def check(c,path=None,report_name='checks'):
         drc_counts={f'{s}:{t}':v for (s,t),v in counts.items()},errors=errors,
         placement=placement,isolation=isolation_result,current_screening=current_result,pairs=pair_result,
         fabrication=dict(capabilities_url=CAP_URL,copper_guide_url=COPPER_URL,checked_date='2026-12-02',
-            conservative_track_gap_mm=.16,thermal_model='IPC-2221, 20 C rise; via plating assumed 25 um, 10 A/mm2; no thermal qualification'))
+            conservative_track_gap_mm=.16,thermal_model=f'plane and pour nets: post.py field solve, the copper heating alone at the D92 ceiling against {LAMINATE_C} C; tracks and their vias: IPC-2221, 20 C rise, via plating {VIA_PLATING_MM*1000:.0f} um'))
     dump(c.out/(report_name+'.json'),result)
     print(f'{c.name}: DRC {drc_errors} errors, {drc_warnings} warnings; {unconnected} unconnected; {parity} parity issues; {len(errors)} check failures')
     for error in errors: print('FAIL:',error)
