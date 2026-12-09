@@ -1,10 +1,10 @@
 subsystem,title,edge,neighbors,notes
 POWER_IN,12 V input and wire taps,N,BUCK1 BUCK2,XT30 input on the north edge; solder-wire taps near west and south edges
-BUCK1,5 V bank 1,N,POWER_IN LDO USB_PORT1,Hot loop tight
-BUCK2,5 V bank 2,N,POWER_IN USB_UP USB_PORT2,Tight input and switch-current loops. 15 mm separation between bucks.
+BUCK1,5 V bank 1,N,POWER_IN LDO USB_HUBS,Hot loop tight
+BUCK2,5 V bank 2,N,POWER_IN USB_UP USB_PORT1 USB_PORT2,Tight input and switch-current loops. 15 mm separation between bucks.
 LDO,3.3 V supply,C,BUCK1 SUP_CAN,Copper area for heat
 USB_UP,Orange Pi one-cable USB-C power and hub data,W,BUCK2 USB_HUBS,"Fixed Rp, attach-gated reverse-blocked 5 V/3 A; sync-only GPIO header"
-USB_PORT1,Downstream USB-C 1,W,BUCK1 USB_HUBS,USB-C on the west edge
+USB_PORT1,Downstream USB-C 1,W,BUCK2 USB_HUBS,USB-C on the west edge
 USB_PORT2,Downstream USB-C 2,W,BUCK2 USB_HUBS,USB-C on the west edge
 USB_HUBS,USB hubs,C,USB_UP USB_PORT1 USB_PORT2 SUPERVISOR,
 SUPERVISOR,"Supervisor module, buttons and I2C",S,USB_HUBS SUP_CAN RGB,Any ESP32 XIAO on edge pins only. Expansion and recovery on SUP_I2C (+3V3_CLEAN). USB-C receptacle under the module end for flashing from the host.

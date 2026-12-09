@@ -66,9 +66,8 @@ LDO_LOAD = .202 + sum(SUP3.values()) + len(CANCH)*CANIO
 
 PORTS = {'U_USBC_PORT_1:2,3': 3.0, 'U_USBC_PORT_2:2,3': 3.0}
 BANK1 = {'F_AUX_5V:1': ARGB, 'U_LDO_3V3_CLEAN:3': LDO_LOAD, 'U_USB_HUB_1:12': .1, 'U_USB_HUB_2:12': .1, 'U_SUP_CANFD_PHY:3': .07, 'D_XIAO_SUP_VBUS:2': SUPMOD,
-   'U_USBC_PORT_1:2,3': PORTS['U_USBC_PORT_1:2,3'],
    **{f'D_XIAO_VBUS_{i}:2': .20 for i in (1,2,3,4)}, **{f'U_CAN_PHY_{i}:3': CANV for i in CANCH}}
-BANK2 = {'U_USBC_PORT_2:2,3': PORTS['U_USBC_PORT_2:2,3'], 'U_USBC_UP_CC:2,3': 3.012}
+BANK2 = {'U_USBC_PORT_1:2,3': PORTS['U_USBC_PORT_1:2,3'], 'U_USBC_PORT_2:2,3': PORTS['U_USBC_PORT_2:2,3'], 'U_USBC_UP_CC:2,3': 3.012}   # L79: port 1 on bank 2
 B1, B2 = sum(BANK1.values()), sum(BANK2.values())
 IN1, IN2 = (math.ceil(amps*5.223/(11.4*.91)*1000)/1000 for amps in (B1,B2))
 VIN = lambda a, b, f1, f2: {'U_BUCK_5V_BANK1:2,11': a, 'U_BUCK_5V_BANK2:2,11': b, 'U_EFUSE_FAN_1:5': f1, 'U_EFUSE_FAN_2:5': f2}
@@ -92,7 +91,7 @@ CASES = [
  ('5 V bank 1, ARGB header overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'F_AUX_5V:1': PTC}, 'fault'),
  ('5 V raw tap short', '+5V_SYS', 'L_BUCK5_B1:2', {'TP_TAP_5V:1': RAW5_PEAK}, 'fault'),
  ('5 V bank 2, Orange Pi USB-C', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', BANK2),
- ('5 V bank 1, PORT_1 overloaded', '+5V_SYS', 'L_BUCK5_B1:2', {**BANK1, 'U_USBC_PORT_1:2,3': IOS}, 'fault'),
+ ('5 V bank 2, PORT_1 overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**BANK2, 'U_USBC_PORT_1:2,3': IOS}, 'fault'),
  ('5 V bank 2, PORT_2 overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**BANK2, 'U_USBC_PORT_2:2,3': IOS}, 'fault'),
  ('5 V bank 2, Orange Pi port overloaded', '+5V_USBC_BANK2', 'L_BUCK5_B2:2', {**BANK2, 'U_USBC_UP_CC:2,3': IOS+.012}, 'fault'),
  ('Orange Pi USB-C', 'USB_HOST_VBUS_RAW', 'U_USBC_UP_CC:14,15', {'J_USBC_UPSTREAM_DATA:A4,A9,B4,B9': 3.0}),

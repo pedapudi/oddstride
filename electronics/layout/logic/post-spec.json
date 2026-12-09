@@ -19,7 +19,7 @@
       "U_BUCK_5V_BANK1.2",
       "U_BUCK_5V_BANK1.11"
      ],
-     "amps": 3.6372
+     "amps": 1.8252
     },
     {
      "name": "U_BUCK_5V_BANK2",
@@ -30,7 +30,7 @@
       "U_BUCK_5V_BANK2.2",
       "U_BUCK_5V_BANK2.11"
      ],
-     "amps": 3.6324
+     "amps": 5.4456
     },
     {
      "name": "U_EFUSE_FAN_1",
@@ -118,17 +118,6 @@
      "amps": 0.66
     },
     {
-     "name": "U_USBC_PORT_1",
-     "source": [
-      "L_BUCK5_B1.2"
-     ],
-     "sink": [
-      "U_USBC_PORT_1.2",
-      "U_USBC_PORT_1.3"
-     ],
-     "amps": 3.3
-    },
-    {
      "name": "D_XIAO_VBUS_1",
      "source": [
       "L_BUCK5_B1.2"
@@ -214,6 +203,17 @@
    "net": "+5V_USBC_BANK2",
    "paths": [
     {
+     "name": "U_USBC_PORT_1",
+     "source": [
+      "L_BUCK5_B2.2"
+     ],
+     "sink": [
+      "U_USBC_PORT_1.2",
+      "U_USBC_PORT_1.3"
+     ],
+     "amps": 3.3
+    },
+    {
      "name": "U_USBC_PORT_2",
      "source": [
       "L_BUCK5_B2.2"
@@ -283,7 +283,7 @@
      "sink": [
       "L_BUCK5_B1.1"
      ],
-     "amps": 6.951606
+     "amps": 3.6773307
     }
    ]
   },
@@ -336,7 +336,7 @@
       "U_BUCK_5V_BANK1.2",
       "U_BUCK_5V_BANK1.11"
      ],
-     "amps": 3.4900275,
+     "amps": 1.8654158,
      "source_split": "equal"
     }
    ]
@@ -361,7 +361,7 @@
       "C_BUCK5_B1_IN3.2",
       "C_BUCK5_B1_IN4.2"
      ],
-     "amps": 3.4900275,
+     "amps": 1.8654158,
      "sink_split": "equal"
     }
    ]
@@ -378,7 +378,7 @@
      "sink": [
       "L_BUCK5_B2.1"
      ],
-     "amps": 6.6430984
+     "amps": 9.9331705
     }
    ]
   },
@@ -431,7 +431,7 @@
       "U_BUCK_5V_BANK2.2",
       "U_BUCK_5V_BANK2.11"
      ],
-     "amps": 3.3364314,
+     "amps": 4.9765505,
      "source_split": "equal"
     }
    ]
@@ -456,7 +456,7 @@
       "C_BUCK5_B2_IN3.2",
       "C_BUCK5_B2_IN4.2"
      ],
-     "amps": 3.3364314,
+     "amps": 4.9765505,
      "sink_split": "equal"
     }
    ]
@@ -643,7 +643,7 @@
      "sink": [
       "J_UMBILICAL_LOGIC.2"
      ],
-     "amps": 3.6372
+     "amps": 1.8252
     },
     {
      "name": "fan-1-return",
@@ -664,13 +664,13 @@
       "J_USBC_DATA_15W_1.B12"
      ],
      "sink": [
-      "U_BUCK_5V_BANK1.3",
-      "U_BUCK_5V_BANK1.4",
-      "U_BUCK_5V_BANK1.5",
-      "U_BUCK_5V_BANK1.8",
-      "U_BUCK_5V_BANK1.9",
-      "U_BUCK_5V_BANK1.10",
-      "U_BUCK_5V_BANK1.12"
+      "U_BUCK_5V_BANK2.3",
+      "U_BUCK_5V_BANK2.4",
+      "U_BUCK_5V_BANK2.5",
+      "U_BUCK_5V_BANK2.8",
+      "U_BUCK_5V_BANK2.9",
+      "U_BUCK_5V_BANK2.10",
+      "U_BUCK_5V_BANK2.12"
      ],
      "amps": 3.3
     },
@@ -688,7 +688,7 @@
      "sink": [
       "J_UMBILICAL_LOGIC.2"
      ],
-     "amps": 3.6324
+     "amps": 5.4456
     },
     {
      "name": "fan-2-return",
@@ -1283,11 +1283,11 @@
   "sources": [
    {
     "ref": "L_BUCK5_B1",
-    "w": 0.41804
+    "w": 0.11698
    },
    {
     "ref": "U_BUCK_5V_BANK1",
-    "w": 3.15813
+    "w": 1.75454
    },
    {
     "ref": "U_USBC_PORT_1",
@@ -1299,11 +1299,11 @@
    },
    {
     "ref": "L_BUCK5_B2",
-    "w": 0.38176
+    "w": 0.85354
    },
    {
     "ref": "U_BUCK_5V_BANK2",
-    "w": 3.03436
+    "w": 4.26723
    },
    {
     "ref": "U_USBC_PORT_2",

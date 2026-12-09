@@ -310,7 +310,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     if gh8 == {f'J_EXP_{k}_{i}' for k in ('A','B') for i in range(1,5)} | {'J_EXP_SUP'}:
         OWNER['C133062'] = 'A2 and A3 replacement for the ten D64 breakout sockets'
     OWNER['C54876729'] = 'D64 factory-fitted module socket rows'
-    RULED = {'C861420': 'bank 1 headroom with the camera load', 'C326725': 'pin check: 5 V divider top', 'C136960': 'pin check: 5 V divider bottom', 'C161691': 'A5: keyed three-position GH data header replacing the Round 14 XH'}   # coordinator's ruling: 0.1 % if no 1 % value passes. Not a safety fault, not the owner's wish
+    RULED = {'C861420': 'bank 1 window for the hubs (L79)', 'C326725': 'pin check: 5 V divider top', 'C136960': 'pin check: 5 V divider bottom', 'C161691': 'A5: keyed three-position GH data header replacing the Round 14 XH'}   # coordinator's ruling: 0.1 % if no 1 % value passes. Not a safety fault, not the owner's wish
     ok(len(charged-set(SAFETY)-set(OWNER)-set(RULED)) <= 24, 'charged Extended types stay at or below 24 (23 plus the spring contact the plug-in modules need), not counting named safety fixes, the parts of D33, D47 and D64 and the coordinator-ruled types (5 V divider, A5 replacement for Round 14 XH 3)', f'{len(charged-set(SAFETY)-set(OWNER)-set(RULED))} and {sorted(SAFETY.values())} and {sorted(OWNER.values())} and {sorted(RULED.values())}; {len(charged)} in all')
     tht = [r for r, p in parts.items() if p['populate'] == '1' and fps[p['footprint']].GetAttributes() & pcbnew.FP_THROUGH_HOLE]
     THT64 = {'T508','XT30PW-M30.G.Y','XT30PW-F20.G.Y','KF128-2.54-2P','HX PZ2.54-2x3P ZZ','HX PZ2.54-1x2P ZZ','2.54-1*1PPin','HX PZ2.54-2x4P ZZ','HX PZ2.54-2x5P ZZ','PM2.54-1x7PZZ-H8.5','B2B-XH-A(LF)(SN)','B3B-XH-A(LF)(SN)','470531000'}   # D64: the factory fits the through-hole plugs, fan headers included
@@ -341,15 +341,15 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
         g = set(nets.get(net, ())); ok(g == w, f'net {net} joins exactly its pins', '' if g == w else f'missing {sorted(w-g)}, extra {sorted(g-w)}')
     SUPPLY = {G, V5, VB, V3, '+12V_LOGIC'}
     ok(set(nets) == set(want) | SUPPLY, 'no net is left out of the wiring list', sorted(set(nets) ^ (set(want) | SUPPLY)))
-    DECAP = {V5: 'C_BUCK5_B1_OUT* C_LDO3V3_IN C_USB_HUB?_V5 C_USB_HUB?_V5_HF C_SUP_PHY_VCC C_CAN_PHY_VCC_* C_USBC1_IN C_USBC1_IN_HF',
-      VB: 'C_BUCK5_B2_OUT* C_USBC2_IN C_USBC2_IN_HF C_USBUP_IN C_USBUP_IN_HF', V3: 'C_LDO3V3_OUT C_SYNC_BUF C_CAN_PHY_VIO_[1-4] C_RECOVERY C_SUP_PHY_VIO',
+    DECAP = {V5: 'C_BUCK5_B1_OUT* C_LDO3V3_IN C_USB_HUB?_V5 C_USB_HUB?_V5_HF C_SUP_PHY_VCC C_CAN_PHY_VCC_*',
+      VB: 'C_BUCK5_B2_OUT* C_USBC1_IN C_USBC1_IN_HF C_USBC2_IN C_USBC2_IN_HF C_USBUP_IN C_USBUP_IN_HF', V3: 'C_LDO3V3_OUT C_SYNC_BUF C_CAN_PHY_VIO_[1-4] C_RECOVERY C_SUP_PHY_VIO',
       '+12V_LOGIC': 'C_BUCK5_B?_IN? C_BUCK5_B?_IN_HF C_BUCK5_B?_IN_HF2'}
     dec = {r for pats in DECAP.values() for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)}
     ok(all(on(r) == {v, G} for v, pats in DECAP.items() for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)), 'every supply capacitor sits between its supply and its ground', len(dec))
     def port_supply(k):
         return ' ' + ' '.join(f'U_USBC_PORT_{k}.{p}' for p in range(2,9))
-    PULLS = {V5: 'R_LED_LOGIC_5V.1 U_RGB_BUF.5 C_RGB_BUF.1 R_BUCK5_B1_FB_TOP.1 C_BUCK5_B1_FF.1 L_BUCK5_B1.2 F_AUX_5V.1 U_LDO_3V3_CLEAN.3 U_USB_HUB_1.12 U_USB_HUB_2.12 Q_SUP_USB_DM.1 Q_SUP_USB_DP.1 D_XIAO_SUP_VBUS.2 U_SUP_CANFD_PHY.3 TP_5V_SYS.1 TP_TAP_5V.1 '+' '.join(f'D_XIAO_VBUS_{n}.2 U_CAN_PHY_{n}.3' for n in '1234')+port_supply(1),
-      VB: 'R_BUCK5_B2_FB_TOP.1 C_BUCK5_B2_FF.1 L_BUCK5_B2.2 TP_5V_BANK2.1 '+' '.join(f'U_USBC_UP_CC.{k}' for k in range(2,9))+port_supply(2),
+    PULLS = {V5: 'R_LED_LOGIC_5V.1 U_RGB_BUF.5 C_RGB_BUF.1 R_BUCK5_B1_FB_TOP.1 C_BUCK5_B1_FF.1 L_BUCK5_B1.2 F_AUX_5V.1 U_LDO_3V3_CLEAN.3 U_USB_HUB_1.12 U_USB_HUB_2.12 Q_SUP_USB_DM.1 Q_SUP_USB_DP.1 D_XIAO_SUP_VBUS.2 U_SUP_CANFD_PHY.3 TP_5V_SYS.1 TP_TAP_5V.1 '+' '.join(f'D_XIAO_VBUS_{n}.2 U_CAN_PHY_{n}.3' for n in '1234'),
+      VB: 'R_BUCK5_B2_FB_TOP.1 C_BUCK5_B2_FF.1 L_BUCK5_B2.2 TP_5V_BANK2.1 '+' '.join(f'U_USBC_UP_CC.{k}' for k in range(2,9))+port_supply(1)+port_supply(2),
       V3: 'Q_REC_BOOT.2 R_REC_BOOT_PU.1 U_LDO_3V3_CLEAN.2 R_LED_LOGIC_3V3.1 R_5V_PGOOD_PU.1 U_SYNC_STAR_BUF.5 TP_3V3_CLEAN.1 TP_TAP_3V3.1 R_USB_RESET_BIAS.1 R_FAN_1_TACH_PU.1 R_FAN_2_TACH_PU.1 '+' '.join(f'R_QWIIC_SDA_{n}.1 R_QWIIC_SCL_{n}.1 J_EXP_A_{n}.2 R_CAN_TXD_PU_{n}.1 U_CAN_PHY_{n}.5' for n in '1234'),
       V3+'#': 'J_EXP_SUP.2 U_RECOVERY.2 U_RECOVERY.16 R_SUP_I2C_SDA_PU.1 R_SUP_I2C_SCL_PU.1 J_QWIIC_SUP_PDN.2 J_LOGIC_OLED_I2C.2 R_SUP_CANFD_TXD_PU.1 R_LED_CANFD1_ACT.1 U_SUP_CANFD_PHY.5 R_REC_P7_PU.2 ',
       '+12V_LOGIC': 'J_UMBILICAL_LOGIC.1 R_BUCK5_EN_T.1 R_LED_LOGIC_12V.1 TP_12V_LOGIC.1 TP_TAP_12V.1 U_EFUSE_FAN_1.5 U_EFUSE_FAN_2.5 R_FAN1_EN.1 R_FAN2_EN.1 '+' '.join(f'U_BUCK_5V_BANK{b}.{k}' for b in (1,2) for k in (2,11))}
@@ -511,11 +511,18 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     load[src('U_USBC_UP_CC','2') or 2] += sbc+.012  # Orange Pi through the TPS25810 switch, VBUS bleed and its supply
     b1, b2 = load[1], load[2]
     ok(b1 <= IRATE/1.1 and b2 <= IRATE/1.1, 'bank loads, 12 A each with 1.1x margin', f'bank 1 {b1:.2f} A, bank 2 {b2:.2f} A')
-    ok(set(adv.values()) == {3.0} and all(src(f'U_USBC_PORT_{k}', '2') == k for k in (1,2)),
-       'F3/L67: both data ports offer 3 A, one per bank', adv)
+    # L79 (owner, 2026-12-09): port 1 joins port 2 and the Orange Pi on bank 2, whose 0.1 % divider keeps a port at
+    # 3 A over 4.75 V (bank 1's left 8 mV, reviews/precision-adversarial finding 3); bank 1 keeps the hubs under 5.25 V.
+    ok(set(adv.values()) == {3.0} and all(src(u, '2') == 2 for u in ('U_USBC_PORT_1', 'U_USBC_PORT_2', 'U_USBC_UP_CC')),
+       'L79: both data ports offer 3 A, and both they and the Orange Pi port draw from bank 2', adv)
     IOS = (3.16, 3.4, 3.64)   # TPS25810 OUT current limit, CHG = CHG_HI = high, TJ -40 to 125 C (SLVSCR1C 6.5)
     ok(max(b1, b2)+IOS[2]-3.0 <= 11.73-.4, 'one USB-C port shorted: both banks stay below the minimum current limit',
        f'{b1+IOS[2]-3:.2f} A and {b2+IOS[2]-3:.2f} A against 11.73 A (lowest valley limit)')
+    # Bank 2's three switches limit at 3.64 A at most: all three at their limit together still stay under the lowest
+    # valley limit, so no USB load can take bank 2 into current limit and drop the 5 V on the other two.
+    b2lim = sum(IOS[2] for u in adv if src(u, '2') == 2) + (IOS[2] if src('U_USBC_UP_CC', '2') == 2 else 0) + .012
+    ok(b2lim <= 11.73-.4, 'L79: bank 2 with every USB-C switch at its highest limit stays below the lowest valley limit',
+       f'{b2lim:.2f} A against 11.73 A')
     # F1: one 12 V input. It feeds the two 5 V bucks and two fan headers; the Jetson takes 12 V from the computer board's 12V EXT (D106)
     ilogic = (b1*rails[1][2]+b2*rails[2][2])/.91/11.4
     ok([r for r in parts if r.startswith('J_UMBILICAL')] == ['J_UMBILICAL_LOGIC'], 'F1: one 12 V input')
@@ -624,7 +631,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     # far end of the SBC cable: regulator minimum, TPS25810 46 mohm max at TJ <= 85 C (as the camera ports), board and connector 40 mohm
     vs = rails[2][0]-sbc*.046-sbc*.040
     for k in (1,2):    # regulator minimum, TPS25810 46 mohm max at TJ <= 85 C (gate TJ 72 C, camera-port-checks/gate.json), board and connector 40 mohm, 3 A
-        vp = rails[k][0]-3.0*(.046+.040); vn = rails[k][2]
+        bk = src(f'U_USBC_PORT_{k}', '2'); vp = rails[bk][0]-3.0*(.046+.040); vn = rails[bk][2]
         ok(vp >= 4.75 and vn <= 5.5 and pin[f'U_USBC_PORT_{k}','14'] == pin[f'U_USBC_PORT_{k}','15'] == f'USBC_DATA_15W_{k}_VBUS', f'F3: voltage at USB-C data port {k} at 3 A, worst case', f'{vp:.2f} V (4.75 to 5.5), {vn:.2f} V with no load')
     ok(vs >= 4.75, 'SBC supply at the USB-C receptacle, 3 A, worst case', f'{vs:.2f} V; {(vs-4.75)/sbc*1e3:.0f} mΩ cable loop allowance for 4.75 V at the Pi')
     ok(rails[2][2] <= 5.5, 'SBC supply with no load stays under the USB limit of 5.5 V', f'{rails[2][2]:.2f} V')
@@ -633,7 +640,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
         q = f'Q_SUP_USB_{x}'; ok(pin[q,'1'] == V5 and pin[q,'2'] == f'HUB2_SUP_{x}' and pin[q,'3'] == f'XIAO_SUP_USB_{x}', f'{q}: gate on main 5 V, body diode points away from the hub')
     ok(rails[1][0]-1.6 >= 2.8 and rails[1][0] - 1.6 > .8*2.8, 'supervisor USB switch passes a full USB high', f'{rails[1][0]-1.6:.2f} V, need 2.8 V')
     # ---- 5 USB-C and SBC supply
-    for u, hi in (('U_USBC_PORT_1',V5),('U_USBC_PORT_2',VB),('U_USBC_UP_CC',VB)):
+    for u, hi in (('U_USBC_PORT_1',VB),('U_USBC_PORT_2',VB),('U_USBC_UP_CC',VB)):
         v = pin[u,'2']; ok(pin[u,'7'] == v and pin[u,'8'] == hi and pin[u,'4'] == v and pin[u,'5'] == v, f'{u} advertises '+('1.5 A' if hi == G else '3 A'))
         r = [x for x in refs(pin[u,'10'], 'R_')]; ok(len(r) == 1 and val(r[0]) == 100e3 and pin[u,'9'] in on(r[0]), f'{u} 100k reference resistor')
     ok(pin['U_USBC_UP_CC','14'] == pin['U_USBC_UP_CC','15'] == 'USB_HOST_VBUS_RAW' and not pin['U_USBC_UP_CC','19'], 'Lc: the Orange Pi port takes 5 V through its own TPS25810 switch; UFP open')
@@ -906,7 +913,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     # bank 2 at fault: one of its ports at the TPS25810 limit (3.64 A) in place of its 3 A load. Before Lc the Orange Pi's
     # own eFuse allowed 4.56 A, so this was b2 + 1.56.
     short = sorted(n for n, a in FAULT.items() if max(pc.get(n, {}).get('fault', [0])) < a-.006)
-    port_faults = ((V5, 'U_USBC_PORT_1:2,3', IOS[2]), (VB, 'U_USBC_PORT_2:2,3', IOS[2]), (VB, 'U_USBC_UP_CC:2,3', IOS[2]))
+    port_faults = ((VB, 'U_USBC_PORT_1:2,3', IOS[2]), (VB, 'U_USBC_PORT_2:2,3', IOS[2]), (VB, 'U_USBC_UP_CC:2,3', IOS[2]))
     short += [terminal for rail, terminal, amps in port_faults if not any(
         len(c) == 5 and c[4] == 'fault' and c[1] == rail and c[3].get(terminal, 0) >= amps for c in CS)]
     ok(not short, 'F07: fault copper cases carry the limiter, fuse and regulator limit currents', short or len(FAULT))

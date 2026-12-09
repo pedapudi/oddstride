@@ -136,7 +136,8 @@ def spec_logic():
         pgnd = f'U_BUCK_5V_BANK{k}:{p.PGND}'
         gnd.append(path(f'bank-{k}-to-inlet-return', pgnd, 'J_UMBILICAL_LOGIC:2', inlets[k - 1]))
         gnd.append(path(f'fan-{k}-return', f'J_FAN_{k}:1', 'J_UMBILICAL_LOGIC:2', fan))
-        gnd.append(path(f'camera-{k}-return', f'J_USBC_DATA_15W_{k}:A1,B1,A12,B12', pgnd, 3.3))
+        port_bank = 1 if pins[f'U_USBC_PORT_{k}.2'] == '+5V_SYS' else 2   # L79: both ports on bank 2
+        gnd.append(path(f'camera-{k}-return', f'J_USBC_DATA_15W_{k}:A1,B1,A12,B12', f'U_BUCK_5V_BANK{port_bank}:{p.PGND}', 3.3))
     gnd.append(path('Orange-Pi-USB-C-return', p.UPG, f'U_BUCK_5V_BANK2:{p.PGND}', 3.3))
     for k, a in p.GND_LOADS.items():
         if k.startswith(('U_BUCK_', 'J_USBC_DATA_', 'J_FAN_')):
