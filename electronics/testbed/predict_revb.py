@@ -18,7 +18,10 @@ MMBT5551, 1N4148WT). Two things differ from revb.py, and both are stated here:
    -40 and 85 C within 2 %.
 2. Tolerances per temperature. revb.py takes every part at its worst over -40..85 C. A bench reading is at one
    temperature, so the range given at each temperature uses the datasheet limits there:
-   - resistors: 1 % plus 100 ppm/K x |T - 25| (UNI-ROYAL 0603WAF; at 25 C, 1 %);
+   - resistors: 1 % thick film at 1 % plus 100 ppm/K x |T - 25| (UNI-ROYAL 0603WAF; at 25 C, 1 %); 0.1 % thin film
+     (R_CB_T1, R_CB_B, R_MID_T, R_MID_B, R_TOP_E, R_TOP_L since P60) at 0.1 % plus 25 ppm/K x |T - 25| (Yageo RT
+     V.16 pp.8-9). Each part takes its own basis by its parts.csv value, as revb.py does. Neither basis adds the
+     makers' soldering-heat or load-life shifts (revb.py's stability basis): a bench board is new;
    - LM4040A: +-2.5 mV at 25 C (SNOS633N 5.8, LM4040AIM3, IR 100 uA), plus 1.2 mV for the 1 mA operating current and
      100 ppm/K (the datasheet's largest average coefficient) x |T - 25| away from 25 C, capped at its +-19 mV
      over-temperature limit;
@@ -107,6 +110,7 @@ def _init(row):
 def set_tolerances(T):
     dT = abs(T - 25)
     revb.RTOL = 0.01 + 100e-6 * dT
+    revb.RTOL_THIN = 0.001 + 25e-6 * dT
     revb.REFTOL = min(2.5e-3 + 1.2e-3 + 100e-6 * dT * 2.5, 19e-3 + 1.2e-3) / 2.5
     revb.VIO = 2.5e-3 if T == 25 else 4e-3
 
@@ -146,7 +150,7 @@ def ready_cf(T, s, early):
 
 def lower_cf(T, s):
     """Lower pack (middle input to ground) at which MID_OK falls, read at the supply side of the 1 kohm."""
-    mt, mb = revb.tol(revb.W['MT'], s['MT']), revb.tol(revb.W['MB'], s['MB'])
+    mt, mb = revb.wt('MT', s['MT']), revb.wt('MB', s['MB'])
     v = (2.5 * (1 + s['ref'] * revb.REFTOL) + s['vio'] * revb.VIO) * (mt + mb) / mb
     return v * (1 + revb.RMW / (mt + mb))   # the divider current through the 1 kohm (as revb.weak_cf)
 
@@ -157,9 +161,9 @@ def upper_cf(T, s, early):
 
 
 def backup_cf(T, s):
-    t1, t2, bb = revb.val('R_CB_T1'), revb.val('R_CB_T2'), revb.val('R_CB_B')
+    t1, t2, bb = revb.tolr('R_CB_T1', s['t1']), revb.tolr('R_CB_T2', s['t2']), revb.tolr('R_CB_B', s['bb'])
     vref = 2.5 * (1 + s['ref'] * revb.REFTOL) + s['vio'] * revb.VIO
-    return vref * (revb.tol(t1, s['t1']) + revb.tol(t2, s['t2']) + revb.tol(bb, s['bb'])) / revb.tol(bb, s['bb'])
+    return vref * (t1 + t2 + bb) / bb
 
 
 def closed_forms():

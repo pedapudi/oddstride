@@ -1,0 +1,10 @@
+# Console on the XIAO's USB (USB-Serial-JTAG), nothing on UART0: on the C6 UART0 is D6 (GPIO16, CHOP_SENSE_IO)
+# and D7 (GPIO17, HS_FLT), which the board drives; on the C5 it is D6/D7 too (GPIO11/12).
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# 1 ms ticks, so an idle main loop polls the sense outputs every millisecond.
+CONFIG_FREERTOS_HZ=1000
+# No radio is used.
+CONFIG_BT_ENABLED=n
+CONFIG_ESP_BROWNOUT_DET=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
