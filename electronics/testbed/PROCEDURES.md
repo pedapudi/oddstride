@@ -1,6 +1,6 @@
 # Test board: procedures, predictions and safety
 
-Each test lists what is measured, the prediction with its source, the tolerance, and what a mismatch means for the main boards. Sections and their purpose are in `TEST-PLAN.md`; the firmware is `firmware/testbed/testbed.ino`.
+Each test lists what is measured, the prediction with its source, the tolerance, and what a mismatch means for the main boards. Sections and their purpose are in `TEST-PLAN.md`; the firmware is the ESP-IDF project `firmware/testbed_idf/` (section "Firmware" below).
 
 ## Safety
 
@@ -29,7 +29,7 @@ The silk beside each test pad carries a short name (the reference designators ar
 | INP | TP_HS_INP | HS_INP | REF | TP_REF_CHOP | REF_CHOP |
 | K+ | TP_HS_VIN_KELVIN | HS_VIN_KELVIN | CHN | TP_CHOP_N | CHOP_N |
 | K- | TP_HS_SENSE_KELVIN | HS_SENSE_KELVIN | VCH | TP_VCHOP | VCHOP |
-| LDG | TP_HSL_GATE | HSL_GATE | BUS | TP_VBUS_ACT | VBUS_ACT |
+| BUS | TP_VBUS_ACT | VBUS_ACT | | | |
 | MID | TP_MID | MID_IN (middle input, supply side of R_MW) | PRS | TP_PR_SNS | PR_SNS (ready node) |
 | MSN | TP_MID_SNS | MID_SNS (lower-pack node) | RDY | TP_PR_OK | PR_OK |
 | TSN | TP_TOP_SNS | TOP_SNS (upper-pack node) | R25 | TP_REF25 | REF25 |
@@ -58,24 +58,60 @@ Ground pads: TP_GND_1 is at the end of the hot-swap row (after INP), TP_GND_2 be
 
 The owner's own instruments: two 0–60 V bench supplies (one for most tests; two for R2's optional part, R3 and section S), a DMM with a 10 A range and 0.05 % DC accuracy, and a two-channel oscilloscope (100 MHz or better) with 10x probes and short ground springs.
 
+## Firmware
+
+`firmware/testbed_idf/` is an ESP-IDF project, on the same release as the supervisor's firmware (ESP-IDF 6.1; `electronics/usbpd/FIRMWARE.md`). The Arduino sketch it replaces is kept in `firmware/superseded/arduino/` for reference.
+
+- **Build.** `. ~/git/esp-idf/export.sh`, then in `firmware/testbed_idf/`: `idf.py set-target esp32c6 build`. For a XIAO ESP32-C5 use `esp32c5`; the pin map follows the target.
+- **Flash and console.** Both go over the XIAO's USB-C (the chip's USB-Serial-JTAG): `idf.py -p /dev/ttyACM0 flash monitor`. If the port does not answer, hold the XIAO's BOOT button while plugging it in. Flashing on the board is safe: R_HS_INP_PD and R_HSL_PD hold the hot-swap and the load switch off while the XIAO resets. UART0 is not used; on both modules it is D6 and D7, which the board drives.
+- **Recording.** In `idf.py monitor`, Ctrl+T then Ctrl+L starts and stops saving the output to a file. Lines that begin with `#` are comments. Every other line is CSV, and its first field names its kind.
+
+| Command | Action |
+|---|---|
+| `r` | Start or stop the INA A and B log (`I` lines) |
+| `i1`, `i0` | Hot-swap INP on, off. `i0` then `i1` resets a latched fault |
+| `l1`, `l0` | Load switch Q_HSL on, off |
+| `p<us>` | One load-switch pulse of `<us>` µs (`p20`). Pulses up to 1000 µs run with interrupts off, so they are not stretched |
+| `e<id>`, `s<id>` | RobStride enable (type 3), stop (type 4) |
+| `t<id> <Nm>` | Torque in operation-control mode with Kp = Kd = 0 (type 1); scaled to ±36 N·m, the RS06 range (`TORQUE_MAX`, set per model) |
+| `v<id>` | Read the motor's VBUS, parameter 0x701C (type 17); the answer is a `P` line |
+| `c` | Print the sense-stage states now (`S` line) |
+| `n` | Print the NTC reading |
+| `u<mV>` | The 3.3 V rail as read on TP_3V3 (default 3300), used to convert the NTC reading |
+| `k<s> [kHz]` | Link test, section L (default `k60 100`); any key ends it early |
+
+The RobStride frame layouts (types 1, 2, 3, 4 and 17) follow the maker's CAN manuals and Python sample. Check them against the manual of the motor in use before the first run: scaling differs per model. A frame no motor acknowledges is dropped after 16 tries (about 2 ms at 1 Mbps) and counted in a `#` line, so a missing motor does not hold up later commands.
+
+| Line | Fields |
+|---|---|
+| `I` | t_us, INA (A or B), shunt µV, current A (0.2 mΩ), bus V, chopper on, HS_FLT. A `#` warning follows any port above 15 A |
+| `S` | t_us, chopper on, PR_OK, MID_OK, NTC1 mV, NTC1 °C. Printed at start and on every change of the three outputs |
+| `C` | t_us, motor ID, angle rad, speed rad/s, torque N·m, temperature °C, fault bits (RobStride type 2) |
+| `P` | t_us, motor ID, parameter index, value (type 17) |
+| `L` | s since start, rounds, nack, timeout, other, wrong_data, INA A current (section L) |
+
+INA A and B run at 400 kHz with 84 µs conversions of shunt and bus (ADC_CONFIG 0xB240) and the ±40.96 mV range (CONFIG ADCRANGE = 1, 1.25 µV per LSB; VBUS 3.125 mV per LSB; TI SBOSA20A sections 6.5 and 7.6). The NTC is read through the ADC with the chip's calibration, in mV, and converted with R = 10 kΩ × V / (V_3V3 − V) and T = 1 / (1/298.15 + ln(R/10 kΩ)/3950) K. The ADC's error and the rail make the NTC a log for matching readings to time; the thermocouple is the temperature reference (section S).
+
 ## First power (every board, before any test)
 
 1. Fit the hand-fit parts (`HAND-FIT.md`). Do not plug in the XIAO yet.
 2. With no supply: ohmmeter from T_VSUP, T_DUMP_P, T_VIN_HS and T_VOUT_HS to ground. Each should read above 1 kΩ after the capacitors charge. **A short means a placement or solder fault; stop.**
 3. Check the XT30 signal pins with a stock lead and a meter: the lead's CAN_H wire must reach `J_PORT_A` pad 4 (the footprint's assumption, breakout6 open item). **If it reaches pad 3, the breakout's footprint swaps CAN_H and CAN_L; record it and swap the two in the breakout before its order.**
-4. Plug in the XIAO on USB alone. Flash `testbed.ino`. It prints both INA237 manufacturer IDs (0x5449) and the CAN controller state. **A missing INA at 0x41 or 0x44 means an address strap or I2C fault.**
-5. On USB alone, read with the DMM: the XIAO's 5 V pin at least 4.6 V (the sense comparators run from it, and their inputs sit at 2.5 V; the LM2903B's input range ends 2 V below its supply over temperature, SLCS005AH 5.6); TP_REF25 2.500 V ±5 mV (LM4040A, ±0.1 %, SNOS633N). The firmware's `c` command prints PR_OK 1 (no pack, no rail) and MID_OK 0 (no middle input). **A low 5 V pin means a weak USB port or cable; use another before section S.**
+4. Plug in the XIAO on USB alone. Build and flash the firmware (section "Firmware") and open the monitor. It prints both INA237 manufacturer IDs (0x5449), whether the link INA at 0x40 answers (absent without the section L cable) and the TWAI result. **A missing INA at 0x41 or 0x44 means an address strap or I2C fault.**
+5. On USB alone, read with the DMM: the XIAO's 5 V pin at least 4.6 V (the sense comparators run from it, and their inputs sit at 2.5 V; the LM2903B's input range ends 2 V below its supply over temperature, SLCS005AH 5.6); TP_REF25 2.500 V ±5 mV (LM4040A, ±0.1 %, SNOS633N); TP_3V3, sent to the firmware as `u<mV>` for the NTC conversion. The firmware's `c` command prints PR_OK 1 (no pack, no rail) and MID_OK 0 (no middle input). **A low 5 V pin means a weak USB port or cable; use another before section S.**
 6. Bus, no actuators, no dump resistor: bench supply on T_VSUP at 3 A limit, raised to 48 V. The bus sits a diode drop below the supply, so the relative trigger stays off. Read with the DMM: TP_VCHOP 14.3 V ±0.5 V (the 1SMA4744A's 15 V Zener less a base-emitter drop); TP_REF_CHOP 2.500 V ±5 mV (the LM4040A on VCHOP); TP_VBUS_SNS about 1.93 V (48 V less the diode, x 4.7 / 116.7). CHOP_SENSE must read high (chopper off). **If the chopper is on at idle, the brake stage or its pin map is wrong (Q_BK, Q_BKC and the comparator's half 1); stop and probe TP_BK_OUT, which sits well below REF_CHOP at idle, before any further test.**
 
 ## H. Hot-swap (TPS48111 copy, shunt 0.1 Ω)
 
-Set-up: bench supply 2 A limit, through the 2 A fuse, to T_VIN_HS and T_GND_HS. The 100 Ω load between T_VOUT_HS and T_HS_LOAD; Q_HSL switches its low end. DMM on TP_HS_VIN_KELVIN to TP_HS_SENSE_KELVIN (the shunt's sense pads). Scope ground on TP_GND_1.
+Set-up: bench supply 2 A limit, through the 2 A fuse, to T_VIN_HS and T_GND_HS. The 100 Ω load between T_VOUT_HS and T_HS_LOAD; Q_HSL switches its low end. Read the load's resistance with the DMM before connecting it (H3 uses it). DMM on TP_HS_VIN_KELVIN to TP_HS_SENSE_KELVIN (the shunt's sense pads). Scope ground on TP_GND_1.
+
+The trip settings on this board are R_HS_SET 100 Ω 1 %, R_HS_IWRN 47 kΩ 1 % and R_HS_ISCP 2.2 kΩ 1 %. The core changed on 2026-12-09 (P59 stability basis) to 0.1 % thin film for the first two and 2.0 kΩ for the third; this board was not changed. The predictions below are for this board's parts, fresh and at room temperature. Each test measures one of the TPS48111's constants, which carries to the core's values through the same equation, as each row's last column says.
 
 | Test | How | Prediction (source) | Tolerance | A mismatch means |
 |---|---|---|---|---|
 | H1 Enable threshold | INP on (firmware `i1`). Raise VIN from 10 V. Note the VIN at which the gates rise (TP_HS_GATE_Q1). | 12.8–13.2 V: V(UVLOR) 1.16–1.20 V (SLUSEE5E table 7.5) x (100 k + 10 k) / 10 k, 1 % resistors | ±0.3 V | Outside: the DGX pin map or the EN divider is wrong. A core respin risk. |
-| H2 Overload threshold and wait | VIN 20 V, Q_HSL on (`l1`, 0.2 A). Raise VIN slowly. At the first rise of TP_HS_TMR, read the DMM. Then hold, and time TMR to FLT (TP_HS_FLT falls) and the gates falling. | 22.6–29.0 mV (0.226–0.290 A), the core's 113–145 A band scaled by 1/500 (P58, +1.6 % for the slew filter); wait 1.55–6.18 s (P36) | Threshold within the band; wait within the band | Threshold outside: the IWRN level or the P58 filter's shift is wrong, so the core's overload rating (D79, P51) moves. Wait outside: the timer bank's DC-bias loss differs from P36. |
-| H3 Short-trip threshold | VIN 30 V, load step by Q_HSL (`p20`: 20 µs pulse). Raise VIN by 2 V a step until the trip latches (FLT low); reset with INP (`i0`, `i1`). The trip current is VIN / (100 Ω + R_DS(on)). | 36.2–50.0 mV, 0.362–0.500 A, so a trip between VIN 36 and 50 V (the core's 181–250 A band, P58) | Within the band | Outside: the ISCP level or the Kelvin filter is wrong; the core's short trip (and the sim4 overshoot that rests on it) moves. |
+| H2 Overload threshold and wait | VIN 20 V, Q_HSL on (`l1`, 0.2 A). Raise VIN slowly. At the first rise of TP_HS_TMR, read the DMM. Then hold, and time TMR to FLT (TP_HS_FLT falls) and the gates falling. | 23.2–28.3 mV (0.232–0.283 A), nominal 25.7 mV: 11.9 V × R_HS_SET / R_HS_IWRN within ±2 mV (SLUSEE5E; the form `pdn/verify.py` J1 uses) with both resistors at 1 %, raised 1.6 % by the slew filter (P58); wait 1.55–6.18 s (P36) | Threshold within the band; wait within the band | Threshold outside: the IWRN level or the P58 filter's shift is wrong, so the core's overload trip (111–143 A with its 0.1 % parts, `pdn/verify.py` J1; D79, P51) moves by the same fraction. Wait outside: the timer bank's DC-bias loss differs from P36. |
+| H3 Short-trip threshold | VIN 30 V, load step by Q_HSL (`p20`: 20 µs pulse). Raise VIN by 2 V a step until the trip latches (FLT low); reset with INP (`i0`, `i1`). The trip current is VIN over the load's measured resistance (the 0.1 Ω shunt and the switches add about 0.1 %), and the sense voltage is that current times 0.1 Ω. | 36.2–47.3 mV, 0.36–0.47 A, so a trip between VIN 36 and 48 V with 100 Ω: I_ISCP 13.7–17.6 µA × (R_HS_ISCP + 464 Ω), R_HS_ISCP 2.2 kΩ 1 % (SLUSEE5E equation 11; `pdn/verify.py` B1-5). The Kelvin filter settles within the 20 µs step, so it does not move this level | Within the band | Outside: I_ISCP or the 464 Ω term is not the datasheet's. The core's short trip is I_ISCP × (2.0 kΩ + 464 Ω) over its shunt, 160–228 A on its basis; recompute it with I_ISCP = the measured sense voltage / (R_HS_ISCP + 464 Ω), and the sim4 overshoot that rests on it moves too. |
 | H4 Short-trip delay and turn-off | VIN 55 V, one 20 µs step. Scope: CH1 TP_HSL_GATE (trigger, rising), CH2 TP_HS_GATE_COMMON, then TP_HS_GATE_Q1. | Gate common below 1 V within about 2 µs of the step: 1.0 µs typ, 1.4 µs max internal delay (`sim/circuits/results/tps48111-validation.json`, internal_delay_us), plus the Kelvin filter (4.7 Ω, 100 nF, 0.47 µs time constant) and the PD discharge (142–185 ns for 47 nF, same file) | ±30 % on the delay | Longer: `tps48111.py`'s delay is short, so sim4's turn-off overshoot (`sim4-bench.json`) is optimistic; re-run sim4 with the measured delay before the core's step 7. |
 | H5 BST and gate charge | VIN 48 V, gates on, no load. Scope TP_HS_BST to TP_VOUT_HS (two probes, math). | BST holds above its UVLO with three gates; gates reach about 11–12 V above the source (SLUSEE5E charge pump) | — | A sag means C_HS_BST + C_HS_BST2 is too small for three gates; change the core's value. |
 
@@ -91,13 +127,13 @@ Set-up: bench supply or M18 pair through the 15 A fuse to T_VSUP and T_GND_SUP. 
 
 **R2. The actuators' over-voltage trip.** Dump resistor unplugged (the relative trigger turns the chopper on as soon as the bus passes the first supply by 0.8 V, but with no resistor it switches nothing). One idle actuator on port A (enabled, zero torque). A second bench supply on T_DUMP_P (bus) and T_GND_SUP; D_IN blocks it from the first supply. Raise in 0.1 V steps from 55 V, 2 s a step. Log INA A's bus voltage, the DMM on T_DUMP_P, the actuator's `VBUS` (0x701C) and its fault bit 3.
 - Prediction: unknown; that is the test. The design assumes a trip at about 60 V.
-- Stop at 59.92 V (the core brake's top) unless doing the optional part (TEST-PLAN R2, at the owner's risk).
-- Mismatch: a trip inside 59.16–59.92 V means the core's brake band must move down, or 14S option a/b/c (REPORT.md 11.3) is decided by it.
+- Stop at 60.0 V, the bench supply's limit, unless doing the optional part (TEST-PLAN R2, at the owner's risk). With a full 14S pack (58.8 V) the core's rev B brake triggers at 59.46–59.76 V and its rail peaks at 59.97 V with nominal parts and 60.11 V at the worst corner (revb REPORT section 2); the default sweep covers all but that corner's last 0.11 V.
+- Mismatch: a trip at or below 60.11 V means the actuators can trip on the core brake's own overshoot with a full 14S pack; the core's brake band must move down, or 14S option a/b/c (REPORT.md 11.3) is decided by it.
 
 **R3. Brake chopper (rev B copy): switching and backup level.** The relative trigger's thresholds and their temperature steps are in section S1; this step covers the switching edge and the backup level.
 - Switching edge: dump resistor on, no actuators. Supply 1 on T_VSUP at 40 V. Supply 2 on T_DUMP_P at 41.5 V with a 1 A limit. The chopper turns on 0.8 V above supply 1, the resistor pulls the bus down past the release level, and the chopper cycles; supply 2's limit keeps the resistor under 45 W. Scope CH1 TP_CHOP_DRV_OUT (trigger, falling), CH2 TP_BRAKE_DRAIN, ground spring to TP_GND_5. Read the ring frequency f at turn-off and the loop L = 1 / ((2πf)² x 4.2 nF). Run `sim/circuits/sim_brake.py` at that L and 4 A (40 V into 10 Ω) and compare the peak drain voltage. Tolerance ±3 V. A larger measured peak means the model's diode or switch is wrong; the core's brake overshoot (`brake-bench.json`) is then optimistic.
-- Backup level, without passing 60 V: dump resistor unplugged, supply 1 on both T_VSUP and T_DUMP_P (so the relative trigger stays off). Read V(TP_VBUS_SNS) and V(T_DUMP_P) at 40 V and at 55 V, and V(TP_REF_CHOP). The trip is the bus voltage at which the straight line through the two points reaches REF_CHOP. The line includes the hysteresis leg's pull while the chopper is off, so it gives the rising trip directly. Prediction: 62.1 V with nominal parts (REF_CHOP x 116.7 / 4.7 = 62.07 V, plus 0.05 V from the hysteresis leg's pull); 60.7–63.4 V over part tolerances at 25 °C (`testbed/predict_revb.py`); the core band is 59.50–64.75 V over −40 to 85 °C (revb REPORT section 2). Tolerance ±0.05 V between the extrapolated and the directly measured trip, if the optional direct step is run. A level outside the core band means the divider or the LM4040A is not what the core assumes; the backup and the cutoff (60.18–61.85 V) then act in another order.
-- Optional, direct: two supplies in series on both T_VSUP and T_DUMP_P, raised slowly past 61 V with no actuator on the board, until CHOP_SENSE goes low. Then lower until it goes high: hysteresis 0.23–0.29 V (revb REPORT section 2).
+- Backup level, without passing 60 V: dump resistor unplugged, supply 1 on both T_VSUP and T_DUMP_P (so the relative trigger stays off). Read V(TP_VBUS_SNS) and V(T_DUMP_P) at 40 V and at 55 V, and V(TP_REF_CHOP). The trip is the bus voltage at which the straight line through the two points reaches REF_CHOP. The line includes the hysteresis leg's pull while the chopper is off, so it gives the rising trip directly. Prediction: 62.1 V with nominal parts (REF_CHOP x 116.7 / 4.7 = 62.07 V, plus 0.05 V from the hysteresis leg's pull); 61.7–62.4 V over part tolerances at 25 °C, plus the same 0.05 V (`testbed/predict_revb.py`; R_CB_T1 and R_CB_B are 0.1 % thin film, R_CB_T2 1 %); the core band is 59.80–64.43 V over −40 to 85 °C on the stability basis (revb REPORT section 2, `results/dividers.json`). Tolerance ±0.05 V between the extrapolated and the directly measured trip, if the optional direct step is run. A level outside 61.7–62.5 V means the divider or the LM4040A is not what the prediction assumes; recompute the core's backup band with the measured ratio, and with it the overlap with the over-voltage cutoff (61.30–66.12 V; either may act first, revb REPORT sections 1 and 2).
+- Optional, direct: two supplies in series on both T_VSUP and T_DUMP_P, raised slowly past 61 V with no actuator on the board, until CHOP_SENSE goes low. Then lower until it goes high: hysteresis 0.23–0.30 V (the core band, `results/dividers.json`).
 - Pin maps: a working chopper proves the LM4040A, LM2903B and UCC27517 pin maps; the S1 thresholds prove the DMMT5401 pairs'. VCHOP must stay above 13 V during sustained chopping (scope TP_VCHOP); a sag means the BCP56 follower is starved, a core risk.
 
 **INA and ASR land check.** Bus 24 V, a 2 Ω 100 W load (or an actuator holding torque) on port A, the DMM's 10 A range in series. INA A's current must agree within ±1.5 %. Repeat on port B. A larger error points at the ASR land's Kelvin pads (`SHUNT_ASR5_KELVIN`), which the core's 60 A path uses.
@@ -106,19 +142,19 @@ Set-up: bench supply or M18 pair through the 15 A fuse to T_VSUP and T_GND_SUP. 
 
 These are copies of the core's rev B stages (P59) with the core's parts and values (`TEST-PLAN.md` section S). Each stage is measured three times: at room temperature, at about 85 °C under hot air, and at about −20 °C under freeze spray. **The predictions below were written before any measurement**, by `testbed/predict_revb.py` (results in `testbed/predictions/revb-bench.json`). That script runs `sim/circuits/revb/revb.py` unchanged, at the bench conditions given here, with the makers' models (TI LM2903B; onsemi MMBT5401, MMBT5551, 1N4148). Its docstring states the two things it adds: a −20 °C gain row taken from the onsemi model's temperature shape, and part tolerances at each temperature instead of over −40 to 85 °C.
 
-**Values changed 2026-12-09 (P59 stability basis, P60):** `R_CB_T1`, `R_CB_B`, `R_MID_T`, `R_MID_B` (24k), `R_TOP_E`, `R_TOP_L` are 0.1 % thin film, `R_TOP_E2` is 1k and `R_PR_E` 82k. The step tables below still quote the earlier values; the current predictions are `predictions/revb-bench.json` and the table `predict_revb.py` prints (ready 2.46–2.90 V at 25 °C, lower pack 12.78–13.27 V, upper pack 12.84–14.00 V). Regenerate the step tables from it before the bench.
+The tables are for the values on the board since 2026-12-09 (P59 stability basis, P60): `R_CB_T1`, `R_CB_B`, `R_MID_T`, `R_MID_B` (24k), `R_TOP_E` and `R_TOP_L` are 0.1 % thin film, `R_TOP_E2` is 1k and `R_PR_E` 82k. `predict_revb.py` checks that every stage value matches `pdn/parts.csv` before it predicts.
 
 **What each column means.**
 - *Nominal*: nominal parts. The ngspice figure is the expected reading; the closed form is beside it.
-- *Range*: the reading any good board may give at that temperature, over 1 % resistors (plus 100 ppm/K), the LM4040A's limits, the comparator's offset and revb.py's gain, VBE and pair-match bounds. It spans both the closed form and ngspice at the closed form's corners.
+- *Range*: the reading any good board may give at that temperature, over the resistors' tolerances (1 % thick film plus 100 ppm/K, 0.1 % thin film plus 25 ppm/K, each part by its own type; not the makers' soldering-heat or load-life shifts), the LM4040A's limits, the comparator's offset and revb.py's gain, VBE and pair-match bounds. It spans both the closed form and ngspice at the closed form's corners.
 - *Shift from 25 °C*: the change on one board between its room reading and the hot or cold one. The parts' room-temperature tolerances cancel in it, so it is the sharper test of the temperature claims. Its range takes each part at the same end of its tolerance at both temperatures.
 
 **Temperature method.**
-- Tape the thermocouple bead (polyimide tape) to the board beside the stage's transistors, and the NTC1 bead beside it; the firmware prints the NTC reading with every change of a comparator output, as an `S` line. Convert it with T = 1 / (1/298.15 + ln(R/10 kΩ)/3950) K, R = 10 kΩ x n / (4095 − n).
+- Tape the thermocouple bead (polyimide tape) to the board beside the stage's transistors, and the NTC1 bead beside it; the firmware prints the NTC reading, in mV and converted to °C (section "Firmware"), with every change of a comparator output, as an `S` line. The thermocouple reading is the one the tables are judged by.
 - Hot: hot air at about 100–120 °C, the nozzle 5–10 cm off the board, moving over the whole stage, until the thermocouple holds 80–90 °C for 30 s. Then take the reading while holding it. The air heats the transistors, the LM4040A, the LM2903B and the resistors together, as the core's own heat does in use; the predictions assume all of them at the thermocouple's temperature.
 - Cold: short bursts of freeze spray on the stage until the thermocouple reads about −20 °C. The board warms within seconds, so sweep quickly and read the thermocouple at the moment the output changes; repeat as it warms to collect several (temperature, threshold) pairs, which give the slope as well. Frost or condensation can leak across the 100 kΩ nodes: discard readings taken with visible frost or water, and let the board dry before raising a supply again.
 - Tolerance from the method: the thermocouple reads the board surface, and a part can sit 10 K from it under hot air or spray. The per-kelvin slopes below turn that into volts.
-- Sweep slowly near a threshold: 10 mV steps, about 1 s each, for the brake and ready stages; 20 mV steps, 0.5 s each, for the weak-pack stage (its filters are 40–47 ms). The DMM's 0.05 % adds under 5 mV at these readings.
+- Sweep slowly near a threshold: 10 mV steps, about 1 s each, for the brake and ready stages; 20 mV steps, 0.5 s each, for the weak-pack stage (its filters are 40–47 ms). The DMM's 0.05 % adds under 2 mV at the brake and ready readings and about 7 mV at the weak-pack readings.
 
 ### S1. Brake relative trigger (core U_CHOP_COMP half 1, Q_BK, Q_BKC)
 
@@ -133,8 +169,9 @@ These are copies of the core's rev B stages (P59) with the core's parts and valu
 - Slope: about −0.2 mV/K on the trigger and −0.3 mV/K on the release, so 10 K of thermocouple error moves them by under 5 mV.
 - Tolerance: inside the range at each step, and the shift inside its range ±10 mV.
 - **A mismatch means:**
-  - Trigger outside 0.70–0.93 V at any step (the core window, revb REPORT section 1): the core's brake fires early (dumping at idle on a sagging pack) or late (the bus nears the actuators' 60 V trip in regeneration). Rev B's stage values need changing before the core order.
-  - Release under 0.30 V: the core may not release when the bus returns to the pack level; rev B's claim of at least 0.30 V fails.
+  - Trigger outside 0.66–0.96 V at any step (the core's band over −40 to 85 °C, closed form and ngspice, revb REPORT section 2): the core's brake fires early (dumping at idle on a sagging pack) or late (the bus nears the actuators' 60 V trip in regeneration). Rev B's stage values need changing before the core order.
+  - Release under 0.24 V: the core may not release when the bus returns to the pack level (the window in revb REPORT section 2; the core's band starts at 0.27 V).
+  - Hysteresis under 0.29 V: the chopper switches faster than the 11.5 kHz that Q_CHOP's heat budget allows (P55; revb REPORT section 2).
   - A shift larger than its range: the matched pair does not cancel its VBE drift as revb.py assumes (a poor match inside the DMMT5401, or a gradient between the two packages). Recompute the core's −40/85 °C window with the measured slope.
 
 ### S2. Precharge-ready (core U_CMP_B half 1, Q_PR, REF25)
@@ -143,11 +180,11 @@ These are copies of the core's rev B stages (P59) with the core's parts and valu
 
 | Step | Thermocouple | Ready, V below the pack: nominal ngspice (closed form) | Range | Shift from 25 °C, ngspice (closed form, its range) |
 |---|---|---|---|---|
-| S2a room | 25 °C | 3.48 (3.67) | 3.38–3.93 | — |
-| S2b hot | 85 °C | 3.30 (3.48) | 3.14–3.75 | −0.18 (−0.19, −0.31 to −0.07) |
-| S2c cold | −20 °C | 3.63 (3.86) | 3.46–4.26 | +0.15 (+0.19, +0.06 to +0.34) |
+| S2a room | 25 °C | 2.51 (2.69) | 2.43–2.90 | — |
+| S2b hot | 85 °C | 2.34 (2.51) | 2.22–2.72 | −0.17 (−0.18, −0.27 to −0.09) |
+| S2c cold | −20 °C | 2.66 (2.86) | 2.53–3.18 | +0.14 (+0.17, +0.07 to +0.29) |
 
-- The closed form reads about 0.19 V above ngspice at nominal parts; revb REPORT section 3 shows the same gap (closed form 2.19–3.48 V, ngspice 2.13–3.06 V; R_PR_E 82k). The board decides which is closer.
+- The closed form reads about 0.18 V above ngspice at nominal parts; revb REPORT section 3 shows the same gap (closed form 2.19–3.48 V, ngspice 2.13–3.06 V). The board decides which is closer.
 - Slope: about −3 mV/K hot and −3 to −4 mV/K cold (Q_PR's VBE), so 10 K of thermocouple error moves the level by 0.03–0.04 V.
 - Tolerance: inside the range at each step; the shift inside its range ±0.04 V.
 - **A mismatch means:**
@@ -163,15 +200,15 @@ These are copies of the core's rev B stages (P59) with the core's parts and valu
 
 | Step | Thermocouple | Lower pack trips below, V: nominal ngspice (closed form) | Range | Shift from 25 °C | Upper pack trips below, V: nominal ngspice (closed form) | Range | Shift from 25 °C, ngspice (closed form, its range) |
 |---|---|---|---|---|---|---|---|
-| S3a room | 25 °C | 13.98 (13.98) | 13.72–14.24 | — | 13.44 (13.51) | 13.01–14.03 | — |
-| S3b hot | 85 °C | 13.98 (13.98) | 13.49–14.48 | 0.00 (−0.22 to +0.24) | 13.41 (13.46) | 12.76–14.20 | −0.03 (−0.05, −0.34 to +0.25) |
-| S3c cold | −20 °C | 13.98 (13.98) | 13.55–14.42 | 0.00 (−0.17 to +0.18) | 13.49 (13.58) | 12.84–14.38 | +0.06 (+0.08, −0.18 to +0.35) |
+| S3a room | 25 °C | 13.02 (13.02) | 12.97–13.07 | — | 13.33 (13.40) | 13.14–13.68 | — |
+| S3b hot | 85 °C | 13.02 (13.02) | 12.85–13.19 | 0.00 (−0.12 to +0.12) | 13.30 (13.35) | 13.00–13.72 | −0.03 (−0.05, −0.23 to +0.13) |
+| S3c cold | −20 °C | 13.02 (13.02) | 12.88–13.16 | 0.00 (−0.09 to +0.09) | 13.39 (13.48) | 13.05–13.93 | +0.06 (+0.07, −0.09 to +0.25) |
 
-- The lower pack is a divider against REF25, so it moves only with the LM4040A's drift, the resistors' 100 ppm/K and the comparator's offset; the nominal reading stays put. The upper pack moves with the difference of Q_TOP's and Q_TOPN's VBE, about −0.5 to −1.7 mV/K.
+- The lower pack is a divider of 0.1 % thin-film parts against REF25, so it moves only with the LM4040A's drift, the resistors' 25 ppm/K and the comparator's offset; the nominal reading stays put. The upper pack moves with the difference of Q_TOP's and Q_TOPN's VBE, about −0.5 to −1.6 mV/K.
 - Tolerance: inside the range at each step; the shift inside its range ±0.05 V.
 - **A mismatch means:**
-  - A trip under 12.5 V (2.5 V a cell, our assumed floor): the core lets a 5S pack run lower than the check intends.
-  - A trip over 14.67 V (the upper share of a 30 V two-wire 10S pack with the 51k/82k stand-in, D96): the core would refuse a pack D96 requires it to run.
+  - A trip under 12.5 V (2.5 V a cell, Milwaukee's M18 cutoff as the owner reports it; revb REPORT section 4): the core lets a 5S pack run lower than the check intends.
+  - A lower-pack trip over 13.91 V (half the INA237's lowest 10S cutoff, P60), or an upper-pack trip over 14.32 V (the top P60 accepts from −20 °C): the core would stop balanced packs before the INA237's 2.8 V-per-cell cutoff by more than P60 accepts.
   - A shift outside its range on the upper pack: the NPN-PNP VBE pair does not track as revb.py assumes; recompute the core's band.
 - Open middle wire, as on the core (revb REPORT section 4): with J_MID open and supply 1 at 36 V, MID_OK must read 0 and TP_MID_SNS under 1.4 V. With 60 V on VIN_HS and J_MID open, R_TOP_E (0.1 W) dissipates about 0.1 W; keep that case short. The core has the same case with an open middle wire at its 58.8 V maximum (about 94 mW).
 
@@ -181,13 +218,15 @@ These are copies of the core's rev B stages (P59) with the core's parts and valu
 
 **Set-up.**
 1. Cable: the robot's whole link length in one cable, the logic-to-pdn2 run and the pdn2-to-core run added together (the repository does not record these lengths; measure them on the robot's harness route, and write the length in the result). Solder wire n to pad n at both rows (`HAND-FIT.md`).
-2. First, idle: no actuator running. Firmware `k60`. It prints DEVICE_ID, then one `L` line a second with the error counts, and a result line.
+2. First, idle: no actuator running. Firmware `k60`. It prints the far-end INA237's ADC_CONFIG (0xFB68, its reset value, SBOSA20A table 7-6; the firmware never writes that device's configuration), then one `L` line a second with the error counts, and a result line. Each round is four transactions: read MANUFACTURER_ID (0x5449), read ADC_CONFIG (against its first reading), write SHUNT_CAL with a changing 15-bit pattern and read it back.
 3. Lay the cable along port A's actuator power lead for its full length, taped to it, as the robot's harness runs beside the motor power. Run the actuator on port A through a speed profile with braking (as R1: accelerate to 20 rad/s, hold, stop, repeated), with the dump resistor on, so the chopper also switches. Firmware `k600` (10 minutes). The `L` lines carry INA A's current, so errors can be matched to motor current.
 4. Rise time: scope on J_LINK_F pad 3 (SDA at the far end, ground spring to the cable's ground at pad 2), during the test. Measure the 30 %–70 % rise of a released low.
 5. Variant, cheap: unsolder the cable's ground wire (pad 2) at J_LINK_N and repeat step 3. In the robot the logic-to-pdn2 cable carries no ground: pdn2's J_PDN_TELEM_QWIIC pin 1 is not connected, so that segment's signals return through the power ground. This shows whether that matters.
 6. Optional: `k60 400` repeats at 400 kHz to show the margin.
 
-**Pass.** Zero errors (address NACK, data NACK, bus error, timeout, short read, wrong data) over the 10-minute run with the actuator running and the chopper switching, at 100 kHz. That is about 1.3 million transactions; zero errors bounds the rate under about 2.3 in a million (95 %). The far-end rise time under 1000 ns, the standard-mode limit (NXP UM10204 rev. 7, table 10).
+**Error counts.** ESP-IDF 6.1's I2C master returns one code for a NACK and for its SCL timeout, so the firmware classes a failed transaction by how long it took. `nack`: it ended within its own length (under 50 clocks): a NACK, or a bit the master read back wrong (lost arbitration, which with one master on the bus is a corrupted bit). `timeout`: SCL stalled for the 2 ms limit or the 10 ms transfer limit passed; the INA237 never stretches the clock (SBOSA20A figure 7-7), so this is a bus fault. `other`: any other driver error. `wrong_data`: a read that completed with the wrong value. Address and data NACKs are not told apart.
+
+**Pass.** Zero errors (nack, timeout, other, wrong data) over the 10-minute run with the actuator running and the chopper switching, at 100 kHz. That is about 1.3 million transactions; zero errors bounds the rate under about 2.3 in a million (95 %). The far-end rise time under 1000 ns, the standard-mode limit (NXP UM10204 rev. 7, table 10).
 
 **A failure means.**
 - Errors only with the actuator running: the motor lead couples into the link. The core and logic boards need a differential I2C buffer on the link, or the harness must run the link away from motor power; a lower bus speed helps only if the errors are timing errors.

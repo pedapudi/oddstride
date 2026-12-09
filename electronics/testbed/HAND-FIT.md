@@ -14,6 +14,6 @@ Other through-hole items the owner adds, with no LCSC part:
 - wires or ring lugs on the M3 terminals;
 - a GH1.25 pigtail on `J_CAN`;
 - an NTC bead on `J_NTC1`;
-- the XIAO module on its headers;
+- the XIAO module on its headers, running `firmware/testbed_idf/` (ESP-IDF 6.1; `idf.py set-target esp32c6 build`, or `esp32c5` for a C5, then `idf.py flash` over the XIAO's USB; `PROCEDURES.md`, section "Firmware"). It can be flashed on or off the board;
 - a twisted pair on `J_MID` (pad 1 MID, pad 2 GND, square pad 1) to the middle-wire bench supply (`PROCEDURES.md` section S);
 - the link test cable (section L): a JST GH 5-pin cable of the robot's link length, or two GH 5-pin pigtails joined to that length, with its five wires soldered pin for pin to `J_LINK_N` and `J_LINK_F` (pad 1 square on both). The board pads follow the link's own pinout, 1 AUX_EN (open on both rows), 2 GND, 3 SDA, 4 SCL, 5 +5V_LINK (open at the near end), so a pigtail's wire n goes to pad n at both ends. Leave both rows empty for every other test: the far-end bus then hangs off the shifters alone and the main I2C bus is unaffected.
