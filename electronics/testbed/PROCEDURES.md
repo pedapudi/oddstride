@@ -12,6 +12,27 @@ Each test lists what is measured, the prediction with its source, the tolerance,
 - **Eye protection** for the hot-swap short-trip tests and the first power of the bus.
 - **USB ground.** The XIAO's USB ground is the board's ground, which is the bench supplies' negative. Use a laptop on battery or a USB isolator if the supplies' negatives are earthed.
 
+## Test-point key
+
+The silk beside each test pad carries a short name (the reference designators are hidden on the board). This text uses the full reference.
+
+| Silk | Reference | Net | Silk | Reference | Net |
+|---|---|---|---|---|---|
+| DRN | TP_HS_DRAIN_NODE | HS_DRAIN_NODE | LDG | TP_HSL_GATE | HSL_GATE |
+| G1 | TP_HS_GATE_Q1 | HS_GATE_Q1 | TRG | TP_TRIG | TRIG |
+| GAT | TP_HS_GATE_COMMON | HS_GATE_COMMON | 3V3 | TP_3V3 | +3V3 |
+| BST | TP_HS_BST | HS_BST | DRV | TP_CHOP_DRV_OUT | CHOP_DRV_OUT |
+| OUT | TP_VOUT_HS | VOUT_HS | CHG | TP_CHOPPER_GATE | CHOPPER_GATE |
+| TMR | TP_HS_TMR | HS_TMR | BRK | TP_BRAKE_DRAIN | BRAKE_DRAIN |
+| FLT | TP_HS_FLT | HS_FLT | BSN | TP_VBUS_SNS | VBUS_SNS |
+| INP | TP_HS_INP | HS_INP | SSN | TP_VRAW_SNS | VRAW_SNS |
+| K+ | TP_HS_VIN_KELVIN | HS_VIN_KELVIN | REF | TP_REF_CHOP | REF_CHOP |
+| K- | TP_HS_SENSE_KELVIN | HS_SENSE_KELVIN | CHN | TP_CHOP_N | CHOP_N |
+| GND | TP_GND_1 to TP_GND_4 | GND | VCH | TP_VCHOP | VCHOP |
+| | | | BUS | TP_VBUS_ACT | VBUS_ACT |
+
+Ground pads: TP_GND_1 is at the end of the hot-swap row (after INP), TP_GND_2 beside LDG, TP_GND_3 beside TRG, and TP_GND_4 beside the bulk capacitor.
+
 ## Off-board items (US sources, Amazon first)
 
 | Item | Use | Source | Approx. |

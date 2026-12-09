@@ -124,6 +124,34 @@ def restack2(path):
     Path(path).write_text(text)
 
 
+# Short silk names for the test pads, read under a scope probe; PROCEDURES.md keys them to the nets.
+TP_LABEL = {'TP_HS_DRAIN_NODE': 'DRN', 'TP_HS_GATE_Q1': 'G1', 'TP_HS_GATE_COMMON': 'GAT', 'TP_HS_BST': 'BST', 'TP_VOUT_HS': 'OUT',
+            'TP_HS_TMR': 'TMR', 'TP_HS_FLT': 'FLT', 'TP_HS_INP': 'INP', 'TP_HS_VIN_KELVIN': 'K+', 'TP_HS_SENSE_KELVIN': 'K-',
+            'TP_HSL_GATE': 'LDG', 'TP_TRIG': 'TRG', 'TP_3V3': '3V3', 'TP_CHOP_DRV_OUT': 'DRV', 'TP_CHOPPER_GATE': 'CHG',
+            'TP_BRAKE_DRAIN': 'BRK', 'TP_VBUS_SNS': 'BSN', 'TP_VRAW_SNS': 'SSN', 'TP_REF_CHOP': 'REF', 'TP_CHOP_N': 'CHN',
+            'TP_VCHOP': 'VCH', 'TP_VBUS_ACT': 'BUS'}
+LABEL_SIDE = {'TP_HS_VIN_KELVIN': (2.6, 0), 'TP_HS_SENSE_KELVIN': (2.6, 0), 'TP_CHOPPER_GATE': (0, -2.3), 'TP_CHOP_DRV_OUT': (0, 2.3)}
+
+
+def labels(b):
+    """Test pads: the reference is hidden and a short name (3 characters at most, 0.8 mm) sits under the pad, so a row at
+    3.4 mm pitch stays readable. Passive references are hidden too: they collide in the dense blocks, and JLC places
+    from the CPL, not the silk. ICs, transistors, connectors and terminals keep theirs."""
+    for d in [d for d in b.GetDrawings() if isinstance(d, pcb.PCB_TEXT) and d.GetLayer() == pcb.F_SilkS and d.GetText() in set(TP_LABEL.values()) | {'GND'}]:
+        b.RemoveNative(d)
+    for f in b.GetFootprints():
+        ref = f.GetReference()
+        if ref.startswith(('TP_', 'R_', 'C_', 'D_OR_', 'H_')): f.Reference().SetVisible(False)
+        if ref.startswith('T_') and mm(f.GetPosition().y) < 10:   # north-edge terminals: name between the ring and the edge
+            f.Reference().SetTextSize(vec(0.8, 0.8)); f.Reference().SetTextThickness(nm(0.12))
+            f.Reference().SetPosition(vec(mm(f.GetPosition().x), 0.85))
+        if not ref.startswith('TP_'): continue
+        name = 'GND' if ref.startswith('TP_GND') else TP_LABEL[ref]
+        dx, dy = LABEL_SIDE.get(ref, (0, 2.3)); x, y = mm(f.GetPosition().x), mm(f.GetPosition().y)
+        txt = pcb.PCB_TEXT(b); txt.SetText(name); txt.SetLayer(pcb.F_SilkS); txt.SetPosition(vec(x + dx, y + dy))
+        txt.SetTextSize(vec(0.8, 0.8)); txt.SetTextThickness(nm(0.15)); b.Add(txt)
+
+
 def place(b):
     refs = {f.GetReference() for f in b.GetFootprints()}
     missing = sorted(refs - set(P))
@@ -141,12 +169,15 @@ def place(b):
 
 
 def main():
-    a = argparse.ArgumentParser(description=__doc__); a.add_argument('--place-only', action='store_true'); a.add_argument('--passes', type=int, default=30); a.add_argument('--stitch-only', action='store_true')
+    a = argparse.ArgumentParser(description=__doc__); a.add_argument('--place-only', action='store_true'); a.add_argument('--passes', type=int, default=30); a.add_argument('--stitch-only', action='store_true'); a.add_argument('--labels-only', action='store_true')
     args = a.parse_args()
     py = sys.executable
     if args.stitch_only:   # the second grid only, on a board already routed and stitched by the first
         c = Contract(SRC); path = c.pcb
         b = pcb.LoadBoard(str(path)); stitch(b, 0.0); fill(b); pcb.SaveBoard(str(path), b); restack2(path); render(c); return
+    if args.labels_only:   # silk only, on the routed board
+        c = Contract(SRC); path = c.pcb
+        b = pcb.LoadBoard(str(path)); labels(b); fill(b); pcb.SaveBoard(str(path), b); restack2(path); render(c); return
     subprocess.run([py, str(E / 'tools' / 'gen.py'), str(SRC)], check=True, cwd=E / 'tools')
     c = Contract(SRC); path = c.pcb
     b = pcb.LoadBoard(str(path))
@@ -261,6 +292,7 @@ def route_and_pour(c, path, passes):
     stitch(b, 2.5)
     fill(b)
     stitch(b, 0.0)   # the interleaved grid: the port returns share their way to the plane over more barrels
+    labels(b)
     fill(b); pcb.SaveBoard(str(path), b); restack2(path)
 
 
