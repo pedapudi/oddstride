@@ -1,7 +1,42 @@
 {
-  "board_sha256": "a3d607575e8b061518aeb8293304fd15053d2a5a5b9fc9b620f74c9bbf3dbfba",
+  "board_sha256": "11a19759cd6f4cd7d71fc217b1d3514c0f207a03d60935ab9b91fb305c498686",
   "current_screening": {
-    "field_solves": [],
+    "field_solves": [
+      {
+        "busiest_via_a": 3.015,
+        "ceiling_c": 55.5,
+        "copper_at_mm": [
+          74.0,
+          0.5
+        ],
+        "copper_hot_at_ceiling_c": 106.5,
+        "copper_rise_c": 50.95,
+        "result": "tools/out/testbed/post/post-portA.json",
+        "spec": "post-spec-portA.json",
+        "with_parts_at_mm": [
+          74.0,
+          0.5
+        ],
+        "with_parts_rise_c": 50.95
+      },
+      {
+        "busiest_via_a": 1.998,
+        "ceiling_c": 55.5,
+        "copper_at_mm": [
+          74.0,
+          0.5
+        ],
+        "copper_hot_at_ceiling_c": 83.7,
+        "copper_rise_c": 28.21,
+        "result": "tools/out/testbed/post/post-portB.json",
+        "spec": "post-spec-portB.json",
+        "with_parts_at_mm": [
+          74.0,
+          0.5
+        ],
+        "with_parts_rise_c": 28.21
+      }
+    ],
     "nets": [
       {
         "current_a": 6.1,
@@ -76,6 +111,24 @@
           {
             "kind": "track",
             "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
             "required_mm": 0.16,
             "width_mm": 0.18
           }
@@ -170,54 +223,6 @@
           {
             "kind": "track",
             "layer": "F.Cu",
-            "required_mm": 0.16,
-            "width_mm": 0.18
-          },
-          {
-            "kind": "track",
-            "layer": "F.Cu",
-            "required_mm": 0.16,
-            "width_mm": 0.18
-          },
-          {
-            "kind": "track",
-            "layer": "F.Cu",
-            "required_mm": 0.16,
-            "width_mm": 0.18
-          },
-          {
-            "kind": "track",
-            "layer": "F.Cu",
-            "required_mm": 0.16,
-            "width_mm": 0.18
-          },
-          {
-            "kind": "track",
-            "layer": "F.Cu",
-            "required_mm": 0.16,
-            "width_mm": 0.18
-          },
-          {
-            "kind": "track",
-            "layer": "F.Cu",
-            "required_mm": 0.16,
-            "width_mm": 0.18
-          },
-          {
-            "kind": "track",
-            "layer": "F.Cu",
-            "required_mm": 0.16,
-            "width_mm": 0.18
-          },
-          {
-            "kind": "track",
-            "layer": "B.Cu",
-            "required_mm": 0.16,
-            "width_mm": 0.18
-          },
-          {
-            "kind": "track",
-            "layer": "B.Cu",
             "required_mm": 0.16,
             "width_mm": 0.18
           },
@@ -392,13 +397,13 @@
           },
           {
             "kind": "track",
-            "layer": "F.Cu",
+            "layer": "B.Cu",
             "required_mm": 0.16,
             "width_mm": 0.18
           },
           {
             "kind": "track",
-            "layer": "F.Cu",
+            "layer": "B.Cu",
             "required_mm": 0.16,
             "width_mm": 0.18
           },
@@ -425,15 +430,12 @@
   },
   "drc_counts": {
     "warning:silk_edge_clearance": 8,
-    "warning:silk_over_copper": 69,
-    "warning:silk_overlap": 183
+    "warning:silk_over_copper": 65,
+    "warning:silk_overlap": 170
   },
   "drc_errors": 0,
-  "drc_warnings": 260,
-  "errors": [
-    "field solve post-spec-portA.json: no result for this board file; run tools/post.py testbed --spec layout/testbed/post-spec-portA.json --out tools/out/testbed/post/post-portA.json",
-    "field solve post-spec-portB.json: no result for this board file; run tools/post.py testbed --spec layout/testbed/post-spec-portB.json --out tools/out/testbed/post/post-portB.json"
-  ],
+  "drc_warnings": 243,
+  "errors": [],
   "fabrication": {
     "capabilities_url": "https://jlcpcb.com/capabilities/pcb-capabilities",
     "checked_date": "2026-12-02",
@@ -442,16 +444,16 @@
     "thermal_model": "plane and pour nets: post.py field solve, the copper heating alone at the D92 ceiling against our 130 C working limit (below JLC FR-4 Tg 135-140 C); tracks and their vias: IPC-2221 at the rise from the D92 ceiling to the same working limit, via plating 18 um"
   },
   "isolation": [],
-  "nets": 73,
-  "ok": false,
+  "nets": 70,
+  "ok": true,
   "pairs": [],
-  "parts": 152,
-  "pins": 364,
+  "parts": 146,
+  "pins": 343,
   "placement": {
     "close": [],
     "errors": [],
     "ok": true,
-    "wire_length_mst_mm": 2835.809
+    "wire_length_mst_mm": 2625.548
   },
   "schematic_parity_issues": 0,
   "unconnected": 0

@@ -57,20 +57,16 @@ R_HS_EN_B,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,HOTSWAP
 R_HS_INP,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Series resistor to INP (SLUSEE5E table 9-1: 1-10k)
 R_HS_INP_PD,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,INP low (off) while the XIAO is absent or booting
 R_HS_FLT_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,FLT_I pull-up to the XIAO rail
-R_HS_BLEED,10kohm 1% 0.25W,1206W4F1002T5E,C17902,Resistor_SMD:R_1206_3216Metric,HOTSWAP,1,Basic,Output bleed; 0.36 W at 60 V
+R_HS_BLEED,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,"Output bleed: 10 ms with C_HS_OUT, 36 mW at 60 V"
 C_HS_OUT,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,HOTSWAP,1,Basic,Output bypass
-R_INA_H_P,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,"INA237 input filter, as the core (R_INA_FILT_P)"
-R_INA_H_N,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,"INA237 input filter, as the core (R_INA_FILT_N)"
-C_INA_H_DIFF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,HOTSWAP,1,Basic,"INA237 input filter, as the core (C_INA_DIFF)"
-C_INA_H_VS,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MEASURE,1,Basic,INA237 supply bypass
-U_INA_H,"INA237 current and voltage, address 0x40",INA237AIDGSR,C2864837,Package_SO:VSSOP-10_3x3mm_P0.5mm,MEASURE,1,Extended,"Reads the hot-swap sense voltage on the raw Kelvin lines, as the core; VBUS on the input"
 TP_HS_GATE_COMMON,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
 TP_HS_GATE_Q1,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
 TP_HS_TMR,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
 TP_HS_BST,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
 TP_VOUT_HS,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
 TP_HS_DRAIN_NODE,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
-TP_HS_CSP,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_HS_VIN_KELVIN,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_HS_SENSE_KELVIN,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
 TP_HS_FLT,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
 TP_HS_INP,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
 T_HS_LOAD,M3 ring-lug terminal,,,MountingHole:MountingHole_3.2mm_M3_Pad_Via,HOTSWAP,0,none,"Load resistor from T_VOUT_HS to here, switched to ground by Q_HSL"
@@ -107,13 +103,11 @@ U_INA_B,"INA237 current and voltage, address 0x44",INA237AIDGSR,C2864837,Package
 R_CB_T1,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core fixed-level divider; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
 R_CB_T2,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core fixed-level divider; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
 R_CB_B,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core fixed-level divider; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
-R_CB_TRIM,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Core trim (P54)
+R_CB_TRIM,330ohm 1%,0603WAF3300T5E,C23138,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Trim under R_CB_B: 330 ohm here (core 100 ohm) puts the 1 % divider level at 58.2 V nominal, 56.9-59.7 V worst case, under the actuators 60 V trip"
 C_CB,330pF 50V C0G 5%,CL10C331JB8NNNC,C1664,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core sense filter
 C_CB_2,330pF 50V C0G 5%,CL10C331JB8NNNC,C1664,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core sense filter
-R_OV,330kohm 1%,0603WAF3303T5E,C23137,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"With JP_OV bridged: across the lower leg, fixed level about 61.1 V (R2 optional test)"
-JP_OV,"solder jumper, open",,,Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,CHOPPER,0,none,"Ships OPEN. Bridging it raises the clamp to about 61.1 V: optional R2 test at the owner risk, one actuator the owner is willing to lose"
 R_CR_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core ratio divider; the supply side of D_IN is the core battery side; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
-R_CR_T2,6.8kohm 1%,0603WAF6801T5E,C23212,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Core value: tracking level about 2 % over the supply
+R_CR_T2,3.9kohm 1%,0603WAF3901T5E,C23018,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Tracking level 2.3 % over the supply with the 330 ohm trim (core: 6.8 k, 1.8 %); the wider margin covers 1 % dividers"
 R_CR_B,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core ratio divider; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
 C_CR,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core value
 R_CHOP_HYS,2Mohm 1%,0603WAF2004T5E,C22976,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Hysteresis leg: three Basic 2 Mohm (6.0 Mohm) for the core 5.1 M + 1 M (6.1 Mohm); hysteresis +1.7 %

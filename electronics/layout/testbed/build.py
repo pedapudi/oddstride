@@ -45,10 +45,9 @@ col(['R_HS_SET', 'R_HS_ISCP', 'R_HS_KP', 'R_HS_KN', 'R_HS_VS'], 37.6, 22.5, 2.1)
 col(['C_HS_KP', 'C_HS_KN', 'C_HS_VIN'], 41.6, 26.7, 2.1)
 col(['R_HS_EN_T', 'R_HS_EN_B', 'R_HS_INP', 'R_HS_INP_PD', 'R_HS_FLT_PU', 'R_HS_IWRN', 'R_HS_TMR'], 47.5, 12.0, 1.7)
 col(['C_HS_TMR', 'C_HS_TMR_2', 'C_HS_TMR_3', 'C_HS_TMR_4'], 47.0, 25.5, 3.5)
-col(['R_INA_H_P', 'R_INA_H_N', 'C_INA_H_DIFF'], 13.5, 9.5, 1.7)
-at('U_INA_H', 13.5, 18.0); at('C_INA_H_VS', 13.5, 21.0)
+at('TP_HS_VIN_KELVIN', 13.5, 11.5); at('TP_HS_SENSE_KELVIN', 13.5, 15.5)   # DMM across the shunt's sense pads
 at('R_HS_BLEED', 11.5, 43.5, 90); at('C_HS_OUT', 14.5, 43.5, 90)
-row(['TP_HS_DRAIN_NODE', 'TP_HS_GATE_Q1', 'TP_HS_GATE_COMMON', 'TP_HS_BST', 'TP_VOUT_HS', 'TP_HS_CSP', 'TP_HS_TMR', 'TP_HS_FLT',
+row(['TP_HS_DRAIN_NODE', 'TP_HS_GATE_Q1', 'TP_HS_GATE_COMMON', 'TP_HS_BST', 'TP_VOUT_HS', 'TP_HS_TMR', 'TP_HS_FLT',
      'TP_HS_INP', 'TP_GND_1'], 12.0, 37.5, 3.4)
 at('Q_HSL', 24, 47, 180)
 at('U_HSL_DRV', 36, 51); at('C_HSL_DEC', 36, 47.5); at('R_HSL_G', 32.5, 54.0); at('R_HSL_GPD', 32.5, 56.0)
@@ -75,12 +74,12 @@ at('D_BRAKE_FW', 72, 18, 180); at('Q_CHOP', 89.5, 18, 180)
 at('R_CHOP_G', 93.5, 26.5, 90); at('U_CHOP_DRV', 88.5, 29.5, 0); at('C_DRV_DEC1', 84.5, 29.5, 90)
 at('R_BRAKE_SNUB', 81, 26.0, 0); at('C_BRAKE_SNUB', 81, 29.0, 0)
 at('C_ACT_HF2', 76.4, 28.6, 0)
-at('TP_CHOP_DRV_OUT', 93.5, 31.0); at('TP_CHOPPER_GATE', 97.0, 26.5); at('TP_BRAKE_DRAIN', 80.5, 32.5)
+at('TP_CHOP_DRV_OUT', 93.5, 31.0); at('TP_CHOPPER_GATE', 97.0, 26.5); at('TP_BRAKE_DRAIN', 80.5, 9.5)
 # chopper comparator, reference and VCHOP, west of the spine
 at('U_CHOP_COMP', 55, 31.5, 0); at('U_CHOP_REF', 64, 31.5, 0)
 col(['R_CB_T1', 'R_CB_T2', 'R_CB_B', 'R_CB_TRIM', 'C_CB', 'C_CB_2'], 52.2, 36.0, 1.7)
 col(['R_CR_T', 'R_CR_T2', 'R_CR_B', 'C_CR', 'R_CHOP_HYS', 'R_CHOP_HYS_3', 'R_CHOP_HYS_2'], 55.8, 36.0, 1.7)
-col(['R_CHOP_PULLUP', 'R_OV'], 59.4, 36.0, 1.7); at('JP_OV', 60.0, 40.5, 0)
+at('R_CHOP_PULLUP', 59.4, 36.0)
 col(['C_CHOP_REF', 'R_CHOP_REF_ESR', 'C_CHOP_REFIN'], 65.0, 36.0, 1.9)
 at('Q_VCHOP', 55.5, 52.5, 0); at('D_VCHOP', 64.5, 44.5, 0); at('R_VZ', 64.5, 48.0, 0); at('R_VZ2', 64.5, 51.0, 0)
 at('C_VCHOP', 64.5, 54.5, 0); at('D_OR_ACT', 55.5, 58.0, 0); at('D_OR_HS', 55.5, 60.8, 0)
@@ -142,9 +141,12 @@ def place(b):
 
 
 def main():
-    a = argparse.ArgumentParser(description=__doc__); a.add_argument('--place-only', action='store_true'); a.add_argument('--passes', type=int, default=30)
+    a = argparse.ArgumentParser(description=__doc__); a.add_argument('--place-only', action='store_true'); a.add_argument('--passes', type=int, default=30); a.add_argument('--stitch-only', action='store_true')
     args = a.parse_args()
     py = sys.executable
+    if args.stitch_only:   # the second grid only, on a board already routed and stitched by the first
+        c = Contract(SRC); path = c.pcb
+        b = pcb.LoadBoard(str(path)); stitch(b, 0.0); fill(b); pcb.SaveBoard(str(path), b); restack2(path); render(c); return
     subprocess.run([py, str(E / 'tools' / 'gen.py'), str(SRC)], check=True, cwd=E / 'tools')
     c = Contract(SRC); path = c.pcb
     b = pcb.LoadBoard(str(path))
@@ -251,15 +253,19 @@ def route_and_pour(c, path, passes):
     for v in b.GetTracks():   # the SES import can pair a class 0.4 mm drill with the router's 0.6 mm pad: drill 0.3, as routed
         if v.Type() == pcb.PCB_VIA_T and mm(v.GetWidth(pcb.F_Cu)) - mm(v.GetDrillValue()) < 0.3 - 1e-6:
             v.SetDrill(nm(mm(v.GetWidth(pcb.F_Cu)) - 0.3))
+        elif v.Type() != pcb.PCB_VIA_T and mm(v.GetWidth()) < 0.16:   # the router necks down at some pins; JLC's floor is 0.1 mm, ours 0.16
+            v.SetWidth(nm(0.16))
     outline = box(0.4, 0.4, W - 0.4, H - 0.4)
     for layer, name in ((pcb.F_Cu, 'F'), (pcb.B_Cu, 'B')): add_zone(b, 'GND', layer, outline, f'GND {name}', 0.3, 0)
     fill(b)
-    stitch(b)
+    stitch(b, 2.5)
+    fill(b)
+    stitch(b, 0.0)   # the interleaved grid: the port returns share their way to the plane over more barrels
     fill(b); pcb.SaveBoard(str(path), b); restack2(path)
 
 
-def stitch(b):
-    """Ground vias on a 5 mm grid wherever both layers are ground copper, clear of pads, tracks and other vias."""
+def stitch(b, off=2.5):
+    """Ground vias on a 5 mm grid (offset off) wherever both layers are ground copper, clear of pads, tracks and other vias."""
     import shapely
     def gnd(layer):
         return unary_union([shape(z.GetFilledPolysList(layer)) for z in b.Zones() if z.GetNetname() == 'GND' and z.IsOnLayer(layer)])
@@ -274,7 +280,7 @@ def stitch(b):
     blocked = unary_union(obst); n = 0
     for i in range(int(W / 5) + 1):
         for j in range(int(H / 5) + 1):
-            pt = Point(2.5 + 5 * i, 2.5 + 5 * j)
+            pt = Point(off + 5 * i, off + 5 * j)
             if ok.covers(pt) and not blocked.intersects(pt.buffer(0.4)):
                 via(b, 'GND', (pt.x, pt.y)); n += 1
     print('stitching vias', n)
