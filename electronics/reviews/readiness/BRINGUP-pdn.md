@@ -57,7 +57,7 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
   - J_MASTER_PWR pin 2 feeds an illuminated button's lamp (pin 2 to pin 3) from +5V_PRI through 1 kΩ and `D_BTN_LED`: about 2.3 mA while the master is on, none while it is off (D104). Without a lamp, a 10 kΩ load from pin 2 to pin 3 reads about 4.0 V (*derived*: 5.06 V less a 0.65 V diode drop, shared 10k in 11k).
   - AUX_EN at J_LINK_SIG pin 1 about equal to SYS_PWR_EN, through 100 kΩ.
   - +5V_LINK at J_LINK_SIG pin 5 about 5 V.
-  - REF25 2.50 V (`U_REF` pin 1).
+  - REF25 2.50 V, 2.4987–2.5013 V (`U_REF` pins 5 and 6, REF3425: ±0.05 % initial at 25 °C, ZHCSGP2A §7.5; P62).
   - `TP_DONE` 0 V.
   - Supply current up by some tens of mA.
 - **Scope:** BUCK5_SW (`L_BUCK5` pad 1) shows clean switching. The 5 V rise is monotonic, with no overshoot above 5.5 V.
@@ -66,7 +66,7 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
   - INA237 DEVICE_ID should read 0x237x (the part is INA237, not INA238).
   - VBUS register at 3.125 mV/LSB: within about 0.4 V of the supply (CHANGES "Reads within 0.36 V at 58.8 V").
   - INA237 DIETEMP: room temperature. TEMP_LIMIT reads its reset value after power-up; write 0x3580 (107 °C) and read it back, as the supervisor does before it permits arming (P52).
-  - INA237 BUVL (P60): reads 0 after power-up (off). The supervisor writes it with TEMP_LIMIT before it permits arming: 2.8 V per cell times the cell count from BAT_ID, at 3.125 mV a count (10S 28.0 V = 8960, 0x2300; 12S 0x2A00; 13S 0x2D80; 14S 0x3100), with averaging near 1 s and SLOWALERT set so ALERT compares the averaged value (the load sags of P57 pass). Read it back. Check once: with a bench supply on the battery input, lower it through 28.0 V and see FAULT_N fall within about 2 s; the analog cutoff must not act above 27.4 V.
+  - INA237 BUVL (P60, P62): reads 0 after power-up (off). The supervisor writes it with TEMP_LIMIT before it permits arming: 2.6–2.8 V per cell (firmware's choice; 2.61 or more for a two-wire battery with the G3 stand-in) times the cell count from BAT_ID, at 3.125 mV a count. At 2.6 V per cell: 10S 26.0 V = 8320 (0x2080), 12S 31.2 V = 9984 (0x2700), 13S 33.8 V = 10816 (0x2A40), 14S 36.4 V = 11648 (0x2D80); at 2.8: 10S 0x2300, 12S 0x2A00, 13S 0x2D80, 14S 0x3100. Averaging near 1 s and SLOWALERT set, so ALERT compares the averaged value (the load sags of P57 pass). Read it back, and in service about once a second: an INA237 reset clears BUVL to 0 with no flag, so firmware rewrites it on a mismatch and logs the event (the analog guards hold 2.5 V per cell or more meanwhile). Check once: with a bench supply on the battery input and BUVL at 2.6 V per cell, lower it through 26.0 V and see FAULT_N fall within about 2 s; the analog cutoff must not act above 25.81 V.
   - TCA9534 input port: P0 = 1 (disarm pull-up, P31); P2 DONE_SNS = 1 (DONE low; read inverted, P22); P4 = 0; P6 = 0 with the button released; P7 = 0.
 - **Button checks (D91):**
   - A short press reads P6 = 1 during the press and 0 after, and the power stays on.
@@ -118,8 +118,8 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
   - Predicted at a 40 V rail (prediction written before the bench, `sim/circuits/sim_brake.py bench`, TI's UCC27517 and LM2903B models with the datasheet HYG015 model): turn-off peak 52.6–63.8 V for a commutation loop of 13.6–27.1 nH (48.9 V at 8.1 nH), ringing at 14–20 MHz (26 MHz at 8.1 nH) after the peak. At the 61.4 V brake rail the same models give 87.3–87.5 V at 27.1 nH and 77.0 V at 13.6 nH; P55's model gave 77.9 V at 27.1 nH because its transistor model carries 66–81 % less current than the datasheet's Fig. 5 near threshold, so its current falls more slowly.
   - Read the loop from the ring: L = 1 / ((2π f)² × 4.2 nF), with Q_CHOP's output capacitance at the rail (about 3.2 nF) and the 1 nF snubber capacitor. A loop above about 19 nH puts the full-rail peak above 83 V, P55's 100 V / 1.2 limit (ours); the cheapest response is a larger `R_CHOP_G`, re-checked for heat.
   - The model is wrong if the 40 V peak exceeds 66 V or the ring is outside 12–30 MHz.
-- **Backup level and over-voltage cutoff (P59):** these need both supplies above 59 V, so do them only with 60 V-rated gear. The backup brake level (LM4040A on REF_CHOP, R_CB divider) trips at 59.5–64.8 V over all parts and temperatures (nominal 62.1 V). The cutoff opens at 62.3–65.1 V at room temperature (61.0–66.4 V over temperature), below the SMDJ60CA clamps' 66.7 V.
-- **10S start limit (P59, testable on 48 V gear):** tie BAT_ID to minus (10S) with half the supply on the middle wire, and try to start at 44 V, 46 V and 48 V. Below 45.7 V it starts; above 47.7 V it refuses (room temperature, 1 % parts and the LM4040A; 44.8–48.7 V over temperature). A full 12S pack (50.4 V) is always refused.
+- **Backup level and over-voltage cutoff (P59):** these need both supplies above 59 V, so do them only with 60 V-rated gear. The backup brake level (LM4040A on REF_CHOP, R_CB divider) trips at 59.5–64.8 V over all parts and temperatures (nominal 62.1 V). The cutoff opens at 61.8–65.6 V over parts and temperature (REF3425 on REF25 since P62; `sim/circuits/revb/results/dividers.json`), below the SMDJ60CA clamps' 66.7 V.
+- **10S start limit (P59, testable on 48 V gear):** tie BAT_ID to minus (10S) with half the supply on the middle wire, and try to start at 44 V, 46 V and 48 V. It starts below 45.1 V and refuses above 48.5 V over parts and temperature (REF3425 since P62; `results/dividers.json`). A full 12S pack (50.4 V) is always refused.
 
 ## 5. Battery identity and pack mode
 Use J_BAT_MID (pin 1 middle wire, pin 2 BAT_ID).
@@ -132,12 +132,15 @@ Use J_BAT_MID (pin 1 middle wire, pin 2 BAT_ID).
 
 All three rows are *derived* from the netlist. Confirm the third row against P2's intent (findings, "Could not verify").
 
-**Weak-pack check, each 5S pack (P59, prediction written before the bench, `sim/circuits/revb/revb.py weak`).** With BAT_ID tied to minus and a 30 V battery supply, feed the middle wire (J_BAT_MID pin 1) from a second supply and read MID_OK (TCA9534 input, or U_CMP_MID pin 1).
-- Lower pack: lower the middle-wire supply from 15 V. MID_OK falls inside 12.52–13.43 V over temperature (closed form; ngspice 12.62–13.43 V; P60 values). Room-temperature band: rerun `revb.py weak` for 25 °C before the bench.
-- Upper pack: raise the middle-wire supply from 15 V. MID_OK falls when the battery minus the middle wire is inside 12.68–14.44 V over temperature (closed form; ngspice 12.70–14.13 V; P60 values). The middle wire passes through the adapter's 1 kΩ (D45); include it.
-- Unplug the middle wire on a 12S setting (BAT_ID tied to minus, 36–50 V): MID_OK stays low.
-- Two-wire 10S adapter with the G3 stand-in (now 51 kΩ from + and 82 kΩ to −, both 1 %): at 30 V MID_OK is high.
-- The model is wrong if either trip is outside 12.5–14.7 V.
+**Weak-pack check, each 5S pack (P62, prediction written before the bench, `sim/circuits/revb/revb.py weak`).** With BAT_ID tied to minus and a 30 V battery supply, feed the middle wire (J_BAT_MID pin 1) from a second supply through a 1 kΩ resistor (the adapter's, D45), and read MID_OK (U_CMP_MID pin 1) and FAULT_N (TCA9534 P3). The bands below are over −40 to 85 °C and component life; a new board at room temperature sits well inside them (the test board's S3 table gives the 25 °C ranges, about ±0.05 V).
+- Lower pack: lower the middle-wire supply from 15 V. MID_OK falls, and with it FAULT_N through `Q_LWEAK` (the middle wire is present), at 12.60–12.83 V measured at the supply side of the 1 kΩ (closed form; ngspice 12.60–12.83 V).
+- Upper pack: raise the middle-wire supply from 15 V. FAULT_N falls (MID_OK stays high) when the battery minus the middle wire is 12.54–12.87 V (closed form; ngspice 12.65–12.76 V).
+- Both must lie inside 12.5–12.92 V: 2.5 V per cell, and half the INA237's lowest 10S cutoff at 2.6 V per cell.
+- Middle-wire presence: with 36 V on the battery input, raise the middle wire from 0 V. FAULT_N falls (`Q_LWEAK` on, the lower pack weak) somewhere between 2.0 and 10.3 V and stays low up to the lower-pack trip; above that trip FAULT_N rises again.
+- Unplug the middle wire on a 12S setting (BAT_ID tied to minus, 36–50 V): MID_OK low, MODE14 high, FAULT_N high (the presence stage reads the wire absent).
+- Two-wire 10S adapter with the G3 stand-in (49.9 kΩ from + and 61.9 kΩ to −, TNPW 0.1 %; CONTRACT.md): at 30 V MID_OK and FAULT_N are high; lowering the supply, a stage trips at 25.20–25.89 V.
+- With the master off the upper stage's op amp is unpowered (`Q_TOPS` off): the storage drain is 4.3 mA at 42 V (G9).
+- The model is wrong if either trip is outside 12.5–12.92 V, or the presence level is outside 2.0–10.3 V.
 
 ## 6. Plug-in transient (findings S4)
 Use the real battery and the real cable, with the link mated first (placement notes, "Battery rules"). The INA237's pins are rated 85 V absolute. `verify.py` P08 gives 82.2 V at 2 µH and 15 mΩ, the battery rule's floor, and 88.0 V at 5 mΩ.
