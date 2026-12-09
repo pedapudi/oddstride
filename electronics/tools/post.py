@@ -85,6 +85,13 @@ def stackup(path):
         cu['In3.Cu'] = cu['In4.Cu'] = (z2, 0.0)
         diel = [(k if k < 3 else 5, th, e) for k, th, e in diel]
         order = list(LAYER_NAMES); source = 'board file, four copper layers'
+    elif order == ['F.Cu', 'B.Cu']:
+        # Two copper layers: In1-In4 become empty zero-thickness slots at F.Cu's lower face, so the one
+        # dielectric sits next to B.Cu. Four- and six-layer boards are unchanged.
+        z1 = cu['F.Cu'][0] + cu['F.Cu'][1]
+        for n in ('In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu'): cu[n] = (z1, 0.0)
+        diel = [(5, th, e) for k, th, e in diel]
+        order = list(LAYER_NAMES); source = 'board file, two copper layers'
     if [n for n in LAYER_NAMES] != order:
         source = 'default (board stackup missing or not six layers)'
         cu = {}; z = 0.0; diel = []

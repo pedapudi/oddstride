@@ -1,0 +1,5 @@
+class,nets,current_a,track_mm,clearance_mm,via_drill_mm,via_dia_mm,method,pair,impedance_ohm,notes
+GNDP,GND,15,0.16,0.2,0.4,0.8,pour,,,"Common ground; the actuator return (15 A, the plug rating) is its largest current"
+ACT,VSUP VBUS_ACT PORT_A_POS PORT_B_POS,15,0.25,0.2,0.4,0.8,pour,,,"Actuator bus: one motor driving another (R1). 15 A is the XT30(2+2) continuous rating (its sheet: 15 A, 30 A for 1 minute; ACTUATORS.md section 11), so a test that stays inside the plug rating stays inside this one"
+BRAKE,BRAKE_DRAIN,6.1,0.25,0.2,0.4,0.8,pour,,,"Dump resistor current: 61 V / 10 ohm"
+HSP,VIN_HS HS_DRAIN_NODE VOUT_HS HSL_DRAIN,1,0.18,0.2,0.4,0.8,track,,,"Scaled hot-swap path: trips at 0.36-0.50 A; 1 A covers a test above the short level"

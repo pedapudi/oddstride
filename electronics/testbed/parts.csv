@@ -1,0 +1,153 @@
+ref,value,mpn,lcsc,footprint,subsystem,populate,class,notes
+U_XIAO,XIAO ESP32-C6 (or C5),,,board:XIAO_Header_2x7,MEASURE,0,none,"Module on two 1x7 2.54 mm headers the owner solders (HAND-FIT.md); logic board pin map. D0/D1 ADC, USB to the laptop is the log link"
+R_SDA_PU,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,MEASURE,1,Basic,I2C pull-up; four INA237 and short tracks
+R_SCL_PU,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,MEASURE,1,Basic,I2C pull-up
+U_CAN,TCAN1042HGV CAN FD transceiver,TCAN1042HGVDRQ1,C132550,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,MEASURE,1,Extended,"As logic U_SUP_CANFD_PHY: TXD from D9 with 10k pull-up, RXD to D8, VIO 3V3, STB grounded (normal mode), VCC from the XIAO 5 V pin"
+R_CAN_TXD_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,MEASURE,1,Basic,As logic R_SUP_CANFD_TXD_PU: recessive while the XIAO boots
+C_CAN_VCC,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MEASURE,1,Basic,TCAN1042 VCC bypass
+C_CAN_VIO,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MEASURE,1,Basic,TCAN1042 VIO bypass
+R_CAN_TERM,120ohm 1%,0603WAF1200T5E,C22787,Resistor_SMD:R_0603_1608Metric,MEASURE,1,Basic,Bus terminator at this end; the motors or the RobStride adapter end the other
+J_CAN,CAN pads for a GH1.25 pigtail,,,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,MEASURE,0,none,"Plated holes CAN_H, GND, CAN_L for a soldered pigtail to an RS03/RS04 GH1.25 2-pin CAN plug; no header fitted"
+R_NTC1_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,MEASURE,1,Basic,10k NTC bead (B 3950) to ground: half scale at 25 C
+C_NTC1,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MEASURE,1,Basic,ADC filter
+J_NTC1,NTC pads,,,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,MEASURE,0,none,Plated holes for a 10k NTC bead on a twisted pair
+R_NTC2_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,MEASURE,1,Basic,10k NTC bead (B 3950) to ground: half scale at 25 C
+C_NTC2,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MEASURE,1,Basic,ADC filter
+J_NTC2,NTC pads,,,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,MEASURE,0,none,Plated holes for a 10k NTC bead on a twisted pair
+TP_TRIG,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,MEASURE,0,none,Scope trigger from D10
+TP_3V3,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,MEASURE,0,none,
+TP_GND_1,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,MEASURE,0,none,Probe ground beside the signal pads
+TP_GND_2,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,MEASURE,0,none,Probe ground beside the signal pads
+TP_GND_3,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,MEASURE,0,none,Probe ground beside the signal pads
+TP_GND_4,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,MEASURE,0,none,Probe ground beside the signal pads
+H_1,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MEASURE,0,none,Bench feet
+H_2,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MEASURE,0,none,Bench feet
+H_3,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MEASURE,0,none,Bench feet
+H_4,M3 hole,,,MountingHole:MountingHole_3.2mm_M3,MEASURE,0,none,Bench feet
+T_VIN_HS,M3 ring-lug terminal,,,MountingHole:MountingHole_3.2mm_M3_Pad_Via,HOTSWAP,0,none,Bench supply + through an inline fuse (owner)
+T_GND_HS,M3 ring-lug terminal,,,MountingHole:MountingHole_3.2mm_M3_Pad_Via,HOTSWAP,0,none,Bench supply -
+T_VOUT_HS,M3 ring-lug terminal,,,MountingHole:MountingHole_3.2mm_M3_Pad_Via,HOTSWAP,0,none,Hot-swap output to the test load resistor
+C_HS_IN,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,HOTSWAP,1,Basic,Input bypass at the terminal
+R_SHUNT_H,0.1ohm 1% 0.25W,1206W4F100LT5E,C25334,board:SHUNT_1206_KELVIN,HOTSWAP,1,Basic,"Replaces the core 0.2 mohm R_SHUNT: x500, so every TPS48111 sense voltage is the core one at 1/500 of the current. Kelvin pads as the core"
+U_HOTSWAP,TPS48111-Q1,TPS48111LQDGXRQ1,C17558994,board:VSSOP-19_DGX0019A,HOTSWAP,1,Extended,"Core U_HOTSWAP pin for pin; INP from the XIAO, EN/UVLO from an input divider"
+R_HS_VS,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Core P58 slew filter
+C_HS_VIN,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,HOTSWAP,1,Basic,Core P58 slew filter
+R_HS_KP,4.7ohm 1%,0603WAF470KT5E,C23164,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Core P58 Kelvin filter
+C_HS_KP,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,HOTSWAP,1,Basic,Core P58 Kelvin filter
+R_HS_KN,4.7ohm 1%,0603WAF470KT5E,C23164,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Core P58 Kelvin filter
+C_HS_KN,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,HOTSWAP,1,Basic,Core P58 Kelvin filter
+R_HS_SET,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Core value
+R_HS_ISCP,2.2kohm 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,"Core value: short trip 181-250 A core, 0.362-0.500 A here"
+R_HS_IWRN,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,"Core value: overload 113-145 A core, 0.226-0.290 A here"
+C_HS_TMR,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,"Core timer bank (D42, P36)"
+C_HS_TMR_2,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,"Core timer bank (D42, P36)"
+C_HS_TMR_3,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,"Core timer bank (D42, P36)"
+C_HS_TMR_4,47uF 10V X7R,CL32B476KPJNNWE,C2932479,Capacitor_SMD:C_1210_3225Metric,HOTSWAP,1,Extended,"Core timer bank (D42, P36)"
+R_HS_TMR,39kohm 1%,0603WAF3902T5E,C23153,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Core timer reset resistor (D42)
+C_HS_BST,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,HOTSWAP,1,Basic,Core value
+C_HS_BST2,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,HOTSWAP,1,Basic,Core value; three gates
+R_HS_G1,120ohm 1%,0603WAF1200T5E,C22787,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Core P56 gate resistor
+Q_HS_1,HYG015N10NS1TA 100V 1.5mohm,HYG015N10NS1TA,C2979263,board:Infineon_PG-HSOF-8-1,HOTSWAP,1,Extended,"Core main switch, three in parallel (P51)"
+R_HS_G2,120ohm 1%,0603WAF1200T5E,C22787,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Core P56 gate resistor
+Q_HS_2,HYG015N10NS1TA 100V 1.5mohm,HYG015N10NS1TA,C2979263,board:Infineon_PG-HSOF-8-1,HOTSWAP,1,Extended,"Core main switch, three in parallel (P51)"
+R_HS_G3,120ohm 1%,0603WAF1200T5E,C22787,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Core P56 gate resistor
+Q_HS_3,HYG015N10NS1TA 100V 1.5mohm,HYG015N10NS1TA,C2979263,board:Infineon_PG-HSOF-8-1,HOTSWAP,1,Extended,"Core main switch, three in parallel (P51)"
+R_HS_EN_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,EN/UVLO divider: on at 1.16-1.20 V x 11 = 12.8-13.2 V
+R_HS_EN_B,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,EN/UVLO divider bottom
+R_HS_INP,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Series resistor to INP (SLUSEE5E table 9-1: 1-10k)
+R_HS_INP_PD,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,INP low (off) while the XIAO is absent or booting
+R_HS_FLT_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,FLT_I pull-up to the XIAO rail
+R_HS_BLEED,10kohm 1% 0.25W,1206W4F1002T5E,C17902,Resistor_SMD:R_1206_3216Metric,HOTSWAP,1,Basic,Output bleed; 0.36 W at 60 V
+C_HS_OUT,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,HOTSWAP,1,Basic,Output bypass
+R_INA_H_P,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,"INA237 input filter, as the core (R_INA_FILT_P)"
+R_INA_H_N,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,"INA237 input filter, as the core (R_INA_FILT_N)"
+C_INA_H_DIFF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,HOTSWAP,1,Basic,"INA237 input filter, as the core (C_INA_DIFF)"
+C_INA_H_VS,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MEASURE,1,Basic,INA237 supply bypass
+U_INA_H,"INA237 current and voltage, address 0x40",INA237AIDGSR,C2864837,Package_SO:VSSOP-10_3x3mm_P0.5mm,MEASURE,1,Extended,"Reads the hot-swap sense voltage on the raw Kelvin lines, as the core; VBUS on the input"
+TP_HS_GATE_COMMON,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_HS_GATE_Q1,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_HS_TMR,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_HS_BST,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_VOUT_HS,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_HS_DRAIN_NODE,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_HS_CSP,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_HS_FLT,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+TP_HS_INP,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+T_HS_LOAD,M3 ring-lug terminal,,,MountingHole:MountingHole_3.2mm_M3_Pad_Via,HOTSWAP,0,none,"Load resistor from T_VOUT_HS to here, switched to ground by Q_HSL"
+Q_HSL,HYG015N10NS1TA 100V 1.5mohm,HYG015N10NS1TA,C2979263,board:Infineon_PG-HSOF-8-1,HOTSWAP,1,Extended,"Hot-swap test load switch; the board type, carries under 1 A"
+U_HSL_DRV,UCC27517 gate driver,UCC27517DBVR,C99395,Package_TO_SOT_SMD:SOT-23-5,HOTSWAP,1,Extended,"Load-step driver, non-inverting; fast edge for the short-trip delay"
+C_HSL_DEC,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,HOTSWAP,1,Basic,Driver bypass
+R_HSL_G,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Fast step: about 0.1 us
+R_HSL_GPD,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Gate off without VCHOP
+R_HSL_S,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Series from D2
+R_HSL_PD,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,HOTSWAP,1,Basic,Load off while the XIAO is absent or booting
+TP_HSL_GATE,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,HOTSWAP,0,none,
+T_VSUP,M3 ring-lug terminal,,,MountingHole:MountingHole_3.2mm_M3_Pad_Via,ACTBUS,0,none,Actuator supply + (bench supply or M18 pair) through an inline fuse (owner)
+T_GND_SUP,M3 ring-lug terminal,,,MountingHole:MountingHole_3.2mm_M3_Pad_Via,ACTBUS,0,none,Actuator supply -
+T_DUMP_P,M3 ring-lug terminal,,,MountingHole:MountingHole_3.2mm_M3_Pad_Via,ACTBUS,0,none,"Actuator bus: dump resistor + (10 ohm 100 W, off board) and, for R2, the bench supply feeding the bus past D_IN; two ring lugs on one M3 screw"
+T_DUMP_N,M3 ring-lug terminal,,,MountingHole:MountingHole_3.2mm_M3_Pad_Via,ACTBUS,0,none,Dump resistor - (chopper drain)
+D_IN,MBRB30150CT 150V 30A,MBRB30150CT,C3874016,board:TO-263-3_TabPin2,ACTBUS,1,Extended,"Supply diode: power in, regeneration stays on the bus (the core ideal diode, as a diode)"
+C_ACT_BULK,220uF 100V polymer,PA100V220M12X17,C54915544,Capacitor_THT:CP_Radial_D12.5mm_P5.00mm,ACTBUS,0,Extended,Hand-fit (HAND-FIT.md); the core C_PROT_BULK part
+C_ACT_HF1,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,ACTBUS,1,Basic,Bus bypass at the ports
+C_ACT_HF2,100nF 100V X7R,CL21B104KCFNNNE,C28233,Capacitor_SMD:C_0805_2012Metric,ACTBUS,1,Basic,Chopper commutation bypass beside Q_CHOP and D_BRAKE_FW
+R_SH_A,0.2mohm 12W,ASR-M-5-0.2F,C6075495,board:SHUNT_ASR5_KELVIN,ACTBUS,1,Extended,"Core shunt and land; INA reads + into the motor, - in regeneration"
+R_INA_A_P,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,ACTBUS,1,Basic,"INA237 input filter, as the core (R_INA_FILT_P)"
+R_INA_A_N,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,ACTBUS,1,Basic,"INA237 input filter, as the core (R_INA_FILT_N)"
+C_INA_A_DIFF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,ACTBUS,1,Basic,"INA237 input filter, as the core (C_INA_DIFF)"
+C_INA_A_VS,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MEASURE,1,Basic,INA237 supply bypass
+J_PORT_A,XT30PW(2+2)-M right angle,XT30PW(2+2)-M.G.B,C19268030,board:XT30PW-2P2-M,ACTBUS,0,Extended,"Hand-fit (HAND-FIT.md). Stock RS02/RS06 4-wire lead: 1 +, 2 -, 3 CAN_L, 4 CAN_H; first board checks which signal hole is CAN_H"
+R_SH_B,0.2mohm 12W,ASR-M-5-0.2F,C6075495,board:SHUNT_ASR5_KELVIN,ACTBUS,1,Extended,"Core shunt and land; INA reads + into the motor, - in regeneration"
+R_INA_B_P,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,ACTBUS,1,Basic,"INA237 input filter, as the core (R_INA_FILT_P)"
+R_INA_B_N,10ohm 1%,0603WAF100JT5E,C22859,Resistor_SMD:R_0603_1608Metric,ACTBUS,1,Basic,"INA237 input filter, as the core (R_INA_FILT_N)"
+C_INA_B_DIFF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,ACTBUS,1,Basic,"INA237 input filter, as the core (C_INA_DIFF)"
+C_INA_B_VS,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,MEASURE,1,Basic,INA237 supply bypass
+J_PORT_B,XT30PW(2+2)-M right angle,XT30PW(2+2)-M.G.B,C19268030,board:XT30PW-2P2-M,ACTBUS,0,Extended,"Hand-fit (HAND-FIT.md). Stock RS02/RS06 4-wire lead: 1 +, 2 -, 3 CAN_L, 4 CAN_H; first board checks which signal hole is CAN_H"
+U_INA_A,"INA237 current and voltage, address 0x41",INA237AIDGSR,C2864837,Package_SO:VSSOP-10_3x3mm_P0.5mm,MEASURE,1,Extended,Actuator port A power
+U_INA_B,"INA237 current and voltage, address 0x44",INA237AIDGSR,C2864837,Package_SO:VSSOP-10_3x3mm_P0.5mm,MEASURE,1,Extended,Actuator port B power
+R_CB_T1,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core fixed-level divider; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
+R_CB_T2,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core fixed-level divider; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
+R_CB_B,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core fixed-level divider; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
+R_CB_TRIM,100ohm 1%,0603WAF1000T5E,C22775,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Core trim (P54)
+C_CB,330pF 50V C0G 5%,CL10C331JB8NNNC,C1664,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core sense filter
+C_CB_2,330pF 50V C0G 5%,CL10C331JB8NNNC,C1664,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core sense filter
+R_OV,330kohm 1%,0603WAF3303T5E,C23137,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"With JP_OV bridged: across the lower leg, fixed level about 61.1 V (R2 optional test)"
+JP_OV,"solder jumper, open",,,Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm,CHOPPER,0,none,"Ships OPEN. Bridging it raises the clamp to about 61.1 V: optional R2 test at the owner risk, one actuator the owner is willing to lose"
+R_CR_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core ratio divider; the supply side of D_IN is the core battery side; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
+R_CR_T2,6.8kohm 1%,0603WAF6801T5E,C23212,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Core value: tracking level about 2 % over the supply
+R_CR_B,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core ratio divider; 1 % here, 0.1 % on the core: the trip is predicted from the divider ratio measured on the board"
+C_CR,470pF 50V X7R,0603B471K500NT,C1620,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core value
+R_CHOP_HYS,2Mohm 1%,0603WAF2004T5E,C22976,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Hysteresis leg: three Basic 2 Mohm (6.0 Mohm) for the core 5.1 M + 1 M (6.1 Mohm); hysteresis +1.7 %
+R_CHOP_HYS_3,2Mohm 1%,0603WAF2004T5E,C22976,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Hysteresis leg
+R_CHOP_HYS_2,2Mohm 1%,0603WAF2004T5E,C22976,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Hysteresis leg
+R_CHOP_PULLUP,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Core value
+U_CHOP_COMP,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,CHOPPER,1,Extended,Core comparator pin for pin
+U_CHOP_REF,ADR02A 5.0V 0.1%,ADR02ARZ-REEL7,C34740,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,CHOPPER,1,Extended,Core reference; pinout ADI ADR02 Rev. R figure 2
+C_CHOP_REF,4.7uF 16V X5R,CL10A475KO8NNNC,C19666,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core value
+R_CHOP_REF_ESR,1ohm 1%,0603WAF100KT5E,C22936,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Core value
+C_CHOP_REFIN,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,CHOPPER,1,Basic,Core value
+D_OR_ACT,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,CHOPPER,1,Basic,VCHOP from whichever supply is present; 75 V reverse
+D_OR_HS,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,CHOPPER,1,Basic,VCHOP from whichever supply is present; 75 V reverse
+R_VZ,10kohm 1% 0.25W,1206W4F1002T5E,C17902,Resistor_SMD:R_1206_3216Metric,CHOPPER,1,Basic,Core zener feed
+R_VZ2,10kohm 1% 0.25W,1206W4F1002T5E,C17902,Resistor_SMD:R_1206_3216Metric,CHOPPER,1,Basic,Core zener feed
+D_VCHOP,15V 1W zener,1SMA4744A,C19077482,Diode_SMD:D_SMA,CHOPPER,1,Preferred,Core part
+Q_VCHOP,BCP56-16 80V NPN,BCP56-16,C41375109,Package_TO_SOT_SMD:SOT-223-3_TabPin2,CHOPPER,1,Preferred,Core part
+C_VCHOP,10uF 50V X5R,CL31A106KBHNNNE,C13585,Capacitor_SMD:C_1206_3216Metric,CHOPPER,1,Basic,Core value
+C_DRV_DEC1,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core value
+U_CHOP_DRV,UCC27517 gate driver,UCC27517DBVR,C99395,Package_TO_SOT_SMD:SOT-23-5,CHOPPER,1,Extended,Core driver pin for pin
+R_CHOP_G,20ohm 1% 0.25W,1206W4F200JT5E,C17955,Resistor_SMD:R_1206_3216Metric,CHOPPER,1,Basic,Core P55 gate resistor
+Q_CHOP,HYG015N10NS1TA 100V 1.5mohm,HYG015N10NS1TA,C2979263,board:Infineon_PG-HSOF-8-1,CHOPPER,1,Extended,Core brake switch
+D_BRAKE_FW,MBRB30150CT 150V 30A,MBRB30150CT,C3874016,board:TO-263-3_TabPin2,CHOPPER,1,Extended,Core freewheel diode
+R_BRAKE_SNUB,10ohm 1% 0.25W,1206W4F100JT5E,C17903,Resistor_SMD:R_1206_3216Metric,CHOPPER,1,Basic,Core snubber (P55)
+C_BRAKE_SNUB,1nF 2kV X7R,1206B102K202NT,C9196,Capacitor_SMD:C_1206_3216Metric,CHOPPER,1,Basic,Core snubber (P55)
+Q_CHOP_SENSE,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,CHOPPER,1,Basic,Level shift: on while the chopper drives (the core LED driver)
+R_CHOP_SENSE_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Logic high when the chopper is off
+R_CHOP_SENSE,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,D6 is the boot UART TX: limits the current if it drives against Q_CHOP_SENSE
+TP_CHOP_DRV_OUT,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
+TP_CHOPPER_GATE,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
+TP_BRAKE_DRAIN,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
+TP_VBUS_SNS,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
+TP_VRAW_SNS,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
+TP_REF_CHOP,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
+TP_CHOP_N,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
+TP_VCHOP,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
+TP_VBUS_ACT,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,

@@ -1,0 +1,5 @@
+subsystem,title,edge,neighbors,notes
+MEASURE,"XIAO ESP32, three INA237 on one I2C bus, CAN transceiver, NTC inputs",S,HOTSWAP ACTBUS,USB of the XIAO at the south edge; INA237s sit beside their own shunts
+HOTSWAP,Copy of the core hot-swap (TPS48111 and three HYG015) with a 0.1 ohm shunt,NW,MEASURE,under 1 A; terminals on the north-west edge
+ACTBUS,"Actuator bus: supply diode, bulk, two XT30(2+2) ports with ASR shunts",E,CHOPPER MEASURE,ports on the east edge; up to 20 A
+CHOPPER,Copy of the core brake-chopper comparator and switch; dump resistor off board,NE,ACTBUS,dump terminals on the north edge
