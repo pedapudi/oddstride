@@ -2,6 +2,19 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Rev B layout (2026-12-09)
+
+- `layout/pdn/revb_place.py` places the rev B stage parts beside the parts they sense; `layout/pdn/revb_sense.py`
+  builds the board from rev A (`superseded/rev-a/`), keeping rev A's copper for unchanged nets, and the router
+  finishes it. `revb_sense.py` checks after saving that no track or via changed net through touching copper (a
+  rev A ground stub at `R_VW_T1` had joined the In2 VBAT_PROT link that way).
+- Finishing on the routed board: an F.Cu link joins the REF25 chain to `U_CMP_MID` and `U_CMP_B` (a via there would
+  cross VCW), two ground vias stitch isolated F.Cu ground pieces, and an F.Cu track gives `C_BK` pin 2 its ground
+  (its pour piece was boxed in by BK_OUT).
+- DRC 0 errors, 0 unconnected, 0 parity (23 warnings); `check.py` 0 failures with all five field solves rerun;
+  `fab.py pdn` writes order files. Rotation rows for the new parts come from the test board's JLC preview run,
+  the logic board's 47k 0.1 % row, or the same family's previewed row for two-terminal resistors (marked as such).
+
 ## Stability basis and pack-voltage monitoring (2026-12-09, P59, P60)
 
 - **Stability basis, all boards (owner, adopted 2026-12-09).** A resistor's limit is its tolerance, its temperature

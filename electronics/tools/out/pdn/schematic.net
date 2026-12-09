@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn.kicad_sch</source>
-    <date>2026-12-08T11:41:43-0800</date>
+    <date>2026-12-09T02:15:36-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -740,7 +740,7 @@
       <tstamps>9b74ef1b-e5ca-5918-baab-946a26abeca3</tstamps>
     </comp>
     <comp ref="R_HS_ISCP">
-      <value>2.2kohm 1%</value>
+      <value>2kohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -754,7 +754,7 @@
       <tstamps>04b04050-2e25-5471-9cae-99667a98f296</tstamps>
     </comp>
     <comp ref="R_HS_IWRN">
-      <value>47kohm 1%</value>
+      <value>47kohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -796,7 +796,7 @@
       <tstamps>767a19bd-8e28-5baf-bde1-1b56a127b39a</tstamps>
     </comp>
     <comp ref="R_HS_SET">
-      <value>100ohm 1%</value>
+      <value>100ohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -908,7 +908,7 @@
       <tstamps>dc7528fd-39e4-5fd0-bbf7-3b43b09a28a3</tstamps>
     </comp>
     <comp ref="C_MID">
-      <value>1uF 50V X5R</value>
+      <value>2.2uF 16V X5R</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
@@ -935,6 +935,34 @@
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>7d5455a6-98c2-55f7-a074-67b6807a7654</tstamps>
     </comp>
+    <comp ref="C_PR">
+      <value>10nF 50V X7R</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_PR" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>227eaa47-b3ca-5bca-a755-806187c888d9</tstamps>
+    </comp>
+    <comp ref="C_TOP">
+      <value>10uF 25V X5R</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_TOP" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>7a929560-ddd3-5bb6-985b-fb6908f62955</tstamps>
+    </comp>
     <comp ref="C_UV_FILT">
       <value>4.7uF 25V X5R</value>
       <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
@@ -948,48 +976,6 @@
       <property name="Sheetfile" value="sheet_3.kicad_sch"/>
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>c249d389-989f-5bef-a0b6-27f977dffaab</tstamps>
-    </comp>
-    <comp ref="C_VB">
-      <value>100nF 50V X7R</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_C_VB" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>04155a55-1d44-5d4d-8523-b74d6eee5125</tstamps>
-    </comp>
-    <comp ref="C_VP">
-      <value>100nF 50V X7R</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_C_VP" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>c9e7470c-538a-5930-a292-78ba5c1f7166</tstamps>
-    </comp>
-    <comp ref="C_VW">
-      <value>1uF 50V X5R</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_C_VW" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>a356c1c1-19e4-5c4a-b17f-3047c93bdd73</tstamps>
     </comp>
     <comp ref="C_WIN">
       <value>10uF 50V X5R</value>
@@ -1061,6 +1047,48 @@
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>2aefe00f-d420-50d9-a968-b10fe24b8772</tstamps>
     </comp>
+    <comp ref="D_TOP">
+      <value>1N4148W</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_D_TOP" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>03328cd6-294d-51fb-aa23-7ef11cd04fc6</tstamps>
+    </comp>
+    <comp ref="D_TOPB">
+      <value>1N4148W</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_D_TOPB" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>78f5c887-d141-587a-bad4-4a7ac8458fb8</tstamps>
+    </comp>
+    <comp ref="D_TOPC">
+      <value>1N4148W</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_D_TOPC" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>47ea9fd5-5b93-5b0d-8d5f-6e5fc10b5a90</tstamps>
+    </comp>
     <comp ref="J_ESTOP">
       <value>JST GH 3 right angle: E-stop loop</value>
       <footprint>Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal</footprint>
@@ -1116,6 +1144,48 @@
       <property name="Sheetfile" value="sheet_3.kicad_sch"/>
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>b64badb3-f7f3-54ca-9f17-5025dccd2b72</tstamps>
+    </comp>
+    <comp ref="Q_PR">
+      <value>MMBT5401 150V PNP</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_Q_PR" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>052024d5-e8e1-5b8a-b180-0685f739c33b</tstamps>
+    </comp>
+    <comp ref="Q_TOP">
+      <value>MMBT5401 150V PNP</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_Q_TOP" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>42fde474-cae6-5f46-9f60-b409743f21e4</tstamps>
+    </comp>
+    <comp ref="Q_TOPN">
+      <value>MMBT5551 160V NPN</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_Q_TOPN" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>c1ca1766-d1be-5832-9488-3d1b149eb00a</tstamps>
     </comp>
     <comp ref="Q_UV_14S">
       <value>2N7002 60V</value>
@@ -1173,6 +1243,20 @@
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>e481d17a-a92e-5951-9d4b-18fbb5b031e4</tstamps>
     </comp>
+    <comp ref="Q_WIN_END">
+      <value>2N7002 60V</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_Q_WIN_END" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>fb7ee950-4957-5628-b865-c4afa0d1add8</tstamps>
+    </comp>
     <comp ref="R_ARM_PD">
       <value>1Mohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
@@ -1188,7 +1272,7 @@
       <tstamps>a98af779-b024-5514-813c-b99b14660944</tstamps>
     </comp>
     <comp ref="R_CW_DIS">
-      <value>150kohm 1%</value>
+      <value>300kohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1286,7 +1370,7 @@
       <tstamps>34b26c57-dda4-5e43-a953-369b63b72f1c</tstamps>
     </comp>
     <comp ref="R_LOOP_1">
-      <value>9.1kohm 1%</value>
+      <value>10kohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1300,7 +1384,7 @@
       <tstamps>2327538e-6fc4-5403-bdfe-d15661bd7288</tstamps>
     </comp>
     <comp ref="R_LOOP_2">
-      <value>9.1kohm 1%</value>
+      <value>10kohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1314,7 +1398,7 @@
       <tstamps>703d7120-a201-5d7a-a9c3-ec96a5a28082</tstamps>
     </comp>
     <comp ref="R_LOOP_WET">
-      <value>10kohm 1%</value>
+      <value>10kohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1356,7 +1440,7 @@
       <tstamps>21c9ecd6-220b-5926-8c3b-33825bc13522</tstamps>
     </comp>
     <comp ref="R_MID_B">
-      <value>10kohm 0.1%</value>
+      <value>24kohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1384,7 +1468,7 @@
       <tstamps>edb9f8e5-3901-59ea-aa57-9705ac9d8ae2</tstamps>
     </comp>
     <comp ref="R_OV_10S">
-      <value>1.5kohm 1%</value>
+      <value>1.8kohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1412,7 +1496,7 @@
       <tstamps>44efb4ed-db81-5884-9530-91a05695bc80</tstamps>
     </comp>
     <comp ref="R_OV_T2">
-      <value>10kohm 1%</value>
+      <value>15kohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1438,6 +1522,62 @@
       <property name="Sheetfile" value="sheet_3.kicad_sch"/>
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>b882fc11-ce7c-5b56-a44a-e56c3446d829</tstamps>
+    </comp>
+    <comp ref="R_PR_B">
+      <value>100kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_PR_B" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>80f56731-234f-5638-bb43-0ee6652fed8f</tstamps>
+    </comp>
+    <comp ref="R_PR_C">
+      <value>220kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_PR_C" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>03e869ec-8fc8-5576-9100-b2912b64f53d</tstamps>
+    </comp>
+    <comp ref="R_PR_E">
+      <value>82kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_PR_E" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>db0ff007-aa17-56a3-8046-6d2e2d1c6f9e</tstamps>
+    </comp>
+    <comp ref="R_PR_L">
+      <value>100kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_PR_L" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>c1202a06-4535-5c4e-b8d9-483514930cfa</tstamps>
     </comp>
     <comp ref="R_REF">
       <value>2.2kohm 1%</value>
@@ -1467,8 +1607,64 @@
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>77a3ae77-ea63-55e9-894b-af0ca123a52a</tstamps>
     </comp>
+    <comp ref="R_TOP_BIAS">
+      <value>150kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_TOP_BIAS" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>44571454-6eff-5334-9bb2-eb3dfec43992</tstamps>
+    </comp>
+    <comp ref="R_TOP_E">
+      <value>24kohm 0.1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_TOP_E" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>af5dab65-a6ea-58f4-b2e9-d2ffa1664855</tstamps>
+    </comp>
+    <comp ref="R_TOP_E2">
+      <value>1kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_TOP_E2" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>cd3546a3-c173-5a69-8adc-1c1e9059cb39</tstamps>
+    </comp>
+    <comp ref="R_TOP_L">
+      <value>4.7kohm 0.1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_TOP_L" description=""/>
+      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
+      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
+      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
+      <tstamps>22ac3397-4b28-52a3-916b-79779943dd51</tstamps>
+    </comp>
     <comp ref="R_UV_14S">
-      <value>24kohm 1%</value>
+      <value>24kohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1482,7 +1678,7 @@
       <tstamps>921f3462-d955-574e-8854-97d71899ed5e</tstamps>
     </comp>
     <comp ref="R_UV_14SB">
-      <value>47kohm 1%</value>
+      <value>22kohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1496,7 +1692,7 @@
       <tstamps>cb0215fd-ad1e-5b78-8c21-ef6d99d27f05</tstamps>
     </comp>
     <comp ref="R_UV_BOT">
-      <value>10kohm 1%</value>
+      <value>10kohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1510,7 +1706,7 @@
       <tstamps>fc187ece-5b32-51e5-a6c2-9e16bca77232</tstamps>
     </comp>
     <comp ref="R_UV_SER">
-      <value>24kohm 1%</value>
+      <value>18kohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -1537,145 +1733,19 @@
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
       <tstamps>6a170828-495b-5f1d-8023-8998c37afbd7</tstamps>
     </comp>
-    <comp ref="R_VB_B">
-      <value>4.7kohm 0.1%</value>
+    <comp ref="R_WIN_END">
+      <value>1kohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="" part="Part_R_VB_B" description=""/>
+      <libsource lib="" part="Part_R_WIN_END" description=""/>
       <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
       <property name="Sheetfile" value="sheet_3.kicad_sch"/>
       <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>355efdd9-14cf-51dd-aed8-089f8d9f9fbd</tstamps>
-    </comp>
-    <comp ref="R_VB_T">
-      <value>100kohm 0.1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_VB_T" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>99914e87-999e-5660-aa28-f805280aebd8</tstamps>
-    </comp>
-    <comp ref="R_VP_B">
-      <value>4.7kohm 0.1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_VP_B" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>4e78b87a-ad29-5cea-bfe9-f06e90bb34a4</tstamps>
-    </comp>
-    <comp ref="R_VP_T1">
-      <value>100kohm 0.1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_VP_T1" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>d58070d3-5c7d-5952-80ec-516e3c9d9df8</tstamps>
-    </comp>
-    <comp ref="R_VP_T2">
-      <value>6.8kohm 1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_VP_T2" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>c1d1127b-4ef4-5a44-9a3d-5d57c65fe23c</tstamps>
-    </comp>
-    <comp ref="R_VW_B">
-      <value>10kohm 0.1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_VW_B" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>ddcf5a6c-98a6-501d-a887-9e24c3897328</tstamps>
-    </comp>
-    <comp ref="R_VW_M">
-      <value>1.5kohm 1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_VW_M" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>52d80183-f6cc-583a-a8dd-d368a6203795</tstamps>
-    </comp>
-    <comp ref="R_VW_T1">
-      <value>100kohm 0.1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_VW_T1" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>7e64cff7-cc01-5bfa-8701-9d5ca1369414</tstamps>
-    </comp>
-    <comp ref="R_VW_T2">
-      <value>100kohm 0.1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_VW_T2" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>003d9361-87fc-5589-8b17-e7e9c9fb8313</tstamps>
-    </comp>
-    <comp ref="R_VW_T3">
-      <value>24kohm 1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_VW_T3" description=""/>
-      <property name="Sheetname" value="Arm loop, precharge sequencer, undervoltage, midpoint check"/>
-      <property name="Sheetfile" value="sheet_3.kicad_sch"/>
-      <sheetpath names="/Arm loop, precharge sequencer, undervoltage, midpoint check/" tstamps="/ad253e41-26d7-5595-86aa-0d6946508703/"/>
-      <tstamps>f9a01e86-c1d0-5369-8b63-64e2a3d890f7</tstamps>
+      <tstamps>80f2b121-7f7b-5b31-ad0d-f91187dd9470</tstamps>
     </comp>
     <comp ref="R_WIN_PU">
       <value>22kohm 1%</value>
@@ -1803,6 +1873,20 @@
       <property name="Sheetfile" value="sheet_4.kicad_sch"/>
       <sheetpath names="/Precharge switch and resistors/" tstamps="/12608811-2f30-545d-9257-4a493c119d6f/"/>
       <tstamps>262e5fab-edb3-5dc0-a64e-de852bb9f750</tstamps>
+    </comp>
+    <comp ref="C_PCH_TIMER_2">
+      <value>22uF 25V X5R</value>
+      <footprint>Capacitor_SMD:C_1206_3216Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_1206_3216Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_PCH_TIMER_2" description=""/>
+      <property name="Sheetname" value="Precharge switch and resistors"/>
+      <property name="Sheetfile" value="sheet_4.kicad_sch"/>
+      <sheetpath names="/Precharge switch and resistors/" tstamps="/12608811-2f30-545d-9257-4a493c119d6f/"/>
+      <tstamps>d2d919ce-c71c-56b4-87ca-09d060b59cd7</tstamps>
     </comp>
     <comp ref="D_PCH_OUT">
       <value>BAT46W 100V Schottky</value>
@@ -2091,6 +2175,48 @@
       <sheetpath names="/Link to the breakout board: three power pads (D62); no CAN (D74)/" tstamps="/1e5f6e5b-8bb5-5e56-ab13-4ae2df7ce91f/"/>
       <tstamps>25d99585-0bc8-5e62-aa71-dee617e87e31</tstamps>
     </comp>
+    <comp ref="C_BK">
+      <value>1nF 50V X7R</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_BK" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>fb7c5094-8b2f-5c6d-a6fe-a663a0778e7d</tstamps>
+    </comp>
+    <comp ref="C_BK_FB">
+      <value>100nF 100V X7R</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_BK_FB" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>13ed7422-b356-537f-aeb9-7ea4b1dd5691</tstamps>
+    </comp>
+    <comp ref="C_BK_FR">
+      <value>100nF 100V X7R</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_BK_FR" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>775529e7-cd79-57c6-aca9-37f89bc513eb</tstamps>
+    </comp>
     <comp ref="C_BRAKE_BULK_1">
       <value>22uF 100V polymer 30mohm, user fitted</value>
       <footprint>Capacitor_THT:CP_Radial_D6.3mm_P2.50mm</footprint>
@@ -2312,7 +2438,7 @@
       <tstamps>ad67b2e7-94eb-53b6-8bc5-fd16341f5fc1</tstamps>
     </comp>
     <comp ref="C_CHOP_REF">
-      <value>4.7uF 16V X5R</value>
+      <value>100nF 50V X7R</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
@@ -2324,34 +2450,6 @@
       <property name="Sheetfile" value="sheet_7.kicad_sch"/>
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
       <tstamps>352542f7-f4ac-5104-afcf-7c73aa7eff94</tstamps>
-    </comp>
-    <comp ref="C_CHOP_REFIN">
-      <value>10uF 25V X5R</value>
-      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
-      <fields>
-        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_C_CHOP_REFIN" description=""/>
-      <property name="Sheetname" value="Braking chopper"/>
-      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
-      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
-      <tstamps>16c3d983-74a2-552f-9b37-7522e63ff5f1</tstamps>
-    </comp>
-    <comp ref="C_CR">
-      <value>470pF 50V X7R</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_C_CR" description=""/>
-      <property name="Sheetname" value="Braking chopper"/>
-      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
-      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
-      <tstamps>3a9c9616-b856-554c-b857-34534ef27865</tstamps>
     </comp>
     <comp ref="C_DRV_DEC1">
       <value>100nF 50V X7R</value>
@@ -2380,6 +2478,34 @@
       <property name="Sheetfile" value="sheet_7.kicad_sch"/>
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
       <tstamps>98d8cb1b-848c-58f4-9e28-334e6dcba581</tstamps>
+    </comp>
+    <comp ref="D_BK_BUS">
+      <value>1N4148W</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_D_BK_BUS" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>b5b34c66-b7eb-513f-ad12-10af4acaf186</tstamps>
+    </comp>
+    <comp ref="D_BK_RAW">
+      <value>1N4148W</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_D_BK_RAW" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>51ad4089-fed3-5c8d-91a3-8bf2a1cc8b3c</tstamps>
     </comp>
     <comp ref="D_BRAKE_FREEWHEEL">
       <value>MBRB30150CT 150V 30A</value>
@@ -2481,6 +2607,48 @@
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
       <tstamps>6c47d755-6628-5ad4-944d-b7f939d3896d</tstamps>
     </comp>
+    <comp ref="Q_BK">
+      <value>DMMT5401 150V matched PNP pair</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23-6</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-6</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_Q_BK" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>0b997553-cdc1-50de-a650-cbd505e0fe4e</tstamps>
+    </comp>
+    <comp ref="Q_BKC">
+      <value>DMMT5401 150V matched PNP pair</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23-6</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-6</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_Q_BKC" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>fb3779a1-8d4d-5b7c-848a-476ae2db8692</tstamps>
+    </comp>
+    <comp ref="Q_BK_SINK">
+      <value>MMBT5551 160V NPN</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_Q_BK_SINK" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>a1e87606-4dd5-58e6-8feb-6bae46f7062d</tstamps>
+    </comp>
     <comp ref="Q_CHOP">
       <value>HYG015N10NS1TA 100V 1.5mohm</value>
       <footprint>board:Infineon_PG-HSOF-8-1</footprint>
@@ -2522,6 +2690,132 @@
       <property name="Sheetfile" value="sheet_7.kicad_sch"/>
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
       <tstamps>907a8a34-84a2-55cf-8864-b57ef0752ff1</tstamps>
+    </comp>
+    <comp ref="R_BK_C">
+      <value>10kohm 1% 1206</value>
+      <footprint>Resistor_SMD:R_1206_3216Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_1206_3216Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_BK_C" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>671c63ce-ef25-57ee-95f4-1aa88a8e4b5b</tstamps>
+    </comp>
+    <comp ref="R_BK_E">
+      <value>680ohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_BK_E" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>3a29ab58-8cf7-5553-9dae-4cfa218b8e43</tstamps>
+    </comp>
+    <comp ref="R_BK_FB">
+      <value>22ohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_BK_FB" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>6d14d7ca-7206-5ded-99c4-5cd8de8902bb</tstamps>
+    </comp>
+    <comp ref="R_BK_FR">
+      <value>22ohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_BK_FR" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>b7b49ab0-67b1-5145-aa62-18f78b62ffda</tstamps>
+    </comp>
+    <comp ref="R_BK_HYS">
+      <value>33kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_BK_HYS" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>01ac37d6-656a-5cb8-994e-61528d9a5b46</tstamps>
+    </comp>
+    <comp ref="R_BK_K1">
+      <value>100kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_BK_K1" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>4e6666b4-2644-5b47-ab2c-67223d781679</tstamps>
+    </comp>
+    <comp ref="R_BK_K2">
+      <value>100kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_BK_K2" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>fa74345e-5709-5508-abe6-f4b8648133c4</tstamps>
+    </comp>
+    <comp ref="R_BK_L">
+      <value>2.4kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_BK_L" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>5b88c8ca-4ef4-57a4-8dc0-bd04a622ed01</tstamps>
+    </comp>
+    <comp ref="R_BK_S">
+      <value>1.8kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_BK_S" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>ea5c00d8-5dae-5723-a3d3-137d56670d92</tstamps>
     </comp>
     <comp ref="R_BRAKE_DAMP">
       <value>0.15ohm 2W 1%</value>
@@ -2566,7 +2860,7 @@
       <tstamps>13f5e024-3fd9-5b5a-93b9-d00b55e87e18</tstamps>
     </comp>
     <comp ref="R_CB_B">
-      <value>10kohm 0.1%</value>
+      <value>4.7kohm 0.1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -2594,7 +2888,7 @@
       <tstamps>245d82f7-9e24-5b71-b771-85f0131e5ab4</tstamps>
     </comp>
     <comp ref="R_CB_T2">
-      <value>10kohm 0.1%</value>
+      <value>12kohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -2606,20 +2900,6 @@
       <property name="Sheetfile" value="sheet_7.kicad_sch"/>
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
       <tstamps>f700f4bc-f40a-5641-9ef4-95dee33a1fa2</tstamps>
-    </comp>
-    <comp ref="R_CB_TRIM">
-      <value>100ohm 1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_CB_TRIM" description=""/>
-      <property name="Sheetname" value="Braking chopper"/>
-      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
-      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
-      <tstamps>f126526a-2e87-5f7d-80b2-330b2e7a6f44</tstamps>
     </comp>
     <comp ref="R_CHOP_G">
       <value>20ohm 1% 0.25W</value>
@@ -2691,61 +2971,19 @@
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
       <tstamps>a6f17712-a638-50cf-95b5-465fb8b5ecfc</tstamps>
     </comp>
-    <comp ref="R_CHOP_REF_ESR">
-      <value>1ohm 1%</value>
+    <comp ref="R_CHOP_REF">
+      <value>10kohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="" part="Part_R_CHOP_REF_ESR" description=""/>
+      <libsource lib="" part="Part_R_CHOP_REF" description=""/>
       <property name="Sheetname" value="Braking chopper"/>
       <property name="Sheetfile" value="sheet_7.kicad_sch"/>
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
-      <tstamps>3e9cab46-87f4-595d-a0e6-515b054765dc</tstamps>
-    </comp>
-    <comp ref="R_CR_B">
-      <value>10kohm 0.1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_CR_B" description=""/>
-      <property name="Sheetname" value="Braking chopper"/>
-      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
-      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
-      <tstamps>9ec28846-a32f-527a-a9cf-38e9129100a5</tstamps>
-    </comp>
-    <comp ref="R_CR_T">
-      <value>100kohm 0.1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_CR_T" description=""/>
-      <property name="Sheetname" value="Braking chopper"/>
-      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
-      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
-      <tstamps>0b2b3d75-d454-51a6-9959-987464a0df2b</tstamps>
-    </comp>
-    <comp ref="R_CR_T2">
-      <value>6.8kohm 1%</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
-      <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="" part="Part_R_CR_T2" description=""/>
-      <property name="Sheetname" value="Braking chopper"/>
-      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
-      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
-      <tstamps>7f186827-f4c4-5173-b367-fcbecf37d0e0</tstamps>
+      <tstamps>4779eb31-6b70-5cdb-a046-ec27fda33b0d</tstamps>
     </comp>
     <comp ref="R_FUSE_BRAKE">
       <value>100kohm 1% 0.25W 200V</value>
@@ -2760,6 +2998,20 @@
       <property name="Sheetfile" value="sheet_7.kicad_sch"/>
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
       <tstamps>6b105e2b-0606-563c-89e5-6c8883505284</tstamps>
+    </comp>
+    <comp ref="R_RAW_BLEED">
+      <value>330kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_RAW_BLEED" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>d10f65d1-292f-5f5b-9efb-113c1a1618a9</tstamps>
     </comp>
     <comp ref="R_VZ">
       <value>10kohm 1%</value>
@@ -2818,10 +3070,10 @@
       <tstamps>92ecb0d4-0738-5963-88f9-c5c4d37a206d</tstamps>
     </comp>
     <comp ref="U_CHOP_REF">
-      <value>ADR02A 5.0V 0.1%</value>
-      <footprint>Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</footprint>
+      <value>LM4040A 2.5V 0.1%</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
       <fields>
-        <field name="Footprint">Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -4486,6 +4738,45 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_C_BK">
+      <fields>
+        <field name="Reference">C_BK</field>
+        <field name="Value">1nF 50V X7R</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_C_BK_FB">
+      <fields>
+        <field name="Reference">C_BK_FB</field>
+        <field name="Value">100nF 100V X7R</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_C_BK_FR">
+      <fields>
+        <field name="Reference">C_BK_FR</field>
+        <field name="Value">100nF 100V X7R</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_C_BRAKE_BULK_1">
       <fields>
         <field name="Reference">C_BRAKE_BULK_1</field>
@@ -4723,21 +5014,8 @@
     <libpart lib="" part="Part_C_CHOP_REF">
       <fields>
         <field name="Reference">C_CHOP_REF</field>
-        <field name="Value">4.7uF 16V X5R</field>
+        <field name="Value">100nF 50V X7R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_C_CHOP_REFIN">
-      <fields>
-        <field name="Reference">C_CHOP_REFIN</field>
-        <field name="Value">10uF 25V X5R</field>
-        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -4763,19 +5041,6 @@
       <fields>
         <field name="Reference">C_CMP_MID</field>
         <field name="Value">100nF 50V X7R</field>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_C_CR">
-      <fields>
-        <field name="Reference">C_CR</field>
-        <field name="Value">470pF 50V X7R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -4983,7 +5248,7 @@
     <libpart lib="" part="Part_C_MID">
       <fields>
         <field name="Reference">C_MID</field>
-        <field name="Value">1uF 50V X5R</field>
+        <field name="Value">2.2uF 16V X5R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -5045,11 +5310,37 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_C_PCH_TIMER_2">
+      <fields>
+        <field name="Reference">C_PCH_TIMER_2</field>
+        <field name="Value">22uF 25V X5R</field>
+        <field name="Footprint">Capacitor_SMD:C_1206_3216Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_C_PE_YCAP">
       <fields>
         <field name="Reference">C_PE_YCAP</field>
         <field name="Value">1nF 2kV X7R</field>
         <field name="Footprint">Capacitor_SMD:C_1206_3216Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_C_PR">
+      <fields>
+        <field name="Reference">C_PR</field>
+        <field name="Value">10nF 50V X7R</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -5188,10 +5479,10 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_C_UV_FILT">
+    <libpart lib="" part="Part_C_TOP">
       <fields>
-        <field name="Reference">C_UV_FILT</field>
-        <field name="Value">4.7uF 25V X5R</field>
+        <field name="Reference">C_TOP</field>
+        <field name="Value">10uF 25V X5R</field>
         <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -5201,11 +5492,11 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_C_VB">
+    <libpart lib="" part="Part_C_UV_FILT">
       <fields>
-        <field name="Reference">C_VB</field>
-        <field name="Value">100nF 50V X7R</field>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Reference">C_UV_FILT</field>
+        <field name="Value">4.7uF 25V X5R</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -5266,32 +5557,6 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_C_VP">
-      <fields>
-        <field name="Reference">C_VP</field>
-        <field name="Value">100nF 50V X7R</field>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_C_VW">
-      <fields>
-        <field name="Reference">C_VW</field>
-        <field name="Value">1uF 50V X5R</field>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
     <libpart lib="" part="Part_C_WIN">
       <fields>
         <field name="Reference">C_WIN</field>
@@ -5308,6 +5573,32 @@
     <libpart lib="" part="Part_D_AUX_OFF">
       <fields>
         <field name="Reference">D_AUX_OFF</field>
+        <field name="Value">1N4148W</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_D_BK_BUS">
+      <fields>
+        <field name="Reference">D_BK_BUS</field>
+        <field name="Value">1N4148W</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_D_BK_RAW">
+      <fields>
+        <field name="Reference">D_BK_RAW</field>
         <field name="Value">1N4148W</field>
         <field name="Footprint">Diode_SMD:D_SOD-123</field>
         <field name="Datasheet"/>
@@ -5465,6 +5756,45 @@
     <libpart lib="" part="Part_D_SET">
       <fields>
         <field name="Reference">D_SET</field>
+        <field name="Value">1N4148W</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_D_TOP">
+      <fields>
+        <field name="Reference">D_TOP</field>
+        <field name="Value">1N4148W</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_D_TOPB">
+      <fields>
+        <field name="Reference">D_TOPB</field>
+        <field name="Value">1N4148W</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_D_TOPC">
+      <fields>
+        <field name="Reference">D_TOPC</field>
         <field name="Value">1N4148W</field>
         <field name="Footprint">Diode_SMD:D_SOD-123</field>
         <field name="Datasheet"/>
@@ -5972,6 +6302,54 @@
         <pin num="3" name="D" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_Q_BK">
+      <fields>
+        <field name="Reference">Q_BK</field>
+        <field name="Value">DMMT5401 150V matched PNP pair</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-6</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="C1" type="passive"/>
+        <pin num="2" name="B1" type="passive"/>
+        <pin num="3" name="B2" type="passive"/>
+        <pin num="4" name="C2" type="passive"/>
+        <pin num="5" name="E2" type="passive"/>
+        <pin num="6" name="E1" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_Q_BKC">
+      <fields>
+        <field name="Reference">Q_BKC</field>
+        <field name="Value">DMMT5401 150V matched PNP pair</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-6</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="C1" type="passive"/>
+        <pin num="2" name="B1" type="passive"/>
+        <pin num="3" name="B2" type="passive"/>
+        <pin num="4" name="C2" type="passive"/>
+        <pin num="5" name="E2" type="passive"/>
+        <pin num="6" name="E1" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_Q_BK_SINK">
+      <fields>
+        <field name="Reference">Q_BK_SINK</field>
+        <field name="Value">MMBT5551 160V NPN</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="B" type="passive"/>
+        <pin num="2" name="E" type="passive"/>
+        <pin num="3" name="C" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_Q_CHOP">
       <fields>
         <field name="Reference">Q_CHOP</field>
@@ -6221,6 +6599,20 @@
         <pin num="3" name="D" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_Q_PR">
+      <fields>
+        <field name="Reference">Q_PR</field>
+        <field name="Value">MMBT5401 150V PNP</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="B" type="passive"/>
+        <pin num="2" name="E" type="passive"/>
+        <pin num="3" name="C" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_Q_SOFT_DISARM">
       <fields>
         <field name="Reference">Q_SOFT_DISARM</field>
@@ -6233,6 +6625,34 @@
         <pin num="1" name="G" type="passive"/>
         <pin num="2" name="S" type="passive"/>
         <pin num="3" name="D" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_Q_TOP">
+      <fields>
+        <field name="Reference">Q_TOP</field>
+        <field name="Value">MMBT5401 150V PNP</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="B" type="passive"/>
+        <pin num="2" name="E" type="passive"/>
+        <pin num="3" name="C" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_Q_TOPN">
+      <fields>
+        <field name="Reference">Q_TOPN</field>
+        <field name="Value">MMBT5551 160V NPN</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="B" type="passive"/>
+        <pin num="2" name="E" type="passive"/>
+        <pin num="3" name="C" type="passive"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_Q_UV_14S">
@@ -6305,6 +6725,20 @@
         <pin num="3" name="E" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_Q_WIN_END">
+      <fields>
+        <field name="Reference">Q_WIN_END</field>
+        <field name="Value">2N7002 60V</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="G" type="passive"/>
+        <pin num="2" name="S" type="passive"/>
+        <pin num="3" name="D" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_R_ARM_PD">
       <fields>
         <field name="Reference">R_ARM_PD</field>
@@ -6348,6 +6782,123 @@
       <fields>
         <field name="Reference">R_B5_T</field>
         <field name="Value">47kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_BK_C">
+      <fields>
+        <field name="Reference">R_BK_C</field>
+        <field name="Value">10kohm 1% 1206</field>
+        <field name="Footprint">Resistor_SMD:R_1206_3216Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_BK_E">
+      <fields>
+        <field name="Reference">R_BK_E</field>
+        <field name="Value">680ohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_BK_FB">
+      <fields>
+        <field name="Reference">R_BK_FB</field>
+        <field name="Value">22ohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_BK_FR">
+      <fields>
+        <field name="Reference">R_BK_FR</field>
+        <field name="Value">22ohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_BK_HYS">
+      <fields>
+        <field name="Reference">R_BK_HYS</field>
+        <field name="Value">33kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_BK_K1">
+      <fields>
+        <field name="Reference">R_BK_K1</field>
+        <field name="Value">100kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_BK_K2">
+      <fields>
+        <field name="Reference">R_BK_K2</field>
+        <field name="Value">100kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_BK_L">
+      <fields>
+        <field name="Reference">R_BK_L</field>
+        <field name="Value">2.4kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_BK_S">
+      <fields>
+        <field name="Reference">R_BK_S</field>
+        <field name="Value">1.8kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6477,7 +7028,7 @@
     <libpart lib="" part="Part_R_CB_B">
       <fields>
         <field name="Reference">R_CB_B</field>
-        <field name="Value">10kohm 0.1%</field>
+        <field name="Value">4.7kohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6503,20 +7054,7 @@
     <libpart lib="" part="Part_R_CB_T2">
       <fields>
         <field name="Reference">R_CB_T2</field>
-        <field name="Value">10kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_CB_TRIM">
-      <fields>
-        <field name="Reference">R_CB_TRIM</field>
-        <field name="Value">100ohm 1%</field>
+        <field name="Value">12kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6591,10 +7129,10 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_R_CHOP_REF_ESR">
+    <libpart lib="" part="Part_R_CHOP_REF">
       <fields>
-        <field name="Reference">R_CHOP_REF_ESR</field>
-        <field name="Value">1ohm 1%</field>
+        <field name="Reference">R_CHOP_REF</field>
+        <field name="Value">10kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6617,49 +7155,10 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="" part="Part_R_CR_B">
-      <fields>
-        <field name="Reference">R_CR_B</field>
-        <field name="Value">10kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_CR_T">
-      <fields>
-        <field name="Reference">R_CR_T</field>
-        <field name="Value">100kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_CR_T2">
-      <fields>
-        <field name="Reference">R_CR_T2</field>
-        <field name="Value">6.8kohm 1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
     <libpart lib="" part="Part_R_CW_DIS">
       <fields>
         <field name="Reference">R_CW_DIS</field>
-        <field name="Value">150kohm 1%</field>
+        <field name="Value">300kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6789,7 +7288,7 @@
     <libpart lib="" part="Part_R_HS_ISCP">
       <fields>
         <field name="Reference">R_HS_ISCP</field>
-        <field name="Value">2.2kohm 1%</field>
+        <field name="Value">2kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6802,7 +7301,7 @@
     <libpart lib="" part="Part_R_HS_IWRN">
       <fields>
         <field name="Reference">R_HS_IWRN</field>
-        <field name="Value">47kohm 1%</field>
+        <field name="Value">47kohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6841,7 +7340,7 @@
     <libpart lib="" part="Part_R_HS_SET">
       <fields>
         <field name="Reference">R_HS_SET</field>
-        <field name="Value">100ohm 1%</field>
+        <field name="Value">100ohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7140,7 +7639,7 @@
     <libpart lib="" part="Part_R_LOOP_1">
       <fields>
         <field name="Reference">R_LOOP_1</field>
-        <field name="Value">9.1kohm 1%</field>
+        <field name="Value">10kohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7153,7 +7652,7 @@
     <libpart lib="" part="Part_R_LOOP_2">
       <fields>
         <field name="Reference">R_LOOP_2</field>
-        <field name="Value">9.1kohm 1%</field>
+        <field name="Value">10kohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7166,7 +7665,7 @@
     <libpart lib="" part="Part_R_LOOP_WET">
       <fields>
         <field name="Reference">R_LOOP_WET</field>
-        <field name="Value">10kohm 1%</field>
+        <field name="Value">10kohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7205,7 +7704,7 @@
     <libpart lib="" part="Part_R_MID_B">
       <fields>
         <field name="Reference">R_MID_B</field>
-        <field name="Value">10kohm 0.1%</field>
+        <field name="Value">24kohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7348,7 +7847,7 @@
     <libpart lib="" part="Part_R_OV_10S">
       <fields>
         <field name="Reference">R_OV_10S</field>
-        <field name="Value">1.5kohm 1%</field>
+        <field name="Value">1.8kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7374,7 +7873,7 @@
     <libpart lib="" part="Part_R_OV_T2">
       <fields>
         <field name="Reference">R_OV_T2</field>
-        <field name="Value">10kohm 1%</field>
+        <field name="Value">15kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7527,6 +8026,71 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_R_PR_B">
+      <fields>
+        <field name="Reference">R_PR_B</field>
+        <field name="Value">100kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_PR_C">
+      <fields>
+        <field name="Reference">R_PR_C</field>
+        <field name="Value">220kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_PR_E">
+      <fields>
+        <field name="Reference">R_PR_E</field>
+        <field name="Value">82kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_PR_L">
+      <fields>
+        <field name="Reference">R_PR_L</field>
+        <field name="Value">100kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_RAW_BLEED">
+      <fields>
+        <field name="Reference">R_RAW_BLEED</field>
+        <field name="Value">330kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_R_REF">
       <fields>
         <field name="Reference">R_REF</field>
@@ -7620,10 +8184,62 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_R_TOP_BIAS">
+      <fields>
+        <field name="Reference">R_TOP_BIAS</field>
+        <field name="Value">150kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_TOP_E">
+      <fields>
+        <field name="Reference">R_TOP_E</field>
+        <field name="Value">24kohm 0.1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_TOP_E2">
+      <fields>
+        <field name="Reference">R_TOP_E2</field>
+        <field name="Value">1kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_TOP_L">
+      <fields>
+        <field name="Reference">R_TOP_L</field>
+        <field name="Value">4.7kohm 0.1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_R_UV_14S">
       <fields>
         <field name="Reference">R_UV_14S</field>
-        <field name="Value">24kohm 1%</field>
+        <field name="Value">24kohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7636,7 +8252,7 @@
     <libpart lib="" part="Part_R_UV_14SB">
       <fields>
         <field name="Reference">R_UV_14SB</field>
-        <field name="Value">47kohm 1%</field>
+        <field name="Value">22kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7649,7 +8265,7 @@
     <libpart lib="" part="Part_R_UV_BOT">
       <fields>
         <field name="Reference">R_UV_BOT</field>
-        <field name="Value">10kohm 1%</field>
+        <field name="Value">10kohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7662,7 +8278,7 @@
     <libpart lib="" part="Part_R_UV_SER">
       <fields>
         <field name="Reference">R_UV_SER</field>
-        <field name="Value">24kohm 1%</field>
+        <field name="Value">18kohm 0.1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7676,136 +8292,6 @@
       <fields>
         <field name="Reference">R_V5_KILL</field>
         <field name="Value">1Mohm 1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VB_B">
-      <fields>
-        <field name="Reference">R_VB_B</field>
-        <field name="Value">4.7kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VB_T">
-      <fields>
-        <field name="Reference">R_VB_T</field>
-        <field name="Value">100kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VP_B">
-      <fields>
-        <field name="Reference">R_VP_B</field>
-        <field name="Value">4.7kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VP_T1">
-      <fields>
-        <field name="Reference">R_VP_T1</field>
-        <field name="Value">100kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VP_T2">
-      <fields>
-        <field name="Reference">R_VP_T2</field>
-        <field name="Value">6.8kohm 1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VW_B">
-      <fields>
-        <field name="Reference">R_VW_B</field>
-        <field name="Value">10kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VW_M">
-      <fields>
-        <field name="Reference">R_VW_M</field>
-        <field name="Value">1.5kohm 1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VW_T1">
-      <fields>
-        <field name="Reference">R_VW_T1</field>
-        <field name="Value">100kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VW_T2">
-      <fields>
-        <field name="Reference">R_VW_T2</field>
-        <field name="Value">100kohm 0.1%</field>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <pins>
-        <pin num="1" name="1" type="passive"/>
-        <pin num="2" name="2" type="passive"/>
-      </pins>
-    </libpart>
-    <libpart lib="" part="Part_R_VW_T3">
-      <fields>
-        <field name="Reference">R_VW_T3</field>
-        <field name="Value">24kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -7833,6 +8319,19 @@
         <field name="Reference">R_VZ2</field>
         <field name="Value">10kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_1206_3216Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_WIN_END">
+      <fields>
+        <field name="Reference">R_WIN_END</field>
+        <field name="Value">1kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -8050,20 +8549,15 @@
     <libpart lib="" part="Part_U_CHOP_REF">
       <fields>
         <field name="Reference">U_CHOP_REF</field>
-        <field name="Value">ADR02A 5.0V 0.1%</field>
-        <field name="Footprint">Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</field>
+        <field name="Value">LM4040A 2.5V 0.1%</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
-        <pin num="1" name="DNC" type="no_connect"/>
-        <pin num="2" name="VIN" type="passive"/>
-        <pin num="3" name="TEMP" type="no_connect"/>
-        <pin num="4" name="GND" type="passive"/>
-        <pin num="5" name="TRIM" type="no_connect"/>
-        <pin num="6" name="VOUT" type="passive"/>
-        <pin num="7" name="NC" type="no_connect"/>
-        <pin num="8" name="DNC" type="no_connect"/>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+        <pin num="3" name="NC" type="no_connect"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_U_CMP_A">
@@ -8409,24 +8903,83 @@
       <node ref="R_ID_PU" pin="2" pinfunction="2" pintype="passive"/>
     </net>
     <net code="6" name="BAT_MID_IN" class="Default">
+      <node ref="D_TOPB" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="J_BAT_MID" pin="1" pinfunction="BAT_MID" pintype="passive"/>
+      <node ref="Q_TOPN" pin="1" pinfunction="B" pintype="passive"/>
       <node ref="R_MID_T" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="7" name="BRAKE_DRAIN" class="Default">
+    <net code="7" name="BK_B" class="Default">
+      <node ref="Q_BK" pin="1" pinfunction="C1" pintype="passive"/>
+      <node ref="Q_BK" pin="2" pinfunction="B1" pintype="passive"/>
+      <node ref="Q_BK" pin="3" pinfunction="B2" pintype="passive"/>
+      <node ref="Q_BKC" pin="6" pinfunction="E1" pintype="passive"/>
+      <node ref="R_BK_K1" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_BK_K2" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="8" name="BK_BUSF" class="Default">
+      <node ref="C_BK_FB" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D_BK_BUS" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="R_BK_FB" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="9" name="BK_C" class="Default">
+      <node ref="Q_BKC" pin="4" pinfunction="C2" pintype="passive"/>
+      <node ref="R_BK_C" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="10" name="BK_E1" class="Default">
+      <node ref="D_BK_RAW" pin="1" pinfunction="K" pintype="passive"/>
+      <node ref="Q_BK" pin="6" pinfunction="E1" pintype="passive"/>
+      <node ref="R_BK_K1" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="11" name="BK_E2" class="Default">
+      <node ref="Q_BK" pin="5" pinfunction="E2" pintype="passive"/>
+      <node ref="R_BK_E" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="12" name="BK_K" class="Default">
+      <node ref="Q_BK" pin="4" pinfunction="C2" pintype="passive"/>
+      <node ref="Q_BKC" pin="5" pinfunction="E2" pintype="passive"/>
+    </net>
+    <net code="13" name="BK_N2" class="Default">
+      <node ref="D_BK_BUS" pin="1" pinfunction="K" pintype="passive"/>
+      <node ref="R_BK_E" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_BK_K2" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="14" name="BK_OUT" class="Default">
+      <node ref="C_BK" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_BK_C" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_BK_HYS" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_BK_L" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U_CHOP_COMP" pin="2" pinfunction="IN1-" pintype="passive"/>
+    </net>
+    <net code="15" name="BK_RAWF" class="Default">
+      <node ref="C_BK_FR" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D_BK_RAW" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="R_BK_FR" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="16" name="BK_S" class="Default">
+      <node ref="Q_BK_SINK" pin="2" pinfunction="E" pintype="passive"/>
+      <node ref="R_BK_S" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="17" name="BK_X" class="Default">
+      <node ref="Q_BKC" pin="1" pinfunction="C1" pintype="passive"/>
+      <node ref="Q_BKC" pin="2" pinfunction="B1" pintype="passive"/>
+      <node ref="Q_BKC" pin="3" pinfunction="B2" pintype="passive"/>
+      <node ref="Q_BK_SINK" pin="3" pinfunction="C" pintype="passive"/>
+    </net>
+    <net code="18" name="BRAKE_DRAIN" class="Default">
       <node ref="D_BRAKE_FREEWHEEL" pin="1" pinfunction="A" pintype="passive"/>
       <node ref="D_BRAKE_FREEWHEEL" pin="3" pinfunction="A" pintype="passive"/>
       <node ref="J_BRAKE_DUMP" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="Q_CHOP" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_BRAKE_SNUB" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="8" name="BRAKE_FEED" class="Default">
+    <net code="19" name="BRAKE_FEED" class="Default">
       <node ref="L_BRAKE_FEED" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_BRAKE_DAMP" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_FUSE_BRAKE" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="XF_BRAKE_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="XF_BRAKE_1" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="9" name="BRAKE_POS" class="Default">
+    <net code="20" name="BRAKE_POS" class="Default">
       <node ref="C_BRAKE_BULK_1" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="C_BRAKE_BULK_10" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="C_BRAKE_BULK_2" pin="1" pinfunction="+" pintype="passive"/>
@@ -8447,140 +9000,133 @@
       <node ref="XF_BRAKE_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="XF_BRAKE_2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="10" name="BRAKE_SNUB_MID" class="Default">
+    <net code="21" name="BRAKE_SNUB_MID" class="Default">
       <node ref="C_BRAKE_SNUB" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_BRAKE_SNUB" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="11" name="BTN_LED" class="Default">
+    <net code="22" name="BTN_LED" class="Default">
       <node ref="D_BTN_LED" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="J_MASTER_PWR" pin="2" pinfunction="LED" pintype="passive"/>
     </net>
-    <net code="12" name="BTN_LED_A" class="Default">
+    <net code="23" name="BTN_LED_A" class="Default">
       <node ref="D_BTN_LED" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R_BTN_LED" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="13" name="BUCK5_BST" class="Default">
+    <net code="24" name="BUCK5_BST" class="Default">
       <node ref="C_B5_BST" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_BUCK_5V" pin="7" pinfunction="BST" pintype="passive"/>
     </net>
-    <net code="14" name="BUCK5_FB" class="Default">
+    <net code="25" name="BUCK5_FB" class="Default">
       <node ref="C_RAC" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_B5_B" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_B5_T" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_BUCK_5V" pin="5" pinfunction="FB" pintype="passive"/>
     </net>
-    <net code="15" name="BUCK5_RIP" class="Default">
+    <net code="26" name="BUCK5_RIP" class="Default">
       <node ref="C_RAC" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_RIP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_RIP" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="16" name="BUCK5_RON" class="Default">
+    <net code="27" name="BUCK5_RON" class="Default">
       <node ref="R_RON" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_BUCK_5V" pin="4" pinfunction="RON" pintype="passive"/>
     </net>
-    <net code="17" name="BUCK5_SW" class="Default">
+    <net code="28" name="BUCK5_SW" class="Default">
       <node ref="C_B5_BST" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="L_BUCK5" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_RIP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_BUCK_5V" pin="8" pinfunction="SW" pintype="passive"/>
     </net>
-    <net code="18" name="BUCK5_VCC" class="Default">
+    <net code="29" name="BUCK5_VCC" class="Default">
       <node ref="C_B5_VCC" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_BUCK_5V" pin="6" pinfunction="VCC" pintype="passive"/>
     </net>
-    <net code="19" name="BUTTON_DIS" class="Default">
+    <net code="30" name="BUTTON_DIS" class="Default">
       <node ref="Q_OFF_SENSE" pin="3" pinfunction="D2" pintype="passive"/>
       <node ref="R_BTN_DIS" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="20" name="BUTTON_EDGE" class="Default">
+    <net code="31" name="BUTTON_EDGE" class="Default">
       <node ref="C_BTN_EDGE" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="D_OFF_EDGE" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="R_OFF_PULL" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="21" name="BUTTON_FB" class="Default">
+    <net code="32" name="BUTTON_FB" class="Default">
       <node ref="R_BTN_FB" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_OFF_CMP" pin="1" pinfunction="OUT1" pintype="passive"/>
       <node ref="U_OFF_CMP" pin="6" pinfunction="IN2-" pintype="passive"/>
     </net>
-    <net code="22" name="BUTTON_HOLD_N" class="Default">
+    <net code="33" name="BUTTON_HOLD_N" class="Default">
       <node ref="D_OFF_HELD" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="U_OFF_CMP" pin="7" pinfunction="OUT2" pintype="passive"/>
     </net>
-    <net code="23" name="BUTTON_PRESSED" class="Default">
+    <net code="34" name="BUTTON_PRESSED" class="Default">
       <node ref="C_BTN_FILTER" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="Q_OFF_SENSE" pin="6" pinfunction="D1" pintype="passive"/>
       <node ref="R_OFF_P6" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="11" pinfunction="P6" pintype="passive"/>
     </net>
-    <net code="24" name="BUTTON_RC" class="Default">
+    <net code="35" name="BUTTON_RC" class="Default">
       <node ref="C_BTN_TIME" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_BTN_DIS" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OFF_MOTOR" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_OFF_CMP" pin="2" pinfunction="IN1-" pintype="passive"/>
     </net>
-    <net code="25" name="BUTTON_SENSE" class="Default">
+    <net code="36" name="BUTTON_SENSE" class="Default">
       <node ref="C_BTN_EDGE" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="Q_OFF_SENSE" pin="2" pinfunction="G1" pintype="passive"/>
       <node ref="Q_OFF_SENSE" pin="5" pinfunction="G2" pintype="passive"/>
       <node ref="R_BTN_BIAS" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_OFF_RESET" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="26" name="CB_A" class="Default">
+    <net code="37" name="CB_A" class="Default">
       <node ref="R_CB_T1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_CB_T2" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="27" name="CB_B_LO" class="Default">
-      <node ref="R_CB_B" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_CB_TRIM" pin="1" pinfunction="1" pintype="passive"/>
-    </net>
-    <net code="28" name="CHASSIS_PE" class="Default">
+    <net code="38" name="CHASSIS_PE" class="Default">
       <node ref="C_PE_YCAP" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="H_HEATSINK_M3_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="H_HEATSINK_M3_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="H_HEATSINK_M3_3" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="H_HEATSINK_M3_4" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="29" name="CHOPPER_GATE" class="Default">
+    <net code="39" name="CHOPPER_GATE" class="Default">
       <node ref="Q_CHOP" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_CHOP_G" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="30" name="CHOP_DRV_OUT" class="Default">
+    <net code="40" name="CHOP_DRV_OUT" class="Default">
       <node ref="Q_LED_CHOP" pin="1" pinfunction="G" pintype="passive"/>
+      <node ref="R_BK_HYS" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_CHOP_G" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_CHOP_HYS_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_CHOP_DRV" pin="5" pinfunction="OUT" pintype="passive"/>
     </net>
-    <net code="31" name="CHOP_HYS_M" class="Default">
+    <net code="41" name="CHOP_HYS_M" class="Default">
       <node ref="R_CHOP_HYS" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_CHOP_HYS_2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="32" name="CHOP_LED_SINK" class="Default">
+    <net code="42" name="CHOP_LED_SINK" class="Default">
       <node ref="LED_CHOP" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_LED_CHOP" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_CHOP_LEDPU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="5" pinfunction="P1" pintype="passive"/>
     </net>
-    <net code="33" name="CHOP_N" class="Default">
+    <net code="43" name="CHOP_N" class="Default">
       <node ref="R_CHOP_PULLUP" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CHOP_COMP" pin="1" pinfunction="OUT1" pintype="passive"/>
       <node ref="U_CHOP_COMP" pin="7" pinfunction="OUT2" pintype="passive"/>
       <node ref="U_CHOP_DRV" pin="4" pinfunction="IN-" pintype="passive"/>
     </net>
-    <net code="34" name="CHOP_REF_ESR" class="Default">
-      <node ref="C_CHOP_REF" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_CHOP_REF_ESR" pin="1" pinfunction="1" pintype="passive"/>
-    </net>
-    <net code="35" name="CORE_CAP_DAMPED" class="Default">
+    <net code="44" name="CORE_CAP_DAMPED" class="Default">
       <node ref="C_VBUS_BULK_1" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="C_VBUS_BULK_2" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="C_VBUS_BULK_3" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="R_CORE_DAMP" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="36" name="CW_SW" class="Default">
+    <net code="45" name="CW_SW" class="Default">
       <node ref="Q_ARM" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_CW_DIS" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="37" name="DONE" class="Default">
+    <net code="46" name="DONE" class="Default">
       <node ref="Q_OV_14S" pin="5" pinfunction="G2" pintype="passive"/>
       <node ref="Q_PCOFF_BLK" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="Q_V5_KILL" pin="3" pinfunction="D" pintype="passive"/>
@@ -8591,25 +9137,26 @@
       <node ref="U_CMP_B" pin="7" pinfunction="OUT2" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="3" pinfunction="INP" pintype="passive"/>
     </net>
-    <net code="38" name="DONE_G" class="Default">
+    <net code="47" name="DONE_G" class="Default">
       <node ref="Q_DONE_SNS" pin="1" pinfunction="G" pintype="passive"/>
+      <node ref="Q_WIN_END" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_DONE_T" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="39" name="DONE_SNS" class="Default">
+    <net code="48" name="DONE_SNS" class="Default">
       <node ref="Q_DONE_SNS" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_DONE_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="6" pinfunction="P2" pintype="passive"/>
     </net>
-    <net code="40" name="ESTOP_LOOP_A" class="Default">
+    <net code="49" name="ESTOP_LOOP_A" class="Default">
       <node ref="D_LOOP" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="J_LINK_PWR" pin="4" pinfunction="LOOP_A" pintype="passive"/>
       <node ref="R_LOOP_2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="41" name="ESTOP_LOOP_L" class="Default">
+    <net code="50" name="ESTOP_LOOP_L" class="Default">
       <node ref="J_LINK_PWR" pin="3" pinfunction="LOOP_B" pintype="passive"/>
       <node ref="SW_ONBOARD_ARM" pin="1" pinfunction="ARMED" pintype="passive"/>
     </net>
-    <net code="42" name="FAULT_N" class="Default">
+    <net code="51" name="FAULT_N" class="Default">
       <node ref="D_CLR" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_SOFT_DISARM" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_FAULT_PU" pin="2" pinfunction="2" pintype="passive"/>
@@ -8620,70 +9167,70 @@
       <node ref="U_PDN_INA238" pin="3" pinfunction="ALERT" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="7" pinfunction="P3" pintype="passive"/>
     </net>
-    <net code="43" name="FLED_BRAKE" class="Default">
+    <net code="52" name="FLED_BRAKE" class="Default">
       <node ref="D_FUSE_BRAKE" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="LED_FUSE_BRAKE" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R_FUSE_BRAKE" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="44" name="HS_BST" class="Default">
+    <net code="53" name="HS_BST" class="Default">
       <node ref="C_HS_BST" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_HS_BST2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="12" pinfunction="BST" pintype="passive"/>
     </net>
-    <net code="45" name="HS_CSN" class="Default">
+    <net code="54" name="HS_CSN" class="Default">
       <node ref="C_HS_KN" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_HS_KN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="17" pinfunction="CS-" pintype="passive"/>
     </net>
-    <net code="46" name="HS_CSP" class="Default">
+    <net code="55" name="HS_CSP" class="Default">
       <node ref="R_HS_SET" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="18" pinfunction="CS+" pintype="passive"/>
     </net>
-    <net code="47" name="HS_DRAIN_NODE" class="Default">
+    <net code="56" name="HS_DRAIN_NODE" class="Default">
       <node ref="Q_HS_1" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="Q_HS_2" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="Q_HS_3" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_SHUNT" pin="4" pinfunction="I-" pintype="passive"/>
     </net>
-    <net code="48" name="HS_GATE_COMMON" class="Default">
+    <net code="57" name="HS_GATE_COMMON" class="Default">
       <node ref="R_HS_G1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_HS_G2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_HS_G3" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="14" pinfunction="PD" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="15" pinfunction="PU" pintype="passive"/>
     </net>
-    <net code="49" name="HS_GATE_Q1" class="Default">
+    <net code="58" name="HS_GATE_Q1" class="Default">
       <node ref="Q_HS_1" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_HS_G1" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="50" name="HS_GATE_Q2" class="Default">
+    <net code="59" name="HS_GATE_Q2" class="Default">
       <node ref="Q_HS_2" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_HS_G2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="51" name="HS_GATE_Q3" class="Default">
+    <net code="60" name="HS_GATE_Q3" class="Default">
       <node ref="Q_HS_3" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_HS_G3" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="52" name="HS_ISCP" class="Default">
+    <net code="61" name="HS_ISCP" class="Default">
       <node ref="R_HS_ISCP" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="19" pinfunction="ISCP" pintype="passive"/>
     </net>
-    <net code="53" name="HS_IWRN" class="Default">
+    <net code="62" name="HS_IWRN" class="Default">
       <node ref="R_HS_IWRN" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="8" pinfunction="IWRN" pintype="passive"/>
     </net>
-    <net code="54" name="HS_KP" class="Default">
+    <net code="63" name="HS_KP" class="Default">
       <node ref="C_HS_KP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_HS_ISCP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_HS_KP" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_HS_SET" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="55" name="HS_SENSE_KELVIN" class="Default">
+    <net code="64" name="HS_SENSE_KELVIN" class="Default">
       <node ref="R_HS_KN" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_INA_FILT_N" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_SHUNT" pin="3" pinfunction="S-" pintype="passive"/>
     </net>
-    <net code="56" name="HS_TMR" class="Default">
+    <net code="65" name="HS_TMR" class="Default">
       <node ref="C_HS_TMR" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_HS_TMR_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_HS_TMR_3" pin="1" pinfunction="1" pintype="passive"/>
@@ -8691,7 +9238,7 @@
       <node ref="R_HS_TMR" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="9" pinfunction="TMR" pintype="passive"/>
     </net>
-    <net code="57" name="HS_UVLO_NODE" class="Default">
+    <net code="66" name="HS_UVLO_NODE" class="Default">
       <node ref="C_UV_FILT" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_UV_14S" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_UV_14SB" pin="1" pinfunction="1" pintype="passive"/>
@@ -8699,124 +9246,124 @@
       <node ref="R_UV_SER" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_A" pin="3" pinfunction="IN1+" pintype="passive"/>
     </net>
-    <net code="58" name="HS_VIN_KELVIN" class="Default">
+    <net code="67" name="HS_VIN_KELVIN" class="Default">
       <node ref="R_HS_KP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_HS_VS" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_INA_FILT_P" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_SHUNT" pin="2" pinfunction="S+" pintype="passive"/>
     </net>
-    <net code="59" name="HS_VS" class="Default">
+    <net code="68" name="HS_VS" class="Default">
       <node ref="C_HS_VIN" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_HS_VS" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="20" pinfunction="VS" pintype="passive"/>
     </net>
-    <net code="60" name="ID_GATE" class="Default">
+    <net code="69" name="ID_GATE" class="Default">
       <node ref="R_ID_G1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_ID_G2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_ID_G3" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_IDEAL_DIODE" pin="5" pinfunction="GATE" pintype="passive"/>
     </net>
-    <net code="61" name="ID_GATE_Q1" class="Default">
+    <net code="70" name="ID_GATE_Q1" class="Default">
       <node ref="Q_ID_1" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_ID_G1" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="62" name="ID_GATE_Q2" class="Default">
+    <net code="71" name="ID_GATE_Q2" class="Default">
       <node ref="Q_ID_2" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_ID_G2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="63" name="ID_GATE_Q3" class="Default">
+    <net code="72" name="ID_GATE_Q3" class="Default">
       <node ref="Q_ID_3" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_ID_G3" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="64" name="ID_GND" class="Default">
+    <net code="73" name="ID_GND" class="Default">
       <node ref="C_ID_VS" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="D_ID_GND" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="U_IDEAL_DIODE" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="U_IDEAL_DIODE" pin="3" pinfunction="OFF" pintype="passive"/>
     </net>
-    <net code="65" name="ID_OPEN" class="Default">
+    <net code="74" name="ID_OPEN" class="Default">
       <node ref="C_ID" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="D_IDZ" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_MID_OFF" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="Q_UV_14SB" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_ID_G" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="66" name="ID_VS" class="Default">
+    <net code="75" name="ID_VS" class="Default">
       <node ref="C_ID_VS" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_ID_VS" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_IDEAL_DIODE" pin="1" pinfunction="VS" pintype="passive"/>
     </net>
-    <net code="67" name="INA_IN_MINUS_FILT" class="Default">
+    <net code="76" name="INA_IN_MINUS_FILT" class="Default">
       <node ref="C_INA_DIFF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_INA_FILT_N" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PDN_INA238" pin="9" pinfunction="IN-" pintype="passive"/>
     </net>
-    <net code="68" name="INA_IN_PLUS_FILT" class="Default">
+    <net code="77" name="INA_IN_PLUS_FILT" class="Default">
       <node ref="C_INA_DIFF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_INA_FILT_P" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PDN_INA238" pin="10" pinfunction="IN+" pintype="passive"/>
     </net>
-    <net code="69" name="LATCH_X" class="Default">
+    <net code="78" name="LATCH_X" class="Default">
       <node ref="D_CLR" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="D_SET" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="R_LATCH" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_B" pin="5" pinfunction="IN2+" pintype="passive"/>
     </net>
-    <net code="70" name="LED_5V_A" class="Default">
+    <net code="79" name="LED_5V_A" class="Default">
       <node ref="LED_5V" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R_LED_5V" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="71" name="LED_CHOP_A" class="Default">
+    <net code="80" name="LED_CHOP_A" class="Default">
       <node ref="LED_CHOP" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R_LED_CHOP" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="72" name="LED_M_A" class="Default">
+    <net code="81" name="LED_M_A" class="Default">
       <node ref="LED_MASTER" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R_LED_M2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="73" name="LED_M_B" class="Default">
+    <net code="82" name="LED_M_B" class="Default">
       <node ref="Q_LED_M" pin="1" pinfunction="B" pintype="passive"/>
       <node ref="R_LED_MB" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="74" name="LED_M_K" class="Default">
+    <net code="83" name="LED_M_K" class="Default">
       <node ref="LED_MASTER" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_LED_M" pin="3" pinfunction="C" pintype="passive"/>
     </net>
-    <net code="75" name="LED_M_M" class="Default">
+    <net code="84" name="LED_M_M" class="Default">
       <node ref="R_LED_M1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_LED_M2" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="76" name="LED_VBUS_A" class="Default">
+    <net code="85" name="LED_VBUS_A" class="Default">
       <node ref="LED_VBUS" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R_LED_VBUS_2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="77" name="LED_VB_M" class="Default">
+    <net code="86" name="LED_VB_M" class="Default">
       <node ref="R_LED_VBUS_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_LED_VBUS_2" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="78" name="LINK5_M1" class="Default">
+    <net code="87" name="LINK5_M1" class="Default">
       <node ref="R_LINK5_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_LINK5_2" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="79" name="LINK5_M2" class="Default">
+    <net code="88" name="LINK5_M2" class="Default">
       <node ref="R_LINK5_3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_LINK5_4" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="80" name="LOOP_MID" class="Default">
+    <net code="89" name="LOOP_MID" class="Default">
       <node ref="R_LOOP_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_LOOP_2" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="81" name="LOOP_SENSE" class="Default">
+    <net code="90" name="LOOP_SENSE" class="Default">
       <node ref="J_ESTOP" pin="2" pinfunction="ESTOP_OUT" pintype="passive"/>
       <node ref="R_DONE" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_LOOP_WET" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_UV_SER" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="82" name="MASTER_CONTACT" class="Default">
+    <net code="91" name="MASTER_CONTACT" class="Default">
       <node ref="J_MASTER_PWR" pin="1" pinfunction="PUSH" pintype="passive"/>
       <node ref="R_OFF_RESET" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="83" name="MASTER_SRC" class="Default">
+    <net code="92" name="MASTER_SRC" class="Default">
       <node ref="D_MSTR" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_OFF_HOLD" pin="2" pinfunction="E" pintype="passive"/>
       <node ref="R_BTN_BIAS" pin="1" pinfunction="1" pintype="passive"/>
@@ -8825,21 +9372,20 @@
       <node ref="R_OFF_PULL" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_V5_KILL" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="84" name="MID_OK" class="Default">
+    <net code="93" name="MID_OK" class="Default">
       <node ref="R_MIDOK_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_C" pin="6" pinfunction="IN2-" pintype="passive"/>
       <node ref="U_CMP_MID" pin="1" pinfunction="OUT1" pintype="passive"/>
       <node ref="U_CMP_MID" pin="7" pinfunction="OUT2" pintype="passive"/>
     </net>
-    <net code="85" name="MID_SNS" class="Default">
+    <net code="94" name="MID_SNS" class="Default">
       <node ref="C_MID" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="Q_MID_OFF" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_MID_B" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_MID_T" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_MID" pin="3" pinfunction="IN1+" pintype="passive"/>
-      <node ref="U_CMP_MID" pin="6" pinfunction="IN2-" pintype="passive"/>
     </net>
-    <net code="86" name="MODE14" class="Default">
+    <net code="95" name="MODE14" class="Default">
       <node ref="Q_OV_14S" pin="2" pinfunction="G1" pintype="passive"/>
       <node ref="Q_UV_14S" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_M14_PU" pin="2" pinfunction="2" pintype="passive"/>
@@ -8847,108 +9393,130 @@
       <node ref="U_CMP_C" pin="7" pinfunction="OUT2" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="10" pinfunction="P5" pintype="passive"/>
     </net>
-    <net code="87" name="OFF_HOLD_BASE" class="Default">
+    <net code="96" name="OFF_HOLD_BASE" class="Default">
       <node ref="Q_OFF_HOLD" pin="1" pinfunction="B" pintype="passive"/>
       <node ref="R_OFF_BASE" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OFF_GATE" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="88" name="OFF_HOLD_GATE" class="Default">
+    <net code="97" name="OFF_HOLD_GATE" class="Default">
       <node ref="D_OFF_EDGE" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="D_OFF_HELD" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R_OFF_BASE" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="89" name="OFF_REF" class="Default">
+    <net code="98" name="OFF_REF" class="Default">
       <node ref="R_OFF_TH_HI" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_OFF_TH_LO" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_OFF_CMP" pin="3" pinfunction="IN1+" pintype="passive"/>
       <node ref="U_OFF_CMP" pin="5" pinfunction="IN2+" pintype="passive"/>
     </net>
-    <net code="90" name="OV_DIV" class="Default">
+    <net code="99" name="OV_DIV" class="Default">
       <node ref="C_OV" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OV_BOT" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OV_T2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_C" pin="2" pinfunction="IN1-" pintype="passive"/>
     </net>
-    <net code="91" name="OV_LOW" class="Default">
+    <net code="100" name="OV_LOW" class="Default">
       <node ref="Q_OV_14S" pin="3" pinfunction="D2" pintype="passive"/>
       <node ref="Q_OV_14S" pin="6" pinfunction="D1" pintype="passive"/>
       <node ref="R_OV_10S" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OV_BOT" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="92" name="OV_MID" class="Default">
+    <net code="101" name="OV_MID" class="Default">
       <node ref="R_OV_T2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OV_TOP" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="93" name="PCH_DRAIN" class="Default">
+    <net code="102" name="PCH_DRAIN" class="Default">
       <node ref="Q_PCH" pin="4" pinfunction="D" pintype="passive"/>
       <node ref="Q_PCH" pin="8" pinfunction="D" pintype="passive"/>
       <node ref="R_PCH_CS" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_PCH_SENSE" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="94" name="PCH_GATE" class="Default">
+    <net code="103" name="PCH_GATE" class="Default">
       <node ref="R_PCH_G" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_PCH_LIMIT" pin="8" pinfunction="GATE" pintype="passive"/>
     </net>
-    <net code="95" name="PCH_GATE_Q" class="Default">
+    <net code="104" name="PCH_GATE_Q" class="Default">
       <node ref="Q_PCH" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_PCH_G" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="96" name="PCH_OUT" class="Default">
+    <net code="105" name="PCH_OUT" class="Default">
       <node ref="D_PCH_OUT" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="R_PCH_OUT" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PCH_LIMIT" pin="7" pinfunction="OUT" pintype="passive"/>
     </net>
-    <net code="97" name="PCH_PROG" class="Default">
+    <net code="106" name="PCH_PROG" class="Default">
       <node ref="R_PCH_PROG" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PCH_LIMIT" pin="3" pinfunction="PROG" pintype="passive"/>
     </net>
-    <net code="98" name="PCH_REF" class="Default">
+    <net code="107" name="PCH_REF" class="Default">
       <node ref="R_PCH_PROG" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_PCH_LIMIT" pin="2" pinfunction="VREF" pintype="passive"/>
     </net>
-    <net code="99" name="PCH_SENSE" class="Default">
+    <net code="108" name="PCH_SENSE" class="Default">
       <node ref="R_PCH_SENSE" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_PCH_SENSE_TOP" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PCH_LIMIT" pin="9" pinfunction="SENSE" pintype="passive"/>
     </net>
-    <net code="100" name="PCH_TIMER" class="Default">
+    <net code="109" name="PCH_TIMER" class="Default">
       <node ref="C_PCH_TIMER" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C_PCH_TIMER_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_PCH_LIMIT" pin="4" pinfunction="TIMER" pintype="passive"/>
     </net>
-    <net code="101" name="PC_OFF" class="Default">
+    <net code="110" name="PC_OFF" class="Default">
       <node ref="R_PCOFF_S" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="9" pinfunction="P4" pintype="passive"/>
     </net>
-    <net code="102" name="PC_OFF_G" class="Default">
+    <net code="111" name="PC_OFF_G" class="Default">
       <node ref="Q_PCOFF" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="Q_PCOFF_BLK" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_PCOFF_PD" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_PCOFF_S" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="103" name="PDN_PRI_I2C_SCL" class="Default">
+    <net code="112" name="PDN_PRI_I2C_SCL" class="Default">
       <node ref="J_LINK_SIG" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="R_PDN_PRI_SCL_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PDN_INA238" pin="5" pinfunction="SCL" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="14" pinfunction="SCL" pintype="passive"/>
     </net>
-    <net code="104" name="PDN_PRI_I2C_SDA" class="Default">
+    <net code="113" name="PDN_PRI_I2C_SDA" class="Default">
       <node ref="J_LINK_SIG" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="R_PDN_PRI_SDA_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_PDN_INA238" pin="4" pinfunction="SDA" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="15" pinfunction="SDA" pintype="passive"/>
     </net>
-    <net code="105" name="PDN_SOFT_DISARM_GATE" class="Default">
+    <net code="114" name="PDN_SOFT_DISARM_GATE" class="Default">
       <node ref="Q_SOFT_DISARM" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_SOFT_DISARM_PU" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_PDN_IO_EXP" pin="4" pinfunction="P0" pintype="passive"/>
     </net>
-    <net code="106" name="PWR_GND" class="Default">
+    <net code="115" name="PR_B" class="Default">
+      <node ref="Q_PR" pin="1" pinfunction="B" pintype="passive"/>
+      <node ref="R_PR_B" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="116" name="PR_C" class="Default">
+      <node ref="Q_PR" pin="3" pinfunction="C" pintype="passive"/>
+      <node ref="R_PR_C" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="117" name="PR_E" class="Default">
+      <node ref="Q_PR" pin="2" pinfunction="E" pintype="passive"/>
+      <node ref="R_PR_E" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="118" name="PR_SNS" class="Default">
+      <node ref="C_PR" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_PR_C" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_PR_L" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U_CMP_B" pin="2" pinfunction="IN1-" pintype="passive"/>
+    </net>
+    <net code="119" name="PWR_GND" class="Default">
       <node ref="C_AUX_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_AUX_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_AUX_HF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_B5_OUT1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_B5_OUT2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_B5_VCC" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_BK" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_BK_FB" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_BK_FR" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_BRAKE_BULK_1" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C_BRAKE_BULK_10" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C_BRAKE_BULK_2" pin="2" pinfunction="-" pintype="passive"/>
@@ -8966,10 +9534,9 @@
       <node ref="C_BTN_TIME" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_CB" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_CB_2" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="C_CHOP_REFIN" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_CHOP_REF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_CMP_A" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_CMP_MID" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="C_CR" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_DRV_DEC1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_HS_KN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_HS_KP" pin="2" pinfunction="2" pintype="passive"/>
@@ -8986,7 +9553,9 @@
       <node ref="C_OV" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_PCH_IN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_PCH_TIMER" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_PCH_TIMER_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_PE_YCAP" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C_PR" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_PROT_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_PROT_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_PROT_3" pin="2" pinfunction="2" pintype="passive"/>
@@ -8995,14 +9564,12 @@
       <node ref="C_PROT_DAMP" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C_PROT_HF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_RAW_HF" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_TOP" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_UV_FILT" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="C_VB" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_VBUS_BULK_1" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C_VBUS_BULK_2" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C_VBUS_BULK_3" pin="2" pinfunction="-" pintype="passive"/>
       <node ref="C_VCHOP" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="C_VP" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="C_VW" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_WIN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="D_IDZ" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="D_ID_GND" pin="1" pinfunction="K" pintype="passive"/>
@@ -9041,14 +9608,15 @@
       <node ref="Q_UV_14SB" pin="2" pinfunction="S" pintype="passive"/>
       <node ref="Q_V5_KILL" pin="2" pinfunction="S" pintype="passive"/>
       <node ref="Q_V5_OK" pin="2" pinfunction="S" pintype="passive"/>
+      <node ref="Q_WIN_END" pin="2" pinfunction="S" pintype="passive"/>
       <node ref="R_ARM_PD" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_B5_B" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_BK_L" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_BK_S" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_BLEED_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_BLEED_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_BRK_PD_1" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_CB_TRIM" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_CHOP_REF_ESR" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_CR_B" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_CB_B" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_HS_IWRN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_HS_TMR" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_LOOP_WET" pin="2" pinfunction="2" pintype="passive"/>
@@ -9056,11 +9624,12 @@
       <node ref="R_OFF_TH_LO" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_OV_10S" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_PCOFF_PD" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_PR_L" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_RAW_BLEED" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_SYS_EN_PD" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_TOP_BIAS" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_TOP_L" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_UV_BOT" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_VB_B" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_VP_B" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_VW_B" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="SW_ONBOARD_ARM" pin="3" pinfunction="DISARMED" pintype="passive"/>
       <node ref="SW_ONBOARD_ARM" pin="SH" pinfunction="FRAME" pintype="passive"/>
       <node ref="SW_ONBOARD_MASTER_PWR" pin="3" pinfunction="LOCK" pintype="passive"/>
@@ -9070,7 +9639,7 @@
       <node ref="U_BUCK_5V" pin="9" pinfunction="EP" pintype="passive"/>
       <node ref="U_CHOP_COMP" pin="4" pinfunction="GND" pintype="passive"/>
       <node ref="U_CHOP_DRV" pin="2" pinfunction="GND" pintype="passive"/>
-      <node ref="U_CHOP_REF" pin="4" pinfunction="GND" pintype="passive"/>
+      <node ref="U_CHOP_REF" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="U_CMP_A" pin="4" pinfunction="GND" pintype="passive"/>
       <node ref="U_CMP_B" pin="4" pinfunction="GND" pintype="passive"/>
       <node ref="U_CMP_C" pin="4" pinfunction="GND" pintype="passive"/>
@@ -9090,26 +9659,32 @@
       <node ref="U_PDN_IO_EXP" pin="8" pinfunction="GND" pintype="passive"/>
       <node ref="U_REF" pin="2" pinfunction="A" pintype="passive"/>
     </net>
-    <net code="107" name="REF25" class="Default">
+    <net code="120" name="REF25" class="Default">
       <node ref="R_REF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_A" pin="2" pinfunction="IN1-" pintype="passive"/>
       <node ref="U_CMP_A" pin="6" pinfunction="IN2-" pintype="passive"/>
+      <node ref="U_CMP_B" pin="3" pinfunction="IN1+" pintype="passive"/>
       <node ref="U_CMP_B" pin="6" pinfunction="IN2-" pintype="passive"/>
       <node ref="U_CMP_C" pin="3" pinfunction="IN1+" pintype="passive"/>
       <node ref="U_CMP_C" pin="5" pinfunction="IN2+" pintype="passive"/>
+      <node ref="U_CMP_MID" pin="2" pinfunction="IN1-" pintype="passive"/>
+      <node ref="U_CMP_MID" pin="6" pinfunction="IN2-" pintype="passive"/>
       <node ref="U_REF" pin="1" pinfunction="K" pintype="passive"/>
     </net>
-    <net code="108" name="REF_CHOP" class="Default">
+    <net code="121" name="REF_CHOP" class="Default">
       <node ref="C_CHOP_REF" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="Q_BK_SINK" pin="1" pinfunction="B" pintype="passive"/>
+      <node ref="R_CHOP_REF" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="U_CHOP_COMP" pin="3" pinfunction="IN1+" pintype="passive"/>
       <node ref="U_CHOP_COMP" pin="5" pinfunction="IN2+" pintype="passive"/>
-      <node ref="U_CHOP_REF" pin="6" pinfunction="VOUT" pintype="passive"/>
+      <node ref="U_CHOP_REF" pin="1" pinfunction="K" pintype="passive"/>
     </net>
-    <net code="109" name="RUN_B" class="Default">
+    <net code="122" name="RUN_B" class="Default">
       <node ref="D_SET" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R_RUNB_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_B" pin="1" pinfunction="OUT1" pintype="passive"/>
     </net>
-    <net code="110" name="SYS_PWR_EN" class="Default">
+    <net code="123" name="SYS_PWR_EN" class="Default">
       <node ref="D_AUX_OFF" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_OFF_HOLD" pin="3" pinfunction="C" pintype="passive"/>
       <node ref="Q_PCOFF" pin="3" pinfunction="D" pintype="passive"/>
@@ -9122,20 +9697,46 @@
       <node ref="U_BUCK_5V" pin="3" pinfunction="UVLO" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="1" pinfunction="EN/UVLO" pintype="passive"/>
     </net>
-    <net code="111" name="UV_14SB_SW" class="Default">
+    <net code="124" name="TOP_B" class="Default">
+      <node ref="D_TOP" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="D_TOPB" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="Q_TOP" pin="1" pinfunction="B" pintype="passive"/>
+      <node ref="Q_TOPN" pin="2" pinfunction="E" pintype="passive"/>
+      <node ref="R_TOP_BIAS" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="125" name="TOP_C" class="Default">
+      <node ref="D_TOPC" pin="1" pinfunction="K" pintype="passive"/>
+      <node ref="Q_TOPN" pin="3" pinfunction="C" pintype="passive"/>
+    </net>
+    <net code="126" name="TOP_E" class="Default">
+      <node ref="D_TOP" pin="1" pinfunction="K" pintype="passive"/>
+      <node ref="Q_TOP" pin="2" pinfunction="E" pintype="passive"/>
+      <node ref="R_TOP_E2" pin="2" pinfunction="2" pintype="passive"/>
+    </net>
+    <net code="127" name="TOP_EM" class="Default">
+      <node ref="R_TOP_E" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_TOP_E2" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="128" name="TOP_SNS" class="Default">
+      <node ref="C_TOP" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="Q_TOP" pin="3" pinfunction="C" pintype="passive"/>
+      <node ref="R_TOP_L" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U_CMP_MID" pin="5" pinfunction="IN2+" pintype="passive"/>
+    </net>
+    <net code="129" name="UV_14SB_SW" class="Default">
       <node ref="Q_UV_14SB" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_UV_14SB" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="112" name="UV_14S_SW" class="Default">
+    <net code="130" name="UV_14S_SW" class="Default">
       <node ref="Q_UV_14S" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_UV_14S" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="113" name="V5_KILL" class="Default">
+    <net code="131" name="V5_KILL" class="Default">
       <node ref="Q_V5_KILL" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="Q_V5_OK" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_V5_KILL" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="114" name="VBAT_AUX" class="Default">
+    <net code="132" name="VBAT_AUX" class="Default">
       <node ref="C_AUX_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_AUX_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_AUX_HF" pin="1" pinfunction="1" pintype="passive"/>
@@ -9146,7 +9747,7 @@
       <node ref="XF_AUX_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="XF_AUX_2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="115" name="VBAT_PROT" class="Default">
+    <net code="133" name="VBAT_PROT" class="Default">
       <node ref="C_PCH_IN" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_PROT_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_PROT_2" pin="1" pinfunction="1" pintype="passive"/>
@@ -9154,6 +9755,7 @@
       <node ref="C_PROT_4" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_PROT_BULK" pin="1" pinfunction="+" pintype="passive"/>
       <node ref="C_PROT_HF" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D_TOPC" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="Q_ID_1" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="Q_ID_2" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="Q_ID_3" pin="3" pinfunction="D" pintype="passive"/>
@@ -9164,9 +9766,9 @@
       <node ref="R_OV_TOP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_PCH_CS" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_PCH_SENSE_TOP" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_PR_E" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_SHUNT" pin="1" pinfunction="I+" pintype="passive"/>
-      <node ref="R_VP_T1" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_VW_T1" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_TOP_E" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP_VBAT_PROT" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_IDEAL_DIODE" pin="6" pinfunction="OUT" pintype="passive"/>
       <node ref="U_PCH_LIMIT" pin="10" pinfunction="VCC" pintype="passive"/>
@@ -9174,7 +9776,7 @@
       <node ref="XF_AUX_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="XF_AUX_1" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="116" name="VBAT_RAW" class="Default">
+    <net code="134" name="VBAT_RAW" class="Default">
       <node ref="C_RAW_HF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="D_TVS_IN_1" pin="1" pinfunction="A1" pintype="passive"/>
       <node ref="D_TVS_IN_2" pin="1" pinfunction="A1" pintype="passive"/>
@@ -9182,17 +9784,12 @@
       <node ref="Q_ID_1" pin="2" pinfunction="S" pintype="passive"/>
       <node ref="Q_ID_2" pin="2" pinfunction="S" pintype="passive"/>
       <node ref="Q_ID_3" pin="2" pinfunction="S" pintype="passive"/>
-      <node ref="R_CR_T" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_BK_FR" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_RAW_BLEED" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP_VBAT_RAW" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_IDEAL_DIODE" pin="4" pinfunction="IN" pintype="passive"/>
     </net>
-    <net code="117" name="VBUS_DIV" class="Default">
-      <node ref="C_VB" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_VB_B" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_VB_T" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="U_CMP_B" pin="3" pinfunction="IN1+" pintype="passive"/>
-    </net>
-    <net code="118" name="VBUS_MOTOR" class="Default">
+    <net code="135" name="VBUS_MOTOR" class="Default">
       <node ref="C_HS_BST" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_HS_BST2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="D_TVS_VBUS_1" pin="1" pinfunction="A1" pintype="passive"/>
@@ -9209,6 +9806,7 @@
       <node ref="Q_PCH" pin="6" pinfunction="S" pintype="passive"/>
       <node ref="Q_PCH" pin="7" pinfunction="S" pintype="passive"/>
       <node ref="Q_VCHOP" pin="2" pinfunction="C" pintype="passive"/>
+      <node ref="R_BK_FB" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_BLEED_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_BLEED_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_BRAKE_DAMP" pin="1" pinfunction="1" pintype="passive"/>
@@ -9216,168 +9814,120 @@
       <node ref="R_CORE_DAMP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_LED_VBUS_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_PCH_OUT" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_VB_T" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_PR_B" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_VZ" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP_VBUS_MOTOR" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_HOTSWAP" pin="13" pinfunction="SRC" pintype="passive"/>
     </net>
-    <net code="119" name="VBUS_SNS" class="Default">
+    <net code="136" name="VBUS_SNS" class="Default">
       <node ref="C_CB" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_CB_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_CB_B" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_CB_T2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_CHOP_HYS" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="U_CHOP_COMP" pin="2" pinfunction="IN1-" pintype="passive"/>
       <node ref="U_CHOP_COMP" pin="6" pinfunction="IN2-" pintype="passive"/>
     </net>
-    <net code="120" name="VCHOP" class="Default">
-      <node ref="C_CHOP_REFIN" pin="1" pinfunction="1" pintype="passive"/>
+    <net code="137" name="VCHOP" class="Default">
       <node ref="C_DRV_DEC1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_VCHOP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="Q_VCHOP" pin="3" pinfunction="E" pintype="passive"/>
       <node ref="R_CHOP_PULLUP" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_CHOP_REF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP_VCHOP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_CHOP_COMP" pin="8" pinfunction="VCC" pintype="passive"/>
       <node ref="U_CHOP_DRV" pin="1" pinfunction="VDD" pintype="passive"/>
       <node ref="U_CHOP_DRV" pin="3" pinfunction="IN+" pintype="passive"/>
-      <node ref="U_CHOP_REF" pin="2" pinfunction="VIN" pintype="passive"/>
     </net>
-    <net code="121" name="VCHOP_Z" class="Default">
+    <net code="138" name="VCHOP_Z" class="Default">
       <node ref="D_VCHOP" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_VCHOP" pin="1" pinfunction="B" pintype="passive"/>
       <node ref="R_VZ2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="122" name="VCW" class="Default">
+    <net code="139" name="VCW" class="Default">
       <node ref="C_WIN" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_CW_DIS" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_CW_T" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="R_WIN_END" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_A" pin="5" pinfunction="IN2+" pintype="passive"/>
     </net>
-    <net code="123" name="VPROT_DIV" class="Default">
-      <node ref="C_VP" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_VP_B" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_VP_T2" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="U_CMP_B" pin="2" pinfunction="IN1-" pintype="passive"/>
-    </net>
-    <net code="124" name="VP_A" class="Default">
-      <node ref="R_VP_T1" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_VP_T2" pin="1" pinfunction="1" pintype="passive"/>
-    </net>
-    <net code="125" name="VRAW_M" class="Default">
-      <node ref="R_CR_T" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_CR_T2" pin="1" pinfunction="1" pintype="passive"/>
-    </net>
-    <net code="126" name="VRAW_SNS" class="Default">
-      <node ref="C_CR" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_CR_B" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_CR_T2" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="U_CHOP_COMP" pin="3" pinfunction="IN1+" pintype="passive"/>
-    </net>
-    <net code="127" name="VW_A" class="Default">
-      <node ref="R_VW_T1" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_VW_T2" pin="1" pinfunction="1" pintype="passive"/>
-    </net>
-    <net code="128" name="VW_C" class="Default">
-      <node ref="R_VW_T2" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="R_VW_T3" pin="1" pinfunction="1" pintype="passive"/>
-    </net>
-    <net code="129" name="VW_HI" class="Default">
-      <node ref="C_VW" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_VW_M" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_VW_T3" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="U_CMP_MID" pin="5" pinfunction="IN2+" pintype="passive"/>
-    </net>
-    <net code="130" name="VW_LO" class="Default">
-      <node ref="R_VW_B" pin="1" pinfunction="1" pintype="passive"/>
-      <node ref="R_VW_M" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="U_CMP_MID" pin="2" pinfunction="IN1-" pintype="passive"/>
-    </net>
-    <net code="131" name="VZ_MID" class="Default">
+    <net code="140" name="VZ_MID" class="Default">
       <node ref="R_VZ" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_VZ2" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="132" name="WIN" class="Default">
+    <net code="141" name="WIN" class="Default">
       <node ref="R_RUNB_PU" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_WIN_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_CMP_A" pin="7" pinfunction="OUT2" pintype="passive"/>
       <node ref="U_PCH_LIMIT" pin="1" pinfunction="EN" pintype="passive"/>
     </net>
-    <net code="133" name="unconnected-(H_MOUNT_1-hole-Pad)" class="Default">
+    <net code="142" name="WIN_END" class="Default">
+      <node ref="Q_WIN_END" pin="3" pinfunction="D" pintype="passive"/>
+      <node ref="R_WIN_END" pin="1" pinfunction="1" pintype="passive"/>
+    </net>
+    <net code="143" name="unconnected-(H_MOUNT_1-hole-Pad)" class="Default">
       <node ref="H_MOUNT_1" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="134" name="unconnected-(H_MOUNT_2-hole-Pad)" class="Default">
+    <net code="144" name="unconnected-(H_MOUNT_2-hole-Pad)" class="Default">
       <node ref="H_MOUNT_2" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="135" name="unconnected-(H_MOUNT_3-hole-Pad)" class="Default">
+    <net code="145" name="unconnected-(H_MOUNT_3-hole-Pad)" class="Default">
       <node ref="H_MOUNT_3" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="136" name="unconnected-(H_MOUNT_4-hole-Pad)" class="Default">
+    <net code="146" name="unconnected-(H_MOUNT_4-hole-Pad)" class="Default">
       <node ref="H_MOUNT_4" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="137" name="unconnected-(H_MOUNT_5-hole-Pad)" class="Default">
+    <net code="147" name="unconnected-(H_MOUNT_5-hole-Pad)" class="Default">
       <node ref="H_MOUNT_5" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="138" name="unconnected-(H_MOUNT_6-hole-Pad)" class="Default">
+    <net code="148" name="unconnected-(H_MOUNT_6-hole-Pad)" class="Default">
       <node ref="H_MOUNT_6" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="139" name="unconnected-(H_MOUNT_7-hole-Pad)" class="Default">
+    <net code="149" name="unconnected-(H_MOUNT_7-hole-Pad)" class="Default">
       <node ref="H_MOUNT_7" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="140" name="unconnected-(H_MOUNT_8-hole-Pad)" class="Default">
+    <net code="150" name="unconnected-(H_MOUNT_8-hole-Pad)" class="Default">
       <node ref="H_MOUNT_8" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="141" name="unconnected-(J_BAT_MID-NC-Pad3)" class="Default">
+    <net code="151" name="unconnected-(J_BAT_MID-NC-Pad3)" class="Default">
       <node ref="J_BAT_MID" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="142" name="unconnected-(J_BAT_MID-NC-Pad4)" class="Default">
+    <net code="152" name="unconnected-(J_BAT_MID-NC-Pad4)" class="Default">
       <node ref="J_BAT_MID" pin="4" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="143" name="unconnected-(J_BAT_MID-mount-PadMP)" class="Default">
+    <net code="153" name="unconnected-(J_BAT_MID-mount-PadMP)" class="Default">
       <node ref="J_BAT_MID" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="144" name="unconnected-(J_ESTOP-NC-Pad3)" class="Default">
+    <net code="154" name="unconnected-(J_ESTOP-NC-Pad3)" class="Default">
       <node ref="J_ESTOP" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="145" name="unconnected-(J_ESTOP-mount-PadMP)" class="Default">
+    <net code="155" name="unconnected-(J_ESTOP-mount-PadMP)" class="Default">
       <node ref="J_ESTOP" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="146" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
+    <net code="156" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
       <node ref="J_LINK_SIG" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="147" name="unconnected-(J_MASTER_PWR-mount-PadMP)" class="Default">
+    <net code="157" name="unconnected-(J_MASTER_PWR-mount-PadMP)" class="Default">
       <node ref="J_MASTER_PWR" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="148" name="unconnected-(SW_ONBOARD_MASTER_PWR-RUN-Pad1)" class="Default">
+    <net code="158" name="unconnected-(SW_ONBOARD_MASTER_PWR-RUN-Pad1)" class="Default">
       <node ref="SW_ONBOARD_MASTER_PWR" pin="1" pinfunction="RUN" pintype="no_connect"/>
     </net>
-    <net code="149" name="unconnected-(U_CHOP_REF-DNC-Pad1)" class="Default">
-      <node ref="U_CHOP_REF" pin="1" pinfunction="DNC" pintype="no_connect"/>
+    <net code="159" name="unconnected-(U_CHOP_REF-NC-Pad3)" class="Default">
+      <node ref="U_CHOP_REF" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="150" name="unconnected-(U_CHOP_REF-DNC-Pad8)" class="Default">
-      <node ref="U_CHOP_REF" pin="8" pinfunction="DNC" pintype="no_connect"/>
-    </net>
-    <net code="151" name="unconnected-(U_CHOP_REF-NC-Pad7)" class="Default">
-      <node ref="U_CHOP_REF" pin="7" pinfunction="NC" pintype="no_connect"/>
-    </net>
-    <net code="152" name="unconnected-(U_CHOP_REF-TEMP-Pad3)" class="Default">
-      <node ref="U_CHOP_REF" pin="3" pinfunction="TEMP" pintype="no_connect"/>
-    </net>
-    <net code="153" name="unconnected-(U_CHOP_REF-TRIM-Pad5)" class="Default">
-      <node ref="U_CHOP_REF" pin="5" pinfunction="TRIM" pintype="no_connect"/>
-    </net>
-    <net code="154" name="unconnected-(U_HOTSWAP-FLT_T-Pad4)" class="Default">
+    <net code="160" name="unconnected-(U_HOTSWAP-FLT_T-Pad4)" class="Default">
       <node ref="U_HOTSWAP" pin="4" pinfunction="FLT_T" pintype="no_connect"/>
     </net>
-    <net code="155" name="unconnected-(U_HOTSWAP-G-Pad11)" class="Default">
+    <net code="161" name="unconnected-(U_HOTSWAP-G-Pad11)" class="Default">
       <node ref="U_HOTSWAP" pin="11" pinfunction="G" pintype="no_connect"/>
     </net>
-    <net code="156" name="unconnected-(U_PCH_LIMIT-PG-Pad6)" class="Default">
+    <net code="162" name="unconnected-(U_PCH_LIMIT-PG-Pad6)" class="Default">
       <node ref="U_PCH_LIMIT" pin="6" pinfunction="PG" pintype="no_connect"/>
     </net>
-    <net code="157" name="unconnected-(U_PDN_IO_EXP-INT-Pad13)" class="Default">
+    <net code="163" name="unconnected-(U_PDN_IO_EXP-INT-Pad13)" class="Default">
       <node ref="U_PDN_IO_EXP" pin="13" pinfunction="INT" pintype="no_connect"/>
     </net>
-    <net code="158" name="unconnected-(U_REF-NC-Pad3)" class="Default">
+    <net code="164" name="unconnected-(U_REF-NC-Pad3)" class="Default">
       <node ref="U_REF" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
   </nets>
