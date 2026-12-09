@@ -1,5 +1,47 @@
 # Logic board: changes from v8.6
 
+## 2026-12-09 · USB-C port 1 moves to 5 V bank 2 (L79)
+
+The owner moved port 1 onto bank 2 before ordering. The reason is margin. With the 0.1 % feedback kept on both banks (`reviews/precision-adversarial`, finding 3; `reviews/precision-pdn2-logic`), port 1 at 3 A on bank 1 sat 9 mV over USB-C's 4.75 V at the receptacle. On bank 2 it sits 66 mV over. The feedback resistors are unchanged. Edit `logic-port1-bank2` in `layout/boards_finish.py`; the previous board is in `tools/out/logic/superseded/before-logic-port1-bank2/`.
+- **Schematic data.**
+  - `netlist.csv`: U_USBC_PORT_1 pins 2-8 (IN1, IN2, AUX, EN, CHG, CHG_HI) and pin 1 of C_USBC1_IN and C_USBC1_IN_HF move from +5V_SYS to +5V_USBC_BANK2.
+  - `subsystems.csv`: USB_PORT1's neighbour is BUCK2.
+  - `parts.csv`: the feedback notes now give each bank's purpose. Bank 1 keeps the CH334R hubs under 5.25 V. Bank 2 keeps three 3 A ports over 4.75 V. The note that bank 2 "keeps the hubs under 5.25 V" was wrong, since the hubs are on bank 1.
+  - `switch_ratings.csv`: the bank, inductor and 12 V plug rows carry the new loads.
+- **Bank 2 budget, re-derived.**
+  - **Loads.** Ports 1 and 2 and the Orange Pi at 3 A each, plus 12 mA, give 9.01 A. Bank 1 drops from 6.02 A to 3.02 A.
+  - **Converter.** The RT6243B is rated 12 A, which is 1.33x the load; D3 asks 1.1x.
+  - **Inductor.** The SRP1265A is rated 13.5 A for a 40 K rise, which is 1.50x the load. The peak is 9.83 A with 1.62 A of ripple, against 28 A saturation.
+  - **Current limit.** With one port shorted, bank 2 carries 9.65 A. With every TPS25810 switch at its 3.64 A maximum at once, it carries 10.93 A. Both are under the 11.73 A lowest valley limit, so no USB load can take bank 2 into current limit and drop the other two ports. `verify.py` checks the second case as a new check.
+  - **Capacitors.** The input and output capacitors are unchanged and still inside the datasheet's table. The four 10 µF 1206 input capacitors now share about 4.4 A RMS, about 1.1 A each. The soft start now charges 206 µF on bank 2 and 211 µF on bank 1, both under the valley limit.
+  - **TPS25810 path.** Port 1's switch, its 46 mΩ and its 3.16-3.64 A limit are unchanged. Bank 2's 5.223 V maximum is inside the switch's 5.5 V IN2 rating.
+  - **12 V input.** Bank 2 is set 59 mV higher, so the 12 V input rises from 6.02 A to 6.04 A. The shared 12 V table in this file and in `pdn2/CHANGES.md` reads 7.71 A for the logic outlet and 12.48 A against the 12.5 A rating; it was 12.46 A. The pdn2 eFuse's 8.51 A minimum still clears the outlet by 10 %.
+- **Layout.** Port 1 already sat inside bank 2's In3 plane, beside bank 2's buck. Its +5V_SYS copper was an island cut out of that plane and fed from bank 1's B.Cu pour by one bottom strip. The change:
+  - The island's 21 zones and 10 vias change net, and its In3 zone goes.
+  - The bank-2 In3 plane loses the notch it was cut around.
+  - The bottom strip becomes bank 2 and stops at x 20.6. There it overlaps bank 2's B.Cu pour, short of bank 1's pour at x 26.
+  - No part moves. Both buck loops, the RT6243B layout-guide placement and bank 1's copper are as before.
+  - Renders: `reviews/readiness/renders/logic-port1-bank2-before.png` and `-after.png` (F.Cu, In3.Cu and B.Cu, coloured by net).
+- **Checks.**
+  - **DRC** after a fresh-process refill: 0 errors, 0 unconnected, 0 parity. The 119 warnings are the same items as before.
+  - **`check.py`:** 0 failures.
+  - **`verify.py`:** 548 of 548. The new check is the one above. The port 1 voltage at 3 A is now 4.82 V; it was 4.76 V. `pdn2/verify.py` passes, reading 6.04 A.
+  - **Copper drop (`power_check.py`, `layout/logic/copper/port1-bank2-power-check.json`).** Bank 2 drops 17.2 mV at 9.01 A and port 1's VBUS 16.1 mV at 3 A, about 11 mΩ of the 40 mΩ allowance. Bank 1 drops 5.6 mV.
+  - **Vias over the 1 A screen.** `power_check.py` fails three cases on that screen: a +12V_LOGIC via at (18.5, 76.0) carries 1.15 A, a bank-2 via at (25.9, 73.3) 1.11 A, and a ground via at (17.9, 76.8) 1.20 A, all beside bank 2's buck. Under L78 these are judged by barrel rise. `copper_weight.py` gives at most 0.13 K over the board at margin load (13 vias, 1.00-1.43 A). There was no room for a second ground via in the buck's ground copper. The +12V and bank-2 vias have room, but a second via would leave the ground case failing the screen all the same.
+  - **Copper heating (`post.py`, `tools/out/logic/post/post.json`).** The copper's own peak is 6.36 K at (8.2, 59.4); it was 6.42 K.
+  - **Order files:** `fab.py logic` wrote new Gerbers, BOM and CPL in `tools/out/logic/fab/`.
+- **Heat: open (L78's reopen condition).** The mounted model (`layout/copper_weight.py run logic port1-bank2`; L69 land, 3.67 K/W sink at 3 m/s, 40 °C bay air, +10 % on the USB loads) charges each RT6243B its share of a flat 91 % stage efficiency. On that basis, bank 2's die carries 4.27 W at 9.91 A. The results:
+  - bank 2's junction reads 139 °C against 125 °C;
+  - its input capacitors read 85.6-89.0 °C against 85 °C, and C_BUCK5_B2_VREG5 86.9 °C;
+  - bank 1's junction read 120 °C before the move, on the same basis.
+
+  Richtek's own curve (DS6243A/B-01 p.14, 12 V to 5.5 V, 400 kHz, forced PWM) reads about 96.1 % at 9.9 A, read by eye. That gives 2.10 W for the whole stage, all charged to the die, plus 0.27 W for a hot die (40 % on the 9.8/4.5 mΩ typical switches), so 2.37 W. On that basis (`layout/logic/curve_thermal.py`, `copper/port1-bank2-curve-*.json`):
+  - bank 2's junction reads 103 °C;
+  - its input capacitors 76 °C;
+  - the hottest 85 °C site is J_USBC_SUP at 80.2 °C.
+
+  The flat 91 % roughly doubles the die heat at this load. That basis was not changed here. Measure bank 2's case and input capacitors at a 9 A load before the board goes into the robot.
+
 ## 2026-12-08 · RT6243B boot capacitor (bank 1) and feedback divider (bank 2) follow the layout guide
 
 Richtek's RT6243B layout guide: "Place bootstrap capacitor, CBOOT, as close to IC as possible"; "Place resistors R1 and R2 very close to the FB pin". Each bank already had one arrangement that met it, and each bank now copies the other's. Edit `logic-buck-loops` in `layout/boards_finish.py`; the previous board is in `tools/out/logic/superseded/before-logic-buck-loops/`.
@@ -663,11 +705,11 @@ Circuit, checks, simulations and a placement that proves the parts fit. No routi
 <!-- 12V-BUDGET START -->
 | Load | A |
 |---|---|
-| Logic board with both 15 W camera ports | 6.02 |
+| Logic board with both 15 W camera ports | 6.04 |
 | Fans on the logic board, four at 5 W (three planned) | 1.67 |
-| Logic outlet worst case | 7.69 |
+| Logic outlet worst case | 7.71 |
 | 12V EXT: Jetson at 45 W and L2 lidar at 10 W, 11.53 V | 4.77 |
-| Worst case, every load at its peak | 12.46 |
+| Worst case, every load at its peak | 12.48 |
 | Supply rating | 12.50 |
 <!-- 12V-BUDGET END -->
 

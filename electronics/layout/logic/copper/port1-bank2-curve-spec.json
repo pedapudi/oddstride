@@ -1,0 +1,1440 @@
+{
+ "temperature_c": 85,
+ "ambient_c": 40,
+ "cell_mm": 0.2,
+ "plating_um": 18,
+ "via_limits_a": {
+  "0.3": 1.0
+ },
+ "dc": [
+  {
+   "net": "+12V_LOGIC",
+   "paths": [
+    {
+     "name": "U_BUCK_5V_BANK1",
+     "source": [
+      "J_UMBILICAL_LOGIC.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.2",
+      "U_BUCK_5V_BANK1.11"
+     ],
+     "amps": 1.8252
+    },
+    {
+     "name": "U_BUCK_5V_BANK2",
+     "source": [
+      "J_UMBILICAL_LOGIC.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK2.2",
+      "U_BUCK_5V_BANK2.11"
+     ],
+     "amps": 5.4456
+    },
+    {
+     "name": "U_EFUSE_FAN_1",
+     "source": [
+      "J_UMBILICAL_LOGIC.1"
+     ],
+     "sink": [
+      "U_EFUSE_FAN_1.5"
+     ],
+     "amps": 0.9166667
+    },
+    {
+     "name": "U_EFUSE_FAN_2",
+     "source": [
+      "J_UMBILICAL_LOGIC.1"
+     ],
+     "sink": [
+      "U_EFUSE_FAN_2.5"
+     ],
+     "amps": 0.9166667
+    }
+   ]
+  },
+  {
+   "net": "+5V_SYS",
+   "paths": [
+    {
+     "name": "F_AUX_5V",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "F_AUX_5V.1"
+     ],
+     "amps": 0.96
+    },
+    {
+     "name": "U_LDO_3V3_CLEAN",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "U_LDO_3V3_CLEAN.3"
+     ],
+     "amps": 0.38304
+    },
+    {
+     "name": "U_USB_HUB_1",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "U_USB_HUB_1.12"
+     ],
+     "amps": 0.12
+    },
+    {
+     "name": "U_USB_HUB_2",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "U_USB_HUB_2.12"
+     ],
+     "amps": 0.12
+    },
+    {
+     "name": "U_SUP_CANFD_PHY",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "U_SUP_CANFD_PHY.3"
+     ],
+     "amps": 0.084
+    },
+    {
+     "name": "D_XIAO_SUP_VBUS",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "D_XIAO_SUP_VBUS.2"
+     ],
+     "amps": 0.66
+    },
+    {
+     "name": "D_XIAO_VBUS_1",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "D_XIAO_VBUS_1.2"
+     ],
+     "amps": 0.24
+    },
+    {
+     "name": "D_XIAO_VBUS_2",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "D_XIAO_VBUS_2.2"
+     ],
+     "amps": 0.24
+    },
+    {
+     "name": "D_XIAO_VBUS_3",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "D_XIAO_VBUS_3.2"
+     ],
+     "amps": 0.24
+    },
+    {
+     "name": "D_XIAO_VBUS_4",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "D_XIAO_VBUS_4.2"
+     ],
+     "amps": 0.24
+    },
+    {
+     "name": "U_CAN_PHY_1",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "U_CAN_PHY_1.3"
+     ],
+     "amps": 0.084
+    },
+    {
+     "name": "U_CAN_PHY_2",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "U_CAN_PHY_2.3"
+     ],
+     "amps": 0.084
+    },
+    {
+     "name": "U_CAN_PHY_3",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "U_CAN_PHY_3.3"
+     ],
+     "amps": 0.084
+    },
+    {
+     "name": "U_CAN_PHY_4",
+     "source": [
+      "L_BUCK5_B1.2"
+     ],
+     "sink": [
+      "U_CAN_PHY_4.3"
+     ],
+     "amps": 0.084
+    }
+   ]
+  },
+  {
+   "net": "+5V_USBC_BANK2",
+   "paths": [
+    {
+     "name": "U_USBC_PORT_1",
+     "source": [
+      "L_BUCK5_B2.2"
+     ],
+     "sink": [
+      "U_USBC_PORT_1.2",
+      "U_USBC_PORT_1.3"
+     ],
+     "amps": 3.3
+    },
+    {
+     "name": "U_USBC_PORT_2",
+     "source": [
+      "L_BUCK5_B2.2"
+     ],
+     "sink": [
+      "U_USBC_PORT_2.2",
+      "U_USBC_PORT_2.3"
+     ],
+     "amps": 3.3
+    },
+    {
+     "name": "U_USBC_UP_CC",
+     "source": [
+      "L_BUCK5_B2.2"
+     ],
+     "sink": [
+      "U_USBC_UP_CC.2",
+      "U_USBC_UP_CC.3"
+     ],
+     "amps": 3.3132
+    }
+   ]
+  },
+  {
+   "net": "USB_HOST_VBUS_RAW",
+   "paths": [
+    {
+     "name": "Orange-Pi-switch-to-USB-C",
+     "source": [
+      "U_USBC_UP_CC.14",
+      "U_USBC_UP_CC.15"
+     ],
+     "sink": [
+      "J_USBC_UPSTREAM_DATA.A4",
+      "J_USBC_UPSTREAM_DATA.A9",
+      "J_USBC_UPSTREAM_DATA.B4",
+      "J_USBC_UPSTREAM_DATA.B9"
+     ],
+     "amps": 3.3
+    }
+   ]
+  },
+  {
+   "net": "+5V_AUX",
+   "paths": [
+    {
+     "name": "ARGB-fuse-to-header",
+     "source": [
+      "F_AUX_5V.2"
+     ],
+     "sink": [
+      "J_ARGB.1"
+     ],
+     "amps": 0.96
+    }
+   ]
+  },
+  {
+   "net": "BUCK5_B1_SW",
+   "paths": [
+    {
+     "name": "switch-to-inductor",
+     "source": [
+      "U_BUCK_5V_BANK1.6",
+      "U_BUCK_5V_BANK1.7"
+     ],
+     "sink": [
+      "L_BUCK5_B1.1"
+     ],
+     "amps": 3.6773307
+    }
+   ]
+  },
+  {
+   "net": "USBC_DATA_15W_1_VBUS",
+   "paths": [
+    {
+     "name": "camera-switch-to-USB-C",
+     "source": [
+      "U_USBC_PORT_1.14",
+      "U_USBC_PORT_1.15"
+     ],
+     "sink": [
+      "J_USBC_DATA_15W_1.A4",
+      "J_USBC_DATA_15W_1.A9",
+      "J_USBC_DATA_15W_1.B4",
+      "J_USBC_DATA_15W_1.B9"
+     ],
+     "amps": 3.3
+    }
+   ]
+  },
+  {
+   "net": "FAN1_12V",
+   "paths": [
+    {
+     "name": "fan-eFuse-to-header",
+     "source": [
+      "U_EFUSE_FAN_1.6"
+     ],
+     "sink": [
+      "J_FAN_1.2"
+     ],
+     "amps": 0.9166667
+    }
+   ]
+  },
+  {
+   "net": "+12V_LOGIC",
+   "paths": [
+    {
+     "name": "bank-1-input-ceramics-to-VIN",
+     "source": [
+      "C_BUCK5_B1_IN1.1",
+      "C_BUCK5_B1_IN2.1",
+      "C_BUCK5_B1_IN3.1",
+      "C_BUCK5_B1_IN4.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.2",
+      "U_BUCK_5V_BANK1.11"
+     ],
+     "amps": 1.8654158,
+     "source_split": "equal"
+    }
+   ]
+  },
+  {
+   "net": "LOGIC_GND",
+   "paths": [
+    {
+     "name": "bank-1-PGND-to-input-ceramics",
+     "source": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "sink": [
+      "C_BUCK5_B1_IN1.2",
+      "C_BUCK5_B1_IN2.2",
+      "C_BUCK5_B1_IN3.2",
+      "C_BUCK5_B1_IN4.2"
+     ],
+     "amps": 1.8654158,
+     "sink_split": "equal"
+    }
+   ]
+  },
+  {
+   "net": "BUCK5_B2_SW",
+   "paths": [
+    {
+     "name": "switch-to-inductor",
+     "source": [
+      "U_BUCK_5V_BANK2.6",
+      "U_BUCK_5V_BANK2.7"
+     ],
+     "sink": [
+      "L_BUCK5_B2.1"
+     ],
+     "amps": 9.9331705
+    }
+   ]
+  },
+  {
+   "net": "USBC_DATA_15W_2_VBUS",
+   "paths": [
+    {
+     "name": "camera-switch-to-USB-C",
+     "source": [
+      "U_USBC_PORT_2.14",
+      "U_USBC_PORT_2.15"
+     ],
+     "sink": [
+      "J_USBC_DATA_15W_2.A4",
+      "J_USBC_DATA_15W_2.A9",
+      "J_USBC_DATA_15W_2.B4",
+      "J_USBC_DATA_15W_2.B9"
+     ],
+     "amps": 3.3
+    }
+   ]
+  },
+  {
+   "net": "FAN2_12V",
+   "paths": [
+    {
+     "name": "fan-eFuse-to-header",
+     "source": [
+      "U_EFUSE_FAN_2.6"
+     ],
+     "sink": [
+      "J_FAN_2.2"
+     ],
+     "amps": 0.9166667
+    }
+   ]
+  },
+  {
+   "net": "+12V_LOGIC",
+   "paths": [
+    {
+     "name": "bank-2-input-ceramics-to-VIN",
+     "source": [
+      "C_BUCK5_B2_IN1.1",
+      "C_BUCK5_B2_IN2.1",
+      "C_BUCK5_B2_IN3.1",
+      "C_BUCK5_B2_IN4.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK2.2",
+      "U_BUCK_5V_BANK2.11"
+     ],
+     "amps": 4.9765505,
+     "source_split": "equal"
+    }
+   ]
+  },
+  {
+   "net": "LOGIC_GND",
+   "paths": [
+    {
+     "name": "bank-2-PGND-to-input-ceramics",
+     "source": [
+      "U_BUCK_5V_BANK2.3",
+      "U_BUCK_5V_BANK2.4",
+      "U_BUCK_5V_BANK2.5",
+      "U_BUCK_5V_BANK2.8",
+      "U_BUCK_5V_BANK2.9",
+      "U_BUCK_5V_BANK2.10",
+      "U_BUCK_5V_BANK2.12"
+     ],
+     "sink": [
+      "C_BUCK5_B2_IN1.2",
+      "C_BUCK5_B2_IN2.2",
+      "C_BUCK5_B2_IN3.2",
+      "C_BUCK5_B2_IN4.2"
+     ],
+     "amps": 4.9765505,
+     "sink_split": "equal"
+    }
+   ]
+  },
+  {
+   "net": "+3V3_CLEAN",
+   "paths": [
+    {
+     "name": "Q_REC_BOOT",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "Q_REC_BOOT.2"
+     ],
+     "amps": 0.00192
+    },
+    {
+     "name": "R_REC_BOOT_PU",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "R_REC_BOOT_PU.1"
+     ],
+     "amps": 0.00048
+    },
+    {
+     "name": "J_EXP_SUP",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "J_EXP_SUP.2"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_LOGIC_OLED_I2C",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "J_LOGIC_OLED_I2C.2"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_QWIIC_SUP_PDN",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "J_QWIIC_SUP_PDN.2"
+     ],
+     "amps": 0.012
+    },
+    {
+     "name": "U_SUP_CANFD_PHY",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "U_SUP_CANFD_PHY.5"
+     ],
+     "amps": 0.0012
+    },
+    {
+     "name": "U_RECOVERY",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "U_RECOVERY.16"
+     ],
+     "amps": 0.0012
+    },
+    {
+     "name": "R_LED_CANFD1_ACT",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "R_LED_CANFD1_ACT.1"
+     ],
+     "amps": 0.0048
+    },
+    {
+     "name": "U_CAN_PHY_1",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "U_CAN_PHY_1.5"
+     ],
+     "amps": 0.00036
+    },
+    {
+     "name": "U_CAN_PHY_2",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "U_CAN_PHY_2.5"
+     ],
+     "amps": 0.00036
+    },
+    {
+     "name": "U_CAN_PHY_3",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "U_CAN_PHY_3.5"
+     ],
+     "amps": 0.00036
+    },
+    {
+     "name": "U_CAN_PHY_4",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "U_CAN_PHY_4.5"
+     ],
+     "amps": 0.00036
+    },
+    {
+     "name": "J_EXP_A_1",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "J_EXP_A_1.2"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_A_2",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "J_EXP_A_2.2"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_A_3",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "J_EXP_A_3.2"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_A_4",
+     "source": [
+      "U_LDO_3V3_CLEAN.2"
+     ],
+     "sink": [
+      "J_EXP_A_4.2"
+     ],
+     "amps": 0.06
+    }
+   ]
+  },
+  {
+   "net": "LOGIC_GND",
+   "paths": [
+    {
+     "name": "bank-1-to-inlet-return",
+     "source": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "sink": [
+      "J_UMBILICAL_LOGIC.2"
+     ],
+     "amps": 1.8252
+    },
+    {
+     "name": "fan-1-return",
+     "source": [
+      "J_FAN_1.1"
+     ],
+     "sink": [
+      "J_UMBILICAL_LOGIC.2"
+     ],
+     "amps": 0.9166667
+    },
+    {
+     "name": "camera-1-return",
+     "source": [
+      "J_USBC_DATA_15W_1.A1",
+      "J_USBC_DATA_15W_1.B1",
+      "J_USBC_DATA_15W_1.A12",
+      "J_USBC_DATA_15W_1.B12"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK2.3",
+      "U_BUCK_5V_BANK2.4",
+      "U_BUCK_5V_BANK2.5",
+      "U_BUCK_5V_BANK2.8",
+      "U_BUCK_5V_BANK2.9",
+      "U_BUCK_5V_BANK2.10",
+      "U_BUCK_5V_BANK2.12"
+     ],
+     "amps": 3.3
+    },
+    {
+     "name": "bank-2-to-inlet-return",
+     "source": [
+      "U_BUCK_5V_BANK2.3",
+      "U_BUCK_5V_BANK2.4",
+      "U_BUCK_5V_BANK2.5",
+      "U_BUCK_5V_BANK2.8",
+      "U_BUCK_5V_BANK2.9",
+      "U_BUCK_5V_BANK2.10",
+      "U_BUCK_5V_BANK2.12"
+     ],
+     "sink": [
+      "J_UMBILICAL_LOGIC.2"
+     ],
+     "amps": 5.4456
+    },
+    {
+     "name": "fan-2-return",
+     "source": [
+      "J_FAN_2.1"
+     ],
+     "sink": [
+      "J_UMBILICAL_LOGIC.2"
+     ],
+     "amps": 0.9166667
+    },
+    {
+     "name": "camera-2-return",
+     "source": [
+      "J_USBC_DATA_15W_2.A1",
+      "J_USBC_DATA_15W_2.B1",
+      "J_USBC_DATA_15W_2.A12",
+      "J_USBC_DATA_15W_2.B12"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK2.3",
+      "U_BUCK_5V_BANK2.4",
+      "U_BUCK_5V_BANK2.5",
+      "U_BUCK_5V_BANK2.8",
+      "U_BUCK_5V_BANK2.9",
+      "U_BUCK_5V_BANK2.10",
+      "U_BUCK_5V_BANK2.12"
+     ],
+     "amps": 3.3
+    },
+    {
+     "name": "Orange-Pi-USB-C-return",
+     "source": [
+      "J_USBC_UPSTREAM_DATA.A1",
+      "J_USBC_UPSTREAM_DATA.B1",
+      "J_USBC_UPSTREAM_DATA.A12",
+      "J_USBC_UPSTREAM_DATA.B12"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK2.3",
+      "U_BUCK_5V_BANK2.4",
+      "U_BUCK_5V_BANK2.5",
+      "U_BUCK_5V_BANK2.8",
+      "U_BUCK_5V_BANK2.9",
+      "U_BUCK_5V_BANK2.10",
+      "U_BUCK_5V_BANK2.12"
+     ],
+     "amps": 3.3
+    },
+    {
+     "name": "J_ARGB_GND",
+     "source": [
+      "J_ARGB_GND.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.96
+    },
+    {
+     "name": "J_EXP_SUP",
+     "source": [
+      "J_EXP_SUP.1",
+      "J_EXP_SUP.8"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_LOGIC_OLED_I2C",
+     "source": [
+      "J_LOGIC_OLED_I2C.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_QWIIC_SUP_PDN",
+     "source": [
+      "J_QWIIC_SUP_PDN.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.012
+    },
+    {
+     "name": "U_USB_HUB_1",
+     "source": [
+      "U_USB_HUB_1.14"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.12
+    },
+    {
+     "name": "U_USB_HUB_2",
+     "source": [
+      "U_USB_HUB_2.14"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.12
+    },
+    {
+     "name": "U_SUP_CANFD_PHY",
+     "source": [
+      "U_SUP_CANFD_PHY.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.084
+    },
+    {
+     "name": "U_XIAO_SUP_5",
+     "source": [
+      "U_XIAO_SUP_5.13"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.66
+    },
+    {
+     "name": "U_XIAO_1",
+     "source": [
+      "U_XIAO_1.13"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.18
+    },
+    {
+     "name": "U_XIAO_2",
+     "source": [
+      "U_XIAO_2.13"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.18
+    },
+    {
+     "name": "U_XIAO_3",
+     "source": [
+      "U_XIAO_3.13"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.18
+    },
+    {
+     "name": "U_XIAO_4",
+     "source": [
+      "U_XIAO_4.13"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.18
+    },
+    {
+     "name": "U_USBC_UP_CC",
+     "source": [
+      "U_USBC_UP_CC.12",
+      "U_USBC_UP_CC.21"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.0084
+    },
+    {
+     "name": "R_UP_VBUS_BLEED",
+     "source": [
+      "R_UP_VBUS_BLEED.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.0006268
+    },
+    {
+     "name": "LED_LOGIC_5V",
+     "source": [
+      "LED_LOGIC_5V.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.006
+    },
+    {
+     "name": "U_LDO_3V3_CLEAN",
+     "source": [
+      "U_LDO_3V3_CLEAN.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.0012
+    },
+    {
+     "name": "U_RECOVERY",
+     "source": [
+      "U_RECOVERY.8"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.00048
+    },
+    {
+     "name": "R_XIAO_BOOT0_PD_1",
+     "source": [
+      "R_XIAO_BOOT0_PD_1.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.00048
+    },
+    {
+     "name": "R_XIAO_BOOT0_PD_2",
+     "source": [
+      "R_XIAO_BOOT0_PD_2.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.00048
+    },
+    {
+     "name": "R_XIAO_BOOT0_PD_3",
+     "source": [
+      "R_XIAO_BOOT0_PD_3.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.00048
+    },
+    {
+     "name": "R_XIAO_BOOT0_PD_4",
+     "source": [
+      "R_XIAO_BOOT0_PD_4.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.00048
+    },
+    {
+     "name": "U_CAN_PHY_1",
+     "source": [
+      "U_CAN_PHY_1.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.08436
+    },
+    {
+     "name": "U_CAN_PHY_2",
+     "source": [
+      "U_CAN_PHY_2.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.08436
+    },
+    {
+     "name": "U_CAN_PHY_3",
+     "source": [
+      "U_CAN_PHY_3.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.08436
+    },
+    {
+     "name": "U_CAN_PHY_4",
+     "source": [
+      "U_CAN_PHY_4.2"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.08436
+    },
+    {
+     "name": "J_EXP_B_1",
+     "source": [
+      "J_EXP_B_1.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_B_2",
+     "source": [
+      "J_EXP_B_2.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_B_3",
+     "source": [
+      "J_EXP_B_3.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_B_4",
+     "source": [
+      "J_EXP_B_4.1"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_A_1",
+     "source": [
+      "J_EXP_A_1.1",
+      "J_EXP_A_1.8"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_A_2",
+     "source": [
+      "J_EXP_A_2.1",
+      "J_EXP_A_2.8"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_A_3",
+     "source": [
+      "J_EXP_A_3.1",
+      "J_EXP_A_3.8"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    },
+    {
+     "name": "J_EXP_A_4",
+     "source": [
+      "J_EXP_A_4.1",
+      "J_EXP_A_4.8"
+     ],
+     "sink": [
+      "U_BUCK_5V_BANK1.3",
+      "U_BUCK_5V_BANK1.4",
+      "U_BUCK_5V_BANK1.5",
+      "U_BUCK_5V_BANK1.8",
+      "U_BUCK_5V_BANK1.9",
+      "U_BUCK_5V_BANK1.10",
+      "U_BUCK_5V_BANK1.12"
+     ],
+     "amps": 0.06
+    }
+   ]
+  }
+ ],
+ "thermal": {
+  "cell_mm": 0.8,
+  "h_w_m2k": 20.7,
+  "k_fr4": 0.3,
+  "max_rise_c": 45,
+  "sources": [
+   {
+    "ref": "L_BUCK5_B1",
+    "w": 0.11698
+   },
+   {
+    "ref": "U_BUCK_5V_BANK1",
+    "w": 0.7628
+   },
+   {
+    "ref": "U_USBC_PORT_1",
+    "w": 0.59895
+   },
+   {
+    "ref": "U_EFUSE_FAN_1",
+    "w": 0.03781
+   },
+   {
+    "ref": "L_BUCK5_B2",
+    "w": 0.85354
+   },
+   {
+    "ref": "U_BUCK_5V_BANK2",
+    "w": 2.3688
+   },
+   {
+    "ref": "U_USBC_PORT_2",
+    "w": 0.59895
+   },
+   {
+    "ref": "U_EFUSE_FAN_2",
+    "w": 0.03781
+   },
+   {
+    "ref": "U_USBC_UP_CC",
+    "w": 0.63551
+   },
+   {
+    "ref": "R_UP_VBUS_BLEED",
+    "w": 0.00273
+   },
+   {
+    "ref": "U_LDO_3V3_CLEAN",
+    "w": 0.73659
+   },
+   {
+    "ref": "U_XIAO_SUP_5",
+    "w": 3.44718
+   },
+   {
+    "ref": "U_SUP_CANFD_PHY",
+    "w": 0.43873
+   },
+   {
+    "ref": "U_USB_HUB_1",
+    "w": 0.62676
+   },
+   {
+    "ref": "U_USB_HUB_2",
+    "w": 0.62676
+   },
+   {
+    "ref": "F_AUX_5V",
+    "w": 0.18432
+   },
+   {
+    "ref": "U_CAN_PHY_1",
+    "w": 0.43992
+   },
+   {
+    "ref": "U_XIAO_1",
+    "w": 1.05552
+   },
+   {
+    "ref": "U_CAN_PHY_2",
+    "w": 0.43992
+   },
+   {
+    "ref": "U_XIAO_2",
+    "w": 1.05552
+   },
+   {
+    "ref": "U_CAN_PHY_3",
+    "w": 0.43992
+   },
+   {
+    "ref": "U_XIAO_3",
+    "w": 1.05552
+   },
+   {
+    "ref": "U_CAN_PHY_4",
+    "w": 0.43992
+   },
+   {
+    "ref": "U_XIAO_4",
+    "w": 1.05552
+   }
+  ]
+ },
+ "pairs": [
+  {
+   "name": "HUB1_UP",
+   "nets": [
+    "HUB1_UP_DM",
+    "HUB1_UP_DP"
+   ],
+   "ref_nets": [
+    "LOGIC_GND"
+   ],
+   "coupled_max_gap_mm": 0.3,
+   "target_ohm": 90,
+   "tolerance": 0.1,
+   "max_skew_mm": 1.25
+  },
+  {
+   "name": "HUB_CASCADE2",
+   "nets": [
+    "HUB_CASCADE2_DM",
+    "HUB_CASCADE2_DP"
+   ],
+   "ref_nets": [
+    "LOGIC_GND"
+   ],
+   "coupled_max_gap_mm": 0.3,
+   "target_ohm": 90,
+   "tolerance": 0.1,
+   "max_skew_mm": 1.25
+  },
+  {
+   "name": "USB_EXP1",
+   "nets": [
+    "USB_EXP1_DM",
+    "USB_EXP1_DP"
+   ],
+   "ref_nets": [
+    "LOGIC_GND"
+   ],
+   "coupled_max_gap_mm": 0.3,
+   "target_ohm": 90,
+   "tolerance": 0.1,
+   "max_skew_mm": 1.25
+  },
+  {
+   "name": "USB_EXP2",
+   "nets": [
+    "USB_EXP2_DM",
+    "USB_EXP2_DP"
+   ],
+   "ref_nets": [
+    "LOGIC_GND"
+   ],
+   "coupled_max_gap_mm": 0.3,
+   "target_ohm": 90,
+   "tolerance": 0.1,
+   "max_skew_mm": 1.25
+  }
+ ]
+}

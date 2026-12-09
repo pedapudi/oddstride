@@ -466,7 +466,55 @@ def logic_buck_loops(board):
     return path
 
 
+# ---------------------------------------------------------------- logic USB-C port 1 on bank 2 (owner, 2026-12-09, L79)
+# Port 1's TPS25810 input moves from +5V_SYS (bank 1) to +5V_USBC_BANK2 (bank 2), whose 47k/6.2k 0.1 % divider sets
+# 5.074-5.223 V: 65 mV over 4.75 V at the receptacle at 3 A, where bank 1 left 8 mV (reviews/precision-adversarial,
+# finding 3). Port 1 already sits inside bank 2's In3 plane, beside bank 2's buck; its +5V_SYS copper was an island
+# cut out of that plane, fed from bank 1's B.Cu pour by one bottom strip. So the island's zones and vias change net,
+# the In3 island goes and the bank-2 plane loses the notch it was cut around, and the bottom strip becomes bank 2 and
+# stops at x 20.6, where it overlaps bank 2's B.Cu pour north of it, short of bank 1's pour (x 26). Nothing else moves:
+# both buck loops, the RT6243B placement and bank 1's copper stay as they are.
+PORT1_PADS = [('U_USBC_PORT_1', str(k)) for k in range(2, 9)] + [('C_USBC1_IN', '1'), ('C_USBC1_IN_HF', '1')]
+PORT1_AREA = (0.0, 76.0, 14.0, 89.0)                  # the island: x0, y0, x1, y1
+BANK2_IN3_PLANE = ((0.35, 95.0), (37.0, 95.0), (37.0, 27.0), (0.35, 27.0))
+
+
+def logic_port1_bank2(board):
+    src = SRC[board]
+    path = work(board); c = Contract(src); c.out = path.parent; schematic(c)
+    b = pcb.LoadBoard(str(path)); n2 = b.FindNet('+5V_USBC_BANK2')
+    for ref, k in PORT1_PADS:
+        assert c.pins[ref, k]['net'] == '+5V_USBC_BANK2', (ref, k)
+        for p in b.FindFootprintByReference(ref).Pads():
+            if p.GetNumber() == k: p.SetNet(n2)
+    x0, y0, x1, y1 = PORT1_AREA; moved = 0
+    for t in b.GetTracks():
+        if t.GetNetname() == '+5V_SYS' and t.GetClass() == 'PCB_VIA' and x0 < mm(t.GetPosition().x) < x1 and y0 < mm(t.GetPosition().y) < y1:
+            t.SetNet(n2); moved += 1
+    zones = list(b.Zones()); renamed = 0
+    for z in zones:
+        name = z.GetZoneName()
+        if z.GetNetname() != '+5V_SYS' or not name.startswith('+5V_SYS camera 1'): continue
+        if z.GetFirstLayer() == pcb.In3_Cu and z.GetAssignedPriority() == 100:
+            b.Remove(z); continue                       # the In3 island: bank 2's plane now covers it
+        z.SetNet(n2); z.SetZoneName(name.replace('+5V_SYS', '+5V_USBC_BANK2')); renamed += 1
+        if name.endswith('bottom feed'):
+            o = z.Outline(); pts = [(mm(o.CVertex(i).x), mm(o.CVertex(i).y)) for i in range(o.TotalVertices())]
+            keep = [q for q in pts if q[0] <= 20.7]      # drop the east end that reached bank 1's pour
+            o.RemoveAllContours(); o.NewOutline()
+            for x, y in keep: o.Append(nm(x), nm(y))
+            print('  bottom feed east edge', max(x for x, _ in keep))
+    plane = [z for z in b.Zones() if z.GetNetname() == '+5V_USBC_BANK2' and z.GetFirstLayer() == pcb.In3_Cu and z.GetAssignedPriority() == 100]
+    assert len(plane) == 1
+    o = plane[0].Outline(); o.RemoveAllContours(); o.NewOutline()
+    for x, y in BANK2_IN3_PLANE: o.Append(nm(x), nm(y))
+    print(f'  {len(PORT1_PADS)} pads, {moved} vias and {renamed} zones to +5V_USBC_BANK2; In3 island removed')
+    if not pcb.SaveBoard(str(path), b): raise OSError('save failed')
+    return path
+
+
 EDITS = {
+    'logic-port1-bank2': (['logic'], lambda bd: refill(logic_port1_bank2(bd))),
     'logic-buck-loops': (['logic'], lambda bd: refill(logic_buck_loops(bd))),
     'logic-sup-unfit': (['logic'], logic_sup_unfit),
     'logic-usbc-relief': (['logic'], lambda bd: refill(logic_usbc_relief(bd))),
