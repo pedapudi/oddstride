@@ -1,6 +1,6 @@
 # breakout6 (six-outlet breakout, D77): copper, DRC, heat
 
-Board 95.95 x 67.0 mm (outline x 0..95.95, y 1..68), four layers (JLC04161H-7628, 1.6 mm, 2 oz outer, 1 oz inner), one design fitted twice. Project: tools/out/breakout6. State on 2026-12-06: KiCad DRC with schematic parity reports 0 errors, 0 unconnected items and 0 parity issues.
+Board 95.95 x 67.0 mm (outline x 0..95.95, y 1..68), four layers (JLC04161H-7628, 1.6 mm, 1 oz outer, 1 oz inner; 2 oz outer until 2026-12-08, D114), one design fitted twice. Project: tools/out/breakout6. State on 2026-12-06: KiCad DRC with schematic parity reports 0 errors, 0 unconnected items and 0 parity issues.
 
 For a clean build, run `build_copper.py` from tools/ with the tool environment (`.venv/bin/python ../layout/breakout6/build_copper.py`). It takes footprints, nets and the stackup from `ref-before-motif/breakout6.kicad_pcb` and regenerates the outline, placement, pours, planes, tracks, vias and legends from `geometry.py` and `place_breakout.py`. Then run KiCad DRC with schematic parity and `measure.py`.
 
@@ -23,6 +23,17 @@ Should-fix items from `reviews/readiness/REPORT.md`, each the smallest change th
   - **The 50 A rows overstate the burst.** They are steady states, and the 50 A load lasts 10 s.
   - **Via limit.** One via in far50 passes post.py's 3.0 A model figure. That figure is a screen, not a rating; the via's heat is in the thermal model.
   - **Board placement.** This board has no D92 ceiling of its own. It is taken to share the core's air (assumption).
+
+- **1 oz outer copper (D114, 2026-12-08).** The same four cases rerun on the routed board with 1 oz outer layers (`tools/out/breakout6/post/`; the 2 oz results above are in git history):
+
+  | Case | 2 oz outer | 1 oz outer | At 51.4 °C air |
+  |---|---|---|---|
+  | even30 | 6.8 K | 8.8 K | 60.2 °C |
+  | far30 | 10.1 K | 12.8 K | 64.2 °C |
+  | even50, held | 18.8 K | 24.5 K | 75.9 °C |
+  | far50, held | 28.0 K | 35.7 K | 87.1 °C |
+
+  1 oz outer / 0.5 oz inner was also run and rejected: far50 held 62.9 K, far30 22.7 K.
 - **Four copper layers declared to the checker.** `tools/out/breakout6/layout.json` now states `"copper_layers": 4`, the JLC04161H-7628 stack this board is built on (top of this file). `tools/check.py` checks the board against that number, not against six. `check.py` passes with 0 failures.
 
 ## Rounded outline corners (2026-12-07)
@@ -89,10 +100,10 @@ The sections below describe the previous 91.0 mm board (2026-12-05) and are kept
 
 | Layer | Copper | Content |
 |---|---|---|
-| F.Cu | 2 oz | outlet, VBUS_MOTOR and PWR_GND pours, indicator tracks |
+| F.Cu | 1 oz (2 oz before D114) | outlet, VBUS_MOTOR and PWR_GND pours, indicator tracks |
 | In1.Cu | 1 oz | PWR_GND plane, one piece; its 83 openings are all drill antipads |
 | In2.Cu | 1 oz | VBUS_MOTOR plane, with the D88 branches for outlets 1, 2, 3 and 5 and the outlet 3 indicator spur as islands |
-| B.Cu | 2 oz | outlet, VBUS_MOTOR and PWR_GND pours |
+| B.Cu | 1 oz (2 oz before D114) | outlet, VBUS_MOTOR and PWR_GND pours |
 
 Dielectrics: 7628 prepreg 0.2104 mm, core 0.95 mm, 7628 prepreg 0.2104 mm (the fabricator confirms the core for 2 oz outer). The board has no CAN net (D74), so no CAN trace crosses a split; In1 has no split. `four_layer.py` drops the In3/In4 planes, moves all D88 branches to In2, and routes the outlet 2 branch from two vias at (65.9, 12.05/13.35) round C_OUT_2's north side, because its old In3 path crossed outlet 1's branch. It also restacks the column-0 indicators so every clip pad keeps 3 mm (see Rules) and removes one VBUS_MOTOR stitching via at (33.0, 28.5) under the new outlet 1 indicator track. Parts are unchanged (59 footprints). The plane resistance rises because there is one plane per net instead of two: heat below.
 

@@ -93,15 +93,17 @@ def summary(c,checks,folder,assembly):
         nonlocal y
         cv.setFont('Helvetica',size);cv.drawString(40,y,t);y-=19
     line(c.name+' board summary',18);y-=8
-    line(f"Board: {c.config['size_mm'][0]} x {c.config['size_mm'][1]} mm, six layers, ENIG")
-    line('Stackup request: '+stack_label(*copper_oz(c.config)))
+    n=int(c.config.get('copper_layers',6)); o,i=copper_oz(c.config)
+    # JLC's Economic assembly takes only ENIG on 6 layers; lead-free HASL is the cheaper finish on 4 and 2 (JLC-PRICES.md).
+    line(f"Board: {c.config['size_mm'][0]} x {c.config['size_mm'][1]} mm, {n} layers, {'ENIG' if n>=6 else 'lead-free HASL'}")
+    line('Stackup request: '+(stack_label(o,i) if n==6 else f"{n} layers, {o:g} oz outer"+(f" / {i:g} oz inner" if n>2 else '')+'; 1.6 mm; tented vias unless a via sits in a pad'))
     line('Adjusted dielectric dimensions require fabricator confirmation before ordering.')
     line(f"Contract: {len(c.parts)} parts, {len(c.nets)} nets; fitted {assembly['parts_fitted']} parts")
     line(f"DRC: {checks['drc_errors']} errors, {checks['drc_warnings']} warnings; unconnected {checks['unconnected']}")
     line(f"Schematic parity issues: {checks['schematic_parity_issues']}; additional checks: {'PASS' if checks['ok'] else 'FAIL'}")
     line('Minimum track/gap: 0.16 mm; through vias: 0.60 / 0.30 mm')
     line('Current checks screen IPC-2221 widths; they do not qualify thermal performance.')
-    line('Gerber ZIP contains six copper layers, mask, paste, legend, outline and drills.')
+    line(f'Gerber ZIP contains {n} copper layers, mask, paste, legend, outline and drills.')
     line('BOM and placement files use JLCPCB column names; coordinates are in millimeters.')
     line('CPL coordinates are the Gerber coordinates (X = x, Y = -y). Bottom rotations: (180 - KiCad + offset) mod 360.')
     y-=8;line('Board SHA-256:',9);line(checks['board_sha256'],8)
