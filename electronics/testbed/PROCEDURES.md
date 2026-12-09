@@ -29,11 +29,12 @@ The silk beside each test pad carries a short name (the reference designators ar
 | INP | TP_HS_INP | HS_INP | REF | TP_REF_CHOP | REF_CHOP |
 | K+ | TP_HS_VIN_KELVIN | HS_VIN_KELVIN | CHN | TP_CHOP_N | CHOP_N |
 | K- | TP_HS_SENSE_KELVIN | HS_SENSE_KELVIN | VCH | TP_VCHOP | VCHOP |
-| BUS | TP_VBUS_ACT | VBUS_ACT | | | |
+| BUS | TP_VBUS_ACT | VBUS_ACT | TX | TP_TOP_X | TOP_X (U_TOP's loop, north of the hot-swap) |
 | MID | TP_MID | MID_IN (middle input, supply side of R_MW) | PRS | TP_PR_SNS | PR_SNS (ready node) |
 | MSN | TP_MID_SNS | MID_SNS (lower-pack node) | RDY | TP_PR_OK | PR_OK |
 | TSN | TP_TOP_SNS | TOP_SNS (upper-pack node) | R25 | TP_REF25 | REF25 |
-| MOK | TP_MID_OK | MID_OK | GND | TP_GND_1 to TP_GND_6 | GND |
+| MOK | TP_MID_OK | MID_OK | PRE | TP_PRS_OUT | PRS_OUT (presence output, east of the sense row) |
+| GND | TP_GND_1 to TP_GND_6 | GND | | | |
 
 Ground pads: TP_GND_1 is at the end of the hot-swap row (after INP), TP_GND_2 beside LDG, TP_GND_3 beside 3V3, TP_GND_4 beside the bulk capacitor, TP_GND_5 at the west end of the brake row (BSN to VCH), and TP_GND_6 under the sense row (MID to R25), beside J_MID.
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schemas.kicad.org/drc.v1.json",
   "coordinate_units": "mm",
-  "date": "2026-12-09T09:43:39-0800",
+  "date": "2026-12-09T15:03:39-0800",
   "included_severities": [
     "error",
     "warning",
@@ -12,29 +12,6 @@
   "source": "testbed.kicad_pcb",
   "unconnected_items": [],
   "violations": [
-    {
-      "description": "Silkscreen overlap",
-      "items": [
-        {
-          "description": "Segment of U_CMP_MID on F.Silkscreen",
-          "pos": {
-            "x": 7.26,
-            "y": 66.36
-          },
-          "uuid": "09474511-4ae3-4886-a5bd-5d437ef62010"
-        },
-        {
-          "description": "Reference field of J_MID",
-          "pos": {
-            "x": 2.4,
-            "y": 66.9
-          },
-          "uuid": "0d4a9d72-966f-48b1-8b14-263a59eaa02a"
-        }
-      ],
-      "severity": "warning",
-      "type": "silk_overlap"
-    },
     {
       "description": "Silkscreen overlap",
       "items": [
@@ -76,6 +53,29 @@
             "y": 61.24
           },
           "uuid": "dc9ed4c2-02dc-46ad-9df7-a5ef542f0b37"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen overlap",
+      "items": [
+        {
+          "description": "Segment of U_CMP_MID on F.Silkscreen",
+          "pos": {
+            "x": 7.26,
+            "y": 66.36
+          },
+          "uuid": "09474511-4ae3-4886-a5bd-5d437ef62010"
+        },
+        {
+          "description": "Reference field of J_MID",
+          "pos": {
+            "x": 2.4,
+            "y": 66.9
+          },
+          "uuid": "0d4a9d72-966f-48b1-8b14-263a59eaa02a"
         }
       ],
       "severity": "warning",
@@ -159,7 +159,22 @@
             "x": 21.4,
             "y": 72.1
           },
-          "uuid": "89b2ba9e-0f01-469a-bce5-6177461bda5a"
+          "uuid": "8bde2314-726d-40b3-87c3-1cd684c8dfa3"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "PCB text 'TX' on F.Silkscreen",
+          "pos": {
+            "x": 46.25,
+            "y": 11.8
+          },
+          "uuid": "08a19f79-60de-495e-9128-b09b1eceed35"
         }
       ],
       "severity": "warning",
@@ -174,7 +189,7 @@
             "x": 49.0,
             "y": 66.8
           },
-          "uuid": "88abb7d9-790f-43c6-89dd-1e85a6f11c51"
+          "uuid": "159460d9-8ef1-4a00-b08f-8e9b3d108bb7"
         }
       ],
       "severity": "warning",
@@ -190,6 +205,21 @@
             "y": 21.95
           },
           "uuid": "3cca649e-b1d5-4df8-b25b-1f8e46de5312"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of Q_HSL",
+          "pos": {
+            "x": 24.0,
+            "y": 53.0
+          },
+          "uuid": "d969859f-bd0e-44a8-b7b0-e37be369bb05"
         }
       ],
       "severity": "warning",
@@ -300,6 +330,126 @@
       ],
       "severity": "warning",
       "type": "silk_edge_clearance"
+    },
+    {
+      "description": "Track has unconnected end",
+      "items": [
+        {
+          "description": "Track [BAT_MID_IN] on F.Cu, length 2.6163 mm",
+          "pos": {
+            "x": 3.5125,
+            "y": 55.6
+          },
+          "uuid": "d782de0a-54da-46ba-9519-a562b64fdfff"
+        }
+      ],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "items": [
+        {
+          "description": "Track [BAT_MID_IN] on B.Cu, length 3.2062 mm",
+          "pos": {
+            "x": 6.7236,
+            "y": 55.9228
+          },
+          "uuid": "01422dc6-0015-4251-98ae-7266500ea652"
+        }
+      ],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "items": [
+        {
+          "description": "Track [BAT_MID_IN] on B.Cu, length 2.6711 mm",
+          "pos": {
+            "x": 8.6424,
+            "y": 50.7978
+          },
+          "uuid": "89c40eed-01bb-451b-9580-2c55793e8ad8"
+        }
+      ],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "items": [
+        {
+          "description": "Track [HS_FLT] on B.Cu, length 3.5493 mm",
+          "pos": {
+            "x": 28.38,
+            "y": 63.76
+          },
+          "uuid": "8ed5be86-2536-4c8b-82da-7e952e2a91ed"
+        }
+      ],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "items": [
+        {
+          "description": "Track [TOP_SNS] on F.Cu, length 1.0544 mm",
+          "pos": {
+            "x": 4.2831,
+            "y": 54.6456
+          },
+          "uuid": "ce1dc5bc-e847-44fe-b804-1f643c35d67d"
+        }
+      ],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "items": [
+        {
+          "description": "Track [VIN_HS] on F.Cu, length 0.7391 mm",
+          "pos": {
+            "x": 10.2359,
+            "y": 53.0
+          },
+          "uuid": "16c4960f-cf61-412d-a76e-61a21e452eff"
+        }
+      ],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "items": [
+        {
+          "description": "Track [VIN_HS] on F.Cu, length 1.0553 mm",
+          "pos": {
+            "x": 9.5962,
+            "y": 58.7462
+          },
+          "uuid": "90217e45-e36c-4efb-b9e5-79153e987092"
+        }
+      ],
+      "severity": "warning",
+      "type": "track_dangling"
+    },
+    {
+      "description": "Track has unconnected end",
+      "items": [
+        {
+          "description": "Track [VOUT_HS] on F.Cu, length 4.2250 mm",
+          "pos": {
+            "x": 29.25,
+            "y": 5.9
+          },
+          "uuid": "92e9aef6-fbef-4a30-8c5e-2dac89d49bef"
+        }
+      ],
+      "severity": "warning",
+      "type": "track_dangling"
     }
   ]
 }
