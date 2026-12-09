@@ -105,7 +105,7 @@ def netlist(row, loop, cjo=1.2e-9, variant='fig5', rail=RAIL):
             drive = (f'VG drv 0 PWL(0 14.3 1u 14.3 1.01u 0 6u 0 6.01u 14.3 12u 14.3)\nRG drv g1 {RG + .7}\n'
                      'LG g1 gi 2.3n')
         else:
-            drive = (f'.include {spice.lib("UCC27517_TRANS.LIB")}\nVDD vdd0 0 14.3\nRVDD vdd0 vdd 0.05\nCDEC vdd 0 100n\n'
+            drive = (f'.include {spice.lib("UCC27517_TRANS_pwl.LIB")}\nVDD vdd0 0 14.3\nRVDD vdd0 vdd 0.05\nCDEC vdd 0 100n\n'
                      f'XDRV vdd chopn 0 drv vdd UCC27517_TRANS\nRG drv g1 {RG}\nLG g1 gi 2.3n')
             pwl = chopn_edge() if row == 'E' else '0 0 1u 0 1.01u 14.3'
             drive += f'\nVIN chopx 0 PWL({pwl})\nRIN chopx chopn 100\nCIN chopn 0 10p'

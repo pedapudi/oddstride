@@ -1,0 +1,31 @@
+name,value,unit,source,kind,confidence
+U_PCH_LIMIT model,"TPS2490 transient, typical",,"TI TPS2490 PSpice transient model SLIM246, tps2490.lib, run through tps2490_pwl.lib (PARAMS typo and TABLE syntax only; fetch_vendor.py); https://www.ti.com/lit/zip/SLIM246",vendor-model,medium
+Q_PCH model,"IPB017N10N5LF level 3, Zthtype=1",,"Infineon OptiMOS 100 V N-channel SPICE models, OptiMOS5_LinearFET_1st_gen_100V.lib, version 22072020 (model IPB017N10N5LF, level 3 with thermal nodes); https://www.infineon.com/assets/row/public/documents/24/50/infineon-optimos-power-mosfet-spice-100-v-n-channel-simulationmodels-en.zip",vendor-model,high
+D_PCH_OUT model,BAT46W,,"TI TPS2490 PSpice transient model SLIM246, tps2490.lib, the BAT46W model shipped in tps2490.lib; https://www.ti.com/lit/zip/SLIM246",vendor-model,medium
+R_PCH_CS,1.0,ohm,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit, 1 % PAC05",datasheet,high
+R_PCH_SENSE_TOP / R_PCH_SENSE,47 / 1000,ohm,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit, 1 %",datasheet,high
+R_PCH_PROG (VREF to PROG),47000.0,ohm,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit; TI TPS2490 datasheet SLVS503F, rev. F, February 2020, p.12, 7.3.7; https://www.ti.com/lit/ds/symlink/tps2490.pdf",datasheet,high
+C_PCH_TIMER,2.2e-05 x 0.436 to 1.155,F,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit; effective range Ours: electronics/pdn/soft_power.py and soft_power_round2.py (precharge current, timer and SOA bounds), soft_power.py TIMER_CAP_RATIO (bias derating our estimate)",our-estimate,medium
+"R_PCH_G, R_PCH_OUT, C_PCH_IN","10 ohm, 560 ohm, 1e-07 F",,"Ours: electronics/pdn/netlist.csv and parts.csv (board netlist and fitted values), this commit",datasheet,high
+Packs,"30, 42, 58.8",V,"Ours: electronics/pdn/DECISIONS.md, P39, P47 (58.8 V = 14S full)",our-limit,high
+Standby load,"0, 0.48 (rising with the rail to 12 V)",A,"Ours: electronics/pdn/DECISIONS.md, P39, P47; Ours: electronics/pdn/sim.py (board-level SPICE checks), line 190",our-estimate,medium
+Rail capacitance,"core alone 0.336 mF, core and both breakouts 1.084 mF, with motors, maximum 5.316 mF",,"Ours: electronics/pdn/distributed_ripple.py (rail capacitance BOARD_NOMINAL), CORE_CAN, BRAKE_COUNT, BOARD_NOMINAL, BOARD_MAX, ALLOWANCE_MOTORS (4 mF ours)",our-estimate,medium
+Ready threshold,0.9483 of the pack at 58.8 V,,"Ours: electronics/pdn/sim.py (board-level SPICE checks), lines 163-164, 194: R_VB/R_VP dividers, +0.6 % and 9 mV",our-limit,high
+Arm window,0.86-1.9,s,"Ours: electronics/pdn/DECISIONS.md, P47",our-estimate,high
+Arm allowance,0.75,s,"Ours: electronics/pdn/soft_power.py and soft_power_round2.py (precharge current, timer and SOA bounds), soft_power_round2.py ARM_LIMIT_S",our-limit,high
+"Gate delay, slow corner",0.0164,s,"Ours: electronics/pdn/soft_power.py and soft_power_round2.py (precharge current, timer and SOA bounds), START_DELAY_S, 246 nC at 15 uA",our-estimate,medium
+Q_PCH case before a start,90.0,C,"Ours: electronics/pdn/DECISIONS.md, P47",our-limit,medium
+VSENSE current limit,45 / 50 / 55,mV,"TI TPS2490 datasheet SLVS503F, rev. F, February 2020, p.6; https://www.ti.com/lit/ds/symlink/tps2490.pdf",datasheet,high
+VCL with power limiting,17 / 25 / 33,mV,"TI TPS2490 datasheet SLVS503F, rev. F, February 2020, p.6, at VPROG 2.4 V and 0.9 V; https://www.ti.com/lit/ds/symlink/tps2490.pdf",datasheet,high
+Power-limit tolerance at VPROG 4 V,0.68-1.32 x typical,,the VCL band above applied as a ratio at VPROG 4 V; no datasheet figure at 4 V,our-estimate,low
+PLIM = 10 VPROG ILIM,eq. 2,,"TI TPS2490 datasheet SLVS503F, rev. F, February 2020, p.12, eq. 2; p.21 eq. 14; https://www.ti.com/lit/ds/symlink/tps2490.pdf",datasheet,high
+"VREF, IPROG","3.9-4.1 V, 5 uA max",,"TI TPS2490 datasheet SLVS503F, rev. F, February 2020, p.6; https://www.ti.com/lit/ds/symlink/tps2490.pdf",datasheet,high
+SENSE bias,"7.5 typ, 20 max",uA,"TI TPS2490 datasheet SLVS503F, rev. F, February 2020, p.6; https://www.ti.com/lit/ds/symlink/tps2490.pdf",datasheet,high
+TIMER,"15-34 uA charge, 4 V trip, 2.5 uA discharge",,"TI TPS2490 datasheet SLVS503F, rev. F, February 2020, p.6; https://www.ti.com/lit/ds/symlink/tps2490.pdf",datasheet,high
+Sense and copper tolerances,"shunt 1.7 %, top 2.4 %, bottom 1.7 %, 10 mohm copper",,"Ours: electronics/pdn/soft_power.py and soft_power_round2.py (precharge current, timer and SOA bounds), soft_power.py",our-estimate,medium
+IPB017N10N5LF Zth single pulse,0.0001 s 0.03; 0.0003 s 0.054; 0.001 s 0.103; 0.003 s 0.15; 0.01 s 0.198; 0.03 s 0.282; 0.1 s 0.379; 0.3 s 0.395; 1 s 0.4; 10 s 0.4,K/W,"Infineon IPB017N10N5LF datasheet Rev. 2.3, 2022-09-09, p.6 Diagram 4, read from a 220 dpi rendering; https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb017n10n5lf-datasheet-en.pdf",datasheet,medium
+IPB017N10N5LF DC SOA at 25 C case,10 V 30.1 A; 20 V 15.1 A; 30 V 9.75 A; 40 V 6.14 A; 42 V 5.77 A; 50 V 4.38 A; 56 V 3.58 A; 58.8 V 3.37 A; 60 V 3.2 A; 70 V 2.49 A; 80 V 2.04 A,,"Infineon IPB017N10N5LF datasheet Rev. 2.3, 2022-09-09, p.6 Diagram 3, lower edge of the line; may read 10 % high (10 ms line vs Table 1); https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb017n10n5lf-datasheet-en.pdf",datasheet,medium
+IPB017N10N5LF Tj max,150.0,C,"Infineon IPB017N10N5LF datasheet Rev. 2.3, 2022-09-09, p.3 Table 2; https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb017n10n5lf-datasheet-en.pdf",datasheet,high
+SOA derating with case temperature,(150 - Tc) / 125,,"TI TPS2490 datasheet SLVS503F, rev. F, February 2020, p.23 eq. 25; https://www.ti.com/lit/ds/symlink/tps2490.pdf",physics,medium
+PAC05 rating,"5.0 W at 25 C, zero at 275.0 C",,"Vishay Draloric PAC.. Series datasheet, document 28731, revision 14-Mar-17, p.1 and p.6 derating; https://xonstorage.z8.web.core.windows.net/pdf/vishay_pac500005601fac000_xondec20_20_link.pdf",datasheet,high
+PAC05 pulse allowance,16.0,A2s,Ours: electronics/layout/pdn/report-4.md (AC05 pulse curve),our-estimate,medium

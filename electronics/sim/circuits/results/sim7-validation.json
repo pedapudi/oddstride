@@ -1,0 +1,241 @@
+{
+ "VSENSE current limit (mV), VPROG 4 V, VSENSE = VOUT": {
+  "model": 49.4905145257259,
+  "datasheet": {
+   "min": 45,
+   "typ": 50,
+   "max": 55
+  },
+  "error_pct": -1.0189709485482012,
+  "within": 1.0,
+  "note": "sense step where GATE turns from sourcing to sinking, slow ramp"
+ },
+ "GATE source (uA), V(GATE-OUT) 7 V": {
+  "model": 21.890194346213097,
+  "datasheet": {
+   "min": 15,
+   "typ": 22,
+   "max": 35
+  },
+  "error_pct": -0.49911660812228836,
+  "within": 1.0,
+  "note": ""
+ },
+ "VREF (V)": {
+  "model": 3.999999896045477,
+  "datasheet": {
+   "min": 3.9,
+   "typ": 4.0,
+   "max": 4.1
+  },
+  "error_pct": -2.5988630802942225e-06,
+  "within": 1.0,
+  "note": ""
+ },
+ "VPROG with 47 kohm from VREF (V)": 3.9979329647027257,
+ "TIMER charge (uA), VTIMER 0 V": {
+  "model": 25.000999999999998,
+  "datasheet": {
+   "min": 15,
+   "typ": 25,
+   "max": 34
+  },
+  "error_pct": 0.003999999999990678,
+  "within": 1.0,
+  "note": "TIMER held at 0 V while limiting"
+ },
+ "VCL power limit (mV), VPROG 2.4 V, VOUT 0 V, VCC 48 V": {
+  "model": 24.5055152757634,
+  "datasheet": {
+   "min": 17,
+   "typ": 25,
+   "max": 33
+  },
+  "error_pct": -1.977938896946398,
+  "within": 1.0,
+  "note": ""
+ },
+ "VCL power limit (mV), VPROG 0.9 V, VOUT 30 V, VCC 48 V": {
+  "model": 24.525516275813406,
+  "datasheet": {
+   "min": 17,
+   "typ": 25,
+   "max": 33
+  },
+  "error_pct": -1.8979348967463778,
+  "within": 1.0,
+  "note": ""
+ },
+ "TIMER discharge (uA), VTIMER 5 V": {
+  "model": 2.51,
+  "datasheet": {
+   "min": 1.5,
+   "typ": 2.5,
+   "max": 3.7
+  },
+  "error_pct": 0.3999999999999915,
+  "within": 1.0,
+  "note": ""
+ },
+ "TIMER upper threshold (V)": {
+  "model": 4.000094738293938,
+  "datasheet": {
+   "min": 3.9,
+   "typ": 4.0,
+   "max": 4.1
+  },
+  "error_pct": 0.002368457348445041,
+  "within": true,
+  "note": ""
+ },
+ "fault time, 100 nF (ms)": {
+  "model": 16.00295802315554,
+  "closed_form": 15.999999999999998,
+  "note": "PROG pulled low marks the latch; closed form C x 4 V / 25 uA"
+ },
+ "GATE output V(GATE-OUT) (V)": {
+  "model": 13.385919331599212,
+  "datasheet": {
+   "min": 12,
+   "typ": null,
+   "max": 16
+  },
+  "error_pct": null,
+  "within": true,
+  "note": "1 Mohm and 10 pF (a probe) GATE to OUT, as the tD_ON test; 22 uA x 1 Mohm reaches the clamp"
+ },
+ "tD_ON EN to GATE (us), section 6.6": {
+  "model": 3.955011880672158,
+  "datasheet": {
+   "min": null,
+   "typ": 25,
+   "max": 40
+  },
+  "error_pct": -84.17995247731136,
+  "within": true,
+  "note": ""
+ },
+ "EN rising threshold (V)": {
+  "model": 1.3499835505762559,
+  "datasheet": {
+   "min": 1.32,
+   "typ": 1.35,
+   "max": 1.38
+  },
+  "error_pct": -0.0012184758329063599,
+  "within": true,
+  "note": ""
+ },
+ "design example start time (ms)": {
+  "model": 3.090970863016192,
+  "datasheet_eq18": 2.9876001985918026,
+  "plim_set_W": 50.6108202443281,
+  "model_initial_power_W": 47.08803881693869,
+  "timer_peak_V": 2.323631420104477,
+  "note": "SLVS503F eq. 18 (start in power limit, then current limit); TI notes the real start is slightly longer"
+ },
+ "RDS(on) (mohm), VGS 10 V, ID 100 A": {
+  "model": 1.6744738871792801,
+  "datasheet": {
+   "min": null,
+   "typ": 1.5,
+   "max": 1.7
+  },
+  "error_pct": 11.631592478618677,
+  "within": 1.0,
+  "note": ""
+ },
+ "VGS(th) (V), VDS = VGS, ID 270 uA": {
+  "model": 3.2842790974753666,
+  "datasheet": {
+   "min": 2.5,
+   "typ": 3.3,
+   "max": 4.1
+  },
+  "error_pct": -0.4763909855949457,
+  "within": true,
+  "note": ""
+ },
+ "gfs (S), ID 100 A": {
+  "model": 61.32132169418328,
+  "datasheet": {
+   "min": 32,
+   "typ": 63,
+   "max": null
+  },
+  "error_pct": -2.664568739391615,
+  "within": true,
+  "note": "dID/dVGS at VDS 5 V, 20 us ramp"
+ },
+ "Zth single pulse (K/W), Zthtype=1": [
+  {
+   "tp": 0.0001,
+   "datasheet": 0.03,
+   "model": 0.04152175186016471,
+   "error_pct": 38.40583953388238
+  },
+  {
+   "tp": 0.0003,
+   "datasheet": 0.054,
+   "model": 0.08515349865462055,
+   "error_pct": 57.69166417522323
+  },
+  {
+   "tp": 0.001,
+   "datasheet": 0.103,
+   "model": 0.15269917195626181,
+   "error_pct": 48.25162325850662
+  },
+  {
+   "tp": 0.003,
+   "datasheet": 0.15,
+   "model": 0.18142520443710305,
+   "error_pct": 20.950136291402043
+  },
+  {
+   "tp": 0.01,
+   "datasheet": 0.198,
+   "model": 0.23371381662533694,
+   "error_pct": 18.03728112390754
+  },
+  {
+   "tp": 0.03,
+   "datasheet": 0.282,
+   "model": 0.32007836175938537,
+   "error_pct": 13.502965162902623
+  },
+  {
+   "tp": 0.1,
+   "datasheet": 0.379,
+   "model": 0.4166325649761324,
+   "error_pct": 9.929436669164216
+  },
+  {
+   "tp": 0.3,
+   "datasheet": 0.395,
+   "model": 0.4234415192369779,
+   "error_pct": 7.200384616956432
+  },
+  {
+   "tp": 1.0,
+   "datasheet": 0.4,
+   "model": 0.4090674598920895,
+   "error_pct": 2.2668649730223644
+  }
+ ],
+ "RthJC max (K/W)": {
+  "model": 0.4090674598920895,
+  "datasheet": {
+   "min": null,
+   "typ": 0.4,
+   "max": null
+  },
+  "error_pct": 2.2668649730223644,
+  "within": true,
+  "note": "Zth at 1 s; Zthtype=1 selects the maximum network (datasheet max 0.4, typ 0.25)"
+ },
+ "solver settings used": [
+  "rshunt=1e9",
+  "rshunt=1e9 method=gear reltol=2e-3 abstol=1e-7"
+ ]
+}

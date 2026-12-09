@@ -28,7 +28,7 @@ from validate_hyg015 import dut
 from refs import cite
 
 HERE = Path(__file__).resolve().parent
-LIB = spice.lib('LM5050-1.LIB')
+LIB = spice.lib('LM5050-1_pwl.LIB')
 
 # name, value, unit, source, kind, confidence
 INPUTS = [
@@ -57,7 +57,7 @@ INPUTS = [
     ('R_ID_VS / C_ID_VS', '100 ohm / 100 nF', '', cite('NETLIST', 'R_ID_VS, C_ID_VS'), 'datasheet', 'high'),
     ('IGATE(ON)', '20 min / 32 typ / 41 max', 'uA', cite('LM5050', 'p.5 Electrical Characteristics, VIN 12-75 V'),
      'datasheet', 'high'),
-    ('LM5050-1 model', 'LM5050-1.LIB, I1 = 32 uA', '', cite('LM5050LIB', 'line 56 I1 IN GATE DC 32u'), 'vendor-model',
+    ('LM5050-1 model', 'LM5050-1.LIB (as LM5050-1_pwl.LIB), I1 = 32 uA', '', cite('LM5050LIB', 'line 56 I1 IN GATE DC 32u'), 'vendor-model',
      'checked in validate_vendor.py'),
     ('HYG015 model', 'fig5 and fig10 variants', '', 'Ours: hyg015.py, from ' + cite('HYG', 'Figs. 5, 8, 9, 10'),
      'datasheet', 'checked in validate_hyg015.py'),
@@ -83,7 +83,7 @@ def lm5050_lib(igate):
     assert src.count('I1         IN GATE DC 32u') == 1
     out = HERE / 'models' / f'LM5050-1_I1_{igate * 1e6:.0f}u.LIB'
     out.parent.mkdir(exist_ok=True)
-    out.write_text(f'* Copy of TI LM5050-1.LIB (SNVM010) with I1 set to the datasheet minimum {igate * 1e6:.0f} uA '
+    out.write_text(f'* Copy of TI LM5050-1.LIB (SNVM010), TABLEs as exact pwl() (fetch_vendor.py), with I1 set to the datasheet minimum {igate * 1e6:.0f} uA '
                    '(SNVS629F p.5 IGATE(ON) min). No other change.\n'
                    + src.replace('I1         IN GATE DC 32u', f'I1         IN GATE DC {igate * 1e6:.0f}u'))
     return str(out)
