@@ -215,6 +215,14 @@ transistor's conduction loss at 60 A continuous is about 0.7 W.
 reversal rate and current. If gait data shows frequent full-current reversals, the cheapest remedy is an
 ideal-diode controller with a larger gate-charge current.
 
+**TABLE form.** The results above, and `results/sim2-reversal.json`, come from the run in which ngspice read the
+LM5050-1's three TABLE sources with its own TABLE. `sim2_reversal.py` now loads the exact `pwl()` form (section 2).
+Re-run with it on 2026-12-08, all twelve HYG015 cases give the same event length within 0.01 ms and the same
+energies to the third decimal. The IPT015N10N5 cases move from 5.72 to 5.74 ms (32 µA, 60 A), 6.06 to 6.07 ms
+(32 µA, 100 A) and 9.81 to 9.86 ms with 0.212 to 0.213 J (20 µA, 100 A). The IPT015N10N5 case at 20 µA and 60 A
+did not finish within 25 minutes under the exact form, so the full script was not completed and the results file
+was not rewritten. No verdict changes.
+
 **Limitations.** The brake is idealised as a stiff clamp at 1.0187 × battery. The battery and motor current are our
 estimates. TI's model has no temperature dependence in the charge pump.
 
