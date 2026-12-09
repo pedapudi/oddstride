@@ -21,7 +21,9 @@ cd electronics/sim/circuits
 ```
 
 `fetch_vendor.py` downloads TI's and Infineon's model archives, checks each model file's SHA-256 against the
-values in the script, and writes `inputs/vendor-manifest.json`. It also downloads Ubuntu's ngspice package with
+values in the script, and writes `inputs/vendor-manifest.json`. It also writes `vendor/tps2490_pwl.lib`, TI's
+TPS2490 model with its TABLE sources as exact `pwl()` sources, because ngspice rounds TABLE corners where PSpice
+interpolates linearly (REPORT.md section 13). It also downloads Ubuntu's ngspice package with
 `apt-get download` and unpacks it into `vendor/ngspice-root` with `dpkg-deb -x`, because the XSPICE code models
 that TI's models need are not part of KiCad. `vendor/` and `models/` are generated and not committed.
 
@@ -41,6 +43,7 @@ Run every script from this directory with the venv's Python, for example
 | `sim2_reversal.py` | Sim 2: the ideal-diode transistors when braking turns into motoring. `python sim2_reversal.py bench` writes the bench prediction. | `inputs/sim2-inputs.csv`, `results/sim2-reversal.json`, `results/sim2-bench.json`, `plots/sim2-reversal.png` | 6 min (Infineon cases are slow) |
 | `sim4_turnoff.py` | Sim 4: the three main switches turning off at the trip and at E-stop. `main()` is the first sweep at 22 Ω; `design [R ...]` runs 22–150 Ω at the extracted loops (with resistances given, only those, merged into the results); `raised` runs the fitted 120 Ω at a 340–469 A trip; `bench` writes the bench E-stop prediction; `pins` runs the controller's drain-side pins with the candidate filters (REPORT.md section 12) and `bench-pins` the fitted filter at the bench E-stop; `inputs` rewrites the inputs table only. | `inputs/sim4-inputs.csv`, `results/sim4-turnoff.json`, `plots/sim4-turnoff.png`; `results/sim4-design.json`, `sim4-raised.json`, `sim4-bench.json`, `sim4-pins-all.json`, `sim4-bench-pins.json` | 5 min; design 40 min, raised 8 min, bench 3 min, pins 25 min, bench-pins 6 min (three processes) |
 | `loop_inductance.py` | The main-switch and brake commutation loops from the routed copper: `post.py`'s upper bound and a partial-inductance estimate with the return under the forward copper. Needs KiCad's pcbnew and shapely: run it with `electronics/tools/.venv/bin/python`. | `inputs/loop-inputs.csv`, `results/loop-inductance.json`, `plots/loop-inductance.png` | 3 min |
+| `sim7_precharge.py` | Sim 7: the precharge (TPS2490 `U_PCH_LIMIT`, IPB017N10N5LF `Q_PCH`) built from the board netlist, with TI's and Infineon's models. `validate` runs both models at their datasheet test conditions; `scenarios` runs 30/42/58.8 V packs, three rail capacitances, 0 and 0.48 A standby and a shorted rail, then the closed-form tolerance corners; `corners` runs the corners only. | `inputs/sim7-inputs.csv`, `results/sim7-validation.json`, `results/sim7-precharge.json`, `plots/sim7-validation.png`, `plots/sim7-precharge.png` | 2 min |
 | `sim_brake.py` | Brake chopper turn-off: re-runs `brake_edge.py`'s netlist, then swaps in the datasheet transistor model and TI's driver and comparator models. | `inputs/brake-inputs.csv`, `results/brake-crosscheck.json`, `plots/brake-crosscheck.png` | 10 min |
 
 Each simulation writes its inputs table before it runs. The table's columns are name, value, unit, source, kind

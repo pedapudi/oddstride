@@ -15,7 +15,8 @@ This report covers three transient events, simulated in ngspice 45.2:
 - a cross-check of the brake chopper's turn-off overshoot, for which the design records 77.9 V [R11];
 - the two commutation loops' inductance, extracted from the routed copper (section 10), and the main switch's gate
   resistors chosen from it (section 11, now 120 Ω).
-- the slew at the TPS48111-Q1's drain-side pins during that turn-off, and the filter added for it (section 12).
+- the slew at the TPS48111-Q1's drain-side pins during that turn-off, and the filter added for it (section 12);
+- Sim 7: the precharge, `U_PCH_LIMIT` TPS2490 and `Q_PCH` IPB017N10N5LF, with TI's and Infineon's models (section 13).
 
 Each model is first compared with an outside reference: the maker's own simulation model run unchanged, a
 datasheet figure, or a closed-form bound. Our own files (the netlist, earlier scripts and decisions) are cited
@@ -380,8 +381,14 @@ method:
   573–612 V/µs; the pins' share is not modelled (section 11).
 - The TPS48111-Q1's delays and PU stage come from datasheet numbers only.
 - `sim.py`'s hard short uses a lumped 10 nH, damped loop: its current and heat are the check, not its voltage.
-- Sim 7, the TPS2490 precharge with TI's model, was not run. Only `pdn/sim.py`'s analytical model checks the
-  precharge.
+- The precharge's tolerance corners (section 13) come from a closed form that the TI model checks at typical
+  values only. The TPS2490's power-limit tolerance at VPROG 4 V is not in the datasheet; the slowest 58.8 V ramp
+  (1.32 s with 47 Ω) and the SOA margin with the recommended 39 Ω (1.18×) both depend on it. A bench measurement of
+  the current into a shorted rail from 48 V settles it.
+- `Q_PCH`'s case is held at 90 °C; its insulating pad and heatsink are not modelled.
+- TI's LM5050-1 and UCC27517 models also contain TABLE sources (three and four), which sections 2, 4 and 6 ran
+  through ngspice's own TABLE, whose corners differ from PSpice's (section 13). Their datasheet checks pass, but
+  they have not been re-run with the exact `pwl()` form.
 
 ## 10. Commutation-loop inductance from the copper
 
@@ -605,6 +612,190 @@ CS− and ISCP against ground at a 20 A E-stop (`BRINGUP-pdn.md`); `sim4_turnoff
 there with the capacitors at 100 nF (7.9 V/µs at 50 nF) while the shunt's S+ pad moves at 22–100 V/µs
 (`results/sim4-bench-pins.json`).
 
+## 13. Sim 7: precharge with TI's TPS2490 model
+
+**Purpose.** The precharge charges the motor rail (VBUS_MOTOR) from VBAT_PROT before the main switch closes. The
+TPS2490 `U_PCH_LIMIT` regulates the linear transistor `Q_PCH` (IPB017N10N5LF) through the 1 Ω pulse shunt
+`R_PCH_CS`. The shunt's drop reaches the controller through a 47 Ω / 1 kΩ divider (`R_PCH_SENSE_TOP`,
+`R_PCH_SENSE`), so the 50 mV sense threshold corresponds to 1.11 A. PROG is tied to VREF through 47 kΩ, which is
+TI's connection for a part used without a programmed power limit [R22 p.12]. A ramp that does not finish is ended by
+the arm window (0.86–1.90 s) or by the TPS2490's latching fault timer, `C_PCH_TIMER` 22 µF (decisions P39 and P47
+[R12]). Before this section, only our own constant-current model checked the stage (`pdn/sim.py`, `pdn/soft_power.py`
+[R27]). It predicts 0.92–1.30 A at every pack voltage, 0.70 s to ready at 58.8 V with 5.32 mF and 0.48 A standby, a
+fault timer of 1.10–6.99 s, at least 1.57× the slowest ramp, and a shorted rail at 58.8 V carrying 1.30 A
+(76 W, up to 145 J per try) with a hot DC SOA margin of 1.25×.
+
+**Models.** TI's TPS2490 transient model [R23] and Infineon's IPB017N10N5LF level-3 model with its thermal network
+[R25] run unchanged in content. Two syntax changes are needed for ngspice, both made by `fetch_vendor.py`:
+
+- Line 135 of TI's file reads `PARAMS: PARAMS:`; the second token is dropped.
+- TI's four TABLE sources are written as B sources with `pwl()` and the same points, with the input clamped to the
+  first and last point. PSpice interpolates a TABLE linearly and holds its end values. ngspice's own TABLE rounds
+  each corner over a wide span: at the gate amplifier's last point, (1 mV, +22 µA), it returns −4.2 mA, so the
+  gate sinks current at every sense voltage and the part never turns on.
+
+TI's model has typical values only, with no temperature or supply dependence. `D_PCH_OUT` uses the BAT46W model that
+TI ships in the same file. Infineon's `Zthtype=1` selects the thermal network with the datasheet's maximum RθJC.
+
+**Validation** (`sim7_precharge.py validate`; `results/sim7-validation.json`, `plots/sim7-validation.png`). Each
+test reproduces the datasheet's own test condition.
+
+| Quantity | Datasheet min / typ / max | Model |
+|---|---|---|
+| Current-limit threshold V(VCC−SENSE), VPROG 4 V, VSENSE = VOUT [R22 p.6] | 45 / 50 / 55 mV | 49.5 mV |
+| Power-limit threshold, VPROG 2.4 V, VOUT 0 V, VCC 48 V [R22 p.6] | 17 / 25 / 33 mV | 24.5 mV |
+| Power-limit threshold, VPROG 0.9 V, VOUT 30 V, VCC 48 V [R22 p.6] | 17 / 25 / 33 mV | 24.5 mV |
+| TIMER charge current at 0 V, while limiting [R22 p.6] | 15 / 25 / 34 µA | 25.0 µA |
+| TIMER discharge current at 5 V [R22 p.6] | 1.5 / 2.5 / 3.7 µA | 2.51 µA |
+| TIMER upper threshold [R22 p.6] | 3.9 / 4.0 / 4.1 V | 4.00 V |
+| Fault time with 100 nF (C × 4 V / 25 µA = 16.0 ms) | — | 16.0 ms |
+| GATE source current, V(GATE−OUT) 7 V [R22 p.6] | 15 / 22 / 35 µA | 21.9 µA |
+| GATE clamp V(GATE−OUT) [R22 p.6] | 12–16 V | 13.4 V |
+| VREF [R22 p.6] | 3.9 / 4.0 / 4.1 V | 4.00 V |
+| EN rising threshold [R22 p.7] | 1.32 / 1.35 / 1.38 V | 1.35 V |
+| EN to GATE delay tD_ON, 1 MΩ and 10 pF probe [R22 p.7] | 25 typ, 40 max µs | 4.0 µs |
+| Design example, 30 V into 330 µF, 50.6 W power limit, 12.5 A current limit [R22 p.22, eq. 18] | 2.99 ms (TI: "slightly longer" in practice) | 3.09 ms |
+| IPB017N10N5LF RDS(on), VGS 10 V, 100 A [R24 Table 4] | 1.5 typ, 1.7 max mΩ | 1.67 mΩ |
+| IPB017N10N5LF VGS(th), VDS = VGS, 270 µA [R24 Table 4] | 2.5 / 3.3 / 4.1 V | 3.28 V |
+| IPB017N10N5LF gfs at 100 A [R24 Table 4] | 32 min, 63 typ S | 61 S |
+| IPB017N10N5LF ZthJC, single pulse, 0.1 ms / 1 ms / 10 ms / 0.1 s / 1 s [R24 Diagram 4, read] | 0.030 / 0.103 / 0.198 / 0.379 / 0.400 K/W | 0.042 / 0.153 / 0.234 / 0.417 / 0.409 K/W |
+
+![Sim 7 validation](plots/sim7-validation.png)
+
+*Figure 6. Left: TI's TPS2490 and Infineon's IPB017N10N5LF models at their datasheet test conditions, each value
+divided by the datasheet typical (grey bars: datasheet minimum to maximum). Centre: the TPS2490 datasheet's design
+example; the input current steps to the 50 W power limit, rises as the transistor's voltage falls, reaches the
+12.5 A current limit and ends at the time equation 18 predicts (dashed). Right: Infineon's thermal network against
+Diagram 4.*
+
+Every TI value sits within 2 % of the datasheet typical except tD_ON, which the model makes six times faster; a
+delay of tens of microseconds does not affect a ramp of hundreds of milliseconds. The design example checks the
+power-limit and current-limit behaviour together and agrees with TI's closed form within 3.5 %. Infineon's thermal
+network is above Diagram 4 at every pulse length, by 38–58 % below 3 ms and by 2–10 % from 0.1 s to 1 s, so the
+junction temperatures below are upper bounds.
+
+**Power limit above 40 V.** The datasheet sets the power limit from VPROG and the current limit:
+PLIM = 10 × VPROG × ILIM [R22 p.12 eq. 2, p.21 eq. 14], where the engine measures the transistor's voltage as
+V(SENSE−OUT). With PROG at VREF (4 V), PLIM = 40 V × ILIM: the sense threshold is the smaller of 50 mV and
+VPROG / (2 × VDS), so the part regulates power, not current, whenever more than 40 V lies across `Q_PCH`. TI's
+"connect PROG to VREF" instruction therefore moves the power limit to its highest setting; it does not remove it.
+Below 40 V the stage is the constant-current source our model assumes. Above 40 V, which only a pack above about
+41 V reaches, the current falls as 44.5 W / VDS (typical): 0.75 A at the start of a 58.8 V ramp instead of 1.11 A.
+
+**Method** (`sim7_precharge.py scenarios`; inputs `inputs/sim7-inputs.csv`). The stage is built from `pdn/netlist.csv`
+and `parts.csv`: every part of subsystem PRECHARGE, connected by its board nets. VBAT_PROT is an ideal pack source
+(the stage draws about 1 A), WIN steps to 5 V through `R_WIN_PU`, PWR_GND is node 0, and `Q_PCH`'s case is held at
+90 °C. VBUS_MOTOR carries one of three capacitances [R28]: the core alone (0.336 mF), the core with both breakouts
+(1.084 mF), or the 5.32 mF maximum with the 4 mF motor allowance. The standby load is 0 or 0.48 A, rising with the
+rail to 12 V as in `pdn/sim.py`. "Ready" is the ready comparator's latest threshold, 0.948 of the pack at 58.8 V
+[R13]. `C_PCH_TIMER` is at its smallest effective value, 9.59 µF (the bias and temperature derating of
+`soft_power.py`, ours). Each run is paired with a closed form of the control law above, dV/dt = (I − I_load) / C,
+integrated with the same load and threshold. TI's model is typical-only, so the tolerance corners come from that
+closed form, which the typical runs check:
+
+- **slow:** current-limit threshold 45 mV, SENSE bias 20 µA, VPROG = 3.9 V − 47 kΩ × 5 µA = 3.67 V [R22 p.6],
+  resistor and copper tolerances as `soft_power.py`, the power-limit threshold at 17/25 of typical, and our
+  16.4 ms gate delay;
+- **fast:** 55 mV, no bias, VPROG 4.34 V, the power-limit threshold at 33/25 of typical.
+
+The datasheet gives the power-limit tolerance (17–33 mV about 25 mV) only at VPROG 2.4 V and 0.9 V. Applying the
+same ratio at VPROG 4 V is our extrapolation; confidence in it is low, and the slowest ramp below depends on it.
+
+**Results with the vendor models, typical** (`results/sim7-precharge.json`, `plots/sim7-precharge.png`). Time from
+WIN rising to ready; "ours" is our constant-current model at the typical 1.11 A with its own gate-delay estimate.
+
+| Pack | Rail | Standby | Start current | Ready (models) | Closed form | Ours | Q_PCH peak | Q_PCH energy | Tj, 90 °C case | TIMER at ready |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 30 V | 5.32 mF | 0.48 A | 1.10 A | 0.218 s | 0.216 s | 0.227 s | 31.9 W | 3.2 J | 97.8 °C | 0.57 V |
+| 42 V | 5.32 mF | 0.48 A | 1.07 A | 0.314 s | 0.313 s | 0.323 s | 43.0 W | 6.8 J | 102.3 °C | 0.82 V |
+| 58.8 V | 0.336 mF | 0.48 A | 0.86 A | 0.031 s | 0.031 s | 0.039 s | 43.4 W | 0.9 J | 98.5 °C | 0.08 V |
+| 58.8 V | 1.084 mF | 0.48 A | 0.78 A | 0.100 s | 0.100 s | 0.102 s | 43.4 W | 3.0 J | 102.6 °C | 0.26 V |
+| 58.8 V | 5.32 mF | 0 | 0.76 A | 0.289 s | 0.289 s | 0.279 s | 43.4 W | 8.8 J | 106.4 °C | 0.75 V |
+| 58.8 V | 5.32 mF | 0.48 A | 0.75 A | 0.492 s | 0.489 s | 0.458 s | 43.4 W | 14.7 J | 107.0 °C | 1.28 V |
+
+All 18 combinations are in the results file; the other twelve are faster. The closed form agrees with the models
+within 1 % in every case. With the timer at its smallest value it reaches at most 1.28 V of its 4 V trip before
+ready, so the typical part never latches on a normal ramp. Diagram 4 superposed on each power trace gives the same
+junction temperature as Infineon's network within 0.3 K. The models turn `Q_PCH` on 0.1 ms after WIN rises
+(22 µA into the 650 pF input capacitance [R24 Table 5]); our 16.4 ms gate-delay allowance is conservative.
+
+**Shorted rail, models, typical.** VBUS_MOTOR is shorted through 5 mΩ. `C_PCH_TIMER` at its largest value lets the
+window's latest end, 1.90 s, stop the try; at its smallest value the TPS2490 latches first.
+
+| Pack | Current | Q_PCH power | Ended by | Duration | Q_PCH energy | R_PCH_CS energy | Tj, 90 °C case | Hot DC SOA margin |
+|---|---|---|---|---|---|---|---|---|
+| 30 V | 1.10 A | 31.9 W | window | 1.90 s | 61 J | 2.3 J | 102.8 °C | 4.4× |
+| 42 V | 1.05 A | 43.0 W | window | 1.90 s | 82 J | 2.1 J | 107.2 °C | 2.7× |
+| 58.8 V | 0.75 A | 43.4 W | window | 1.90 s | 82 J | 1.1 J | 107.4 °C | 2.2× |
+| 58.8 V | 0.75 A | 43.4 W | fault timer, 9.59 µF | 1.535 s | 67 J | 0.9 J | 107.4 °C | 2.2× |
+
+The latch time matches 9.59 µF × 4 V / 25 µA = 1.534 s. The hot DC SOA margin divides Diagram 3's DC line [R24],
+derated linearly from a 25 °C case to the 150 °C maximum junction at a 90 °C case [R22 p.23 eq. 25], by the
+current.
+
+**Tolerance corners, closed form** (5.32 mF, 0.48 A standby; "fast short" is a shorted rail at the fast corner).
+
+| Pack | Slowest ramp | Ours (P47) | Fault timer 1.10 s over ramp | Fast short | Ours | Energy, 1.90 s | Tj, 90 °C case | Hot DC SOA margin (whole trajectory) |
+|---|---|---|---|---|---|---|---|---|
+| 30 V | 0.315 s | 0.364 s | 3.5× | 1.30 A, 37 W | 1.30 A | 71 J | 105 °C | 3.6× |
+| 42 V | 0.495 s | 0.503 s | 2.2× | 1.30 A, 53 W | 1.30 A | 100 J | 111 °C | 2.1× |
+| 58.8 V | **1.319 s** | 0.698 s | **0.83×** | 1.17 A, 67 W | 1.30 A, 76 W | 128 J | 117 °C | 1.41× |
+
+- **Up to 42 V the stage behaves as P47 states.** The slowest ramp is within 0.04 s of our model and the fault timer
+  outlasts it by 2.2× or more (ours requires 1.2×; TI recommends 1.75× for the same tolerances [R22 p.22]).
+- **At 58.8 V the slowest ramp is 1.32 s, not 0.70 s.** At its low edge the power limit allows only 0.53 A when the
+  rail reaches 12 V and the standby load reaches 0.48 A, so the rail rises slowly through 10–15 V. The ramp then outlasts the arm window's
+  earliest end (0.86 s) and the fault timer's shortest time (1.10 s): a part at that corner would fail to precharge
+  from a full 14S pack with the motors connected. Most of the loss comes from the extrapolated power-limit
+  tolerance: with the power limit at its typical gain and every other value at the slow corner, the ramp takes
+  0.70 s. With VPROG at 4.0 V (no PROG bias drop across the 47 kΩ) it takes 1.03 s.
+- **A shorted rail at 58.8 V is milder than P47 states.** The power limit caps it at 1.17 A and 67 W at the fast
+  corner, where our model has 1.30 A and 76 W. The energy per 1.90 s try is 128 J (ours 145 J), and the hot DC SOA
+  margin over every point of the trajectory is 1.41× (ours 1.25×).
+- **The shunt is inside its rating in every case.** `R_PCH_CS` dissipates at most 1.30² A² × 1.017 Ω = 1.72 W. Its
+  continuous rating at a 90 °C ambient is 5 W × (275 − 90) / 250 = 3.7 W [R26 p.1, p.6], so no regulated pulse of
+  any length exceeds it. The largest regulated try puts 3.2 A²s (3.3 J) through it, below the 11.84 A²s pulse
+  allowance at 90 °C [R29].
+
+**Recommended change (not made here).** `R_PCH_SENSE_TOP` 47 Ω → 39 Ω, P39's value. This keeps every timing check
+inside its limit at the extrapolated corner, because the power limit scales with the current limit
+(PLIM = 40 V × ILIM):
+
+| `R_PCH_SENSE_TOP` | Slowest 58.8 V ramp | Window, earliest 0.86 s | Fault timer over ramp (ours ≥ 1.2×) | Fast short at 58.8 V | Hot DC SOA margin (ours ≥ 1.15×) | Tj, 1.90 s short |
+|---|---|---|---|---|---|---|
+| 47 Ω (fitted) | 1.32 s | misses | 0.83× | 1.17 A, 67 W, 128 J | 1.41× | 117 °C |
+| 43 Ω | 0.98 s | misses | 1.12× | 1.28 A, 73 W, 140 J | 1.30× | 119 °C |
+| 39 Ω | 0.77 s | meets | 1.43× | 1.40 A, 81 W, 153 J | 1.18× | 122 °C |
+
+With 39 Ω the current limit is 1.10–1.56 A below 40 V. The supervisor's arm allowance (ours, 0.75 s) would rise to
+0.80 s to cover the 0.77 s ramp; it stays below the window's 0.86 s. The cost is SOA margin: 1.18× at the fast
+corner meets our 1.15× rule but not TI's general 1.3× recommendation [R22 p.23]. Diagram 3's 10 ms line reads 11 %
+above the datasheet's own Table 1 value at 56 V, and if the DC line reads high by the same amount the margin is
+1.07×. Both the timing failure at 47 Ω and the SOA margin at 39 Ω rest on the same extrapolated power-limit
+tolerance, so a bench measurement settles the choice. The 47 Ω design meets the window if the fitted part's power
+limit is at least 0.82 of typical, which shows as at least 0.64 A into a shorted rail from a 48 V supply (0.94 A
+typical); it meets the 0.75 s allowance at 0.92 of typical, 0.72 A.
+
+![Sim 7 precharge](plots/sim7-precharge.png)
+
+*Figure 7. Left: VBUS_MOTOR from a 58.8 V pack into 5.32 mF. Solid lines are the TI and Infineon models, dashed
+lines the closed form at typical values (the two overlap), dotted lines the closed form at the slow corner; the red
+line marks the arm window's earliest end. Centre: `Q_PCH` current against its voltage. The TPS2490 limit is
+constant below 40 V and falls as power / VDS above it (typical, slow and fast corners); the model runs follow the
+typical curve; the green band is our constant-current model; the red curve is the hot DC SOA line. Right: `Q_PCH`
+junction temperature from Infineon's thermal network for a shorted rail, case held at 90 °C.*
+
+**Limitations.**
+
+- TI's model is typical-only; the corners rest on the closed form and on datasheet limits, one of them extrapolated
+  (the power-limit tolerance at VPROG 4 V).
+- The case is held at 90 °C. `Q_PCH` sits on a heatsink through an insulating pad; the pad and heatsink are not
+  modelled, and over a 1.90 s short they add a temperature rise of P × R(pad) to the case.
+- The SOA line and Diagram 4 were read from the datasheet's figures at 220 dpi (±5 %).
+- The ready comparator, the arm window and the supervisor are taken from `pdn/sim.py` and P47, not simulated here.
+- A drain–source short inside `Q_PCH` bypasses the controller and is outside this simulation; the 9.51 A²s figure
+  of P39 stands on our RC calculation.
+
 ## References
 
 - [R1] Huayi, HYG015N10NS1TA datasheet V1.0. https://datasheet.lcsc.com/datasheet/pdf/70adae2f0aecbb595bf9bb7d68a56173.pdf (SHA-256 e77f27e63adbb300…).
@@ -628,5 +819,14 @@ there with the capacitors at 100 nF (7.9 V/µs at 50 nF) while the shunt's S+ pa
 - [R19] C. R. Paul, Inductance: Loop and Partial, Wiley-IEEE Press, 2010.
 - [R20] Vishay, IRF540S/SiHF540S (D2PAK) datasheet, S20-0683-Rev. E, 2020-09-07, document 91022, p.2: internal source inductance 7.5 nH. https://www.vishay.com/docs/91022/sihf540s.pdf (SHA-256 d03fa59ad954e6b1…).
 - [R21] F. W. Grover, Inductance Calculations, Dover 2004 (1946): square of round wire.
+
+- [R22] Texas Instruments, TPS2490/TPS2491 datasheet SLVS503F, February 2020. https://www.ti.com/lit/ds/symlink/tps2490.pdf (SHA-256 ab762534fb26006d…).
+- [R23] Texas Instruments, TPS2490 PSpice transient model SLIM246, `tps2490.lib` (SHA-256 61d73f014a8b0342…). https://www.ti.com/lit/zip/SLIM246
+- [R24] Infineon, IPB017N10N5LF datasheet Rev. 2.3, 2022-09-09. https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb017n10n5lf-datasheet-en.pdf (SHA-256 08dc0bc383e45b96…).
+- [R25] Infineon, OptiMOS 100 V N-channel SPICE models, `OptiMOS5_LinearFET_1st_gen_100V.lib`, version 22072020, model `IPB017N10N5LF`. Same archive as [R3] (file SHA-256 cc342afe0645b49d…).
+- [R26] Vishay Draloric, PAC.. Series datasheet, document 28731, revision 14-Mar-17: PAC05 5 W at 25 °C (p.1), linear derating to zero at 275 °C (p.6). https://xonstorage.z8.web.core.windows.net/pdf/vishay_pac500005601fac000_xondec20_20_link.pdf (SHA-256 7b1eb7fabefdd5c3…).
+- [R27] Ours: `electronics/pdn/soft_power.py` and `soft_power_round2.py` (precharge current, fault timer, ramp and SOA bounds).
+- [R28] Ours: `electronics/pdn/distributed_ripple.py` (rail capacitance: core, breakouts, 4 mF motor allowance).
+- [R29] Ours: `electronics/layout/pdn/report-4.md` (PAC05 pulse allowance from the AC05 pulse curve, 11.84 A²s at 90 °C).
 
 Full hashes are in `refs.py` and `inputs/vendor-manifest.json`.
