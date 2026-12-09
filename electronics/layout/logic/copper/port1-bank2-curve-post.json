@@ -1,10 +1,10 @@
 {
  "board": "out/logic/logic.kicad_pcb",
  "board_sha256": "f7378be3d0df8510f94b2f7c176b9ad30bd7eeeabbb8c84d78e11ff218a45231",
- "spec": "/tmp/claude-1000/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a/scratchpad/logic-port1/post-spec-curve.json",
- "spec_sha256": "8d03573cb64b5d9ce82fb4f76622842ee316863ab5be14f24e3bc23bcdbe0d14",
+ "spec": "/home/sunil/git/oddstride-wt-logic-port1/electronics/layout/logic/copper/port1-bank2-curve-spec.json",
+ "spec_sha256": "ee6b3d3f73f66f8c7e3f7ed2a9a6ad974bce1e5433b7fb3ff64d644b7c76b78d",
  "contract_stale": null,
- "zone_fill_seconds": 10.3,
+ "zone_fill_seconds": 10.5,
  "assumptions": {
   "rho20_ohm_m": 1.72e-08,
   "alpha_per_k": 0.0039,
@@ -974,7 +974,7 @@
      }
     }
    ],
-   "seconds": 37.9
+   "seconds": 38.7
   },
   {
    "net": "+5V_USBC_BANK2",
@@ -991,7 +991,7 @@
       15.1,
       59.5
      ],
-     "p99_a_mm2": 61.67,
+     "p99_a_mm2": 61.69,
      "copper_cells": 8910,
      "loss_w": 0.0546
     },
@@ -1013,7 +1013,7 @@
       24.3,
       71.9
      ],
-     "p99_a_mm2": 29.1,
+     "p99_a_mm2": 29.08,
      "copper_cells": 1132,
      "loss_w": 0.0005
     },
@@ -2287,7 +2287,7 @@
      }
     }
    ],
-   "seconds": 365.4
+   "seconds": 325.5
   },
   {
    "net": "BUCK5_B2_SW",
@@ -3106,7 +3106,7 @@
      }
     }
    ],
-   "seconds": 328.0
+   "seconds": 304.6
   },
   {
    "net": "+3V3_CLEAN",
@@ -3780,7 +3780,7 @@
      }
     }
    ],
-   "seconds": 7.3
+   "seconds": 6.8
   },
   {
    "net": "LOGIC_GND",
@@ -5325,7 +5325,7 @@
      }
     }
    ],
-   "seconds": 374.9
+   "seconds": 357.2
   }
  ],
  "series": [],
@@ -5334,7 +5334,7 @@
   "h_w_m2k": 20.7,
   "k_fr4": 0.3,
   "k_cu": 385.0,
-  "total_heat_w": 19.0631,
+  "total_heat_w": 18.3834,
   "copper_loss_w": 1.0071,
   "sources": [
    {
@@ -5343,7 +5343,7 @@
    },
    {
     "ref": "U_BUCK_5V_BANK1",
-    "w": 0.7628
+    "w": 0.64577
    },
    {
     "ref": "U_USBC_PORT_1",
@@ -5359,7 +5359,7 @@
    },
    {
     "ref": "U_BUCK_5V_BANK2",
-    "w": 2.3688
+    "w": 1.80609
    },
    {
     "ref": "U_USBC_PORT_2",
@@ -5435,12 +5435,12 @@
    }
   ],
   "heatsinks": [],
-  "peak_rise_c": 191.99,
+  "peak_rise_c": 190.59,
   "at_mm": [
    39.4,
    55.4
   ],
-  "mean_rise_c": 37.511,
+  "mean_rise_c": 36.171,
   "copper_peak_rise_c": 6.36,
   "copper_at_mm": [
    8.2,
@@ -5448,7 +5448,7 @@
   ],
   "limits": "Steady state, one temperature per cell through the board thickness (copper and FR4 lumped); lateral conductance = k_FR4 x dielectric thickness + k_Cu x copper thickness x local coverage of all copper per layer; convection h on both faces, no radiation, no airflow, no enclosure; parts are heat sources only (their bodies do not spread or sink heat); copper loss taken from the DC solve at the stated resistivity temperature (not iterated); still-air h=10 W/m2K is conservative for small rises.",
   "ambient_c": 40.0,
-  "hot_copper_c": 232.0,
+  "hot_copper_c": 230.6,
   "resistivity_temperature_conservative": false,
   "pass": false
  },
@@ -5677,5 +5677,5 @@
    "pass_skew": true
   }
  ],
- "seconds": 1132.8
+ "seconds": 1052.5
 }

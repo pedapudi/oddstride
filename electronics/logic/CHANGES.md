@@ -30,17 +30,16 @@ The owner moved port 1 onto bank 2 before ordering. The reason is margin. With t
   - **Vias over the 1 A screen.** `power_check.py` fails three cases on that screen: a +12V_LOGIC via at (18.5, 76.0) carries 1.15 A, a bank-2 via at (25.9, 73.3) 1.11 A, and a ground via at (17.9, 76.8) 1.20 A, all beside bank 2's buck. Under L78 these are judged by barrel rise. `copper_weight.py` gives at most 0.13 K over the board at margin load (13 vias, 1.00-1.43 A). There was no room for a second ground via in the buck's ground copper. The +12V and bank-2 vias have room, but a second via would leave the ground case failing the screen all the same.
   - **Copper heating (`post.py`, `tools/out/logic/post/post.json`).** The copper's own peak is 6.36 K at (8.2, 59.4); it was 6.42 K.
   - **Order files:** `fab.py logic` wrote new Gerbers, BOM and CPL in `tools/out/logic/fab/`.
-- **Heat: open (L78's reopen condition).** The mounted model (`layout/copper_weight.py run logic port1-bank2`; L69 land, 3.67 K/W sink at 3 m/s, 40 °C bay air, +10 % on the USB loads) charges each RT6243B its share of a flat 91 % stage efficiency. On that basis, bank 2's die carries 4.27 W at 9.91 A. The results:
-  - bank 2's junction reads 139 °C against 125 °C;
-  - its input capacitors read 85.6-89.0 °C against 85 °C, and C_BUCK5_B2_VREG5 86.9 °C;
-  - bank 1's junction read 120 °C before the move, on the same basis.
-
-  Richtek's own curve (DS6243A/B-01 p.14, 12 V to 5.5 V, 400 kHz, forced PWM) reads about 96.1 % at 9.9 A, read by eye. That gives 2.10 W for the whole stage, all charged to the die, plus 0.27 W for a hot die (40 % on the 9.8/4.5 mΩ typical switches), so 2.37 W. On that basis (`layout/logic/curve_thermal.py`, `copper/port1-bank2-curve-*.json`):
-  - bank 2's junction reads 103 °C;
-  - its input capacitors 76 °C;
-  - the hottest 85 °C site is J_USBC_SUP at 80.2 °C.
-
-  The flat 91 % roughly doubles the die heat at this load. That basis was not changed here. Measure bank 2's case and input capacitors at a 9 A load before the board goes into the robot.
+- **Heat, settled on the datasheet (coordinator, 2026-12-09).** The mounted model (`layout/copper_weight.py`; L69 land, 3.67 K/W sink at 3 m/s, 40 °C bay air, +10 % on the USB loads) charged each RT6243B a flat 91 % stage efficiency. That is our own soft bound. At bank 2's 9.91 A margin load it gave the die 4.27 W, the junction 139 °C against 125 °C, and the input capacitors 89 °C against 85 °C. The datasheet basis, in `layout/logic/curve_thermal.py`:
+  - **Efficiency.** Source: DS6243A/B-01 (June 2019), p.17, top-right figure: 12 V in, 5.5 V out, 400 kHz, forced PWM, WE-744325330 3.3 µH. There is no 5.0 V figure. The plotted line was digitised from the PDF's vector path, calibrated on its 1 A and 5 % grid lines, into `layout/logic/rt6243b-efficiency.csv`. It reads 96.26 % at 9.91 A and 96.36 % at 9.01 A, so the stage loses 2.12 W.
+  - **Split.** Richtek's inductor takes 0.58 W at 5.9 mΩ (Table 5, p.13). Its core loss is not given, so it stays on the die, as do the evaluation board's capacitor and copper losses. A hot-die allowance of 40 % of the switches' typical conduction (9.8/4.5 mΩ, p.6) adds 0.27 W. The die heat is 1.81 W at 9.91 A, and bank 1's is 0.65 W at 3.62 A. Our SRP1265A winding keeps the spec's own heat, applied at the inductor. The loss at our 5.2 V is taken as equal to the 5.5 V figure at the same current: switching follows VIN and current, and conduction follows current.
+  - **Results** (`copper/port1-bank2-curve-mounted.json`), against the rise from 40 °C:
+    - the bank 2 junction reads 93.1 °C, 1.60x of the 85 K to 125 °C;
+    - its input capacitors read 69.7-72.2 °C, with the 100 nF ones at 74.7 °C, 1.30x of the 45 K to 85 °C;
+    - the hottest fitted 85 °C part is U_USB_HUB_2 at 77.0 °C, 1.22x. J_USBC_SUP reads 79.4 °C but is not fitted;
+    - bank 1's junction reads 71.6 °C.
+  - **How sure.** The line is digitised to about ±0.07 %, which is ±0.04 W. It is a typical curve from one evaluation board, with no maximum. The model's own uncertainty is ±15 % on a rise, and +15 % puts the junction at 101 °C. The junction uses the 8.6 K/W estimate, where Richtek gives 2.7 K/W junction to case. Moderate confidence overall: the margins hold if any one of these goes against us.
+  - **Decision.** The move is kept. The 9 A bench check of bank 2's case and input capacitors stays, as L78 says.
 
 ## 2026-12-08 · RT6243B boot capacitor (bank 1) and feedback divider (bank 2) follow the layout guide
 
