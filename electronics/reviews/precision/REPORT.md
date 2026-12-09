@@ -77,3 +77,14 @@ All use on-board Basic/Preferred parts and pass −40..+85 °C:
 - TI `SNVS629F` (Dec. 2019) *LM5050-1* pp.4,6; TI `SBOSA20A` (May 2022) *INA237* pp.3–4; TI `SLVS503F` (Feb. 2020) *TPS2490* p.5; TI `SLUSEE5E` (Apr. 2026) *TPS4811-Q1* pp.6–7; TI `SNVSB32B` (Jun. 2021) *LM5146-Q1* p.6.
 - Littelfuse *SMDJ* (`SMDJ60CA`); Yageo *RT0603*; UNI-ROYAL *0603WAF*.
 - Repo: `electronics/pdn/{netlist.csv,parts.csv,verify.py,sim.py,DECISIONS.md}`, `electronics/{DECISIONS.md,ACTUATORS.md,BATTERIES.md}`, `electronics/reviews/precision/calc.py`.
+
+## Coordinator's analysis (2026-12-08)
+
+Checked against the netlist and `verify.py`; accepted with the points below. This review is the basis of the core's next revision (pdn P59).
+
+- **Topology confirmed.** The main path is VBAT_RAW → Q_ID → VBAT_PROT → R_SHUNT → Q_HS → VBUS_MOTOR (`pdn/netlist.csv`). The brake's ratio comparator already compares VBUS_MOTOR with VBAT_RAW (R_CB_T1, R_CR_T), so the relative trigger senses the same two nodes. The coordinator's "across the ideal diode" wording was wrong; the review's VBUS_MOTOR − VBAT_RAW is right.
+- **The over-voltage cutoff stays on VBAT_PROT.** The coordinator's proposal to sense the pack side was wrong: it would miss a dead brake lifting VBAT_PROT through a closed Q_HS. Raising its soft 62 V ceiling to about 66 V is accepted, bounded by the SMDJ60CA clamps (66.7 V minimum at 25 °C, lower when cold) and the INA237's 85 V.
+- **The 30 V tracking margin is the real defect today.** The ratio trigger's lead over the pack at 30 V is a fixed ratio, while the hysteresis is a fixed 0.26 V. A ratio low enough to fit under 60 V at 58.8 V leaves only tens of millivolts at 30 V, and less over temperature. A relative trigger in volts (0.45–0.62 V on, release at least 0.24 V above the pack) holds the same margin at every pack voltage. That is the structural fix, not tighter resistors.
+- **Temperature range.** The review uses −40..+85 °C, the parts' rating; `verify.py` allows 40–60 K of drift. The brake's dividers sit in the hot CHOPPER corner, so the hot end is credible. The redesign should pass over the parts' full range, so no robot temperature has to be argued.
+- **The discrete high-side ΔV stages are the new risk.** They rely on two discrete transistors matching (±60 mV assumed) and on rejecting dV/dt at Q_ID's snap-off and the chopper edges. They need TI's validated LM2903B model in ngspice and a bench measurement. The test board, not yet ordered, should carry the new stages in place of the old comparator copy.
+- **Rejected:** charging 14S packs to 4.1 V per cell as a design measure (D34 stands).
