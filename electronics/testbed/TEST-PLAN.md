@@ -12,10 +12,10 @@ Every section below names the decision or main-board risk it retires. A candidat
 - **One design**, two copper layers, 1 oz, HASL, 1.6 mm, green, 100 x 90 mm (under JLC's 100 x 100 price step). JLC makes 5 and assembles 2 (its minimums) with Economic assembly: every JLC part is SMD on the top side, and JLC solders no through-hole part. Only one working board is needed; the second is a spare.
 - **Why two layers.** No section needs the main boards' stack-up for its purpose:
   - the hot-swap section runs at a scaled current of under 1 A;
-  - the actuator bus is rated 15 A on one port at a time (the XT30(2+2) continuous rating, ACTUATORS.md section 7), on F.Cu pours over an unbroken B.Cu ground. post.py's field solves (`layout/testbed/post-spec-portA.json`, `-portB.json`) give a 51 K peak copper rise (106 °C in the 55.5 °C air ceiling check.py assumes, under the 130 °C laminate limit) with port A at 15 A while the chopper dumps 6.1 A, and 28 K with port B alone. The busiest ground via then carries 3.0 A, at the 0.4 mm via's 3 A guide;
-  - the CAN and I2C runs are short.
+  - the actuator bus is rated 15 A on one port at a time (the XT30(2+2) continuous rating, ACTUATORS.md section 7), on F.Cu pours over an unbroken B.Cu ground. post.py's field solves (`layout/testbed/post-spec-portA.json`, `-portB.json`) give a 57 K peak copper rise (112 °C in the 55.5 °C air ceiling check.py assumes, under the 130 °C laminate limit) with port A at 15 A while the chopper dumps 6.1 A, and 32 K with port B alone (2026-12-09 layout; 51 K and 28 K before the rev B parts). The busiest ground via then carries 3.07 A, at the 0.4 mm via's 3 A guide, and one 0.3 mm router via beside the brake stage carries 2.15 A against its 2 A guide; both are guides in the post.py spec, and check.py passes;
+  - the CAN and I2C runs are short; the one long I2C run, section L's, is a cable off the board.
 - **What two layers give up.** The core's TOLL tabs sit on about 50 filled, capped vias (POFV) with a windowed stencil. The test board does not reproduce that: its TOLL pads have no vias in the pad. The test board proves the land pattern and JLC's placement and rotation, not the core's via-in-pad solder joint.
-- **One microcontroller.** A XIAO ESP32 sits on two 1x7 2.54 mm headers the owner solders, with the logic board's pin map. The ESP32-C6 suits classic CAN at 1 Mbps; the ESP32-C5, the robot's supervisor module, also does CAN FD. Its USB is the log link to a laptop.
+- **One microcontroller.** A XIAO ESP32 sits on two 1x7 2.54 mm headers the owner solders, with the logic board's pin map for CAN and I2C. The ESP32-C6 suits classic CAN at 1 Mbps; the ESP32-C5, the robot's supervisor module, also does CAN FD. Its USB is the log link to a laptop.
 - **Common ground.** All sections share one ground. Each power input has its own terminal, and the owner fuses it off the board.
 
 ## Sections kept
@@ -31,12 +31,14 @@ Every section below names the decision or main-board risk it retires. A candidat
 - The CAN bus reaches two places:
   - pins 3 (CAN_L) and 4 (CAN_H) of both actuator ports, so a stock 4-wire XT30(2+2) lead commands an RS02 or RS06;
   - a row of three plated holes, CAN_H, GND, CAN_L, for a GH1.25 pigtail to the RS03 and RS04, whose CAN is on a separate GH1.25 2-pin plug (ACTUATORS.md section 7). A JST GH header here would only repeat the logic board's leg header, whose JLC fit is already verified (`logic/rotation_offsets.csv`), so it is not worth its type fee.
-- Two NTC thermistor inputs on the XIAO's A0 and A1, for transistor tabs and resistor bodies.
-- A scope trigger output on D10.
-- Plated test points with a ground point beside each.
+- One NTC thermistor input on the XIAO's A0 (D0), for transistor tabs, resistor bodies and section S's temperature log.
+- The I2C bus (D4 SDA, D5 SCL) with the logic board's supervisor pull-ups, 2.2 kΩ to 3.3 V (`logic/parts.csv` R_SUP_I2C_SDA_PU, R_SUP_I2C_SCL_PU), so section L sees the robot's near end.
+- Plated test points with a ground point beside each group.
+
+**XIAO pins.** All eleven were in use before rev B. Section S needs two more inputs, PR_OK and MID_OK (the brake shares the chopper's existing D6 input). They take D10, which carried a scope trigger, and D1, which carried a second NTC input. Neither is needed: the load-step test triggers the scope from TP_HSL_GATE, the gate the pulse drives, and no procedure used a second NTC. Neither D1 nor D10 is a strapping pin on the ESP32-C6 or C5 (`electronics/MCU-PINS.md`).
 
 **What it retires.**
-- It is the instrument for sections H and R.
+- It is the instrument for sections H, R, S and L.
 - It also proves, before the logic board is ordered, that the supervisor's CAN circuit (XIAO ESP32 D8/D9, TCAN1042, STB grounded) commands real RobStride motors with the robot's harness and termination (D74, D80).
 
 **Extended types:** INA237 and TCAN1042HGV, both on the core or logic board.
@@ -87,16 +89,18 @@ Every section below names the decision or main-board risk it retires. A candidat
 **What it is.**
 - A supply input (bench supply or M18 pair), through an MBRB30150CT (the core's D2PAK diode), to an actuator bus with a hand-fitted 100 V electrolytic. The supply can push power in but never absorb it.
 - Two actuator ports, XT30(2+2) male (the breakout's part, C19268030), each through its own 0.2 mΩ ASR shunt read by INA A or INA B. The owner fits the two plugs (8 joints), as on the core (D110). A through-hole plug cannot go in the wrong way round, so JLC fitting it would prove nothing; the board still checks which signal hole is CAN_H, an open item on the breakout's footprint.
-- As the clamp, a copy of the core's `CHOPPER` comparator and drive:
-  - U_CHOP_COMP LM2903B, with the dividers, hysteresis and filter capacitors in the core's topology. Three values differ, to use Basic parts: the dividers are 1 % (core 0.1 %), the trim under the fixed-level divider is 330 Ω (core 100 Ω) and the ratio divider's middle resistor is 3.9 kΩ (core 6.8 kΩ); the hysteresis leg is three 2 MΩ (6.0 MΩ, core 5.1 + 1 MΩ);
-  - the ADR02 reference;
-  - the BCP56 and 15 V zener supply follower;
+- As the clamp, a copy of the core's rev B `CHOPPER` (P59, `pdn/CHANGES.md` "Rev B") with the core's parts and values:
+  - U_CHOP_COMP LM2903B from VCHOP. Half 1 takes the **relative trigger**, half 2 the **backup level**; their open outputs are wired together;
+  - the relative trigger: the matched PNP pairs Q_BK and Q_BKC (DMMT5401), the sink Q_BK_SINK, the R_BK network, the 22 Ω and 100 nF input filters and the 1N4148W blocking diodes. It fires 0.70–0.93 V above the pack and releases at least 0.30 V above it (revb REPORT section 1);
+  - the backup level: R_CB_T1 100 kΩ plus R_CB_T2 12 kΩ over R_CB_B 4.7 kΩ against REF_CHOP, an LM4040A fed from VCHOP through 10 kΩ. It trips at 59.50–64.75 V, 62.1 V nominal;
+  - the hysteresis leg on the backup is three Basic 2 MΩ (6.0 MΩ; the core's 5.1 + 1 MΩ is 6.1 MΩ): hysteresis +1.7 %, nothing else changes;
+  - the BCP56 and 15 V Zener supply follower;
   - the UCC27517 driver and Q_CHOP HYG015 with its 20 Ω gate resistor;
   - the 10 Ω + 1 nF snubber and the MBRB30150CT freewheel diode;
   - the core's LED level shift (a 2N7002), without the LED: the XIAO reads the drive state on D6.
-- The comparator's "battery" input is the supply side of the diode. The rail input is the actuator bus. That is the core's topology: an ideal diode with ratio and fixed-level brake comparators.
+- The trigger's pack input is the supply side of the diode (VSUP, the core's VBAT_RAW); its bus input is the actuator bus (the core's VBUS_MOTOR). A second supply on T_DUMP_P therefore sets the difference the trigger reads, and section S1 measures it with a DMM across the two terminals.
 - The dump resistor (10 Ω, 100 W) is off board on two terminals.
-- **Why the levels differ from the core's, and what that loses.** With the core's values and 1 % dividers the fixed level could reach about 60.9 V, past the actuators' 60 V trip. The 330 Ω trim lowers it to 58.2 V nominal, 56.9–59.7 V worst case (1 % dividers, ADR02 ±0.1 %, LM2903B offset, 0.26 V hysteresis), so the clamp still keeps the bus under 60 V whatever the firmware does. The ratio divider is retuned with it: the ratio trip is 1.023 x the supply (core 1.018); the extra 0.5 % covers the 1 % dividers, so that the replica does not dump at idle. Nothing tested is lost. The board tests the core's topology, pin maps and parts, and its predictions use the divider ratios measured on the board (`PROCEDURES.md`, R3), not the nominal values. The core's 0.1 % values are datasheet arithmetic (P54), which a measurement on 1 % parts could not confirm anyway.
+- **Every value is the core's**, so the board's thresholds are the core's and section S1 measures them directly. Rev A's copy needed changed values (1 % dividers, a retuned trim and ratio resistor) and measured divider ratios; rev B's stages need no 0.1 % part, so the copy is exact. With 40 V on T_VSUP the trigger holds the bus under about 41 V whatever the firmware does. With nothing on T_VSUP it fires at any bus above about 1 V, as the core's does with the pack absent (`PROCEDURES.md`, safety).
 
 **R1. Regeneration fraction (deciding unknown; scenarios REPORT.md sections 7, 10 and 11.4; BRINGUP-pdn S1).**
 - **Set-up.** One actuator drives a second one through a shaft coupling, both on this bus. INA A and INA B log each actuator's battery-side power at about 1 kHz. CAN logs each one's speed and torque.
@@ -112,18 +116,70 @@ Every section below names the decision or main-board risk it retires. A candidat
 - **Optional, at the owner's risk, with one actuator the owner is willing to lose.** The actuators' absolute maximum voltage is not published, and an RS06 or RS04 costs far more than the board. To find a trip above the band, the supply is raised past 59.92 V, toward the core's own cutoff band of 60.18–61.85 V (P3). A 0–60 V supply reaches only 60 V; two supplies in series go higher. The bus then has no clamp, so the owner's hand on the supply is the limit.
 - **What it decides.** 14S support (option a, b or c of section 11.3).
 
-**R3. Brake-chopper replica (core `CHOPPER`; BRINGUP-pdn step 4).**
-- **Measurements.** The ratio trip (1.023 x supply nominal), the fixed level (58.2 V nominal), each predicted from the divider ratios measured on the board; the 0.26 V hysteresis; the UCC27517 drive and the HYG015 turn-off with the snubber, at 40 V into the dump resistor.
+**R3. Brake chopper, rev B copy (core `CHOPPER`; BRINGUP-pdn step 4).**
+- **Measurements.** The UCC27517 drive and the HYG015 turn-off with the snubber, at 40 V into the dump resistor; the backup level, from the backup divider's line measured at 40 and 55 V and extrapolated to REF_CHOP, so the bus need not pass 60 V (62.1 V nominal; 60.7–63.4 V over part tolerances at 25 °C). The relative trigger's thresholds, at three temperatures, are section S1.
 - **What is compared.** The edge is compared with `sim/circuits/sim_brake.py` at the loop read from the ring (L = 1 / ((2πf)² x 4.2 nF)). This board's loop is not the core's, so the test checks the model, not the core's copper.
 - **Risks retired.**
-  - The ADR02 pinout. The readiness review listed it as "written from memory". Our copy of ADI's data sheet (ADR01/ADR02/ADR03/ADR06 Rev. R, figure 2: 2 VIN, 3 TEMP, 4 GND, 5 TRIM, 6 VOUT, NIC 1/7/8) now matches `reviews/readiness/pins/ADR02ARZ-REEL7.csv`; the board confirms it in hardware.
-  - The comparator network's topology and timing (three values differ from the core's, see above).
+  - The LM4040A on VCHOP as REF_CHOP, and its SOT-23 pin map, which rev B adds to the core.
+  - The DMMT5401 SOT-23-6 pin map and JLC's rotation for it (two parts), which the relative trigger depends on.
+  - The comparator network's topology and timing, now with the core's own values.
   - The UCC27517 pin map.
   - JLC fitting the MBRB30150CT D2PAK, which has no EasyEDA model, on two parts.
   - The ASR land with recessed Kelvin pads (`SHUNT_ASR5_KELVIN`), which the core's 60 A path and its INA237 depend on, on two parts. INA A's reading is checked against a DMM's 10 A range.
 - **Left out, because they are specific to the core's layout and checked at its bring-up:** L_BRAKE_FEED, R_BRAKE_DAMP, the ten-capacitor brake bank, the brake fuse and its LED.
 
-**Extended types:** ASR-M-5-0.2F, MBRB30150CT, LM2903B, UCC27517, ADR02, BCP56-16, 1SMA4744A. All are on the core or breakout6 (the last two are marked Preferred on the core, P54; the catalogue no longer shows the flag, so they are counted as charged).
+**Extended types:** ASR-M-5-0.2F, MBRB30150CT, LM2903B, UCC27517, LM4040A, DMMT5401, BCP56-16, 1SMA4744A. All are on the core or breakout6 (the last two are marked Preferred on the core, P54; the catalogue no longer shows the flag, so they are counted as charged). The ADR02 has left the board with rev A's copy.
+
+### S. Rev B sense stages at three temperatures (test 2; P59)
+
+**Why.** Rev B (P59) replaces three ratio thresholds that needed 0.1 % resistors and the ADR02 with transistor stages that sense a small voltage difference directly. Their windows rest on `sim/circuits/revb/revb.py`: closed forms beside ngspice with the makers' models, over −40 to 85 °C. No measurement backs the temperature behaviour: the matched pair's drift, the VBE coefficients and the gain table. A core respin costs about $800; these stages cost a few dollars here.
+
+**What it is.** Faithful copies of the three stages, with the core's parts and values (`testbed/predict_revb.py` checks every value and LCSC number against `pdn/parts.csv` before it predicts anything):
+- **Brake relative trigger and backup:** section R's chopper copy. Inputs: VSUP (pack) and the actuator bus. Output: CHOP_N, read through the existing level shift on D6 and on TP_CHOP_N; the trigger node on TP_BK_OUT.
+- **Precharge-ready:** Q_PR (MMBT5401) with R_PR_E, R_PR_B, R_PR_C, R_PR_L and C_PR, into U_CMP_B half 1 against REF25. Inputs: the hot-swap section's VIN_HS stands for the pack (VBAT_PROT) and VOUT_HS for the motor rail (VBUS_MOTOR); with the hot-swap off, two supplies set the difference. Output: PR_OK (the core's RUN_B) on D10 and TP_PR_OK.
+- **Weak-pack check:** lower pack by R_MID_T and R_MID_B with C_MID into U_CMP_MID half 1; upper pack by Q_TOP with the follower Q_TOPN, R_TOP_E, R_TOP_E2, R_TOP_L, C_TOP, R_TOP_BIAS and the clamps D_TOP, D_TOPB, D_TOPC, into half 2; open outputs wired as MID_OK. Inputs: VIN_HS (the pack's top) and a new middle input, J_MID, through R_MW, a 1 kΩ that stands for the one inside the battery adapter (revb.py `RMW`). Output: MID_OK on D1 and TP_MID_OK.
+- REF25 is the core's arrangement: an LM4040A (U_REF) fed through R_REF 2.2 kΩ from 5 V, here the XIAO's USB 5 V instead of +5V_PRI. U_CMP_B and U_CMP_MID run from the same 5 V. The open outputs are pulled up to the XIAO's 3.3 V through 10 kΩ.
+- U_CMP_B's half 2 (the core's DONE latch) is not part of the test: its inputs are tied off so its output stays off.
+- Test pads on every threshold node (PR_SNS, MID_SNS, TOP_SNS, REF25, BK_OUT, REF_CHOP) and output, with a ground pad by each group.
+
+**What it does to the other tests.** The ready and weak stages draw at most about 2 mA from VIN_HS (an open middle wire at 60 V), upstream of the hot-swap shunt, so the H2 and H3 thresholds are unaffected; R_PR_B adds under 0.3 mA to VOUT_HS. Every input survives the 60 V these tests use: the transistors are 150 V parts, the comparator inputs see at most 10.8 V (rated 38 V, SLCS005AH 5.1), and the clamps hold the reverse junctions as on the core. With J_MID open and 60 V on VIN_HS, R_TOP_E (0.1 W) dissipates about 0.1 W, the same case as an open middle wire on the core.
+
+**Measurements and predictions.** Each threshold at room temperature, at about 85 °C under hot air, and at about −20 °C under freeze spray, with the predictions written before measurement (`PROCEDURES.md` section S; `testbed/predict_revb.py`; `testbed/predictions/revb-bench.json`). The hot air heats the comparators and references too, as the core's own heat does in use.
+
+**Risks retired.**
+- The temperature claims of P59 on real parts: the matched pair's cancelling of VBE drift (brake), Q_PR's VBE coefficient (ready, the largest predicted shift, about −0.18 V at 85 °C), and the NPN-PNP pair of the upper-pack stage.
+- Whether the ready level follows ngspice or the closed form, which differ by about 0.19 V at nominal parts.
+- The pin maps and JLC fit of the DMMT5401 (SOT-23-6), the LM4040A and the MMBT5401 and MMBT5551 in these roles.
+
+**Not retired here.** −40 °C (freeze spray reaches about −20 °C on a board that warms within seconds), the core's own copper and its gradients between the paired parts, and the precharge stage around Q_PCH (test 1, "not now").
+
+**Extended types:** LM2903B (already on the board), LM4040A and DMMT5401 (section R's, shared). The MMBT5401, MMBT5551 and 1N4148W are Basic.
+
+### L. The core-to-supervisor I2C link over the robot's cable length (test 3; D112)
+
+**Why.** D112 keeps the core-to-supervisor link on I2C over JST GH cables, core to pdn2 to logic, and that harness runs beside motor power. Nothing has yet tested the link's path over its real length beside a running actuator.
+
+**The path in the robot** (read from the boards' files):
+- Logic: the supervisor XIAO's SUP_I2C with 2.2 kΩ pull-ups to +3V3_CLEAN (`logic/parts.csv` R_SUP_I2C_SDA_PU, R_SUP_I2C_SCL_PU), out on J_QWIIC_SUP_PDN (GH 4: 1 GND, 2 3V3, 3 SDA, 4 SCL).
+- Pdn2: J_PDN_TELEM_QWIIC (GH 4, pin 1 not connected), then the BSS138 level shifters Q_I2C_SDA and Q_I2C_SCL (gate on +3V3_TELEM, source on the 3.3 V side, drain on the 5 V side; pdn2 P23), out on J_LINK_SIG (GH 5: 1 AUX_EN, 2 GND, 3 SDA, 4 SCL, 5 +5V_LINK).
+- Core: J_LINK_SIG with 4.7 kΩ pull-ups to +5V_LINK (`pdn/parts.csv` R_PDN_PRI_SDA_PU, R_PDN_PRI_SCL_PU); +5V_LINK comes from +5V_PRI through R_LINK5_1..4 (100 Ω effective). The devices are the INA238 at 0x40 and the TCA9534 at 0x21.
+- The link has no series resistors and no TVS parts at either end. It runs at 100 kHz (pdn P13, pdn2 P23).
+
+**What it is.**
+- The XIAO's I2C bus with the logic board's 2.2 kΩ pull-ups (section A) is the near end.
+- Two BSS138 (Q_LINK_SDA, Q_LINK_SCL), pdn2's part and connection, shift it to the 5 V side, which leaves the board on J_LINK_N.
+- J_LINK_F is the far end: 4.7 kΩ pull-ups to +5V_LINK, fed from 5 V through 100 Ω (R_LINK5), as on the core, and an INA237 at 0x40 (U_INA_L) standing for the core's INA238. INA A and B are at 0x41 and 0x44, so the address is free.
+- J_LINK_N and J_LINK_F are plated holes in J_LINK_SIG's pinout, side by side. The test cable is soldered pin for pin to both, as the CAN pigtail is to J_CAN; a JLC-fitted GH header would add a type fee and prove nothing the logic board's verified GH header does not.
+- **One cable, the whole length, on the 5 V side.** The robot has two cables in series, the GH 4 logic-to-pdn2 run on the 3.3 V side and the GH 5 pdn2-to-core run on the 5 V side. The test puts their combined length on the 5 V side. The 5 V side has the weaker pull-ups (4.7 kΩ against 2.2 kΩ), so the whole capacitance on it is the harder case for rise time and noise. It is the simplest arrangement that puts the real length in the path: one cable, no second shifter board.
+- Without the cable, U_INA_L hangs off the shifters alone and the XIAO's bus is unaffected.
+
+**Measurements.** NACK and error counts over 10 minutes at 100 kHz, first idle and then with the cable taped along port A's power lead while the actuator runs and the chopper switches; the far-end rise time; and a variant with the cable's ground wire open at the near end, because the robot's logic-to-pdn2 cable carries no ground (pdn2's J_PDN_TELEM_QWIIC pin 1 is not connected). Procedure, pass criterion and what a failure means: `PROCEDURES.md` section L.
+
+**Risks retired.** Whether D112's link needs a buffer, stiffer pull-ups or a lower speed before the core, pdn2 and logic boards are ordered; whether the logic-to-pdn2 cable needs a ground wire. Also pdn2's BSS138 shifter in use.
+
+**Not retired here.** The robot's own grounding and cable routing, and the 3.3 V-side cable as a separate segment. The cable length is not recorded in the repository; the owner measures it on the harness route.
+
+**Extended types:** INA237 (already on the board) and BSS138 (pdn2's part, C7420339; listed as Extended, so counted as charged). A Basic 2N7002 (already on the board) could replace the BSS138 and save its fee, but its threshold reaches 2.5 V against a 3.3 V gate, so it would be a different shifter from pdn2's and the test would not show the robot's path.
 
 ## Candidates dropped
 
@@ -140,24 +196,28 @@ Every section below names the decision or main-board risk it retires. A candidat
 | JST GH 3-pin header | It would repeat the logic board's verified leg header. Three plated holes take a GH pigtail instead (section A). Saves one type. |
 | XT30(2+2) fitted by JLC | The owner fits them (D110). Saves one type. |
 | SMDJ60CA clamps | The test board needs no plug-in clamp: the bench supplies are current-limited, and the actuator bus has the chopper. |
+| Precharge stage copy (test 1) | "Not now" (the owner). Sim 7 and revb REPORT section 5 cover its timing with TI's TPS2490 model. |
+| Scope trigger on D10, second NTC input on D1 | Their pins now carry PR_OK and MID_OK (section A). The load step triggers the scope from TP_HSL_GATE; no procedure used a second NTC. Saves two fitted parts and two pads. |
 
 ## Extended types: what each one retires
 
-JLC charges each Extended type once per order ($2.96 on Economic, `JLC-PRICES.md`), so a type stays only if it retires a main-board risk that a Basic part would not. Twelve remain:
+JLC charges each Extended type once per order ($2.96 on Economic, `JLC-PRICES.md`), so a type stays only if it retires a main-board risk that a Basic part would not. Fourteen remain:
 
 | Type | Parts | Main-board risk it retires |
 |---|---|---|
 | TPS48111LQDGXRQ1 | 1 | The core hot-swap's trip levels, delays and gate stages (section H); the DGX footprint and pin map |
 | HYG015N10NS1TA | 5 | The TOLL land and JLC's 270° rotation (three hot-swap parts and Q_CHOP); the gate load the TPS48111 drives. Q_HSL shares the type at no fee |
 | CL32B476KPJNNWE 47 µF 1210 | 4 | The core's timer bank with its DC-bias loss (overload wait) |
-| INA237AIDGSR | 2 | The core's current monitor on the ASR land (INA A, INA B) |
+| INA237AIDGSR | 3 | The core's current monitor on the ASR land (INA A, INA B); the link's far-end device (U_INA_L) shares the type at no fee |
 | ASR-M-5-0.2F | 2 | The core's 60 A shunt land with recessed Kelvin pads |
 | MBRB30150CT | 2 | JLC fitting a D2PAK with no EasyEDA model; the supply diode and the freewheel diode share it |
-| LM2903BIDR | 1 | The brake comparator's pin map and behaviour |
-| ADR02ARZ | 1 | The brake reference; its pinout was written from memory in the readiness review |
+| LM2903BIDR | 3 | The brake comparator's pin map and behaviour; the ready and weak-pack comparators share the type (section S) |
+| LM4040AIM3X-2.5 | 2 | Rev B's REF_CHOP on VCHOP and REF25 from 5 V (sections R and S); replaces the ADR02 |
+| DMMT5401-7-F | 2 | The relative trigger's matched pairs: their pin map, JLC rotation and the drift cancelling P59 rests on (section S1) |
 | UCC27517DBVR | 2 | The chopper driver's pin map; the hot-swap load step shares it |
 | BCP56-16, 1SMA4744A | 1 each | The chopper supply (VCHOP) holding up while the chopper switches. A Basic SOT-23 follower (MMBT5551, 0.3 W) would overheat at the gate-charge current of sustained chopping, and JLC has no Basic Zener; the chopper must stay powered whenever the bus is live, so an off-board supply is not a substitute |
 | TCAN1042HGVDRQ1 | 1 | The supervisor's CAN circuit commanding real RobStride motors; the regeneration test needs their torque and speed on the INA's clock |
+| BSS138 (C7420339) | 2 | Pdn2's link level shifter in the link test (section L) |
 
 ## Cost: what was removed for the owner's "as cheap as possible" (2026-12-08)
 
@@ -174,18 +234,33 @@ JLC charges each Extended type once per order ($2.96 on Economic, `JLC-PRICES.md
 | R_HS_BLEED 10 kΩ 1206 → 100 kΩ 0603 | pennies | Also fixes a 0.36 W load on a 0.25 W part at 60 V |
 | **Total saved** | **about $30** | |
 
-## Cost estimate (JLC Economic assembly; 5 boards made, 2 assembled; read 2026-12-08)
+## Cost change for rev B and tests 2 and 3 (2026-12-09)
 
-Board and assembly fees from `JLC-PRICES.md`. Part prices from JLC's catalogue (`tools/jlc.py`), read 2026-12-08, at the quantity JLC buys (its minimum order per line, often 20 for passives).
+Part prices read from JLC's catalogue on 2026-12-09 (`tools/jlc.py`), for 2 assembled boards at JLC's minimum quantities, against the 2026-12-08 parts list read the same day.
+
+| Change | Types | Parts per board | Cost per order |
+|---|---|---|---|
+| Rev A chopper copy out: the ADR02 (replaced by the LM4040A, below), the ratio divider and its capacitor (R_CR_T, R_CR_T2, R_CR_B, C_CR), the trim R_CB_TRIM, and the ADR02's output network (R_CHOP_REF_ESR, C_CHOP_REFIN) | −1 (ADR02) | −7 | −$2.96 fee, about −$8 parts ($7.73 of it the ADR02) |
+| Rev B brake stage and backup in (section R): LM4040A on VCHOP, two DMMT5401, Q_BK_SINK, the R_BK network, filters and diodes, R_CHOP_REF, R_RAW_BLEED | +2 (LM4040A, DMMT5401) | +19 | +$5.92 fee, about +$3 parts |
+| Precharge-ready and weak-pack stages (section S): REF25, two LM2903B, the MMBT5401 and MMBT5551 transistors, clamps, the R_MW stand-in, pull-ups | 0 (shares LM2903B and LM4040A) | +28 | about +$2.50 parts |
+| Link test (section L): two BSS138, an INA237, pull-ups and feed | +1 (BSS138) | +7 | +$2.96 fee, about +$4 parts |
+| Second NTC input out (R_NTC2_PU, C_NTC2); the scope trigger pad out; the main I2C pull-ups changed to 2.2 kΩ (logic values) | 0 | −2 | pennies |
+| **Net** | **+2 (12 → 14)** | **+45 (101 → 146), 42 → 57 BOM lines** | **about +$8.50: +$5.92 in fees, +$1.98 in parts ($61.77 → $63.75), about +$0.55 in joints** |
+
+The board stays 100 x 90 mm and two layers, so the board price does not change. Hand-fit parts are unchanged ($2.12 a board); the new pads (J_MID, J_LINK_N, J_LINK_F) take wires and a GH cable, not LCSC parts.
+
+## Cost estimate (JLC Economic assembly; 5 boards made, 2 assembled; parts read 2026-12-09)
+
+Board and assembly fees from `JLC-PRICES.md`. Part prices from JLC's catalogue (`tools/jlc.py`), read 2026-12-09, at the quantity JLC buys (its minimum order per line, often 20 for passives).
 
 | Item | Estimate |
 |---|---|
 | Bare boards: 2 layers, 1 oz, lead-free HASL, 100 x 90 mm, 5 pcs | about $11 (interpolated, not quoted) |
 | Assembly setup and stencil (Economic) | $9.79 |
-| Extended-type fees: 12 types x $2.96 (10 if BCP56-16 and 1SMA4744A are free as Preferred) | $35.52 ($29.60) |
-| Parts for 2 boards: 101 fitted parts, 42 lines a board (10 HYG015 $24.04, 4 ADR02 and TPS48111 $14.54, 4 INA237 $7.36, the rest $15.88) | $61.82 |
-| SMT joints (about 330 a board) | about $1.50 |
-| **Board order total, before shipping and coupons** | **about $120, or $60 per assembled board** |
+| Extended-type fees: 14 types x $2.96 (12 if BCP56-16 and 1SMA4744A are free as Preferred) | $41.44 ($35.52) |
+| Parts for 2 boards: 146 fitted parts, 57 lines a board (10 HYG015 $24.02, 6 INA237 $11.03, 2 TPS48111 $6.80, 4 LM4040A $3.49, the rest $18.41) | $63.75 |
+| SMT joints (397 SMD pads a board, counted on the layout; 277 before) | about $1.80 |
+| **Board order total, before shipping and coupons** | **about $128, or $64 per assembled board** |
 | Hand-fit parts in the same LCSC cart (2 XT30(2+2), 1 polymer capacitor per board) | $2.12 a board |
 | Off-board items (XIAO, headers, fuses, resistors, wire), listed in `PROCEDURES.md` | about $60–90 |
 

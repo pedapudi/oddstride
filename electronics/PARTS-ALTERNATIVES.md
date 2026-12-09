@@ -76,7 +76,7 @@ The pdn and pdn2 changes passed `verify.py` on a scratch copy. The logic verify 
 **Drop-in, or a value or footprint change only**
 - pdn:
   - R_VZ becomes two Basic 10k 1206 resistors in series.
-  - R_CW_T becomes Basic 1M, which makes the re-arm wait about 33 % longer.
+  - R_CW_T stays Preferred (680k since rev B's 555-form window, 2026-12-09): with R_CW_DIS it sets both the re-arm wait and the first-start window, and 1M misses the first-start window (G7).
   - MMBTA42 becomes MMBT5551.
   - BAT46WS becomes BAT46W, which is Preferred. It needs a new footprint and an updated verify flag.
 - pdn2:

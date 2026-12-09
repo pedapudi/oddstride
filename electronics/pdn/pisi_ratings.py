@@ -13,13 +13,13 @@ SWITCH_CHARGE_UPPER_C = (60 + 50) * 1e-9
 FET_GATE_OHM = 1.3   # HYG015N10NS1TA internal gate resistance
 PLATEAU_V = 5.0      # Miller plateau at 29 A with the 4 V maximum threshold (sim.py MOS: Kp 50)
 BRAKE_RATE_MAX_HZ = 11.5e3  # sim.py highest brake rate is 11.0 kHz at the fast filter corner (P54); sim.py fails above this
-GATE_RES_TOL = .018  # 1% initial and 100 ppm/K for an 80 K temperature span
+GATE_RES_TOL = .018 + .02  # 1% initial and 100 ppm/K for an 80 K temperature span, plus soldering heat and load life (+-1 % each, UNI-ROYAL V.3 p.7; P59 2026-12-09)
 GATE_DRIVER_SINK_OHM = FET_GATE_OHM + .7
 BRAKE_FILTER_TOL = .055  # 5% C0G (2 x 330 pF since P54), resistor corners and temperature
 HOT_FET_OHM = 1.5e-3 * 1.7
 TIMER_CAP_RATIO = (.90 * .85 * .85 * .95, 1.10 * 1.15)
 TIMER_HOT_INSULATION_OHM = 200_000
-TIMER_RES_TOL = .021  # 1% initial and 100 ppm/K over a 100 K deviation
+TIMER_RES_TOL = .021 + .02  # 1% initial and 100 ppm/K over a 100 K deviation, plus soldering heat and load life (+-1 % each, UNI-ROYAL V.3 p.7; P59 2026-12-09)
 
 
 def brake_edges(rail_v, gate_resistance=10):

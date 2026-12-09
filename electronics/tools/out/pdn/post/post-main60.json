@@ -1,10 +1,10 @@
 {
- "board": "/home/sunil/git/oddstride-wt-core-sim/electronics/tools/out/pdn/pdn.kicad_pcb",
- "board_sha256": "8cdd40e2f7da9ca26086c771e8a4888e610602c34066c874d6a9b21bf3f26aa5",
+ "board": "/home/sunil/git/oddstride-wt-core-revb/electronics/tools/out/pdn/pdn.kicad_pcb",
+ "board_sha256": "9ae3869bf410014f112ae76100d842cd65d7a6a4d52f8912abc04b3a2bb8aa80",
  "spec": "layout/pdn/post-spec-main60.json",
  "spec_sha256": "f7c1b8ee5e5ae7f15c34010db8835800e1586306e743c64ab4d3ca52a5372a01",
  "contract_stale": false,
- "zone_fill_seconds": 2.2,
+ "zone_fill_seconds": 1.9,
  "assumptions": {
   "rho20_ohm_m": 1.72e-08,
   "alpha_per_k": 0.0039,
@@ -43,93 +43,111 @@
    "net": "VBAT_RAW",
    "errors": [],
    "cell_mm": 0.25,
-   "copper_cells": 125171,
-   "nodes": 128335,
-   "total_loss_w": 1.0972,
+   "copper_cells": 124320,
+   "nodes": 127484,
+   "total_loss_w": 1.4862,
    "layers": [
     {
      "layer": "F.Cu",
-     "peak_a_mm2": 53.3,
+     "peak_a_mm2": 52.35,
      "at_mm": [
       29.38,
       81.38
      ],
-     "p99_a_mm2": 32.66,
-     "copper_cells": 19963,
-     "loss_w": 0.0772
+     "p99_a_mm2": 31.98,
+     "copper_cells": 19720,
+     "loss_w": 0.0726
     },
     {
      "layer": "In1.Cu",
-     "peak_a_mm2": 96.61,
+     "peak_a_mm2": 182.32,
      "at_mm": [
       20.38,
       93.12
      ],
-     "p99_a_mm2": 45.7,
-     "copper_cells": 21112,
-     "loss_w": 0.1339
+     "p99_a_mm2": 49.29,
+     "copper_cells": 21119,
+     "loss_w": 0.1682
     },
     {
      "layer": "In2.Cu",
-     "peak_a_mm2": 131.71,
-     "at_mm": [
-      21.38,
-      89.88
-     ],
-     "p99_a_mm2": 65.05,
-     "copper_cells": 20845,
-     "loss_w": 0.3013
-    },
-    {
-     "layer": "In3.Cu",
-     "peak_a_mm2": 57.22,
+     "peak_a_mm2": 56.4,
      "at_mm": [
       29.38,
       81.38
      ],
      "p99_a_mm2": 36.48,
-     "copper_cells": 20902,
-     "loss_w": 0.1162
+     "copper_cells": 20495,
+     "loss_w": 0.1069
+    },
+    {
+     "layer": "In3.Cu",
+     "peak_a_mm2": 57.37,
+     "at_mm": [
+      29.38,
+      81.38
+     ],
+     "p99_a_mm2": 36.33,
+     "copper_cells": 20630,
+     "loss_w": 0.1112
     },
     {
      "layer": "In4.Cu",
-     "peak_a_mm2": 121.86,
+     "peak_a_mm2": 226.57,
      "at_mm": [
       21.38,
       89.88
      ],
-     "p99_a_mm2": 61.93,
-     "copper_cells": 21457,
-     "loss_w": 0.2876
+     "p99_a_mm2": 117.19,
+     "copper_cells": 21464,
+     "loss_w": 0.7564
     },
     {
      "layer": "B.Cu",
-     "peak_a_mm2": 111.56,
+     "peak_a_mm2": 211.56,
      "at_mm": [
       18.88,
       80.12
      ],
-     "p99_a_mm2": 37.23,
+     "p99_a_mm2": 40.22,
      "copper_cells": 20892,
-     "loss_w": 0.1258
+     "loss_w": 0.1755
     }
    ],
    "vias": {
     "count": 527,
-    "carrying": 495,
-    "max_a": 2.87,
-    "mean_a": 0.21,
-    "p90_a": 0.589,
+    "carrying": 498,
+    "max_a": 2.88,
+    "mean_a": 0.271,
+    "p90_a": 0.833,
     "top": [
      {
+      "label": "via@22.45,88.95",
+      "amps": 2.88,
+      "drill_mm": 0.3,
+      "limit_a": 2.0
+     },
+     {
       "label": "via@35.95,79.95",
-      "amps": 2.87,
+      "amps": 2.868,
+      "drill_mm": 0.3,
+      "limit_a": 2.0
+     },
+     {
+      "label": "via@22.45,87.45",
+      "amps": 2.425,
       "drill_mm": 0.3,
       "limit_a": 2.0
      },
      {
       "label": "via@35.95,81.45",
-      "amps": 2.33,
+      "amps": 2.328,
+      "drill_mm": 0.3,
+      "limit_a": 2.0
+     },
+     {
+      "label": "via@22.45,85.95",
+      "amps": 2.175,
       "drill_mm": 0.3,
       "limit_a": 2.0
      },
@@ -140,55 +158,37 @@
       "limit_a": 2.0
      },
      {
+      "label": "via@18.20,86.20",
+      "amps": 1.977,
+      "drill_mm": 0.3,
+      "limit_a": 2.0
+     },
+     {
+      "label": "via@22.45,84.45",
+      "amps": 1.965,
+      "drill_mm": 0.3,
+      "limit_a": 2.0
+     },
+     {
+      "label": "via@22.45,82.95",
+      "amps": 1.755,
+      "drill_mm": 0.3,
+      "limit_a": 2.0
+     },
+     {
       "label": "via@35.95,78.45",
       "amps": 1.752,
-      "drill_mm": 0.3,
-      "limit_a": 2.0
-     },
-     {
-      "label": "via@22.45,88.95",
-      "amps": 1.701,
-      "drill_mm": 0.3,
-      "limit_a": 2.0
-     },
-     {
-      "label": "via@32.95,81.45",
-      "amps": 1.639,
-      "drill_mm": 0.3,
-      "limit_a": 2.0
-     },
-     {
-      "label": "via@35.70,77.65",
-      "amps": 1.608,
-      "drill_mm": 0.3,
-      "limit_a": 2.0
-     },
-     {
-      "label": "via@37.95,79.65",
-      "amps": 1.534,
-      "drill_mm": 0.3,
-      "limit_a": 2.0
-     },
-     {
-      "label": "via@36.70,78.65",
-      "amps": 1.511,
-      "drill_mm": 0.3,
-      "limit_a": 2.0
-     },
-     {
-      "label": "via@36.70,77.65",
-      "amps": 1.279,
       "drill_mm": 0.3,
       "limit_a": 2.0
      }
     ],
     "histogram_a": [
-     379,
-     53,
-     43,
+     357,
+     55,
+     51,
+     18,
      11,
      6,
-     3,
      0,
      0
     ],
@@ -205,13 +205,28 @@
     ],
     "over_limit": [
      {
+      "label": "via@22.45,88.95",
+      "amps": 2.88,
+      "limit_a": 2.0
+     },
+     {
       "label": "via@35.95,79.95",
-      "amps": 2.87,
+      "amps": 2.868,
+      "limit_a": 2.0
+     },
+     {
+      "label": "via@22.45,87.45",
+      "amps": 2.425,
       "limit_a": 2.0
      },
      {
       "label": "via@35.95,81.45",
-      "amps": 2.33,
+      "amps": 2.328,
+      "limit_a": 2.0
+     },
+     {
+      "label": "via@22.45,85.95",
+      "amps": 2.175,
       "limit_a": 2.0
      },
      {
@@ -225,66 +240,59 @@
     {
      "name": "raw",
      "amps": 60.0,
-     "resistance_mohm": 0.3093,
-     "resistance_20c_mohm": 0.2358,
-     "drop_alone_mv": 18.56,
-     "drop_combined_mv": 18.56,
-     "loss_alone_w": 1.0972,
+     "resistance_mohm": 0.418,
+     "resistance_20c_mohm": 0.3186,
+     "drop_alone_mv": 25.081,
+     "drop_combined_mv": 25.081,
+     "loss_alone_w": 1.4862,
      "sink_terminal_mv": [
-      18.56
+      25.081
      ],
      "narrowest": {
-      "area_mm2": 1.4703,
+      "area_mm2": 0.7772,
       "at_mm": [
-       20.05,
-       83.31
+       20.29,
+       83.24
       ],
-      "level_fraction": 0.756,
+      "level_fraction": 0.644,
       "by_layer": {
        "In1.Cu": {
         "area_mm2": 0.042,
-        "amps": 2.041,
+        "amps": 3.851,
         "width_mm": 1.2,
-        "ipc2221_rise_c": 24.96,
-        "ipc2152_fit_rise_c": 8.56
-       },
-       "In2.Cu": {
-        "area_mm2": 0.7076,
-        "amps": 28.73,
-        "width_mm": 20.216,
-        "ipc2221_rise_c": 96.93,
-        "ipc2152_fit_rise_c": 65.84
+        "ipc2221_rise_c": 105.66,
+        "ipc2152_fit_rise_c": 31.11
        },
        "In4.Cu": {
-        "area_mm2": 0.6988,
-        "amps": 27.473,
-        "width_mm": 19.966,
-        "ipc2221_rise_c": 89.38,
-        "ipc2152_fit_rise_c": 61.01
+        "area_mm2": 0.7061,
+        "amps": 52.821,
+        "width_mm": 20.174,
+        "ipc2221_rise_c": 388.18,
+        "ipc2152_fit_rise_c": 290.77
        },
        "B.Cu": {
-        "area_mm2": 0.0219,
-        "amps": 1.756,
-        "width_mm": 0.626,
-        "ipc2221_rise_c": 10.73,
-        "ipc2152_fit_rise_c": 13.13
+        "area_mm2": 0.0291,
+        "amps": 3.328,
+        "width_mm": 0.83,
+        "ipc2221_rise_c": 28.72,
+        "ipc2152_fit_rise_c": 35.77
        }
       },
       "method": "minimum over 241 isopotential levels (2-98 % of the terminal span) of the copper cross-section crossing the level",
-      "ipc2221_rise_c": 96.93,
-      "ipc2152_fit_rise_c": 65.84,
+      "ipc2221_rise_c": 388.18,
+      "ipc2152_fit_rise_c": 290.77,
       "ipc_note": "per-layer share of the cut current and copper area treated as one isolated conductor; equivalent-width screening only, the grid thermal model is the board estimate"
      }
     }
    ],
-   "seconds": 2.1
+   "seconds": 1.6
   },
   {
    "net": "VBAT_PROT",
    "errors": [],
    "cell_mm": 0.25,
-   "copper_cells": 106447,
-   "nodes": 108639,
+   "copper_cells": 104559,
+   "nodes": 106763,
    "total_loss_w": 0.1477,
    "layers": [
     {
@@ -294,8 +302,8 @@
       57.88,
       65.88
      ],
-     "p99_a_mm2": 52.48,
-     "copper_cells": 17368,
+     "p99_a_mm2": 54.35,
+     "copper_cells": 16388,
      "loss_w": 0.0636
     },
     {
@@ -305,8 +313,8 @@
       57.88,
       65.88
      ],
-     "p99_a_mm2": 31.77,
-     "copper_cells": 10631,
+     "p99_a_mm2": 31.73,
+     "copper_cells": 10653,
      "loss_w": 0.0226
     },
     {
@@ -316,8 +324,8 @@
       56.88,
       65.88
      ],
-     "p99_a_mm2": 18.13,
-     "copper_cells": 6936,
+     "p99_a_mm2": 18.1,
+     "copper_cells": 6986,
      "loss_w": 0.008
     },
     {
@@ -327,8 +335,8 @@
       55.88,
       65.88
      ],
-     "p99_a_mm2": 11.33,
-     "copper_cells": 25606,
+     "p99_a_mm2": 11.47,
+     "copper_cells": 25100,
      "loss_w": 0.0061
     },
     {
@@ -339,7 +347,7 @@
       65.88
      ],
      "p99_a_mm2": 9.17,
-     "copper_cells": 19501,
+     "copper_cells": 19479,
      "loss_w": 0.0042
     },
     {
@@ -349,17 +357,17 @@
       54.88,
       65.88
      ],
-     "p99_a_mm2": 8.03,
-     "copper_cells": 26405,
+     "p99_a_mm2": 8.06,
+     "copper_cells": 25953,
      "loss_w": 0.0037
     }
    ],
    "vias": {
-    "count": 365,
-    "carrying": 337,
+    "count": 367,
+    "carrying": 338,
     "max_a": 3.38,
     "mean_a": 0.222,
-    "p90_a": 0.537,
+    "p90_a": 0.535,
     "top": [
      {
       "label": "via@57.95,65.45",
@@ -423,7 +431,7 @@
      }
     ],
     "histogram_a": [
-     274,
+     275,
      27,
      17,
      6,
@@ -511,7 +519,7 @@
      }
     }
    ],
-   "seconds": 1.8
+   "seconds": 1.4
   },
   {
    "net": "HS_DRAIN_NODE",
@@ -745,14 +753,14 @@
      }
     }
    ],
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "net": "VBUS_MOTOR",
    "errors": [],
    "cell_mm": 0.25,
-   "copper_cells": 130652,
-   "nodes": 132196,
+   "copper_cells": 130626,
+   "nodes": 132176,
    "total_loss_w": 3.089,
    "layers": [
     {
@@ -762,8 +770,8 @@
       100.62,
       17.62
      ],
-     "p99_a_mm2": 61.45,
-     "copper_cells": 32657,
+     "p99_a_mm2": 61.44,
+     "copper_cells": 32679,
      "loss_w": 0.7738
     },
     {
@@ -774,7 +782,7 @@
       43.38
      ],
      "p99_a_mm2": 42.57,
-     "copper_cells": 6488,
+     "copper_cells": 6503,
      "loss_w": 0.0146
     },
     {
@@ -784,8 +792,8 @@
       63.62,
       23.12
      ],
-     "p99_a_mm2": 35.5,
-     "copper_cells": 6411,
+     "p99_a_mm2": 35.53,
+     "copper_cells": 6426,
      "loss_w": 0.0129
     },
     {
@@ -796,7 +804,7 @@
       19.62
      ],
      "p99_a_mm2": 60.19,
-     "copper_cells": 34123,
+     "copper_cells": 34138,
      "loss_w": 0.9565
     },
     {
@@ -806,8 +814,8 @@
       98.62,
       14.62
      ],
-     "p99_a_mm2": 41.89,
-     "copper_cells": 7806,
+     "p99_a_mm2": 41.87,
+     "copper_cells": 7821,
      "loss_w": 0.0588
     },
     {
@@ -817,13 +825,13 @@
       102.38,
       19.62
      ],
-     "p99_a_mm2": 59.83,
-     "copper_cells": 43167,
+     "p99_a_mm2": 59.84,
+     "copper_cells": 43059,
      "loss_w": 1.1765
     }
    ],
    "vias": {
-    "count": 257,
+    "count": 258,
     "carrying": 209,
     "max_a": 2.844,
     "mean_a": 0.452,
@@ -980,157 +988,157 @@
      }
     }
    ],
-   "seconds": 2.4
+   "seconds": 2.0
   },
   {
    "net": "PWR_GND",
    "errors": [],
    "cell_mm": 0.25,
-   "copper_cells": 663403,
-   "nodes": 667317,
-   "total_loss_w": 3.1066,
+   "copper_cells": 659090,
+   "nodes": 663016,
+   "total_loss_w": 3.1089,
    "layers": [
     {
      "layer": "F.Cu",
-     "peak_a_mm2": 58.15,
+     "peak_a_mm2": 58.61,
      "at_mm": [
       98.62,
       32.12
      ],
-     "p99_a_mm2": 17.12,
-     "copper_cells": 69808,
-     "loss_w": 0.045
+     "p99_a_mm2": 17.41,
+     "copper_cells": 68011,
+     "loss_w": 0.0445
     },
     {
      "layer": "In1.Cu",
-     "peak_a_mm2": 89.25,
+     "peak_a_mm2": 88.97,
      "at_mm": [
       44.38,
       33.38
      ],
-     "p99_a_mm2": 35.81,
-     "copper_cells": 146398,
-     "loss_w": 0.9103
+     "p99_a_mm2": 35.75,
+     "copper_cells": 146089,
+     "loss_w": 0.9043
     },
     {
      "layer": "In2.Cu",
-     "peak_a_mm2": 133.29,
+     "peak_a_mm2": 148.46,
      "at_mm": [
       89.38,
       62.38
      ],
-     "p99_a_mm2": 36.55,
-     "copper_cells": 153103,
-     "loss_w": 0.8986
+     "p99_a_mm2": 36.53,
+     "copper_cells": 152688,
+     "loss_w": 0.8998
     },
     {
      "layer": "In3.Cu",
-     "peak_a_mm2": 131.47,
+     "peak_a_mm2": 133.67,
      "at_mm": [
       27.62,
       33.88
      ],
-     "p99_a_mm2": 27.86,
-     "copper_cells": 82476,
-     "loss_w": 0.1296
+     "p99_a_mm2": 27.73,
+     "copper_cells": 80941,
+     "loss_w": 0.1281
     },
     {
      "layer": "In4.Cu",
-     "peak_a_mm2": 93.96,
+     "peak_a_mm2": 96.14,
      "at_mm": [
       54.38,
       38.38
      ],
-     "p99_a_mm2": 38.71,
-     "copper_cells": 121266,
-     "loss_w": 0.8789
+     "p99_a_mm2": 38.76,
+     "copper_cells": 120768,
+     "loss_w": 0.8853
     },
     {
      "layer": "B.Cu",
-     "peak_a_mm2": 73.75,
+     "peak_a_mm2": 74.12,
      "at_mm": [
       18.62,
       25.38
      ],
-     "p99_a_mm2": 24.47,
-     "copper_cells": 90352,
-     "loss_w": 0.2062
+     "p99_a_mm2": 24.49,
+     "copper_cells": 90593,
+     "loss_w": 0.2063
     }
    ],
    "vias": {
-    "count": 652,
-    "carrying": 507,
-    "max_a": 2.636,
-    "mean_a": 0.196,
-    "p90_a": 0.633,
+    "count": 654,
+    "carrying": 459,
+    "max_a": 2.6,
+    "mean_a": 0.214,
+    "p90_a": 0.702,
     "top": [
      {
       "label": "via@47.20,31.95",
-      "amps": 2.636,
+      "amps": 2.6,
       "drill_mm": 0.4,
       "limit_a": 3.0
      },
      {
+      "label": "via@79.43,52.32",
+      "amps": 1.929,
+      "drill_mm": 0.3,
+      "limit_a": 2.0
+     },
+     {
       "label": "C_BRAKE_BULK_2.2",
-      "amps": 1.825,
+      "amps": 1.831,
       "drill_mm": 0.8,
       "limit_a": 3.0
      },
      {
       "label": "via@102.70,20.35",
-      "amps": 1.641,
+      "amps": 1.638,
       "drill_mm": 0.4,
       "limit_a": 3.0
      },
      {
       "label": "via@28.95,44.95",
-      "amps": 1.567,
+      "amps": 1.592,
       "drill_mm": 0.3,
       "limit_a": 2.0
      },
      {
       "label": "via@21.60,24.90",
-      "amps": 1.46,
+      "amps": 1.465,
       "drill_mm": 0.4,
       "limit_a": 3.0
      },
      {
       "label": "C_VBUS_BULK_2.2",
-      "amps": 1.433,
+      "amps": 1.432,
       "drill_mm": 0.8,
       "limit_a": 3.0
+     },
+     {
+      "label": "via@20.95,52.95",
+      "amps": 1.378,
+      "drill_mm": 0.3,
+      "limit_a": 2.0
      },
      {
       "label": "C_BRAKE_BULK_1.2",
-      "amps": 1.311,
+      "amps": 1.315,
       "drill_mm": 0.8,
       "limit_a": 3.0
      },
      {
-      "label": "via@24.95,52.95",
-      "amps": 1.304,
-      "drill_mm": 0.3,
-      "limit_a": 2.0
-     },
-     {
       "label": "via@94.20,18.65",
-      "amps": 1.247,
+      "amps": 1.249,
       "drill_mm": 0.4,
       "limit_a": 3.0
-     },
-     {
-      "label": "via@64.00,9.80",
-      "amps": 1.238,
-      "drill_mm": 0.3,
-      "limit_a": 2.0
      }
     ],
     "histogram_a": [
-     398,
+     352,
+     40,
      44,
-     43,
      18,
-     3,
+     4,
      1,
      0,
      0
@@ -1152,80 +1160,80 @@
     {
      "name": "gnd",
      "amps": 60.0,
-     "resistance_mohm": 0.8657,
-     "resistance_20c_mohm": 0.6598,
-     "drop_alone_mv": 51.941,
-     "drop_combined_mv": 51.941,
-     "loss_alone_w": 3.1066,
+     "resistance_mohm": 0.8663,
+     "resistance_20c_mohm": 0.6603,
+     "drop_alone_mv": 51.981,
+     "drop_combined_mv": 51.981,
+     "loss_alone_w": 3.1089,
      "sink_terminal_mv": [
-      51.941
+      51.981
      ],
      "narrowest": {
-      "area_mm2": 2.4829,
+      "area_mm2": 2.4645,
       "at_mm": [
-       46.04,
-       22.57
+       45.98,
+       22.56
       ],
       "level_fraction": 0.38,
       "by_layer": {
        "In1.Cu": {
-        "area_mm2": 0.4118,
-        "amps": 14.046,
-        "width_mm": 11.767,
-        "ipc2221_rise_c": 46.51,
-        "ipc2152_fit_rise_c": 30.0
+        "area_mm2": 0.4119,
+        "amps": 14.025,
+        "width_mm": 11.768,
+        "ipc2221_rise_c": 46.33,
+        "ipc2152_fit_rise_c": 29.91
        },
        "In2.Cu": {
-        "area_mm2": 0.8213,
-        "amps": 17.75,
-        "width_mm": 23.466,
-        "ipc2221_rise_c": 25.38,
-        "ipc2152_fit_rise_c": 22.27
+        "area_mm2": 0.8348,
+        "amps": 17.644,
+        "width_mm": 23.851,
+        "ipc2221_rise_c": 24.37,
+        "ipc2152_fit_rise_c": 21.67
        },
        "In3.Cu": {
-        "area_mm2": 0.1928,
-        "amps": 5.069,
-        "width_mm": 5.509,
-        "ipc2221_rise_c": 16.02,
-        "ipc2152_fit_rise_c": 9.86
+        "area_mm2": 0.202,
+        "amps": 5.076,
+        "width_mm": 5.771,
+        "ipc2221_rise_c": 14.88,
+        "ipc2152_fit_rise_c": 9.42
        },
        "In4.Cu": {
-        "area_mm2": 0.4304,
-        "amps": 12.916,
-        "width_mm": 12.298,
-        "ipc2221_rise_c": 35.74,
-        "ipc2152_fit_rise_c": 24.42
+        "area_mm2": 0.4076,
+        "amps": 13.009,
+        "width_mm": 11.646,
+        "ipc2221_rise_c": 39.73,
+        "ipc2152_fit_rise_c": 26.24
        },
        "B.Cu": {
-        "area_mm2": 0.6265,
-        "amps": 10.219,
-        "width_mm": 17.9,
-        "ipc2221_rise_c": 2.34,
-        "ipc2152_fit_rise_c": 10.82
+        "area_mm2": 0.6083,
+        "amps": 10.246,
+        "width_mm": 17.379,
+        "ipc2221_rise_c": 2.47,
+        "ipc2152_fit_rise_c": 11.2
        }
       },
       "method": "minimum over 241 isopotential levels (2-98 % of the terminal span) of the copper cross-section crossing the level",
-      "ipc2221_rise_c": 46.51,
-      "ipc2152_fit_rise_c": 30.0,
+      "ipc2221_rise_c": 46.33,
+      "ipc2152_fit_rise_c": 29.91,
       "ipc_note": "per-layer share of the cut current and copper area treated as one isolated conductor; equivalent-width screening only, the grid thermal model is the board estimate"
      }
     }
    ],
-   "seconds": 37.8
+   "seconds": 20.9
   }
  ],
  "series": [
   {
    "name": "battery-to-output",
    "amps": 60.0,
-   "drop_mv": 127.046,
+   "drop_mv": 133.607,
    "part_loss_w": 0.0,
    "chain": [
     {
      "path": "raw",
      "net": "VBAT_RAW",
      "amps": 60.0,
-     "drop_mv": 18.56
+     "drop_mv": 25.081
     },
     {
      "path": "prot",
@@ -1249,10 +1257,10 @@
      "path": "gnd",
      "net": "PWR_GND",
      "amps": 60.0,
-     "drop_mv": 51.941
+     "drop_mv": 51.981
     }
    ],
-   "drop_percent": 0.216
+   "drop_percent": 0.227
   }
  ],
  "thermal": {
@@ -1260,8 +1268,8 @@
   "h_w_m2k": 10.0,
   "k_fr4": 0.3,
   "k_cu": 385.0,
-  "total_heat_w": 17.8905,
-  "copper_loss_w": 7.5705,
+  "total_heat_w": 18.2818,
+  "copper_loss_w": 7.9618,
   "sources": [
    {
     "ref": "Q_ID_1",
@@ -1299,20 +1307,20 @@
     "k_per_w": 1.8
    }
   ],
-  "peak_rise_c": 28.94,
+  "peak_rise_c": 29.39,
   "at_mm": [
-   92.0,
-   8.0
+   47.5,
+   72.0
   ],
-  "mean_rise_c": 19.42,
-  "copper_peak_rise_c": 23.65,
+  "mean_rise_c": 20.003,
+  "copper_peak_rise_c": 23.76,
   "copper_at_mm": [
    97.5,
    12.5
   ],
   "limits": "Steady state, one temperature per cell through the board thickness (copper and FR4 lumped); lateral conductance = k_FR4 x dielectric thickness + k_Cu x copper thickness x local coverage of all copper per layer; convection h on both faces, no radiation, no airflow, no enclosure; parts are heat sources only (their bodies do not spread or sink heat); copper loss taken from the DC solve at the stated resistivity temperature (not iterated); still-air h=10 W/m2K is conservative for small rises.",
   "ambient_c": 40.0,
-  "hot_copper_c": 68.9,
+  "hot_copper_c": 69.4,
   "resistivity_temperature_conservative": true,
   "pass": false,
   "map_png": "tools/out/pdn/post/post-thermal.png"
@@ -1321,5 +1329,5 @@
  "loops": [],
  "rails": [],
  "pairs": [],
- "seconds": 51.4
+ "seconds": 32.2
 }

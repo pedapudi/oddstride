@@ -66,6 +66,7 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
   - INA237 DEVICE_ID should read 0x237x (the part is INA237, not INA238).
   - VBUS register at 3.125 mV/LSB: within about 0.4 V of the supply (CHANGES "Reads within 0.36 V at 58.8 V").
   - INA237 DIETEMP: room temperature. TEMP_LIMIT reads its reset value after power-up; write 0x3580 (107 °C) and read it back, as the supervisor does before it permits arming (P52).
+  - INA237 BUVL (P60): reads 0 after power-up (off). The supervisor writes it with TEMP_LIMIT before it permits arming: 2.8 V per cell times the cell count from BAT_ID, at 3.125 mV a count (10S 28.0 V = 8960, 0x2300; 12S 0x2A00; 13S 0x2D80; 14S 0x3100), with averaging near 1 s and SLOWALERT set so ALERT compares the averaged value (the load sags of P57 pass). Read it back. Check once: with a bench supply on the battery input, lower it through 28.0 V and see FAULT_N fall within about 2 s; the analog cutoff must not act above 27.4 V.
   - TCA9534 input port: P0 = 1 (disarm pull-up, P31); P2 DONE_SNS = 1 (DONE low; read inverted, P22); P4 = 0; P6 = 0 with the button released; P7 = 0.
 - **Button checks (D91):**
   - A short press reads P6 = 1 during the press and 0 after, and the power stays on.
@@ -91,16 +92,24 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
   - Write P0 high: the board disarms.
   - Unplug the J_ESTOP jumper: the board disarms.
   - Unplug J_LINK_PWR: the board disarms (P12).
+- **Precharge-ready level (P59, prediction written before the bench, `sim/circuits/revb/revb.py ready`).** Disarmed, keep 36 V on the battery input and put a second supply (0.2 A limit) on P_OUT_PLUS and P_OUT_MINUS, starting at 30 V. Watch U_CMP_B pin 2 (PR_SNS) against pin 3 (REF25, 2.5 V) and raise the second supply slowly.
+  - PR_SNS sits near 6 V with the rail low and falls through 2.5 V when the rail is 2.13–3.48 V below the battery over −40 to 85 °C and all parts (ngspice and closed form, `R_PR_E` 82k); the room-temperature band comes from `revb.py ready` before the bench. Under 1.5 V would leave too little above the rail's 0.5–0.7 V standby drop; over 3.6 V brings the switch-on peak near the lowest short trip.
+  - The model is wrong if the crossing is outside 3.0–4.5 V below the battery.
+- **Shorted-rail current through the precharge path (rev B screen, prediction written before the bench, `sim/circuits/revb/precharge.py`).** Put a 48 V supply (2 A limit) on the battery input and short P_OUT_PLUS to P_OUT_MINUS through a 10 A ammeter. Arm once and read the current while the try lasts (1.95–3.60 s; one try only, then let Q_PCH cool for 2 minutes).
+  - Expected 0.92 A typical (TPS2490 in power limit: about 44 W across Q_PCH). The datasheet's −32 % power-limit corner with every other part at its slow end gives 0.51 A; at that corner the slowest 58.8 V precharge (5.32 mF, 0.48 A standby) still finishes in 1.58 s (1.45 s in TI's model), inside the 1.85 s firmware arm allowance and the 1.91 s shortest window the TPS2490 sees.
+  - A board that draws less than 0.51 A has a power limit outside the datasheet's spread: replace U_PCH_LIMIT, or check R_PCH_SENSE_TOP (47 Ω), R_PCH_SENSE (1 kΩ), R_PCH_PROG (47 kΩ) and VREF (3.9–4.1 V) before anything else.
 - **Optional fault check** of a failed precharge (P47): put 10 Ω across P_OUT_PLUS and P_OUT_MINUS and arm at 30 V.
-  - The rail stays near 11 V. Precharge ends within the 0.86–1.90 s arm window and the board does not arm.
-  - Q_PCH takes about 40 J (*derived*), well under the 145 J allowance.
+  - The rail stays near 11 V. Precharge ends within the 1.95–3.60 s arm window (rev B, 555 form: `C_WIN` through `R_CW_DIS` down to 0.385 of the 5 V rail; about 2.9 s with a nominal capacitor at room temperature) and the board does not arm. Time it: outside 1.95–3.60 s, check `C_WIN`, `R_CW_DIS` and `R_WTH_T`/`R_WTH_B` before anything else.
+  - Q_PCH takes about 40 J (*derived*), well under the 278 J a full window allows (rev B).
   - Do this test once only.
 
 ## 4. Brake chopper (F_BRAKE fitted)
 - **Fit:** F_BRAKE (30 A blade) and a 2.2 Ω or larger power resistor on J_BRAKE_DUMP. The brake bank of 10 x 22 µF charges through L_BRAKE_FEED.
 - With the board armed at 40 V, LED_FUSE_BRAKE should be off; it lights only when the fuse is open (P24). Pull F_BRAKE: the LED lights.
-- **Ratio trip:** connect the second supply (+ to P_OUT_PLUS, − to P_OUT_MINUS) at a 0.5 A limit and raise it slowly above 40 V. The ideal diode stops it pushing into the first supply.
-  - The chopper should start a little above the battery voltage. The rail-to-battery comparator trips at about 1.8 % above battery (*derived* from the 10k/118.87k and 10k/116.8k dividers, before the 6.1 MΩ hysteresis, `R_CHOP_HYS` 5.1 MΩ plus `R_CHOP_HYS_2` 1 MΩ).
+- **Relative trip (P59, prediction written before the bench, `sim/circuits/revb/revb.py brake`):** connect the second supply (+ to P_OUT_PLUS, − to P_OUT_MINUS) at a 0.5 A limit and raise it slowly above 40 V. The ideal diode stops it pushing into the first supply.
+  - The chopper starts when the rail is 0.78–0.80 V above the battery input (VBAT_RAW) with typical parts, 0.71–0.90 V over all parts at room temperature, and 0.70–0.93 V over −40 to 85 °C (closed form and ngspice with TI's LM2903B and onsemi's transistor models). It releases 0.40–0.46 V above the battery with typical parts (0.33–0.51 V over all parts at room temperature), never less than 0.30 V.
+  - Measure the difference directly: scope `TP_VBUS_MOTOR` minus `TP_VBAT_RAW` (two probes, math channel) or a DMM between them, and watch LED_CHOP. The trip does not move with the battery voltage: repeat at 30 V and 48 V and expect the same difference within 0.02 V.
+  - The model is wrong if the trip is outside 0.65–1.0 V above the battery, or if it moves by more than 0.05 V between 30 V and 48 V.
   - Expect LED_CHOP on and the second supply's current limit taken by the dump resistor.
 - **Ideal-diode recovery (prediction written before the bench, `sim/circuits/sim2_reversal.py bench`).** With the second supply holding VBAT_PROT above the battery, `Q_ID_1`–`3` are off (LM5050 GATE at VBAT_RAW). Load VBUS_MOTOR with about 2 A (a 20 Ω resistor at 40 V) and switch the second supply off. Scope LM5050 GATE (`R_ID_G1` pad on the ID_GATE side) against `TP_VBAT_RAW`, and `TP_VBAT_PROT` against `TP_VBAT_RAW`.
   - Predicted: GATE rises from 1 V to 3 V above VBAT_RAW at 0.37–0.82 V/ms (0.59–0.63 V/ms typical), set by the LM5050-1 charge current (20–41 µA, SNVS629F p.5) and 19 nF of gate capacitance per transistor near zero VDS (HYG015 Fig. 10). VBAT_RAW − VBAT_PROT sits at about 0.7 V (body diodes) and falls below 0.1 V 3.9–10.4 ms after the supply is removed, when GATE is 3.2–3.9 V above VBAT_RAW.
@@ -109,7 +118,8 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
   - Predicted at a 40 V rail (prediction written before the bench, `sim/circuits/sim_brake.py bench`, TI's UCC27517 and LM2903B models with the datasheet HYG015 model): turn-off peak 52.6–63.8 V for a commutation loop of 13.6–27.1 nH (48.9 V at 8.1 nH), ringing at 14–20 MHz (26 MHz at 8.1 nH) after the peak. At the 61.4 V brake rail the same models give 87.3–87.5 V at 27.1 nH and 77.0 V at 13.6 nH; P55's model gave 77.9 V at 27.1 nH because its transistor model carries 66–81 % less current than the datasheet's Fig. 5 near threshold, so its current falls more slowly.
   - Read the loop from the ring: L = 1 / ((2π f)² × 4.2 nF), with Q_CHOP's output capacitance at the rail (about 3.2 nF) and the 1 nF snubber capacitor. A loop above about 19 nH puts the full-rail peak above 83 V, P55's 100 V / 1.2 limit (ours); the cheapest response is a larger `R_CHOP_G`, re-checked for heat.
   - The model is wrong if the 40 V peak exceeds 66 V or the ring is outside 12–30 MHz.
-- **Fixed-level trip:** this needs both supplies near 60 V, so do it only with 60 V-rated gear. It should trip at 59.11–59.87 V, with cutoff at 60.18–61.85 V (P3).
+- **Backup level and over-voltage cutoff (P59):** these need both supplies above 59 V, so do them only with 60 V-rated gear. The backup brake level (LM4040A on REF_CHOP, R_CB divider) trips at 59.5–64.8 V over all parts and temperatures (nominal 62.1 V). The cutoff opens at 62.3–65.1 V at room temperature (61.0–66.4 V over temperature), below the SMDJ60CA clamps' 66.7 V.
+- **10S start limit (P59, testable on 48 V gear):** tie BAT_ID to minus (10S) with half the supply on the middle wire, and try to start at 44 V, 46 V and 48 V. Below 45.7 V it starts; above 47.7 V it refuses (room temperature, 1 % parts and the LM4040A; 44.8–48.7 V over temperature). A full 12S pack (50.4 V) is always refused.
 
 ## 5. Battery identity and pack mode
 Use J_BAT_MID (pin 1 middle wire, pin 2 BAT_ID).
@@ -121,6 +131,13 @@ Use J_BAT_MID (pin 1 middle wire, pin 2 BAT_ID).
 | Tied to minus | Absent | High |
 
 All three rows are *derived* from the netlist. Confirm the third row against P2's intent (findings, "Could not verify").
+
+**Weak-pack check, each 5S pack (P59, prediction written before the bench, `sim/circuits/revb/revb.py weak`).** With BAT_ID tied to minus and a 30 V battery supply, feed the middle wire (J_BAT_MID pin 1) from a second supply and read MID_OK (TCA9534 input, or U_CMP_MID pin 1).
+- Lower pack: lower the middle-wire supply from 15 V. MID_OK falls inside 12.52–13.43 V over temperature (closed form; ngspice 12.62–13.43 V; P60 values). Room-temperature band: rerun `revb.py weak` for 25 °C before the bench.
+- Upper pack: raise the middle-wire supply from 15 V. MID_OK falls when the battery minus the middle wire is inside 12.68–14.44 V over temperature (closed form; ngspice 12.70–14.13 V; P60 values). The middle wire passes through the adapter's 1 kΩ (D45); include it.
+- Unplug the middle wire on a 12S setting (BAT_ID tied to minus, 36–50 V): MID_OK stays low.
+- Two-wire 10S adapter with the G3 stand-in (now 51 kΩ from + and 82 kΩ to −, both 1 %): at 30 V MID_OK is high.
+- The model is wrong if either trip is outside 12.5–14.7 V.
 
 ## 6. Plug-in transient (findings S4)
 Use the real battery and the real cable, with the link mated first (placement notes, "Battery rules"). The INA237's pins are rated 85 V absolute. `verify.py` P08 gives 82.2 V at 2 µH and 15 mΩ, the battery rule's floor, and 88.0 V at 5 mΩ.

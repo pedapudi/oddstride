@@ -60,10 +60,10 @@ at('U_CAN', 15, 78, 0)
 at('R_CAN_TXD_PU', 20.5, 73.5, 90); at('C_CAN_VCC', 10.5, 74.5, 90); at('C_CAN_VIO', 10.5, 81.5, 90)
 at('R_CAN_TERM', 21.0, 82.5, 90)
 at('J_CAN', 14.0, 86.5, 90)
-at('TP_TRIG', 27.0, 63.5); at('TP_3V3', 30.6, 63.5); at('TP_GND_3', 23.4, 63.5)
+at('TP_3V3', 30.6, 63.5); at('TP_GND_3', 23.4, 63.5)
 at('R_SDA_PU', 47.5, 68.0, 90); at('R_SCL_PU', 49.2, 68.0, 90)
-at('R_NTC1_PU', 47.5, 74.0, 90); at('C_NTC1', 49.2, 74.0, 90); at('R_NTC2_PU', 47.5, 79.0, 90); at('C_NTC2', 49.2, 79.0, 90)
-at('J_NTC1', 49.0, 86.5, 90); at('J_NTC2', 56.0, 86.5, 90)
+at('R_NTC1_PU', 47.5, 74.0, 90); at('C_NTC1', 49.2, 74.0, 90)
+at('J_NTC1', 49.0, 86.5, 90)
 at('TP_GND_4', 52.5, 81.0)
 
 # ACTBUS and CHOPPER, east. Terminals on the north edge; supply diode, freewheel diode and chopper TOLL in a row under
@@ -75,16 +75,20 @@ at('R_CHOP_G', 93.5, 26.5, 90); at('U_CHOP_DRV', 88.5, 29.5, 0); at('C_DRV_DEC1'
 at('R_BRAKE_SNUB', 81, 26.0, 0); at('C_BRAKE_SNUB', 81, 29.0, 0)
 at('C_ACT_HF2', 76.4, 28.6, 0)
 at('TP_CHOP_DRV_OUT', 93.5, 31.0); at('TP_CHOPPER_GATE', 97.0, 26.5); at('TP_BRAKE_DRAIN', 80.5, 9.5)
-# chopper comparator, reference and VCHOP, west of the spine
-at('U_CHOP_COMP', 55, 31.5, 0); at('U_CHOP_REF', 64, 31.5, 0)
-col(['R_CB_T1', 'R_CB_T2', 'R_CB_B', 'R_CB_TRIM', 'C_CB', 'C_CB_2'], 52.2, 36.0, 1.7)
-col(['R_CR_T', 'R_CR_T2', 'R_CR_B', 'C_CR', 'R_CHOP_HYS', 'R_CHOP_HYS_3', 'R_CHOP_HYS_2'], 55.8, 36.0, 1.7)
-at('R_CHOP_PULLUP', 59.4, 36.0)
-col(['C_CHOP_REF', 'R_CHOP_REF_ESR', 'C_CHOP_REFIN'], 65.0, 36.0, 1.9)
-at('Q_VCHOP', 55.5, 52.5, 0); at('D_VCHOP', 64.5, 44.5, 0); at('R_VZ', 64.5, 48.0, 0); at('R_VZ2', 64.5, 51.0, 0)
-at('C_VCHOP', 64.5, 54.5, 0); at('D_OR_ACT', 55.5, 58.0, 0); at('D_OR_HS', 55.5, 60.8, 0)
-at('Q_CHOP_SENSE', 62.0, 58.5, 0); at('R_CHOP_SENSE_PU', 65.0, 58.5, 90); at('R_CHOP_SENSE', 66.7, 58.5, 90)
-row(['TP_VBUS_SNS', 'TP_VRAW_SNS', 'TP_REF_CHOP', 'TP_CHOP_N', 'TP_VCHOP'], 52.5, 64.5, 3.6)
+# chopper comparator and backup divider west of the spine; the rev B relative trigger (P59) between them and the
+# spine: input filters and blocking diodes beside the bus spine, the matched pair under them, the output parts in the
+# column next to the comparator's BK_OUT input
+at('U_CHOP_COMP', 55, 31.5, 0)
+col(['R_CB_T1', 'R_CB_T2', 'R_CB_B', 'C_CB', 'C_CB_2', 'R_CHOP_PULLUP', 'R_CHOP_REF', 'C_CHOP_REF'], 52.2, 36.0, 1.7)
+col(['R_CHOP_HYS', 'R_CHOP_HYS_3', 'R_CHOP_HYS_2', 'R_BK_L', 'C_BK', 'R_BK_HYS'], 55.8, 36.0, 1.7)
+col(['R_BK_FR', 'R_BK_FB', 'R_RAW_BLEED', 'R_BK_K1', 'R_BK_K2', 'R_BK_E', 'R_BK_S'], 60.9, 28.4, 1.7)
+at('C_BK_FR', 64.8, 28.5); at('C_BK_FB', 64.8, 30.5); at('D_BK_RAW', 64.9, 32.85); at('D_BK_BUS', 64.9, 35.25)
+at('Q_BK', 64.8, 38.6); at('Q_BKC', 64.8, 42.2); at('Q_BK_SINK', 60.7, 41.05); at('U_CHOP_REF', 60.0, 44.75, 90)
+at('R_BK_C', 56.0, 46.6)
+at('Q_VCHOP', 55.5, 52.5, 0); at('D_VCHOP', 65.0, 48.4, 0); at('R_VZ', 64.5, 51.6, 0); at('R_VZ2', 64.5, 54.3, 0)
+at('C_VCHOP', 64.5, 57.0, 0); at('D_OR_ACT', 55.5, 58.0, 0); at('D_OR_HS', 55.5, 60.8, 0)
+at('Q_CHOP_SENSE', 62.0, 60.3, 0); at('R_CHOP_SENSE_PU', 65.0, 60.3, 90); at('R_CHOP_SENSE', 66.7, 60.3, 90)
+row(['TP_VBUS_SNS', 'TP_BK_OUT', 'TP_REF_CHOP', 'TP_CHOP_N', 'TP_VCHOP'], 52.5, 64.5, 3.6); at('TP_GND_5', 49.0, 64.5)
 # bus, shunts and ports
 at('C_ACT_BULK', 62, 76, 180); at('C_ACT_HF1', 76.2, 62.0, 0); at('TP_VBUS_ACT', 71.8, 68.0)
 PX = W - 12.28 + 0.5      # XT30 centre: mating face 0.5 mm past the east edge (breakout6 practice)
@@ -94,6 +98,26 @@ at('U_INA_A', 79, 44.5, 0); at('C_INA_A_VS', 83.5, 41.5, 90); at('C_INA_A_DIFF',
 at('R_INA_A_P', 77.0, 47.85); at('R_INA_A_N', 80.5, 47.85)
 at('U_INA_B', 79, 70.5, 0); at('C_INA_B_VS', 83.5, 67.5, 90); at('C_INA_B_DIFF', 83.5, 71.6, 90)
 at('R_INA_B_P', 77.0, 73.85); at('R_INA_B_N', 80.5, 73.85)
+# SENSE, west under the hot-swap: copies of the core's precharge-ready (Q_PR, U_CMP_B) and weak-pack (U_CMP_MID,
+# Q_TOP) stages. VIN_HS and VOUT_HS stand for the pack and the motor rail; J_MID takes the middle wire at the west edge.
+col(['R_MW', 'R_MID_T', 'R_MID_B'], 10.2, 47.0, 1.7); col(['C_MID', 'R_TOP_BIAS', 'R_TOP_E2'], 13.8, 47.0, 1.7)
+at('Q_TOP', 2.6, 53.9); at('Q_TOPN', 2.6, 58.4)
+col(['D_TOP', 'D_TOPB', 'D_TOPC'], 7.2, 53.2, 2.4)
+at('R_TOP_E', 11.8, 53.0); at('R_TOP_L', 11.8, 54.7); at('C_TOP', 11.9, 56.6)
+at('Q_PR', 16.0, 54.2); at('U_REF', 20.0, 54.2)
+col(['R_PR_E', 'R_PR_B', 'R_REF'], 15.6, 57.0, 1.65); col(['R_PR_C', 'R_PR_L', 'C_PR'], 19.6, 57.0, 1.65)
+at('U_CMP_MID', 5.2, 63.8, 0); at('U_CMP_B', 16.8, 63.8, 0)
+at('C_CMP_MID', 10.2, 62.6, 90); at('C_CMP_B', 11.9, 62.6, 90); at('R_MIDOK_PU', 10.2, 66.0, 90); at('R_PROK_PU', 11.9, 66.0, 90)
+at('J_MID', 2.0, 69.0, 0)
+row(['TP_MID', 'TP_MID_SNS', 'TP_TOP_SNS', 'TP_MID_OK', 'TP_PR_SNS', 'TP_PR_OK', 'TP_REF25'], 5.4, 69.8, 3.2)
+at('TP_GND_6', 4.6, 74.6)
+
+# LINK, centre: the pdn2 level shifter next to the bus, the far-end INA237 with the core's pull-ups, and the two cable
+# pad rows side by side so the test cable leaves from one and returns to the other.
+at('Q_LINK_SDA', 44.0, 51.5); at('Q_LINK_SCL', 48.0, 51.5)
+at('U_INA_L', 46.5, 42.5, 0); at('C_INA_L_VS', 46.5, 45.6)
+at('R_LINK_SDA_PU', 44.2, 47.6); at('R_LINK_SCL_PU', 48.0, 47.6); at('R_LINK5', 44.2, 55.4)
+at('J_LINK_N', 35.5, 59.7, 90); at('J_LINK_F', 35.5, 63.5, 90)
 # bench feet
 at('H_1', 4.5, 85.5); at('H_2', 64.5, 86.0); at('H_3', 95.5, 4.5); at('H_4', 4.5, 26.5)
 
@@ -127,21 +151,28 @@ def restack2(path):
 # Short silk names for the test pads, read under a scope probe; PROCEDURES.md keys them to the nets.
 TP_LABEL = {'TP_HS_DRAIN_NODE': 'DRN', 'TP_HS_GATE_Q1': 'G1', 'TP_HS_GATE_COMMON': 'GAT', 'TP_HS_BST': 'BST', 'TP_VOUT_HS': 'OUT',
             'TP_HS_TMR': 'TMR', 'TP_HS_FLT': 'FLT', 'TP_HS_INP': 'INP', 'TP_HS_VIN_KELVIN': 'K+', 'TP_HS_SENSE_KELVIN': 'K-',
-            'TP_HSL_GATE': 'LDG', 'TP_TRIG': 'TRG', 'TP_3V3': '3V3', 'TP_CHOP_DRV_OUT': 'DRV', 'TP_CHOPPER_GATE': 'CHG',
-            'TP_BRAKE_DRAIN': 'BRK', 'TP_VBUS_SNS': 'BSN', 'TP_VRAW_SNS': 'SSN', 'TP_REF_CHOP': 'REF', 'TP_CHOP_N': 'CHN',
-            'TP_VCHOP': 'VCH', 'TP_VBUS_ACT': 'BUS'}
+            'TP_HSL_GATE': 'LDG', 'TP_3V3': '3V3', 'TP_CHOP_DRV_OUT': 'DRV', 'TP_CHOPPER_GATE': 'CHG',
+            'TP_BRAKE_DRAIN': 'BRK', 'TP_VBUS_SNS': 'BSN', 'TP_BK_OUT': 'BKO', 'TP_REF_CHOP': 'REF', 'TP_CHOP_N': 'CHN',
+            'TP_VCHOP': 'VCH', 'TP_VBUS_ACT': 'BUS', 'TP_MID': 'MID', 'TP_MID_SNS': 'MSN', 'TP_TOP_SNS': 'TSN',
+            'TP_MID_OK': 'MOK', 'TP_PR_SNS': 'PRS', 'TP_PR_OK': 'RDY', 'TP_REF25': 'R25'}
 LABEL_SIDE = {'TP_HS_VIN_KELVIN': (2.6, 0), 'TP_HS_SENSE_KELVIN': (2.6, 0), 'TP_CHOPPER_GATE': (0, -2.3), 'TP_CHOP_DRV_OUT': (0, 2.3)}
+# Reference text moved off its default spot where the dense rev B blocks would overlap it: (x, y, angle), mm.
+REF_AT = {'U_CMP_MID': (8.9, 60.4, 0), 'U_CMP_B': (21.2, 61.0, 0), 'J_LINK_N': (40.6, 57.3, 0), 'J_LINK_F': (40.6, 65.9, 0),
+          'J_MID': (2.4, 66.9, 0)}
 
 
 def labels(b):
     """Test pads: the reference is hidden and a short name (3 characters at most, 0.8 mm) sits under the pad, so a row at
-    3.4 mm pitch stays readable. Passive references are hidden too: they collide in the dense blocks, and JLC places
-    from the CPL, not the silk. ICs, transistors, connectors and terminals keep theirs."""
+    3.4 mm pitch stays readable. Passive, small-diode and SOT-23/SOT-223 references are hidden too: they collide in the dense
+    blocks, and JLC places from the CPL, not the silk. ICs, transistors, connectors and terminals keep theirs."""
     for d in [d for d in b.GetDrawings() if isinstance(d, pcb.PCB_TEXT) and d.GetLayer() == pcb.F_SilkS and d.GetText() in set(TP_LABEL.values()) | {'GND'}]:
         b.RemoveNative(d)
     for f in b.GetFootprints():
         ref = f.GetReference()
-        if ref.startswith(('TP_', 'R_', 'C_', 'D_OR_', 'H_')): f.Reference().SetVisible(False)
+        if ref.startswith(('TP_', 'R_', 'C_', 'D_OR_', 'D_BK_', 'D_TOP', 'H_')): f.Reference().SetVisible(False)
+        if ref.startswith(('Q_', 'U_')) and ':SOT-2' in str(f.GetFPID().GetUniStringLibId()): f.Reference().SetVisible(False)
+        if ref in REF_AT:
+            x, y, ang = REF_AT[ref]; f.Reference().SetPosition(vec(x, y)); f.Reference().SetTextAngleDegrees(ang)
         if ref.startswith('T_') and mm(f.GetPosition().y) < 10:   # north-edge terminals: name between the ring and the edge
             f.Reference().SetTextSize(vec(0.8, 0.8)); f.Reference().SetTextThickness(nm(0.12))
             f.Reference().SetPosition(vec(mm(f.GetPosition().x), 0.85))
@@ -269,6 +300,9 @@ def route_and_pour(c, path, passes):
                 x = piece.interiors[0].centroid.x
                 todo += list(split(piece, LineString([(x, -1), (x, H + 1)])).geoms); continue
             keepout(b, piece, f'route keepout {net} {n}', (pcb.F_Cu,)); n += 1
+    # The router does not hold the 0.3 mm copper-to-edge rule; strips along the edges keep its tracks and vias 0.9 mm in.
+    for k, g in enumerate((box(0, 0, W, 0.9), box(0, H - 0.9, W, H), box(0, 0, 0.9, H), box(W - 0.9, 0, W, H))):
+        keepout(b, g, f'route keepout edge {k}')
     fill(b); pcb.SaveBoard(str(path), b)
     work = OUT / 'route'; work.mkdir(parents=True, exist_ok=True)
     dsn, ses = work / 'testbed.dsn', work / 'testbed.ses'
