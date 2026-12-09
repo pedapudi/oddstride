@@ -281,8 +281,9 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
     master_feed = ()
     if button is None:
         L.extend([f'VMS master_src 0 {min(15,vb)}', f'V5 v5 0 {v5}'])
+        L.append('VSYS sys_pwr_en 0 10')   # master on: also gates Q_TOPG, the op amp supply switch (P62)
         if p4 is not None:
-            L.extend(['VSYS sys_pwr_en 0 10', 'RAUXLOAD aux_en 0 1MEG'])
+            L.append('RAUXLOAD aux_en 0 1MEG')
     else:
         master_feed = ('R_MSTR', 'D_MSTR', 'R_SYS_EN_PD', 'R_LED_MB')
         contact = nm(NL['J_MASTER_PWR']['1'])          # D104 GH-3: 1 contact, 2 lamp, 3 ground
@@ -319,15 +320,24 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
             # TS5A3167 NC channel connects COM to NC when its control is low.
             L.append(f'BRESET {u[0]} {u[1]} I=V({u[0]},{u[1]})*'
                      f'(V(v5)>1.65 && V({u[3]})<0.5*V(v5)?0.83:1e-11)')
-        elif r in ('Q_OV_14S', 'Q_OFF_SENSE') and p['mpn'].startswith('2N7002DW'):
+        elif p['mpn']=='LBSS84LT1G':
+            # P62 upper-pack switch, pads 1 G, 2 S, 3 D: square law from a 1.4 V threshold (LBSS84LT1G 0.8-2.0 V)
+            L.append(f'B{r} {u[1]} {u[2]} I=2e-3*pow(max(V({u[1]},{u[0]})-1.4,0),2)+1e-9*V({u[1]},{u[2]})')
+        elif r=='U_TOP':
+            # P62 LM358B half 1 as a high-gain amplifier within its output range (0 to V+ - 1.5 V); half 2 is tied off
+            # gain 1e3 with a 1 ms pole (1 MHz product, as the LM358B's 1.2 MHz typical) for a stable transient
+            L.extend([f'BU_TOP top_oi 0 V=max(0,min(V({u[7]})-1.5,1e3*(V({u[2]})-V({u[1]}))))',f'RU_TOP top_oi {u[0]} 10k',f'CU_TOP {u[0]} 0 100n',f'CU_TOPX {u[1]} 0 100p'])
+        elif p['mpn']=='BZT52C33': L.extend([f'{r} {u[1]} {u[0]} DZ33','.model DZ33 D(Is=1e-12 BV=33 IBV=1m)'])
+        elif r in ('Q_OV_14S', 'Q_OFF_SENSE', 'Q_LWEAK') and p['mpn'].startswith('2N7002DW'):
             for k_, (g_,d_,s_) in enumerate(((u[1],u[5],u[0]),(u[4],u[2],u[3])), 1):
                 if d_ == s_: continue
                 L.append(f'B{r}{k_} {d_} {s_} I=V({d_},{s_})*0.2*(0.5+0.5*tanh(20*(V({g_},{s_})-1.8)))')
+            if r=='Q_LWEAK': L.extend([f'RLW {u[0]} 0 1G',f'CLW {u[0]} 0 20p'])   # the halves' leakage and capacitance: LW_MID floats with both off
         elif r[:2]=='Q_': L.append(f'B{r} {u[2]} {u[1]} I=V({u[2]},{u[1]})*0.2*(0.5+0.5*tanh(20*(V({u[0]},{u[1]})-1.8)))')   # 2N7002 as a 5 ohm switch at 1.8 V
         elif r.startswith('U_CMP') or r == 'U_OFF_CMP':
             for o,n,p_,z in ((1,2,3,'a'),(7,6,5,'b')):
                 O,M,Pp=u[o-1],u[n-1],u[p_-1]; L.append(f'B{r}{z} {O} 0 I=V({O})*0.02*(0.5-0.5*tanh(2000*(V({Pp},{M})+{off})))*(V(v5)>1.5?1:0)'+f'\nI{r}{z}m 0 {M} {IBS}\nI{r}{z}p 0 {Pp} {IBS}')
-        elif r=='U_REF': L.append('VREFX refx 0 2.5\nBREF ref25 0 I=(V(ref25)>2.5?(V(ref25)-2.5)*10:0)')
+        elif r=='U_REF': L.append(f'BREF {u[4]} 0 V=min(2.5,max(V({u[3]})-0.05,0))')   # P62 REF3425: series reference on +5V_PRI, 50 mV dropout (ours)
         else: 
             if r[:2] not in('SW','J_'): print('   not modelled:',r)
     L+=([extra] if extra else [])+['.options reltol=5e-3 method=gear',f'.tran 200u {tstop} UIC','.end']; run('\n'.join(L)); t=vec('time'); return t,vec('v(done)'),vec('v(win)'),vec('v(fault_n)'),vec('v(latch_x)')
@@ -423,11 +433,12 @@ t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.5 24 2
 # C_UV_FILT (4.7 uF 25 V X5R 0805 on HS_UVLO_NODE, at 2-4.4 V): 2.7-5.2 uF effective over tolerance (+-10 %),
 # temperature (-15 %), ageing (-5 %) and DC bias (0.8-1.0, ours; CHANGES.md), kuv 0.58-1.1 of nominal; with a 10S pack
 # (7.52 kohm) 20.5-39 ms. A short sag must not cut the motors at the smallest value; a pack that stays low must still
-# cut them at the largest. The cutoff sits near 28.8 V here (nominal parts).
-t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.0001 25 9.02 25 9.0201 35 20 35','0 0 20 0',12,sag='0 36 9 36 9.0001 26 9.02 26 9.0201 36 20 36',kuv=.58)
-ck('UV filter: 20 ms sag from 36 V to 26 V, smallest C_UV_FILT: motors stay on (DONE V)',min(dn[j] for j in range(len(t)) if 8.9<t[j]<11.5),2.0,20)
-t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.0001 25 20 25','0 0 20 0',12,sag='0 36 9 36 9.0001 26 20 26',kuv=1.1)
-ck('UV filter: pack steps to 26 V and stays, largest C_UV_FILT: motors off within 0.1 s (DONE V)',at(t,dn,9.1),None,.8)
+# cut them at the largest. The cutoff sits near 25.4 V here (nominal parts, P62); both steps go to 23 V, 10 % under it as
+# before P62 (26 V against 28.8 V): nearer the threshold the filter's approach is slower than 0.1 s by construction.
+t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.0001 22 9.02 22 9.0201 35 20 35','0 0 20 0',12,sag='0 36 9 36 9.0001 23 9.02 23 9.0201 36 20 36',kuv=.58)
+ck('UV filter: 20 ms sag from 36 V to 23 V, smallest C_UV_FILT: motors stay on (DONE V)',min(dn[j] for j in range(len(t)) if 8.9<t[j]<11.5),2.0,20)
+t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.0001 22 20 22','0 0 20 0',12,sag='0 36 9 36 9.0001 23 20 23',kuv=1.1)
+ck('UV filter: pack steps to 23 V and stays, largest C_UV_FILT: motors off within 0.1 s (DONE V)',at(t,dn,9.1),None,.8)
 # The filter holds FAULT_N released for 5-15 ms after the loop opens; the E-stop must still cut DONE at once and latch.
 t,dn,*_=logic(42,'0 0 7.99 0 8 5 20 5','0 5 10 5 10.0001 0 10.001 0 10.0011 5 20 5','0 0 8 0 8.03 40.7 20 40.7','0 0 20 0',10.5,kuv=1.1)
 ck('UV filter, largest C_UV_FILT: E-stop open for 1 ms cuts DONE at once (V at 0.5 ms)',at(t,dn,10.0006),None,.8)
@@ -457,7 +468,7 @@ print('-- G3: battery settings (all from the real netlist). DONE high means the 
 def start(vb,mid,cells):
     t,dn,*_=logic(vb,'0 0 7.99 0 8 5 20 5','0 5 20 5',f'0 0 8 0 8.03 {.97*vb} 20 {.97*vb}','0 0 20 0',11.5,mid=mid,cells=cells); return at(t,dn,11)>2
 for nm,vb,mid,cells,want in (('10S, middle wire',36,1.0,0,1),('10S, middle wire, identity wire broken (refuses)',36,1.0,1,0),('10S two wires, adapter with stand-in middle',36,1.0,0,1),('10S two wires, nothing at the middle, identity wire open',42,None,1,0),('10S two wires, nothing, identity wire tied, 33 V',33,None,0,0),
-    ('12S two wires, identity wire tied',44,None,0,1),('13S two wires, identity wire tied',46,None,0,1),('12S in the identity wire open, 44 V (stops early)',44,None,1,0),('14S two wires, identity wire open',52,None,1,1),('14S in the identity wire tied',52,None,0,1),('14S empty, 40 V, identity wire open',40,None,1,0),
+    ('12S two wires, identity wire tied',44,None,0,1),('13S two wires, identity wire tied',46,None,0,1),('12S in the identity wire open, 42 V (refused under the 14S start level; above it, it stops at 3.4-3.5 V/cell)',42,None,1,0),('14S two wires, identity wire open',52,None,1,1),('14S in the identity wire tied',52,None,0,1),('14S empty, 40 V, identity wire open',40,None,1,0),
     ('12S full on an adapter wrongly built for 10S, 50 V',50,1.0,0,0),('14S full on an adapter wrongly built for 10S, 57 V',57,1.0,0,0),('12S nearly empty on an adapter wrongly built for 10S, 40 V (cannot be told from 10S)',40,1.0,0,1)):
     ck(f'{nm}: runs (1 = yes)',float(start(vb,mid,cells)),want,want)
 print('-- G7: wait before the motors can start, from power-on, capacitor -30 %, nominal, +20 %')

@@ -57,9 +57,36 @@ TARGETS = {
     # window end beside C_WIN; second timer capacitor beside the first
     'Q_WIN_END': (79.0, 91.0, 'beside R_DONE_T and Q_DONE_SNS (DONE_G)'), 'R_WIN_END': (72.0, 91.0, 'to VCW'),
     'C_PCH_TIMER_2': (94.5, 46.25, 'beside C_PCH_TIMER'),
+    # P62 precise guards (placed with --add on the built work board, so the parts above keep their sites)
+    'U_REF': (35.0, 95.0, 'REF3425 on the LM4040A\'s rev A site, on the REF25 chain'), 'C_REF_IN': (33.0, 93.0, 'REF3425 input'),
+    'C_REF': (32.25, 98.5, 'REF3425 output; west of U_REF, clear of the REF_CHOP run along y 100.15 to the brake stage'),
+    # The comparator field (y 89-116) has no free 0603 site; the series and parallel legs go to the nearest free
+    # ground pour with In1 ground, on their high-impedance intermediate nets (C_UV_FILT and C_MID filter the ends).
+    'R_UV_SER2': (17.0, 106.5, 'free ground pour west of the chain, beside C_UV_FILT (HS_UVLO_NODE)'),
+    'R_UV_SER3': (17.0, 104.5, 'beside R_UV_SER2'),
+    'R_UV_14S2': (13.0, 106.5, 'free ground pour west of the chain'), 'R_UV_14S3': (13.0, 104.5, 'beside R_UV_14S2'),
+    'R_UV_14S4': (11.0, 104.5, 'beside R_UV_14S2'), 'R_UV_14S5': (11.0, 106.5, 'beside R_UV_14S2'),
+    'R_MID_T2': (76.7, 96.0, 'R_MID_T string'),
+    'R_MID_T3': (79.0, 84.75, 'free ground pour north of Q_LWEAK; the pour north of U_CMP_B (68.75, 82) lies over the B.Cu '
+                              'DONE run and the In3 WIN and PR_C runs, which leave its pad no via'),
+    'R_MID_T4': (72.5, 84.5, 'beside R_PR_B; turned 180 so MID_T_B faces R_MID_T5 and MID_SNS faces R_MID_B2 '
+                             '(its west pad has no escape past R_PR_B and the PR_B via)'),
+    'R_MID_T5': (76.0, 85.0, 'beside R_MID_T4, east of R_PR_B, whose PR_B via sits at (74.2, 84.75)'),
+    'R_MID_B2': (73.75, 88.75, 'MID_SNS to ground, south of R_MID_T4 with MID_SNS (pad 1) to the north; keeps the '
+                               'pour north of Q_LWEAK free'),
+    # upper stage: U_TOP on the free VBAT_PROT pour west of C_PROT (x 60-74, y 59-68), its supply switch on the
+    # VBAT_PROT pour east of it (x 83-95, y 59-63); In1 is ground under both except x 60-67
+    'U_TOP': (69.0, 64.0, 'op amp on the free VBAT_PROT pour'), 'R_TOP_IN': (72.5, 60.5, 'op amp input from BAT_MID_IN'),
+    'C_TOP_V': (72.5, 66.5, 'op amp supply decoupling'), 'R_TOP_E3': (72.0, 57.5, 'R_TOP_E string to TOP_X'),
+    'R_TOP_E4': (70.0, 57.5, 'R_TOP_E string to TOP_X'), 'R_PRS_T': (64.0, 62.0, 'presence divider at U_TOP'),
+    'R_PRS_B': (64.0, 64.5, 'presence divider at U_TOP'), 'Q_TOPS': (86.0, 61.0, 'supply switch, emitter on VBAT_PROT'),
+    'Q_TOPG': (89.0, 61.0, 'supply switch driver'), 'R_TOPS_E': (92.0, 61.0, 'supply switch pull-up'),
+    'R_TOPS_B': (84.0, 61.5, 'supply switch base'),
+    'Q_LWEAK': (82.0, 86.0, 'free ground pour north of U_PDN_IO_EXP, whose pins 7 and 10 carry FAULT_N and MODE14'),
 }
+ADD_BOUNDS = (58.0, 46.0, 98.0, 70.0)   # upper-stage parts added by P62: around the existing stage
 # Fixed rotations: R_BK_FB.1 (VBUS_MOTOR) faces east, where its via to the B.Cu pour clears the stage's pads.
-ROTATIONS = {'R_BK_FB': (180,)}
+ROTATIONS = {'R_BK_FB': (180,), 'R_MID_T4': (180,), 'R_MID_B2': (270,)}
 POUR_NETS = {'VBAT_RAW', 'VBAT_PROT', 'VBUS_MOTOR', 'PWR_GND'}
 # Site bounds (xmin, ymin, xmax, ymax). Parts with a ground pad stay where In1 is ground. The FET field (x 22-67, y 70-90)
 # is VBAT_RAW or VBAT_PROT on every layer, so a ground via there reaches no ground.
@@ -70,8 +97,12 @@ BOUNDS = {'R_BK_HYS': (17.0, 50.0, 27.0, 62.0),
 
 
 def main():
+    """--add: place only the TARGETS not yet on the built work board (revb_sense.py without --strip) and merge them into
+    revb_sense_positions.json, so the parts already placed keep their sites."""
+    add = '--add' in sys.argv
     c = Contract(E / 'pdn')
     b = pcb.LoadBoard(str(E / 'tools/out/pdn/revb-work/pdn.kicad_pcb'))
+    onboard = {f.GetReference() for f in b.GetFootprints()}
     edge = shape_edge(b)
     cys = [courtyard(f) for f in b.GetFootprints()]
     tracks, vias = [], []
@@ -95,21 +126,24 @@ def main():
         if z.IsOnLayer(pcb.F_Cu): pours.setdefault(z.GetNetname(), []).append(shape(z.GetFilledPolysList(pcb.F_Cu)))
     pours = {n: unary_union(v) for n, v in pours.items()}
     t_tree = STRtree([g for _, g in tracks]); v_tree = STRtree([g for *_, g in vias])
-    placed = {}
+    placed = json.loads((HERE / 'revb_sense_positions.json').read_text()) if add else {}
     for ref, (tx, ty, why) in TARGETS.items():
+        if add and (ref in onboard or ref not in c.byref): continue
+        radius = 9.0 if add else RADIUS
+        bounds = BOUNDS.get(ref, ADD_BOUNDS if add and ty < 66 else (0, 0, 999, 999))
         f = c.footprint(c.byref[ref]); f.SetPosition(pcb.VECTOR2I(0, 0)); f.SetOrientationDegrees(0)
         cy0 = courtyard(f)
         pads0 = [(p.GetNumber(), c.pins[ref, p.GetNumber()]['net'], pad_shape(p, pcb.F_Cu)) for p in f.Pads()]
         cy_tree = STRtree(cys)
         best = None
-        n = int(RADIUS / .25)
+        n = int(radius / .25)
         for i in range(-n, n + 1):
             for j in range(-n, n + 1):
                 x, y = tx + i * .25, ty + j * .25
                 dist = math.hypot(x - tx, y - ty)
-                x0, y0, x1, y1 = BOUNDS.get(ref, (0, 0, 999, 999))
+                x0, y0, x1, y1 = bounds
                 if not (x0 <= x <= x1 and y0 <= y <= y1): continue
-                if dist > RADIUS or (best and dist - 4 >= best[0]): continue
+                if dist > radius or (best and dist - 4 >= best[0]): continue
                 for rot in ROTATIONS.get(ref, (0, 90, 180, 270)):
                     cy = translate(rotate(cy0, -rot, origin=(0, 0)), x, y)
                     if not edge.contains(cy): continue
@@ -133,7 +167,7 @@ def main():
                     if not ok: continue
                     cost += 4 * len(nets_hit)
                     if best is None or cost < best[0]: best = (cost, x, y, rot, sorted(nets_hit))
-        if best is None: raise SystemExit(f'{ref}: no legal site within {RADIUS} mm of {tx, ty}')
+        if best is None: raise SystemExit(f'{ref}: no legal site within {radius} mm of {tx, ty}')
         cost, x, y, rot, hit = best
         placed[ref] = [round(x, 3), round(y, 3), rot]
         cys.append(translate(rotate(cy0, -rot, origin=(0, 0)), x, y))

@@ -99,13 +99,31 @@ at('R_INA_A_P', 77.0, 47.85); at('R_INA_A_N', 80.5, 47.85)
 at('U_INA_B', 79, 70.5, 0); at('C_INA_B_VS', 83.5, 67.5, 90); at('C_INA_B_DIFF', 83.5, 71.6, 90)
 at('R_INA_B_P', 77.0, 73.85); at('R_INA_B_N', 80.5, 73.85)
 # SENSE, west under the hot-swap: copies of the core's precharge-ready (Q_PR, U_CMP_B) and weak-pack (U_CMP_MID,
-# Q_TOP) stages. VIN_HS and VOUT_HS stand for the pack and the motor rail; J_MID takes the middle wire at the west edge.
-col(['R_MW', 'R_MID_T', 'R_MID_B'], 10.2, 47.0, 1.7); col(['C_MID', 'R_TOP_BIAS', 'R_TOP_E2'], 13.8, 47.0, 1.7)
-at('Q_TOP', 2.6, 53.9); at('Q_TOPN', 2.6, 58.4)
-col(['D_TOP', 'D_TOPB', 'D_TOPC'], 7.2, 53.2, 2.4)
-at('R_TOP_E', 11.8, 53.0); at('R_TOP_L', 11.8, 54.7); at('C_TOP', 11.9, 56.6)
+# U_TOP) stages. VIN_HS and VOUT_HS stand for the pack and the motor rail; J_MID takes the middle wire at the west edge.
+# The lower-pack string as a ladder in signal order: R_MW, R_MID_T (turned so BAT_MID_IN joins R_MW in a straight
+# line) and R_MID_T2 down the first column, the 10k trio side by side down the second, so each node is one short
+# track. Its bottom leg (R_MID_B, R_MID_B2) and filter C_MID sit by U_CMP_MID, where MID_SNS enters the comparator.
+col(['R_MW', 'R_MID_T', 'R_MID_T2'], 10.2, 47.0, 1.7); at('R_MID_T', 10.2, 48.7, 180)
+col(['R_MID_T3', 'R_MID_T4', 'R_MID_T5'], 13.8, 47.0, 1.7)
+col(['R_MID_B', 'R_MID_B2'], 6.0, 54.0, 1.7, 180); at('C_MID', 2.6, 59.6, 0)
+at('R_TOP_L', 11.8, 54.7); at('C_TOP', 11.9, 56.6)
 at('Q_PR', 16.0, 54.2); at('U_REF', 20.0, 54.2)
-col(['R_PR_E', 'R_PR_B', 'R_REF'], 15.6, 57.0, 1.65); col(['R_PR_C', 'R_PR_L', 'C_PR'], 19.6, 57.0, 1.65)
+col(['R_PR_E', 'R_PR_B'], 15.6, 57.0, 1.65); col(['R_PR_C', 'R_PR_L', 'C_PR'], 19.6, 57.0, 1.65)
+at('C_REF', 23.0, 54.0, 90); at('C_REF_IN', 25.5, 54.25, 0)
+# U_TOP's supply (P62): Q_TOPN on D_TOP, fed by R_TOP_BIAS through the switch Q_TOPS, R_TOPS_E, R_TOPS_B and Q_TOPG.
+# It takes VIN_HS and feeds only U_TOP, so it sits on the pack feed west of the hot-swap TOLLs, between the west-edge
+# terminals and Q_HS_2/3, where the VIN_HS feed to the sense block runs on B.Cu; this leaves the sense block its room.
+at('R_TOPS_B', 8.9, 21.0, 90); at('Q_TOPG', 12.0, 21.0, 180)
+at('R_TOPS_E', 8.9, 24.6, 90); at('Q_TOPS', 12.0, 24.6, 0); at('R_TOP_BIAS', 15.6, 24.6, 0)
+at('D_TOP', 11.6, 28.4, 180); at('Q_TOPN', 16.0, 28.8, 0)
+# The presence stage by the test-pad row and the XIAO.
+at('Q_LWEAK', 24.0, 74.25, 0); at('R_PRS_T', 20.5, 76.0, 0); at('R_PRS_B', 18.0, 74.25, 0); at('R_PRS_PU', 25.0, 77.0, 0)
+at('TP_PRS_OUT', 27.25, 66.5)
+# The upper-pack level shifter (U_TOP's loop with Q_TOP and the R_TOP_E string) in the free strip north of the
+# hot-swap, beside VIN_HS (the pack): the sense block has no room left for it. TOP_SNS, TOP_G and TOP_VCC run to it.
+at('U_TOP', 42.0, 5.0, 0); at('Q_TOP', 36.25, 3.25, 90); at('C_TOP_V', 47.5, 2.5, 90)
+at('R_TOP_E3', 37.25, 7.0, 90); at('R_TOP_E4', 35.5, 8.0, 90); at('R_TOP_E2', 39.75, 8.75, 0); at('R_TOP_E', 43.0, 8.75, 0)
+at('R_TOP_IN', 47.5, 7.0, 0); at('TP_TOP_X', 46.25, 9.5)
 at('U_CMP_MID', 5.2, 63.8, 0); at('U_CMP_B', 16.8, 63.8, 0)
 at('C_CMP_MID', 10.2, 62.6, 90); at('C_CMP_B', 11.9, 62.6, 90); at('R_MIDOK_PU', 10.2, 66.0, 90); at('R_PROK_PU', 11.9, 66.0, 90)
 at('J_MID', 2.0, 69.0, 0)
@@ -154,7 +172,8 @@ TP_LABEL = {'TP_HS_DRAIN_NODE': 'DRN', 'TP_HS_GATE_Q1': 'G1', 'TP_HS_GATE_COMMON
             'TP_HSL_GATE': 'LDG', 'TP_3V3': '3V3', 'TP_CHOP_DRV_OUT': 'DRV', 'TP_CHOPPER_GATE': 'CHG',
             'TP_BRAKE_DRAIN': 'BRK', 'TP_VBUS_SNS': 'BSN', 'TP_BK_OUT': 'BKO', 'TP_REF_CHOP': 'REF', 'TP_CHOP_N': 'CHN',
             'TP_VCHOP': 'VCH', 'TP_VBUS_ACT': 'BUS', 'TP_MID': 'MID', 'TP_MID_SNS': 'MSN', 'TP_TOP_SNS': 'TSN',
-            'TP_MID_OK': 'MOK', 'TP_PR_SNS': 'PRS', 'TP_PR_OK': 'RDY', 'TP_REF25': 'R25'}
+            'TP_MID_OK': 'MOK', 'TP_PR_SNS': 'PRS', 'TP_PR_OK': 'RDY', 'TP_REF25': 'R25',
+            'TP_PRS_OUT': 'PRE', 'TP_TOP_X': 'TX'}
 LABEL_SIDE = {'TP_HS_VIN_KELVIN': (2.6, 0), 'TP_HS_SENSE_KELVIN': (2.6, 0), 'TP_CHOPPER_GATE': (0, -2.3), 'TP_CHOP_DRV_OUT': (0, 2.3)}
 # Reference text moved off its default spot where the dense rev B blocks would overlap it: (x, y, angle), mm.
 REF_AT = {'U_CMP_MID': (8.9, 60.4, 0), 'U_CMP_B': (21.2, 61.0, 0), 'J_LINK_N': (40.6, 57.3, 0), 'J_LINK_F': (40.6, 65.9, 0),
@@ -163,14 +182,14 @@ REF_AT = {'U_CMP_MID': (8.9, 60.4, 0), 'U_CMP_B': (21.2, 61.0, 0), 'J_LINK_N': (
 
 def labels(b):
     """Test pads: the reference is hidden and a short name (3 characters at most, 0.8 mm) sits under the pad, so a row at
-    3.4 mm pitch stays readable. Passive, small-diode and SOT-23/SOT-223 references are hidden too: they collide in the dense
+    3.4 mm pitch stays readable. Passive, small-diode and SOT-23/SOT-223/SOT-363 references are hidden too: they collide in the dense
     blocks, and JLC places from the CPL, not the silk. ICs, transistors, connectors and terminals keep theirs."""
     for d in [d for d in b.GetDrawings() if isinstance(d, pcb.PCB_TEXT) and d.GetLayer() == pcb.F_SilkS and d.GetText() in set(TP_LABEL.values()) | {'GND'}]:
         b.RemoveNative(d)
     for f in b.GetFootprints():
         ref = f.GetReference()
         if ref.startswith(('TP_', 'R_', 'C_', 'D_OR_', 'D_BK_', 'D_TOP', 'H_')): f.Reference().SetVisible(False)
-        if ref.startswith(('Q_', 'U_')) and ':SOT-2' in str(f.GetFPID().GetUniStringLibId()): f.Reference().SetVisible(False)
+        if ref.startswith(('Q_', 'U_')) and any(k in str(f.GetFPID().GetUniStringLibId()) for k in (':SOT-2', ':SOT-3')): f.Reference().SetVisible(False)
         if ref in REF_AT:
             x, y, ang = REF_AT[ref]; f.Reference().SetPosition(vec(x, y)); f.Reference().SetTextAngleDegrees(ang)
         if ref.startswith('T_') and mm(f.GetPosition().y) < 10:   # north-edge terminals: name between the ring and the edge
@@ -269,22 +288,8 @@ def pad_xy(b, ref, num, pick=min):
     return mm(p.GetPosition().x), mm(p.GetPosition().y)
 
 
-def route_and_pour(c, path, passes):
-    b = pcb.LoadBoard(str(path))
-    for net, geoms in POWER.items():
-        g = unary_union(geoms)
-        for i, part in enumerate(getattr(g, 'geoms', [g])): add_zone(b, net, pcb.F_Cu, part, f'{net} F {i + 1}', GAP, 2)
-    # TO-263 middle lead: the cathode, joined to its tab (the part joins them inside; the land does not).
-    for ref, (dx, dy) in (('D_IN', (0, 1)), ('D_BRAKE_FW', (-1, 0))):
-        x, y = pad_xy(b, ref, '2'); track(b, 'VBUS_ACT', (x, y), (x + 4.5 * dx, y + 4.5 * dy), 0.8)
-    # Kelvin taps: the sense pads sit inside the power pours, which the router treats as obstacles, so the two sense
-    # lines of each ASR are drawn here, pad to filter resistor, as a pair (core practice).
-    for s in 'AB':
-        for kp, r in (('2', f'R_INA_{s}_P'), ('3', f'R_INA_{s}_N')):
-            track(b, f'SH_{s}_K{"P" if kp == "2" else "N"}', pad_xy(b, f'R_SH_{s}', kp), pad_xy(b, r, '1'), 0.25)
-    # D_IN anodes (pins 1 and 3) joined round the north of the cathode pin.
-    (x1, y1), (x3, _) = pad_xy(b, 'D_IN', '1'), pad_xy(b, 'D_IN', '3')
-    for a, d in (((x1, y1), (x1, 8.3)), ((x1, 8.3), (x3, 8.3)), ((x3, 8.3), (x3, y1))): track(b, 'VSUP', a, d, 0.8)
+def routing_keepouts(b):
+    """Keep-outs the router needs (removed again by after_import)."""
     # While routing only: no signal copper on F.Cu inside the power pours, so they stay whole; signals cross them on
     # B.Cu. Removed again before the final fill, so the explicit tracks above are not flagged.
     # Freerouting drops a keep-out that encloses a pin centre, so the pads are cut out and any piece left with a hole
@@ -303,6 +308,37 @@ def route_and_pour(c, path, passes):
     # The router does not hold the 0.3 mm copper-to-edge rule; strips along the edges keep its tracks and vias 0.9 mm in.
     for k, g in enumerate((box(0, 0, W, 0.9), box(0, H - 0.9, W, H), box(0, 0, 0.9, H), box(W - 0.9, 0, W, H))):
         keepout(b, g, f'route keepout edge {k}')
+
+
+def after_import(b):
+    """After the SES import: drop the routing keep-outs and fix the router's via drills and necked tracks."""
+    for z in list(b.Zones()):
+        if z.GetIsRuleArea() and z.GetZoneName().startswith('route keepout'): b.RemoveNative(z)
+    for v in list(b.GetTracks()):   # the SES import can pair a class 0.4 mm drill with the router's 0.6 mm pad: drill 0.3, as routed
+        if v.Type() == pcb.PCB_VIA_T and mm(v.GetWidth(pcb.F_Cu)) - mm(v.GetDrillValue()) < 0.3 - 1e-6:
+            v.SetDrill(nm(mm(v.GetWidth(pcb.F_Cu)) - 0.3))
+        elif v.Type() != pcb.PCB_VIA_T and mm(v.GetWidth()) < 0.16:   # the router necks down at some pins; JLC's floor is 0.1 mm, ours 0.16
+            if v.GetNetname() == 'GND': b.RemoveNative(v)   # widening can break clearance; the pours on both layers join ground pins
+            else: v.SetWidth(nm(0.16))
+
+
+def route_and_pour(c, path, passes):
+    b = pcb.LoadBoard(str(path))
+    for net, geoms in POWER.items():
+        g = unary_union(geoms)
+        for i, part in enumerate(getattr(g, 'geoms', [g])): add_zone(b, net, pcb.F_Cu, part, f'{net} F {i + 1}', GAP, 2)
+    # TO-263 middle lead: the cathode, joined to its tab (the part joins them inside; the land does not).
+    for ref, (dx, dy) in (('D_IN', (0, 1)), ('D_BRAKE_FW', (-1, 0))):
+        x, y = pad_xy(b, ref, '2'); track(b, 'VBUS_ACT', (x, y), (x + 4.5 * dx, y + 4.5 * dy), 0.8)
+    # Kelvin taps: the sense pads sit inside the power pours, which the router treats as obstacles, so the two sense
+    # lines of each ASR are drawn here, pad to filter resistor, as a pair (core practice).
+    for s in 'AB':
+        for kp, r in (('2', f'R_INA_{s}_P'), ('3', f'R_INA_{s}_N')):
+            track(b, f'SH_{s}_K{"P" if kp == "2" else "N"}', pad_xy(b, f'R_SH_{s}', kp), pad_xy(b, r, '1'), 0.25)
+    # D_IN anodes (pins 1 and 3) joined round the north of the cathode pin.
+    (x1, y1), (x3, _) = pad_xy(b, 'D_IN', '1'), pad_xy(b, 'D_IN', '3')
+    for a, d in (((x1, y1), (x1, 8.3)), ((x1, 8.3), (x3, 8.3)), ((x3, 8.3), (x3, y1))): track(b, 'VSUP', a, d, 0.8)
+    routing_keepouts(b)
     fill(b); pcb.SaveBoard(str(path), b)
     work = OUT / 'route'; work.mkdir(parents=True, exist_ok=True)
     dsn, ses = work / 'testbed.dsn', work / 'testbed.ses'
@@ -313,13 +349,7 @@ def route_and_pour(c, path, passes):
                        stdout=fh, stderr=subprocess.STDOUT, check=True, timeout=3600)
     b = pcb.LoadBoard(str(path))
     if not pcb.ImportSpecctraSES(b, str(ses)): raise RuntimeError('SES import failed')
-    for z in list(b.Zones()):
-        if z.GetIsRuleArea() and z.GetZoneName().startswith('route keepout'): b.RemoveNative(z)
-    for v in b.GetTracks():   # the SES import can pair a class 0.4 mm drill with the router's 0.6 mm pad: drill 0.3, as routed
-        if v.Type() == pcb.PCB_VIA_T and mm(v.GetWidth(pcb.F_Cu)) - mm(v.GetDrillValue()) < 0.3 - 1e-6:
-            v.SetDrill(nm(mm(v.GetWidth(pcb.F_Cu)) - 0.3))
-        elif v.Type() != pcb.PCB_VIA_T and mm(v.GetWidth()) < 0.16:   # the router necks down at some pins; JLC's floor is 0.1 mm, ours 0.16
-            v.SetWidth(nm(0.16))
+    after_import(b)
     outline = box(0.4, 0.4, W - 0.4, H - 0.4)
     for layer, name in ((pcb.F_Cu, 'F'), (pcb.B_Cu, 'B')): add_zone(b, 'GND', layer, outline, f'GND {name}', 0.3, 0)
     fill(b)

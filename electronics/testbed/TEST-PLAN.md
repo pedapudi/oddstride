@@ -139,23 +139,24 @@ Every section below names the decision or main-board risk it retires. A candidat
 **What it is.** Faithful copies of the three stages, with the core's parts and values (`testbed/predict_revb.py` checks every value and LCSC number against `pdn/parts.csv` before it predicts anything):
 - **Brake relative trigger and backup:** section R's chopper copy. Inputs: VSUP (pack) and the actuator bus. Output: CHOP_N, read through the existing level shift on D6 and on TP_CHOP_N; the trigger node on TP_BK_OUT.
 - **Precharge-ready:** Q_PR (MMBT5401) with R_PR_E, R_PR_B, R_PR_C, R_PR_L and C_PR, into U_CMP_B half 1 against REF25. Inputs: the hot-swap section's VIN_HS stands for the pack (VBAT_PROT) and VOUT_HS for the motor rail (VBUS_MOTOR); with the hot-swap off, two supplies set the difference. Output: PR_OK (the core's RUN_B) on D10 and TP_PR_OK.
-- **Weak-pack check:** lower pack by R_MID_T and R_MID_B with C_MID into U_CMP_MID half 1; upper pack by Q_TOP with the follower Q_TOPN, R_TOP_E, R_TOP_E2, R_TOP_L, C_TOP, R_TOP_BIAS and the clamps D_TOP, D_TOPB, D_TOPC, into half 2; open outputs wired as MID_OK. Inputs: VIN_HS (the pack's top) and a new middle input, J_MID, through R_MW, a 1 kΩ that stands for the one inside the battery adapter (revb.py `RMW`). Output: MID_OK on D1 and TP_MID_OK.
-- REF25 is the core's arrangement: an LM4040A (U_REF) fed through R_REF 2.2 kΩ from 5 V, here the XIAO's USB 5 V instead of +5V_PRI. U_CMP_B and U_CMP_MID run from the same 5 V. The open outputs are pulled up to the XIAO's 3.3 V through 10 kΩ.
+- **Weak-pack check (P62):** lower pack by the R_MID_T string (203.3k: 100k + 100k + three 10k in parallel) over R_MID_B ‖ R_MID_B2 (50k) with C_MID into U_CMP_MID half 1; upper pack by the op-amp level shifter: U_TOP (LM358B) holds Q_TOP's (LBSS84) source at the middle input through R_TOP_IN, so (VIN_HS − MID)/R_TOP_E (70k string) flows into R_TOP_L (13.7k) and C_TOP, into half 2; open outputs wired as MID_OK (on the core half 2 pulls FAULT_N). The op amp's supply is the core's: Q_TOPN on D_TOP (33 V) fed by R_TOP_BIAS through Q_TOPS, whose driver Q_TOPG is held on by 5 V here. The middle-wire presence divider R_PRS_T/R_PRS_B drives Q_LWEAK half 1 onto PRS_OUT (pulled up to 3.3 V, TP_PRS_OUT); half 2, gated by MODE14 on the core, is unused. Inputs: VIN_HS (the pack's top) and a new middle input, J_MID, through R_MW, a 1 kΩ that stands for the one inside the battery adapter (revb.py `RMW`). Output: MID_OK on D1 and TP_MID_OK.
+- REF25 is the core's arrangement: a REF3425 (U_REF) on 5 V with 100 nF at its input and output, here the XIAO's USB 5 V instead of +5V_PRI. U_CMP_B and U_CMP_MID run from the same 5 V. The open outputs are pulled up to the XIAO's 3.3 V through 10 kΩ.
 - U_CMP_B's half 2 (the core's DONE latch) is not part of the test: its inputs are tied off so its output stays off.
 - Test pads on every threshold node (PR_SNS, MID_SNS, TOP_SNS, REF25, BK_OUT, REF_CHOP) and output, with a ground pad by each group.
 
-**What it does to the other tests.** The ready and weak stages draw at most about 2 mA from VIN_HS (an open middle wire at 60 V), upstream of the hot-swap shunt, so the H2 and H3 thresholds are unaffected; R_PR_B adds under 0.3 mA to VOUT_HS. Every input survives the 60 V these tests use: the transistors are 150 V parts, the comparator inputs see at most 10.8 V (rated 38 V, SLCS005AH 5.1), and the clamps hold the reverse junctions as on the core. With J_MID open and 60 V on VIN_HS, R_TOP_E (0.1 W) dissipates about 0.1 W, the same case as an open middle wire on the core.
+**What it does to the other tests.** The ready and weak stages draw at most about 3 mA from VIN_HS (the op amp and its zener feed, and the sense leg with an open middle wire at 60 V), upstream of the hot-swap shunt, so the H2 and H3 thresholds are unaffected; R_PR_B adds under 0.3 mA to VOUT_HS. Every input survives the 60 V these tests use: the transistors are 150 V parts, the comparator inputs see at most 10.8 V (rated 38 V, SLCS005AH 5.1), the op amp's inputs take 40 V whatever its supply (ZHCSIT6AA 6.1) and its supply is clamped at 34.15 V. With J_MID open and 60 V on VIN_HS, each 10k of R_TOP_E dissipates about 5 mW.
 
 **Measurements and predictions.** Each threshold at room temperature, at about 85 °C under hot air, and at about −20 °C under freeze spray, with the predictions written before measurement (`PROCEDURES.md` section S; `testbed/predict_revb.py`; `testbed/predictions/revb-bench.json`). The hot air heats the comparators and references too, as the core's own heat does in use.
 
 **Risks retired.**
-- The temperature claims of P59 on real parts: the matched pair's cancelling of VBE drift (brake), Q_PR's VBE coefficient (ready, the largest predicted shift, about −0.18 V at 85 °C), and the NPN-PNP pair of the upper-pack stage.
+- The temperature claims of P59 and P62 on real parts: the matched pair's cancelling of VBE drift (brake), Q_PR's VBE coefficient (ready, the largest predicted shift, about −0.18 V at 85 °C), and the weak-pack bands of P62 (about ±0.1 V a pack), which rest on the REF3425, the TNPW resistors and the op amp's offset.
+- The middle-wire presence level (P62), which rests on our temperature widening of the BSS84 and 2N7002DW thresholds.
 - Whether the ready level follows ngspice or the closed form, which differ by about 0.18 V at nominal parts.
-- The pin maps and JLC fit of the DMMT5401 (SOT-23-6), the LM4040A and the MMBT5401 and MMBT5551 in these roles.
+- The pin maps and JLC fit of the DMMT5401 (SOT-23-6), the LM4040A, the REF3425 (SOT-23-6), the LM358B, the LBSS84 and the MMBT5401 and MMBT5551 in these roles.
 
 **Not retired here.** −40 °C (freeze spray reaches about −20 °C on a board that warms within seconds), the core's own copper and its gradients between the paired parts, the precharge stage around Q_PCH (test 1, "not now"), and the arm window that times it (P61; "What the test board cannot settle").
 
-**Extended types:** LM2903B (already on the board), LM4040A and DMMT5401 (section R's, shared). The MMBT5401, MMBT5551 and 1N4148W are Basic.
+**Extended types:** LM2903B (already on the board), LM4040A and DMMT5401 (section R's, shared), and since P62 the REF3425, LM358B, 2N7002DW and the TNPW0603 10k, 13.7k and 100k (all on the core). LBSS84 and BZT52C33 are Preferred; the MMBT5401, MMBT5551 and 2N7002 are Basic.
 
 ### L. The core-to-supervisor I2C link over the robot's cable length (test 3; D112)
 
@@ -203,7 +204,7 @@ Every section below names the decision or main-board risk it retires. A candidat
 
 ## Extended types: what each one retires
 
-JLC charges each Extended type once per order ($2.96 on Economic, `JLC-PRICES.md`), so a type stays only if it retires a main-board risk that a Basic part would not, or is a core part a faithful copy needs. Seventeen remain:
+JLC charges each Extended type once per order ($2.96 on Economic, `JLC-PRICES.md`), so a type stays only if it retires a main-board risk that a Basic part would not, or is a core part a faithful copy needs. Twenty-two remain:
 
 | Type | Parts | Main-board risk it retires |
 |---|---|---|
@@ -214,13 +215,17 @@ JLC charges each Extended type once per order ($2.96 on Economic, `JLC-PRICES.md
 | ASR-M-5-0.2F | 2 | The core's 60 A shunt land with recessed Kelvin pads |
 | MBRB30150CT | 2 | JLC fitting a D2PAK with no EasyEDA model; the supply diode and the freewheel diode share it |
 | LM2903BIDR | 3 | The brake comparator's pin map and behaviour; the ready and weak-pack comparators share the type (section S) |
-| LM4040AIM3X-2.5 | 2 | Rev B's REF_CHOP on VCHOP and REF25 from 5 V (sections R and S); replaces the ADR02 |
+| LM4040AIM3X-2.5 | 1 | Rev B's REF_CHOP on VCHOP (section R); replaces the ADR02 |
+| REF3425IDBVR | 1 | REF25 from 5 V since P62 (section S): its pin map (SOT-23-6) and the 0.05 % and 6 ppm/K the weak-pack bands rest on |
+| LM358BIDR | 1 | The upper-pack level shifter of P62 (section S): its loop with Q_TOP and its input range near the middle wire |
+| 2N7002DW-7-F | 1 | Q_LWEAK, the middle-wire presence stage of P62 (section S3d) |
 | DMMT5401-7-F | 2 | The relative trigger's matched pairs: their pin map, JLC rotation and the drift cancelling P59 rests on (section S1) |
 | UCC27517DBVR | 2 | The chopper driver's pin map; the hot-swap load step shares it |
 | BCP56-16, 1SMA4744A | 1 each | The chopper supply (VCHOP) holding up while the chopper switches. A Basic SOT-23 follower (MMBT5551, 0.3 W) would overheat at the gate-charge current of sustained chopping, and JLC has no Basic Zener; the chopper must stay powered whenever the bus is live, so an off-board supply is not a substitute |
 | TCAN1042HGVDRQ1 | 1 | The supervisor's CAN circuit commanding real RobStride motors; the regeneration test needs their torque and speed on the INA's clock |
 | BSS138 (C7420339) | 2 | Pdn2's link level shifter in the link test (section L) |
-| RT0603 0.1 % thin film: 100 kΩ (C122538), 4.7 kΩ (C513565), 24 kΩ (C326729) | 2 each | None of their own: they are the core's backup divider (R_CB_T1, R_CB_B) and weak-pack legs (R_MID_T, R_MID_B, R_TOP_E, R_TOP_L) since P60 (2026-12-09), so the S and R3 thresholds stay the core's. A 1 % Basic part would widen the bench ranges (the lower pack from ±0.05 V to about ±0.25 V at 25 °C) and the copy would no longer test the core's parts |
+| RT0603 0.1 % thin film: 100 kΩ (C122538), 4.7 kΩ (C513565) | 1 each | None of their own: they are the core's backup divider (R_CB_T1, R_CB_B), so the R3 threshold stays the core's |
+| TNPW0603 0.1 % thin film: 10 kΩ (C844890), 13.7 kΩ (C2075559), 100 kΩ (C844888) | 5, 1, 6 | None of their own: they are the core's weak-pack legs since P62 (R_MID_T string, R_MID_B ‖ R_MID_B2, R_TOP_E string, R_TOP_L, R_TOP_IN), so the S3 thresholds stay the core's. A 1 % Basic part would widen the bench ranges (the lower pack from ±0.04 V to about ±0.25 V at 25 °C) and the copy would no longer test the core's parts |
 
 ## Cost: what was removed for the owner's "as cheap as possible" (2026-12-08)
 
@@ -248,7 +253,8 @@ Part prices read from JLC's catalogue on 2026-12-09 (`tools/jlc.py`), for 2 asse
 | Precharge-ready and weak-pack stages (section S): REF25, two LM2903B, the MMBT5401 and MMBT5551 transistors, clamps, the R_MW stand-in, pull-ups | 0 (shares LM2903B and LM4040A) | +28 | about +$2.50 parts |
 | Link test (section L): two BSS138, an INA237, pull-ups and feed | +1 (BSS138) | +7 | +$2.96 fee, about +$4 parts |
 | Second NTC input out (R_NTC2_PU, C_NTC2); the scope trigger pad out; the main I2C pull-ups changed to 2.2 kΩ (logic values) | 0 | −2 | pennies |
-| **Net** | **+2 (12 → 14)** | **+45 (101 → 146), 42 → 57 BOM lines** | **about +$8.50: +$5.92 in fees, +$1.98 in parts ($61.77 → $63.75), about +$0.55 in joints** |
+| Weak-pack stage to P62 (section S, 2026-12-09): REF3425 for the LM4040A on REF25, the LM358B level shifter and its switched supply, the TNPW legs, Q_LWEAK with its pull-up and two test pads; the RT0603 24 kΩ, D_TOPB, D_TOPC and R_REF go | +5 (REF3425, LM358B, 2N7002DW, three TNPW values, less RT0603 24 kΩ) | +17 | +$14.80 in fees; parts not re-read (about +$2 a board, the core's P62 estimate) |
+| **Net before P62** | **+2 (12 → 14)** | **+45 (101 → 146), 42 → 57 BOM lines** | **about +$8.50: +$5.92 in fees, +$1.98 in parts ($61.77 → $63.75), about +$0.55 in joints** |
 
 The board stays 100 x 90 mm and two layers, so the board price does not change. Hand-fit parts are unchanged ($2.12 a board); the new pads (J_MID, J_LINK_N, J_LINK_F) take wires and a GH cable, not LCSC parts.
 
@@ -260,10 +266,10 @@ Board and assembly fees from `JLC-PRICES.md`. Part prices from JLC's catalogue (
 |---|---|
 | Bare boards: 2 layers, 1 oz, lead-free HASL, 100 x 90 mm, 5 pcs | about $11 (interpolated, not quoted) |
 | Assembly setup and stencil (Economic) | $9.79 |
-| Extended-type fees: 17 types x $2.96 (15 if BCP56-16 and 1SMA4744A are free as Preferred) | $50.32 ($44.40) |
+| Extended-type fees: 22 types x $2.96 since P62 (20 if BCP56-16 and 1SMA4744A are free as Preferred; LBSS84 and BZT52C33 are Preferred) | $65.12 ($59.20) |
 | Parts for 2 boards: 146 fitted parts, 61 lines a board since P60 and R_HS_ISCP 2.0 kΩ (10 HYG015 $24.02, 6 INA237 $11.03, 2 TPS48111 $6.80, 4 LM4040A $3.49, the rest $18.41; read before the six 0.1 % parts replaced 1 % ones, not re-read) | $63.75 |
 | SMT joints (397 SMD pads a board, counted on the layout; 277 before) | about $1.80 |
-| **Board order total, before shipping and coupons** | **about $137, or $68 per assembled board, plus the 0.1 % parts' price difference** |
+| **Board order total, before shipping and coupons** | **about $156 since P62 (fees +$14.80, parts about +$4), or $78 per assembled board** |
 | Hand-fit parts in the same LCSC cart (2 XT30(2+2), 1 polymer capacitor per board) | $2.12 a board |
 | Off-board items (XIAO, headers, fuses, resistors, wire), listed in `PROCEDURES.md` | about $60–90 |
 

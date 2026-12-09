@@ -64,6 +64,18 @@ REFS.update({
                  'LCSC C25803 datasheet link (https://www.lcsc.com/product-detail/C25803.html); local copy datasheets/uniroyal-0603WAF.pdf, not committed', '11cd644d5d8a34a6d12775afb80bf58d8fc11f0c3b700dbd0f7a59942ceaa5ef'),
     'YAGEO_RT': ('Yageo RT series thin-film chip resistor, V.16 (6 May 2025) pp.8-9: 0.1 %, +-25 ppm/K, soldering heat and load life +-0.5 % each',
                  'LCSC C122538 datasheet link (https://www.lcsc.com/product-detail/C122538.html); local copy datasheets/yageo-RT0603.pdf, not committed', '0a729d144519a7021c82a0ef242b064e467c70d44afcf9eabd6c7ffdc4b673a3'),
+    'REF3425': ('TI REF3425 series voltage reference, ZHCSGP2A (Chinese edition of SBOS806A), December 2017, 7.5: initial accuracy, drift, hysteresis; 7.3 output capacitor 0.1-10 uF',
+                'https://www.ti.com/lit/ds/symlink/ref3425.pdf', 'ffdff330d121142cbb3a1ec93f1d496060c9a792f9fbb2898fbbc67c4c357fbe'),
+    'TNPW': ('Vishay TNPW e3 thin-film chip resistors, document 28758, revision 10-Apr-2026: 7.1 p.12 endurance at 70 C (1000 h +-0.05 %, 8000 h +-0.1 %, 225,000 h +-0.3 %), 11.2 p.14 soldering heat +-0.02 %',
+             'https://www.vishay.com/docs/28758/tnpw_e3.pdf', '6f0508c568cb355aaf2accdd33fe3a780d3ea5ef207c4c9a71839a8acadc33a5'),
+    'LM358B': ('TI LM358B/LM2904B, ZHCSIT6AA (Chinese edition of SLOS068AA), March 2022, 6.5: VOS +-4 mV, IB +-50 nA over -40..85 C; input range V- to V+ - 2 V; 6.1: inputs to 40 V regardless of supply',
+               'LCSC C1850238 datasheet link (https://www.lcsc.com/product-detail/C1850238.html)', '1c11a07a6f74b76cb001ec9e4315d9093e39554253d91ac5bf6df7956d296fb6'),
+    'LM358BLIB': ('TI LMx58B/LM2904B PSpice model SLOM472C, lmx58b_lm2904b.lib (subckt LMX58B_LM2904B)', 'https://www.ti.com/lit/zip/slom472',
+                  'fe8f4aa3ce85692504cc95d50373828b20c7d42fa15aed644b5c13f1576575bb'),
+    'BSS84': ('LRC LBSS84LT1G datasheet Rev.A p.1: VGS(th) 0.8-2.0 V, IGSS 10 nA, 50 V', 'LCSC C8492 datasheet link (https://www.lcsc.com/product-detail/C8492.html)',
+              '4a0cddadbea0bf5ee41daf8bbe43a0132cb4c0de4684ad5f1260714fbfb6fb8c'),
+    '2N7002DW': ('Diodes 2N7002DW datasheet DS30120 Rev. 22-2 p.2: VGS(th) 1.0-2.0 V at 250 uA', 'LCSC C83571 datasheet link (https://www.lcsc.com/product-detail/C83571.html)',
+                 'fb5c033da90f8c5706d387cfcb8ea784ea02e4237078baa0e8ae58eb30832659'),
     'INA237': ('TI INA237 power monitor, SBOSA20A (May 2022) p.5: VBUS gain error 0.3 %, drift 50 ppm/K, offset 5 mV, 100 uV/K',
                'https://www.ti.com/lit/ds/symlink/ina237.pdf', 'a8d114728e982774256de1c80abf46925ca6fc6427e875acdc6effd2e10a6109'),
 })
@@ -75,6 +87,7 @@ def cite(key, where=''):
 
 
 VENDOR = {'MMBT5401LT1.LIB': 'Q5401LIB', 'MMBT5551LT1.LIB': 'Q5551LIB', '1N4148.LIB': 'D4148LIB'}
+ZIPPED = {'lmx58b_lm2904b.lib': ('LM358BLIB', 'LMx58B_LM2904B_PSpice/lmx58b_lm2904b.lib')}   # name: (ref, member of the zip)
 
 
 def fetch():
@@ -83,6 +96,15 @@ def fetch():
         if not dst.exists():
             url = REFS[key][1]
             dst.write_bytes(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60).read())
+        h = hashlib.sha256(dst.read_bytes()).hexdigest()
+        if h != REFS[key][2]:
+            sys.exit(f'{name}: sha256 {h} differs from {REFS[key][2]}')
+    import io, zipfile
+    for name, (key, member) in ZIPPED.items():
+        dst = spice.VENDOR / name
+        if not dst.exists():
+            z = urllib.request.urlopen(urllib.request.Request(REFS[key][1], headers={'User-Agent': 'Mozilla/5.0'}), timeout=60).read()
+            dst.write_bytes(zipfile.ZipFile(io.BytesIO(z)).read(member))
         h = hashlib.sha256(dst.read_bytes()).hexdigest()
         if h != REFS[key][2]:
             sys.exit(f'{name}: sha256 {h} differs from {REFS[key][2]}')
@@ -115,6 +137,13 @@ def model_text(vaf=None, bf5401=None, bf5551=None):
 #   taken in full the same way. The 0.05 ohm terms are under 0.001 % at these values and are left out.
 RTOL = .01 + 100e-6 * 65 + .01 + .01      # 1 % thick film: 3.65 %
 RTOL_THIN = .001 + 25e-6 * 65 + .005 + .005   # 0.1 % thin film: 1.26 %
+# 0.1 % thin film, Vishay TNPW0603 e3 (doc 28758, rev. 10-Apr-2026): 25 ppm/K; soldering heat +-(0.02 % + 0.01 ohm) (11.2,
+# p.14); endurance at 70 C in the general mode (7.1, p.12): 1000 h +-0.05 %, 8000 h +-0.1 %, 225,000 h +-0.3 %, each at
+# P70 = 0.110 W (U = sqrt(P70 x R), 1.5 h on, 0.5 h off). The life term is 8000 h (P62, 2026-12-09): a hobby quadruped sees
+# hundreds to a few thousand powered hours, and these dividers dissipate microwatts against the test's 110 mW; the RT0603
+# basis above likewise counts its 1000 h figure. 225,000 h is 25 years of continuous operation and is not this robot's life.
+RTOL_TNPW = .001 + 25e-6 * 65 + .0002 + .001   # 0.38 %
+REF25TOL = .0015   # REF3425 on REF25 (P62): +-0.15 % in total over -40..85 C (ZHCSGP2A, Dec 2017, 7.5: initial, drift, hysteresis)
 REFTOL = (19e-3 + 1.2e-3 + 2.3e-3) / 2.5   # LM4040A: +-19 mV over temp at 100 uA (SNOS633N 5.8 p.12), +1.2 mV to 1.33 mA,
                                             # 0.08 % thermal hysteresis + 120 ppm/1000 h: +-0.9 %
 VIO, IIB = 4e-3, 50e-9            # LM2903B over -40..85 C (SLCS005AH 5.5/5.6): +-4 mV, -50 nA (out of the pin)
@@ -123,6 +152,9 @@ DD = 0.010                        # two 1N4148W from one reel: OUR ASSUMPTION (n
 QABS = 0.030                      # one transistor's VBE about the onsemi model: OUR ASSUMPTION for part-to-part spread
 VCHOP = (13.1, 15.3)              # 1SMA4744A 13.8-15.8 V (parts.csv D_VCHOP notes) less one VBE of Q_VCHOP, 0.5-0.75 V
 TEMPS = (-40, 25, 85)
+VTH_P = (0.6, 1.4, 2.3)           # BSS84 |VGS(th)| 0.8-2.0 V at 25 C (LRC Rev.A p.1), widened for -40..85 C (ours, about 3 mV/K)
+VTH_N = (0.7, 1.5, 2.0)           # 2N7002DW VGS(th) 1.0-2.0 V (DS30120 p.2), 0.7 V hot (ours)
+INA_LO10 = 26.0 - (26.0 * (.003 + 50e-6 * 60) + .005 + 100e-6 * 60)   # P60/P62: the INA237's lowest 10S cutoff at 2.6 V/cell (SBOSA20A p.5)
 # Current gain. The datasheets give hFE >= 50 at 1 mA and 25 C (DMMT5401 DS30437 p.2; onsemi MMBT5401L p.2) and typical
 # curves only at 1 mA and above (DMMT5401 fig. 2). Below 1 mA and over temperature we take the SHAPE of the onsemi model
 # (typical part, table below from ngspice at VCE 5 V) and scale it so that it meets the datasheet minimum at 1 mA, 25 C:
@@ -145,7 +177,14 @@ INPUTS = [
     ('Circuit values', 'pdn/parts.csv', '', cite('NETLIST'), 'datasheet', 'high'),
     ('Resistor limit, 1 % thick film (stability basis)', f'+-{RTOL*100:.2f}', '%', cite('UNIROYAL', '1 % + 100 ppm/K x 65 K + soldering 1 % + life 1 % (life not scaled to dissipation: ours)'), 'datasheet', 'high'),
     ('Resistor limit, 0.1 % thin film (stability basis)', f'+-{RTOL_THIN*100:.2f}', '%', cite('YAGEO_RT', '0.1 % + 25 ppm/K x 65 K + soldering 0.5 % + life 0.5 %'), 'datasheet', 'high'),
-    ('LM4040A over temperature', f'+-{REFTOL*100:.2f}', '%', cite('LM4040', '5.8 p.12: +-19 mV at 100 uA; 1 mV to 1 mA; 0.08 % hysteresis; 120 ppm'), 'datasheet', 'high'),
+    ('Resistor limit, TNPW0603 0.1 % thin film (stability basis, P62)', f'+-{RTOL_TNPW*100:.3f}', '%', cite('TNPW', '0.1 % + 25 ppm/K x 65 K + soldering 0.02 % + 8000 h endurance 0.1 %'), 'datasheet',
+     'high: 8000 h covers the robot\'s powered life (hundreds to a few thousand hours) at microwatts against the 110 mW test'),
+    ('REF3425 on REF25 (P62)', f'+-{REF25TOL*100:.2f}', '%', cite('REF3425', '7.5'), 'datasheet', 'high'),
+    ('LM358B offset, bias', '+-4 mV, +-50 nA', '', cite('LM358B', '6.5, -40..85 C'), 'datasheet', 'high'),
+    ('LM358B model', 'lmx58b_lm2904b.lib', '', cite('LM358BLIB'), 'vendor-model', 'medium: typical part; the offset and bias limits are added as sources'),
+    ('BSS84 threshold', f'{VTH_P[0]}-{VTH_P[2]}', 'V', cite('BSS84', '0.8-2.0 V at 25 C') + '; widened for -40..85 C (ours)', 'our-estimate', 'medium; it sets only the presence level'),
+    ('2N7002DW threshold', f'{VTH_N[0]}-{VTH_N[2]}', 'V', cite('2N7002DW', '1.0-2.0 V') + '; 0.7 hot (ours)', 'our-estimate', 'medium; it sets only the presence level'),
+    ('LM4040A over temperature (REF_CHOP)', f'+-{REFTOL*100:.2f}', '%', cite('LM4040', '5.8 p.12: +-19 mV at 100 uA; 1 mV to 1 mA; 0.08 % hysteresis; 120 ppm'), 'datasheet', 'high'),
     ('LM2903B offset, bias', '+-4 mV, -50 nA', '', cite('LM2903B', '5.5 p.6, -40..85 C'), 'datasheet', 'high'),
     ('LM2903B model', 'lm2903b.lib', '', cite('LM2903BLIB'), 'vendor-model', 'validated in ../validate_vendor.py'),
     ('PNP model', 'Qmmbt5401lt1 (VAF 10 and 100)', '', cite('Q5401LIB'), 'vendor-model',
@@ -164,7 +203,7 @@ INPUTS = [
     ('Temperature', '-40, 25, 85', 'C', "Parts' rated range (P59)", 'our-limit', 'high'),
     ('Brake trigger window', 'release >= 0.24, hysteresis >= 0.29, nominal rail peak <= 60 at 58.8', 'V', cite('DEC', 'P59') + '; pdn/sim.py (rate and peak)', 'our-limit', 'medium; P59 first named 0.45-0.62 V on, which leaves too little hysteresis for the chopper rate (REPORT.md section 2)'),
     ('Precharge-ready window', '1.5-3.6', 'V below the pack', 'Ours (2026-12-09): 1.5 = over twice the 0.5-0.7 V the rail settles below the pack at the 0.48 A standby load through R_PCH_CS 1 ohm; 3.6 keeps the switch-on peak (step / loop resistance, pdn/sim.py) about 10 % under the 160 A lowest short trip', 'our-limit', 'medium'),
-    ('Weak-pack window', f'12.5 to {(28.0-(28.0*.006+.011))/2:.2f}', 'V per 5S pack', 'Owner 2026-12-09: 2.5 V/cell is Milwaukee\'s M18 cutoff (source pending); the top is half the INA237\'s lowest 10S cutoff (P60: 2.8 V/cell), so two balanced packs reach that cutoff first; ' + cite('INA237', 'VBUS'), 'owner', 'medium'),
+    ('Weak-pack window', f'12.5 to {INA_LO10/2:.3f}', 'V per 5S pack', 'Owner 2026-12-09: 2.5 V/cell is Milwaukee\'s M18 cutoff (source pending); the top is half the INA237\'s lowest 10S cutoff at its lowest setting (P62: 2.6 V/cell), so two balanced packs reach that cutoff first; ' + cite('INA237', 'VBUS'), 'owner', 'medium'),
     ('Edge amplitude on VBUS_MOTOR', '0.5-5', 'V', 'Ours: swept, no layout extraction', 'our-estimate', 'low; bench item'),
 ]
 
@@ -177,7 +216,7 @@ def write_inputs():
 k_B = 1.380649e-23 / 1.602176634e-19
 VT = lambda T: k_B * (T + 273.15)
 tol = lambda v, s: v * (1 + s * RTOL)                 # the transistor stages use 1 % thick film only
-rtol = lambda ref: RTOL_THIN if '0.1%' in PARTS[ref]['value'] else RTOL
+rtol = lambda ref: RTOL_TNPW if PARTS[ref]['mpn'].startswith('TNPW') else RTOL_THIN if '0.1%' in PARTS[ref]['value'] else RTOL
 tolr = lambda ref, s: val(ref) * (1 + s * rtol(ref))
 
 
@@ -395,7 +434,7 @@ def ready_cf(Vb, T, s):
     """Ready (RUN_B released) when the collector current falls to (REF25+VIO)/R_PR_L:
     dV = VEB + IE*R_PR_E + IB*R_PR_B, IE = IC/alpha."""
     re, rl = tol(PR['RE'], s['RE']), tol(PR['RL'], s['RL'])
-    ic = ((2.5 * (1 + s['ref'] * REFTOL) + s['vio'] * VIO) / rl + IIB)
+    ic = ((2.5 * (1 + s['ref'] * REF25TOL) + s['vio'] * VIO) / rl + IIB)
     beta = beta_cf(ic, T, s['beta']); ie = ic * (beta + 1) / beta
     veb = 0.504 + 1.11 * VT(T) * math.log(ie / 25e-6) - 2.2e-3 * (T - 25) + s['q'] * QABS   # model: 0.504 V at 25 uA, 25 C
     vce = Vb - 3.5 - 2.5 - ic * PR['RC']     # Q_PR collector-emitter voltage at the trip
@@ -415,7 +454,7 @@ def _ready_job(args):
     body = f"""precharge ready
 VPROT prot 0 {Vb}
 VBUS bus 0 PWL(0 {Vb - 8} 160m {Vb})
-VREF ref 0 {2.5 * (1 + s['ref'] * REFTOL)}
+VREF ref 0 {2.5 * (1 + s['ref'] * REF25TOL)}
 VOS refp ref {s['vio'] * VIO}
 V5 v5 0 5
 RE prot pe {re}
@@ -465,153 +504,291 @@ RL sns 0 {PR['RL']}"""
     return summary
 
 
-# ================================================================= stage 4: weak-pack check
-W = dict(MT=val('R_MID_T'), MB=val('R_MID_B'), E=val('R_TOP_E') + val('R_TOP_E2'), L=val('R_TOP_L'), BI=val('R_TOP_BIAS'))
-W_REF = dict(MT=('R_MID_T',), MB=('R_MID_B',), E=('R_TOP_E', 'R_TOP_E2'), L=('R_TOP_L',))
-wt = lambda k, s: sum(tolr(r, s) for r in W_REF[k])    # each leg by its parts' own basis
-RMW = 1e3      # D45: 1 kohm in series with the middle wire inside the adapter
-STANDIN = (49.9e3, 73.2e3)   # G3 two-wire 10S adapter (P60): 49.9k from + (rev A 47k) and 73.2k to - (0.1 %); see REPORT.md
-V_MAIN_HI = 28.0 * 1.006 + 0.011   # P60: the INA237's highest 10S cutoff (2.8 V per cell, gain 0.3 % + 50 ppm/K x 60 K, offset 5 mV + 100 uV/K x 60 K; SBOSA20A p.5); a two-wire 10S battery must run down to it
-STANDIN_TOL = RTOL_THIN      # the adapter's resistors are 0.1 % (CONTRACT.md), taken on the RT0603 basis
-WFACT = ('MT', 'MB', 'E', 'L', 'ref', 'vio', 'qp', 'qn', 'beta')
+# ================================================================= stage 4: weak-pack check (P62)
+# Each leg is a series string of parts and parallel groups; every part of a leg takes the same sign (the extreme).
+def leg(spec, s):
+    return sum(tolr(x, s) if isinstance(x, str) else 1 / sum(1 / tolr(y, s) for y in x) for x in spec)
 
 
-def upper_trip(T, s, vmid, early):
-    """Upper-pack trip, measured from VBAT_PROT to the middle NODE at the board: the PNP's emitter sits
-    VBE(Q_TOPN) - VEB(Q_TOP) above the node, so trip = VEB - VBE + IE x R_E with IE = IC/alpha, IC = (REF25+VIO)/R_TOP_L.
-    Returns (trip, buffer base current)."""
+def leg0(spec):
+    return leg(spec, 0)
+
+
+W_REF = dict(MT=('R_MID_T', 'R_MID_T2', ('R_MID_T3', 'R_MID_T4', 'R_MID_T5')), MB=(('R_MID_B', 'R_MID_B2'),),
+             E=('R_TOP_E', 'R_TOP_E2', ('R_TOP_E3', 'R_TOP_E4')), L=('R_TOP_L',))
+wt = lambda k, s: leg(W_REF[k], s)
+W = {k: leg0(v) for k, v in W_REF.items()} | dict(IN=val('R_TOP_IN'), BI=val('R_TOP_BIAS'), PT=val('R_PRS_T'), PB=val('R_PRS_B'))
+RMW = 1e3      # D45: 1 kohm 1 % 1 W in series with the middle wire inside the adapter
+STANDIN = (49.9e3, 61.9e3)   # G3 two-wire 10S adapter (P62): 49.9k from + and 61.9k to -, TNPW 0.1 %; equal halves under the board's 253.3k
+STANDIN_TOL = RTOL_TNPW
+WIN = (12.5, INA_LO10 / 2)
+VOSO, IBO = 4e-3, 50e-9           # LM358B over -40..85 C (ZHCSIT6AA 6.5): +-4 mV, +-50 nA
+WFACT = ('MT', 'MB', 'E', 'L', 'ref', 'vio', 'vos', 'ib', 'rmw')
+
+
+def low_cf(s, adapter=True):
+    """MID at the board when MID_SNS meets REF25 + offset; the comparator's pin current (out of the pin) raises MID_SNS."""
+    mt, mb = wt('MT', s['MT']), wt('MB', s['MB'])
+    v = (2.5 * (1 + s['ref'] * REF25TOL) + s['vio'] * VIO) * (1 + mt / mb) - (IIB * mt if s['vio'] > 0 else 0)
+    return v * (1 + RMW * (1 + s['rmw'] * RTOL) / (mt + mb)) if adapter else v     # the pack's middle sits higher by its divider current x 1k
+
+
+def up_cf(s, vlow):
+    """U_TOP holds Q_TOP's source at the middle wire, so VBAT - MID = R_TOP_E x I, I = (REF25 + offset)/R_TOP_L less
+    the comparator's pin current, +- the op amp's bias at TOP_X; TOP_X = MID +- (VOS + IB x R_TOP_IN). The pack's upper
+    half reads lower by the lower divider current through the adapter's 1k."""
     re, rl = wt('E', s['E']), wt('L', s['L'])
-    ic = (2.5 * (1 + s['ref'] * REFTOL) + s['vio'] * VIO) / rl + IIB
-    beta = beta_cf(ic, T, s['beta']); ie = ic * (beta + 1) / beta; ib = ie - ic
-    i_n = (vmid - 0.55) / W['BI'] - ib                    # buffer emitter current
-    veb = 0.593 + 1.11 * VT(T) * math.log(ie / 0.53e-3) - 1.95e-3 * (T - 25) + s['qp'] * QABS     # onsemi 5401 at 0.53 mA
-    vbe = 0.558 + VT(T) * math.log(i_n / 1e-3) - 1.65e-3 * (T - 25) + s['qn'] * QABS             # onsemi 5551 at 1 mA
-    vce = vmid - 2.5
-    e = -VT(T) * math.log(1 + vce / 10) if early else 0.0          # Early term with VAF 10 (onsemi model) as the bound
-    bn = 80 if s['beta'] > 0 else 300                               # MMBT5551 hFE >= 80 at 1 mA (onsemi); C2145 200-300
-    return veb - vbe + ie * re + e, (i_n + ib) / (bn + 1)
+    i = (2.5 * (1 + s['ref'] * REF25TOL) + s['vio'] * VIO) / rl - (IIB if s['vio'] > 0 else 0) + s['ib'] * IBO
+    return i * re + s['vos'] * (VOSO + IBO * W['IN']) - RMW * (1 + s['rmw'] * RTOL) * vlow / (W['MT'] + W['MB'])
 
 
 def weak_cf():
-    """Lower pack trips at (REF25 + VIO) x (R_MID_T + R_MID_B)/R_MID_B, read through the adapter's 1k.
-    Upper pack: upper_trip() at the node, which sits (V_lower/122k + buffer base current) x 1k below the pack's
-    middle, so the upper pack is read high by that much. G3 stand-in at the INA237's highest 10S cutoff (V_MAIN_HI): the upper share must be above the
-    highest upper trip and the lower share above the highest lower trip."""
-    lows, tops, si = [], [], []
-    for sg in itertools.product((-1, 1), repeat=4):
-        mt, mb = wt('MT', sg[0]), wt('MB', sg[1])
-        v = (2.5 * (1 + sg[2] * REFTOL) + sg[3] * VIO) * (mt + mb) / mb
-        lows += [v, v + RMW * v / (mt + mb)]
-    for sg in itertools.product((-1, 1), repeat=len(WFACT)):
-        s = dict(zip(WFACT, sg))
-        for T, vmid, early in itertools.product(TEMPS, (12.5, 21.0), (0, 1)):
-            v, ibn = upper_trip(T, s, vmid, early)
-            tops.append(v - RMW * (vmid / (W['MT'] + W['MB']) - ibn))
-            # stand-in: the node is the stand-in's divider with R_MID below and the buffer's base current
-            for a, b in itertools.product((-1, 1), repeat=2):
-                rt, rb = STANDIN[0] * (1 + STANDIN_TOL * a), 1 / (1 / (STANDIN[1] * (1 + STANDIN_TOL * b)) + 1 / (wt('MT', sg[0]) + wt('MB', sg[1])))
-                k, ib = rb / (rt + rb), (ibn if vmid == 12.5 else 0) * rt * rb / (rt + rb)   # the buffer's base current loads the node
-                mid = V_MAIN_HI * k - ib
-                thr = (2.5 * (1 + sg[4] * REFTOL) + sg[5] * VIO) * (wt('MT', sg[0]) + wt('MB', sg[1])) / wt('MB', sg[1])
-                # stop: the pack voltage at which the first of the two stages trips on the stand-in
-                si.append((V_MAIN_HI - mid - v, (mid - thr) * wt('MB', sg[1]) / (wt('MT', sg[0]) + wt('MB', sg[1])),
-                           max((v - ib) / (1 - k), (thr + ib) / k)))
-    return dict(lower=(min(lows), max(lows)), upper=(min(tops), max(tops)),
-                standin_main_upper_margin=min(x[0] for x in si), standin_main_lower_margin_at_MID_SNS=min(x[1] for x in si),
-                standin_stop=(min(x[2] for x in si), max(x[2] for x in si)))
+    S = [dict(zip(WFACT, sg)) for sg in itertools.product((-1, 1), repeat=len(WFACT))]
+    lows = [low_cf(s) for s in S]; ups = [up_cf(s, v) for s in S for v in (12.5, 21.0)]
+    stop = []
+    for s in S:
+        for a, b in itertools.product((-1, 1), repeat=2):
+            rb = 1 / (1 / (STANDIN[1] * (1 + STANDIN_TOL * b)) + 1 / (wt('MT', s['MT']) + wt('MB', s['MB'])))
+            k = rb / (STANDIN[0] * (1 + STANDIN_TOL * a) + rb)
+            stop.append(max(up_cf(s, 0) / (1 - k), low_cf(s, False) / k))
+    kp = W['PB'] / (W['PT'] + W['PB'])
+    return dict(lower=(min(lows), max(lows)), upper=(min(ups), max(ups)), window=WIN,
+                standin_stop=(min(stop), max(stop)),
+                presence=dict(sure_present_above=4.0 / kp + VTH_P[2], sure_absent_below=VTH_N[0] / kp + VTH_P[0]))
 
 
-def weak_body(top, bot, T, s, mid='wire'):
-    """s: signs in WFACT order; the gain sign picks the model BF in the caller. The trips are DC levels, so the two
-    filter capacitors are 1 uF here (the board's C_MID 2.2 uF and C_TOP 10 uF set only the 40-47 ms ride-through) to
-    let each 0.1 s run settle."""
+def weak_body(top, bot, T, s, mid='wire', vtp=VTH_P[1], vtn=VTH_N[1], start=False):
+    """The stage as fitted: lower legs and U_CMP_MID half 1 -> MID_OK; U_TOP (TI LM358B model) holds Q_TOP's source at the
+    middle wire; R_TOP_L -> U_CMP_MID half 2 -> FAULT_N; the op amp's supply follower (MMBT5551, 47k, 33 V zener), with
+    Q_TOPS on as a 0.25 V drop; the presence divider and Q_LWEAK in series with MODE14 onto FAULT_N. MODE14 (U_CMP_C
+    half 2) is an ideal inverter of MID_OK here: MID_OK pulls up to 5 V, above the LM2903B's input range, where TI's model
+    releases its output, while the datasheet keeps the output right with the other input (REF25) in range (SLCS005AH 5.6
+    note 1). MID_SNS and TOP_SNS reach 4.2 V at full packs for the same reason and with the same promise.
+    The two filter capacitors are 100 nF here (the board's 1 uF and 4.7 uF set only the ride-through) so each 0.1 s run
+    settles: ngspice's operating point with the LM358B model starts MID_SNS off its DC value.
+    The small capacitors stand in for the MOSFETs' and pins' own (level-1 models carry none) so the switches converge.
+    s: signs in WFACT order."""
     s = dict(zip(WFACT, s))
     mt, mb = wt('MT', s['MT']), wt('MB', s['MB'])
     re, rl = wt('E', s['E']), wt('L', s['L'])
-    src = {'wire': f"VB0 midsrc 0 {bot}\nRMW midsrc mid {RMW}\nVTOP2 prot midsrc {top}",
-           'open': f"VTOT prot 0 {top + bot}",
-           'standin': f"VTOT prot 0 {top + bot}\nRS1 prot mid {STANDIN[0]}\nRS2 mid 0 {STANDIN[1]}",
-           'nolead': f"VB0 midsrc 0 {bot}\nRMW midsrc mid {RMW}\nRPROT prot 0 10k"}[mid]
+    rmw = RMW * (1 + s['rmw'] * RTOL)
+    ramp = lambda v: f'PWL(0 0 5m {v})' if start else v   # start: every source rises from 0 V (see weak_tran)
+    src = {'wire': f"VB0 midsrc 0 {ramp(bot)}\nRMW midsrc mid {rmw}\nVTOP2 prot midsrc {ramp(top)}",
+           'open': f"VTOT prot 0 {ramp(top + bot)}\nRMX mid 0 1G",
+           'standin': f"VTOT prot 0 {ramp(top + bot)}\nRS1 prot mid {STANDIN[0]}\nRS2 mid 0 {STANDIN[1]}"}[mid]
     return f"""weak pack
 {src}
-VREF ref 0 {2.5 * (1 + s['ref'] * REFTOL)}
+VREF ref 0 {ramp(2.5 * (1 + s['ref'] * REF25TOL))}
 VOS refp ref {s['vio'] * VIO}
-V5 v5 0 5
+V5 v5 0 {ramp(5)}
 RMT mid msns {mt}
 RMB msns 0 {mb}
-CM msns 0 1u
-XDC prot tc 1N4148WT
-VQN mid qnb {s['qn'] * QABS}
-QN tc qnb tb Qmmbt5551lt1
-RBI tb 0 {W['BI']}
-RE prot te {re}
-VQ te te2 {s['qp'] * QABS}
-Q1 tsns tb te2 Qmmbt5401lt1
-XDT tb te 1N4148WT
-XDB tb mid 1N4148WT
+CM msns 0 100n
+VQS prot swc 0.25
+RBI swc vb {W['BI']}
+DZ 0 vb DZ33
+QN prot vb vcc Qmmbt5551lt1
+CV vcc 0 100n
+RIN mid inp {W['IN']}
+VOSO inp inp2 {s['vos'] * VOSO}
+IBX tx 0 {s['ib'] * IBO}
+XU inp2 tx vcc 0 tg LMX58B_LM2904B
+RE prot tx {re}
+M1 tsns tg tx tx PBSS84
 RL tsns 0 {rl}
-CT tsns 0 1u
-XC1 msns refp v5 0 ok LM2903B
-XC2 tsns refp v5 0 ok LM2903B
-RPU v5 ok 10k"""
+CT tsns 0 100n
+XC1 msns refp v5 0 midok LM2903B
+XC2 tsns refp v5 0 fault_n LM2903B
+BC3 m14x 0 V=V(midok)<2.5?5:0
+RC3 m14x mode14 100
+RMOK v5 midok 10k
+RFLT v5 fault_n 4.7k
+RPT tg prsg {W['PT']}
+RPB prsg 0 {W['PB']}
+M2 lw prsg 0 0 N7002
+M3 fault_n mode14 lw lw N7002
+RLW lw 0 1G
+CLW lw 0 20p
+CPRS prsg 0 30p
+CFN fault_n 0 100p
+CTG tg 0 30p
+CTX tx 0 30p
+.model DZ33 D(Is=1e-12 BV=33 IBV=1m)
+.model PBSS84 PMOS(LEVEL=1 VTO={-vtp} KP=0.02)
+.model N7002 NMOS(LEVEL=1 VTO={vtn} KP=0.1)"""
+
+
+def weak_tran(top, bot, T, s, vectors, models, **kw):
+    """The stage from its operating point at full voltage; where ngspice finds none with TI's LM358B model (a few
+    corners), the same circuit started from zero (UIC) with every source rising over 5 ms. Either way the 0.1 s run
+    ends settled; the first is the usual SPICE method, the second the fallback, and the record says which ran."""
+    try:
+        return sim_tran(weak_body(top, bot, T, s, **kw), T, '0.5m', 0.1, vectors, models), 'op'
+    except RuntimeError:
+        body = weak_body(top, bot, T, s, start=True, **kw)
+        net = f"{body.splitlines()[0]}\n{models}\n" + '\n'.join(body.splitlines()[1:]) + \
+              f"\n.temp {T}\n.options tnom=27\n.tran 0.1m 0.1 0 0.1m uic\n.save {' '.join(v for v in vectors if v != 'time')}\n.end"
+        return spice.robust(net, vectors), 'ramp'
+
+
+def weak_models(bs=0):
+    return model_text(bf5401=SPICE_BF[bs]) + f".include {spice.lib('lmx58b_lm2904b.lib')}\n"
 
 
 def _weak_job(args):
     kind, T, s = args
-    lo, hi = 11.0, 16.0
-    mdl = model_text(bf5401=SPICE_BF[s[8]])
-    other = 21.0 if kind == 'upper' and s[2] == -1 else 15.0     # the low corner with a full lower pack (most load)
+    lo, hi = 11.0, 15.0
+    mdl = weak_models()
+    sd = dict(zip(WFACT, s)); used = set()
     def ok_at(v):
+        other = 21.0 if sd['rmw'] > 0 else 13.0   # the lower pack above its own trip, so only the upper stage acts
         top, bot = (v, other) if kind == 'upper' else (15.0, v)
-        r = sim_tran(weak_body(top, bot, T, s), T, '0.5m', 0.1, ['v(ok)'], mdl)
-        return r['v(ok)'][-1] > 2.5
-    for _ in range(12):  # bisection on the pack voltage at which MID_OK rises
+        r, how = weak_tran(top, bot, T, s, ['v(midok)', 'v(fault_n)'], mdl); used.add(how)
+        return r['v(midok)' if kind == 'lower' else 'v(fault_n)'][-1] > 2.5
+    for _ in range(12):  # bisection on the pack voltage at which the stage's output rises
         m = (lo + hi) / 2
         lo, hi = (lo, m) if ok_at(m) else (m, hi)
-    return dict(kind=kind, T=T, signs=list(s), trip=(lo + hi) / 2)
+    return dict(kind=kind, T=T, signs=list(s), trip=(lo + hi) / 2, method=sorted(used), cf=(up_cf(sd, 21.0 if sd['rmw'] > 0 else 13.0) if kind == 'upper' else low_cf(sd)))
+
+
+def _fault_job(args):
+    name, top, bot, mid, T, vtp, vtn = args
+    r, how = weak_tran(top, bot, T, (0,) * len(WFACT), ['v(midok)', 'v(fault_n)', 'v(mode14)', 'v(msns)', 'v(tsns)', 'v(tg)', 'v(tx)', 'v(mid)', 'v(prot)', 'v(vcc)', 'v(prsg)'], weak_models(), mid=mid, vtp=vtp, vtn=vtn)
+    g = {k[2:-1]: float(v[-1]) for k, v in r.items() if k != 'time'}
+    return dict(case=name, T=T, vth_p=vtp, vth_n=vtn, method=how, mid_ok=g['midok'] > 2.5, fault_n=g['fault_n'] > 2.5, mode14=g['mode14'] > 2.5,
+                **{k: round(g[k], 3) for k in ('msns', 'tsns', 'tg', 'tx', 'mid', 'prot', 'vcc', 'prsg')})
+
+
+FAULTS = {  # name: (upper pack or whole battery, lower pack, middle wire)
+    'two 5S packs at 15.0 V each': (15.0, 15.0, 'wire'),
+    'two 5S packs at 21.0 V each': (21.0, 21.0, 'wire'),
+    'open middle wire, 10S pair at 42 V': (42.0, 0, 'open'),
+    'open middle wire, 12S at 36 V': (36.0, 0, 'open'),
+    'open middle wire, 12S at 50.4 V': (50.4, 0, 'open'),
+    'open middle wire, 13S at 54.6 V': (54.6, 0, 'open'),
+    'open middle wire, 14S at 58.8 V': (58.8, 0, 'open'),
+    'G3 stand-in, 10S at 26 V': (13.0, 13.0, 'standin'),
+    'G3 stand-in, 10S at 42 V': (21.0, 21.0, 'standin'),
+    'full upper 21 V, lower dead at 0 V': (21.0, 0.0, 'wire'),
+    'full upper 21 V, lower at 2 V': (21.0, 2.0, 'wire'),
+    'full upper 21 V, lower at 6 V': (21.0, 6.0, 'wire'),
+    'full upper 21 V, lower at 10.5 V': (21.0, 10.5, 'wire'),
+    'full upper 21 V, lower at 12.3 V': (21.0, 12.3, 'wire'),
+    'full lower 21 V, upper at 4.5 V': (4.5, 21.0, 'wire'),
+    'full lower 21 V, upper at 8 V': (8.0, 21.0, 'wire'),
+    'full lower 21 V, upper at 12.3 V': (12.3, 21.0, 'wire'),
+}
+# Not run: the middle wire live with the main lead absent. VBAT_PROT then has no source, and TI's LM358B model, unpowered
+# with 21 V on its input through R_TOP_IN, does not converge. The sheet rates either input to 40 V whatever the supply
+# (ZHCSIT6AA 6.1), so R_TOP_IN carries no current; TOP_SNS is 0 V, so FAULT_N is held low and nothing can run (the INA237,
+# the 5 V supply and the switches all sit on VBAT_PROT). The bench checks it (PROCEDURES.md S3).
 
 
 def run_weak():
     import multiprocessing as mp
-    # signs in WFACT order: R_MID_T, R_MID_B, R_TOP_E, R_TOP_L, ref, VIO, VEB(Q_TOP), VBE(Q_TOPN), gain (+1 = lowest)
-    sets = ((1, -1, 1, -1, 1, 1, 1, -1, 1), (-1, 1, -1, 1, -1, -1, -1, 1, -1), (0,) * 9)
-    jobs = [(kind, T, s) for T in TEMPS for s in sets for kind in ('upper', 'lower')]
-    with mp.get_context('spawn').Pool(4) as pool:
-        res = pool.map(_weak_job, jobs)
-    faults = {}; s0 = (0,) * 9
-    for name, (top, bot, mid) in {'open middle wire, 12S at 50.4 V': (50.4, 0, 'open'),
-                                  'open middle wire, 13S at 54.6 V': (54.6, 0, 'open'),
-                                  'open middle wire, 12S at 36 V': (36.0, 0, 'open'),
-                                  'G3 stand-in, 10S at 30.0 V': (15.0, 15.0, 'standin'),
-                                  'G3 stand-in, 10S at 42.0 V': (21.0, 21.0, 'standin'),
-                                  'two 5S packs at 15.0 V each': (15.0, 15.0, 'wire'),
-                                  'middle wire live (21 V), main lead absent': (0, 21.0, 'nolead')}.items():
-        for T, bs in itertools.product(TEMPS, (-1, 1)):
-            r = sim_tran(weak_body(top, bot, T, s0, mid), T, '0.5m', 0.1, ['v(ok)', 'v(msns)', 'v(tsns)', 'v(mid)', 'v(te)', 'v(tb)', 'v(prot)'],
-                         model_text(bf5401=SPICE_BF[bs]))
-            g = {k: float(v[-1]) for k, v in r.items()}
-            faults.setdefault(name, []).append(dict(T=T, gain='low' if bs > 0 else 'high', mid_ok=g['v(ok)'] > 2.5,
-                                                     mid_sns=g['v(msns)'], top_sns=g['v(tsns)'], q_top_veb_reverse=g['v(tb)'] - g['v(te)'],
-                                                     buffer_veb_reverse=g['v(tb)'] - g['v(mid)'], vbat_prot=g['v(prot)']))
+    # signs in WFACT order: R_MID_T, R_MID_B, R_TOP_E, R_TOP_L, REF25, comparator offset, op amp offset, op amp bias, 1k
+    hi_l = (1, -1, 1, -1, 1, 1, 1, 1, 1); lo_l = tuple(-x for x in hi_l)
+    sets_up = ((-1, -1, -1, -1, -1, -1, -1, -1, 1), (1, 1, 1, 1, 1, 1, 1, 1, -1), (0,) * 9)
+    sets_lo = (hi_l, lo_l, (0,) * 9)
+    jobs = [('upper', T, s) for T in TEMPS for s in sets_up] + [('lower', T, s) for T in TEMPS for s in sets_lo]
+    fjobs = [(n, *v, T, vtp, vtn) for n, v in FAULTS.items() for T in TEMPS for vtp, vtn in ((VTH_P[1], VTH_N[1]), (VTH_P[2], VTH_N[2]), (VTH_P[0], VTH_N[0]))]
+    with mp.get_context('spawn').Pool(12) as pool:
+        res = pool.map(_weak_job, jobs); fres = pool.map(_fault_job, fjobs)
+    faults = {}
+    for f in fres:
+        faults.setdefault(f['case'], []).append({k: v for k, v in f.items() if k != 'case'})
     summary = dict(closed_form=weak_cf(),
                    spice=dict(upper=(min(r['trip'] for r in res if r['kind'] == 'upper'), max(r['trip'] for r in res if r['kind'] == 'upper')),
-                              lower=(min(r['trip'] for r in res if r['kind'] == 'lower'), max(r['trip'] for r in res if r['kind'] == 'lower'))),
+                              lower=(min(r['trip'] for r in res if r['kind'] == 'lower'), max(r['trip'] for r in res if r['kind'] == 'lower')),
+                              largest_gap_to_cf=max(abs(r['trip'] - r['cf']) for r in res)),
                    faults=faults, runs=res)
     json.dump(summary, open(HERE / 'results/weak.json', 'w'), indent=1)
     return summary
 
 
+# ================================================================= stage 5: whole-pack undervoltage chain (P60, P62)
+CH = dict(L1='R_LOOP_1', L2='R_LOOP_2', WET='R_LOOP_WET', SER=('R_UV_SER', ('R_UV_SER2', 'R_UV_SER3')), BOT='R_UV_BOT',
+          S14=('R_UV_14S', 'R_UV_14S2', ('R_UV_14S3', 'R_UV_14S4', 'R_UV_14S5')), S14B='R_UV_14SB')
+ZLEAK = 5e-6   # D_LOOP 1SMA4744A leakage allowance at the trip (ours; IR is given at 11.4 V, 25 C only)
+CFACT = ('ref', 'vio', 'L1', 'L2', 'WET', 'SER', 'z', 'BOT', 'S14', 'S14B')
+MODES = {'10S': ('BOT',), '13S': ('BOT', 'S14'), '14S': ('BOT', 'S14', 'S14B')}
+
+
+def chain_r(k, s):
+    v = CH[k]
+    return tolr(v, s) if isinstance(v, str) else leg(v, s)
+
+
+def chain_cf(mode, s, load):
+    vr = 2.5 * (1 + s['ref'] * REF25TOL) + s['vio'] * VIO
+    r1 = chain_r('L1', s['L1']) + chain_r('L2', s['L2'])
+    rw = 1 / (1 / chain_r('WET', s['WET']) + 1 / val('R_ARM_PD') + 1 / load)
+    rb = 1 / sum(1 / chain_r(k, s[k]) for k in MODES[mode])
+    i = vr / rb - (IIB if s['vio'] > 0 else 0); node = vr + i * chain_r('SER', s['SER'])
+    return node + (i + node / rw + (ZLEAK if s['z'] > 0 else 0)) * r1
+
+
+def chain_body(mode, vb, T, s, load):
+    s = dict(zip(CFACT, s))
+    legs = '\n'.join(f'RB{k} node 0 {chain_r(k, s[k])}' for k in MODES[mode])
+    return f"""undervoltage chain
+VB vb 0 {vb}
+RL1 vb la {chain_r('L1', s['L1']) + chain_r('L2', s['L2'])}
+IZ la 0 {ZLEAK if s['z'] > 0 else 0}
+RWET la 0 {chain_r('WET', s['WET'])}
+RARM la 0 {val('R_ARM_PD')}
+RLOAD la 0 {load}
+RSER la node {chain_r('SER', s['SER'])}
+{legs}
+VREF ref 0 {2.5 * (1 + s['ref'] * REF25TOL)}
+VOS refp ref {s['vio'] * VIO}
+V5 v5 0 5
+XC node refp v5 0 out LM2903B
+RPU v5 out 4.7k"""
+
+
+def _chain_job(args):
+    mode, T, sg, run = args
+    load = val('R_DONE') + (val('R_LATCH') if run else 0)
+    lo, hi = {'10S': (23.0, 28.0), '13S': (30.0, 37.0), '14S': (38.0, 46.0)}[mode]
+    mdl = model_text()
+    for _ in range(14):
+        m = (lo + hi) / 2
+        r = sim_tran(chain_body(mode, m, T, sg, load), T, '1m', 2e-3, ['v(out)'], mdl)
+        lo, hi = (lo, m) if r['v(out)'][-1] > 2.5 else (m, hi)
+    return dict(mode=mode, T=T, run=run, signs=list(sg), trip=(lo + hi) / 2, cf=chain_cf(mode, dict(zip(CFACT, sg)), load))
+
+
+def run_chain():
+    import multiprocessing as mp
+    hi_s = (1, 1, 1, 1, -1, 1, 1, -1, -1, -1); lo_s = tuple(-x for x in hi_s)
+    jobs = [(m, T, s, run) for m in MODES for T in TEMPS for s in (hi_s, lo_s, (0,) * 10) for run in (1, 0)]
+    with mp.get_context('spawn').Pool(12) as pool:
+        res = pool.map(_chain_job, jobs)
+    cf = {}
+    for m in MODES:
+        for run, load in ((1, val('R_DONE') + val('R_LATCH')), (0, val('R_DONE'))):
+            v = [chain_cf(m, dict(zip(CFACT, sg)), load) for sg in itertools.product((-1, 1), repeat=len(CFACT))]
+            cf[f"{m} {'running' if run else 'start'}"] = (min(v), max(v))
+    summary = dict(closed_form=cf, spice={f"{m} {'running' if run else 'start'}": (min(r['trip'] for r in res if r['mode'] == m and r['run'] == run),
+                                                                                max(r['trip'] for r in res if r['mode'] == m and r['run'] == run))
+                                          for m in MODES for run in (1, 0)},
+                   largest_gap_to_cf=max(abs(r['trip'] - r['cf']) for r in res), ina237_lowest_10S_cutoff=INA_LO10, runs=res)
+    json.dump(summary, open(HERE / 'results/chain.json', 'w'), indent=1)
+    return summary
+
+
 # ================================================================= stage 1 and the brake backup (dividers)
 def dividers():
-    def rng(top, bot):
-        v = [(2.5 * (1 + sr * REFTOL) + sv * VIO) * (1 + sum(tolr(t, a) for t, a in zip(top, sg)) / sum(tolr(b, a) for b, a in zip(bot, sg[len(top):])))
+    def rng(top, bot, rt=REF25TOL):
+        v = [(2.5 * (1 + sr * rt) + sv * VIO) * (1 + sum(tolr(t, a) for t, a in zip(top, sg)) / sum(tolr(b, a) for b, a in zip(bot, sg[len(top):])))
              for sr, sv in itertools.product((-1, 1), repeat=2) for sg in itertools.product((-1, 1), repeat=len(top) + len(bot))]
         return min(v), max(v)
     top_ov, top_cb = ('R_OV_TOP', 'R_OV_T2'), ('R_CB_T1', 'R_CB_T2')
     rh = val('R_CHOP_HYS') + val('R_CHOP_HYS_2')
     hys = [vd * (tolr('R_CB_T1', a) + tolr('R_CB_T2', a)) / tol(rh, -a) for vd in VCHOP for a in (-1, 1)]
     return dict(ov_14s=rng(top_ov, ('R_OV_BOT',)), ov_10s=rng(top_ov, ('R_OV_BOT', 'R_OV_10S')),
-                backup=rng(top_cb, ('R_CB_B',)), backup_hys=(min(hys), max(hys)))
+                backup=rng(top_cb, ('R_CB_B',), REFTOL), backup_hys=(min(hys), max(hys)))
 
 
 def plot(br, rd, wk):
@@ -637,8 +814,8 @@ def plot(br, rd, wk):
         ax[2].scatter([r['T'] + (3 if kind == 'lower' else 0) for r in wk['runs'] if r['kind'] == kind],
                       [r['trip'] for r in wk['runs'] if r['kind'] == kind], s=12, c=c, label=f'{kind} pack, SPICE')
         ax[2].axhspan(*wk['closed_form'][kind], color=c, alpha=.08)
-    ax[2].axhline(12.5, color='r', ls='--'); ax[2].axhline((28.0-(28.0*.006+.011))/2, color='r', ls='--')
-    ax[2].set(xlabel='temperature C', ylabel='pack V', title='Weak-pack trip (MID_OK rises above)'); ax[2].legend(fontsize=7)
+    ax[2].axhline(12.5, color='r', ls='--'); ax[2].axhline(INA_LO10 / 2, color='r', ls='--')
+    ax[2].set(xlabel='temperature C', ylabel='pack V', title='Weak-pack trip (lower: MID_OK, upper: FAULT_N)'); ax[2].legend(fontsize=7)
     fig.tight_layout(); fig.savefig(HERE / 'plots/revb.png', dpi=110)
 
 
@@ -651,7 +828,8 @@ if __name__ == '__main__':
     if what in ('all', 'faults'): out['faults'] = brake_faults()
     if what in ('all', 'edges'): out['edges'] = brake_edges()
     if what in ('all', 'ready'): out['ready'] = {k: v for k, v in run_ready().items() if k != 'runs'}
-    if what in ('all', 'weak'): out['weak'] = {k: v for k, v in run_weak().items() if k != 'runs'}
+    if what in ('all', 'weak'): out['weak'] = {k: v for k, v in run_weak().items() if k not in ('runs', 'faults')}
+    if what in ('all', 'chain'): out['chain'] = {k: v for k, v in run_chain().items() if k != 'runs'}
     if what in ('all', 'dividers'): out['dividers'] = dividers(); json.dump(out['dividers'], open(HERE / 'results/dividers.json', 'w'), indent=1)
     if what in ('all', 'plot'):
         plot(json.load(open(HERE / 'results/brake-thresholds.json')), json.load(open(HERE / 'results/ready.json')),

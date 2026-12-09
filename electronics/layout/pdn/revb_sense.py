@@ -7,6 +7,8 @@ Board changes from pdn/superseded/rev-a/pdn.kicad_pcb:
   - The new stages sit beside the comparator they feed. Where a new part takes a high-voltage input (VBAT_RAW,
     VBAT_PROT, VBUS_MOTOR, BAT_MID_IN) it sits on a removed divider's site, so its pad 1 lands where the old pad 1 was
     and keeps the existing feed track.
+  - P62 (precise guards) adds the REF3425 and the TNPW legs, the upper stage's op amp and supply switch, and Q_LWEAK;
+    their sites are in revb_sense_positions.json (revb_place.py --add), hand joins for Q_LWEAK in RESTORE and VIAS.
   - Copper: tracks of nets that no longer exist, and tracks of other nets touching a pad whose net changed or a new
     part's pads, are removed; dangling stubs are pruned; the DRC report of the result drives the finisher
     (tools/route.py --open-from).
@@ -36,7 +38,12 @@ NEW = {} if '--strip' in sys.argv else json.loads((HERE / 'revb_sense_positions.
 
 # Pads that reach their pour on another layer through a via beside the pad: (ref, pad, layer of the pour).
 # R_BK_FB.1: VBUS_MOTOR is the B.Cu pour under the brake stage (x 10-25, y 40-75).
-STITCH = [('R_BK_FB', '1', pcb.B_Cu)]
+STITCH = [('R_BK_FB', '1', pcb.B_Cu),
+          # P62: ground and VBAT_PROT pads of the new parts sit in F.Cu pour pieces that the finisher's tracks can cut off
+          # from the rest; each takes its own via to the In1 ground plane or the In4 VBAT_PROT pour.
+          ('U_TOP', '4', pcb.In1_Cu), ('U_TOP', '5', pcb.In1_Cu), ('Q_TOPG', '2', pcb.In1_Cu), ('R_PRS_B', '2', pcb.In1_Cu),
+          ('D_TOP', '2', pcb.In1_Cu), ('R_MID_B2', '2', pcb.In1_Cu), ('C_REF', '2', pcb.In1_Cu),
+          ('Q_TOPS', '2', pcb.In4_Cu), ('Q_TOPN', '3', pcb.In4_Cu)]
 
 
 # Rev A copper put back after pruning. R_OV_TOP.1 took VBAT_PROT on In2 along y 89.35 to the via at (70.15, 90.25);
@@ -47,16 +54,62 @@ RESTORE = [('VBAT_PROT', pcb.In2_Cu, .3, [(37.9, 93.8), (42.35, 89.35), (67.25, 
 # Rev A copper removed by uuid: the PWR_GND stub and via at (73.5, 89.1)-(73.5, 90.05) served R_VW_T1's ground pad,
 # which is gone, and sit on the In2 link above.
 DROP = {'0be91bed-096f-4486-8e9d-27c0c1611851', '70e90d3d-ff1a-4989-b397-f66bf662e7a0'}
+
+# P62: Q_LWEAK (SOT-363 at (79.75, 88.5), north row 3-2-1, south row 4-5-6) sits between rev A copper that leaves its
+# pads no escape for the finisher: its LW_MID pads 1 and 3 straddle PRS_G (pad 2), and vias of BTN_LED_A and DONE_SNS
+# sit 1 mm south of MODE14 (pad 5). The joins are drawn here before routing:
+#   - FAULT_N (pad 6): a via onto the rev A In1 FAULT_N track that runs under the part along y 89.6.
+#   - LW_MID: a loop north of pad 2; PRS_G takes a via inside the loop (the rev A ground via there is dropped).
+#   - MODE14 (pad 5): the DONE_SNS via moves 0.75 mm east, toward U_PDN_IO_EXP pin 6, so a via fits between it and the
+#     BTN_LED_A via; B.Cu runs from there under U_PDN_IO_EXP to the MODE14 via at (85.75, 91.65).
+DROP |= {'c14212ba-a996-4a8c-8ee4-8c956c2d255f',                                         # PWR_GND via (79.45, 86.45)
+         '4d6916c2-6ee3-45bb-8377-0a4d99384d8f', '78678706-ac9f-406c-9e45-586002dd20bc',   # DONE_SNS stub and via at 80.35
+         '65e30edc-0c25-4af0-b7d4-01a6d39243ec'}                                         # and its In1 run to x 81.65
+RESTORE += [('FAULT_N', pcb.F_Cu, .2, [(80.4, 89.6), (80.85, 89.6)]),
+            ('LW_MID', pcb.F_Cu, .2, [(79.1, 87.61), (79.1, 85.75), (80.4, 85.75), (80.4, 87.61)]),
+            ('PRS_G', pcb.F_Cu, .2, [(79.75, 87.61), (79.75, 86.5)]),
+            ('MODE14', pcb.F_Cu, .2, [(79.75, 89.39), (79.75, 90.0), (80.275, 91.0)]),
+            ('MODE14', pcb.B_Cu, .2, [(80.275, 91.0), (80.275, 90.3), (84.0, 90.3), (84.35, 91.65), (85.75, 91.65)]),
+            ('DONE_SNS', pcb.F_Cu, .2, [(82.14, 90.97), (81.1, 91.0)]),
+            ('DONE_SNS', pcb.In1_Cu, .2, [(81.1, 91.0), (81.65, 90.98)])]
+# PR_B (rev B, from R_PR_B pin 2 to Q_PR's base) as the rev B board routed it: R_PR_B's only escape is the via at
+# (74.2, 84.75), which the P62 MID_T_B joins otherwise take first.
+RESTORE += [('PR_B', pcb.F_Cu, .2, [(73.33, 84.75), (74.2, 84.75)]), ('PR_B', pcb.B_Cu, .2, [(74.2, 84.75), (71.65, 82.2)]),
+            ('PR_B', pcb.F_Cu, .2, [(71.65, 82.2), (72.75, 82.2), (73.44, 81.95)])]
+# MID_T_B from R_MID_T2 (south) to the R_MID_T3/4/5 trio (north) on In3, laid before routing: Q_WIN_END and the
+# DONE and WIN_END runs between them leave no outer-layer path.
+RESTORE += [('MID_T_B', pcb.F_Cu, .2, [(75.2, 91.42), (75.45, 90.5)]), ('MID_T_B', pcb.F_Cu, .2, [(74.33, 86.5), (75.25, 86.5)]),
+            ('MID_T_B', pcb.In3_Cu, .2, [(75.45, 90.5), (75.45, 86.7), (75.25, 86.5)])]
+# MID_SNS: the trio's and R_MID_B2's sense ends joined on In2 and taken to U_CMP_MID pin 3 on B.Cu and In3, laid
+# before routing (rev B's MID_SNS run left from R_MID_T pin 2, which is MID_T_A now, and was pruned with it).
+RESTORE += [('MID_SNS', pcb.F_Cu, .2, [(72.67, 86.5), (72.95, 86.78), (72.95, 87.55)]),
+            ('MID_SNS', pcb.F_Cu, .2, [(73.75, 87.925), (73.33, 87.925), (72.95, 87.55)]),
+            ('MID_SNS', pcb.F_Cu, .2, [(76.83, 85.0), (76.1, 85.65)]),
+            ('MID_SNS', pcb.In2_Cu, .2, [(72.95, 87.55), (74.85, 85.65), (76.1, 85.65)]),
+            ('MID_SNS', pcb.B_Cu, .2, [(72.95, 87.55), (70.9, 89.6), (70.9, 94.45), (68.35, 97.0), (67.2, 97.0),
+                                       (64.65, 99.55), (64.0, 99.55)]),
+            ('MID_SNS', pcb.In3_Cu, .2, [(64.0, 99.55), (61.87, 99.55), (60.62, 100.8), (58.57, 100.8), (58.42, 100.65)]),
+            ('MID_SNS', pcb.F_Cu, .2, [(57.52, 100.64), (58.42, 100.65)])]
+VIAS = [('MID_SNS', (72.95, 87.55)), ('MID_SNS', (76.1, 85.65)), ('MID_SNS', (64.0, 99.55)), ('MID_SNS', (58.42, 100.65)),
+        ('MID_T_B', (75.45, 90.5)), ('MID_T_B', (75.25, 86.5)), ('PR_B', (74.2, 84.75)), ('PR_B', (71.65, 82.2)), ('FAULT_N', (80.85, 89.6)), ('PRS_G', (79.75, 86.5)), ('MODE14', (80.275, 91.0)), ('DONE_SNS', (81.1, 91.0))]
 ISLAND_NETS = ('PWR_GND', 'VBAT_PROT', 'VBAT_RAW', 'VBUS_MOTOR')
 
 
 def restore(b):
     for t in list(b.GetTracks()):
         if t.m_Uuid.AsString() in DROP: b.RemoveNative(t)
+    have = {(t.GetNetname(), t.GetLayer(), t.GetStart().x, t.GetStart().y, t.GetEnd().x, t.GetEnd().y)
+            for t in b.GetTracks() if t.Type() != pcb.PCB_VIA_T}
     for net, layer, w, pts in RESTORE:
         n = b.FindNet(net)
+        if n is None or n.GetNetCode() <= 0: continue   # --strip: the P62 nets are not on the board
         for a, d in zip(pts, pts[1:]):
+            A, D = vec(a), vec(d)
+            if {(net, layer, A.x, A.y, D.x, D.y), (net, layer, D.x, D.y, A.x, A.y)} & have: continue   # survived pruning
             t = pcb.PCB_TRACK(b); t.SetStart(vec(a)); t.SetEnd(vec(d)); t.SetWidth(nm(w)); t.SetLayer(layer); t.SetNet(n); b.Add(t)
+    for net, p in VIAS:
+        if b.FindNet(net) is None or b.FindNet(net).GetNetCode() <= 0: continue
+        v = pcb.PCB_VIA(b); v.SetPosition(vec(p)); v.SetWidth(nm(.6)); v.SetDrill(nm(.3)); v.SetNet(b.FindNet(net)); b.Add(v)
 
 
 def stitch_islands(b):
@@ -248,9 +301,10 @@ def build():
         if not z.GetIsRuleArea() and z.GetNetname() and z.GetNetname() not in live_nets: b.RemoveNative(z)
     fill(b)
     pruned = prune(b, keep)
+    restore(b); fill(b)   # before the stitches, so their via sites see the restored copper
     for ref, num, layer in [x for x in STITCH if x[0] in fps]:
         print(f'{ref}.{num}: via to its pour at', stitch(b, fps[ref], num, layer))
-    restore(b); fill(b)
+    fill(b)
     print('island vias:', stitch_islands(b))
     fill(b)
     nets = {t.m_Uuid.AsString(): t.GetNetname() for t in b.GetTracks()}

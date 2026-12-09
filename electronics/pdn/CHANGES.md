@@ -2,6 +2,62 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Precise voltage guards (2026-12-09, P62)
+
+The INA237's main cutoff may now be set from 2.6 V per cell (it was 2.8), because every analog guard sits between
+2.5 V per cell and the INA237's lowest cutoff (25.83 V on 10S, 12.92 V a pack). Owner: "make the voltage check more
+precise on the core board. cutting off too early means the robot runtime suffers."
+
+- **Reference.** `U_REF` LM4040A → REF3425IDBVR (C187836, Extended) on +5V_PRI with `C_REF_IN` and `C_REF` 100 nF;
+  ±0.15 % in total (ZHCSGP2A §7.5). `R_REF` goes. The LM4040A stays on REF_CHOP for the brake.
+- **Resistors.** Every level-setting resistor is Vishay TNPW0603 e3 0.1 % (doc 28758): 0.38 % on the stability basis
+  with the 8000 h endurance figure (P59 gives the reason). Only three values: 10k (C844890), 13.7k (C2075559) and
+  100k (C844888), in series and parallel legs: `R_UV_SER` 16.85k, `R_UV_14S` 23.33k, `R_MID_T` 203.3k, `R_MID_B` 50k,
+  `R_TOP_E` 70k. 24 placements. RT0603 10k, 18k and 24k leave the board.
+- **Upper pack.** An op-amp level shifter: `U_TOP` LM358BIDR (C1850238, Extended) holds `Q_TOP` (LBSS84LT1G, Preferred)
+  source at the middle wire through `R_TOP_IN` 10k, so (VBAT − MID)/70k flows into `R_TOP_L` 13.7k. Supply: `Q_TOPN`
+  follower on `D_TOP` BZT52C33 (Preferred), fed by `R_TOP_BIAS` 47k through `Q_TOPS` (MMBT5401) and `Q_TOPG` (2N7002)
+  on SYS_PWR_EN, so the stage draws nothing with the master off (G9 4.28 mA). `D_TOPB`, `D_TOPC` go. `U_CMP_MID`
+  half 2 now pulls FAULT_N directly.
+- **Weak lower pack with a full upper pack (closed in hardware).** `R_PRS_T`/`R_PRS_B` 100k halve `U_TOP`'s output onto
+  `Q_LWEAK` (2N7002DW, already a board type) half 1; half 2 is gated by MODE14; the pair pulls FAULT_N. Middle wire
+  present for certain above 10.3 V, absent below 2.0 V; between, the 12S/13S cutoff stops the battery.
+- **Filters.** `C_MID` 1 µF 50 V (C15849 Basic) and `C_TOP` 4.7 µF 25 V (C1779 Basic): 40 and 64 ms nominal, 24.6 ms
+  or more.
+- **Bands** (closed form = ngspice within 9 mV): 10S cutoff 25.07–25.81 V, 13S 32.59–33.55 V, 14S 40.32–42.04 V
+  (start 42.18 V or more); lower pack 12.598–12.826 V, upper 12.543–12.869 V (window 12.5–12.917 V).
+- **Stand-in** for a two-wire 10S battery: 49.9k/61.9k TNPW (CONTRACT.md); stops at 25.20–25.89 V. Adapters with
+  49.9k/73.2k must be rebuilt, and firmware sets BUVL at 2.61 V per cell or more for such a battery.
+- **Firmware.** BUVL 2.6–2.8 V per cell × the cell count at every boot, read back about once a second and rewritten on a
+  mismatch (an INA237 reset clears it to 0 with no flag).
+- **Cost.** About $2 per board; Extended types 36 → 38 (about $6 per order).
+- `sim.py`: the UV filter steps go to 23 V (10 % under the nominal 25.4 V cutoff, as before); a 12S pack in 14S rules is
+  refused at 42 V (its start level is now 42.18 V or more).
+
+## P62 layout (2026-12-09)
+
+- The P62 parts go where the rev B board had room (`layout/pdn/revb_place.py`, `revb_sense_positions.json`), and
+  `revb_sense.py` builds the board from rev A as before. No site holds the three 10k parallel parts side by side, so
+  they sit in separate gaps; `R_MID_T4` and `R_MID_B2` are turned so their pads face their nets, and `R_MID_T3` and
+  `C_REF` moved off the REF_CHOP and DONE runs. The 14S string is reordered (R_UV_14S2 from HS_UVLO_NODE first,
+  `R_UV_14S` last, beside `Q_UV_14S`) so each node has one short join; same parts and values.
+- Laid before routing, because the router could not find them among the surrounding copper: Q_LWEAK's joins
+  (FAULT_N, LW_MID, MODE14, DONE_SNS, PRS_G stub), PR_B as rev B had it, MID_T_B from `R_MID_T2` to the trio on In3,
+  and MID_SNS from the trio and `R_MID_B2` to `U_CMP_MID` pin 3 on In2, B.Cu and In3 (rev B's MID_SNS run left from
+  `R_MID_T` pin 2, which is MID_T_A now). `revb_sense.py` now restores rev A copper before placing ground stitches,
+  and skips restored segments that survived pruning, so its via sites see all the copper.
+- `route.py pdn --open-from` routes the rest; `layout/pdn/revb_precise_finish.py` then starts from the router's saved
+  board (so it can be rerun), runs the same finisher on the open pairs with a 150 M-expansion budget, stitches cut-off
+  pour pieces to In1 ground or the In4 VBAT_PROT pour, joins pads still apart on F.Cu at their net's width, and
+  applies fixed edits found on this board: REF25 from a via in `U_CMP_B` pin 6 on In2 (rev B used In1), TOP_SNS on
+  In2, `R_MID_T3` pin 2 on In2, `C_BK` pin 2 by rev B's ground track, and PRS_G on B.Cu.
+- PRS_G runs 36 mm on B.Cu over the In4 ground, beside DONE (13 mm), TOP_G (9 mm), the I2C SDA (5 mm) and VBUS_MOTOR
+  (4 mm). Estimated pickup: a 3.3 V SDA edge through about 0.25 pF into the node's 50 kΩ and the 2N7002DW gate
+  (tens of pF) moves it about 20 mV, a 20 V bus step about 80 mV, each decaying in a few µs, against a gate threshold
+  of 1 V or more; no filter added. Coupling figures are estimates (0.05 pF/mm at 0.4 mm spacing), not a field solve.
+- DRC 0 errors, 0 unconnected, 0 parity (36 warnings: 13 dangling rev A stubs, silkscreen). Rotation rows for the new
+  parts from `jlc_rotation.py` (TNPW 13.7k by its family, EasyEDA has no record of C2075559).
+
 ## Rev B layout (2026-12-09)
 
 - `layout/pdn/revb_place.py` places the rev B stage parts beside the parts they sense; `layout/pdn/revb_sense.py`

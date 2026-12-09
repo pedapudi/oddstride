@@ -26,6 +26,10 @@ MMBT5551, 1N4148WT). Two things differ from revb.py, and both are stated here:
      100 ppm/K (the datasheet's largest average coefficient) x |T - 25| away from 25 C, capped at its +-19 mV
      over-temperature limit;
    - LM2903B offset: +-2.5 mV at 25 C, +-4 mV away from it (SLCS005AH 5.6); bias current -50 nA.
+   - Since P62 the weak-pack stages are the core's precise ones: TNPW0603 0.1 % plus 25 ppm/K x |T - 25| (Vishay doc
+     28758), REF25 a REF3425 at 0.05 % plus 6 ppm/K x |T - 25| (ZHCSGP2A 7.5), the LM358B at its over-temperature
+     limits; the closed forms are revb.low_cf and revb.up_cf, the ngspice runs revb.weak_tran (TI's LM358B and LM2903B
+     models). The LM4040A tolerance above now applies to REF_CHOP alone (brake backup).
    Gain, VBE and pair-match bounds are revb.py's, unchanged.
 
 Each stage gets: the value with nominal parts (closed form and ngspice), the range over part tolerances at that
@@ -60,9 +64,10 @@ VSUP_BENCH, VIN_READY, VIN_LOWER, MID_UPPER = 40.0, 48.0, 36.0, 18.0
 STAGE_REFS = ['R_BK_E', 'R_BK_S', 'R_BK_L', 'R_BK_HYS', 'R_BK_C', 'C_BK', 'R_BK_K1', 'R_BK_K2', 'R_BK_FR', 'R_BK_FB',
               'C_BK_FR', 'C_BK_FB', 'Q_BK', 'Q_BKC', 'Q_BK_SINK', 'D_BK_RAW', 'D_BK_BUS', 'R_RAW_BLEED', 'U_CHOP_REF',
               'R_CHOP_REF', 'C_CHOP_REF', 'R_CB_T1', 'R_CB_T2', 'R_CB_B', 'C_CB', 'C_CB_2', 'U_CHOP_COMP',
-              'Q_PR', 'R_PR_E', 'R_PR_B', 'R_PR_C', 'R_PR_L', 'C_PR', 'U_CMP_B', 'U_REF', 'R_REF',
-              'R_MID_T', 'R_MID_B', 'C_MID', 'U_CMP_MID', 'Q_TOP', 'Q_TOPN', 'R_TOP_E', 'R_TOP_E2', 'R_TOP_L', 'C_TOP',
-              'R_TOP_BIAS', 'D_TOP', 'D_TOPB', 'D_TOPC']
+              'Q_PR', 'R_PR_E', 'R_PR_B', 'R_PR_C', 'R_PR_L', 'C_PR', 'U_CMP_B', 'U_REF', 'C_REF_IN', 'C_REF',
+              'R_MID_T', 'R_MID_T2', 'R_MID_T3', 'R_MID_T4', 'R_MID_T5', 'R_MID_B', 'R_MID_B2', 'C_MID', 'U_CMP_MID',
+              'U_TOP', 'C_TOP_V', 'R_TOP_IN', 'Q_TOP', 'R_TOP_E', 'R_TOP_E2', 'R_TOP_E3', 'R_TOP_E4', 'R_TOP_L', 'C_TOP',
+              'Q_TOPN', 'R_TOP_BIAS', 'D_TOP', 'Q_TOPS', 'Q_TOPG', 'R_TOPS_E', 'R_TOPS_B', 'R_PRS_T', 'R_PRS_B', 'Q_LWEAK']
 
 
 def check_copy():
@@ -111,6 +116,8 @@ def set_tolerances(T):
     dT = abs(T - 25)
     revb.RTOL = 0.01 + 100e-6 * dT
     revb.RTOL_THIN = 0.001 + 25e-6 * dT
+    revb.RTOL_TNPW = 0.001 + 25e-6 * dT          # TNPW0603 e3: 0.1 %, 25 ppm/K (doc 28758); new parts, no life term
+    revb.REF25TOL = 0.0005 + 6e-6 * dT           # REF3425: 0.05 % initial, 6 ppm/K maximum (ZHCSGP2A 7.5); new part
     revb.REFTOL = min(2.5e-3 + 1.2e-3 + 100e-6 * dT * 2.5, 19e-3 + 1.2e-3) / 2.5
     revb.VIO = 2.5e-3 if T == 25 else 4e-3
 
@@ -148,16 +155,28 @@ def ready_cf(T, s, early):
     return revb.ready_cf(VIN_READY, T, dict(s, early=early))
 
 
+LFACT = ('MT', 'MB', 'ref', 'vio', 'rmw')
+
+
 def lower_cf(T, s):
-    """Lower pack (middle input to ground) at which MID_OK falls, read at the supply side of the 1 kohm."""
-    mt, mb = revb.wt('MT', s['MT']), revb.wt('MB', s['MB'])
-    v = (2.5 * (1 + s['ref'] * revb.REFTOL) + s['vio'] * revb.VIO) * (mt + mb) / mb
-    return v * (1 + revb.RMW / (mt + mb))   # the divider current through the 1 kohm (as revb.weak_cf)
+    """Lower pack (middle input to ground) at which MID_OK falls, read at the supply side of the 1 kohm (revb.low_cf)."""
+    return revb.low_cf(s)
 
 
-def upper_cf(T, s, early):
-    v, ibn = revb.upper_trip(T, s, MID_UPPER, early)
-    return v - revb.RMW * (MID_UPPER / (revb.W['MT'] + revb.W['MB']) - ibn)
+def upper_cf(T, s):
+    """Upper pack (VIN_HS less the middle input) at which MID_OK falls, with the middle input at MID_UPPER (revb.up_cf).
+    The LM358B is taken at its +-4 mV and +-50 nA over-temperature limits at every temperature (ZHCSIT6AA 6.5)."""
+    return revb.up_cf(s, MID_UPPER)
+
+
+def presence_cf(T):
+    """Middle input at which PRS_OUT falls (Q_LWEAK half 1 on): twice the 2N7002DW threshold (R_PRS_T/R_PRS_B halve
+    U_TOP's output) plus Q_TOP's source-gate voltage. 25 C limits: 2N7002DW 1.0-2.0 V (DS30120 p.2), BSS84 0.8-2.0 V
+    (LRC Rev.A p.1); away from 25 C our widening (revb.VTH_N, VTH_P). The overdrive at Q_TOP's 0.2 mA is under 0.2 V
+    (ours) and is added to the top."""
+    k = (revb.val('R_PRS_T') + revb.val('R_PRS_B')) / revb.val('R_PRS_B')
+    n, p = ((1.0, 2.0), (0.8, 2.0)) if T == 25 else ((revb.VTH_N[0], revb.VTH_N[2]), (revb.VTH_P[0], revb.VTH_P[2]))
+    return dict(low=k * n[0] + p[0], high=k * n[1] + p[1] + 0.2)
 
 
 def backup_cf(T, s):
@@ -186,12 +205,13 @@ def closed_forms():
         if T == 25: nom25['ready'] = nr
         res['ready'] = summarize(bounds(ready_cf, revb.RFACT, T, [(0,), (1,)]), nr, nom25['ready'])
         # weak, lower and upper
-        lf = ('MT', 'MB', 'ref', 'vio'); nl = lower_cf(T, z(lf))
+        nl = lower_cf(T, z(LFACT))
         if T == 25: nom25['lower'] = nl
-        res['weak_lower'] = summarize(bounds(lower_cf, lf, T), nl, nom25['lower'])
-        nu = upper_cf(T, z(revb.WFACT), 0)
+        res['weak_lower'] = summarize(bounds(lower_cf, LFACT, T), nl, nom25['lower'])
+        nu = upper_cf(T, z(revb.WFACT))
         if T == 25: nom25['upper'] = nu
-        res['weak_upper'] = summarize(bounds(upper_cf, revb.WFACT, T, [(0,), (1,)]), nu, nom25['upper'])
+        res['weak_upper'] = summarize(bounds(upper_cf, revb.WFACT, T), nu, nom25['upper'])
+        res['presence'] = presence_cf(T)
         out[T] = res
     set_tolerances(25)
     return out
@@ -215,12 +235,13 @@ def _ready_job(a):
 
 def _weak_job(a):
     kind, T, sg, tag = a; set_tolerances(T)
-    mdl = revb.model_text(bf5401=revb.SPICE_BF[sg[8]]); lo, hi = 10.0, 17.0
+    mdl = revb.weak_models(); lo, hi = 10.0, 17.0
 
     def ok_at(v):
+        # the test board wires both outputs as MID_OK; with the other pack held healthy, each output is its stage's
         top, bot = (v, MID_UPPER) if kind == 'upper' else (VIN_LOWER - v, v)
-        r = revb.sim_tran(revb.weak_body(top, bot, T, sg), T, '0.5m', 0.1, ['v(ok)'], mdl)
-        return r['v(ok)'][-1] > 2.5
+        r, _ = revb.weak_tran(top, bot, T, sg, ['v(midok)', 'v(fault_n)'], mdl)
+        return r['v(midok)' if kind == 'lower' else 'v(fault_n)'][-1] > 2.5
     for _ in range(12):
         m = (lo + hi) / 2
         lo, hi = (lo, m) if ok_at(m) else (m, hi)
@@ -242,9 +263,10 @@ def spice_runs(cf):
             jobs_r.append((T, sg, tag))
         for kind in ('upper', 'lower'):
             k = 'weak_upper' if kind == 'upper' else 'weak_lower'
+            n = 9 if kind == 'upper' else 5
+            full = (lambda c: tuple(c)) if kind == 'upper' else (lambda c: (c[0], c[1], 0, 0, c[2], c[3], 0, 0, c[4]))   # LFACT into WFACT
             jobs_w.append((kind, T, (0,) * 9, 'nominal'))
-            if kind == 'upper':
-                jobs_w += [(kind, T, tuple(cf[T][k]['corner_low'][:9]), 'low'), (kind, T, tuple(cf[T][k]['corner_high'][:9]), 'high')]
+            jobs_w += [(kind, T, full(cf[T][k]['corner_low'][:n]), 'low'), (kind, T, full(cf[T][k]['corner_high'][:n]), 'high')]
     with mp.get_context('spawn').Pool(4, initializer=_init, initargs=(revb.BTAB[-20],)) as pool:
         rb = pool.map(_brake_job, jobs_b); rr = pool.map(_ready_job, jobs_r); rw = pool.map(_weak_job, jobs_w)
     return dict(brake=rb, ready=[{k: v for k, v in x.items() if k != 'signs'} for x in rr], weak=rw)

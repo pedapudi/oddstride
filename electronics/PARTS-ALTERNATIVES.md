@@ -109,6 +109,11 @@ Already one part number across the boards: LM2903B, TMP1075, TCA9534, TPS48111, 
   - chopper threshold
   - pdn2 valley limit: 28.9 A against 28.36 A
 - **CJ431 reference.** It fails at 1.2 %.
+- **Core precise guards (P62, 2026-12-09).** The core's voltage guards need a ±0.15 % reference (REF3425, C187836) and
+  0.1 % thin film with a small life shift (Vishay TNPW0603 e3, 0.38 % on the stability basis; Yageo RT0603's 0.5 %
+  life term breaks the 10S window). To keep the fee count low every leg is built from three TNPW values: 10k (C844890),
+  13.7k (C2075559, 4,513 in stock, the thinnest) and 100k (C844888). The upper-pack op amp is an LM358B (C1850238):
+  no Basic op amp takes a 34 V supply over −40..85 °C. Net +2 Extended types on the core.
 - **Parts the Basic catalogue does not carry:**
   - polymer and electrolytic capacitors
   - MLCCs above 100 nF at 100 V
