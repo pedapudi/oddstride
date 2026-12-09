@@ -43,6 +43,17 @@ REFS = {
     'TPS2490LIB': ('TI TPS2490 PSpice transient model SLIM246, tps2490.lib',
                    'https://www.ti.com/lit/zip/SLIM246',
                    '61d73f014a8b0342bd6e04a1e5bc4f67cd68f9c81858793f5e9a62501d8b67c5'),
+    'IPB017': ('Infineon IPB017N10N5LF datasheet Rev. 2.3, 2022-09-09',
+               'https://www.infineon.com/assets/row/public/documents/24/49/infineon-ipb017n10n5lf-datasheet-en.pdf',
+               '08dc0bc383e45b96d2dbeb17604e668f302b28a69fbd989dc70c3d550b8d99e5'),
+    'IFXLF': ('Infineon OptiMOS 100 V N-channel SPICE models, OptiMOS5_LinearFET_1st_gen_100V.lib, version 22072020 '
+              '(model IPB017N10N5LF, level 3 with thermal nodes)',
+              'https://www.infineon.com/assets/row/public/documents/24/50/'
+              'infineon-optimos-power-mosfet-spice-100-v-n-channel-simulationmodels-en.zip',
+              'cc342afe0645b49d446004ef6b2b010754ca44ddec80e534494a7682945da440'),
+    'PAC': ('Vishay Draloric PAC.. Series datasheet, document 28731, revision 14-Mar-17',
+            'https://xonstorage.z8.web.core.windows.net/pdf/vishay_pac500005601fac000_xondec20_20_link.pdf',
+            '7b1eb7fabefdd5c33aab4be6b033773fa8e66d898b957e31b05bf47a3d8a1a7f'),
     'MBRB_BC': ('Shandong Baocheng MBRB30100CT-MBRB30200CT datasheet (the fitted maker, LCSC C3874016), 4 pp., undated',
                 'https://datasheet.lcsc.com/datasheet/pdf/f536c8bfadfff1fca0f870cf94ab0dd0.pdf',
                 'fe223fc2989c1868ca48d68ac3dd938fe7f7493298020db74c9b88e4295f4795'),
@@ -66,6 +77,7 @@ REFS = {
     'SIMPY': ('Ours: electronics/pdn/sim.py (board-level SPICE checks)', '', ''),
     'BRAKE': ('Ours: electronics/layout/pdn/brake_edge.py and tools/out/pdn/brake-edge.json (decision P55)', '', ''),
     'DEC': ('Ours: electronics/pdn/DECISIONS.md', '', ''),
+    'SOFT': ('Ours: electronics/pdn/soft_power.py and soft_power_round2.py (precharge current, timer and SOA bounds)', '', ''),
     'RIPPLE': ('Ours: electronics/pdn/distributed_ripple.py (rail capacitance BOARD_NOMINAL)', '', ''),
 }
 
