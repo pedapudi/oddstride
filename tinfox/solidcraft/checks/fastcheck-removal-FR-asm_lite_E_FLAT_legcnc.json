@@ -1,0 +1,524 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": null,
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_E_FLAT_legcnc/tinfox.sc",
+ "assembly_sha256": "9f5879bc6d6f64129fa9892b68d9dc620df1a32809968e6b3b044b40077a8a4b",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/9f5879bc6d6f6412-chord0.05",
+ "bodies": 149,
+ "triangles": 2512046,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 8.96,
+   "stl": 33.5,
+   "holes": 31.06,
+   "convert": 2.54,
+   "total": 76.06
+  },
+  "load_and_bvh": 4.73,
+  "check": 0.79
+ },
+ "utc": "2026-12-09T08:51:13Z",
+ "check": "removal-FR",
+ "leg_pose_kit": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "path": "+1.5 mm along +1X, then 225.0 mm along [0.0, -1.0, 0.0]",
+ "moving": [
+  "FR_carrier:1",
+  "FR_crank:1",
+  "FR_rod:1",
+  "FR_rollfixed:1",
+  "FR_shin:1",
+  "FR_thigh:1"
+ ],
+ "moving_bodies": 17,
+ "obstacles": 132,
+ "skipped": [],
+ "steps": 454,
+ "margin_mm": 5.0,
+ "overlapping_pairs": 0,
+ "touching_pairs": 1,
+ "min_clear_mm": 0.5,
+ "pairs": [
+  {
+   "moving": "RollHousing (2)",
+   "obstacle": "Wall",
+   "min_clear_mm": 0.5,
+   "at": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     174.3,
+     -32.292,
+     -28.18
+    ],
+    [
+     173.8,
+     -32.292,
+     -28.18
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    1
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "RS06 (4)",
+   "obstacle": "TunnelFront",
+   "min_clear_mm": 0.9726,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     137.563,
+     -61.0,
+     -43.55
+    ],
+    [
+     137.563,
+     -60.841,
+     -44.51
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RollHousing (2)",
+   "obstacle": "Stop",
+   "min_clear_mm": 1.0,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     173.8,
+     -7.0,
+     -25.0
+    ],
+    [
+     173.8,
+     -6.0,
+     -25.0
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Carrier (2)",
+   "obstacle": "Brow",
+   "min_clear_mm": 1.1188,
+   "at": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     298.144,
+     -26.684,
+     -6.504
+    ],
+    [
+     299.247,
+     -26.573,
+     -6.658
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RollRetainer (2)",
+   "obstacle": "Stop",
+   "min_clear_mm": 1.4651,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     195.1,
+     -22.345,
+     2.037
+    ],
+    [
+     195.088,
+     -20.882,
+     2.101
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS06 (4)",
+   "obstacle": "Wall",
+   "min_clear_mm": 1.4856,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     168.875,
+     -27.354,
+     16.851
+    ],
+    [
+     168.875,
+     -25.983,
+     17.423
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RollHousing (2)",
+   "obstacle": "Lid",
+   "min_clear_mm": 2.8689,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     168.146,
+     -67.808,
+     43.458
+    ],
+    [
+     165.8,
+     -67.801,
+     45.109
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Carrier (2)",
+   "obstacle": "Stop",
+   "min_clear_mm": 3.2788,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     205.983,
+     -24.71,
+     -8.06
+    ],
+    [
+     205.25,
+     -21.517,
+     -8.196
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RollHousing (2)",
+   "obstacle": "Skin (1)",
+   "min_clear_mm": 3.458,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     174.325,
+     -62.258,
+     -43.908
+    ],
+    [
+     173.8,
+     -61.836,
+     -47.3
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RollHousing (2)",
+   "obstacle": "Skin (1) (2)",
+   "min_clear_mm": 3.458,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     174.325,
+     -62.258,
+     -43.908
+    ],
+    [
+     173.8,
+     -61.836,
+     -47.3
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RollHousing (2)",
+   "obstacle": "Floor",
+   "min_clear_mm": 3.4939,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     170.303,
+     -64.325,
+     -43.846
+    ],
+    [
+     170.3,
+     -64.0,
+     -47.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS06 (4)",
+   "obstacle": "Lid",
+   "min_clear_mm": 3.6953,
+   "at": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     171.75,
+     -51.174,
+     40.656
+    ],
+    [
+     171.754,
+     -49.674,
+     44.033
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS06 (4)",
+   "obstacle": "Skin (1)",
+   "min_clear_mm": 3.75,
+   "at": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     171.4,
+     -61.0,
+     -43.55
+    ],
+    [
+     171.4,
+     -61.0,
+     -47.3
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS06 (4)",
+   "obstacle": "Skin (1) (2)",
+   "min_clear_mm": 3.75,
+   "at": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     171.4,
+     -61.0,
+     -43.55
+    ],
+    [
+     171.4,
+     -61.0,
+     -47.3
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS06 (4)",
+   "obstacle": "Floor",
+   "min_clear_mm": 3.775,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     139.607,
+     -64.0,
+     -43.55
+    ],
+    [
+     139.607,
+     -64.0,
+     -47.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RollHousing (2)",
+   "obstacle": "Nose",
+   "min_clear_mm": 4.125,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     170.25,
+     -68.0,
+     -44.0
+    ],
+    [
+     170.25,
+     -68.0,
+     -48.125
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS06 (4)",
+   "obstacle": "Nose",
+   "min_clear_mm": 4.575,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     140.722,
+     -70.0,
+     -43.55
+    ],
+    [
+     140.722,
+     -70.0,
+     -48.125
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "RS06 (4)",
+   "obstacle": "Belly",
+   "min_clear_mm": 4.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     121.25,
+     -70.0,
+     -34.921
+    ],
+    [
+     116.45,
+     -70.0,
+     -34.921
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  }
+ ],
+ "secs": 0.79
+}

@@ -1,0 +1,1621 @@
+{
+ "meta": {
+  "bodies": [
+   "Carrier"
+  ],
+  "mirror_y": false,
+  "material": "6061-T6 (PETG-CF print for the first prototypes)",
+  "process": "CNC, 3+2 axis, 6 setups; or FDM on the back rim with supports",
+  "setups": "-X: journal OD and 0.5 chamfer, \u00d856 shoulder face (lathe-style finish), six 3-sided journal pockets R3 and \u00d812 centre bore (14 deep), 6 x \u00d84.5 drills. +X: key window (half disc R17) in the +x wall; two \u00d85 key bores in the +x flange; \u00d88.5 counterbores of the four lower screws through the window (long reach). +Y: flange face and the flat turn at the flange plane (face mill / end mill along -Y; it is also the thigh seam face), \u00d858 flange hole, 9 x M3 drill + \u00d86.5 counterbore, top of the lug, \u00d88.5 counterbores of the two upper screws (open from +y). -Y: cup bore, the rim round (corner-rounding or ball end mill), inside of the flange. Radial (3+2) at 135 and 225 deg about Y: the two U lead windows R4. +Z and -Z: crowned outer wall (ball end mill in 3D contouring, or turned about Y first on a lathe before the neck is milled), neck and the R10 saddle blend (ball end mill R<=5 in 3D contouring), lug flanks and landing faces (the landing face is a plane whose normal lies in the YZ plane: finished by the side of an end mill along X in the -X and +X setups)."
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_neck_r",
+    "expression": "28 mm",
+    "comment": "\u00d856 shoulder and neck about the roll axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_neck_x1",
+    "expression": "-18 mm",
+    "comment": "neck end inside the cup (removed by the bore)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_jf_r",
+    "expression": "10 mm",
+    "comment": "saddle blend along the whole neck / cup-barrel intersection"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_th_r",
+    "expression": "-journal_seat_x - 1.5 mm",
+    "comment": "turn about the hip axis: everything above the flange plane inside this radius is removed (thigh head is R44 from y 6.8)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_rim_w",
+    "expression": "2.5 mm",
+    "comment": "wall at the start of the rim round (>= 2.4)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_rim_rr",
+    "expression": "2 mm",
+    "comment": "rim round run along y"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_e_r",
+    "expression": "cup_r_in + ca_rim_w",
+    "comment": "barrel radius where the rim round starts"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_e_y",
+    "expression": "cup_back_y + ca_rim_rr"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_a_y",
+    "expression": "cup_back_y + 0.45*(cup_flange_t - cup_back_y)",
+    "comment": "crown apex (on r = cup_r_out), 45 % of the seam-to-rim run"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_slope",
+    "expression": "(cup_r_out - ca_e_r)/(ca_a_y - ca_e_y)",
+    "comment": "dr/dy of the barrel where the rim round starts"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_b_r",
+    "expression": "ca_e_r - ca_slope*ca_rim_rr",
+    "comment": "rim round apex (on the rim plane)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_rr_len",
+    "expression": "sqrt(ca_rim_rr^2 + (ca_slope*ca_rim_rr)^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_win_hw",
+    "expression": "13 mm",
+    "comment": "lead window half width"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_win_d",
+    "expression": "14 mm",
+    "comment": "lead window depth from the back rim"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_win_rc",
+    "expression": "4 mm",
+    "comment": "lead window corner radius"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_fw_hw",
+    "expression": "21 mm",
+    "comment": "front window half width (z)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_fw_y0",
+    "expression": "10 mm",
+    "comment": "front window starts this far above the back rim"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_fw_y1",
+    "expression": "4 mm",
+    "comment": "front window top, below the flange underside"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_fw_rc",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_key_d",
+    "expression": "5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_stop",
+    "expression": "62 deg",
+    "comment": "roll angle at which a lug lands (outward +, inward - on the mirrored lug)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_beta",
+    "expression": "10 deg",
+    "comment": "frame stop faces: planes through the roll axis at 180 -+ beta"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_th1",
+    "expression": "180 deg - ca_beta - ca_stop",
+    "comment": "landing face polar angle at roll 0 (108), measured from +y toward +z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_th0",
+    "expression": "ca_th1 - 25 deg",
+    "comment": "finger free end (83)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_ra0",
+    "expression": "89 deg",
+    "comment": "root start: keeps y <= 1 inside r 44.5 (thigh side)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_ra1",
+    "expression": "ca_th1 + 9 deg",
+    "comment": "root end beyond the face, below r 44.5 (117)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_lr1",
+    "expression": "44.5 mm",
+    "comment": "finger underside: 1 mm over the housing / retainer crown"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_lr2",
+    "expression": "47.5 mm",
+    "comment": "finger top (frame relief R49)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_lrt",
+    "expression": "43 mm",
+    "comment": "root top beyond the face (its round stays under r 44.5)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_lx0",
+    "expression": "165.5 mm - hip_px",
+    "comment": "finger start (frame stop bar from body X 165.5)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_lxr",
+    "expression": "hx0 + 2*brg_w + brg_gap + retainer_t + 6 mm",
+    "comment": "root start: 1 mm past the M3 x 35 head tops"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_lx1",
+    "expression": "183.7 mm - hip_px",
+    "comment": "lug end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_pk_e",
+    "expression": "5.25 mm",
+    "comment": "rib half width (\u00d84.5 hole + 3 mm wall)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_pk_ro",
+    "expression": "brg_id/2 - 4 mm",
+    "comment": "4 mm bearing-seat wall"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_pk_d",
+    "expression": "14 mm",
+    "comment": "pocket depth from the journal end"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_pk_rc",
+    "expression": "3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_pk_ya",
+    "expression": "sqrt(ca_pk_ro^2 - ca_pk_e^2)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "CupSk"
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_b_r - ca_rr_len",
+     "cup_back_y"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_e_r",
+     "ca_e_y"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_b_r",
+     "cup_back_y"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "cup_r_out",
+     "cup_flange_t"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "cup_r_out",
+     "ca_a_y"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      "cup_back_y"
+     ],
+     "p1"
+    ]
+   }
+  },
+  {
+   "command": "sketch.conic",
+   "params": {
+    "start": "p1",
+    "end": "p2",
+    "apex": "p3",
+    "rho": 0.41421356
+   }
+  },
+  {
+   "command": "sketch.conic",
+   "params": {
+    "start": "p2",
+    "end": "p4",
+    "apex": "p5",
+    "rho": 0.5
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p4",
+     [
+      "cup_r_out",
+      "cup_flange_t + 30 mm"
+     ],
+     [
+      0,
+      "cup_flange_t + 30 mm"
+     ],
+     [
+      0,
+      "cup_back_y"
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "CupSk",
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "Carrier",
+    "name": "CupBlank"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "NeckSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "hx0 + 0.2 mm",
+      0
+     ],
+     [
+      "hx0 + 0.2 mm",
+      "brg_id/2 - 0.5 mm"
+     ],
+     [
+      "hx0 + 0.7 mm",
+      "brg_id/2"
+     ],
+     [
+      "hx0 + 2*brg_w + brg_gap",
+      "brg_id/2"
+     ],
+     [
+      "hx0 + 2*brg_w + brg_gap",
+      "ca_neck_r"
+     ],
+     [
+      "ca_neck_x1",
+      "ca_neck_r"
+     ],
+     [
+      "ca_neck_x1",
+      0
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "NeckSk",
+    "axis": "X",
+    "operation": "join",
+    "name": "JournalNeck"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "TurnSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      "cup_flange_t"
+     ],
+     [
+      "ca_th_r",
+      "cup_flange_t"
+     ],
+     [
+      "ca_th_r",
+      "cup_flange_t + 40 mm"
+     ],
+     [
+      0,
+      "cup_flange_t + 40 mm"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "TurnSk",
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ShoulderTurn"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -43.281,
+      -28.0,
+      0.0
+     ]
+    ],
+    "radius": "ca_jf_r",
+    "name": "NeckBlend"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "cup_r_in",
+    "height": "-cup_back_y + 1 mm",
+    "base": [
+     0,
+     "cup_back_y - 1 mm",
+     0
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CupBore"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "cup_hole_r",
+    "height": "cup_flange_t + 2 mm",
+    "base": [
+     0,
+     "-1 mm",
+     0
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "FlangeHole"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "sqrt(cup_r_in^2 - ca_fw_hw^2) - 0.5 mm",
+    "name": "KeyWindowSk"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "cup_back_y + ca_fw_y0",
+     "-ca_fw_hw"
+    ],
+    "p1": [
+     "-ca_fw_y1",
+     "ca_fw_hw"
+    ],
+    "radius": "ca_fw_rc"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "KeyWindowSk",
+    "distance": "20 mm",
+    "operation": "cut",
+    "name": "KeyWindow"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      -42.426407,
+      0,
+      42.426407
+     ],
+     "x_dir": [
+      -0.707106781,
+      0,
+      -0.707106781
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "LeadWindowTopSk"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-ca_win_hw",
+     "cup_back_y - 8 mm"
+    ],
+    "p1": [
+     "ca_win_hw",
+     "cup_back_y + ca_win_d"
+    ],
+    "radius": "ca_win_rc"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeadWindowTopSk",
+    "distance": "30 mm",
+    "operation": "cut",
+    "name": "LeadWindowTop"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      -42.426407,
+      0,
+      -42.426407
+     ],
+     "x_dir": [
+      0.707106781,
+      0,
+      -0.707106781
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "LeadWindowBottomSk"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-ca_win_hw",
+     "cup_back_y - 8 mm"
+    ],
+    "p1": [
+     "ca_win_hw",
+     "cup_back_y + ca_win_d"
+    ],
+    "radius": "ca_win_rc"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "LeadWindowBottomSk",
+    "distance": "30 mm",
+    "operation": "cut",
+    "name": "LeadWindowBottom"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "ca_lxr",
+    "name": "StopRootTopSk"
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_neck_r*cos(ca_ra0)",
+     "ca_neck_r*sin(ca_ra0)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr1*cos(ca_ra0)",
+     "ca_lr1*sin(ca_ra0)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr1*cos(ca_th0)",
+     "ca_lr1*sin(ca_th0)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr2*cos(ca_th0)",
+     "ca_lr2*sin(ca_th0)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr2*cos(ca_th1)",
+     "ca_lr2*sin(ca_th1)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lrt*cos(ca_th1)",
+     "ca_lrt*sin(ca_th1)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lrt*cos(ca_ra1)",
+     "ca_lrt*sin(ca_ra1)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_neck_r*cos(ca_ra1)",
+     "ca_neck_r*sin(ca_ra1)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p1",
+     "p2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p2",
+    "end": "p3",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p3",
+     "p4"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p4",
+    "end": "p5",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p5",
+     "p6"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p6",
+    "end": "p7",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p7",
+     "p8"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p8",
+    "end": "p1",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p2"
+    ],
+    "radius": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p6"
+    ],
+    "radius": "1.5 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p3"
+    ],
+    "radius": "1 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p4"
+    ],
+    "radius": "1.5 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p5"
+    ],
+    "radius": "0.5 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p7"
+    ],
+    "radius": "2 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopRootTopSk",
+    "distance": "ca_lx1 - ca_lxr",
+    "operation": "join",
+    "name": "StopRootTop"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "ca_lx0",
+    "name": "StopFingerTopSk"
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr1*cos(ca_th0)",
+     "ca_lr1*sin(ca_th0)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr2*cos(ca_th0)",
+     "ca_lr2*sin(ca_th0)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr2*cos(ca_th1)",
+     "ca_lr2*sin(ca_th1)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr1*cos(ca_th1)",
+     "ca_lr1*sin(ca_th1)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p1",
+     "p2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p2",
+    "end": "p3",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p3",
+     "p4"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p4",
+    "end": "p1",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p1"
+    ],
+    "radius": "1 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p2"
+    ],
+    "radius": "1.5 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p3",
+     "p4"
+    ],
+    "radius": "0.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopFingerTopSk",
+    "distance": "ca_lxr - ca_lx0 + 0.5 mm",
+    "operation": "join",
+    "name": "StopFingerTop"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "ca_lxr",
+    "name": "StopRootBottomSk"
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_neck_r*cos(ca_ra0)",
+     "-(ca_neck_r*sin(ca_ra0))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr1*cos(ca_ra0)",
+     "-(ca_lr1*sin(ca_ra0))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr1*cos(ca_th0)",
+     "-(ca_lr1*sin(ca_th0))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr2*cos(ca_th0)",
+     "-(ca_lr2*sin(ca_th0))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr2*cos(ca_th1)",
+     "-(ca_lr2*sin(ca_th1))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lrt*cos(ca_th1)",
+     "-(ca_lrt*sin(ca_th1))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lrt*cos(ca_ra1)",
+     "-(ca_lrt*sin(ca_ra1))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_neck_r*cos(ca_ra1)",
+     "-(ca_neck_r*sin(ca_ra1))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p1",
+     "p2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p2",
+    "end": "p3",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p3",
+     "p4"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p4",
+    "end": "p5",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p5",
+     "p6"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p6",
+    "end": "p7",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p7",
+     "p8"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p8",
+    "end": "p1",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p2"
+    ],
+    "radius": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p6"
+    ],
+    "radius": "1.5 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p3"
+    ],
+    "radius": "1 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p4"
+    ],
+    "radius": "1.5 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p5"
+    ],
+    "radius": "0.5 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p7"
+    ],
+    "radius": "2 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopRootBottomSk",
+    "distance": "ca_lx1 - ca_lxr",
+    "operation": "join",
+    "name": "StopRootBottom"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "ca_lx0",
+    "name": "StopFingerBottomSk"
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr1*cos(ca_th0)",
+     "-(ca_lr1*sin(ca_th0))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr2*cos(ca_th0)",
+     "-(ca_lr2*sin(ca_th0))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr2*cos(ca_th1)",
+     "-(ca_lr2*sin(ca_th1))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_lr1*cos(ca_th1)",
+     "-(ca_lr1*sin(ca_th1))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p1",
+     "p2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p2",
+    "end": "p3",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p3",
+     "p4"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p4",
+    "end": "p1",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p1"
+    ],
+    "radius": "1 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p2"
+    ],
+    "radius": "1.5 mm"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p3",
+     "p4"
+    ],
+    "radius": "0.5 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "StopFingerBottomSk",
+    "distance": "ca_lxr - ca_lx0 + 0.5 mm",
+    "operation": "join",
+    "name": "StopFingerBottom"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "ca_key_d",
+    "height": "30 mm",
+    "base": [
+     "20 mm",
+     "output_bc_r*cos(60 deg)",
+     "output_bc_r*sin(60 deg)"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "KeyBoreTop"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "ca_key_d",
+    "height": "30 mm",
+    "base": [
+     "20 mm",
+     "output_bc_r*cos(60 deg)",
+     "-output_bc_r*sin(60 deg)"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "KeyBoreBottom"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "journal_seat_x - hx0 + 1 mm",
+    "base": [
+     "hx0 - 1 mm",
+     "output_bc_r",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "OutputHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8.5 mm",
+    "height": "-journal_seat_x",
+    "base": [
+     "journal_seat_x",
+     "output_bc_r",
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "OutputCbore"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "OutputHole",
+     "OutputCbore"
+    ],
+    "axis": "X",
+    "count": 6,
+    "name": "OutputHoles"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "cup_flange_t + 2 mm",
+    "base": [
+     "stator_bc_r*cos(20 deg)",
+     "-1 mm",
+     "stator_bc_r*sin(20 deg)"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "6.5 mm",
+    "height": "3.4 mm + 1 mm",
+    "base": [
+     "stator_bc_r*cos(20 deg)",
+     "cup_flange_t - 3.4 mm",
+     "stator_bc_r*sin(20 deg)"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "StatorCbore"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "StatorHole",
+     "StatorCbore"
+    ],
+    "axis": "Y",
+    "count": 9,
+    "name": "StatorHoles"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "hx0 + 0.2 mm",
+    "name": "JournalPocketSk"
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "sqrt(3)*ca_pk_e",
+     "ca_pk_e"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ca_pk_ya",
+     "ca_pk_e"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "0.5*ca_pk_ya + sqrt(3)/2*ca_pk_e",
+     "sqrt(3)/2*ca_pk_ya - 0.5*ca_pk_e"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p1",
+     "p2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "origin",
+    "start": "p2",
+    "end": "p3"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p3",
+     "p1"
+    ]
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "p1",
+     "p2",
+     "p3"
+    ],
+    "radius": "ca_pk_rc"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "JournalPocketSk",
+    "distance": "ca_pk_d",
+    "operation": "cut",
+    "name": "JournalPocket"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "JournalPocket"
+    ],
+    "axis": "X",
+    "count": 6,
+    "name": "JournalPockets"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "12 mm",
+    "height": "ca_pk_d + 1 mm",
+    "base": [
+     "hx0 - 0.8 mm",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "JournalCentreBore"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "Carrier"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Carrier"
+    ],
+    "color": "#1e211f"
+   }
+  }
+ ]
+}

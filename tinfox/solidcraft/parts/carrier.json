@@ -4,11 +4,30 @@
    "Carrier"
   ],
   "mirror_y": false,
-  "material": "6061-T6 (PETG-CF print for the first prototypes)",
-  "process": "CNC, 3+2 axis, 6 setups; or FDM on the back rim with supports",
-  "setups": "-X: journal OD and 0.5 chamfer, \u00d856 shoulder face (lathe-style finish), six 3-sided journal pockets R3 and \u00d812 centre bore (14 deep), 6 x \u00d84.5 drills. +X: key window (half disc R17) in the +x wall; two \u00d85 key bores in the +x flange; \u00d88.5 counterbores of the four lower screws through the window (long reach). +Y: flange face and the flat turn at the flange plane (face mill / end mill along -Y; it is also the thigh seam face), \u00d858 flange hole, 9 x M3 drill + \u00d86.5 counterbore, top of the lug, \u00d88.5 counterbores of the two upper screws (open from +y). -Y: cup bore, the rim round (corner-rounding or ball end mill), inside of the flange. Radial (3+2) at 135 and 225 deg about Y: the two U lead windows R4. +Z and -Z: crowned outer wall (ball end mill in 3D contouring, or turned about Y first on a lathe before the neck is milled), neck and the R10 saddle blend (ball end mill R<=5 in 3D contouring), lug flanks and landing faces (the landing face is a plane whose normal lies in the YZ plane: finished by the side of an end mill along X in the -X and +X setups)."
+  "material": "6061-T6",
+  "process": "CNC, 3+2 axis (crowned cup and saddle blend by ball end mill)",
+  "setups": "-X: journal OD and 0.5 chamfer, O56 shoulder face, six 3-sided journal pockets R3 and O12 centre bore (14 deep), 6 x O4.5 drills, O8.5 counterbores through the -x cup wall. +X: key window (R6 corners) in the +x wall; two O5 key bores. +Y: flange face and the flat turn at the flange plane, O58 flange hole, hip_m_n x M3 drill + O6.5 x 3.4 counterbore, the two O8.5 troughs at +-carrier_tr_a. -Y: cup bore, rim round, inside of the flange. +Z and -Z: the two U lead windows R4 at the RS06 sockets (straight end mill along Z), crowned outer wall and the saddle blend (ball end mill, 3D contour), stop-finger flanks and landing faces (side of an end mill along X in the -X and +X setups).",
+  "notes": [
+   "RS06 hip (2026-12-09): construction of chassis_d_carrier without the frame-D window belt and RS02 port cuts; lead windows at the RS06 sockets (+-z); saddle blend R = min(10, exposed neck - 1) with an exact pick. Written by scratch/legs_cnc/carrier_rs06.py; the RS02-era recipe is parts/superseded/carrier.pre-rs06default.json."
+  ]
  },
  "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_y0",
+    "expression": "hip_seat_y",
+    "comment": "flange underside = hip stator face (hip output plane - hip_m_proud)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_fl_y1",
+    "expression": "hip_seat_y + cup_flange_t",
+    "comment": "flange top"
+   }
+  },
   {
    "command": "parameters.add",
    "params": {
@@ -29,16 +48,16 @@
    "command": "parameters.add",
    "params": {
     "name": "ca_jf_r",
-    "expression": "10 mm",
-    "comment": "saddle blend along the whole neck / cup-barrel intersection"
+    "expression": "min(10 mm, -(hx0 + 2*brg_w + brg_gap) - cup_r_out - 1 mm)",
+    "comment": "saddle blend along the neck / cup-barrel intersection: R10, or the exposed neck length (shoulder face to cup) less 1 mm if shorter"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "ca_th_r",
-    "expression": "-journal_seat_x - 1.5 mm",
-    "comment": "turn about the hip axis: everything above the flange plane inside this radius is removed (thigh head is R44 from y 6.8)"
+    "expression": "-(hx0 + 2*brg_w + brg_gap + 1.95 mm) - 1.5 mm",
+    "comment": "turn about the hip axis: everything above the flange plane inside this radius is removed (thigh head is R44 from y 6.8) (R52: kept at its value when the journal seat moved to mface + 26)"
    }
   },
   {
@@ -76,7 +95,7 @@
    "command": "parameters.add",
    "params": {
     "name": "ca_a_y",
-    "expression": "cup_back_y + 0.45*(cup_flange_t - cup_back_y)",
+    "expression": "cup_back_y + 0.45*(ca_fl_y1 - cup_back_y)",
     "comment": "crown apex (on r = cup_r_out), 45 % of the seam-to-rim run"
    }
   },
@@ -108,7 +127,7 @@
    "params": {
     "name": "ca_win_hw",
     "expression": "13 mm",
-    "comment": "lead window half width"
+    "comment": "lead window half width (RS06 plug with two 1.5 puller jaws and 0.6 clearance: 9.9)"
    }
   },
   {
@@ -116,7 +135,7 @@
    "params": {
     "name": "ca_win_d",
     "expression": "14 mm",
-    "comment": "lead window depth from the back rim"
+    "comment": "lead window depth from the back rim; RS06 socket centre is 6.4 above the rim and the plug with puller jaws needs 4.0 above it (10.4 < 14)"
    }
   },
   {
@@ -217,24 +236,24 @@
    "command": "parameters.add",
    "params": {
     "name": "ca_lr1",
-    "expression": "44.5 mm",
-    "comment": "finger underside: 1 mm over the housing / retainer crown"
+    "expression": "barrel_r + 1.5 mm",
+    "comment": "finger underside: 1 mm over the housing / retainer crown (barrel_r + 0.5)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "ca_lr2",
-    "expression": "47.5 mm",
-    "comment": "finger top (frame relief R49)"
+    "expression": "ca_lr1 + 3 mm",
+    "comment": "finger top (frame relief barrel_r + 6)"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "ca_lrt",
-    "expression": "43 mm",
-    "comment": "root top beyond the face (its round stays under r 44.5)"
+    "expression": "barrel_r",
+    "comment": "root top beyond the face (its round stays under ca_lr1)"
    }
   },
   {
@@ -300,6 +319,60 @@
    }
   },
   {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_cw_x",
+    "expression": "0.5 mm - sqrt(cup_r_in^2 - (output_bc_r + 4.25 mm)^2)",
+    "comment": "journal screw counterbores end 0.5 mm inside the cup bore (through the -x cup wall)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_ca",
+    "expression": "cos(carrier_os_a)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_sa",
+    "expression": "sin(carrier_os_a)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_qa",
+    "expression": "ca_e_y - 2*ca_a_y + ca_fl_y1",
+    "comment": "barrel parabola y(t) = ca_e_y + ca_qb t + ca_qa t^2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_qb",
+    "expression": "2*(ca_a_y - ca_e_y)",
+    "comment": ""
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_pt",
+    "expression": "(-ca_qb + sqrt(ca_qb^2 - 4*ca_qa*(ca_e_y + ca_neck_r)))/(2*ca_qa)",
+    "comment": "parameter t where the barrel is at y = -ca_neck_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ca_pr",
+    "expression": "cup_r_out - (1 - ca_pt)^2*(cup_r_out - ca_e_r)",
+    "comment": "barrel radius at y = -ca_neck_r: the saddle-blend pick (neck/barrel edge at z = 0)"
+   }
+  },
+  {
    "command": "sketch.create",
    "params": {
     "plane": "XY",
@@ -338,7 +411,7 @@
    "params": {
     "point": [
      "cup_r_out",
-     "cup_flange_t"
+     "ca_fl_y1"
     ]
    }
   },
@@ -388,11 +461,11 @@
      "p4",
      [
       "cup_r_out",
-      "cup_flange_t + 30 mm"
+      "ca_fl_y1 + 30 mm"
      ],
      [
       0,
-      "cup_flange_t + 30 mm"
+      "ca_fl_y1 + 30 mm"
      ],
      [
       0,
@@ -484,19 +557,19 @@
     "points": [
      [
       0,
-      "cup_flange_t"
+      "ca_fl_y1"
      ],
      [
       "ca_th_r",
-      "cup_flange_t"
+      "ca_fl_y1"
      ],
      [
       "ca_th_r",
-      "cup_flange_t + 40 mm"
+      "ca_fl_y1 + 40 mm"
      ],
      [
       0,
-      "cup_flange_t + 40 mm"
+      "ca_fl_y1 + 40 mm"
      ]
     ],
     "closed": true
@@ -520,8 +593,8 @@
    "params": {
     "edges": [
      [
-      -43.281,
-      -28.0,
+      "-ca_pr",
+      "-ca_neck_r",
       0.0
      ]
     ],
@@ -533,7 +606,7 @@
    "command": "solid.cylinder",
    "params": {
     "radius": "cup_r_in",
-    "height": "-cup_back_y + 1 mm",
+    "height": "ca_y0 - cup_back_y + 1 mm",
     "base": [
      0,
      "cup_back_y - 1 mm",
@@ -551,7 +624,7 @@
     "height": "cup_flange_t + 2 mm",
     "base": [
      0,
-     "-1 mm",
+     "ca_y0 - 1 mm",
      0
     ],
     "axis": "Y",
@@ -575,7 +648,7 @@
      "-ca_fw_hw"
     ],
     "p1": [
-     "-ca_fw_y1",
+     "min(hip_out_y - 3 mm, ca_y0)",
      "ca_fw_hw"
     ],
     "radius": "ca_fw_rc"
@@ -599,14 +672,14 @@
    "params": {
     "plane": {
      "origin": [
-      -42.426407,
       0,
-      42.426407
+      0,
+      60
      ],
      "x_dir": [
-      -0.707106781,
+      -1,
       0,
-      -0.707106781
+      0
      ],
      "y_dir": [
       0,
@@ -649,14 +722,14 @@
    "params": {
     "plane": {
      "origin": [
-      -42.426407,
       0,
-      -42.426407
+      0,
+      -60
      ],
      "x_dir": [
-      0.707106781,
+      1,
       0,
-      -0.707106781
+      0
      ],
      "y_dir": [
       0,
@@ -1381,8 +1454,8 @@
     "height": "30 mm",
     "base": [
      "20 mm",
-     "output_bc_r*cos(60 deg)",
-     "output_bc_r*sin(60 deg)"
+     "output_bc_r*cos(carrier_os_a)",
+     "output_bc_r*sin(carrier_os_a)"
     ],
     "axis": "X",
     "operation": "cut",
@@ -1396,8 +1469,8 @@
     "height": "30 mm",
     "base": [
      "20 mm",
-     "output_bc_r*cos(60 deg)",
-     "-output_bc_r*sin(60 deg)"
+     "output_bc_r*cos(carrier_os_a)",
+     "-output_bc_r*sin(carrier_os_a)"
     ],
     "axis": "X",
     "operation": "cut",
@@ -1411,8 +1484,8 @@
     "height": "journal_seat_x - hx0 + 1 mm",
     "base": [
      "hx0 - 1 mm",
-     "output_bc_r",
-     0
+     "output_bc_r*cos(carrier_os_a)",
+     "output_bc_r*sin(carrier_os_a)"
     ],
     "axis": "X",
     "operation": "cut",
@@ -1423,11 +1496,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": "8.5 mm",
-    "height": "-journal_seat_x",
+    "height": "ca_cw_x - journal_seat_x",
     "base": [
      "journal_seat_x",
-     "output_bc_r",
-     0
+     "output_bc_r*cos(carrier_os_a)",
+     "output_bc_r*sin(carrier_os_a)"
     ],
     "axis": "X",
     "operation": "cut",
@@ -1449,12 +1522,42 @@
   {
    "command": "solid.cylinder",
    "params": {
+    "diameter": "8.5 mm",
+    "height": "-journal_seat_x",
+    "base": [
+     "journal_seat_x",
+     "output_bc_r*cos(carrier_os_a)",
+     "output_bc_r*sin(carrier_tr_a)"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "OutputTroughA"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8.5 mm",
+    "height": "-journal_seat_x",
+    "base": [
+     "journal_seat_x",
+     "output_bc_r*cos(carrier_os_a)",
+     "-output_bc_r*sin(carrier_tr_a)"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "OutputTroughB"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
     "diameter": "m3_clear",
     "height": "cup_flange_t + 2 mm",
     "base": [
-     "stator_bc_r*cos(20 deg)",
-     "-1 mm",
-     "stator_bc_r*sin(20 deg)"
+     "hip_m_bc_r*cos(180 deg/hip_m_n)",
+     "ca_y0 - 1 mm",
+     "hip_m_bc_r*sin(180 deg/hip_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
@@ -1467,9 +1570,9 @@
     "diameter": "6.5 mm",
     "height": "3.4 mm + 1 mm",
     "base": [
-     "stator_bc_r*cos(20 deg)",
-     "cup_flange_t - 3.4 mm",
-     "stator_bc_r*sin(20 deg)"
+     "hip_m_bc_r*cos(180 deg/hip_m_n)",
+     "ca_fl_y1 - 3.4 mm",
+     "hip_m_bc_r*sin(180 deg/hip_m_n)"
     ],
     "axis": "Y",
     "operation": "cut",
@@ -1484,7 +1587,7 @@
      "StatorCbore"
     ],
     "axis": "Y",
-    "count": 9,
+    "count": "hip_m_n",
     "name": "StatorHoles"
    }
   },
@@ -1500,8 +1603,8 @@
    "command": "sketch.point",
    "params": {
     "point": [
-     "sqrt(3)*ca_pk_e",
-     "ca_pk_e"
+     "(sqrt(3)*ca_pk_e)*ca_ca - (ca_pk_e)*ca_sa",
+     "(sqrt(3)*ca_pk_e)*ca_sa + (ca_pk_e)*ca_ca"
     ]
    }
   },
@@ -1509,8 +1612,8 @@
    "command": "sketch.point",
    "params": {
     "point": [
-     "ca_pk_ya",
-     "ca_pk_e"
+     "(ca_pk_ya)*ca_ca - (ca_pk_e)*ca_sa",
+     "(ca_pk_ya)*ca_sa + (ca_pk_e)*ca_ca"
     ]
    }
   },
@@ -1518,8 +1621,8 @@
    "command": "sketch.point",
    "params": {
     "point": [
-     "0.5*ca_pk_ya + sqrt(3)/2*ca_pk_e",
-     "sqrt(3)/2*ca_pk_ya - 0.5*ca_pk_e"
+     "(0.5*ca_pk_ya + sqrt(3)/2*ca_pk_e)*ca_ca - (sqrt(3)/2*ca_pk_ya - 0.5*ca_pk_e)*ca_sa",
+     "(0.5*ca_pk_ya + sqrt(3)/2*ca_pk_e)*ca_sa + (sqrt(3)/2*ca_pk_ya - 0.5*ca_pk_e)*ca_ca"
     ]
    }
   },

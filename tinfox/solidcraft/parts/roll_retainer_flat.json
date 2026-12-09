@@ -1,0 +1,185 @@
+{
+ "meta": {
+  "bodies": [
+   "RollRetainer"
+  ],
+  "mirror_y": false,
+  "material": "6061",
+  "process": "CNC 3 axis, 2 setups (or plate + one setup): flat ring, no 3D surfaces; ISO 2768-m",
+  "setups": "Plate 6 mm or more: -X face (bearing side) flat, O60 bore and O90.4 OD profiles; +X face to 5.0, roll_m_n x O3.4 through and O6.5 spot faces down to rr_t. Break edges 0.5.",
+  "notes": [
+   "Cost variant of parts/roll_retainer.json (scratch/legs_cnc/gen_variants.py): flat ring sized for the JLCCNC subsidy class 200 x 200 x 15 with no side features."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rr_t",
+    "expression": "max(1.5 mm, roll_scr_l - 7 mm - (hx0 + 2*brg_w + brg_gap - roll_seat_x))",
+    "comment": "head seat above the bearing-side face: 7 mm thread engagement for the roll_scr_l screws into the roll stator, with at least 1.5 mm of retainer under the head (it bears on the housing end face). RS06, M3 x 35: seat 3.45, engagement 7.0; RS02: seat 1.5, engagement 6.45"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rr_x0",
+    "expression": "hx0 + 2*brg_w + brg_gap",
+    "comment": "bearing-side face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rr_rp",
+    "expression": "barrel_r + 0.5 mm",
+    "comment": "crown peak, shared with the housing"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rr_hl",
+    "expression": "0.3 mm",
+    "comment": "hairline edge break at the housing joint"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rr_bore",
+    "expression": "30 mm",
+    "comment": "bore radius (clears the bearing inner ring; outer ring face is the clamp land)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rr_dome_a",
+    "expression": "6.2 mm",
+    "comment": "dome run along x from the joint to the lip"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rr_x2",
+    "expression": "rr_x0 + rr_hl + rr_dome_a",
+    "comment": "lip: converges on the carrier's neck blend with an even reveal"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rf_t",
+    "expression": "5 mm",
+    "comment": "flat ring thickness: head seat rr_t (3.45) + 1.55 of counterbore wall; heads stand 1.45 proud as before (top at x -49.0)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "RetainerSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rr_x0",
+      "rr_bore"
+     ],
+     [
+      "rr_x0",
+      "barrel_r"
+     ],
+     [
+      "rr_x0 + rf_t",
+      "barrel_r"
+     ],
+     [
+      "rr_x0 + rf_t",
+      "rr_bore"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "RetainerSk",
+    "axis": "X",
+    "operation": "new",
+    "body_name": "RollRetainer",
+    "name": "RetainerRing"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "6.5 mm",
+    "height": "10 mm",
+    "base": [
+     "rr_x0 + rr_t",
+     "roll_m_bc_r*cos(180 deg/roll_m_n - 90 deg)",
+     "roll_m_bc_r*sin(180 deg/roll_m_n - 90 deg)"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "HeadSeat"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "rr_t + 2 mm",
+    "base": [
+     "hx0 + 2*brg_w + brg_gap - 1 mm",
+     "roll_m_bc_r*cos(180 deg/roll_m_n - 90 deg)",
+     "roll_m_bc_r*sin(180 deg/roll_m_n - 90 deg)"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "RetainerHole"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "RetainerHole",
+     "HeadSeat"
+    ],
+    "axis": "X",
+    "count": "roll_m_n",
+    "name": "RetainerHoles"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RollRetainer"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RollRetainer"
+    ],
+    "color": "#1e211f"
+   }
+  }
+ ]
+}
