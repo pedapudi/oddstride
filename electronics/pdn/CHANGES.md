@@ -30,7 +30,12 @@
 - **Not yet met on this basis: the precharge window (D85).** The slowest ramp is 1.58 s against a shortest window of
   1.52 s, and the longest window (3.87 s) is past `Q_PCH`'s 3.66 s shorted-rail row. The window's spread (2.55×) is
   the 10 µF X5R capacitor (−30/+20 %), the 5 V rail inside its log term (1.32×) and the resistors; the TPS2490's
-  ±32 % power limit sets both the slow ramp and the shorted-rail power. Values alone do not close it.
+  ±32 % power limit sets both the slow ramp and the shorted-rail power. Checked on this basis: `R_PCH_SENSE_TOP`
+  39 Ω (Sim 7's option) ramps in 0.85 s, but its higher current leaves `Q_PCH` a hot DC SOA margin of 1.01 (1.15
+  needed) and a normal-ramp margin of 1.11; the TPS2490 fault timer spreads 2.19–13.98 s, too wide to bound the
+  shorted-rail time. A ±5 % C0G window capacitor (about 1 µF, resistors ×10) would cut the window's spread from 2.55×
+  to about 1.64× and close all three rows at 47 Ω with about 18 % margin (estimate; the comparator's 50 nA into the
+  larger resistors is not yet counted, and no stocked part is confirmed).
 
 ## Rev B: sense stages without 0.1 % resistors, precharge timing (2026-12-08, P59)
 
