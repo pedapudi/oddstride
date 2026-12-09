@@ -51,16 +51,16 @@ Every section below names the decision or main-board risk it retires. A candidat
 **What it is.** A pin-for-pin copy of the core's `HOTSWAP` netlist:
 - U_HOTSWAP on the core's own `VSSOP-19_DGX0019A` footprint;
 - three HYG015N10NS1TA, each with its own 120 Ω gate resistor (P56);
-- R_HS_SET 100 Ω, R_HS_ISCP 2.2 kΩ, R_HS_IWRN 47 kΩ, all 1 % (the core's values until 2026-12-09; see "What changes");
+- R_HS_SET 100 Ω, R_HS_ISCP 2.0 kΩ, R_HS_IWRN 47 kΩ, all 1 % (see "What changes");
 - the four 47 µF timer capacitors with the 39 kΩ reset resistor (P36);
 - C_HS_BST and C_HS_BST2;
 - the P58 slew filter: R_HS_VS with C_HS_VIN, and R_HS_KP/C_HS_KP and R_HS_KN/C_HS_KN on the Kelvin lines;
 
 **What changes, and why.**
 - **The shunt.** It is a 0.1 Ω 1 % 1206, a Basic part (C25334), instead of the 0.2 mΩ ASR. Every threshold of the TPS48111 is a sense voltage (SLUSEE5E equations 6 and 11), so the controller sees the core's millivolts at 1/500 of the current. A 0–60 V, 3 A bench supply can then trip it.
-- **The trip resistors.** On 2026-12-09 (P59 stability basis) the core moved R_HS_SET and R_HS_IWRN to 0.1 % thin film and R_HS_ISCP to 2.0 kΩ (overload 111–143 A, short trip 160–228 A). This board keeps 100 Ω and 47 kΩ at 1 % and 2.2 kΩ, so its thresholds are no longer the core's millivolts. The test is unchanged in what it proves: each threshold measures a constant of the TPS48111 (the IWRN gain with P58's filter shift, and I_ISCP with its 464 Ω term), and the core's thresholds follow from the same equations with the core's values. Fitting the core's three parts would make the readings the core's directly; it needs a parts change on this board, which this revision does not make. This board's bands, fresh at room temperature (`PROCEDURES.md` H2, H3):
+- **The trip resistors.** R_HS_ISCP is the core's 2.0 kΩ 1 % (Basic), so the short trip is the core's setting. R_HS_SET and R_HS_IWRN stay 1 % Basic parts where the core uses 0.1 % thin film (P59 stability basis; core overload 111–143 A, short trip 160–228 A): the overload level's spread is set by the controller's ±2 mV, about ±8 % of 25.7 mV, so the 0.1 % parts would add two Extended fees for little. Each threshold measures a constant of the TPS48111 (the IWRN gain with P58's filter shift, and I_ISCP with its 464 Ω term), and the core's thresholds follow from the same equations with the core's values. This board's bands, fresh at room temperature (`PROCEDURES.md` H2, H3):
   - overload: 23.2–28.3 mV, which is 0.232–0.283 A here;
-  - short trip: 36.2–47.3 mV, which is 0.36–0.47 A here;
+  - short trip: 33.5–43.7 mV, which is 0.33–0.44 A here;
   - overload wait: 1.55–6.18 s (P36; 1.7–4.8 s without the hot-leak allowance, P9). The timer bank is the core's.
 - **Enable and input.** INP comes from the XIAO (D3) instead of DONE. EN/UVLO comes from a divider on the input (about 13 V) instead of SYS_PWR_EN. Toggling INP resets the latch (SLUSEE5E section 8.3.3.2).
 - **The load.** An external resistor from the output to a low-side switch (Q_HSL, a sixth HYG015 driven by a UCC27517 with 10 Ω, so the step is about 0.1 µs). The switch gives the short trip a clean current step to time from. The driver runs from the chopper's VCHOP supply, which a diode-OR feeds from either the hot-swap input or the actuator bus.
@@ -261,7 +261,7 @@ Board and assembly fees from `JLC-PRICES.md`. Part prices from JLC's catalogue (
 | Bare boards: 2 layers, 1 oz, lead-free HASL, 100 x 90 mm, 5 pcs | about $11 (interpolated, not quoted) |
 | Assembly setup and stencil (Economic) | $9.79 |
 | Extended-type fees: 17 types x $2.96 (15 if BCP56-16 and 1SMA4744A are free as Preferred) | $50.32 ($44.40) |
-| Parts for 2 boards: 146 fitted parts, 60 lines a board since P60 (10 HYG015 $24.02, 6 INA237 $11.03, 2 TPS48111 $6.80, 4 LM4040A $3.49, the rest $18.41; read before the six 0.1 % parts replaced 1 % ones, not re-read) | $63.75 |
+| Parts for 2 boards: 146 fitted parts, 61 lines a board since P60 and R_HS_ISCP 2.0 kΩ (10 HYG015 $24.02, 6 INA237 $11.03, 2 TPS48111 $6.80, 4 LM4040A $3.49, the rest $18.41; read before the six 0.1 % parts replaced 1 % ones, not re-read) | $63.75 |
 | SMT joints (397 SMD pads a board, counted on the layout; 277 before) | about $1.80 |
 | **Board order total, before shipping and coupons** | **about $137, or $68 per assembled board, plus the 0.1 % parts' price difference** |
 | Hand-fit parts in the same LCSC cart (2 XT30(2+2), 1 polymer capacitor per board) | $2.12 a board |
