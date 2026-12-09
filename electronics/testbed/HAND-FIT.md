@@ -10,4 +10,10 @@ JLC charges a loading fee for every Extended part type in an order (about $3 a t
 
 Total per board: 5 parts, 3 kinds, 24 joints. JLC solders no through-hole part on this board, so its hand-soldering charge does not apply. The XT30 power pins join a 1 oz pour and the ground plane solidly; a 60 W iron with a chisel tip is enough on a two-layer board.
 
-Other through-hole items the owner adds, with no LCSC part: wires or ring lugs on the M3 terminals, a GH1.25 pigtail on `J_CAN`, NTC beads on `J_NTC1` and `J_NTC2`, and the XIAO module on its headers.
+Other through-hole items the owner adds, with no LCSC part:
+- wires or ring lugs on the M3 terminals;
+- a GH1.25 pigtail on `J_CAN`;
+- an NTC bead on `J_NTC1`;
+- the XIAO module on its headers;
+- a twisted pair on `J_MID` (pad 1 MID, pad 2 GND, square pad 1) to the middle-wire bench supply (`PROCEDURES.md` section S);
+- the link test cable (section L): a JST GH 5-pin cable of the robot's link length, or two GH 5-pin pigtails joined to that length, with its five wires soldered pin for pin to `J_LINK_N` and `J_LINK_F` (pad 1 square on both). The board pads follow the link's own pinout, 1 AUX_EN (open on both rows), 2 GND, 3 SDA, 4 SCL, 5 +5V_LINK (open at the near end), so a pigtail's wire n goes to pad n at both ends. Leave both rows empty for every other test: the far-end bus then hangs off the shifters alone and the main I2C bus is unaffected.

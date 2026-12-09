@@ -1,40 +1,40 @@
 {
-  "board_sha256": "97358c804082aed24fb3d5cab1b66f795f3537f364def56c6154178d8a7d6b0a",
+  "board_sha256": "833dd0c992143cd916befe9f4523205dade1574f1470647b64f6afc3e907b82f",
   "current_screening": {
     "field_solves": [
       {
-        "busiest_via_a": 3.015,
+        "busiest_via_a": 3.073,
         "ceiling_c": 55.5,
         "copper_at_mm": [
           74.0,
           0.5
         ],
-        "copper_hot_at_ceiling_c": 106.5,
-        "copper_rise_c": 50.95,
+        "copper_hot_at_ceiling_c": 112.5,
+        "copper_rise_c": 56.95,
         "result": "tools/out/testbed/post/post-portA.json",
         "spec": "post-spec-portA.json",
         "with_parts_at_mm": [
           74.0,
           0.5
         ],
-        "with_parts_rise_c": 50.95
+        "with_parts_rise_c": 56.95
       },
       {
-        "busiest_via_a": 1.998,
+        "busiest_via_a": 1.8,
         "ceiling_c": 55.5,
         "copper_at_mm": [
           74.0,
           0.5
         ],
-        "copper_hot_at_ceiling_c": 83.7,
-        "copper_rise_c": 28.21,
+        "copper_hot_at_ceiling_c": 87.3,
+        "copper_rise_c": 31.76,
         "result": "tools/out/testbed/post/post-portB.json",
         "spec": "post-spec-portB.json",
         "with_parts_at_mm": [
           74.0,
           0.5
         ],
-        "with_parts_rise_c": 28.21
+        "with_parts_rise_c": 31.76
       }
     ],
     "nets": [
@@ -62,6 +62,42 @@
           {
             "kind": "track",
             "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
             "required_mm": 0.16,
             "width_mm": 0.18
           }
@@ -117,12 +153,6 @@
           {
             "kind": "track",
             "layer": "F.Cu",
-            "required_mm": 0.16,
-            "width_mm": 0.18
-          },
-          {
-            "kind": "track",
-            "layer": "B.Cu",
             "required_mm": 0.16,
             "width_mm": 0.18
           },
@@ -223,6 +253,48 @@
           {
             "kind": "track",
             "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
             "required_mm": 0.16,
             "width_mm": 0.18
           },
@@ -397,6 +469,30 @@
           },
           {
             "kind": "track",
+            "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "F.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
+            "layer": "B.Cu",
+            "required_mm": 0.16,
+            "width_mm": 0.18
+          },
+          {
+            "kind": "track",
             "layer": "B.Cu",
             "required_mm": 0.16,
             "width_mm": 0.18
@@ -430,11 +526,11 @@
   },
   "drc_counts": {
     "warning:silk_edge_clearance": 2,
-    "warning:silk_over_copper": 4,
-    "warning:silk_overlap": 3
+    "warning:silk_over_copper": 7,
+    "warning:silk_overlap": 6
   },
   "drc_errors": 0,
-  "drc_warnings": 9,
+  "drc_warnings": 15,
   "errors": [],
   "fabrication": {
     "capabilities_url": "https://jlcpcb.com/capabilities/pcb-capabilities",
@@ -444,16 +540,16 @@
     "thermal_model": "plane and pour nets: post.py field solve, the copper heating alone at the D92 ceiling against our 130 C working limit (below JLC FR-4 Tg 135-140 C); tracks and their vias: IPC-2221 at the rise from the D92 ceiling to the same working limit, via plating 18 um"
   },
   "isolation": [],
-  "nets": 70,
+  "nets": 95,
   "ok": true,
   "pairs": [],
-  "parts": 146,
-  "pins": 343,
+  "parts": 201,
+  "pins": 481,
   "placement": {
     "close": [],
     "errors": [],
     "ok": true,
-    "wire_length_mst_mm": 2625.548
+    "wire_length_mst_mm": 3248.327
   },
   "schematic_parity_issues": 0,
   "unconnected": 0

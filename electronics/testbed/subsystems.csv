@@ -1,5 +1,7 @@
 subsystem,title,edge,neighbors,notes
-MEASURE,"XIAO ESP32 on headers, CAN transceiver, NTC inputs, I2C to the two INA237",SW,HOTSWAP ACTBUS,USB of the XIAO at the south edge
+MEASURE,"XIAO ESP32 on headers, CAN transceiver, NTC input, I2C to the INA237s",SW,HOTSWAP ACTBUS,USB of the XIAO at the south edge
 HOTSWAP,Copy of the core hot-swap (TPS48111 and three HYG015) with a 0.1 ohm shunt,W,MEASURE,under 1 A; terminals on the west edge
 ACTBUS,"Actuator bus: supply diode, bulk, two XT30(2+2) ports with ASR shunts and INA237",E,CHOPPER MEASURE,ports on the east edge; 15 A on one port at a time
-CHOPPER,Copy of the core brake-chopper comparator and switch; dump resistor off board,NE,ACTBUS,dump terminals on the north edge
+CHOPPER,"Copy of the core rev B brake chopper: relative trigger, backup level, comparator and switch; dump resistor off board",NE,ACTBUS,dump terminals on the north edge
+SENSE,Copies of the core rev B precharge-ready and weak-pack stages on the hot-swap input and output and a middle-wire input,W,HOTSWAP MEASURE,middle-wire pads on the west edge
+LINK,"Core-to-supervisor I2C link test: pdn2 level shifter, cable pads at both ends, far-end INA237 with the core pull-ups",SW,MEASURE,cable pads at a board edge
