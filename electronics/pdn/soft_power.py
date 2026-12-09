@@ -23,6 +23,16 @@ FAILED_FET_TRANSIENT_S = .035
 # -40 % at the 4 V end of the ramp (DC bias, our estimate: no maker curve read; the charge-weighted loss is smaller),
 # -5 % ageing; +10 % and +5 % the other way.
 TIMER_TRIP_V = (3.9, 4.1)
+# TPS2490 power limit (SLVS503F, Feb 2020, section 6.5 and eq. 2): the sense threshold is the smaller of the current
+# limit (45-55 mV) and VPROG / (2 VDS), so PLIM = 10 VPROG ILIM. With PROG on VREF (3.9-4.1 V, IPROG up to 5 uA through
+# R_PCH_PROG) the part limits power whenever more than about 40 V lies across Q_PCH. The only published accuracy is
+# VCL "with power limiting trip" 17 / 25 / 33 mV at VPROG 0.9 V and 2.4 V, i.e. -32 % / +32 %; none is given at
+# VPROG 4 V, so the same ratio is applied there (a TI engineer on E2E gives the same +-32 %; thread 1253551).
+# TI's model (sim/circuits/revb/precharge.py) confirms the law at the typical values.
+POWER_LIMIT_TOL = (17 / 25, 33 / 25)
+VREF_V = (3.9, 4.1)
+IPROG_MAX_A = 5e-6
+READY_BELOW_PACK_V = 3.13   # rev B ready sense: latest ready, V below the pack (sim/circuits/revb/REPORT.md)
 TIMER_CAP_RATIO = (.90 * .85 * .60 * .95, 1.10 * 1.05)
 
 
@@ -38,6 +48,46 @@ def regulated_current(shunt_ohm, top_ohm, bottom_ohm):
     high = current(SENSE_LIMIT_V[1], 0, shunt_ohm * (1 - SHUNT_TOL),
                    top_ohm * (1 - DIV_TOP_TOL), bottom_ohm * (1 + DIV_BOTTOM_TOL))
     return low, nominal, high
+
+
+def sense_corner(name, shunt_ohm, top_ohm, bottom_ohm, prog_ohm):
+    """TPS2490 and sense-network values at the slow (least current) or fast (most current) corner."""
+    if name == 'slow':
+        return dict(vcl=SENSE_LIMIT_V[0], ib=SENSE_BIAS_MAX_A, vprog=VREF_V[0] - prog_ohm * IPROG_MAX_A,
+                    pl=POWER_LIMIT_TOL[0], rcs=shunt_ohm * (1 + SHUNT_TOL) + COPPER_UNSHARED_OHM,
+                    top=top_ohm * (1 + DIV_TOP_TOL), bot=bottom_ohm * (1 - DIV_BOTTOM_TOL))
+    if name == 'fast':
+        return dict(vcl=SENSE_LIMIT_V[1], ib=0.0, vprog=VREF_V[1] + prog_ohm * IPROG_MAX_A,
+                    pl=POWER_LIMIT_TOL[1], rcs=shunt_ohm * (1 - SHUNT_TOL),
+                    top=top_ohm * (1 - DIV_TOP_TOL), bot=bottom_ohm * (1 + DIV_BOTTOM_TOL))
+    if name == 'typ':
+        return dict(vcl=.05, ib=SENSE_BIAS_NOMINAL_A, vprog=4.0, pl=1.0, rcs=shunt_ohm, top=top_ohm, bot=bottom_ohm)
+    raise ValueError(name)
+
+
+def limited_current(c, vds):
+    """Drain current the TPS2490 allows at a VDS across Q_PCH: current limit or power limit, through the divided sense."""
+    k = c['top'] / (c['top'] + c['bot'])
+    rpar = c['top'] * c['bot'] / (c['top'] + c['bot'])
+    vs = min(c['vcl'], c['pl'] * c['vprog'] / (2 * max(vds, 1e-3)))
+    return max(0.0, (vs - c['ib'] * rpar) / (c['rcs'] * k))
+
+
+def ramp_limited(rail_v, cap_f, load_a, c, ready_below_v=READY_BELOW_PACK_V, dt=2e-5, tmax=10.0):
+    """Ready time of a precharge under current and power limit (Euler); the standby load rises with the rail to 12 V."""
+    v, t = 0.0, 0.0
+    while v < rail_v - ready_below_v and t < tmax:
+        i = min(limited_current(c, rail_v - v), (rail_v - v) / c['rcs'])
+        v += dt * (i - load_a * min(1.0, v / 12)) / cap_f; t += dt
+    return START_DELAY_S + t
+
+
+def short_current(c, rail_v):
+    """Current into a shorted rail (Q_PCH sees the pack less the shunt drop)."""
+    i = limited_current(c, rail_v)
+    for _ in range(20):
+        i = limited_current(c, rail_v - i * c['rcs'])
+    return i
 
 
 def ramp_duration(rail_v, cap_f, load_a, current_a):

@@ -2,6 +2,51 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Rev B: sense stages without 0.1 % resistors, precharge timing (2026-12-08, P59)
+
+Rev A set three thresholds as ratios of two large voltages, which needed 0.1 % dividers and the ADR02A. Rev B senses
+each small difference directly with transistors, so 1 % Basic parts suffice. Proofs: `sim/circuits/revb/REPORT.md`
+(closed form beside ngspice with TI's LM2903B and onsemi's transistor models, −40 to 85 °C). The board before is in
+`superseded/rev-a/`.
+
+- **Over-voltage cutoff.** `R_OV_TOP` 100k + `R_OV_T2` 15k over `R_OV_BOT` 4.7k, `R_OV_10S` 1.8k, against REF25
+  (LM4040A). 61.0–66.4 V (rev A 60.2–61.9 V with 0.1 % parts); 10S start limit 44.8–48.7 V. The ceiling is the
+  SMDJ60CA's 66.7 V minimum breakdown.
+- **Brake trigger.** Primary trigger on VBUS_MOTOR − VBAT_RAW: matched pair `Q_BK` and level shift and cascode
+  `Q_BKC` (DMMT5401, one new Extended type), sink `Q_BK_SINK`, input filters `R_BK_FR`/`C_BK_FR` and
+  `R_BK_FB`/`C_BK_FB`, blocking diodes `D_BK_RAW`/`D_BK_BUS`, `R_BK_E` 680 Ω, `R_BK_C` 10k 1206, `R_BK_L` 2.4k, `C_BK`,
+  hysteresis `R_BK_HYS` 33k from the driver. On 0.70–0.93 V above the pack at any pack voltage, release at least
+  0.30 V above it. P59 first named 0.45–0.62 V; that left 0.15–0.21 V of hysteresis, which tripled the chopper rate
+  (33 kHz, 31 W in Q_CHOP against 12.5 W). With 0.30 V or more the rate is 9.7 kHz at the fast filter corner, and the
+  nominal rail peak at a full 14S pack is 59.97 V (rev A 59.96 V).
+- **Brake backup level.** `U_CHOP_REF` is now an LM4040A (C111866, already on the board as `U_REF`) fed from VCHOP by
+  `R_CHOP_REF` 10k with `C_CHOP_REF`; `R_CB_T1` 100k + `R_CB_T2` 12k over `R_CB_B` 4.7k: 59.5–64.8 V. `R_CB_TRIM`,
+  `R_CHOP_REF_ESR` and `C_CHOP_REFIN` go. `R_RAW_BLEED` 330k holds VBAT_RAW down with the pack absent.
+- **Precharge-ready.** `Q_PR` (MMBT5401) with `R_PR_E` 120k, `R_PR_B` 100k, `R_PR_C` 220k, `R_PR_L` 100k, `C_PR`:
+  ready 3.13–4.48 V below the pack, never later than rev A's slowest hand-off (3.0 V at 58.8 V).
+- **Weak-pack check, each 5S pack.** Lower pack by `R_MID_T`/`R_MID_B` (100k/22k) with `C_MID` 2.2 µF; upper pack by
+  `Q_TOP` with the follower `Q_TOPN`, `R_TOP_E` 24k + `R_TOP_E2` 1.2k, `R_TOP_L` 4.7k, `C_TOP` 10 µF, `R_TOP_BIAS`
+  150k and clamps `D_TOP`, `D_TOPB`, `D_TOPC`. Both trip at 12.7–14.7 V a pack. The filters (40–47 ms) ride through
+  the load sags the undervoltage cutoff ignores (P57). **The two-wire 10S adapter's stand-in changes from 47k/82k to
+  51k/82k** (G3); adapters built with 47k must be rebuilt.
+- **Removed:** `R_VB_T`, `R_VB_B`, `C_VB`, `R_VP_T1`, `R_VP_T2`, `R_VP_B`, `C_VP`, `R_VW_T1`–`T3`, `R_VW_M`, `R_VW_B`,
+  `C_VW`, `R_CR_T`, `R_CR_T2`, `R_CR_B`, `C_CR`. Extended types: the three 0.1 % resistors (C122538, C95204, C513565)
+  and the ADR02A (C34740) go; the DMMT5401 (C154733) comes in. Net −3 types.
+- **Precharge timing.** At the TPS2490's −32 % power-limit corner (SLVS503F, the only published accuracy) the
+  slowest 58.8 V ramp takes 1.32 s (Sim 7). `R_PCH_SENSE_TOP` stays 47 Ω; `R_CW_DIS` 150k → 300k (C23024, Basic;
+  window 1.58–3.66 s, 1.20× the slowest ramp); new `C_PCH_TIMER_2`, a second 22 µF beside `C_PCH_TIMER` (fault time
+  2.19 s or more); firmware arm allowance 0.75 → 1.55 s. A shorted-rail try carries up to about 240 J (rev A 145 J);
+  nine back-to-back tries reach the 90 °C case from 51.4 °C air. Firmware should refuse to arm for 2 minutes after
+  three failed precharges.
+- **Window formula corrected.** `sim.py` `winT` and `verify.py` used `R_CW_DIS` × `C_WIN` as the window's time
+  constant. `R_CW_T` keeps feeding `C_WIN` while `Q_ARM` discharges it, so the constant is (`R_CW_DIS` ∥ `R_CW_T`) ×
+  `C_WIN`. ngspice's G7 case (window after a 14 s wait, capacitor −30 %) found it: 1.23 s against the 1.32 s needed
+  with 240k. Rev A's stated shortest window, 0.86 s, was 0.72 s by the corrected form.
+- **Window ends when the motors start.** New `Q_WIN_END` (2N7002, gate on DONE_G) and `R_WIN_END` 1k discharge
+  `C_WIN` once DONE is high. With the longer window, a fault inside it (a 1 ms over-current pulse, or the E-stop
+  opened for 1 ms) let RUN_B set the latch again while WIN was still open, and the motors restarted (`sim.py` latch
+  cases). With the switch, a fault after the motors start latches off at once, as rev A did after its window.
+
 ## Slew filter on the TPS48111's drain-side pins (2026-12-08, P58)
 
 The TPS48111-Q1 rates VS, CS+, CS− and ISCP at 60 V/µs absolute maximum (SLUSEE5E section 6.1, new in revision E). `sim/circuits/sim4_turnoff.py pins` simulates the pins on the shunt's Kelvin lines during the main switch's turn-off (`sim/circuits/REPORT.md` section 12). As built they reach 76–121 V/µs at the 242 A trip with the HYG015 model and 364 V/µs with Infineon's model. With the filter below: 22 V/µs or less, 32 V/µs if the 100 nF capacitors keep only half their value at 58 V (our limit 52 V/µs, 15 % under the rating). The files before are in `superseded/before-pin-slew/`; the layout script is `layout/pdn/pin_slew.py`; render `layout/pdn/renders/pin-slew-filter.png`.

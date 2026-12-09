@@ -1,0 +1,242 @@
+# Motor core rev B sense stages: method, results and verdicts
+
+Decision P59 (`electronics/pdn/DECISIONS.md`) removes the motor core's dependence on 0.1 % resistors and the ADR02A
+reference. Rev A set three thresholds as a ratio of two large voltages. For example, the brake compared
+`VBUS_MOTOR` with `VBAT_RAW` through two dividers, so a 0.1 % resistor error became 60 mV of a 1.1 V window. Rev B
+senses the small difference directly with transistors, so each threshold depends on a resistor times a current and
+1 % parts are enough. This report proves each stage over −40 to 85 °C. Inputs and their sources are in
+`revb-inputs.csv`; the code is `revb.py`.
+
+## Method
+
+Each stage has two independent answers.
+
+1. **Closed form.** `revb.py` writes the stage's threshold equation from the datasheets and evaluates it at every
+   corner of every factor. The factors are:
+   - resistors at ±1.65 % (1 % plus 100 ppm/K over 65 K);
+   - LM4040A at ±0.9 % (SNOS633N 5.8: ±19 mV at 100 µA over temperature, plus regulation, hysteresis and drift);
+   - LM2903B at ±4 mV offset and 50 nA bias (SLCS005AH 5.5);
+   - matched-pair VBE at ±20 mV (DMMT5401 note 9), blocking-diode match at ±10 mV and single-transistor VBE at
+     ±30 mV (both ours, low confidence, so each is a wide bound);
+   - current gain: lowest is the datasheet's 50 at 1 mA, scaled by the onsemi model's shape for other currents and
+     temperatures (17 at 25 µA and −40 °C); highest is 300 (the fitted CJ part is binned 200–300).
+   The closed form uses the transistor models only for the shape of gain and VBE against current and temperature.
+2. **ngspice.** The same circuit, read from `pdn/parts.csv` and wired as `pdn/netlist.csv`, runs with makers'
+   models unchanged: TI's `lm2903b.lib` (no TABLE sources, so ngspice runs it as shipped) and onsemi's MMBT5401,
+   MMBT5551 and 1N4148WT. Gain corners use model BF of 60, 200.269 (vendor) and 600, the Early voltage 10 (vendor)
+   and 100 V. The LM4040A outputs and the gate driver are ideal sources at their datasheet corners; TI's UCC27517
+   and LM5050-1 models are not needed here.
+
+A stage passes when both answers sit inside its window. Where they differ by more than the stated tolerance of the
+models, the report says why.
+
+## 1. Over-voltage cutoff (dividers only)
+
+`R_OV_TOP` 100k + `R_OV_T2` 15k over `R_OV_BOT` 4.7k against REF25; `R_OV_10S` 1.8k adds the 10S start limit.
+
+| | Range (V) | Window (V) | Verdict |
+|---|---|---|---|
+| 12S to 14S | 61.03–66.42 | ≥ 59.1 (58.8 V pack plus ripple); ≤ 66.7 (SMDJ60CA minimum breakdown) | pass |
+| 10S start | 44.81–48.73 | ≥ 43.0 (full 10S pack plus 1 V); < 49.4 (refuse a full 12S pack, 50.4 V) | pass |
+
+The 0.28 V of room under 66.7 V is at 25 °C breakdown. The clamps' breakdown falls when cold; only a pack above
+58.8 V, which D34 and D96 exclude, could reach it.
+
+## 2. Brake relative trigger and backup level
+
+The pack side (`VBAT_RAW`) and the rail side (`VBUS_MOTOR`) each feed one half of a matched PNP pair (`Q_BK`)
+through a 22 Ω / 100 nF filter and a 1N4148W. The rail half has `R_BK_E` (680 Ω) in its emitter. A sink
+(`Q_BK_SINK`, 1.8k from REF_CHOP) sets about 1 mA through the pack half. The rail half's current, level-shifted and
+cascoded by `Q_BKC`, develops `BK_OUT` across 2.4k. The comparator trips when that current reaches about 1.1 mA,
+which needs the rail to sit `IE2 × R_BK_E` plus log and mismatch terms above the pack. The driver output feeds back
+through 33k for hysteresis. The pair runs near 1 mA because the gain error enters as α² and hFE is specified there.
+
+**Why the trigger sits at 0.70–0.93 V, not P59's 0.45–0.62 V.** The first values (470 Ω, 47k) met P59's window with
+0.15–0.21 V of hysteresis. `pdn/sim.py` then showed the chopper switching at up to 33 kHz (rev A: 11 kHz), which puts
+31 W into Q_CHOP against its 12.5 W budget (P55; switching loss with the 20 Ω gate resistor). A hysteretic brake's
+rate falls with its hysteresis, and `pdn/sim.py` gives 9.7 kHz at 0.30 V, 13 kHz at 0.27 V and 26 kHz at 0.20 V
+(fast filter corner). The release must stay 0.24 V or more above the pack, so 0.30 V of hysteresis needs a trigger
+of at least about 0.65 V at its lowest corner. 680 Ω and 33k give that. The top of the band is set by the rail peak
+at a full 14S pack: 59.97 V nominal (rev A: 59.96 V) and 60.11 V at the worst parts, slow filter and 25 A returned
+(rev A's worst trigger alone was 59.92 V). P59's 0.62 V was our own number, chosen to keep the trigger under 59.42 V;
+with the overshoot neither revision keeps the peak there.
+
+| | Closed form (V above pack) | ngspice (V) | Window | Verdict |
+|---|---|---|---|---|
+| Trigger | 0.696–0.905 | 0.699–0.925 | trigger + overshoot ≤ 60 V at 58.8 V, nominal | pass (59.97 V) |
+| Release | ≥ 0.306 | ≥ 0.304 | ≥ 0.24 | pass |
+| Hysteresis | 0.296–0.409 | 0.323–0.398 | ≥ 0.29 (rate ≤ 11.5 kHz) | pass |
+
+ngspice ran 144 cases: packs of 26, 30, 42 and 58.8 V; −40, 25 and 85 °C; VAF 10 and 100; and the nominal and
+extreme corners. No case produced extra comparator edges. The highest trigger, 0.925 V, is 0.02 V above the closed
+form, because the closed form omits the cascode's base-current change with collector voltage. At a full 58.8 V pack
+the highest trigger is 0.914 V (59.71 V).
+
+The comparator model has a fixed 1 µs delay (the datasheet gives 300 ns for TTL overdrive). The trigger levels are
+DC values and do not depend on it. `pdn/sim.py`'s rate and peak use 1.8 µs of total delay; a shorter delay lowers the
+peak and raises the rate slightly. The rate figures above are at the closed form's lowest hysteresis.
+
+**Faults** (25 and 85 °C, `results/brake-faults.json`):
+- Pack absent, with the rail at 20 V or 60 V and 40 µA of hot Q_ID leakage into VBAT_RAW (`R_RAW_BLEED` 330k):
+  the brake is on.
+- Precharge start (VCHOP absent), precharge at 20 V, motoring 0.5 V below the pack, and a reversed pack at −58.8 V:
+  the brake is off.
+- The highest reverse emitter-base voltage on the pair is 0.25 V, at 85 °C with 2 µA of leakage through the 100k
+  holding resistors.
+- The highest reverse voltage on a blocking diode in a single fault is 61.1 V, on `D_BK_RAW` with the pack
+  reversed; `D_BK_BUS` sees 57.4 V at precharge start. The 1N4148W is rated 75 V. `D_BK_RAW` reaches 91 V only at
+  a 97 V clamp peak with the pack absent, which is a double fault.
+- At that 97 V peak `BK_OUT` is 16.8 V. That is inside the LM2903B's 38 V input rating, but above its common-mode
+  range. TI's model then releases the output, while the datasheet (SLCS005AH 5.6, note 1) says the output stays
+  correct when the other input is in range. Either way, the backup half (VBUS_SNS 3.9 V) holds CHOP_N low.
+- `R_BK_C` (1206) dissipates 0.19 W at 60 V with the pack absent.
+
+**Edges** (`results/brake-edges.json`):
+- Differential ringing of up to 5 V on the rail, and 1 V of ringing with 2–20 V common to both rails, gave clean
+  edges. Without the input filters the stage chattered from 2 V of common-mode ringing.
+- A rise of 5 or 20 V lasting 2 µs on VBAT_RAW causes no trigger.
+- A dip of 5 or 20 V lasting 2 µs on VBAT_RAW, with the rail held 0.38 V above the pack, turns the brake on for
+  14–18 µs, then it releases. A real dip of that kind is a load step on the pack lead; the brake's pulse draws
+  about 27 A from the rail capacitors for that time (0.4 mJ). This is a bench item.
+
+**Backup level.** The R_CB divider over the LM4040A on REF_CHOP trips at 59.50–64.75 V, nominal 62.1 V, with
+0.23–0.29 V of hysteresis. Its band overlaps the cutoff's band. If the relative trigger fails, either may act first.
+The cutoff opens Q_HS, but returned energy still reaches the backup through the transistors' body diodes.
+
+## 3. Precharge-ready
+
+`Q_PR` (MMBT5401) has its emitter fed from VBAT_PROT through 120k and its base from VBUS_MOTOR through 100k. Its
+collector current develops PR_SNS across 100k, which U_CMP_B compares with REF25. RUN_B releases when VBAT_PROT −
+VBUS_MOTOR falls below VEB + IE × R_PR_E.
+
+| | Closed form (V below pack) | ngspice (V) | Window | Verdict |
+|---|---|---|---|---|
+| Ready | 3.18–4.48 | 3.13–4.01 | 3.0–6.0 | pass |
+
+- ngspice ramped the rail at 50 V/s and found the trip at the last low-to-high edge. Up to 0.05 V of its low end is
+  the 1 ms filter's lag at that ramp rate.
+- The lowest level, 3.13 V, is still above rev A's slowest hand-off at 58.8 V (3.0 V). The precharge ramp
+  window and the timer are therefore unchanged.
+- `pdn/sim.py` takes 3.13 V for the latest hand-off and 4.48 V for the largest switch-on step.
+- With the rail empty and VBAT_PROT at 80 V (a plug-in peak), PR_SNS is 9.8 V and R_PR_E dissipates 20 mW.
+
+## 4. Weak-pack check, each 5S pack
+
+The lower pack is read by `R_MID_T` 100k / `R_MID_B` 22k from the middle wire. The upper pack is read by `Q_TOP`:
+its base follows the middle wire through the NPN buffer `Q_TOPN`, and its collector current across 4.7k compares
+with REF25. `D_TOP`, `D_TOPB` and `D_TOPC` clamp the reverse junctions when a wire is open.
+
+| | Closed form (V) | ngspice (V) | Window (V) | Verdict |
+|---|---|---|---|---|
+| Lower pack trips below | 13.35–14.51 | 13.46–14.51 | 12.5–14.67 | pass |
+| Upper pack trips below | 12.69–14.65 | 12.71–14.34 | 12.5–14.67 | pass |
+
+- **12.5 V** is 2.5 V per cell. FORGE publishes no cutoff, so this floor is our assumption.
+- **14.67 V** is the upper share of a 30 V two-wire 10S pack with the G3 stand-in. D96 requires that a 30 V pack
+  runs.
+- **G3 stand-in.** It moves from 47k/82k to **51k/82k**, because the upper stage reads 0.1–0.6 V higher than rev A's
+  window did. At 30 V the closed-form margins are 0.35 V on the upper pack and 0.039 V at MID_SNS on the lower pack
+  (about 0.22 V of pack). The two-wire 10S adapters must be built with 51k.
+- **Filters.** `C_MID` 2.2 µF (with 18 kΩ, 40 ms) and `C_TOP` 10 µF (with 4.7 kΩ, 47 ms), at least 25 ms after
+  tolerance, temperature and bias. The check guards the cells as the undervoltage cutoff does, so it rides through
+  the same load sags: P57 sets that cutoff's filter at 20.5 ms or more. With rev A's 1 µF the upper stage (4.7 ms)
+  cut the motors in `pdn/sim.py`'s 20 ms sag from 36 V to 26 V. The SPICE trips above are DC levels and use 1 µF so
+  each run settles.
+- **Faults** (`results/weak.json`; −40, 25 and 85 °C, both gain corners):
+  - Open middle wire on 12S or 13S: MID_SNS ≤ 1.33 V and MID_OK low.
+  - The buffer's reverse VEB is clamped to 0.76 V.
+  - Stand-in at 30 V and 42 V, and two 15 V packs: MID_OK high.
+  - Middle wire live with the main lead absent: Q_TOP reverse 0.87 V, MID_OK low.
+
+## Comparator input range
+
+TI's LM2903B model sends its output to mid-supply when an input is within 2 V of VCC; the part's common-mode range
+ends there too. At every threshold, both inputs of every new stage are near 2.5 V (VCC 5 V for the ready and
+weak-pack stages; VCHOP 13–15 V for the brake). Away from the threshold one input can leave the range: PR_SNS reaches
+7.2 V with the rail empty, TOP_SNS 8.2 V with an open middle wire, BK_OUT 10.8 V with the pack absent at 60 V and
+16.8 V at a 97 V clamp peak. In each case the other input is REF25 or REF_CHOP, inside the range. The datasheet
+covers this case (SLCS005AH 5.6, note 1): "only one input needs to be in the valid common mode range, the other input
+can go up the maximum VCC level and the comparator provides a proper output state". The input rating is 38 V
+regardless of VCC (5.1). The model does not follow the note, so the ready runs take the trip at the last low-to-high
+edge, and the fault results are read against the datasheet.
+
+## 5. Precharge timing with the TPS2490 power limit (`precharge.py`)
+
+Sim 7 (`../REPORT.md` section 13) showed that with PROG on VREF the TPS2490 limits power above about 40 V across
+`Q_PCH`, and that at the datasheet's power-limit corner (VCL 17 of 25 mV, −32 %, SLVS503F 6.5, the only published
+accuracy; none is given at VPROG 4 V) the slowest 58.8 V ramp takes about 1.32 s, past rev A's shortest window (stated 0.86 s; 0.72 s by the corrected form below)
+and 1.10 s shortest fault time. Rev B keeps `R_PCH_SENSE_TOP` at 47 Ω, so the shorted-rail current does not rise, and
+lengthens the window and the timer:
+
+- `R_CW_DIS` 150k → 300k (Basic): arm window 1.58–3.68 s (`C_WIN` 10 µF X5R −30/+20 %, rail 4.75–5.35 V). The re-arm
+  wait, set by `R_CW_T`, is unchanged at 3.2 s or more. The window's time constant is (`R_CW_DIS` ∥ `R_CW_T`) ×
+  `C_WIN`, because `R_CW_T` keeps feeding `C_WIN` during the window. `pdn/sim.py` and `verify.py` had used
+  `R_CW_DIS` × `C_WIN`; `sim.py`'s ngspice run of the start logic (G7: the window after a 14 s wait from power-on,
+  capacitor −30 %) gave 1.23 s with 240k against the 1.32 s needed, which found the error. By the corrected form rev A's
+  shortest window was 0.72 s, not 0.86 s.
+- `Q_WIN_END` (2N7002, gate on DONE_G) with `R_WIN_END` 1k ends the window when the motors start. Without it, a fault
+  inside the longer window (a 1 ms over-current pulse, or the E-stop opened for 1 ms) let the start path set the latch
+  again while the window was still open, and `sim.py`'s latch cases restarted the motors.
+- `C_PCH_TIMER` 22 µF → two 22 µF in parallel: fault time 2.19–14.0 s, so the window always ends a shorted rail.
+- Firmware arm allowance (`soft_power_round2.ARM_LIMIT_S`) 0.75 → 1.55 s.
+
+TI's model is typical-only. Each corner is put into it by scaling `R_PCH_CS` so the model's 50 mV current limit gives
+the corner's current limit, feeding `R_PCH_PROG` from k × VREF so the corner's power limit follows, and scaling the
+timer capacitors to the corner's fault time. Driving PROG from an ideal source instead removes the model's limit
+altogether, so the 47k stays in place. The closed form is `pdn/soft_power.ramp_limited`.
+
+| 58.8 V, 5.32 mF, 0.48 A | TI model | Closed form | Shortest window / ready | Shortest timer / ready | Timer at ready (of 4.0 V) |
+|---|---|---|---|---|---|
+| slow corner | 1.242 s | 1.321 s | 1.27× (1.20× closed form) | 1.76× (1.66×) | 2.12 V |
+| typical | 0.491 s | 0.505 s | | | 0.15 V |
+| fast corner | 0.349 s | 0.363 s | | | 0.10 V |
+
+| Shorted rail | Current, model (closed form) | Power | Time | Energy | Tj, 90 °C case | Hot DC SOA margin |
+|---|---|---|---|---|---|---|
+| fast corner, 58.8 V, window's longest | 1.135 A (1.170) | 65.6 W | 3.68 s | 241 J | 116 °C | 1.46× |
+| slow corner, 48 V (bench screen) | 0.533 A (0.529) | 25.2 W | | | | |
+| typical, 48 V (bench screen) | 0.918 A (0.939) | 43.2 W | | | | |
+
+- **Junction.** The longer try does not lower the junction margin: by 0.5 s the junction is at its steady rise
+  over the case (Infineon Diagram 4: 0.38 K/W at 0.1 s, 0.40 K/W at 1 s). `pdn/verify.py` keeps its conservative
+  1.30 A, 76 W figure: 1.25× hot DC SOA margin and 278 J per try.
+- **Heatsink.** One failed try puts at most 278 J into the heatsink and board (67 J/K; `layout/pdn/NOTES.md`), 4.2 K.
+  From the 51.4 °C bay ceiling, 9 back-to-back tries with no cooling reach the 90 °C case that every SOA figure
+  assumes. Rev A's 145 J allowed 17. A person can retry at most every 6.7 s (3.68 s window and 3 s re-arm wait).
+  Continuous retries would settle near 127 °C (1.8 K/W), so the firmware should refuse to arm for 2 minutes after
+  three failed precharges; that is the heatsink's time constant. The supervisor already never re-arms by itself (P47).
+- **Timings.** The window's longest end (3.68 s) is under the D91/P46 hard-off press (4.1 s or more), and the re-arm
+  wait is unchanged.
+- **Bench screen** (`BRINGUP-pdn.md` step 3). From 48 V into a shorted rail the 47 Ω part draws 0.92 A typical. At the
+  −32 % corner it draws 0.53 A, and the slowest ramp then still fits. A board drawing less is outside the datasheet's
+  spread.
+- **The structural option** (PROG divided below VREF, a deliberate lower power limit sized from Equation 3) was not
+  taken. The power limit's spread comes from VCL (±32 %), not from VPROG, so a lower setting keeps the same relative
+  spread and lengthens the slow ramp further. It would trade a cooler shorted-rail try for a longer window.
+
+## Unproven, for the bench and test board
+
+- The trigger and release levels on real DMMT5401 pairs. The DMMT5401 has no maker's model; onsemi's MMBT5401 model
+  stands in for both halves. The pair's VBE match is specified only at 10 mA.
+- The temperature behaviour. Every temperature claim here rests on the model's shape below 1 mA.
+- The VBAT_RAW-dip trigger and the self-limiting behaviour on the real rail.
+- The edge amplitudes on VBUS_MOTOR. They were swept, not extracted from the layout.
+- The FORGE cutoff voltage.
+
+Bench predictions are in `electronics/reviews/readiness/BRINGUP-pdn.md`, steps 3 to 5.
+
+- The TPS2490 power limit's spread at VPROG 4 V. The datasheet states it only at 0.9 V and 2.4 V; the ±32 % here is
+  that figure carried over. The bench screen checks one board, not the spread.
+
+## References
+
+`revb-inputs.csv` cites each input with its document, revision, page and URL. The main sources are:
+- TI LM2903B, SLCS005AH (April 2025), and its model SLCJ011.
+- TI LM4040-N, SNOS633N (August 2025).
+- TI TPS2490, SLVS503F (February 2020), section 6.5 and equation 2; TI's model SLIM246 (`../refs.py` TPS2490LIB).
+- Infineon IPB017N10N5LF datasheet Rev. 2.3, Diagrams 3 and 4, and its OptiMOS 5 LinearFET model (`../refs.py`).
+- Diodes Inc. DMMT5401, DS30437 Rev. 9-2 (March 2024).
+- onsemi MMBT5401LT1/D Rev. 16, and the MMBT5401LT1, MMBT5551LT1 and 1N4148WT model files (SHA-256 checked by
+  `revb.py fetch`).
+- Changjiang MMBT5401 (C8326).
+- UNI-ROYAL 0603WAF (C25803).

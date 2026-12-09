@@ -8,9 +8,10 @@ CASE_C = 90
 TJ_LIMIT_C = 150
 READY_RATIO = 0.95
 # Our own allowance for a rising rail to arm, not an owner figure: the supervisor waits this long before it reads a
-# failed start (POWER-SEQUENCE.md). 0.50 s until the stall comparator went (2026-12-07); the slowest 47 ohm ramp of
-# the fitted core is about 0.70 s.
-ARM_LIMIT_S = 0.75
+# failed start (POWER-SEQUENCE.md). 0.50 s until the stall comparator went (2026-12-07); 0.75 s while the slowest 47 ohm
+# ramp was taken as 0.70 s. Rev B: the TPS2490's power limit at its -32 % corner makes the slowest 58.8 V ramp about
+# 1.32 s (sim/circuits/revb/precharge.py), so the allowance is 1.55 s, inside the 1.58 s shortest arm window.
+ARM_LIMIT_S = 1.55
 SENSE_OHM = 0.040
 SENSE_TOLERANCE = 0.014
 SENSE_LIMIT_V = (0.0448, 0.0552)  # TPS2490, normal current-limit mode

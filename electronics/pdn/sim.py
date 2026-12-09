@@ -27,7 +27,7 @@ if D88_FITTED:
     CB_ = d88.BOARD_NOMINAL
 def val(r):
     m=re.match(r'([\d.]+)\s*(p|n|u|m|k|M)?',P[r]['value'].replace('ohm','')); return float(m[1])*{'p':1e-12,'n':1e-9,'u':1e-6,'m':1e-3,'k':1e3,'M':1e6,None:1}[m[2]]+sum(val(r_) for r_ in LEGS.get(r,()) if r_ in P)
-LEGS={'R_CB_B':('R_CB_TRIM',),'R_CHOP_HYS':('R_CHOP_HYS_2',),'C_CB':('C_CB_2',)}   # P54: legs of two parts, values add (series R, parallel C)
+LEGS={'R_CHOP_HYS':('R_CHOP_HYS_2',),'C_CB':('C_CB_2',)}   # P54: legs of two parts, values add (series R, parallel C)
 TVS_RT={'5.0SMDJ60CA':.447,'SMDJ60CA':.745}[P['D_TVS_IN_1']['mpn']]   # ohm each, as verify.py
 class V(C.Structure): _fields_=[('n',C.c_char_p),('t',C.c_int),('f',C.c_short),('r',C.POINTER(C.c_double)),('c',C.c_void_p),('l',C.c_int)]
 L=C.CDLL('libngspice.so.0'); L.ngGet_Vec_Info.restype=C.POINTER(V); out=[]
@@ -160,12 +160,14 @@ w=min(res,key=lambda r:r[4]); ck('worst motor-rail undershoot (V; switch chip -3
 ck('D85: TPS2490 OUT clamp current upper bound (A, 100 V diode)',
    abs(w[4])/(val('R_PCH_OUT')*.99),None,.010)
 print('-- controlled precharge and hot-swap hand-off')
-T1,B1=val('R_VB_T'),val('R_VB_B'); T2,B2=val('R_VP_T1')+val('R_VP_T2'),val('R_VP_B')
-ratio=(B2/(T2+B2))/(B1/(T1+B1)); off=lambda vb:.009/(vb*B2/(T2+B2)); OFFV=lambda vb,k_=B2/(T2+B2):.009/(vb*k_)     # comparator 9 mV
+# P59: RUN_B releases when VBAT_PROT - VBUS_MOTOR falls under the Q_PR stage's level. Band over -40..85 C, 26-58.8 V packs,
+# gain and VBE corners: closed form 3.18-4.48 V, ngspice 3.13-4.01 V (sim/circuits/revb/REPORT.md); the hand-off below
+# takes 3.13 V (latest) and 4.48 V (largest step). Rev A's slowest hand-off at 58.8 V was 3.0 V below the pack.
+DVR=(3.13,4.48)
 CWMIN=.7; IBS=50e-9 if all(P[u]['mpn']=='LM2903BIDR' for u in('U_CMP_MID','U_CMP_A','U_CMP_B','U_CMP_C')) else 400e-9   # one capacitor minimum (-30 %), input current out of each comparator pin (same numbers as verify.py)
-def winT(kr,kc,v5,ib,vth): r=val('R_CW_DIS')*kr; rt=val('R_CW_T'); vf=v5*r/(r+rt)+ib*r; return r*val('C_WIN')*kc*math.log((v5+ib*rt-vf)/(vth-vf))
+def winT(kr,kc,v5,ib,vth): r=val('R_CW_DIS')*kr; rt=val('R_CW_T'); rp=r*rt/(r+rt); vf=v5*r/(r+rt)+ib*rp; return rp*val('C_WIN')*kc*math.log((v5+ib*rt-vf)/(vth-vf))   # R_CW_T keeps feeding C_WIN while Q_ARM discharges it: Thevenin R_CW_DIS || R_CW_T
 win=[winT(.99,CWMIN,4.75,0,2.5*1.0055+.009),winT(1.01,1.2,5.35,IBS,2.5*.9945-.009)]     # capacitor -30/+20 % (tolerance, bias, heat), resistor, 5 V rail 4.75 to 5.35 V, reference and 9 mV
-tmin,tmax=min(win),max(win); print(f'   ready at {ratio:.3f} of battery; window {tmin*1e3:.0f}..{tmax*1e3:.0f} ms')
+tmin,tmax=min(win),max(win); print(f'   ready {DVR[0]:.2f} to {DVR[1]:.2f} V below the battery; window {tmin*1e3:.0f}..{tmax*1e3:.0f} ms')
 # D77 uses two identical breakouts. The protected-input capacitor is upstream
 # of the precharge switch. Motor capacitance and standby draw are bench bounds.
 with open(f'{HERE}/breakout6/parts.csv') as breakout_file:
@@ -191,12 +193,16 @@ BH s 0 I={load}*min(1,max(0,V(s)/12))
 .tran 50u {ARM_LIMIT_S+.05} UIC
 .end""")
     time, voltage = vec('time'), vec('v(s)')
-    ready = pack*(ratio*1.006 + OFFV(pack))
+    ready = pack - DVR[0]
     return START_DELAY_S + next((t for t,v in zip(time,voltage) if v >= ready), math.inf)
 
-slow = max(pcharge(vb, ACTUATOR_IDLE_A, i_lo) for vb in VB)
+# Rev B: the slowest ramp under the TPS2490's power limit at its -32 % corner (soft_power.ramp_limited); pcharge()
+# above keeps the constant-current model for the fast side and the switch-on step
+from soft_power import sense_corner, ramp_limited
+_cs = sense_corner('slow', val('R_PCH_CS'), val('R_PCH_SENSE_TOP'), val('R_PCH_SENSE'), val('R_PCH_PROG'))
+slow = max(ramp_limited(vb, cap_max, ACTUATOR_IDLE_A, _cs, DVR[0]) for vb in VB)
 ck(f'D85: slowest regulated precharge including gate delay (s; our arm allowance {ARM_LIMIT_S} s)',slow,None,min(ARM_LIMIT_S,tmin))
-ck('largest voltage step at switch-on (V)',max(vb*(1-ratio*.994+OFFV(vb)) for vb in VB),None,6)
+ck('largest voltage step at switch-on (V)',DVR[1],None,6)
 print('-- switch-on step: does the overcurrent trip see it? (latest, highest trip level for a real fault is checked above; here the lowest)')
 ISCmin=13.7e-6*(RISCP*.99+464)/(RS*1.01*1.012); IOCmin=(11.9*RSET/RIW*.98-.002)/(RS*1.01*1.012)
 timer_refs = [r for r in P if r == 'C_HS_TMR' or r.startswith('C_HS_TMR_')]
@@ -204,7 +210,7 @@ tOC = timer_bounds(sum(val(r) for r in timer_refs), val('R_HS_TMR'))[0]
 print(f'   lowest short trip {ISCmin:.0f} A; lowest overcurrent trip {IOCmin:.0f} A lasting {tOC*1e3:.2f} ms')
 pk=0; dur=0; bad_c=None; ok_r=[]
 for vb,cb,Rb,(er_,ec_) in itertools.product(VB,(.4e-3,cap_max),(.02,.06),((.02,.03),(.005,.015))):     # second pair: half the listed capacitor resistance (C4). 15 nH inside each leaded capacitor (estimate)
-    st=vb*(1-(ratio*.994-off(vb)))
+    st=DVR[1]
     t,c,d0,d,s_,g=power(vb,Rb,1e-6,'on',1,4e-3,tstep='1u',cbus=cb,vbus0=vb-st,start_on=False,hold=.48,esr=er_,ecb=ec_,esl=15e-9)
     i=[(x-y)/RS for x,y in zip(c,d0)]; w=[j for j in range(len(t)) if t[j]>20e-6]; m=max(i[j] for j in w); over=sum(t[j]-t[j-1] for j in w[1:] if i[j]>IOCmin)
     pk=max(pk,m); dur=max(dur,over)
@@ -214,7 +220,7 @@ for o in ok_r: print('      would trip and refuse to start (safe):',o)
 print('-- precharge into a short and protection against a shorted Q_PCH')
 pack_max = 58.8
 normal_hot, hot_margin, edge_time = power_limits(i_hi, RP, cap_max)
-fault_short, fault_long = fault_timer_s(val('C_PCH_TIMER'))
+fault_short, fault_long = fault_timer_s(val('C_PCH_TIMER')+val('C_PCH_TIMER_2'))
 short_time = min(tmax, fault_long)   # the arm window or the TPS2490 fault timer ends a stalled ramp
 short_margin, short_hot, short_joules = short_limits(i_hi, short_time)
 print(f'   shorted rail: {i_hi:.2f} A for up to {short_time:.2f} s, {short_joules:.0f} J in Q_PCH per try; '
@@ -299,6 +305,11 @@ def logic(vb,arm,estop,bus,fault,tstop,k=1.0,off=0.0,mid='auto',v5=5.1,vcw0=5.0,
         elif r=='Q_OFF_HOLD' and p['mpn']=='MMBT5401':
             # PNP: collector, base, emitter. BF 48 is the 1 mA minimum (80) at -40 C (about 0.6x).
             L.extend([f'Q{r} {u[2]} {u[0]} {u[1]} QHOLD', '.model QHOLD PNP(IS=2e-14 BF=48 VAF=100 BR=4 RB=20 RC=2 CJE=25p CJC=6p TF=1n)'])
+        elif p['mpn'] in ('MMBT5401','MMBT5551') and r!='Q_OFF_HOLD':
+            # P59 sense transistors: pads 1 B, 2 E, 3 C. Gummel-Poon at the datasheet's lowest gain (hFE 50/80 at 1 mA) cold
+            L.extend([f'Q{r} {u[2]} {u[0]} {u[1]} {"QSP" if p["mpn"]=="MMBT5401" else "QSN"}',
+                      '.model QSP PNP(IS=1e-14 BF=30 VAF=100 BR=4 CJE=25p CJC=6p TF=1n)','.model QSN NPN(IS=1e-14 BF=48 VAF=100 BR=4 CJE=20p CJC=4p TF=1n)'])
+        elif p['mpn']=='1N4148W' and r.startswith('D_'): L.append(f'{r} {u[1]} {u[0]} D4')
         elif r=='Q_OFF_HOLD':
             L.append(f'B{r} {u[1]} {u[2]} I=V({u[1]},{u[2]})*.1*(.5-.5*tanh(20*(V({u[0]},{u[1]})+2)))')
         elif r=='U_BTN_RESET':
@@ -461,12 +472,12 @@ for nm,vb,mid in(('10S with middle wire',36,1.0),('13S two wires',46,None)):
     if vb<41: ck(f'{nm}: identity wire breaks at 9 s: motors off 1 s later (safe side)',at(t,dn,10),None,.8)
 print('-- J2: the cutoff in the real start/stop netlist, nominal parts, comparator 9 mV either way')
 for off in(-.009,0,.009):
-    for vb,want in((58.8,1),(59.1,1),(60.0,1),(62.0,0)):
+    for vb,want in((58.8,1),(59.1,1),(60.0,1),(62.0,1),(65.0,0)):   # P59: cutoff 61.0-66.4 V, nominal 63.7
         t,dn,*_=logic(vb,'0 0 7.99 0 8 5 20 5','0 5 20 5',f'0 0 8 0 8.03 {.97*vb} 20 {.97*vb}','0 0 20 0',11.5,off=off); ck(f'{vb} V 14S, offset {off}: runs (1 = yes)',float(at(t,dn,11)>2),want,want)
 t,dn,*_=logic(58.8,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 57 20 57','0 0 20 0',14,sag='0 58.8 20 58.8'); ck('full 14S pack, 58.8 V, still running 6 s later (V)',at(t,dn,13.9),2.0,20)
 print('-- H5: precharge and start with the motor capacitance unknown')
 def pre(vb,c,hold,kr):
-    Rv_=RP*1.017+.01; current=i_lo if kr>1 else i_hi; v=0.; t=START_DELAY_S; dt=5e-5; t12=t24=tr=None; hi_=ratio*1.006+OFFV(vb)
+    Rv_=RP*1.017+.01; current=i_lo if kr>1 else i_hi; v=0.; t=START_DELAY_S; dt=5e-5; t12=t24=tr=None; hi_=1-DVR[0]/vb
     while t<tmax+.02:
         v+=dt*(min(current,(vb-v)/Rv_)-hold*min(1,v/12))/(c+board_cap_max); t+=dt
         if t12 is None and v>=12: t12=t
@@ -485,14 +496,19 @@ for hold in(0,.22,.48,1.0):
 for c in(.1e-3,.4e-3,1e-3,2e-3,4e-3):
     x=[pre(vb,c,.48,k) for vb in VB for k in(.95,1.10)]; print(f'   {c*1e3:.1f} mF: rail at 12 V after {min(y[0] for y in x)*1e3:.1f} to {max(y[0] for y in x)*1e3:.1f} ms, 24 V after {max(y[1] for y in x)*1e3:.1f} ms, ready after {max(y[2] for y in x)*1e3:.0f} ms')
 print('   the maker never says how slow a rise breaks the first enable, so no board change can prove it safe; software must send enable again after 1 s and check')
-print('-- J2: brake against energy coming back. Brake starts at the lower of (battery x 1.0187) and the fixed level. Rail 0.44 mF + 0.22 mF in front, -20 %, and 4 mF of motors')
-FIXHI=59.92   # verify.py J2 highest fixed level with the ADR02A reference (59.90 before P54's 10.1k / 110k legs)
-RTB=val('R_CB_T1')+val('R_CB_T2'); RBB=1/(1/val('R_CB_B')+1/val('R_CHOP_HYS')); FIX=5*(1+RTB/RBB); KT=(val('R_CR_B')/(val('R_CR_T')+val('R_CR_T2')+val('R_CR_B')))/(RBB/(RTB+RBB))
-HYST=14.3*RTB/val('R_CHOP_HYS')
-BRAKE_RC = val('C_CB') / (1/RTB + 1/RBB)
+print('-- J2: brake against energy coming back. Brake starts at the battery plus 0.54 V (P59 relative trigger), the fixed level as backup. Rail 0.44 mF + 0.22 mF in front, -20 %, and 4 mF of motors')
+# P59: the primary trigger is relative: on at the pack plus 0.70-0.93 V (nominal 0.79), release 0.30-0.41 V lower
+# (sim/circuits/revb, closed form and ngspice); the fixed level (backup, 59.5-64.8 V) only acts if it fails. The filter
+# is the output RC plus the 22 ohm / 100 nF input filters. HYST is the lowest hysteresis (0.296 V, closed form), which
+# gives the highest switching rate; the rail peak hardly depends on it.
+BRAKE_FILTER_TOL=.25   # P59: X7R filter capacitors (10 %, -15 % cold) and 1 % resistors, in place of pisi_ratings' C0G figure
+DV_ON=(0.696,0.79,0.925); FIXHI=58.8+DV_ON[2]   # verify.py checks this value; the highest trigger at a full 14S pack
+RTB=val('R_CB_T1')+val('R_CB_T2'); RBB=1/(1/val('R_CB_B')+1/val('R_CHOP_HYS')); FIX=2.5*(1+RTB/RBB)
+HYST=0.296
+BRAKE_RC = val('C_BK')/(1/val('R_BK_L')+1/val('R_BK_HYS')) + val('R_BK_FB')*val('C_BK_FB')
 RB_=2.2
-def brake(vb,cr,ib,fix=FIX,kx=KT,tau=BRAKE_RC,td=1.3e-6+.5e-6,rlim=RB_,hys=HYST):
-    von=min(vb*kx,fix); v=vb; f=vb; on=False; pend=None; t=0.; dt=1e-7; pk=v; st=0.
+def brake(vb,cr,ib,fix=FIX,dv=DV_ON[1],tau=BRAKE_RC,td=1.3e-6+.5e-6,rlim=RB_,hys=HYST):
+    von=min(vb+dv,fix); v=vb; f=vb; on=False; pend=None; t=0.; dt=1e-7; pk=v; st=0.
     while t<4e-3:
         i_=ib-(v/rlim if on else 0); v+=dt*i_/cr; f+=dt*(v-f)/tau; t+=dt
         want=f>(von-(hys if on else 0))
@@ -503,7 +519,7 @@ def brake(vb,cr,ib,fix=FIX,kx=KT,tau=BRAKE_RC,td=1.3e-6+.5e-6,rlim=RB_,hys=HYST)
         pk=max(pk,v)
         if v>75: break
     return pk
-print(f'   nominal: tracking level {KT:.4f} x battery, fixed level {FIX:.2f} V')
+print(f'   nominal: trigger {DV_ON[1]:.2f} V over the battery, hysteresis {HYST:.2f} V, filter {BRAKE_RC*1e6:.1f} us, backup level {FIX:.2f} V')
 for vb in(42,56.4,58.8):
     for cr in(.53e-3,4.5e-3):
         print(f'   pack {vb} V, rail {cr*1e3:.2f} mF: '+', '.join(f'{ib} A back: peak {brake(vb,cr,ib):.2f} V' for ib in(5,10,20,25,27,30,60)))
@@ -511,10 +527,11 @@ print('-- B1-2: the brake with the capacitors own resistance, 25 A coming back, 
 ESRC={'PA100V220M12X17':.030,'VMML1652A221MV':.080}     # ohm each. 30 mohm: LCSC listing; 80 mohm: the old capacitor, assumed (no sheet). Datasheets not read
 caps=[P[r] for r in('C_VBUS_BULK_1','C_VBUS_BULK_2','C_VBUS_BULK_3','C_PROT_BULK')]
 def brk(ib,n,von=None,hys=HYST,tau=BRAKE_RC,td=1.8e-6,lr=5e-6,Rb=RB_,T=5e-3):
+    von=von or 58.8+DV_ON[1]
     if D88_FITTED:
         cases = []
         for link in (.35e-6, 20e-9):
-            run(brake_circuit(ib, n == 4, von or FIX, hys, tau, td, Rb, lr, T, link_h=link))
+            run(brake_circuit(ib, n == 4, von, hys, tau, td, Rb, lr, T, link_h=link))
             t, gate = vec('time'), vec('v(gate)')
             keep = [i for i, time in enumerate(t) if time > 2e-3]
             rate = sum(gate[i-1] < 2.5 <= gate[i] for i in keep) / (T - 2e-3)
@@ -523,7 +540,7 @@ def brk(ib,n,von=None,hys=HYST,tau=BRAKE_RC,td=1.8e-6,lr=5e-6,Rb=RB_,T=5e-3):
             cases.append((rate, duty, peak, max(vec('v(brake)'))))
         rate, duty, _, _ = max(cases, key=lambda case: case[0])
         return rate, duty, max(c[2] for c in cases), max(c[3] for c in cases)
-    von=von or FIX; e=ESRC[caps[0]['mpn']]/n; cel=n*220e-6*.8; cc=9.4e-6; vc=von-.3; vn=vc; f=vn; on=False; pend=None; t=ir=ton=0.; ed=0; vm=0.; dt=2e-8; t0=2e-3
+    e=ESRC[caps[0]['mpn']]/n; cel=n*220e-6*.8; cc=9.4e-6; vc=von-.3; vn=vc; f=vn; on=False; pend=None; t=ir=ton=0.; ed=0; vm=0.; dt=2e-8; t0=2e-3
     while t<T:
         iel=(vn-vc)/e; ir=max(0.,ir+dt*(((vn if on else -.6)-ir*Rb)/lr)); ibr=ir if on else 0.; vn+=dt*(ib-iel-ibr)/cc; vc+=dt*iel/cel; f+=dt*(vn-f)/tau; t+=dt
         want=f>(von-(hys if on else 0))
@@ -557,7 +574,7 @@ ck('B1-2: chopper supply transistor heat (W; 1.0 W allowed of the PZTA42 1.5 W a
 ck('B1-2: the chopper supply keeps its 15 V at 30 V rail: collector-to-emitter room at 30 V (V)',30-15-.7,10)
 ck('J2: the same, brake resistor 5 % high (V)',brk(25,4,Rb=2.31)[2],None,60.0)
 wf=[brk(25,n,von=FIXHI,tau=BRAKE_RC*(1+BRAKE_FILTER_TOL)) for n in(4,3)]
-print(f'OPEN B1-2: accepted under D34, bench item: worst parts (fixed level {FIXHI:.2f} V), '
+print(f'OPEN B1-2: accepted under D34, bench item: worst parts (trigger {FIXHI:.2f} V at a full 14S pack), '
       f'25 A back: rail peak {wf[0][2]:.2f} V with the main switch on, '
       f'{wf[1][2]:.2f} V with the main switch off. The motors may trip themselves at 60 V.')
 peak_rail = max(case[3] for case in wf)
@@ -584,6 +601,6 @@ ck('J2: more than the brake can take (30 A) is not held: the rail passes 60 V (t
 print('-- B1-3: 10S: the start limit is not a running trip. Built from the netlist')
 t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.02 52 9.5 52 9.52 35 20 35','0 0 20 0',12,sag='0 36 9 36 9.02 53 9.5 53 9.52 36 20 36',cells=0)
 ck('B1-3: 10S running, rail pushed to 53 V for half a second by returned energy: was on just before (V)',at(t,dn,8.9),2.0,20); ck('B1-3: ... and stays on afterwards (V)',at(t,dn,11),2.0,20)
-t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.02 62.5 9.5 62.5 9.52 35 20 35','0 0 20 0',12,sag='0 36 9 36 9.02 62.5 9.5 62.5 9.52 36 20 36',cells=0); ck('B1-3: the 60 V cutoff still acts while running in 10S (DONE, V)',at(t,dn,11),None,.8)
+t,dn,*_=logic(36,'0 0 7.99 0 8 5 20 5','0 5 20 5','0 0 8 0 8.03 35 9 35 9.02 65 9.5 65 9.52 35 20 35','0 0 20 0',12,sag='0 36 9 36 9.02 65 9.5 65 9.52 36 20 36',cells=0); ck('B1-3: the over-voltage cutoff (nominal 63.7 V, P59) still acts while running in 10S (DONE, V)',at(t,dn,11),None,.8)
 print('RESULT',('all cases pass' if not bad else f'{bad} FAILED'))
 sys.exit(bool(bad))
