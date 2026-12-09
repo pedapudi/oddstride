@@ -1,0 +1,115 @@
+{
+ "temperature_c": 100,
+ "ambient_c": 40,
+ "cell_mm": 0.25,
+ "plating_um": 18,
+ "via_limits_a": {
+  "0.3": 2.0,
+  "0.4": 3.0
+ },
+ "thermal": {
+  "cell_mm": 0.5,
+  "h_w_m2k": 10,
+  "k_fr4": 0.3,
+  "max_rise_c": 20
+ },
+ "_note": "Port A at 15 A (the XT30(2+2) continuous rating, one actuator at a time) from the supply terminal through D_IN, the bus spine, the shunt and the port, and back on ground, with the chopper dumping 6.1 A (60 V into 10 ohm) at the same time.",
+ "dc": [
+  {
+   "net": "VSUP",
+   "paths": [
+    {
+     "name": "supply-in",
+     "source": [
+      "T_VSUP.*"
+     ],
+     "sink": [
+      "D_IN.1",
+      "D_IN.3"
+     ],
+     "amps": 15.0
+    }
+   ]
+  },
+  {
+   "net": "VBUS_ACT",
+   "paths": [
+    {
+     "name": "bus-to-shunt-A",
+     "source": [
+      "D_IN.2"
+     ],
+     "sink": [
+      "R_SH_A.1"
+     ],
+     "amps": 15.0
+    },
+    {
+     "name": "bus-to-dump",
+     "source": [
+      "D_IN.2"
+     ],
+     "sink": [
+      "T_DUMP_P.*"
+     ],
+     "amps": 6.1
+    }
+   ]
+  },
+  {
+   "net": "PORT_A_POS",
+   "paths": [
+    {
+     "name": "shunt-to-port-A",
+     "source": [
+      "R_SH_A.4"
+     ],
+     "sink": [
+      "J_PORT_A.1"
+     ],
+     "amps": 15.0
+    }
+   ]
+  },
+  {
+   "net": "GND",
+   "paths": [
+    {
+     "name": "return-A",
+     "source": [
+      "J_PORT_A.2"
+     ],
+     "sink": [
+      "T_GND_SUP.*"
+     ],
+     "amps": 15.0
+    },
+    {
+     "name": "chopper-return",
+     "source": [
+      "Q_CHOP.2"
+     ],
+     "sink": [
+      "T_GND_SUP.*"
+     ],
+     "amps": 6.1
+    }
+   ]
+  },
+  {
+   "net": "BRAKE_DRAIN",
+   "paths": [
+    {
+     "name": "dump-to-chopper",
+     "source": [
+      "T_DUMP_N.*"
+     ],
+     "sink": [
+      "Q_CHOP.3"
+     ],
+     "amps": 6.1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "temperature_c": 100,
+ "ambient_c": 40,
+ "cell_mm": 0.25,
+ "plating_um": 18,
+ "via_limits_a": {
+  "0.3": 2.0,
+  "0.4": 3.0
+ },
+ "thermal": {
+  "cell_mm": 0.5,
+  "h_w_m2k": 10,
+  "k_fr4": 0.3,
+  "max_rise_c": 20
+ },
+ "_note": "Port B at 15 A (the XT30(2+2) continuous rating, one actuator at a time) from the supply terminal through D_IN, the bus spine, the shunt and the port, and back on ground.",
+ "dc": [
+  {
+   "net": "VSUP",
+   "paths": [
+    {
+     "name": "supply-in",
+     "source": [
+      "T_VSUP.*"
+     ],
+     "sink": [
+      "D_IN.1",
+      "D_IN.3"
+     ],
+     "amps": 15.0
+    }
+   ]
+  },
+  {
+   "net": "VBUS_ACT",
+   "paths": [
+    {
+     "name": "bus-to-shunt-B",
+     "source": [
+      "D_IN.2"
+     ],
+     "sink": [
+      "R_SH_B.1"
+     ],
+     "amps": 15.0
+    }
+   ]
+  },
+  {
+   "net": "PORT_B_POS",
+   "paths": [
+    {
+     "name": "shunt-to-port-B",
+     "source": [
+      "R_SH_B.4"
+     ],
+     "sink": [
+      "J_PORT_B.1"
+     ],
+     "amps": 15.0
+    }
+   ]
+  },
+  {
+   "net": "GND",
+   "paths": [
+    {
+     "name": "return-B",
+     "source": [
+      "J_PORT_B.2"
+     ],
+     "sink": [
+      "T_GND_SUP.*"
+     ],
+     "amps": 15.0
+    }
+   ]
+  }
+ ]
+}
