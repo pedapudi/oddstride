@@ -1,0 +1,668 @@
+{
+ "meta": {
+  "bodies": [
+   "RollHousing"
+  ],
+  "mirror_y": false,
+  "material": "6061-T6",
+  "process": "CNC 3 axis, 2 setups, no 3D contouring",
+  "setups": "+X: barrel OD R barrel_r (side milling), ear outline (R12 blends, R8 bosses), ear face, R3 ear root (bull-nose corner), R2 outline round (corner-rounding cutter), bearing bore O65, O8.5 sleeve reliefs. -X: back plane, pilot ring R pilot_r with its 1.5 nose (corner-rounding cutter), motor barrel pocket down to the stator seat, lug reliefs and rib slot (straight end mill along X), O60 passage, roll_m_n x O3.4 through, O8.04 sleeve bores.",
+  "notes": [
+   "Cost variant of parts/roll_housing.json (scratch/legs_cnc/gen_variants.py): straight barrel instead of the crown; pairs with roll_retainer_flat (same R barrel_r at the joint)."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_sp",
+    "expression": "2.45 mm",
+    "comment": "spigot ring depth behind the stator face (over the motor barrel)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_xb",
+    "expression": "roll_seat_x - rh_sp",
+    "comment": "housing back plane: roll stator face less the spigot depth (RS06: hx0 - 6)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_lug_r",
+    "expression": "roll_m_r - roll_m_bc_r + 0.4 mm",
+    "comment": "relief radius about each stator tap for the motor lugs (RS06 lugs r 3 about the taps, reach r 44)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_a0",
+    "expression": "180 deg/roll_m_n - 90 deg",
+    "comment": "first roll stator hole from +y toward +z: the canonical 180/n turned by the -90 deg of the placement"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_ear_r",
+    "expression": "8 mm",
+    "comment": "ear boss radius about each sleeve bore (|z| <= ear_z + rh_ear_r = 33)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_ear_f",
+    "expression": "12 mm",
+    "comment": "tangent blend between ear boss and barrel (in the ear outline)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_x1",
+    "expression": "hx0 + 2*brg_w + brg_gap",
+    "comment": "+x end of the housing = retainer seat"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_r0",
+    "expression": "barrel_r - 1 mm",
+    "comment": "crown radius at the frame face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_rp",
+    "expression": "barrel_r + 0.5 mm",
+    "comment": "crown peak at the retainer joint (shared with the retainer)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_hl",
+    "expression": "0.3 mm",
+    "comment": "hairline edge break at the housing / retainer joint"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_nose",
+    "expression": "1.5 mm",
+    "comment": "pilot nose round at the motor face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_ear_e",
+    "expression": "2 mm",
+    "comment": "ear outline round on the +x face"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_in_r",
+    "expression": "3 mm",
+    "comment": "inside corner, ear face to the crowned barrel (R4 fails: the face beside the edge narrows to a point where the ear blend meets the crown)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_d1",
+    "expression": "sqrt(ear_y^2 + ear_z^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_ca",
+    "expression": "((rh_r0 + rh_ear_f)^2 + rh_d1^2 - (rh_ear_r + rh_ear_f)^2) / (2*(rh_r0 + rh_ear_f)*rh_d1)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_sa",
+    "expression": "sqrt(1 - rh_ca^2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_uy",
+    "expression": "ear_y / rh_d1"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_uz",
+    "expression": "ear_z / rh_d1"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_fy",
+    "expression": "(rh_r0 + rh_ear_f)*(rh_uy*rh_ca + rh_uz*rh_sa)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rh_fz",
+    "expression": "(rh_r0 + rh_ear_f)*(rh_uz*rh_ca - rh_uy*rh_sa)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "BarrelSk"
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "rh_xb",
+     "pilot_r - rh_nose"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "rh_xb + rh_nose",
+     "pilot_r"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "rh_xb",
+     "pilot_r"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "rh_xb",
+      0
+     ],
+     "p1"
+    ]
+   }
+  },
+  {
+   "command": "sketch.conic",
+   "params": {
+    "start": "p1",
+    "end": "p2",
+    "apex": "p3",
+    "rho": 0.41421356
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p2",
+     [
+      "hx0",
+      "pilot_r"
+     ],
+     [
+      "hx0",
+      "barrel_r"
+     ],
+     [
+      "rh_x1",
+      "barrel_r"
+     ],
+     [
+      "rh_x1",
+      0
+     ],
+     [
+      "rh_xb",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "BarrelSk",
+    "axis": "X",
+    "operation": "new",
+    "body_name": "RollHousing",
+    "name": "Barrel"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "hx0",
+    "name": "EarSketch"
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ear_y",
+     "ear_z"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ear_y",
+     "-ear_z"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "rh_fy",
+     "rh_fz"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "rh_fy",
+     "-rh_fz"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ear_y - rh_ear_r",
+     "ear_z"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "ear_y - rh_ear_r",
+     "-ear_z"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "rh_fy + rh_ear_f*(ear_y - rh_fy)/(rh_ear_r + rh_ear_f)",
+     "rh_fz + rh_ear_f*(ear_z - rh_fz)/(rh_ear_r + rh_ear_f)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "rh_fy + rh_ear_f*(ear_y - rh_fy)/(rh_ear_r + rh_ear_f)",
+     "-(rh_fz + rh_ear_f*(ear_z - rh_fz)/(rh_ear_r + rh_ear_f))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "rh_fy*rh_r0/(rh_r0 + rh_ear_f)",
+     "rh_fz*rh_r0/(rh_r0 + rh_ear_f)"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "rh_fy*rh_r0/(rh_r0 + rh_ear_f)",
+     "-(rh_fz*rh_r0/(rh_r0 + rh_ear_f))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "-20 mm",
+     0
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p5",
+     "p6"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "p2",
+    "start": "p6",
+    "end": "p8",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "p4",
+    "start": "p8",
+    "end": "p10",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p10",
+     "p11"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p11",
+     "p9"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "p3",
+    "start": "p9",
+    "end": "p7",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "p1",
+    "start": "p7",
+    "end": "p5",
+    "clockwise": false
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "EarSketch",
+    "distance": "ear_t",
+    "operation": "join",
+    "name": "Ears"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "brg_od/2",
+    "height": "2*brg_w + brg_gap + 1 mm",
+    "base": [
+     "hx0",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "BearingBore"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "30 mm",
+    "height": "hx0 - rh_xb + 2 mm",
+    "base": [
+     "rh_xb - 1 mm",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "ShaftPassage"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "roll_m_body_r + 0.15 mm",
+    "height": "roll_seat_x - rh_xb + 1 mm",
+    "base": [
+     "rh_xb - 1 mm",
+     0,
+     0
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "MotorPilot"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "roll_seat_x - rh_xb + 1 mm",
+    "width": "roll_m_rib_w + 0.6 mm",
+    "height": "2*roll_m_rib_t + 1.1 mm",
+    "corner": [
+     "rh_xb - 1 mm",
+     "-(roll_m_rib_w/2 + 0.3 mm)",
+     "roll_m_body_r - 1 mm"
+    ],
+    "operation": "cut",
+    "name": "RibRelief",
+    "comment": "open slot through the spigot ring for the motor barrel rib (motors.json rib_w x rib_t at canonical 180 deg, which is +z for the unclocked roll motor), 0.3 clearance each side; with rib_t 0 (RS02) the box stays inside the motor pocket and cuts nothing. Straight end mill from the rear (-x) setup."
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "rh_lug_r",
+    "height": "roll_seat_x - rh_xb + 1 mm",
+    "base": [
+     "rh_xb - 1 mm",
+     "roll_m_bc_r*cos(rh_a0)",
+     "roll_m_bc_r*sin(rh_a0)"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "LugRelief"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "LugRelief"
+    ],
+    "axis": "X",
+    "count": "roll_m_n",
+    "name": "LugReliefs"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      "hx0 + ear_t",
+      "-barrel_r",
+      0.0
+     ]
+    ],
+    "radius": "rh_in_r",
+    "name": "EarRoot"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -60.45,
+      -61.0,
+      0.0
+     ]
+    ],
+    "radius": "rh_ear_e",
+    "name": "EarOutline"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m3_clear",
+    "height": "40 mm",
+    "base": [
+     "rh_xb - 2 mm",
+     "roll_m_bc_r*cos(rh_a0)",
+     "roll_m_bc_r*sin(rh_a0)"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "StatorHole"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "StatorHole"
+    ],
+    "axis": "X",
+    "count": "roll_m_n",
+    "name": "StatorHoles"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sleeve_od + 0.04 mm",
+    "height": "ear_t + 2 mm",
+    "base": [
+     "hx0 - 1 mm",
+     "ear_y",
+     "ear_z"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "SleeveBoreTop"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sleeve_od + 0.04 mm",
+    "height": "ear_t + 2 mm",
+    "base": [
+     "hx0 - 1 mm",
+     "ear_y",
+     "-ear_z"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "SleeveBoreBottom"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sleeve_od + 0.5 mm",
+    "height": "ear_t - 6 mm + 1 mm",
+    "base": [
+     "hx0 + 6 mm",
+     "ear_y",
+     "ear_z"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "SleeveReliefTop"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "sleeve_od + 0.5 mm",
+    "height": "ear_t - 6 mm + 1 mm",
+    "base": [
+     "hx0 + 6 mm",
+     "ear_y",
+     "-ear_z"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "name": "SleeveReliefBottom"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "RollHousing"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "RollHousing"
+    ],
+    "color": "#1e211f"
+   }
+  }
+ ]
+}

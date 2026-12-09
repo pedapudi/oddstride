@@ -1,0 +1,589 @@
+{
+ "meta": {
+  "bodies": [
+   "InputCrank"
+  ],
+  "mirror_y": true,
+  "material": "6061-T6 CNC (print PETG-CF first)",
+  "process": "3 axis CNC, 3 setups; ISO 2768-m throughout; pin bore drilled 5.8, reamed 6 H7 at assembly",
+  "setups": "-Y (hub face y 57.4): hub contour R18, 6 x 4.5 holes (or drill from +Y), centre 10 bore. +Y (outer seat face y 82.3): arm/outer cheek contour down to the inner cheek top face (y 68.625), pin bore 6 H7 through (pin retained with retaining compound), inner cheek contour, 6 x 8.5 head pockets (4.9 deep) and centre bore. Side setup, cutter axis along the crank-local +v direction (tangent, 12 deg below +x in the leg frame, i.e. direction (cos(-12), 0, sin(-12))): the fork gap slot, flat floor at the bridge inner face; opens to +v and radially inward, no undercut. All outline joints are tangent (no sharp inside corners); the 3 mm bridge-end/cheek-top corner is left to the cutter corner radius. Bridge is on the -v side of the pin: the rod only ever leaves the pin toward +v (36..144 deg from the radial direction). Rounds: the R10 end and R4 heel rounds on the bridge side are part of the outlines (side milling from +Y and -Y with the contours); R3 arm-to-hub blend under the arm (ball end mill from -Y); R1.2 rounds on the outer seat face outline (+Y) and the hub face rim (-Y) with a corner-rounding cutter.",
+  "notes": [
+   "Cost variant of parts/input_crank.json (scratch/legs_cnc/gen_variants.py): only the pin bore differs (5.8 for an in-house 6 H7 hand reamer), so the part can go on the 2768-m-only subsidy."
+  ]
+ },
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_hub_r",
+    "expression": "18 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_boss_r",
+    "expression": "8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_hub_t",
+    "expression": "6.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_y0",
+    "expression": "knee_motor_face_y + cr_hub_t"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_y1",
+    "expression": "cr_y0 + fork_seat_span"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_g0",
+    "expression": "rod_y - fork_gap/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_g1",
+    "expression": "rod_y + fork_gap/2"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_ct",
+    "expression": "cr_g0 - cr_y0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_cb",
+    "expression": "(cr_hub_r - cr_boss_r)/crank_r"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_sb",
+    "expression": "sqrt(1 - cr_cb*cr_cb)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_tab_a",
+    "expression": "crank_r - 8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_tab_b",
+    "expression": "crank_r + 8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_wall_in",
+    "expression": "-8.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_wall_out",
+    "expression": "-11.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_end_r",
+    "expression": "10 mm",
+    "comment": "bridge-side end round (inner cheek, bridge, outer cheek): keeps the crank inside r 36.05 about the motor axis"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_heel_r",
+    "expression": "4 mm",
+    "comment": "bridge-side heel round (bridge, outer cheek)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_blend_r",
+    "expression": "3 mm",
+    "comment": "arm underside into the hub"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_edge_r",
+    "expression": "1.2 mm",
+    "comment": "face outline rounds"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "cr_hub_r",
+    "height": "cr_hub_t",
+    "base": [
+     0,
+     "knee_motor_face_y",
+     0
+    ],
+    "axis": "Y",
+    "operation": "new",
+    "body_name": "InputCrank",
+    "name": "Hub"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "cr_hub_r",
+    "height": "cr_ct",
+    "base": [
+     0,
+     "cr_y0",
+     0
+    ],
+    "axis": "Y",
+    "operation": "join",
+    "name": "InnerHubPlateau"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "cr_boss_r",
+    "height": "cr_ct",
+    "base": [
+     "crank_px",
+     "cr_y0",
+     "crank_pz"
+    ],
+    "axis": "Y",
+    "operation": "join",
+    "name": "InnerBoss"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_ad",
+    "expression": "sqrt(cr_tab_b*cr_tab_b + cr_wall_out*cr_wall_out)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_cg",
+    "expression": "cr_hub_r/cr_ad"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cr_sg",
+    "expression": "sqrt(1 - cr_cg*cr_cg)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "cr_y0",
+    "name": "InnerOutlineSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(cr_hub_r*(cr_tab_b*cr_cg + cr_wall_out*cr_sg)/cr_ad)*cos(crank_phase) - (cr_hub_r*(cr_wall_out*cr_cg - cr_tab_b*cr_sg)/cr_ad)*sin(crank_phase)",
+      "-((cr_hub_r*(cr_tab_b*cr_cg + cr_wall_out*cr_sg)/cr_ad)*sin(crank_phase) + (cr_hub_r*(cr_wall_out*cr_cg - cr_tab_b*cr_sg)/cr_ad)*cos(crank_phase))"
+     ],
+     [
+      "(cr_tab_b)*cos(crank_phase) - (cr_wall_out)*sin(crank_phase)",
+      "-((cr_tab_b)*sin(crank_phase) + (cr_wall_out)*cos(crank_phase))"
+     ],
+     [
+      "(cr_tab_b)*cos(crank_phase) - (0 mm)*sin(crank_phase)",
+      "-((cr_tab_b)*sin(crank_phase) + (0 mm)*cos(crank_phase))"
+     ],
+     [
+      "(crank_r + cr_boss_r*cr_cb)*cos(crank_phase) - (cr_boss_r*cr_sb)*sin(crank_phase)",
+      "-((crank_r + cr_boss_r*cr_cb)*sin(crank_phase) + (cr_boss_r*cr_sb)*cos(crank_phase))"
+     ],
+     [
+      "(cr_hub_r*cr_cb)*cos(crank_phase) - (cr_hub_r*cr_sb)*sin(crank_phase)",
+      "-((cr_hub_r*cr_cb)*sin(crank_phase) + (cr_hub_r*cr_sb)*cos(crank_phase))"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "l1.end"
+    ],
+    "radius": "cr_end_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "cr_ct",
+    "operation": "join",
+    "name": "InnerOutline"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "cr_boss_r",
+    "height": "cr_y1 - cr_g1",
+    "base": [
+     "crank_px",
+     "cr_g1",
+     "crank_pz"
+    ],
+    "axis": "Y",
+    "operation": "join",
+    "name": "OuterBoss"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "cr_g1",
+    "name": "OuterTabSk"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      "(cr_tab_a)*cos(crank_phase) - (cr_wall_out)*sin(crank_phase)",
+      "-((cr_tab_a)*sin(crank_phase) + (cr_wall_out)*cos(crank_phase))"
+     ],
+     [
+      "(cr_tab_b)*cos(crank_phase) - (cr_wall_out)*sin(crank_phase)",
+      "-((cr_tab_b)*sin(crank_phase) + (cr_wall_out)*cos(crank_phase))"
+     ],
+     [
+      "(cr_tab_b)*cos(crank_phase) - (0 mm)*sin(crank_phase)",
+      "-((cr_tab_b)*sin(crank_phase) + (0 mm)*cos(crank_phase))"
+     ],
+     [
+      "(cr_tab_a)*cos(crank_phase) - (0 mm)*sin(crank_phase)",
+      "-((cr_tab_a)*sin(crank_phase) + (0 mm)*cos(crank_phase))"
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "l1.end"
+    ],
+    "radius": "cr_end_r"
+   }
+  },
+  {
+   "command": "sketch.fillet",
+   "params": {
+    "points": [
+     "l4.end"
+    ],
+    "radius": "cr_heel_r"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "cr_y1 - cr_g1",
+    "operation": "join",
+    "name": "OuterTab"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "cr_g0",
+    "name": "BridgeSk"
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "(cr_tab_a + cr_heel_r)*cos(crank_phase) - (cr_wall_out)*sin(crank_phase)",
+     "-((cr_tab_a + cr_heel_r)*sin(crank_phase) + (cr_wall_out)*cos(crank_phase))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "(cr_tab_b - cr_end_r)*cos(crank_phase) - (cr_wall_out)*sin(crank_phase)",
+     "-((cr_tab_b - cr_end_r)*sin(crank_phase) + (cr_wall_out)*cos(crank_phase))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "(cr_tab_b - cr_end_r + sqrt(cr_end_r^2 - (cr_wall_in - (cr_wall_out + cr_end_r))^2))*cos(crank_phase) - (cr_wall_in)*sin(crank_phase)",
+     "-((cr_tab_b - cr_end_r + sqrt(cr_end_r^2 - (cr_wall_in - (cr_wall_out + cr_end_r))^2))*sin(crank_phase) + (cr_wall_in)*cos(crank_phase))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "(cr_tab_a + cr_heel_r - sqrt(cr_heel_r^2 - (cr_wall_in - (cr_wall_out + cr_heel_r))^2))*cos(crank_phase) - (cr_wall_in)*sin(crank_phase)",
+     "-((cr_tab_a + cr_heel_r - sqrt(cr_heel_r^2 - (cr_wall_in - (cr_wall_out + cr_heel_r))^2))*sin(crank_phase) + (cr_wall_in)*cos(crank_phase))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "(cr_tab_b - cr_end_r)*cos(crank_phase) - (cr_wall_out + cr_end_r)*sin(crank_phase)",
+     "-((cr_tab_b - cr_end_r)*sin(crank_phase) + (cr_wall_out + cr_end_r)*cos(crank_phase))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.point",
+   "params": {
+    "point": [
+     "(cr_tab_a + cr_heel_r)*cos(crank_phase) - (cr_wall_out + cr_heel_r)*sin(crank_phase)",
+     "-((cr_tab_a + cr_heel_r)*sin(crank_phase) + (cr_wall_out + cr_heel_r)*cos(crank_phase))"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p1",
+     "p2"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "p5",
+    "start": "p2",
+    "end": "p3",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     "p3",
+     "p4"
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.center_point",
+   "params": {
+    "center": "p6",
+    "start": "p4",
+    "end": "p1",
+    "clockwise": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "fork_gap",
+    "operation": "join",
+    "name": "Bridge"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      3.7424,
+      "cr_y0",
+      17.6067
+     ]
+    ],
+    "radius": "cr_blend_r",
+    "name": "ArmBlend"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      7.4848,
+      "cr_y1",
+      35.2133
+     ]
+    ],
+    "radius": "cr_edge_r",
+    "name": "OuterFaceRound"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      "cr_hub_r",
+      "knee_motor_face_y",
+      0.0
+     ]
+    ],
+    "radius": "cr_edge_r",
+    "name": "HubEdgeRound"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "pivot_sleeve_od - 0.2 mm",
+    "height": "cr_y1 - cr_y0 + 2 mm",
+    "base": [
+     "crank_px",
+     "cr_y0 - 1 mm",
+     "crank_pz"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "PinBore"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "10 mm",
+    "height": "cr_y0 - knee_motor_face_y + cr_ct + 2 mm",
+    "base": [
+     0,
+     "knee_motor_face_y - 1 mm",
+     0
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "CentreBore"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "m4_clear",
+    "height": "cr_hub_t + 2 mm",
+    "base": [
+     "output_bc_r",
+     "knee_motor_face_y - 1 mm",
+     0
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "ScrewHole"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "8.5 mm",
+    "height": "cr_ct + 1 mm",
+    "base": [
+     "output_bc_r",
+     "cr_y0",
+     0
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "name": "HeadPocket"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "ScrewHole",
+     "HeadPocket"
+    ],
+    "axis": "Y",
+    "count": 6,
+    "name": "ScrewPattern"
+   }
+  },
+  {
+   "command": "material.assign",
+   "params": {
+    "bodies": [
+     "InputCrank"
+    ],
+    "material": "Aluminum"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "InputCrank"
+    ],
+    "color": "#1e211f"
+   }
+  }
+ ]
+}
