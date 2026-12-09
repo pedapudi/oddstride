@@ -106,6 +106,8 @@ Set-up: bench supply or M18 pair through the 15 A fuse to T_VSUP and T_GND_SUP. 
 
 These are copies of the core's rev B stages (P59) with the core's parts and values (`TEST-PLAN.md` section S). Each stage is measured three times: at room temperature, at about 85 °C under hot air, and at about −20 °C under freeze spray. **The predictions below were written before any measurement**, by `testbed/predict_revb.py` (results in `testbed/predictions/revb-bench.json`). That script runs `sim/circuits/revb/revb.py` unchanged, at the bench conditions given here, with the makers' models (TI LM2903B; onsemi MMBT5401, MMBT5551, 1N4148). Its docstring states the two things it adds: a −20 °C gain row taken from the onsemi model's temperature shape, and part tolerances at each temperature instead of over −40 to 85 °C.
 
+**Values changed 2026-12-09 (P59 stability basis, P60):** `R_CB_T1`, `R_CB_B`, `R_MID_T`, `R_MID_B` (24k), `R_TOP_E`, `R_TOP_L` are 0.1 % thin film, `R_TOP_E2` is 1k and `R_PR_E` 82k. The step tables below still quote the earlier values; the current predictions are `predictions/revb-bench.json` and the table `predict_revb.py` prints (ready 2.46–2.90 V at 25 °C, lower pack 12.78–13.27 V, upper pack 12.84–14.00 V). Regenerate the step tables from it before the bench.
+
 **What each column means.**
 - *Nominal*: nominal parts. The ngspice figure is the expected reading; the closed form is beside it.
 - *Range*: the reading any good board may give at that temperature, over 1 % resistors (plus 100 ppm/K), the LM4040A's limits, the comparator's offset and revb.py's gain, VBE and pair-match bounds. It spans both the closed form and ngspice at the closed form's corners.
@@ -145,12 +147,12 @@ These are copies of the core's rev B stages (P59) with the core's parts and valu
 | S2b hot | 85 °C | 3.30 (3.48) | 3.14–3.75 | −0.18 (−0.19, −0.31 to −0.07) |
 | S2c cold | −20 °C | 3.63 (3.86) | 3.46–4.26 | +0.15 (+0.19, +0.06 to +0.34) |
 
-- The closed form reads about 0.19 V above ngspice at nominal parts; revb REPORT section 3 shows the same gap (closed form 3.18–4.48 V, ngspice 3.13–4.01 V). The board decides which is closer.
+- The closed form reads about 0.19 V above ngspice at nominal parts; revb REPORT section 3 shows the same gap (closed form 2.19–3.48 V, ngspice 2.13–3.06 V; R_PR_E 82k). The board decides which is closer.
 - Slope: about −3 mV/K hot and −3 to −4 mV/K cold (Q_PR's VBE), so 10 K of thermocouple error moves the level by 0.03–0.04 V.
 - Tolerance: inside the range at each step; the shift inside its range ±0.04 V.
 - **A mismatch means:**
-  - Under 3.13 V at any step (the core's lowest level, which `pdn/sim.py` uses for the latest hand-off): the precharge hands over later than the core's window and timer assume; re-run `sim/circuits/revb/precharge.py` with the measured level.
-  - Over 4.48 V (the largest switch-on step `pdn/sim.py` takes): the hand-off step into the rail capacitors is larger than the core's analysis covers.
+  - Under 2.13 V at any step (the core's lowest level, which `pdn/sim.py` uses for the latest hand-off): the precharge hands over later than the core's window and timer assume; re-run `sim/circuits/revb/precharge.py` with the measured level.
+  - Over 3.48 V (the largest switch-on step `pdn/sim.py` takes): the hand-off step into the rail capacitors is larger than the core's analysis covers.
   - A shift outside its range: the VBE temperature coefficient revb.py uses is wrong; recompute the core's −40/85 °C band with the measured slope.
 
 ### S3. Weak-pack check, each 5S pack (core U_CMP_MID, Q_TOP, Q_TOPN)

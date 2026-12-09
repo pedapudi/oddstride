@@ -17,6 +17,6 @@ Model gain corners (BF),60 / 200.269 / 600,,"Ours: BF giving hFE 51 at 1 mA (dat
 VCHOP,13.1-15.3,V,Ours: 1SMA4744A 13.8-15.8 V (D_VCHOP notes) less a VBE of 0.5-0.75 V,datasheet,high
 Temperature,"-40, 25, 85",C,Parts' rated range (P59),our-limit,high
 Brake trigger window,"release >= 0.24, hysteresis >= 0.29, nominal rail peak <= 60 at 58.8",V,"Ours: electronics/pdn/DECISIONS.md, P59; pdn/sim.py (rate and peak)",our-limit,"medium; P59 first named 0.45-0.62 V on, which leaves too little hysteresis for the chopper rate (REPORT.md section 2)"
-Precharge-ready window,3.0-4.5,V below the pack,Ours: 3.0 = rev A slowest hand-off at 58.8 V (ratio 0.949); 4.5 keeps the switch-on step small (pdn/sim.py limit 6),our-limit,medium
+Precharge-ready window,1.5-3.6,V below the pack,"Ours (2026-12-09): 1.5 = over twice the 0.5-0.7 V the rail settles below the pack at the 0.48 A standby load through R_PCH_CS 1 ohm; 3.6 keeps the switch-on peak (step / loop resistance, pdn/sim.py) about 10 % under the 160 A lowest short trip",our-limit,medium
 Weak-pack window,12.5 to 13.91,V per 5S pack,"Owner 2026-12-09: 2.5 V/cell is Milwaukee's M18 cutoff (source pending); the top is half the INA237's lowest 10S cutoff (P60: 2.8 V/cell), so two balanced packs reach that cutoff first; TI INA237 power monitor, SBOSA20A (May 2022) p.5: VBUS gain error 0.3 %, drift 50 ppm/K, offset 5 mV, 100 uV/K, VBUS; https://www.ti.com/lit/ds/symlink/ina237.pdf",owner,medium
 Edge amplitude on VBUS_MOTOR,0.5-5,V,"Ours: swept, no layout extraction",our-estimate,low; bench item

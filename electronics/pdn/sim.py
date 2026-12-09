@@ -162,9 +162,9 @@ ck('D85: TPS2490 OUT clamp current upper bound (A, 100 V diode)',
    abs(w[4])/(val('R_PCH_OUT')*.99),None,.010)
 print('-- controlled precharge and hot-swap hand-off')
 # P59: RUN_B releases when VBAT_PROT - VBUS_MOTOR falls under the Q_PR stage's level. Band over -40..85 C, 26-58.8 V packs,
-# gain and VBE corners, resistors on the stability basis (P59, 2026-12-09): closed form 3.07-4.63 V, ngspice 3.01-4.15 V
-# (sim/circuits/revb/REPORT.md); the hand-off below takes 3.01 V (latest) and 4.63 V (largest step). Rev A's slowest hand-off at 58.8 V was 3.0 V below the pack.
-DVR=(3.01,4.63)
+# gain and VBE corners, resistors on the stability basis, R_PR_E 82k (2026-12-09): closed form 2.19-3.48 V, ngspice
+# 2.13-3.06 V (sim/circuits/revb/REPORT.md); the hand-off below takes 2.13 V (latest) and 3.48 V (largest step). Rev A's slowest hand-off at 58.8 V was 3.0 V below the pack.
+DVR=(2.13,3.48)
 CWMIN=.7; IBS=50e-9 if all(P[u]['mpn']=='LM2903BIDR' for u in('U_CMP_MID','U_CMP_A','U_CMP_B','U_CMP_C')) else 400e-9   # one capacitor minimum (-30 %), input current out of each comparator pin (same numbers as verify.py)
 def winT(kr,kc,v5,ib,vth,kt=1): r=val('R_CW_DIS')*kr; rt=val('R_CW_T')*kt; rp=r*rt/(r+rt); vf=v5*r/(r+rt)+ib*rp; return rp*val('C_WIN')*kc*math.log((v5+ib*rt-vf)/(vth-vf))   # R_CW_T keeps feeding C_WIN while Q_ARM discharges it: Thevenin R_CW_DIS || R_CW_T
 win=[min(winT(1-RTK,CWMIN,4.75,0,2.5*1.009+.004,k) for k in (1-RTK,1+RTK)),max(winT(1+RTK,1.2,5.35,IBS,2.5*.991-.004,k) for k in (1-RTK,1+RTK))]     # capacitor -30/+20 % (tolerance, bias, heat), both resistors, 5 V rail 4.75 to 5.35 V, LM4040A +-0.9 % and LM2903B 4 mV over -40..85 C
@@ -205,7 +205,8 @@ slow = max(ramp_limited(vb, cap_max, ACTUATOR_IDLE_A, _cs, DVR[0]) for vb in VB)
 ck(f'D85: slowest regulated precharge including gate delay (s; our arm allowance {ARM_LIMIT_S} s)',slow,None,min(ARM_LIMIT_S,tmin))
 ck('largest voltage step at switch-on (V)',DVR[1],None,6)
 print('-- switch-on step: does the overcurrent trip see it? (latest, highest trip level for a real fault is checked above; here the lowest)')
-ISCmin=13.7e-6*(RISCP*(1-RTK)+464)/(RS*1.01*1.012); IOCmin=(11.9*RSET/RIW*(1-RTK)/(1+RTK)-.002)/(RS*1.01*1.012)
+ISCmin=13.7e-6*(RISCP*(1-RTK)+464)/(RS*1.01*1.012); _rt=lambda r: (.001+25e-6*65+.005+.005) if '0.1%' in P[r]['value'] else RTK   # stability basis per part (P59)
+IOCmin=(11.9*RSET/RIW*(1-_rt('R_HS_SET'))/(1+_rt('R_HS_IWRN'))-.002)/(RS*1.01*1.012)
 timer_refs = [r for r in P if r == 'C_HS_TMR' or r.startswith('C_HS_TMR_')]
 tOC = timer_bounds(sum(val(r) for r in timer_refs), val('R_HS_TMR'))[0]
 print(f'   lowest short trip {ISCmin:.0f} A; lowest overcurrent trip {IOCmin:.0f} A lasting {tOC*1e3:.2f} ms')

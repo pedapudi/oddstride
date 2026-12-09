@@ -235,7 +235,7 @@ flag('B1-5: short-circuit formula uses the datasheet constant (TPS4811 eq. 11: 4
 Rs=R('R_SHUNT'); ri=R('R_HS_ISCP'); vmin=13.7e-6*(ri*(1-RTK)+464); vmax=17.6e-6*(ri*(1+RTK)+464)
 SH=(Rs*.99*.988,Rs*1.01*1.012)   # 1 % and 200 ppm/K over 60 K (shunt datasheet)
 ck('J1: short-circuit trip, lowest (A); over the highest overload trip',vmin/SH[1],145); ck('J1: short-circuit trip, highest (A; FET pulse 1200)',vmax/SH[0],None,400)
-vo=11.9*R('R_HS_SET')/R('R_HS_IWRN'); io=(vo*(1-RTK)/(1+RTK)-.002)/SH[1],(vo*(1+RTK)/(1-RTK)+.002)/SH[0]; print(f'   overload trip {io[0]:.0f} to {io[1]:.0f} A, nominal {vo/Rs:.0f} (datasheet: 25 mV level within 2 mV, resistors on the stability basis)')
+vo=11.9*R('R_HS_SET')/R('R_HS_IWRN'); io=(vo*(1-RT_('R_HS_SET'))/(1+RT_('R_HS_IWRN'))-.002)/SH[1],(vo*(1+RT_('R_HS_SET'))/(1-RT_('R_HS_IWRN'))+.002)/SH[0]; print(f'   overload trip {io[0]:.0f} to {io[1]:.0f} A, nominal {vo/Rs:.0f} (datasheet: 25 mV level within 2 mV, resistors on the stability basis)')
 ck('J1: overload trip, lowest (A): 100 A must always pass, with 10 % room',io[0],110); ck('J1: overload trip, highest (A), under the 150 A main fuse',io[1],None,150); flag('J1: one overload setting, no jumper','JP_LIMIT' not in P and 'R_HS_IWRN2' not in P and sorted(q for q,d in ref_pads.items() if 'HS_IWRN' in d.values())==['R_HS_IWRN','U_HOTSWAP'] and ref_pads['R_HS_IWRN']=={'1':'HS_IWRN','2':G})
 timer_refs = [r for r in P if r == 'C_HS_TMR' or r.startswith('C_HS_TMR_')]
 CT = sum(C(r) for r in timer_refs)

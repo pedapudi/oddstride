@@ -22,9 +22,15 @@
 - **Weak-pack check (primary guard; the packs leave the cutoff to the tool).** Lower 12.52–13.43 V, upper
   12.68–14.44 V a pack (ngspice 12.62–13.43 and 12.70–14.13). The upper band's top corner can stop two balanced packs
   up to 0.5 V a pack before the INA237's cutoff. Two-wire 10S stand-in 49.9k/73.2k 0.1 % (CONTRACT.md).
-- **Not yet met on this basis:** the overload trip's lowest is 105 A against 110 (J1: 100 A with 10 % room;
-  `R_HS_SET`/`R_HS_IWRN` ratio spread 7.3 %), and the precharge window: the slowest ramp is 1.58 s against a shortest
-  window of 1.52 s, and the longest window (3.87 s) is past `Q_PCH`'s 3.66 s shorted-rail row (D85).
+- **Switch-on current.** It is the ready step over the loop resistance (pack, wiring, capacitor ESR), so the ready
+  stage moves down: `R_PR_E` 120k → 82k (Basic C23254), ready 2.19–3.48 V below the pack (ngspice 2.13–3.06 V). The
+  rail settles 0.5–0.7 V below the pack at the 0.48 A standby load through `R_PCH_CS`, so the lowest still arrives.
+- **Overload trip.** `R_HS_SET` 100 Ω (C122970, new) and `R_HS_IWRN` 47k (C326725, the logic board's part) in 0.1 %
+  thin film: 111–143 A (100 A with 10 % room, under the 150 A fuse); in thick film the lowest was 105 A.
+- **Not yet met on this basis: the precharge window (D85).** The slowest ramp is 1.58 s against a shortest window of
+  1.52 s, and the longest window (3.87 s) is past `Q_PCH`'s 3.66 s shorted-rail row. The window's spread (2.55×) is
+  the 10 µF X5R capacitor (−30/+20 %), the 5 V rail inside its log term (1.32×) and the resistors; the TPS2490's
+  ±32 % power limit sets both the slow ramp and the shorted-rail power. Values alone do not close it.
 
 ## Rev B: sense stages without 0.1 % resistors, precharge timing (2026-12-08, P59)
 

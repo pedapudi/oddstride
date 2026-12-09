@@ -117,14 +117,16 @@ VBUS_MOTOR falls below VEB + IE × R_PR_E.
 
 | | Closed form (V below pack) | ngspice (V) | Window | Verdict |
 |---|---|---|---|---|
-| Ready | 3.07–4.63 | 3.01–4.15 | 3.0–6.0 | pass |
+| Ready | 2.19–3.48 | 2.13–3.06 | 1.5–3.6 | pass |
 
 - ngspice ramped the rail at 50 V/s and found the trip at the last low-to-high edge. Up to 0.05 V of its low end is
   the 1 ms filter's lag at that ramp rate.
-- The lowest level, 3.13 V, is still above rev A's slowest hand-off at 58.8 V (3.0 V). The precharge ramp
-  window and the timer are therefore unchanged.
-- `pdn/sim.py` takes 3.13 V for the latest hand-off and 4.48 V for the largest switch-on step.
-- With the rail empty and VBAT_PROT at 80 V (a plug-in peak), PR_SNS is 9.8 V and R_PR_E dissipates 20 mW.
+- `R_PR_E` is 82k (2026-12-09; 120k before). The switch-on current is the ready step over the loop resistance, and
+  the 120k band's 4.63 V top on the stability basis peaked at 175.8 A, over the 160 A lowest short trip. At 3.48 V
+  the peak is 132 A (`pdn/sim.py`). The rail settles 0.5–0.7 V below the pack at the 0.48 A standby load through
+  `R_PCH_CS` 1 Ω, so the 2.13 V low end is reached; the extra approach costs about 12 ms of ramp.
+- `pdn/sim.py` takes 2.13 V for the latest hand-off and 3.48 V for the largest switch-on step.
+- With the rail empty and VBAT_PROT at 80 V (a plug-in peak), PR_SNS is 9.8 V and R_PR_E dissipates 20 mW (120k; rerun for 82k in `results/ready.json`).
 
 ## 4. Weak-pack check, each 5S pack
 

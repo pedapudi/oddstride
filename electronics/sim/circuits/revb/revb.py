@@ -14,8 +14,8 @@ and an ngspice run with makers' models, run unchanged:
 Stages (P59 numbering):
   2  brake relative trigger: VBUS_MOTOR - VBAT_RAW through the matched pair Q_BK, the level shift and cascode Q_BKC
      and the sink Q_BK_SINK; on 0.70-0.93 V above the pack, release at least 0.30 V above it (0.24 V floor), 26-58.8 V packs.
-  3  precharge-ready: VBAT_PROT - VBUS_MOTOR through Q_PR; ready 3.0-6.0 V below the pack (plots mark 4.5 V, the highest the closed form allows) (3.0: no later than rev A's
-     slowest 58.8 V hand-off; 6.0: our switch-on step limit).
+  3  precharge-ready: VBAT_PROT - VBUS_MOTOR through Q_PR; ready 1.5-3.6 V below the pack (1.5: over twice the rail's
+     0.5-0.7 V standby drop through R_PCH_CS; 3.6: the switch-on peak stays about 10 % under the lowest short trip).
   4  weak-pack check: lower pack by divider, upper pack by Q_TOP; each trips between 12.5 V (2.5 V/cell) and the
      level that lets a balanced or stand-in 10S pack run at 30 V.
   1  and the brake backup are plain dividers; verify.py bounds them, this script repeats the numbers.
@@ -163,7 +163,7 @@ INPUTS = [
     ('VCHOP', f'{VCHOP[0]}-{VCHOP[1]}', 'V', 'Ours: 1SMA4744A 13.8-15.8 V (D_VCHOP notes) less a VBE of 0.5-0.75 V', 'datasheet', 'high'),
     ('Temperature', '-40, 25, 85', 'C', "Parts' rated range (P59)", 'our-limit', 'high'),
     ('Brake trigger window', 'release >= 0.24, hysteresis >= 0.29, nominal rail peak <= 60 at 58.8', 'V', cite('DEC', 'P59') + '; pdn/sim.py (rate and peak)', 'our-limit', 'medium; P59 first named 0.45-0.62 V on, which leaves too little hysteresis for the chopper rate (REPORT.md section 2)'),
-    ('Precharge-ready window', '3.0-4.5', 'V below the pack', 'Ours: 3.0 = rev A slowest hand-off at 58.8 V (ratio 0.949); 4.5 keeps the switch-on step small (pdn/sim.py limit 6)', 'our-limit', 'medium'),
+    ('Precharge-ready window', '1.5-3.6', 'V below the pack', 'Ours (2026-12-09): 1.5 = over twice the 0.5-0.7 V the rail settles below the pack at the 0.48 A standby load through R_PCH_CS 1 ohm; 3.6 keeps the switch-on peak (step / loop resistance, pdn/sim.py) about 10 % under the 160 A lowest short trip', 'our-limit', 'medium'),
     ('Weak-pack window', f'12.5 to {(28.0-(28.0*.006+.011))/2:.2f}', 'V per 5S pack', 'Owner 2026-12-09: 2.5 V/cell is Milwaukee\'s M18 cutoff (source pending); the top is half the INA237\'s lowest 10S cutoff (P60: 2.8 V/cell), so two balanced packs reach that cutoff first; ' + cite('INA237', 'VBUS'), 'owner', 'medium'),
     ('Edge amplitude on VBUS_MOTOR', '0.5-5', 'V', 'Ours: swept, no layout extraction', 'our-estimate', 'low; bench item'),
 ]
@@ -631,7 +631,7 @@ def plot(br, rd, wk):
     ax[0].legend(fontsize=6)
     ax[1].scatter([r['Vb'] + r['T'] / 40 for r in rd['runs']], [r['dv'] for r in rd['runs']], s=12)
     ax[1].axhspan(rd['closed_form']['min'], rd['closed_form']['max'], color='b', alpha=.08, label='closed form')
-    ax[1].axhline(3.0, color='r', ls='--'); ax[1].axhline(4.5, color='r', ls='--')
+    ax[1].axhline(1.5, color='r', ls='--'); ax[1].axhline(3.6, color='r', ls='--')
     ax[1].set(xlabel='pack V', ylabel='V below the pack', title='Precharge ready (RUN_B release)'); ax[1].legend(fontsize=7)
     for kind, c in (('upper', 'C0'), ('lower', 'C1')):
         ax[2].scatter([r['T'] + (3 if kind == 'lower' else 0) for r in wk['runs'] if r['kind'] == kind],
