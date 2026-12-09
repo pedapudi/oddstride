@@ -167,13 +167,24 @@ for a,b,c,d in itertools.product((-1,1),repeat=4):
     ic=(2.5*(1+a*REFB)+b*VIOB)/Rt('R_TOP_L',d)
     for beta,vbe,vmid in itertools.product((24,300),(-.10,.20),(12.5,21.0)):
         upt.append(vbe+ic*(beta+1)/beta*(Rt('R_TOP_E',c)+Rt('R_TOP_E2',c))-RMW*vmid/RM-(.04 if vbe<0 else 0))
-print(f'   lower pack weak under {min(lowt):.2f} to {max(lowt):.2f} V; upper pack weak under {min(upt):.2f} to {max(upt):.2f} V')
+# P60 (2026-12-09): the packs work from -20 C (Milwaukee REDLITHIUM), so the upper stage's highest trip, which can only end a
+# run early, is judged from -20 C; its lowest trip, the cells' guard, keeps the -40 C band above. revb.py's terms at -20 C:
+# gain 29.8..300 at 0.53 mA (onsemi model table at -20 C) and VEB - VBE + Early 0.009..0.171 V (at -40 C 24..300, 0.013..0.174)
+upt20=[]
+for a,b,c,d in itertools.product((-1,1),repeat=4):
+    ic=(2.5*(1+a*REFB)+b*VIOB)/Rt('R_TOP_L',d)
+    for beta,vbe,vmid in itertools.product((29.8,300),(.009,.171),(12.5,21.0)):
+        upt20.append(vbe+ic*(beta+1)/beta*(Rt('R_TOP_E',c)+Rt('R_TOP_E2',c))-RMW*vmid/RM)
+print(f'   lower pack weak under {min(lowt):.2f} to {max(lowt):.2f} V; upper pack weak under {min(upt):.2f} to {max(upt):.2f} V from -40 C, up to {max(upt20):.2f} V from -20 C')
 ck('weak lower pack: lowest trip (V; 2.5 V/cell = 12.5)',min(lowt),12.5)
 ck('weak upper pack: lowest trip, full lower pack loading the 1k (V; 12.5)',min(upt),12.5)
 _cmin=.9*.85*.8   # X5R: -10 % tolerance, -15 % hot, -20 % DC bias at 2.5 V (ours)
 ck('P59: weak-pack filters ride through the sags the undervoltage cutoff ignores, shorter of the two (ms; P57 filter 20.5 ms minimum)',min(C('C_MID')*_cmin*par(R('R_MID_T'),R('R_MID_B')),C('C_TOP')*_cmin*R('R_TOP_L'))*1e3,20.5)
 ck('P60: two balanced packs reach the INA237\'s lowest 10S cutoff before the lower stage trips: highest lower trip (V)',max(lowt),None,INA_LO(10)/2)
-notmet('P60: ... highest upper trip below half the INA237\'s lowest 10S cutoff (V)',INA_LO(10)/2-max(upt),0,'soft: the upper stage\'s VBE mismatch makes its band %.2f V wide, wider than the 12.5-%.2f V window; at its top corner it stops two balanced packs at up to %.2f V per cell'%(max(upt)-min(upt),INA_LO(10)/2,max(upt)/5))
+# The owner accepts this band (2026-12-09): at its top corner, from -20 C, two balanced packs stop about 0.06 V per cell
+# above the INA237's 2.8 V cutoff. That corner needs the cold gain and the VBE mismatch together and costs about 1 % of run
+# time, so a Darlington upper stage (which would narrow it) is not fitted. The check holds the band to what was accepted.
+ck('P60 (owner accepts, 2026-12-09): two balanced packs: highest upper trip from -20 C above the INA237\'s 2.8 V nominal cutoff (V per cell; about 0.06 accepted)',max(upt20)/5-INA_CUT,None,.07)
 openitem('P60: 2.5 V/cell is Milwaukee\'s M18 cutoff as the owner reports it (2026-12-09, source pending); the packs leave the cutoff to the tool (teardown of an older XC pack, medium confidence), so these checks are the cells\' only guard')
 # G3: a two-wire 10S battery's adapter carries a stand-in for the middle wire, 0.1 % thin film (CONTRACT.md), taken on the
 # RT0603 basis. P60: 49.9k from + and 73.2k to - so that, with the lower trip lowered to 12.5-13.4 V, the two stages stop the
@@ -362,20 +373,32 @@ flag('D85: TPS2490 OUT has a local 100 V negative-transient clamp',
 flag('D2, D85: a stalled ramp ends at the arm window (WIN on the TPS2490 enable) or its latching fault timer; only the timer capacitors are on TIMER and only the window parts on VCW',
      sorted(q for q,d in ref_pads.items() if 'PCH_TIMER' in d.values()) == ['C_PCH_TIMER','C_PCH_TIMER_2','U_PCH_LIMIT']
      and ref_pads['C_PCH_TIMER'] == {'1':'PCH_TIMER','2':G}
-     and sorted(q for q,d in ref_pads.items() if 'VCW' in d.values()) == ['C_WIN','R_CW_DIS','R_CW_T','R_WIN_END','U_CMP_A']
+     and sorted(q for q,d in ref_pads.items() if 'VCW' in d.values()) == ['C_WIN','R_CW_DIS','R_WIN_END','U_CMP_A']
      and ref_pads['Q_WIN_END']=={'1':'DONE_G','2':G,'3':'WIN_END'} and ref_pads['R_WIN_END']=={'1':'WIN_END','2':'VCW'}
      and not {'U_SOFT_CMP','R_PCH_BIAS','R_PCH_SCORE','R_PCH_STALL_PU','Q_PCH_LATCH','C_SOFT_BYP'} & P.keys())
 SEQB=all(P[u]['mpn']=='LM2903BIDR' for u in('U_CMP_MID','U_CMP_A','U_CMP_B','U_CMP_C')); IBS=50e-9 if SEQB else 400e-9; CWK=.7   # input current out of one comparator pin, over temperature (TI SLCS005AH 5.6; onsemi LM393). CWK: one capacitor minimum, -30 %
 flag('S1: the four start-logic comparators are LM2903B',SEQB)
-REARM=lambda v5,c:(lambda f:-R('R_CW_T')*(1-RTK)*C('C_WIN')*c*math.log(1-(2.5*(1-REFB)-VIOB)/f))(v5+IBS*R('R_CW_T'))
-ck('C2: wait before the window can re-open: 5.35 V rail, input current, capacitor -30 % (s)',REARM(5.35,CWK),3)
+# Rev B window, 555 form: 5V_PRI - R_CW_T - CW_SW - R_CW_DIS - VCW - C_WIN. Q_ARM grounds CW_SW, so C_WIN falls from its idle
+# level through R_CW_DIS alone to a fixed fraction of the same rail (R_WTH_T/R_WTH_B on U_CMP_A IN2-): the rail cancels.
+# Bias (0..IBS out of each comparator pin) lifts the idle level by IBS(R_CW_T+R_CW_DIS), the floor by IBS R_CW_DIS and
+# the threshold by IBS (R_WTH_T || R_WTH_B). Every resistor on its own stability basis, both rails, offset either way.
+flag('Rev B: the window threshold is a divider of the rail that charges C_WIN; Q_ARM discharges C_WIN through R_CW_DIS alone',
+     ref_pads['U_CMP_A']['6']=='WIN_TH' and ref_pads['R_WTH_T']=={'1':'+5V_PRI','2':'WIN_TH'} and ref_pads['R_WTH_B']=={'1':'WIN_TH','2':G}
+     and ref_pads['R_CW_T']=={'1':'+5V_PRI','2':'CW_SW'} and ref_pads['R_CW_DIS']=={'1':'VCW','2':'CW_SW'} and ref_pads['Q_ARM']['3']=='CW_SW')
+_WC=[(v5,ib,vio,sd,st,su,sl) for v5 in (4.75,5.35) for ib in (0,IBS) for vio in (-VIOB,VIOB) for sd,st,su,sl in itertools.product((-1,1),repeat=4)]
+def _wparts(sd,st,su,sl): return Rt('R_CW_DIS',sd),Rt('R_CW_T',st),Rt('R_WTH_T',su),Rt('R_WTH_B',sl)
+def _win(kc,v5,ib,vio,sd,st,su,sl):   # from the idle level down to the threshold, through R_CW_DIS
+    rd,rt,ru,rl=_wparts(sd,st,su,sl); top=v5+ib*(rd+rt); floor=ib*rd; th=v5*rl/(ru+rl)+ib*ru*rl/(ru+rl)+vio
+    return rd*C('C_WIN')*kc*math.log((top-floor)/(th-floor))
+def _rearm(kc,v5,ib,vio,sd,st,su,sl):   # disarmed, from empty back up to the threshold through R_CW_T + R_CW_DIS
+    rd,rt,ru,rl=_wparts(sd,st,su,sl); top=v5+ib*(rd+rt); th=v5*rl/(ru+rl)+ib*ru*rl/(ru+rl)+vio
+    return -(rd+rt)*C('C_WIN')*kc*math.log(1-th/top)
+ck('C2: wait before the window can re-open: every rail, bias, offset and resistor corner, capacitor -30 % (s)',min(_rearm(CWK,*c) for c in _WC),3)
 _s=open(f'{HERE}/sim.py').read(); flag('C2: the simulation uses the same capacitor minimum and input current',"CWMIN=.7" in _s and 'IBS=' in _s and 'b>=slow*1e3' in _s)
-_w=re.search(r'^def winT\(.*$',_s,re.M)[0]; _wn=dict(val=lambda r_:R(r_) if r_.startswith('R_') else C(r_),math=math,log=math.log); exec(_w,_wn)
-VTH_HI,VTH_LO=2.5*(1+REFB)+VIOB,2.5*(1-REFB)-VIOB   # LM4040A +-0.9 %, LM2903B 4 mV over -40..85 C
-def _win(kr,kc,v5,ib,vth,kt):   # R_CW_T keeps feeding C_WIN while Q_ARM discharges it: Thevenin R_CW_DIS || R_CW_T
-    r_=R('R_CW_DIS')*kr; t_=R('R_CW_T')*kt; rp=r_*t_/(r_+t_); vf=v5*r_/(r_+t_)+ib*rp; return rp*C('C_WIN')*kc*math.log((v5+ib*t_-vf)/(vth-vf))
-tw_min=min(_wn['winT'](1-RTK,CWK,4.75,0,VTH_HI,k) for k in (1-RTK,1+RTK)); TWMAX=max(_win(1+RTK,1.2,5.35,IBS,VTH_LO,k) for k in (1-RTK,1+RTK))
-flag('Round 12 review: both programs use one shortest precharge window (4.75 V rail, stability basis, LM4040A 0.9 %, 4 mV)','min(winT(1-RTK,CWMIN,4.75,0,2.5*1.009+.004,k) for k in (1-RTK,1+RTK))' in _s and abs(tw_min-min(_win(1-RTK,CWK,4.75,0,VTH_HI,k) for k in (1-RTK,1+RTK)))<1e-9 and abs(VTH_HI-(2.5*1.009+.004))<1e-12)
+tw_min=min(_win(CWK,*c) for c in _WC); TWMAX=max(_win(1.2,*c) for c in _WC)
+_wn=dict(val=lambda r_:R(r_) if r_.startswith('R_') else C(r_),math=math,itertools=itertools,RTK=RTK,P=P,IBS=IBS,VIOB=VIOB,CWMIN=CWK); exec(re.search(r'^_rt=.*$',_s,re.M)[0],_wn); exec(re.search(r'^def winT\(.*$',_s,re.M)[0],_wn); exec(re.search(r'^win=.*$',_s,re.M)[0],_wn)
+flag('Round 12 review, rev B: sim.py computes the same shortest and longest window from its own formula (capacitor -30/+20 %, all corners)',
+     abs(_wn['win'][0]-tw_min)<1e-9 and abs(_wn['win'][1]-TWMAX)<1e-9)
 print(f'   longest precharge window {TWMAX*1e3:.0f} ms, shortest {tw_min*1e3:.2f} ms')
 sense_network = tuple(R(r) for r in ('R_PCH_CS','R_PCH_SENSE_TOP','R_PCH_SENSE'))
 i_lo, i_nom, i_hi = regulated_current(*sense_network)

@@ -5,7 +5,8 @@ Purpose. Sim 7 (../sim7_precharge.py, REPORT.md section 13) found that with PROG
 whenever more than about 40 V lies across Q_PCH (SLVS503F eq. 2: PLIM = 10 VPROG ILIM). The only published accuracy of
 that limit is VCL "with power limiting trip" 17 / 25 / 33 mV (SLVS503F 6.5), i.e. -32 % / +32 %. At -32 % the slowest
 58.8 V ramp (5.32 mF, 0.48 A standby) takes about 1.32 s, past rev A's 0.86 s shortest arm window and 1.10 s shortest
-fault time. Rev B keeps R_PCH_SENSE_TOP at 47 ohm and lengthens both: R_CW_DIS 150k -> 300k (window 1.58-3.68 s with (R_CW_DIS || R_CW_T) x C_WIN)
+fault time. Rev B keeps R_PCH_SENSE_TOP at 47 ohm and lengthens both: R_CW_DIS 150k -> 300k, then (2026-12-09) a 555-form window
+(C_WIN discharged through R_CW_DIS alone to a divider of the same 5 V rail; 1.95-3.60 s)
 and C_PCH_TIMER 22 uF -> 2 x 22 uF (fault time 2.19 s or more). This script checks both corners.
 
 Method. The board's PRECHARGE stage is built from pdn/netlist.csv by ../sim7_precharge.py (TI's TPS2490 model as
@@ -38,12 +39,20 @@ s7.ready_fraction = lambda pack: (pack - READY_BELOW) / pack   # rev B ready sen
 
 
 def window():
-    """Arm window from the parts (pdn/sim.py winT and verify.py TWMAX: 4.75/5.35 V rail, capacitor -30/+20 %)."""
-    p = {r: s7._val(s7.PARTS[r]['value']) for r in ('R_CW_DIS', 'R_CW_T', 'C_WIN')}
-    def wt(kr, kc, v5, ib, vth):
-        r = p['R_CW_DIS'] * kr; rt = p['R_CW_T']; rp = r * rt / (r + rt); vf = v5 * r / (r + rt) + ib * rp
-        return rp * p['C_WIN'] * kc * math.log((v5 + ib * rt - vf) / (vth - vf))
-    return wt(.99, .7, 4.75, 0, 2.5 * 1.0055 + .009), wt(1.01, 1.2, 5.35, 50e-9, 2.5 * .9945 - .009)
+    """Arm window from the parts, rev B 555 form (pdn/sim.py winT, verify.py tw_min/TWMAX): Q_ARM grounds CW_SW and
+    C_WIN falls through R_CW_DIS alone from its idle level to R_WTH_B/(R_WTH_T+R_WTH_B) of the same 5 V rail.
+    Capacitor -30/+20 %, each resistor on its stability basis (P59), rail 4.75/5.35 V, LM2903B 4 mV and 0-50 nA."""
+    import itertools
+    p = {r: s7._val(s7.PARTS[r]['value']) for r in ('R_CW_DIS', 'R_CW_T', 'R_WTH_T', 'R_WTH_B', 'C_WIN')}
+    tol = {r: (.001 + 25e-6 * 65 + .005 + .005) if '0.1%' in s7.PARTS[r]['value'] else (.01 + 100e-6 * 65 + .01 + .01)
+           for r in p}
+    def wt(kc, v5, ib, vio, signs):
+        rd, rt, ru, rl = (p[r] * (1 + sg * tol[r]) for r, sg in zip(('R_CW_DIS', 'R_CW_T', 'R_WTH_T', 'R_WTH_B'), signs))
+        top = v5 + ib * (rd + rt); floor = ib * rd; th = v5 * rl / (ru + rl) + ib * ru * rl / (ru + rl) + vio
+        return rd * p['C_WIN'] * kc * math.log((top - floor) / (th - floor))
+    corners = [(v5, ib, vio, sg) for v5 in (4.75, 5.35) for ib in (0, 50e-9) for vio in (-.004, .004)
+               for sg in itertools.product((-1, 1), repeat=4)]
+    return min(wt(.7, *c) for c in corners), max(wt(1.2, *c) for c in corners)
 
 
 def model_corner(name):

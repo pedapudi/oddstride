@@ -194,6 +194,15 @@ lengthens the window and the timer:
   again while the window was still open, and `sim.py`'s latch cases restarted the motors.
 - `C_PCH_TIMER` 22 µF → two 22 µF in parallel: fault time 2.19–14.0 s, so the window always ends a shorted rail.
 - Firmware arm allowance (`soft_power_round2.ARM_LIMIT_S`) 0.75 → 1.55 s.
+- **555-form window (2026-12-09).** On the stability basis (1 % thick film 3.65 %) and with the slower ready stage
+  (`R_PR_E` 82k; slowest ramp 1.58 s, 1.594 s with the gate delay) the window above became 1.52–3.87 s and missed
+  both rows. `U_CMP_A` IN2− now takes 0.385 of `+5V_PRI` from `R_WTH_T`/`R_WTH_B` (240k/150k 0.1 %), the rail that
+  charges `C_WIN`, and `R_CW_T` (now 680k) feeds `C_WIN` through `CW_SW` and `R_CW_DIS`, so `Q_ARM` discharges
+  `C_WIN` through `R_CW_DIS` (300k 0.1 %) alone. The window is `R_CW_DIS`·`C_WIN`·ln(1/k), free of the rail and of
+  `R_CW_T`: 1.945–3.597 s over every corner (capacitor −30/+20 %, rail, 4 mV, 0–50 nA, each resistor on its
+  stability basis); WIN rises 32 ms after arming (FAULT_N release, ngspice), so the TPS2490 sees 1.913 s or
+  more, 1.20× the slowest ramp, and at most 3.60 s against `Q_PCH`'s 3.66 s row; re-arm 3.13 s or more. The capacitor's
+  1.71× is most of the 1.93× the two rows allow (`pdn/CHANGES.md`). The tables below are rerun on this window.
 
 TI's model is typical-only. Each corner is put into it by scaling `R_PCH_CS` so the model's 50 mV current limit gives
 the corner's current limit, feeding `R_PCH_PROG` from k × VREF so the corner's power limit follows, and scaling the
@@ -202,14 +211,14 @@ altogether, so the 47k stays in place. The closed form is `pdn/soft_power.ramp_l
 
 | 58.8 V, 5.32 mF, 0.48 A | TI model | Closed form | Shortest window / ready | Shortest timer / ready | Timer at ready (of 4.0 V) |
 |---|---|---|---|---|---|
-| slow corner | 1.242 s | 1.321 s | 1.27× (1.20× closed form) | 1.76× (1.66×) | 2.12 V |
+| slow corner | 1.451 s | 1.581 s | 1.34× (1.23× closed form) | 1.51× (1.39×) | 2.49 V |
 | typical | 0.491 s | 0.505 s | | | 0.15 V |
-| fast corner | 0.349 s | 0.363 s | | | 0.10 V |
+| fast corner | 0.329 s | 0.343 s | | | 0.10 V |
 
 | Shorted rail | Current, model (closed form) | Power | Time | Energy | Tj, 90 °C case | Hot DC SOA margin |
 |---|---|---|---|---|---|---|
-| fast corner, 58.8 V, window's longest | 1.135 A (1.170) | 65.6 W | 3.68 s | 241 J | 116 °C | 1.46× |
-| slow corner, 48 V (bench screen) | 0.533 A (0.529) | 25.2 W | | | | |
+| fast corner, 58.8 V, window's longest | 1.180 A (1.217) | 68.2 W | 3.60 s | 245 J | 117 °C | 1.41× |
+| slow corner, 48 V (bench screen) | 0.513 A (0.508) | 24.3 W | | | | |
 | typical, 48 V (bench screen) | 0.918 A (0.939) | 43.2 W | | | | |
 
 - **Junction.** The longer try does not lower the junction margin: by 0.5 s the junction is at its steady rise
@@ -217,10 +226,10 @@ altogether, so the 47k stays in place. The closed form is `pdn/soft_power.ramp_l
   1.30 A, 76 W figure: 1.25× hot DC SOA margin and 278 J per try.
 - **Heatsink.** One failed try puts at most 278 J into the heatsink and board (67 J/K; `layout/pdn/NOTES.md`), 4.2 K.
   From the 51.4 °C bay ceiling, 9 back-to-back tries with no cooling reach the 90 °C case that every SOA figure
-  assumes. Rev A's 145 J allowed 17. A person can retry at most every 6.7 s (3.68 s window and 3 s re-arm wait).
+  assumes. Rev A's 145 J allowed 17. A person can retry at most every 6.6 s (3.60 s window and 3 s re-arm wait).
   Continuous retries would settle near 127 °C (1.8 K/W), so the firmware should refuse to arm for 2 minutes after
   three failed precharges; that is the heatsink's time constant. The supervisor already never re-arms by itself (P47).
-- **Timings.** The window's longest end (3.68 s) is under the D91/P46 hard-off press (4.1 s or more), and the re-arm
+- **Timings.** The window's longest end (3.60 s) is under the D91/P46 hard-off press (4.1 s or more), and the re-arm
   wait is unchanged.
 - **Bench screen** (`BRINGUP-pdn.md` step 3). From 48 V into a shorted rail the 47 Ω part draws 0.92 A typical. At the
   −32 % corner it draws 0.53 A, and the slowest ramp then still fits. A board drawing less is outside the datasheet's

@@ -34,21 +34,38 @@
   that: 10S 25.2–27.4 V, 13S 32.6–35.6 V, 14S 40.5–44.7 V (H6 keeps a full 10S pair from starting in 14S mode).
 - **Weak-pack check (primary guard; the packs leave the cutoff to the tool).** Lower 12.52–13.43 V, upper
   12.68–14.44 V a pack (ngspice 12.62–13.43 and 12.70–14.13). The upper band's top corner can stop two balanced packs
-  up to 0.5 V a pack before the INA237's cutoff. Two-wire 10S stand-in 49.9k/73.2k 0.1 % (CONTRACT.md).
+  up to 0.5 V a pack before the INA237's cutoff; from −20 °C, the packs' working floor, the band is 12.68–14.32 V,
+  about 0.06 V per cell before the 2.8 V cutoff at its worst corner. The owner accepts it (2026-12-09, P60: about 1 %
+  of run time, only at that corner; no Darlington), and verify.py judges that top from −20 °C, the lowest trip from −40 °C. Two-wire 10S stand-in 49.9k/73.2k 0.1 % (CONTRACT.md).
 - **Switch-on current.** It is the ready step over the loop resistance (pack, wiring, capacitor ESR), so the ready
   stage moves down: `R_PR_E` 120k → 82k (Basic C23254), ready 2.19–3.48 V below the pack (ngspice 2.13–3.06 V). The
   rail settles 0.5–0.7 V below the pack at the 0.48 A standby load through `R_PCH_CS`, so the lowest still arrives.
 - **Overload trip.** `R_HS_SET` 100 Ω (C122970, new) and `R_HS_IWRN` 47k (C326725, the logic board's part) in 0.1 %
   thin film: 111–143 A (100 A with 10 % room, under the 150 A fuse); in thick film the lowest was 105 A.
-- **Not yet met on this basis: the precharge window (D85).** The slowest ramp is 1.58 s against a shortest window of
-  1.52 s, and the longest window (3.87 s) is past `Q_PCH`'s 3.66 s shorted-rail row. The window's spread (2.55×) is
-  the 10 µF X5R capacitor (−30/+20 %), the 5 V rail inside its log term (1.32×) and the resistors; the TPS2490's
-  ±32 % power limit sets both the slow ramp and the shorted-rail power. Checked on this basis: `R_PCH_SENSE_TOP`
-  39 Ω (Sim 7's option) ramps in 0.85 s, but its higher current leaves `Q_PCH` a hot DC SOA margin of 1.01 (1.15
-  needed) and a normal-ramp margin of 1.11; the TPS2490 fault timer spreads 2.19–13.98 s, too wide to bound the
-  shorted-rail time. A ±5 % C0G window capacitor (about 1 µF, resistors ×10) would cut the window's spread from 2.55×
-  to about 1.64× and close all three rows at 47 Ω with about 18 % margin (estimate; the comparator's 50 nA into the
-  larger resistors is not yet counted, and no stocked part is confirmed).
+- **Precharge window (D85), 555 form.** On this basis the window was 1.52–3.87 s, missing both the slowest ramp
+  (1.58 s; sim.py 1.594 s with the gate delay) and `Q_PCH`'s 3.66 s shorted-rail row. Its 2.55× spread was the 10 µF
+  X5R capacitor (−30/+20 %, 1.71×), the 5 V rail inside the log term (1.32×) and the resistors. Two changes remove the
+  rail and most of the resistor term, with one rewire and two parts:
+  - `U_CMP_A` IN2− moves from REF25 to `R_WTH_T`/`R_WTH_B` (240k/150k, 0.385 of `+5V_PRI`), the rail that charges
+    `C_WIN`, so the rail cancels as in a 555. The LM2903B's 50 nA into the divider's 92 kΩ moves the threshold by
+    4.6 mV at most (0.25 % of the window), counted in the band.
+  - `R_CW_T` feeds `C_WIN` through `CW_SW` and `R_CW_DIS` instead of directly, so `Q_ARM` discharges `C_WIN` through
+    `R_CW_DIS` alone toward 0 V: the window is `R_CW_DIS`·C·ln(1/k), and `R_CW_T` no longer enters it.
+  - `R_CW_DIS` and the divider are 0.1 % thin film (C705762 300k, C515423 240k, C326734 150k): in 1 % thick film the
+    spread is 2.0×, beyond the 1.93× between the two rows. `R_CW_T` 750k → 680k (C25822, Preferred): with `R_CW_DIS`
+    it now sets both the re-arm wait and the first-start charge, and 750k missed G7 by 15 ms.
+  - WIN, the TPS2490's enable, is pulled up from FAULT_N, which the undervoltage filter releases 32 ms after arming at
+    58.8 V with the largest `C_UV_FILT` (ngspice). The TPS2490 sees the comparator window less that, so the divider is
+    240k/150k rather than 470k/300k (which left 1.183×); `sim.py` checks that row with the measured delay.
+  - Result (verify.py and sim.py, every rail, bias, offset and resistor corner, capacitor −30/+20 %): window
+    1.945–3.597 s; as the TPS2490 sees it 1.913 s or more, 1.20× the slowest ramp (1.594 s, row 1.19); 1.7 % under
+    `Q_PCH`'s 3.66 s row (hot DC SOA margin 1.207, row 1.15); re-arm 3.13 s (3 s); G7 first-start window 1.657 s after
+    14 s at `C_WIN` −30 % (1.594 s). ngspice on the board netlist matches the closed form to 0.1 % at three rail and
+    capacitor corners. Firmware arm allowance 1.55 → 1.85 s (1.16× the slowest ramp, inside the shortest window).
+  - The X5R capacitor's 1.71× takes most of the 1.93× the rows allow, so the rows close with about 1–2 % beyond their
+    own margins (the rows are themselves 19 % and 15 % over the analysed worst case). The next step would be a class I
+    capacitor: LCSC stocks C0G only to 220 nF (C464977), which needs about 10 MΩ and a picoamp comparator; a stocked
+    ±5 % C0G of 1 µF would bring the spread to about 1.3×. X7R is no better on its class bounds (±15 % over temperature).
 
 ## Rev B: sense stages without 0.1 % resistors, precharge timing (2026-12-08, P59)
 
