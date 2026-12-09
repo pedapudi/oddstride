@@ -34,6 +34,30 @@ precise on the core board. cutting off too early means the robot runtime suffers
 - `sim.py`: the UV filter steps go to 23 V (10 % under the nominal 25.4 V cutoff, as before); a 12S pack in 14S rules is
   refused at 42 V (its start level is now 42.18 V or more).
 
+## P62 layout (2026-12-09)
+
+- The P62 parts go where the rev B board had room (`layout/pdn/revb_place.py`, `revb_sense_positions.json`), and
+  `revb_sense.py` builds the board from rev A as before. No site holds the three 10k parallel parts side by side, so
+  they sit in separate gaps; `R_MID_T4` and `R_MID_B2` are turned so their pads face their nets, and `R_MID_T3` and
+  `C_REF` moved off the REF_CHOP and DONE runs. The 14S string is reordered (R_UV_14S2 from HS_UVLO_NODE first,
+  `R_UV_14S` last, beside `Q_UV_14S`) so each node has one short join; same parts and values.
+- Laid before routing, because the router could not find them among the surrounding copper: Q_LWEAK's joins
+  (FAULT_N, LW_MID, MODE14, DONE_SNS, PRS_G stub), PR_B as rev B had it, MID_T_B from `R_MID_T2` to the trio on In3,
+  and MID_SNS from the trio and `R_MID_B2` to `U_CMP_MID` pin 3 on In2, B.Cu and In3 (rev B's MID_SNS run left from
+  `R_MID_T` pin 2, which is MID_T_A now). `revb_sense.py` now restores rev A copper before placing ground stitches,
+  and skips restored segments that survived pruning, so its via sites see all the copper.
+- `route.py pdn --open-from` routes the rest; `layout/pdn/revb_precise_finish.py` then starts from the router's saved
+  board (so it can be rerun), runs the same finisher on the open pairs with a 150 M-expansion budget, stitches cut-off
+  pour pieces to In1 ground or the In4 VBAT_PROT pour, joins pads still apart on F.Cu at their net's width, and
+  applies fixed edits found on this board: REF25 from a via in `U_CMP_B` pin 6 on In2 (rev B used In1), TOP_SNS on
+  In2, `R_MID_T3` pin 2 on In2, `C_BK` pin 2 by rev B's ground track, and PRS_G on B.Cu.
+- PRS_G runs 36 mm on B.Cu over the In4 ground, beside DONE (13 mm), TOP_G (9 mm), the I2C SDA (5 mm) and VBUS_MOTOR
+  (4 mm). Estimated pickup: a 3.3 V SDA edge through about 0.25 pF into the node's 50 kΩ and the 2N7002DW gate
+  (tens of pF) moves it about 20 mV, a 20 V bus step about 80 mV, each decaying in a few µs, against a gate threshold
+  of 1 V or more; no filter added. Coupling figures are estimates (0.05 pF/mm at 0.4 mm spacing), not a field solve.
+- DRC 0 errors, 0 unconnected, 0 parity (36 warnings: 13 dangling rev A stubs, silkscreen). Rotation rows for the new
+  parts from `jlc_rotation.py` (TNPW 13.7k by its family, EasyEDA has no record of C2075559).
+
 ## Rev B layout (2026-12-09)
 
 - `layout/pdn/revb_place.py` places the rev B stage parts beside the parts they sense; `layout/pdn/revb_sense.py`
