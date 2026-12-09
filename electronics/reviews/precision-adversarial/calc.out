@@ -1,0 +1,43 @@
+
+=== MOTOR CORE rev B (core-revb c7cb883) ===
+  OV cutoff, 12-14S (V on VBAT_PROT)                          61.025 ..  66.419 V   +0.925 over 60.1; +0.281 under 66.7
+  OV cutoff, 10S before start                                 44.809 ..  48.726 V   +1.809 over 43.0; +0.674 under 49.4
+  Brake backup on (V on VBUS_MOTOR)                           59.541 ..  64.801 V   +0.741 over 58.8
+  Brake backup release (VCHOP 12.5-16.0 V)                    59.249 ..  64.569 V   +0.449 over 58.8
+  UV cutoff running, 10S                                      27.319 ..  30.398 V   +1.319 over 26.0; -0.398 under 30.0
+  UV start level, 10S                                         28.656 ..  31.877 V   +1.123 under 33.0
+  UV cutoff running, 12/13S                                   35.823 ..  39.994 V   -0.577 over 36.4
+  UV start level, 12/13S                                      37.550 ..  41.912 V   +0.088 under 42.0
+  UV cutoff running, 14S                                      40.166 ..  44.894 V   +0.966 over 39.2
+  UV start level, 14S                                         42.091 ..  47.036 V   +0.091 over 42.0
+    10S running with R_UV_SER 23.2k                           26.784 ..  29.789 V   +0.784 over 26.0; +0.211 under 30.0
+    10S start with R_UV_SER 23.2k                             28.090 ..  31.232 V   +1.768 under 33.0
+    10S running with R_UV_SER 23.0k                           26.650 ..  29.636 V   +0.650 over 26.0; +0.364 under 30.0
+    10S start with R_UV_SER 23.0k                             27.948 ..  31.071 V   +1.929 under 33.0
+  Weak lower pack trips below (V per 5S pack, wired)          13.458 ..  14.516 V   +0.958 over 12.5; +0.484 under 15.0
+  Weak upper pack trips below (V per 5S pack, wired)          12.743 ..  14.594 V   +0.243 over 12.5; +0.406 under 15.0
+  G3 stand-in at 30 V (1 %): lower share 14.473 V, over the highest lower trip by +0.077 V; upper share 15.187 V, over the highest upper trip by +0.485 V
+  G3 stand-in at 30 V (1 % + 100 ppm/K): lower share 14.396 V, over the highest lower trip by -0.000 V; upper share 15.109 V, over the highest upper trip by +0.406 V
+  G3 stand-in at 30 V (1 %, 1k in series): lower share 14.376 V, over the highest lower trip by -0.020 V; upper share 15.285 V, over the highest upper trip by +0.582 V
+  Precharge ready, V below the pack                            3.164 ..   4.425 V   +0.164 over 3.0; +1.575 under 6.0
+  Brake relative trigger, V above the pack                     0.696 ..   0.906 V   +0.696 over 0.0
+  Brake release, V above the pack (VCHOP 12.5-16 V)            0.288 ..   0.596 V   +0.288 over 0.0
+  Brake hysteresis (VCHOP 12.5-16 V)                           0.282 ..   0.429 V   -0.008 over 0.29
+  hysteresis at 85 C only (where the chopper heat limit applies): 0.295 V
+
+=== PDN2 (main) ===
+  raw ripple peak 0.105 V, full 12.5 A release 0.516 V (pdn2 buck_loop model)
+  OV trip as fitted (5.1k/28k 0.1 %, 150k/28k 0.1 %)          13.058 ..  13.832 V   +0.268 under 14.1
+  FB 28k/2k both 0.1 % (fitted)                raw 11.819..12.182 V, release peak 12.803 V, under lowest OV trip by +0.255 V
+  FB 28k 0.1 % / 2k 1 % (Neon swap now)        raw 11.669..12.343 V, release peak 12.964 V, under lowest OV trip by +0.094 V
+  verify.py basis (life terms): OV 12.892..14.005 V; swapped FB peak 13.120 V -> -0.228 V
+  verify.py basis, as fitted: peak 12.809 V -> +0.083 V
+  Neon clamp option: FB 51k/3.6k raw 11.643..12.644, peak 13.259 V; OV 15k/82k,150k/27k 13.273..14.456 V -> nuisance margin +0.014 V; held-fault rail up to 14.46 V
+
+=== LOGIC (main) ===
+  Bank 2 fitted 47k/6.2k 0.1 %         5.073..5.224 V; port at 3 A 4.815 V (+0.065 over 4.75); no load +0.276 under 5.5; bank-1 window 4.85-5.25: +0.223 / +0.026
+  Bank 2 Neon 30k/3.9k 1 %             5.015..5.424 V; port at 3 A 4.757 V (+0.007 over 4.75); no load +0.076 under 5.5; bank-1 window 4.85-5.25: +0.165 / -0.174
+  Bank 2 39k/4.99k 1 % (Neon alt)      5.086..5.501 V; port at 3 A 4.828 V (+0.078 over 4.75); no load -0.001 under 5.5; bank-1 window 4.85-5.25: +0.236 / -0.251
+  Bank 1 fitted 46.4k/6.2k 0.1 %       5.016..5.165 V; port at 3 A 4.758 V (+0.008 over 4.75); no load +0.335 under 5.5; bank-1 window 4.85-5.25: +0.166 / +0.085
+  Bank 1 Neon rev B 20k/2.7k 1 %       4.851..5.246 V; port at 3 A 4.593 V (-0.157 over 4.75); no load +0.254 under 5.5; bank-1 window 4.85-5.25: +0.001 / +0.004
+  1 % divider spread about 0.452 V at 5.25 V (VFB +-1 % at 25 C only); bank-2 window 0.492 V; best-centred margin 20 mV each side before regulation, ripple and VFB drift
