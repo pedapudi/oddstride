@@ -18,7 +18,7 @@ import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 import spice
 
 HERE = Path(__file__).resolve().parent
-LM5050 = f".include {spice.lib('LM5050-1.LIB')}"
+LM5050 = f".include {spice.lib('LM5050-1_pwl.LIB')}"
 
 
 def cross(t, y, lev, t0=0.0, up=True):
@@ -114,7 +114,7 @@ X1 ref inn vcc 0 out LM2903B
 
 def ucc27517():
     r = spice.robust(f"""ucc
-.include {spice.lib('UCC27517_TRANS.LIB')}
+.include {spice.lib('UCC27517_TRANS_pwl.LIB')}
 VDD vdd 0 12
 VIN inp 0 PWL(0 0 2u 0 2.001u 5 3u 5 3.001u 0)
 X1 inp 0 0 out vdd UCC27517_TRANS

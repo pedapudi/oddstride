@@ -9,7 +9,8 @@ TI's PSpice models (unencrypted):
   TPS2490   SLIM246 (tps2490.lib; line 135 reads 'PARAMS: PARAMS:', a TI typo that ngspice rejects; vendor/tps2490_fixed.lib
             drops the second token and changes nothing else)          https://www.ti.com/lit/zip/SLIM246
             vendor/tps2490_pwl.lib, which Sim 7 runs, also writes TI's four TABLE sources as B-source pwl() with the
-            same points (tables_to_pwl: ngspice rounds TABLE corners, PSpice does not).
+            same points (tables_to_pwl: ngspice rounds TABLE corners, PSpice does not). LM5050-1_pwl.LIB and
+            UCC27517_TRANS_pwl.LIB do the same for those models' three and four tables; lm2903b.lib has none.
 Infineon OptiMOS 5 100 V library (IPT015N10N5, the 100 V 1.5 mohm TOLL part the board used before the HYG015N10NS1TA):
   https://www.infineon.com/assets/row/public/documents/24/50/infineon-optimos-power-mosfet-spice-100-v-n-channel-simulationmodels-en.zip
   The same archive's OptiMOS5_LinearFET_1st_gen_100V.lib (version 22072020) holds IPB017N10N5LF, the precharge
@@ -50,14 +51,19 @@ def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
 
 
-def tables_to_pwl(lines):
+NUM = r'[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?[a-z]*'
+
+
+def tables_to_pwl(lines, expect):
     """Rewrite PSpice TABLE controlled sources as ngspice B sources with the same points.
 
     PSpice's E/G TABLE interpolates linearly between the points and holds the end values outside them. ngspice's own
     TABLE does neither: it rounds each corner over a wide span. In TI's TPS2490 model the gate amplifier's table ends
     at (1 mV, +22 uA), and ngspice returned -4.2 mA there, so the gate sank current at every sense voltage (tested
     2026-12-08, Sim 7). The B source pwl() is exact between points but extrapolates, so its input is clamped to the
-    table's first and last x. Every number is TI's; only the syntax changes."""
+    table's first and last x. The points are read as a list of numbers taken in pairs, so both TI spellings parse:
+    '(0 0) (3.5 0)' (LM5050-1) and '(0,0)(4.5,48m)' (UCC27517, whose G_U3_G1 also lacks one '(' before 6,58m).
+    Every number is TI's; only the syntax changes. expect is the number of TABLE sources in the file."""
     out, i, n = [], 0, 0
     while i < len(lines):
         m = re.match(r'^([EG])(\S*)\s+(\S+)\s+(\S+)\s+TABLE\s*\{(.*)\}\s*=?\s*(.*)$', lines[i], re.I)
@@ -67,14 +73,18 @@ def tables_to_pwl(lines):
         body = [rest]
         while i + 1 < len(lines) and lines[i + 1].startswith('+'):
             i += 1; body.append(lines[i][1:])
-        pts = re.findall(r'\(\s*([^(),\s]+)\s*,\s*([^(),\s]+)\s*\)', ' '.join(body))
-        assert len(pts) >= 2, lines[i]
+        nums = re.findall(NUM, ' '.join(body).replace(',', ' '), re.I)
+        assert len(nums) >= 4 and len(nums) % 2 == 0, lines[i]
+        pts = list(zip(nums[0::2], nums[1::2]))
         flat = ', '.join(f'{x},{y}' for x, y in pts)
         q = 'V' if kind.upper() == 'E' else 'I'
         out.append(f'B{kind}{name} {a} {b} {q} = pwl(min(max({expr}, {pts[0][0]}), {pts[-1][0]}), {flat})')
         i += 1; n += 1
-    assert n == 4, f'expected the four TABLE sources of tps2490.lib, found {n}'
+    assert n == expect, f'expected {expect} TABLE sources, found {n}'
     return out
+
+
+PWL = {'LM5050-1.LIB': ('LM5050-1_pwl.LIB', 3), 'UCC27517_TRANS.LIB': ('UCC27517_TRANS_pwl.LIB', 4)}  # lm2903b.lib: none
 
 
 def main():
@@ -96,7 +106,9 @@ def main():
     fixed = [l.replace('PARAMS: PARAMS:', 'PARAMS:') for l in src]
     assert sum(a != b for a, b in zip(src, fixed)) == 1, 'expected exactly one PARAMS: PARAMS: line'
     (V / 'tps2490_fixed.lib').write_text('\n'.join(fixed))
-    (V / 'tps2490_pwl.lib').write_text('\n'.join(tables_to_pwl(fixed)))
+    (V / 'tps2490_pwl.lib').write_text('\n'.join(tables_to_pwl(fixed, 4)))
+    for name, (out, n) in PWL.items():
+        (V / out).write_text('\n'.join(tables_to_pwl((V / name).read_text(errors='replace').split('\n'), n)))
     cm = V / 'ngspice-root/usr/lib/x86_64-linux-gnu/ngspice'
     if not (cm / 'analog.cm').exists():
         subprocess.run(['apt-get', 'download', 'ngspice'], cwd=V, check=True)

@@ -21,9 +21,10 @@ cd electronics/sim/circuits
 ```
 
 `fetch_vendor.py` downloads TI's and Infineon's model archives, checks each model file's SHA-256 against the
-values in the script, and writes `inputs/vendor-manifest.json`. It also writes `vendor/tps2490_pwl.lib`, TI's
-TPS2490 model with its TABLE sources as exact `pwl()` sources, because ngspice rounds TABLE corners where PSpice
-interpolates linearly (REPORT.md section 13). It also downloads Ubuntu's ngspice package with
+values in the script, and writes `inputs/vendor-manifest.json`. It also writes `vendor/tps2490_pwl.lib`,
+`vendor/LM5050-1_pwl.LIB` and `vendor/UCC27517_TRANS_pwl.LIB`, TI's models with their TABLE sources as exact
+`pwl()` sources, because ngspice rounds TABLE corners where PSpice interpolates linearly (REPORT.md sections 2
+and 13). The circuit sims load these copies; TI's LM2903B model has no TABLE source and runs as shipped. It also downloads Ubuntu's ngspice package with
 `apt-get download` and unpacks it into `vendor/ngspice-root` with `dpkg-deb -x`, because the XSPICE code models
 that TI's models need are not part of KiCad. `vendor/` and `models/` are generated and not committed.
 

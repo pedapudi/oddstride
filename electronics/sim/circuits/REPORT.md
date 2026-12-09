@@ -81,7 +81,8 @@ above 100 V means the real part avalanches. The transfer slope near the plateau 
 ## 2. TI vendor models
 
 **Purpose.** Each TI model must load in ngspice and behave as TI's datasheet states before a simulation depends
-on it. The models run unchanged; `fetch_vendor.py` checks their SHA-256 hashes [R5, R7, R9].
+on it. `fetch_vendor.py` checks the files' SHA-256 hashes [R5, R7, R9]. The models run unchanged in content; the
+only change is the syntax of the TABLE sources (below).
 
 **Validation.** `validate_vendor.py` sets up each datasheet's test condition.
 
@@ -101,6 +102,25 @@ on it. The models run unchanged; `fetch_vendor.py` checks their SHA-256 hashes [
 *Figure 2. TI models at their datasheet test conditions. From left: LM5050-1 gate charge into 47 nF, with points
 read from Fig. 11 of [R4]; LM5050-1 reverse turn-off (dashed line at the 180 ns typical); LM5050-1 regulating with
 TI's SUM40N15-38 example transistor (squares read from Fig. 20 of [R4]); UCC27517 output into 1.8 nF.*
+
+**TABLE sources.** PSpice interpolates a TABLE linearly between its points and holds the end values; ngspice's
+own TABLE rounds the corners (section 13). TI's LM5050-1 model has three TABLE sources (the bias currents of the
+IN, OUT and VS pins) and its UCC27517 model four (the output-stage resistances and the two currents that set the
+propagation delay, all functions of VDD). `fetch_vendor.py` writes `LM5050-1_pwl.LIB` and `UCC27517_TRANS_pwl.LIB`
+with each TABLE as a B source `pwl()` over TI's points, input clamped to the first and last point, which is the
+PSpice reading; the circuit sims run these copies. In TI's file, `G_U3_G1` lacks one `(` before `6,58m`; ngspice
+and the translation both read the point as (6 V, 58 mA). Swept point by point, ngspice's TABLE differs from the
+exact form only near the corners:
+
+- LM5050-1: at most 7.7 µA, at the 11 V step of the IN current; identical to four digits at 12–58.8 V.
+- UCC27517: the delay sources give 1.2 mA and 1.1 mA at zero input, where TI's points give zero; at the 12 V test
+  supply the output resistances and delay currents differ by at most 0.4 %, and at the board's 14.3 V not at all.
+
+Re-run with the exact form (2026-12-08), the UCC27517 delay moves from 12.11 to 12.06 ns and the fall time from
+5.62 to 5.64 ns; every other value in the table above is unchanged. The LM2903B model has no TABLE source. Its
+other PSpice constructs evaluate as PSpice's in ngspice: the IF expressions with `&` and `|` in its OR gates gave
+the right output in all 20 input combinations, its voltage-controlled switches with `Von` below `Voff` turn on
+below `Von` with the resistance moving smoothly between `Ron` and `Roff`, and its 1 µs delay is a lossless line.
 
 **Limitations.**
 
@@ -299,17 +319,26 @@ output capacitance at 61.4 V (3.2 nF) plus the 1 nF snubber capacitor.
 
 **Results** at 29.3 A:
 
-| Loop | A (P55 model) | B (HYG015 datasheet model) | E (TI driver, diode, comparator) | Hand estimate, Kp 50 / 206 | Ring, model (hand) |
+| Loop | A (P55 model) | B (HYG015 datasheet model) | E (TI driver, diode, comparator)* | Hand estimate, Kp 50 / 206 | Ring, model (hand) |
 |---|---|---|---|---|---|
 | 27.1 nH | 77.9 V | 87.5 V | 87.3 V | 72.3 / 82.1 V | 15.1 MHz (14.9) |
 | 19.0 nH | 74.1 V | 81.5 V | 81.3 V | 69.3 / 76.2 V | 19.1 MHz (17.8) |
 | 13.6 nH | 71.4 V | 77.2 V | 77.0 V | 67.3 / 72.2 V | 23.0 MHz (21.0) |
 | 8.1 nH | 68.5 V | 72.5 V | no solution | 65.4 / 68.3 V | too damped to count (27.2) |
 
+\* Row E is from the run in which ngspice read the UCC27517's TABLE sources with its own TABLE
+(`results/superseded/brake-crosscheck-ngspice-table.json`). With the exact `pwl()` form (section 2) every run that
+starts under both forms gives the same peak within 0.02 V: row C at 8.1 nH (72.51 V) and all 16 entries of
+`results/brake-bench.json` at 40 V, row E included. The two forms differ in which runs start. With the exact form,
+row E with the `fig5` transistor and rows C and D at 27.1 nH find no solution, while these now start: row C at
+19.0 nH, 81.49 V (row B 81.47 V); row D with 4.8 nF at 27.1 nH, 86.88 V; and row E with the `fig10` transistor at
+27.1 nH, 91.79 V, against 91.75 V for row B with `fig10` run alone.
+
 ![Brake cross-check](plots/brake-crosscheck.png)
 
 *Figure 5. Brake chopper turn-off at 29.3 A (the panel title rounds to 29.4). Left: `Q_CHOP`'s drain-source voltage at
-its pins, at the 27.1 nH loop, for rows A to E. Right:
+its pins, at the 27.1 nH loop; rows C to E did not start at this loop with the exact `pwl()` form, and the
+earlier figure with them is kept in `plots/superseded/brake-crosscheck-ngspice-table.png`. Right:
 peak against loop inductance, with the hand estimates at both transfer slopes, a red line at the 100 V rating and a
 dotted line at P55's 77.9 V.*
 
@@ -386,9 +415,8 @@ method:
   (1.32 s with 47 Ω) and the SOA margin with the recommended 39 Ω (1.18×) both depend on it. A bench measurement of
   the current into a shorted rail from 48 V settles it.
 - `Q_PCH`'s case is held at 90 °C; its insulating pad and heatsink are not modelled.
-- TI's LM5050-1 and UCC27517 models also contain TABLE sources (three and four), which sections 2, 4 and 6 ran
-  through ngspice's own TABLE, whose corners differ from PSpice's (section 13). Their datasheet checks pass, but
-  they have not been re-run with the exact `pwl()` form.
+- TI's models fail to start in some brake runs under every solver setting tried, with ngspice's TABLE and with the
+  exact `pwl()` form alike, though not in the same runs (section 6). No run that starts under both forms differs.
 
 ## 10. Commutation-loop inductance from the copper
 
