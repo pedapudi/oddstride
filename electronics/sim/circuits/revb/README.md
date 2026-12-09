@@ -16,12 +16,12 @@ The script reads every circuit value from `electronics/pdn/parts.csv`, so a valu
 ## Run
 
 Set up the venv as in `../README.md` (numpy, scipy, matplotlib and KiCad's ngspice). `revb.py` downloads the onsemi
-model files itself into `../vendor/` and checks their SHA-256; it does not touch `../fetch_vendor.py`.
+model files and TI's LM358B model (SLOM472C, from its zip) itself into `../vendor/` and checks their SHA-256; it does not touch `../fetch_vendor.py`.
 
 ```
 cd electronics/sim/circuits/revb
 /tmp/sim-circuits-venv/bin/python revb.py all       # several minutes; runs 4 processes
-/tmp/sim-circuits-venv/bin/python revb.py brake     # or: faults, edges, ready, weak, dividers, plot, inputs
+/tmp/sim-circuits-venv/bin/python revb.py brake     # or: faults, edges, ready, weak, chain, dividers, plot, inputs
 ```
 
 Outputs: `results/*.json` (every run and its corner), `plots/revb.png`, `revb-inputs.csv`.

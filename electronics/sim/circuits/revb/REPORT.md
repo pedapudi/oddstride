@@ -128,47 +128,94 @@ VBUS_MOTOR falls below VEB + IE × R_PR_E.
 - `pdn/sim.py` takes 2.13 V for the latest hand-off and 3.48 V for the largest switch-on step.
 - With the rail empty and VBAT_PROT at 80 V (a plug-in peak), PR_SNS is 9.8 V and R_PR_E dissipates 20 mW (120k; rerun for 82k in `results/ready.json`).
 
-## 4. Weak-pack check, each 5S pack
+## 4. Weak-pack check, each 5S pack (P62, 2026-12-09)
 
-The lower pack is read by `R_MID_T` 100k / `R_MID_B` 24k from the middle wire. The upper pack is read by `Q_TOP`:
-its base follows the middle wire through the NPN buffer `Q_TOPN`, and its collector current across 4.7k compares
-with REF25. `D_TOP`, `D_TOPB` and `D_TOPC` clamp the reverse junctions when a wire is open. Since 2026-12-09 every
-resistor is on the stability basis (tolerance, TCR over 65 K, soldering heat and load life from the maker's sheet:
-1 % thick film 3.65 %, 0.1 % thin film 1.26 %), and `R_MID_T`, `R_MID_B`, `R_TOP_E` and `R_TOP_L` are 0.1 % thin film.
+The lower pack is read by `R_MID_T` (203.3k: 100k + 100k + three 10k in parallel) over `R_MID_B` (50k: two 100k in
+parallel) from the middle wire into `U_CMP_MID` half 1 (MID_OK). The upper pack is read by an op-amp level shifter:
+`U_TOP` (LM358B) holds `Q_TOP`'s source (P-MOSFET LBSS84) at the middle wire, so `R_TOP_E` (70k: 10k + 10k + two
+100k in parallel) carries (VBAT − MID)/R_TOP_E into `R_TOP_L` (13.7k), which `U_CMP_MID` half 2 compares with REF25
+and which pulls FAULT_N itself. No transistor gain or VBE enters the trip. The op amp's supply is an MMBT5551 follower
+on a 33 V zener fed by 47k through `Q_TOPS`, which the master switch turns on, so the stage draws nothing in storage.
+REF25 is now a REF3425 (±0.15 %), and every resistor that sets a level is TNPW0603 0.1 % on the stability basis with
+the 8000 h endurance figure (±0.38 %; `RTOL_TNPW` in `revb.py` gives the reason).
 
 | | Closed form (V) | ngspice (V) | Window (V) | Verdict |
 |---|---|---|---|---|
-| Lower pack trips below | 12.52–13.43 (13.54 through the adapter's 1k) | 12.62–13.43 | 12.5–13.91 | pass |
-| Upper pack trips below | 12.68–14.44 | 12.70–14.13 | 12.5–13.91 | low end passes; top exceeds by 0.53 V |
+| Lower pack trips below | 12.598–12.826 (through the adapter's 1k) | 12.596–12.834 | 12.5–12.916 | pass |
+| Upper pack trips below | 12.543–12.869 | 12.649–12.763 | 12.5–12.916 | pass |
 
 - **12.5 V** is 2.5 V per cell, Milwaukee's M18 cutoff as the owner reports it (2026-12-09, source pending). A
   teardown of an older XC pack shows a cell monitor with no discharge switch, so the board is the cells' only guard.
-- **13.91 V** is half the INA237's lowest 10S cutoff (P60: 2.8 V per cell, 28.0 V, error 0.6 % + 11 mV, SBOSA20A
-  p.5), so that two balanced packs reach the main cutoff first. The upper stage's band (VBE mismatch of `Q_TOP` and
-  `Q_TOPN` over −40 to 85 °C) is 1.8 V wide against a 1.4 V window. With its low end held at 12.5 V, its top corner can
-  stop two balanced packs up to 0.53 V a pack (0.1 V per cell) before the INA237. A second INA237 on the middle wire
-  would read the lower pack to ±0.1 V, but this stage stays as the firmware-free guard and sets the 14S mode, so the
-  corner would remain.
-- **G3 stand-in.** 49.9k/73.2k, 0.1 % thin film. Such a battery stops at 25.9–28.3 V, the first of the two stages to
-  trip, and the INA237 stops it at 27.8–28.2 V first in most corners. Adapters built with 47k/82k or 49.9k/82k must
-  be rebuilt.
-- **Filters.** `C_MID` 2.2 µF (with 18 kΩ, 40 ms) and `C_TOP` 10 µF (with 4.7 kΩ, 47 ms), at least 25 ms after
-  tolerance, temperature and bias. The check guards the cells as the undervoltage cutoff does, so it rides through
-  the same load sags: P57 sets that cutoff's filter at 20.5 ms or more. With rev A's 1 µF the upper stage (4.7 ms)
-  cut the motors in `pdn/sim.py`'s 20 ms sag from 36 V to 26 V. The SPICE trips above are DC levels and use 1 µF so
-  each run settles.
-- **Faults** (`results/weak.json`; −40, 25 and 85 °C, both gain corners):
-  - Open middle wire on 12S or 13S: MID_SNS ≤ 1.33 V and MID_OK low.
-  - The buffer's reverse VEB is clamped to 0.76 V.
-  - Stand-in at 30 V and 42 V, and two 15 V packs: MID_OK high (rerun 2026-12-09 with the P60 values).
-  - Middle wire live with the main lead absent: Q_TOP reverse 0.87 V, MID_OK low.
+- **12.916 V** is half the INA237's lowest 10S cutoff at its lowest setting (P62: 2.6 V per cell, 26.0 V, error
+  0.6 % + 11 mV, SBOSA20A p.5), so two balanced packs reach the main cutoff first wherever firmware sets it from 2.6 to
+  2.8 V per cell.
+- The SPICE trips use TI's LM358B and LM2903B models with the offset and bias limits added as sources, at −40, 25 and
+  85 °C and the two extreme corners plus nominal; the largest gap to the closed form at the same corner is
+  8.7 mV (the models' own typical bias, which the closed form does not add). The lower stage's SPICE top sits
+  8 mV above its closed form for that reason and is still inside the window.
+- **Middle-wire presence.** `R_PRS_T`/`R_PRS_B` halve `U_TOP`'s output (the middle wire less Q_TOP's VSG) onto
+  `Q_LWEAK` half 1; half 2 is MODE14 (MID_OK low). In series they pull FAULT_N when the lower pack is weak and a
+  middle wire is present. Present for certain above 10.3 V, absent for certain below 2.0 V (thresholds
+  of BSS84 0.8–2.0 V and 2N7002DW 1.0–2.0 V, widened for temperature, ours). An open wire or a 12S–14S pack reads
+  0 V and selects only MODE14. A lower pack between the two levels may read either way; the 12S/13S cutoff then
+  stops the battery, because a full upper pack (21 V) plus 10.3 V is below that cutoff's lowest level (32.59 V).
+- **G3 stand-in.** 49.9k/61.9k, TNPW 0.1 %, equal halves under the board's 253.3k. Such a battery stops at
+  25.20–25.89 V, the first of the two stages to trip. The top is above the INA237's lowest 10S cutoff (25.83 V), so
+  firmware sets BUVL at 2.61 V per cell or more for a two-wire battery. Adapters built with 49.9k/73.2k must be rebuilt.
+- **Filters.** `C_MID` 1 µF (with 40.1 kΩ, 40 ms) and `C_TOP` 4.7 µF (with 13.7 kΩ, 64 ms), at least 24.6 ms after
+  tolerance, temperature and bias, against P57's 20.5 ms. The SPICE runs use 100 nF so each settles in 0.1 s; where
+  ngspice finds no operating point with the LM358B model (a few bisection steps), the same circuit is started from
+  zero with ramped sources (`weak_tran`, recorded per run as `method`).
+- **Faults** (`results/weak.json`; −40, 25 and 85 °C; nominal, high and low MOSFET thresholds):
+
+| Case | MID_OK | FAULT_N (this stage) | MODE14 |
+|---|---|---|---|
+| two 5S packs at 15.0 V each | high | high | low |
+| two 5S packs at 21.0 V each | high | high | low |
+| open middle wire, 10S pair at 42 V | low | high | high |
+| open middle wire, 12S at 36 V | low | high | high |
+| open middle wire, 12S at 50.4 V | low | high | high |
+| open middle wire, 13S at 54.6 V | low | high | high |
+| open middle wire, 14S at 58.8 V | low | high | high |
+| G3 stand-in, 10S at 26 V | high | high | low |
+| G3 stand-in, 10S at 42 V | high | high | low |
+| full upper 21 V, lower dead at 0 V | low | high | high |
+| full upper 21 V, lower at 2 V | low | high | high |
+| full upper 21 V, lower at 6 V | low | either (threshold corner) | high |
+| full upper 21 V, lower at 10.5 V | low | low | high |
+| full upper 21 V, lower at 12.3 V | low | low | high |
+| full lower 21 V, upper at 4.5 V | high | low | low |
+| full lower 21 V, upper at 8 V | high | low | low |
+| full lower 21 V, upper at 12.3 V | high | low | low |
+- Not run: the middle wire live with the main lead absent; `revb.py` gives the reason (the LM358B inputs are rated to
+  40 V unpowered, FAULT_N is low, nothing runs). The bench checks it.
+
+## 4a. Whole-pack undervoltage chain (P60, P62)
+
+`U_CMP_A` half 1 through the E-stop loop: `R_LOOP_1` + `R_LOOP_2` (TNPW 10k each), `R_LOOP_WET` (TNPW 10k), `R_UV_SER`
+(16.85k: 10k + two 13.7k in parallel), `R_UV_BOT` (10k), the 12S/13S leg `R_UV_14S` (23.33k: 10k + 10k + three 10k in
+parallel) and the 14S leg `R_UV_14SB` (22k 1 %). D_LOOP's leakage at the trip is a 0–5 µA allowance (ours). Running
+load R_DONE + R_LATCH, start load R_DONE. `results/chain.json`, the LM2903B model, −40, 25 and 85 °C:
+
+| Setting | Closed form (V) | ngspice (V) | Limit |
+|---|---|---|---|
+| 10S running | 25.08–25.81 | 25.07–25.81 | ≥ 25.0 and < 25.83 |
+| 10S start | 26.28–27.05 | 26.28–27.05 | ≤ 33 |
+| 13S running | 32.60–33.55 | 32.59–33.55 | ≥ 32.5 and < 33.59 |
+| 13S start | 34.13–35.12 | 34.12–35.12 |  |
+| 14S running | 40.32–42.04 | 40.31–42.03 | ≥ 35.0 |
+| 14S start | 42.18–43.97 | 42.18–43.97 | ≥ 42.0 (H6) |
+
+The ngspice levels agree with the closed form within 6.5 mV. The 10S and 13S tops are below the INA237's lowest
+cutoffs (25.83 V and 33.59 V at 2.6 V per cell), so the chain never stops a balanced battery first. 12S shares the
+13S leg (up to 2.80 V per cell) and 14S stays above the INA237 (2.88–3.00 V per cell); verify.py records both as soft.
 
 ## Comparator input range
 
 TI's LM2903B model sends its output to mid-supply when an input is within 2 V of VCC; the part's common-mode range
 ends there too. At every threshold, both inputs of every new stage are near 2.5 V (VCC 5 V for the ready and
 weak-pack stages; VCHOP 13–15 V for the brake). Away from the threshold one input can leave the range: PR_SNS reaches
-7.2 V with the rail empty, TOP_SNS 8.2 V with an open middle wire, BK_OUT 10.8 V with the pack absent at 60 V and
+7.2 V with the rail empty, TOP_SNS 9.6 V with an open middle wire at 58.8 V, MID_SNS 4.2 V at a full lower pack, BK_OUT 10.8 V with the pack absent at 60 V and
 16.8 V at a 97 V clamp peak. In each case the other input is REF25 or REF_CHOP, inside the range. The datasheet
 covers this case (SLCS005AH 5.6, note 1): "only one input needs to be in the valid common mode range, the other input
 can go up the maximum VCC level and the comparator provides a proper output state". The input rating is 38 V
