@@ -60,8 +60,12 @@ REFS.update({
                  '6c2ecc752bccb8ef92bfdd75836d340d2f50586da74e4550f1ac58316ebd7c42'),
     'D4148LIB': ('onsemi 1N4148WT PSpice model (2024)', 'https://www.onsemi.com/pub/Collateral/1N4148.LIB',
                  'f96cb71a2bb9de8848f4069cd9f14754b5182ffb39a5c4f05a25d5113784e68c'),
-    'UNIROYAL': ('UNI-ROYAL 0603WAF thick-film chip resistor: 1 %, +-100 ppm/K (JLC listings C25803 and others)',
-                 'https://jlcpcb.com/partdetail/C25803', ''),
+    'UNIROYAL': ('UNI-ROYAL 0603WAF thick-film chip resistor, V.3 (12 Feb 2019) p.7: 1 %, +-100 ppm/K, soldering heat and load life +-1 % each',
+                 'LCSC C25803 datasheet link (https://www.lcsc.com/product-detail/C25803.html); local copy datasheets/uniroyal-0603WAF.pdf, not committed', '11cd644d5d8a34a6d12775afb80bf58d8fc11f0c3b700dbd0f7a59942ceaa5ef'),
+    'YAGEO_RT': ('Yageo RT series thin-film chip resistor, V.16 (6 May 2025) pp.8-9: 0.1 %, +-25 ppm/K, soldering heat and load life +-0.5 % each',
+                 'LCSC C122538 datasheet link (https://www.lcsc.com/product-detail/C122538.html); local copy datasheets/yageo-RT0603.pdf, not committed', '0a729d144519a7021c82a0ef242b064e467c70d44afcf9eabd6c7ffdc4b673a3'),
+    'INA237': ('TI INA237 power monitor, SBOSA20A (May 2022) p.5: VBUS gain error 0.3 %, drift 50 ppm/K, offset 5 mV, 100 uV/K',
+               'https://www.ti.com/lit/ds/symlink/ina237.pdf', 'a8d114728e982774256de1c80abf46925ca6fc6427e875acdc6effd2e10a6109'),
 })
 
 
@@ -100,7 +104,17 @@ def model_text(vaf=None, bf5401=None, bf5551=None):
 
 
 # ---------------------------------------------------------------- datasheet limits and our limits
-RTOL = .01 + 100e-6 * 65          # 0603WAF: 1 % plus 100 ppm/K over the 65 K from 25 C to -40 or +85 C
+# Resistor basis (P59, adopted 2026-12-09 for all boards): initial tolerance + TCR over the 65 K from 25 C to -40 or
+# +85 C + the datasheet's change after soldering heat + its load-life change, added worst case.
+#   1 % thick film, UNI-ROYAL 0603WAF (V.3, 12 Feb 2019, p.7): soldering heat +-(1.0 % + 0.05 ohm) (4.18, 260 C 10 s);
+#   load life +-(1.0 % + 0.05 ohm) (4.25.1, 1000 h at rated voltage, 70 C). The sheet gives one test at rated power and
+#   no curve against dissipation, and 1000 h unpowered at 155 C (4.23.2) is also +-1 %, so the life term is taken in
+#   full whatever the part dissipates (our assumption; typical shifts are far smaller).
+#   0.1 % thin film, Yageo RT0603 (V.16, 6 May 2025, pp.8-9): soldering heat +-(0.5 % + 0.05 ohm) (IEC 60115-1 4.18);
+#   life +-(0.5 % + 0.05 ohm) (4.25.1, 1000 h at 70 C, rated voltage), and 1000 h unpowered at 155 C also +-0.5 %;
+#   taken in full the same way. The 0.05 ohm terms are under 0.001 % at these values and are left out.
+RTOL = .01 + 100e-6 * 65 + .01 + .01      # 1 % thick film: 3.65 %
+RTOL_THIN = .001 + 25e-6 * 65 + .005 + .005   # 0.1 % thin film: 1.26 %
 REFTOL = (19e-3 + 1.2e-3 + 2.3e-3) / 2.5   # LM4040A: +-19 mV over temp at 100 uA (SNOS633N 5.8 p.12), +1.2 mV to 1.33 mA,
                                             # 0.08 % thermal hysteresis + 120 ppm/1000 h: +-0.9 %
 VIO, IIB = 4e-3, 50e-9            # LM2903B over -40..85 C (SLCS005AH 5.5/5.6): +-4 mV, -50 nA (out of the pin)
@@ -129,7 +143,8 @@ def beta_cf(i, T, sign):
 
 INPUTS = [
     ('Circuit values', 'pdn/parts.csv', '', cite('NETLIST'), 'datasheet', 'high'),
-    ('Resistor tolerance with TCR', f'+-{RTOL*100:.2f}', '%', cite('UNIROYAL', '1 % + 100 ppm/K x 65 K'), 'datasheet', 'high'),
+    ('Resistor limit, 1 % thick film (stability basis)', f'+-{RTOL*100:.2f}', '%', cite('UNIROYAL', '1 % + 100 ppm/K x 65 K + soldering 1 % + life 1 % (life not scaled to dissipation: ours)'), 'datasheet', 'high'),
+    ('Resistor limit, 0.1 % thin film (stability basis)', f'+-{RTOL_THIN*100:.2f}', '%', cite('YAGEO_RT', '0.1 % + 25 ppm/K x 65 K + soldering 0.5 % + life 0.5 %'), 'datasheet', 'high'),
     ('LM4040A over temperature', f'+-{REFTOL*100:.2f}', '%', cite('LM4040', '5.8 p.12: +-19 mV at 100 uA; 1 mV to 1 mA; 0.08 % hysteresis; 120 ppm'), 'datasheet', 'high'),
     ('LM2903B offset, bias', '+-4 mV, -50 nA', '', cite('LM2903B', '5.5 p.6, -40..85 C'), 'datasheet', 'high'),
     ('LM2903B model', 'lm2903b.lib', '', cite('LM2903BLIB'), 'vendor-model', 'validated in ../validate_vendor.py'),
@@ -149,7 +164,7 @@ INPUTS = [
     ('Temperature', '-40, 25, 85', 'C', "Parts' rated range (P59)", 'our-limit', 'high'),
     ('Brake trigger window', 'release >= 0.24, hysteresis >= 0.29, nominal rail peak <= 60 at 58.8', 'V', cite('DEC', 'P59') + '; pdn/sim.py (rate and peak)', 'our-limit', 'medium; P59 first named 0.45-0.62 V on, which leaves too little hysteresis for the chopper rate (REPORT.md section 2)'),
     ('Precharge-ready window', '3.0-4.5', 'V below the pack', 'Ours: 3.0 = rev A slowest hand-off at 58.8 V (ratio 0.949); 4.5 keeps the switch-on step small (pdn/sim.py limit 6)', 'our-limit', 'medium'),
-    ('Weak-pack window', '12.5 to 14.67', 'V per 5S pack', 'Ours: 2.5 V/cell floor (BATTERIES.md, unverified FORGE cutoff); 14.67 = upper share of a 30 V two-wire 10S pack with the G3 stand-in (D96: 30 V must run)', 'our-limit', 'medium'),
+    ('Weak-pack window', f'12.5 to {(28.0-(28.0*.006+.011))/2:.2f}', 'V per 5S pack', 'Owner 2026-12-09: 2.5 V/cell is Milwaukee\'s M18 cutoff (source pending); the top is half the INA237\'s lowest 10S cutoff (P60: 2.8 V/cell), so two balanced packs reach that cutoff first; ' + cite('INA237', 'VBUS'), 'owner', 'medium'),
     ('Edge amplitude on VBUS_MOTOR', '0.5-5', 'V', 'Ours: swept, no layout extraction', 'our-estimate', 'low; bench item'),
 ]
 
@@ -161,7 +176,9 @@ def write_inputs():
 
 k_B = 1.380649e-23 / 1.602176634e-19
 VT = lambda T: k_B * (T + 273.15)
-tol = lambda v, s: v * (1 + s * RTOL)
+tol = lambda v, s: v * (1 + s * RTOL)                 # the transistor stages use 1 % thick film only
+rtol = lambda ref: RTOL_THIN if '0.1%' in PARTS[ref]['value'] else RTOL
+tolr = lambda ref, s: val(ref) * (1 + s * rtol(ref))
 
 
 def sim_tran(body, T, tstep, tstop, vectors, models):
@@ -450,8 +467,12 @@ RL sns 0 {PR['RL']}"""
 
 # ================================================================= stage 4: weak-pack check
 W = dict(MT=val('R_MID_T'), MB=val('R_MID_B'), E=val('R_TOP_E') + val('R_TOP_E2'), L=val('R_TOP_L'), BI=val('R_TOP_BIAS'))
+W_REF = dict(MT=('R_MID_T',), MB=('R_MID_B',), E=('R_TOP_E', 'R_TOP_E2'), L=('R_TOP_L',))
+wt = lambda k, s: sum(tolr(r, s) for r in W_REF[k])    # each leg by its parts' own basis
 RMW = 1e3      # D45: 1 kohm in series with the middle wire inside the adapter
-STANDIN = (51e3, 82e3)   # G3 two-wire 10S adapter, rev B: 51k from + (was 47k) and 82k to - (1 %); see REPORT.md
+STANDIN = (49.9e3, 73.2e3)   # G3 two-wire 10S adapter (P60): 49.9k from + (rev A 47k) and 73.2k to - (0.1 %); see REPORT.md
+V_MAIN_HI = 28.0 * 1.006 + 0.011   # P60: the INA237's highest 10S cutoff (2.8 V per cell, gain 0.3 % + 50 ppm/K x 60 K, offset 5 mV + 100 uV/K x 60 K; SBOSA20A p.5); a two-wire 10S battery must run down to it
+STANDIN_TOL = RTOL_THIN      # the adapter's resistors are 0.1 % (CONTRACT.md), taken on the RT0603 basis
 WFACT = ('MT', 'MB', 'E', 'L', 'ref', 'vio', 'qp', 'qn', 'beta')
 
 
@@ -459,7 +480,7 @@ def upper_trip(T, s, vmid, early):
     """Upper-pack trip, measured from VBAT_PROT to the middle NODE at the board: the PNP's emitter sits
     VBE(Q_TOPN) - VEB(Q_TOP) above the node, so trip = VEB - VBE + IE x R_E with IE = IC/alpha, IC = (REF25+VIO)/R_TOP_L.
     Returns (trip, buffer base current)."""
-    re, rl = tol(W['E'], s['E']), tol(W['L'], s['L'])
+    re, rl = wt('E', s['E']), wt('L', s['L'])
     ic = (2.5 * (1 + s['ref'] * REFTOL) + s['vio'] * VIO) / rl + IIB
     beta = beta_cf(ic, T, s['beta']); ie = ic * (beta + 1) / beta; ib = ie - ic
     i_n = (vmid - 0.55) / W['BI'] - ib                    # buffer emitter current
@@ -474,11 +495,11 @@ def upper_trip(T, s, vmid, early):
 def weak_cf():
     """Lower pack trips at (REF25 + VIO) x (R_MID_T + R_MID_B)/R_MID_B, read through the adapter's 1k.
     Upper pack: upper_trip() at the node, which sits (V_lower/122k + buffer base current) x 1k below the pack's
-    middle, so the upper pack is read high by that much. G3 stand-in at 30 V: the upper share must be above the
+    middle, so the upper pack is read high by that much. G3 stand-in at the INA237's highest 10S cutoff (V_MAIN_HI): the upper share must be above the
     highest upper trip and the lower share above the highest lower trip."""
     lows, tops, si = [], [], []
     for sg in itertools.product((-1, 1), repeat=4):
-        mt, mb = tol(W['MT'], sg[0]), tol(W['MB'], sg[1])
+        mt, mb = wt('MT', sg[0]), wt('MB', sg[1])
         v = (2.5 * (1 + sg[2] * REFTOL) + sg[3] * VIO) * (mt + mb) / mb
         lows += [v, v + RMW * v / (mt + mb)]
     for sg in itertools.product((-1, 1), repeat=len(WFACT)):
@@ -488,11 +509,16 @@ def weak_cf():
             tops.append(v - RMW * (vmid / (W['MT'] + W['MB']) - ibn))
             # stand-in: the node is the stand-in's divider with R_MID below and the buffer's base current
             for a, b in itertools.product((-1, 1), repeat=2):
-                rt, rb = STANDIN[0] * (1 + .01 * a), 1 / (1 / (STANDIN[1] * (1 + .01 * b)) + 1 / (tol(W['MT'], sg[0]) + tol(W['MB'], sg[1])))
-                mid = 30 * rb / (rt + rb) + (ibn if vmid == 12.5 else 0) * rt * rb / (rt + rb)
-                si.append((30 - mid - v, mid * tol(W['MB'], sg[1]) / (tol(W['MT'], sg[0]) + tol(W['MB'], sg[1])) - (2.5 * (1 + sg[4] * REFTOL) + sg[5] * VIO)))
+                rt, rb = STANDIN[0] * (1 + STANDIN_TOL * a), 1 / (1 / (STANDIN[1] * (1 + STANDIN_TOL * b)) + 1 / (wt('MT', sg[0]) + wt('MB', sg[1])))
+                k, ib = rb / (rt + rb), (ibn if vmid == 12.5 else 0) * rt * rb / (rt + rb)   # the buffer's base current loads the node
+                mid = V_MAIN_HI * k - ib
+                thr = (2.5 * (1 + sg[4] * REFTOL) + sg[5] * VIO) * (wt('MT', sg[0]) + wt('MB', sg[1])) / wt('MB', sg[1])
+                # stop: the pack voltage at which the first of the two stages trips on the stand-in
+                si.append((V_MAIN_HI - mid - v, (mid - thr) * wt('MB', sg[1]) / (wt('MT', sg[0]) + wt('MB', sg[1])),
+                           max((v - ib) / (1 - k), (thr + ib) / k)))
     return dict(lower=(min(lows), max(lows)), upper=(min(tops), max(tops)),
-                standin_30V_upper_margin=min(x[0] for x in si), standin_30V_lower_margin_at_MID_SNS=min(x[1] for x in si))
+                standin_main_upper_margin=min(x[0] for x in si), standin_main_lower_margin_at_MID_SNS=min(x[1] for x in si),
+                standin_stop=(min(x[2] for x in si), max(x[2] for x in si)))
 
 
 def weak_body(top, bot, T, s, mid='wire'):
@@ -500,8 +526,8 @@ def weak_body(top, bot, T, s, mid='wire'):
     filter capacitors are 1 uF here (the board's C_MID 2.2 uF and C_TOP 10 uF set only the 40-47 ms ride-through) to
     let each 0.1 s run settle."""
     s = dict(zip(WFACT, s))
-    mt, mb = tol(W['MT'], s['MT']), tol(W['MB'], s['MB'])
-    re, rl = tol(W['E'], s['E']), tol(W['L'], s['L'])
+    mt, mb = wt('MT', s['MT']), wt('MB', s['MB'])
+    re, rl = wt('E', s['E']), wt('L', s['L'])
     src = {'wire': f"VB0 midsrc 0 {bot}\nRMW midsrc mid {RMW}\nVTOP2 prot midsrc {top}",
            'open': f"VTOT prot 0 {top + bot}",
            'standin': f"VTOT prot 0 {top + bot}\nRS1 prot mid {STANDIN[0]}\nRS2 mid 0 {STANDIN[1]}",
@@ -578,14 +604,14 @@ def run_weak():
 # ================================================================= stage 1 and the brake backup (dividers)
 def dividers():
     def rng(top, bot):
-        v = [(2.5 * (1 + sr * REFTOL) + sv * VIO) * (1 + sum(tol(t, a) for t, a in zip(top, sg)) / sum(tol(b, a) for b, a in zip(bot, sg[len(top):])))
+        v = [(2.5 * (1 + sr * REFTOL) + sv * VIO) * (1 + sum(tolr(t, a) for t, a in zip(top, sg)) / sum(tolr(b, a) for b, a in zip(bot, sg[len(top):])))
              for sr, sv in itertools.product((-1, 1), repeat=2) for sg in itertools.product((-1, 1), repeat=len(top) + len(bot))]
         return min(v), max(v)
-    top_ov, top_cb = (val('R_OV_TOP'), val('R_OV_T2')), (val('R_CB_T1'), val('R_CB_T2'))
+    top_ov, top_cb = ('R_OV_TOP', 'R_OV_T2'), ('R_CB_T1', 'R_CB_T2')
     rh = val('R_CHOP_HYS') + val('R_CHOP_HYS_2')
-    hys = [vd * tol(sum(top_cb), a) / tol(rh, -a) for vd in VCHOP for a in (-1, 1)]
-    return dict(ov_14s=rng(top_ov, (val('R_OV_BOT'),)), ov_10s=rng(top_ov, (val('R_OV_BOT'), val('R_OV_10S'))),
-                backup=rng(top_cb, (val('R_CB_B'),)), backup_hys=(min(hys), max(hys)))
+    hys = [vd * (tolr('R_CB_T1', a) + tolr('R_CB_T2', a)) / tol(rh, -a) for vd in VCHOP for a in (-1, 1)]
+    return dict(ov_14s=rng(top_ov, ('R_OV_BOT',)), ov_10s=rng(top_ov, ('R_OV_BOT', 'R_OV_10S')),
+                backup=rng(top_cb, ('R_CB_B',)), backup_hys=(min(hys), max(hys)))
 
 
 def plot(br, rd, wk):
@@ -611,7 +637,7 @@ def plot(br, rd, wk):
         ax[2].scatter([r['T'] + (3 if kind == 'lower' else 0) for r in wk['runs'] if r['kind'] == kind],
                       [r['trip'] for r in wk['runs'] if r['kind'] == kind], s=12, c=c, label=f'{kind} pack, SPICE')
         ax[2].axhspan(*wk['closed_form'][kind], color=c, alpha=.08)
-    ax[2].axhline(12.5, color='r', ls='--'); ax[2].axhline(14.67, color='r', ls='--')
+    ax[2].axhline(12.5, color='r', ls='--'); ax[2].axhline((28.0-(28.0*.006+.011))/2, color='r', ls='--')
     ax[2].set(xlabel='temperature C', ylabel='pack V', title='Weak-pack trip (MID_OK rises above)'); ax[2].legend(fontsize=7)
     fig.tight_layout(); fig.savefig(HERE / 'plots/revb.png', dpi=110)
 

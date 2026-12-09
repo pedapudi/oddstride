@@ -100,9 +100,9 @@ U_CHOP_COMP,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.
 U_CHOP_REF,LM4040A 2.5V 0.1%,LM4040AIM3X-2.5/NOPB,C111866,Package_TO_SOT_SMD:SOT-23,CHOPPER,1,Extended,"Core brake reference (P59): LM4040A on VCHOP through R_CHOP_REF, in place of the ADR02A"
 R_CHOP_REF,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core R_CHOP_REF (P59): same part and value; feed from VCHOP, 1.06-1.33 mA"
 C_CHOP_REF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core C_CHOP_REF (P59): same part and value
-R_CB_T1,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,"Core R_CB_T1 (P59): same part and value; backup level 59.5-64.8 V on the core, 62.1 V nominal"
+R_CB_T1,100kohm 0.1%,RT0603BRD07100KL,C122538,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,"Core R_CB_T1 (P59): same part and value; backup level 59.5-64.8 V on the core, 62.1 V nominal"
 R_CB_T2,12kohm 1%,0603WAF1202T5E,C22790,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Core R_CB_T2 (P59): same part and value
-R_CB_B,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Basic,Core R_CB_B (P59): same part and value; to ground
+R_CB_B,4.7kohm 0.1%,RT0603BRD074K7L,C513565,Resistor_SMD:R_0603_1608Metric,CHOPPER,1,Extended,Core R_CB_B (P59): same part and value; to ground
 C_CB,330pF 50V C0G 5%,CL10C331JB8NNNC,C1664,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core C_CB (P59): same part and value
 C_CB_2,330pF 50V C0G 5%,CL10C331JB8NNNC,C1664,Capacitor_SMD:C_0603_1608Metric,CHOPPER,1,Basic,Core C_CB_2 (P59): same part and value
 Q_BK,DMMT5401 150V matched PNP pair,DMMT5401-7-F,C154733,Package_TO_SOT_SMD:SOT-23-6,CHOPPER,1,Extended,"Core Q_BK (P59): same part and value; matched pair; half 1 diode-connected from the pack side (VSUP here), half 2 from the bus (VBUS_ACT) through R_BK_E. Pinout 1 C1, 2 B1, 3 B2, 4 C2, 5 E2, 6 E1"
@@ -166,16 +166,16 @@ R_PR_L,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,SENSE,1,B
 C_PR,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,Core C_PR (P59): same part and value
 R_PROK_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,PR_OK pull-up to the XIAO 3.3 V (the core RUN_B pull-up goes to WIN)
 R_MW,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,"Stands for the 1 kohm in series with the middle wire inside the battery adapter (revb.py RMW), so the board reads the middle input as the core does"
-R_MID_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_MID_T (P59): same part and value
-R_MID_B,22kohm 1%,0603WAF2202T5E,C31850,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_MID_B (P59): same part and value
+R_MID_T,100kohm 0.1%,RT0603BRD07100KL,C122538,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_T (P59): same part and value
+R_MID_B,24kohm 0.1%,RT0603BRD0724KL,C326729,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_B (P59): same part and value
 C_MID,2.2uF 16V X5R,CL10A225KO8NNNC,C23630,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,Core C_MID (P59): same part and value; 40 ms filter
 U_CMP_MID,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SENSE,1,Extended,"Core U_CMP_MID (P59): half 1 lower pack (MID_SNS over REF25), half 2 upper pack (TOP_SNS over REF25), open outputs wired as MID_OK"
 C_CMP_MID,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,"U_CMP_MID bypass, as the core C_CMP_MID"
 Q_TOP,MMBT5401 150V PNP,MMBT5401,C8326,Package_TO_SOT_SMD:SOT-23,SENSE,1,Basic,Core Q_TOP (P59): same part and value
 Q_TOPN,MMBT5551 160V NPN,MMBT5551,C2145,Package_TO_SOT_SMD:SOT-23,SENSE,1,Basic,Core Q_TOPN (P59): same part and value
-R_TOP_E,24kohm 1%,0603WAF2402T5E,C23352,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,"Core R_TOP_E (P59): same part and value; with the middle input open and 60 V on VIN_HS it takes about 98 mW (Q_TOP saturated), inside its 0.1 W rating at room temperature"
-R_TOP_E2,1.2kohm 1%,0603WAF1201T5E,C22765,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOP_E2 (P59): same part and value
-R_TOP_L,4.7kohm 1%,0603WAF4701T5E,C23162,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOP_L (P59): same part and value
+R_TOP_E,24kohm 0.1%,RT0603BRD0724KL,C326729,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,"Core R_TOP_E (P59): same part and value; with the middle input open and 60 V on VIN_HS it takes about 98 mW (Q_TOP saturated), inside its 0.1 W rating at room temperature"
+R_TOP_E2,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOP_E2 (P59): same part and value
+R_TOP_L,4.7kohm 0.1%,RT0603BRD074K7L,C513565,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_TOP_L (P59): same part and value
 C_TOP,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,SENSE,1,Basic,Core C_TOP (P59): same part and value; 47 ms filter
 R_TOP_BIAS,150kohm 1%,0603WAF1503T5E,C22807,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOP_BIAS (P59): same part and value
 D_TOP,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,SENSE,1,Basic,Core D_TOP (P59): same part and value

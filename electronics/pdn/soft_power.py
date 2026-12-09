@@ -13,8 +13,11 @@ SENSE_BIAS_MAX_A = 20e-6
 SENSE_BIAS_NOMINAL_A = 7.5e-6
 COPPER_UNSHARED_OHM = .01
 SHUNT_TOL = .017
-DIV_TOP_TOL = .024
-DIV_BOTTOM_TOL = .017
+# Sense divider on the stability basis (P59, 2026-12-09): each leg's earlier tolerance and TCR plus +-1 % after
+# soldering heat and +-1 % load life. R_PCH_SENSE_TOP is UNI-ROYAL 0603WAF (V.3 p.7); R_PCH_SENSE (TE CRGP2512) is
+# taken on the same terms (its sheet is not read here). The shunt keeps its own figure.
+DIV_TOP_TOL = .024 + .02
+DIV_BOTTOM_TOL = .017 + .02
 SHUNT_PULSE_I2T_AT_25_C = 16.0
 PULSE_ELEMENT_LIMIT_C = 275.0
 FAILED_FET_TRANSIENT_S = .035

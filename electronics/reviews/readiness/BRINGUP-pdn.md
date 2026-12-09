@@ -66,6 +66,7 @@ There is no test point on VBAT_AUX, FAULT_N, WIN, REF25 or the gates. Their resi
   - INA237 DEVICE_ID should read 0x237x (the part is INA237, not INA238).
   - VBUS register at 3.125 mV/LSB: within about 0.4 V of the supply (CHANGES "Reads within 0.36 V at 58.8 V").
   - INA237 DIETEMP: room temperature. TEMP_LIMIT reads its reset value after power-up; write 0x3580 (107 °C) and read it back, as the supervisor does before it permits arming (P52).
+  - INA237 BUVL (P60): reads 0 after power-up (off). The supervisor writes it with TEMP_LIMIT before it permits arming: 2.8 V per cell times the cell count from BAT_ID, at 3.125 mV a count (10S 28.0 V = 8960, 0x2300; 12S 0x2A00; 13S 0x2D80; 14S 0x3100), with averaging near 1 s and SLOWALERT set so ALERT compares the averaged value (the load sags of P57 pass). Read it back. Check once: with a bench supply on the battery input, lower it through 28.0 V and see FAULT_N fall within about 2 s; the analog cutoff must not act above 27.4 V.
   - TCA9534 input port: P0 = 1 (disarm pull-up, P31); P2 DONE_SNS = 1 (DONE low; read inverted, P22); P4 = 0; P6 = 0 with the button released; P7 = 0.
 - **Button checks (D91):**
   - A short press reads P6 = 1 during the press and 0 after, and the power stays on.
@@ -132,8 +133,8 @@ Use J_BAT_MID (pin 1 middle wire, pin 2 BAT_ID).
 All three rows are *derived* from the netlist. Confirm the third row against P2's intent (findings, "Could not verify").
 
 **Weak-pack check, each 5S pack (P59, prediction written before the bench, `sim/circuits/revb/revb.py weak`).** With BAT_ID tied to minus and a 30 V battery supply, feed the middle wire (J_BAT_MID pin 1) from a second supply and read MID_OK (TCA9534 input, or U_CMP_MID pin 1).
-- Lower pack: lower the middle-wire supply from 15 V. MID_OK falls when it is 13.46–14.51 V at room temperature (13.35–14.51 V over temperature).
-- Upper pack: raise the middle-wire supply from 15 V. MID_OK falls when the battery minus the middle wire is 12.74–14.23 V at room temperature (12.69–14.65 V over temperature). The middle wire passes through the adapter's 1 kΩ (D45); include it.
+- Lower pack: lower the middle-wire supply from 15 V. MID_OK falls inside 12.52–13.43 V over temperature (closed form; ngspice 12.62–13.43 V; P60 values). Room-temperature band: rerun `revb.py weak` for 25 °C before the bench.
+- Upper pack: raise the middle-wire supply from 15 V. MID_OK falls when the battery minus the middle wire is inside 12.68–14.44 V over temperature (closed form; ngspice 12.70–14.13 V; P60 values). The middle wire passes through the adapter's 1 kΩ (D45); include it.
 - Unplug the middle wire on a 12S setting (BAT_ID tied to minus, 36–50 V): MID_OK stays low.
 - Two-wire 10S adapter with the G3 stand-in (now 51 kΩ from + and 82 kΩ to −, both 1 %): at 30 V MID_OK is high.
 - The model is wrong if either trip is outside 12.5–14.7 V.

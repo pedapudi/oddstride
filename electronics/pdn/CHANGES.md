@@ -2,6 +2,30 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Stability basis and pack-voltage monitoring (2026-12-09, P59, P60)
+
+- **Stability basis, all boards (owner, adopted 2026-12-09).** A resistor's limit is its tolerance, its temperature
+  coefficient over 65 K, and the maker's soldering-heat and load-life shifts: 1 % thick film 3.65 % (UNI-ROYAL
+  0603WAF V.3 p.7, ±1 % each; the sheet does not scale life to dissipation, so it is taken in full), 0.1 % thin film
+  1.26 % (Yageo RT V.16 pp.8–9, ±0.5 % each). Datasheets in `sim/circuits/revb/datasheets/`. `verify.py`, `sim.py`,
+  `soft_power.py`, `pisi_ratings.py` and `sim/circuits/revb/revb.py` use it for every core stage.
+- **0.1 % thin film returns where the basis breaks a limit:** `R_OV_TOP`, `R_CB_T1`, `R_MID_T` 100k (C122538);
+  `R_OV_BOT`, `R_CB_B`, `R_TOP_L` 4.7k (C513565); `R_LOOP_1`, `R_LOOP_2`, `R_LOOP_WET`, `R_UV_BOT` 10k (C95204);
+  `R_UV_14S`, `R_MID_B`, `R_TOP_E` 24k (C326729, new); `R_UV_SER` 18k (C309650, new). Over-voltage cutoff
+  61.3–66.1 V; backup brake 59.8–64.4 V, releasing at 59.5 V or more; brake trigger 0.66–0.96 V above the pack,
+  release 0.27 V or more; ready 3.01–4.63 V below the pack. `R_OV_T2`, `R_CB_T2`, `R_OV_10S`, `R_TOP_E2` (now 1k)
+  and `R_UV_14SB` (now 22k) stay 1 % Basic as small trims. `R_HS_ISCP` 2.2k → 2.0k: short trip 160–228 A, under the
+  main transistors' 242 A row and the shunt's 12 W.
+- **Main undervoltage cutoff 2.8 V per cell by the INA237 (P60).** Firmware writes BUVL from BAT_ID at every boot
+  (10S 28.0 V; error ±0.6 % + 11 mV, 27.82–28.18 V); ALERT already pulls FAULT_N. The analog chain is the cutoff before
+  that: 10S 25.2–27.4 V, 13S 32.6–35.6 V, 14S 40.5–44.7 V (H6 keeps a full 10S pair from starting in 14S mode).
+- **Weak-pack check (primary guard; the packs leave the cutoff to the tool).** Lower 12.52–13.43 V, upper
+  12.68–14.44 V a pack (ngspice 12.62–13.43 and 12.70–14.13). The upper band's top corner can stop two balanced packs
+  up to 0.5 V a pack before the INA237's cutoff. Two-wire 10S stand-in 49.9k/73.2k 0.1 % (CONTRACT.md).
+- **Not yet met on this basis:** the overload trip's lowest is 105 A against 110 (J1: 100 A with 10 % room;
+  `R_HS_SET`/`R_HS_IWRN` ratio spread 7.3 %), and the precharge window: the slowest ramp is 1.58 s against a shortest
+  window of 1.52 s, and the longest window (3.87 s) is past `Q_PCH`'s 3.66 s shorted-rail row (D85).
+
 ## Rev B: sense stages without 0.1 % resistors, precharge timing (2026-12-08, P59)
 
 Rev A set three thresholds as ratios of two large voltages, which needed 0.1 % dividers and the ADR02A. Rev B senses

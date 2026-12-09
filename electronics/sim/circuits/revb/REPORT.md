@@ -7,6 +7,12 @@ senses the small difference directly with transistors, so each threshold depends
 1 % parts are enough. This report proves each stage over −40 to 85 °C. Inputs and their sources are in
 `revb-inputs.csv`; the code is `revb.py`.
 
+**Stability basis (2026-12-09).** The tables in sections 1 to 4 use the owner's stability basis for every resistor:
+tolerance, temperature coefficient over 65 K, and the maker's soldering-heat and load-life shifts (1 % thick film
+UNI-ROYAL 0603WAF V.3 p.7: 3.65 %; 0.1 % thin film Yageo RT V.16 pp.8–9: 1.26 %). On that basis the over-voltage
+divider, the backup level's divider and the weak-pack legs are 0.1 % thin film again (`pdn/DECISIONS.md` P59, P60).
+Section 5 keeps its 2026-12-08 basis; `pdn/verify.py` reports where the precharge timing no longer passes on the new one.
+
 ## Method
 
 Each stage has two independent answers.
@@ -36,8 +42,8 @@ models, the report says why.
 
 | | Range (V) | Window (V) | Verdict |
 |---|---|---|---|
-| 12S to 14S | 61.03–66.42 | ≥ 59.1 (58.8 V pack plus ripple); ≤ 66.7 (SMDJ60CA minimum breakdown) | pass |
-| 10S start | 44.81–48.73 | ≥ 43.0 (full 10S pack plus 1 V); < 49.4 (refuse a full 12S pack, 50.4 V) | pass |
+| 12S to 14S | 61.30–66.12 | ≥ 59.1 (58.8 V pack plus ripple); ≤ 66.7 (SMDJ60CA minimum breakdown) | pass |
+| 10S start | 44.73–48.82 | ≥ 43.0 (full 10S pack plus 1 V); < 49.4 (refuse a full 12S pack, 50.4 V) | pass |
 
 The 0.28 V of room under 66.7 V is at 25 °C breakdown. The clamps' breakdown falls when cold; only a pack above
 58.8 V, which D34 and D96 exclude, could reach it.
@@ -63,9 +69,9 @@ with the overshoot neither revision keeps the peak there.
 
 | | Closed form (V above pack) | ngspice (V) | Window | Verdict |
 |---|---|---|---|---|
-| Trigger | 0.696–0.905 | 0.699–0.925 | trigger + overshoot ≤ 60 V at 58.8 V, nominal | pass (59.97 V) |
-| Release | ≥ 0.306 | ≥ 0.304 | ≥ 0.24 | pass |
-| Hysteresis | 0.296–0.409 | 0.323–0.398 | ≥ 0.29 (rate ≤ 11.5 kHz) | pass |
+| Trigger | 0.661–0.943 | 0.664–0.964 | trigger + overshoot ≤ 60 V at 58.8 V, nominal | pass (59.97 V) |
+| Release | ≥ 0.271 | ≥ 0.268 | ≥ 0.24 | pass |
+| Hysteresis | 0.285–0.426 | 0.323–0.406 | ≥ 0.29 (rate ≤ 11.5 kHz) | pass |
 
 ngspice ran 144 cases: packs of 26, 30, 42 and 58.8 V; −40, 25 and 85 °C; VAF 10 and 100; and the nominal and
 extreme corners. No case produced extra comparator edges. The highest trigger, 0.925 V, is 0.02 V above the closed
@@ -111,7 +117,7 @@ VBUS_MOTOR falls below VEB + IE × R_PR_E.
 
 | | Closed form (V below pack) | ngspice (V) | Window | Verdict |
 |---|---|---|---|---|
-| Ready | 3.18–4.48 | 3.13–4.01 | 3.0–6.0 | pass |
+| Ready | 3.07–4.63 | 3.01–4.15 | 3.0–6.0 | pass |
 
 - ngspice ramped the rail at 50 V/s and found the trip at the last low-to-high edge. Up to 0.05 V of its low end is
   the 1 ms filter's lag at that ramp rate.
@@ -122,21 +128,28 @@ VBUS_MOTOR falls below VEB + IE × R_PR_E.
 
 ## 4. Weak-pack check, each 5S pack
 
-The lower pack is read by `R_MID_T` 100k / `R_MID_B` 22k from the middle wire. The upper pack is read by `Q_TOP`:
+The lower pack is read by `R_MID_T` 100k / `R_MID_B` 24k from the middle wire. The upper pack is read by `Q_TOP`:
 its base follows the middle wire through the NPN buffer `Q_TOPN`, and its collector current across 4.7k compares
-with REF25. `D_TOP`, `D_TOPB` and `D_TOPC` clamp the reverse junctions when a wire is open.
+with REF25. `D_TOP`, `D_TOPB` and `D_TOPC` clamp the reverse junctions when a wire is open. Since 2026-12-09 every
+resistor is on the stability basis (tolerance, TCR over 65 K, soldering heat and load life from the maker's sheet:
+1 % thick film 3.65 %, 0.1 % thin film 1.26 %), and `R_MID_T`, `R_MID_B`, `R_TOP_E` and `R_TOP_L` are 0.1 % thin film.
 
 | | Closed form (V) | ngspice (V) | Window (V) | Verdict |
 |---|---|---|---|---|
-| Lower pack trips below | 13.35–14.51 | 13.46–14.51 | 12.5–14.67 | pass |
-| Upper pack trips below | 12.69–14.65 | 12.71–14.34 | 12.5–14.67 | pass |
+| Lower pack trips below | 12.52–13.43 (13.54 through the adapter's 1k) | 12.62–13.43 | 12.5–13.91 | pass |
+| Upper pack trips below | 12.68–14.44 | 12.70–14.13 | 12.5–13.91 | low end passes; top exceeds by 0.53 V |
 
-- **12.5 V** is 2.5 V per cell. FORGE publishes no cutoff, so this floor is our assumption.
-- **14.67 V** is the upper share of a 30 V two-wire 10S pack with the G3 stand-in. D96 requires that a 30 V pack
-  runs.
-- **G3 stand-in.** It moves from 47k/82k to **51k/82k**, because the upper stage reads 0.1–0.6 V higher than rev A's
-  window did. At 30 V the closed-form margins are 0.35 V on the upper pack and 0.039 V at MID_SNS on the lower pack
-  (about 0.22 V of pack). The two-wire 10S adapters must be built with 51k.
+- **12.5 V** is 2.5 V per cell, Milwaukee's M18 cutoff as the owner reports it (2026-12-09, source pending). A
+  teardown of an older XC pack shows a cell monitor with no discharge switch, so the board is the cells' only guard.
+- **13.91 V** is half the INA237's lowest 10S cutoff (P60: 2.8 V per cell, 28.0 V, error 0.6 % + 11 mV, SBOSA20A
+  p.5), so that two balanced packs reach the main cutoff first. The upper stage's band (VBE mismatch of `Q_TOP` and
+  `Q_TOPN` over −40 to 85 °C) is 1.8 V wide against a 1.4 V window. With its low end held at 12.5 V, its top corner can
+  stop two balanced packs up to 0.53 V a pack (0.1 V per cell) before the INA237. A second INA237 on the middle wire
+  would read the lower pack to ±0.1 V, but this stage stays as the firmware-free guard and sets the 14S mode, so the
+  corner would remain.
+- **G3 stand-in.** 49.9k/73.2k, 0.1 % thin film. Such a battery stops at 25.9–28.3 V, the first of the two stages to
+  trip, and the INA237 stops it at 27.8–28.2 V first in most corners. Adapters built with 47k/82k or 49.9k/82k must
+  be rebuilt.
 - **Filters.** `C_MID` 2.2 µF (with 18 kΩ, 40 ms) and `C_TOP` 10 µF (with 4.7 kΩ, 47 ms), at least 25 ms after
   tolerance, temperature and bias. The check guards the cells as the undervoltage cutoff does, so it rides through
   the same load sags: P57 sets that cutoff's filter at 20.5 ms or more. With rev A's 1 µF the upper stage (4.7 ms)
@@ -145,7 +158,7 @@ with REF25. `D_TOP`, `D_TOPB` and `D_TOPC` clamp the reverse junctions when a wi
 - **Faults** (`results/weak.json`; −40, 25 and 85 °C, both gain corners):
   - Open middle wire on 12S or 13S: MID_SNS ≤ 1.33 V and MID_OK low.
   - The buffer's reverse VEB is clamped to 0.76 V.
-  - Stand-in at 30 V and 42 V, and two 15 V packs: MID_OK high.
+  - Stand-in at 30 V and 42 V, and two 15 V packs: MID_OK high (rerun 2026-12-09 with the P60 values).
   - Middle wire live with the main lead absent: Q_TOP reverse 0.87 V, MID_OK low.
 
 ## Comparator input range
@@ -239,4 +252,6 @@ Bench predictions are in `electronics/reviews/readiness/BRINGUP-pdn.md`, steps 3
 - onsemi MMBT5401LT1/D Rev. 16, and the MMBT5401LT1, MMBT5551LT1 and 1N4148WT model files (SHA-256 checked by
   `revb.py fetch`).
 - Changjiang MMBT5401 (C8326).
-- UNI-ROYAL 0603WAF (C25803).
+- UNI-ROYAL 0603WAF, V.3, 12 Feb 2019, p.7 (`datasheets/uniroyal-0603WAF.pdf`, C25803).
+- Yageo RT series, V.16, 6 May 2025, pp.8–9 (`datasheets/yageo-RT0603.pdf`, C122538).
+- TI INA237, SBOSA20A, May 2022, p.5 (`datasheets/ti-INA237.pdf`).
