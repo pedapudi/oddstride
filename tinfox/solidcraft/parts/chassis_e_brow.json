@@ -7,7 +7,7 @@
   ],
   "material": "ASA or PETG (PLA stand-in)",
   "process": "FDM, printed on the collar lip face",
-  "setups": "collar lip annulus down, the neck rising along the L2 axis (the root lands over the lip, so the print stands balanced): no visible overhang; support only inside the L2 bore under the seat (about 50 cm2, removed through the bore, breakaway interface on the seat datum); root flange M4 holes and seat M3 holes along the build axis or square to it"
+  "setups": "collar lip annulus down, the neck rising along the L2 axis (the root lands over the lip, so the print stands balanced): no visible overhang; support only inside the L2 bore under the seat (about 50 cm2, removed through the bore, breakaway interface on the seat datum); the root bulkhead is the last layers, bridging the neck cavity (about 20 mm span, hidden inside); root M4 holes, driver slot and seat M3 holes along the build axis or square to it. Root bolts: 2 M4 x 12 into the post, driven with a 3 mm hex driver about 150 long through the seat-disc slot, L2 off"
  },
  "commands": [
   {
@@ -2615,6 +2615,61 @@
    }
   },
   {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "NeckRoot"
+     },
+     {
+      "sketch": "CollarSec"
+     }
+    ],
+    "rails": [
+     {
+      "sketch": "NeckTop",
+      "curves": [
+       "s1"
+      ]
+     },
+     {
+      "sketch": "NeckBottom",
+      "curves": [
+       "l1",
+       "s1"
+      ]
+     },
+     {
+      "sketch": "NeckSideL",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "NeckSideR",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "NeckFlatL",
+      "curves": [
+       "w1"
+      ]
+     },
+     {
+      "sketch": "NeckFlatR",
+      "curves": [
+       "w1"
+      ]
+     }
+    ],
+    "operation": "new",
+    "body_name": "NeckEnv",
+    "name": "NeckEnvLoft"
+   }
+  },
+  {
    "command": "sketch.create",
    "params": {
     "plane": "YZ",
@@ -4626,18 +4681,47 @@
   {
    "command": "solid.box",
    "params": {
-    "length": "(e_fo + 4 mm) - (e_fo)",
-    "width": "(24 mm) - (-24 mm)",
-    "height": "(61 mm) - (53 mm)",
+    "length": "(e_fo + 6 mm) - (e_fo)",
+    "width": "(100 mm) - (-100 mm)",
+    "height": "(90 mm) - (30 mm)",
     "corner": [
      "e_fo",
-     "-24 mm",
-     "53 mm"
+     "-100 mm",
+     "30 mm"
+    ],
+    "operation": "new",
+    "name": "Bulkhead",
+    "body_name": "Bulkhead"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Bulkhead",
+    "tools": [
+     "NeckEnv"
+    ],
+    "operation": "intersect",
+    "keep_tools": true,
+    "name": "BulkheadClip"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Skin",
+    "tools": [
+     "Bulkhead"
     ],
     "operation": "join",
-    "name": "RootFlange",
-    "targets": [
-     "Skin"
+    "name": "BulkheadJoin"
+   }
+  },
+  {
+   "command": "solid.remove",
+   "params": {
+    "bodies": [
+     "NeckEnv"
     ]
    }
   },
@@ -4647,12 +4731,12 @@
     "name": "RootHole0",
     "base": [
      "e_fo - 1 mm",
-     "-16 mm",
+     "-4 mm",
      "57 mm"
     ],
     "axis": "X",
     "diameter": "4.5 mm",
-    "height": "6 mm",
+    "height": "6 mm + 2 mm",
     "operation": "cut"
    }
   },
@@ -4662,43 +4746,107 @@
     "name": "RootHole1",
     "base": [
      "e_fo - 1 mm",
-     "-4 mm",
-     "57 mm"
-    ],
-    "axis": "X",
-    "diameter": "4.5 mm",
-    "height": "6 mm",
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "name": "RootHole2",
-    "base": [
-     "e_fo - 1 mm",
      "4 mm",
      "57 mm"
     ],
     "axis": "X",
     "diameter": "4.5 mm",
-    "height": "6 mm",
+    "height": "6 mm + 2 mm",
     "operation": "cut"
    }
   },
   {
-   "command": "solid.cylinder",
+   "command": "solid.box",
    "params": {
-    "name": "RootHole3",
-    "base": [
+    "length": "(e_fo + 0.5 mm) - (e_fo - 1 mm)",
+    "width": "(e_spine_hy + 1 mm) - (-(e_spine_hy + 1 mm))",
+    "height": "(e_spine_z0 + e_spine_t + 1 mm) - (e_spine_z0 - 0.5 mm)",
+    "corner": [
      "e_fo - 1 mm",
-     "16 mm",
+     "-(e_spine_hy + 1 mm)",
+     "e_spine_z0 - 0.5 mm"
+    ],
+    "operation": "cut",
+    "name": "SpineRelief",
+    "targets": [
+     "Skin"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "e_fo - 1 mm",
+    "name": "CableOpening"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "28 mm",
      "57 mm"
     ],
-    "axis": "X",
-    "diameter": "4.5 mm",
-    "height": "6 mm",
-    "operation": "cut"
+    "p1": [
+     "50 mm",
+     "71 mm"
+    ],
+    "radius": "3 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "CableOpening",
+    "distance": "6 mm + 2 mm",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "CableOpeningCut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "offset": "315 mm",
+    "name": "DriverSlot"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-8 mm",
+     "53 mm"
+    ],
+    "p1": [
+     "8 mm",
+     "61 mm"
+    ],
+    "radius": "3.9 mm"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "DriverSlot",
+    "distance": "9 mm",
+    "operation": "cut",
+    "targets": [
+     "Skin"
+    ],
+    "name": "DriverSlotCut"
    }
   },
   {

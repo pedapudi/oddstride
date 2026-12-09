@@ -348,13 +348,41 @@ def dock():
 
 
 # ---------------------------------------------------------------- brow (neck and collar)
+BROW_BULKHEAD = "6 mm"     # root bulkhead thickness (scratch/chassis_e/neck/root.py: 21.6 MPa in the layer plane at 7.2 g, 2 bolts)
+
+
 def brow():
     k = skin_cmds()
+    # the neck's outer solid as its own body 'NeckEnv' (a copy of the neck loft), to clip the root bulkhead to the form
+    loft = next(x for x in k if x["params"].get("name") == "NeckLoft")
+    k.insert(k.index(loft) + 1, {"command": "solid.loft", "params": {**loft["params"], "body_name": "NeckEnv", "name": "NeckEnvLoft"}})
     k += keep(("Body", "-600 mm", "e_fo", "-200 mm", "200 mm"))
-    # root flange: bears on the front-frame post, 4 M4 x 12 along -X (heads driven through the L2 bore, L2 off)
-    k.append(box("RootFlange", "e_fo", "e_fo + 4 mm", "-24 mm", "24 mm", "53 mm", "61 mm", op="join", targets=["Skin"]))
-    for i, y in enumerate(("-16 mm", "-4 mm", "4 mm", "16 mm")):      # clear of the post's dowels at y +-8.5
-        k.append(cyl(f"RootHole{i}", ["e_fo - 1 mm", y, "57 mm"], "X", "4.5 mm", "6 mm"))
+    # root bulkhead: closes the neck's root face, so the roof and side walls carry the neck's moment into the bolt
+    # row instead of the bottom wall bending across the layers (scratch/chassis_e/neck: the open root with a 4 mm
+    # flange on the bottom wall reached 35-69 MPa across layers at the design case). It bears on the front-frame post
+    # and is bolted along -X into the post's taps at z 57. It lies in the print's layer plane.
+    k += [box("Bulkhead", "e_fo", f"e_fo + {BROW_BULKHEAD}", "-100 mm", "100 mm", "30 mm", "90 mm", body="Bulkhead"),
+          c("solid.combine", target="Bulkhead", tools=["NeckEnv"], operation="intersect", keep_tools=True, name="BulkheadClip"),
+          c("solid.combine", target="Skin", tools=["Bulkhead"], operation="join", name="BulkheadJoin"),
+          c("solid.remove", bodies=["NeckEnv"])]
+    # two M4 x 12 into the post's middle taps (y +-4; neck/root.py: 399 N each, bulkhead 21.6 MPa in-layer at the
+    # design case). The post's outer taps (y +-16) stay unused: a driver slot reaching them would come within 0.2 of
+    # the collar's outer skin at the seat disc.
+    for i, y in enumerate(("-4 mm", "4 mm")):
+        k.append(cyl(f"RootHole{i}", ["e_fo - 1 mm", y, "57 mm"], "X", "4.5 mm", f"{BROW_BULKHEAD} + 2 mm"))
+    # the spine's end face is flush with the post face: relieve the bulkhead 0.5 there, so it bears on the post only
+    k.append(box("SpineRelief", "e_fo - 1 mm", "e_fo + 0.5 mm", "-(e_spine_hy + 1 mm)", "e_spine_hy + 1 mm", "e_spine_z0 - 0.5 mm",
+                 "e_spine_z0 + e_spine_t + 1 mm", op="cut", targets=["Skin"]))
+    # L2 cable opening beside the post (the body side behind it is open lid space above the frame's top edge); sized
+    # for the cable's RJ45 coupler (assumed about 16 x 14), clear of the bolt band |y| < 25
+    k += rrect("CableOpening", "YZ", "e_fo - 1 mm", ["28 mm", "57 mm"], ["50 mm", "71 mm"], "3 mm")
+    k.append(c("solid.extrude", sketch="CableOpening", distance=f"{BROW_BULKHEAD} + 2 mm", operation="cut", targets=["Skin"],
+               name="CableOpeningCut"))
+    # driver slot in the seat disc on the root bolts' axes (z 57, y -4..4): a 3 mm hex driver about 150 long reaches
+    # both root bolt heads straight along X with the L2 off, and an M4 head (7) passes on the driver. The L2's base
+    # covers it. Cut only across the disc (x 315..324) so the collar ring stays whole.
+    k += rrect("DriverSlot", "YZ", "315 mm", ["-8 mm", "53 mm"], ["8 mm", "61 mm"], "3.9 mm")
+    k.append(c("solid.extrude", sketch="DriverSlot", distance="9 mm", operation="cut", targets=["Skin"], name="DriverSlotCut"))
     # L2 seat: cable bore and 4 x M3 on PCD 51 (L2 manual) through the back disc
     a = M.L2["a"]
     ax = {"x": round(a[0], 6), "y": 0, "z": round(a[2], 6)}
@@ -373,8 +401,10 @@ def brow():
     write("chassis_e_brow", dict(bodies=["Brow"], material="ASA or PETG (PLA stand-in)", process="FDM, printed on the collar lip face",
           setups="collar lip annulus down, the neck rising along the L2 axis (the root lands over the lip, so the print "
                  "stands balanced): no visible overhang; support only inside the L2 bore under the seat (about 50 cm2, "
-                 "removed through the bore, breakaway interface on the seat datum); root flange M4 holes and seat M3 holes "
-                 "along the build axis or square to it"), k)
+                 "removed through the bore, breakaway interface on the seat datum); the root bulkhead is the last layers, bridging "
+                 "the neck cavity (about 20 mm span, hidden inside); root M4 holes, driver slot and seat M3 holes along the build "
+                 "axis or square to it. Root bolts: 2 M4 x 12 into the post, driven with a 3 mm hex driver about 150 long through "
+                 "the seat-disc slot, L2 off"), k)
 
 
 # ---------------------------------------------------------------- belly (with the flanks)

@@ -158,7 +158,7 @@ Only battery − gains from the tighter bends. It is 70 shorter, which saves abo
 - **Shoulders: exposed actuators.** The roll cans stay outside the skin (Form, above), so **every leg slides out with all the skin on**; no shoulder piece comes off for a leg.
 - **Lid/brow split kept, at x = e_fo with the 0.8 reveal**, on a flat plane:
   - The lid lifts for board and plug service without disconnecting the L2 or its cable.
-  - The L2 load goes into the front-frame post through the brow's 4 M4 root, not through the M3 lid-to-spine joint.
+  - The L2 load goes into the front-frame post through the brow's root, not through the M3 lid-to-spine joint. The root is a 6 mm bulkhead closing the neck, on 2 M4 × 12 into the post's middle taps (y ±4, z 57), driven with a 3 mm hex driver about 150 long through a slot in the collar's seat disc, L2 off. Strength check and the reasons (an open root bent the neck's bottom wall across the layers; the earlier 4 bolts could not be reached): `neck/`.
   - The brow prints best lip-down along the L2 axis; joined to the lid it would print badly in any orientation.
 - **Head.** The collar lip top sits 12 below the roof (`e_head_drop`); the L2 seat follows from it at the 15° pitch.
 - **Outlets are louvre fields**, not windows (`split.louvre_band`): slots running along x that climb 45° inward through the wall, 1.8 tall at a 3.5 pitch, on a land recessed 0.5 with R3 corners and ribs every 28. No horizontal or downward line of sight passes through, so the boards do not show. Open area normal to the flow is 36 % of the slotted area (the study's windows with ribs and insect mesh were 54 %).
@@ -188,17 +188,17 @@ The two extra printed pieces are what the removal directions cost: the tunnels m
 
 | Variant | Count | Joints |
 |---|---|---|
-| M4 × 12 | 24 | frame–floor 8, front post–spine 4, rear frame–deck 4, tongue–spine 4, brow root 4 |
+| M4 × 12 | 22 | frame–floor 8, front post–spine 4, rear frame–deck 4, tongue–spine 4, brow root 2 (the post's outer brow taps, y ±16, are unused) |
 | M3 × 10 | 18 | lid–spine 4, tracks 8, tunnel ends 4, booster bracket 2 |
 | M3 × 30 | 10 | belly 4, nose 4, dock 2 |
 | M4 × 16 | 8 | sled rails into the dock's heat-set inserts (fit-out) |
 
-**Assembly operations (after), 11 stages and one bench sub-assembly:** frames + floor (8 M4, 4 dowels); tunnel ends (4 M3); deck (4 M4, 2 dowels), with the booster bracket screwed under it on the bench (2 M3); boards and fans (core on 8 standoffs, booster fan slid into its bracket); spine (8 M4, 4 dowels); belly with fan (4 M3); nose with camera (4 M3); tracks onto the lid (8 M3) and the lid (4 M3); brow and L2 (4 M4 + 4 M3); dock (2 M3), with the sled rails (8 M4 into inserts) and contact blocks fitted and the pack leads laid in its grooves on the bench; packs (tool-less). The E-stop and power button go into the deck tongue with the deck, before the spine. Dowel holes in the sheets and the spine are reamed through the frames at first assembly.
+**Assembly operations (after), 11 stages and one bench sub-assembly:** frames + floor (8 M4, 4 dowels); tunnel ends (4 M3); deck (4 M4, 2 dowels), with the booster bracket screwed under it on the bench (2 M3); boards and fans (core on 8 standoffs, booster fan slid into its bracket); spine (8 M4, 4 dowels); belly with fan (4 M3); nose with camera (4 M3); tracks onto the lid (8 M3) and the lid (4 M3); brow and L2 (2 M4 + 4 M3); dock (2 M3), with the sled rails (8 M4 into inserts) and contact blocks fitted and the pack leads laid in its grooves on the bench; packs (tool-less). The E-stop and power button go into the deck tongue with the deck, before the spine. Dowel holes in the sheets and the spine are reamed through the frames at first assembly.
 
 **Mass: about 2.10 kg (PLA for the printed pieces).**
 - Metal about 1,070 g: front frame 249, rear frame 231, floor 300, deck about 148, spine about 139.
 - Tracks 98 g.
-- Printed 933 g (PLA; ASA 805): lid 139, brow 160, dock 131, belly 288 (now with the flanks), nose 56, tunnel ends 72 + 74, booster bracket 13.
+- Printed 946 g (PLA; ASA 816): lid 139, brow 173 (ASA 149, with the root bulkhead), dock 131, belly 288 (now with the flanks), nose 56, tunnel ends 72 + 74, booster bracket 13.
 
 **DFMA options weighed (metal):**
 
@@ -235,7 +235,7 @@ Measured on the built pieces by `forms/print_pieces.py` (results in `forms/print
 | Lid | on end, front face down | 140 × 33 × 229 | none (trough ends and boss gussets at 45°; louvre slots run along the build axis) | none visible: the section is in the layer plane | 139 / 120 | 3.1 |
 | Tunnel end (×2) | on end, the end wall's inboard face down | 140 × 99 × 42 | none (0.3 cm² hidden) | none | 72 + 74 / 63 + 63 | 1.6 each |
 | Dock | on end, front face down | 140 × 31 × 136 | none (boss undersides, hidden) | none | 131 / 113 | 2.9 |
-| Brow | collar lip face down, along the L2 axis | 137 × 87 × 161 | inside the L2 bore under the seat disc (about 50 cm², covered by the L2) | none | 160 / 138 | 3.6 |
+| Brow | collar lip face down, along the L2 axis | 137 × 87 × 161 | inside the L2 bore under the seat disc (about 50 cm², covered by the L2) | none | 173 / 149 | 3.6 |
 | Belly | on end, rear face down (290 tall) | 140 × 138 × 290 | hidden: each flank's rear seam face (2.4 × 100, it starts over air at x −116.45) and post and seat undersides, about 35 cm²; 0.7 cm² touches the outer edge of those seam faces | 0.2 cm² | 288 / 248 | 6.5 |
 | Nose | on end, front face down | 140 × 35 × 57 | hidden: the two plain posts just behind the camera and the 10 tall end faces of the rear pair's gussets, which stop 0.5 short of the camera | none | 55 / 48 | 1.2 |
 | Booster bracket | on its side, every plate a wall | 63 × 38 × 62 | none (the fan bores' crowns bridge) | none | 13 / 11 | 0.3 |
