@@ -67,3 +67,22 @@ E-flat and E-cnc2 are that same part made by two routes, so they share one set o
 1. **The twist limit of about 2°** and its basis. E's real figure is about 2.0°, not 0.12°.
 2. **The route.** E-flat moves work to the bench: 16 edge holes drilled through the sheets and 8 counterbored seats, which needs a drill press. E-cnc2 leaves the bench work as it is in E. The quotes decide between them.
 3. **The printed stop blocks**, at margins of 1.5 at 590 N and 1.2 at 735 N on the 15 MPa allowable. A 6061 block is the fallback.
+
+## JLCCNC instant quotes (2026-12-09)
+
+The parts were uploaded to jlccnc.com's CNC page with no sign-in and no order. Every part was quoted in 6061 with the default finish (bead blast and natural matte anodize), ISO 2768 medium, quantity 1 unless stated, and standard 6-day build. The STEP files are in `releases/quote-chassisE/`. These are JLCCNC's instant prices; it states that the final price is subject to review.
+
+| Part | Envelope (mm) | Price |
+|---|---|---|
+| E end frame, front (`chassis_e_end_frame`, integral stop bar) | 108.7 × 84.5 × 44.5 | no instant price: sent to manual quote |
+| E end frame, rear (`chassis_e_end_frame_rear`, integral stop bar) | 96.6 × 84.5 × 44.5 | $72.15 |
+| E-cnc2 wall, front (`chassis_ev_wall_front`) | 108.7 × 73.1 × 12.7 | $29.35 |
+| E-cnc2 wall, rear (`chassis_ev_wall_rear`) | 96.6 × 73.1 × 12.7 | $26.85 |
+| Stop block (`chassis_ev_stop`), 6061 fallback | 52.8 × 44.5 × 31.5 | $51.86 for 1; $85.84 for 2 |
+
+One stop block breaks down as material $4.47, engineering fee $11.33, machining $35.39 and finish $0.67.
+
+- **E-cnc2 with printed stop blocks: $56.20 for both walls.** The rear wall costs $26.85 against $72.15 for E's rear frame, so removing the bar cuts the rear frame's price by 63 %.
+- **E-cnc2 with 6061 stop blocks: $142.04**, or $126.89 on the 11-day build. A machined block costs about as much as the bar it replaces ($26.85 + $42.92 = $69.77 against $72.15 for the rear), so the saving comes from printing the blocks.
+- Shipping was estimated at $29.88 (UPS, 2–4 days).
+- The older frame B end frame was $107.80 each.
