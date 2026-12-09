@@ -98,7 +98,7 @@ INA A and B run at 400 kHz with 84 µs conversions of shunt and bus (ADC_CONFIG 
 2. With no supply: ohmmeter from T_VSUP, T_DUMP_P, T_VIN_HS and T_VOUT_HS to ground. Each should read above 1 kΩ after the capacitors charge. **A short means a placement or solder fault; stop.**
 3. Check the XT30 signal pins with a stock lead and a meter: the lead's CAN_H wire must reach `J_PORT_A` pad 4 (the footprint's assumption, breakout6 open item). **If it reaches pad 3, the breakout's footprint swaps CAN_H and CAN_L; record it and swap the two in the breakout before its order.**
 4. Plug in the XIAO on USB alone. Build and flash the firmware (section "Firmware") and open the monitor. It prints both INA237 manufacturer IDs (0x5449), whether the link INA at 0x40 answers (absent without the section L cable) and the TWAI result. **A missing INA at 0x41 or 0x44 means an address strap or I2C fault.**
-5. On USB alone, read with the DMM: the XIAO's 5 V pin at least 4.6 V (the sense comparators run from it, and their inputs sit at 2.5 V; the LM2903B's input range ends 2 V below its supply over temperature, SLCS005AH 5.6); TP_REF25 2.500 V ±5 mV (LM4040A, ±0.1 %, SNOS633N); TP_3V3, sent to the firmware as `u<mV>` for the NTC conversion. The firmware's `c` command prints PR_OK 1 (no pack, no rail) and MID_OK 0 (no middle input). **A low 5 V pin means a weak USB port or cable; use another before section S.**
+5. On USB alone, read with the DMM: the XIAO's 5 V pin at least 4.6 V (the sense comparators run from it, and their inputs sit at 2.5 V; the LM2903B's input range ends 2 V below its supply over temperature, SLCS005AH 5.6); TP_REF25 2.500 V ±1.3 mV (REF3425, ±0.05 % at 25 °C, ZHCSGP2A 7.5; P62); TP_3V3, sent to the firmware as `u<mV>` for the NTC conversion. The firmware's `c` command prints PR_OK 1 (no pack, no rail) and MID_OK 0 (no middle input). **A low 5 V pin means a weak USB port or cable; use another before section S.**
 6. Bus, no actuators, no dump resistor: bench supply on T_VSUP at 3 A limit, raised to 48 V. The bus sits a diode drop below the supply, so the relative trigger stays off. Read with the DMM: TP_VCHOP 14.3 V ±0.5 V (the 1SMA4744A's 15 V Zener less a base-emitter drop); TP_REF_CHOP 2.500 V ±5 mV (the LM4040A on VCHOP); TP_VBUS_SNS about 1.93 V (48 V less the diode, x 4.7 / 116.7). CHOP_SENSE must read high (chopper off). **If the chopper is on at idle, the brake stage or its pin map is wrong (Q_BK, Q_BKC and the comparator's half 1); stop and probe TP_BK_OUT, which sits well below REF_CHOP at idle, before any further test.**
 
 ## H. Hot-swap (TPS48111 copy, shunt 0.1 Ω)
@@ -146,7 +146,7 @@ The tables are for the values on the board since 2026-12-09 (P59 stability basis
 
 **What each column means.**
 - *Nominal*: nominal parts. The ngspice figure is the expected reading; the closed form is beside it.
-- *Range*: the reading any good board may give at that temperature, over the resistors' tolerances (1 % thick film plus 100 ppm/K, 0.1 % thin film plus 25 ppm/K, each part by its own type; not the makers' soldering-heat or load-life shifts), the LM4040A's limits, the comparator's offset and revb.py's gain, VBE and pair-match bounds. It spans both the closed form and ngspice at the closed form's corners.
+- *Range*: the reading any good board may give at that temperature, over the resistors' tolerances (1 % thick film plus 100 ppm/K, 0.1 % thin film plus 25 ppm/K, each part by its own type; not the makers' soldering-heat or load-life shifts), the LM4040A's and the REF3425's limits, the comparators' and the LM358B's offsets and revb.py's gain, VBE and pair-match bounds. It spans both the closed form and ngspice at the closed form's corners.
 - *Shift from 25 °C*: the change on one board between its room reading and the hot or cold one. The parts' room-temperature tolerances cancel in it, so it is the sharper test of the temperature claims. Its range takes each part at the same end of its tolerance at both temperatures.
 
 **Temperature method.**
@@ -192,25 +192,29 @@ The tables are for the values on the board since 2026-12-09 (P59 stability basis
   - Over 3.48 V (the largest switch-on step `pdn/sim.py` takes): the hand-off step into the rail capacitors is larger than the core's analysis covers.
   - A shift outside its range: the VBE temperature coefficient revb.py uses is wrong; recompute the core's −40/85 °C band with the measured slope.
 
-### S3. Weak-pack check, each 5S pack (core U_CMP_MID, Q_TOP, Q_TOPN)
+### S3. Weak-pack check, each 5S pack (core U_CMP_MID, U_TOP, Q_TOP, Q_LWEAK; P62)
 
-**Set-up.** VIN_HS stands for the pack's top (VBAT_PROT); J_MID takes the middle wire through R_MW, the 1 kΩ that stands for the one in series with the middle wire inside the battery adapter (revb.py `RMW`). Hot-swap off (`i0`). Supply 1 on T_VIN_HS (2 A fuse, 0.2 A limit). Supply 2 on J_MID pad 1 (positive) and pad 2, 0.1 A limit. MID_OK (`S` line; TP_MID_OK) is high only while both packs are above their trip. Probe ground: TP_GND_6.
+**Set-up.** VIN_HS stands for the pack's top (VBAT_PROT); J_MID takes the middle wire through R_MW, the 1 kΩ that stands for the one in series with the middle wire inside the battery adapter (revb.py `RMW`). Hot-swap off (`i0`). Supply 1 on T_VIN_HS (2 A fuse, 0.2 A limit). Supply 2 on J_MID pad 1 (positive) and pad 2, 0.1 A limit. MID_OK (`S` line; TP_MID_OK) is high only while both packs are above their trip (on the core the upper stage pulls FAULT_N instead; here both halves share MID_OK). Probe ground: TP_GND_6.
 - **Lower pack:** supply 1 at 36.00 V, supply 2 lowered from 16 V. DMM from TP_MID to TP_GND_6. MID_OK falls at the **lower-pack trip**. TP_MID_SNS crosses TP_REF25 there.
-- **Upper pack:** supply 2 at 18.00 V, supply 1 lowered from 36 V. DMM from TP_HS_VIN_KELVIN to TP_MID (it reads the upper pack). MID_OK falls at the **upper-pack trip**. TP_TOP_SNS crosses TP_REF25 there.
+- **Upper pack:** supply 2 at 18.00 V, supply 1 lowered from 36 V. DMM from TP_HS_VIN_KELVIN to TP_MID (it reads the upper pack). MID_OK falls at the **upper-pack trip**. TP_TOP_SNS crosses TP_REF25 there; TP_TOP_X reads within a few millivolts of TP_MID (the op amp holds Q_TOP's source at the middle input).
 
-| Step | Thermocouple | Lower pack trips below, V: nominal ngspice (closed form) | Range | Shift from 25 °C | Upper pack trips below, V: nominal ngspice (closed form) | Range | Shift from 25 °C, ngspice (closed form, its range) |
+| Step | Thermocouple | Lower pack trips below, V: nominal ngspice (closed form) | Range | Shift from 25 °C | Upper pack trips below, V: nominal ngspice (closed form) | Range | Shift from 25 °C |
 |---|---|---|---|---|---|---|---|
-| S3a room | 25 °C | 13.02 (13.02) | 12.97–13.07 | — | 13.33 (13.40) | 13.14–13.68 | — |
-| S3b hot | 85 °C | 13.02 (13.02) | 12.85–13.19 | 0.00 (−0.12 to +0.12) | 13.30 (13.35) | 13.00–13.72 | −0.03 (−0.05, −0.23 to +0.13) |
-| S3c cold | −20 °C | 13.02 (13.02) | 12.88–13.16 | 0.00 (−0.09 to +0.09) | 13.39 (13.48) | 13.05–13.93 | +0.06 (+0.07, −0.09 to +0.25) |
+| S3a room | 25 °C | 12.715 (12.717) | 12.677–12.746 | — | 12.703 (12.703) | 12.649–12.753 | — |
+| S3b hot | 85 °C | 12.715 (12.717) | 12.634–12.790 | 0.00 (−0.043 to +0.043) | 12.703 (12.703) | 12.599–12.804 | 0.00 (−0.051 to +0.051) |
+| S3c cold | −20 °C | 12.715 (12.717) | 12.643–12.781 | 0.00 (−0.034 to +0.034) | 12.703 (12.703) | 12.609–12.793 | 0.00 (−0.040 to +0.040) |
 
-- The lower pack is a divider of 0.1 % thin-film parts against REF25, so it moves only with the LM4040A's drift, the resistors' 25 ppm/K and the comparator's offset; the nominal reading stays put. The upper pack moves with the difference of Q_TOP's and Q_TOPN's VBE, about −0.5 to −1.6 mV/K.
-- Tolerance: inside the range at each step; the shift inside its range ±0.05 V.
+ngspice at the closed form's extreme corners agrees within 10 mV (`predictions/revb-bench.json`). The ranges take new parts at the stated temperature: TNPW0603 0.1 % and 25 ppm/K (Vishay doc 28758), the REF3425 at 0.05 % and 6 ppm/K (ZHCSGP2A 7.5), the LM2903B and LM358B at their over-temperature offset limits; they leave out the core's life allowance.
+
+- Both stages are ratios against REF25, the REF3425: the lower pack a TNPW divider, the upper pack (VIN_HS − MID)/R_TOP_E mirrored into R_TOP_L by the op amp's loop, which removes Q_TOP's threshold from the level. No transistor's VBE or gain enters either, so the nominal does not move with temperature; only the reference, the resistors' 25 ppm/K and the offsets do.
+- Tolerance: inside the range at each step; the shift inside its range ±0.02 V.
+- **Middle-wire presence (S3d, room):** supply 1 at 36 V, supply 2 raised from 0 V. PRS_OUT (TP_PRS_OUT) falls when the middle input reads present: predicted 2.8–6.2 V at 25 °C (2N7002DW 1.0–2.0 V, DS30120 p.2; LBSS84 0.8–2.0 V, LRC Rev.A p.1; doubled by R_PRS_T/R_PRS_B). The core needs it between 2.0 and 10.3 V over temperature.
 - **A mismatch means:**
-  - A trip under 12.5 V (2.5 V a cell, Milwaukee's M18 cutoff as the owner reports it; revb REPORT section 4): the core lets a 5S pack run lower than the check intends.
-  - A lower-pack trip over 13.91 V (half the INA237's lowest 10S cutoff, P60), or an upper-pack trip over 14.32 V (the top P60 accepts from −20 °C): the core would stop balanced packs before the INA237's 2.8 V-per-cell cutoff by more than P60 accepts.
-  - A shift outside its range on the upper pack: the NPN-PNP VBE pair does not track as revb.py assumes; recompute the core's band.
-- Open middle wire, as on the core (revb REPORT section 4): with J_MID open and supply 1 at 36 V, MID_OK must read 0 and TP_MID_SNS under 1.4 V. With 60 V on VIN_HS and J_MID open, R_TOP_E (0.1 W) dissipates about 0.1 W; keep that case short. The core has the same case with an open middle wire at its 58.8 V maximum (about 94 mW).
+  - A trip under 12.5 V (2.5 V a cell, the owner's floor; revb REPORT section 4): the core lets a 5S pack run lower than the guard intends.
+  - A trip over 12.92 V (half the INA237's lowest 10S cutoff at 2.6 V per cell, P62): the core would stop balanced packs before the INA237.
+  - A shift outside its range: the reference or the resistors drift more than their datasheets allow; recompute the core's band in revb.py.
+  - TP_TOP_X far from TP_MID: the op amp loop is not closed (supply, pin map or oscillation; scope TOP_G).
+- Open middle wire, as on the core (revb REPORT section 4): with J_MID open and supply 1 at 36 V, MID_OK must read 0, TP_MID_SNS under 1.4 V and PRS_OUT high. With 60 V on VIN_HS and J_MID open, the R_TOP_E string carries about 0.6 mA; nothing on the stage is near its rating.
 
 ## L. I2C link over the robot's cable length
 

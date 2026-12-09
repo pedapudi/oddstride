@@ -154,8 +154,6 @@ TP_REF_CHOP,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,no
 TP_CHOP_N,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
 TP_VCHOP,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
 TP_VBUS_ACT,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,CHOPPER,0,none,
-U_REF,LM4040A 2.5V 0.1%,LM4040AIM3X-2.5/NOPB,C111866,Package_TO_SOT_SMD:SOT-23,SENSE,1,Extended,"Core REF25 (P59): LM4040A fed from 5 V (the XIAO 5 V pin here, +5V_PRI on the core) through R_REF"
-R_REF,2.2kohm 1%,0603WAF2201T5E,C4190,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_REF (P59): same part and value; REF25 feed
 U_CMP_B,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SENSE,1,Extended,"Core U_CMP_B (P59): half 1 releases PR_OK (the core RUN_B) when PR_SNS falls under REF25; half 2 (the core DONE latch) unused here, inputs tied so its output stays low and unconnected"
 C_CMP_B,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,"U_CMP_B bypass, as the core C_CMP_A"
 Q_PR,MMBT5401 150V PNP,MMBT5401,C8326,Package_TO_SOT_SMD:SOT-23,SENSE,1,Basic,"Core Q_PR (P59): same part and value; emitter from VIN_HS (the core VBAT_PROT) through R_PR_E, base on VOUT_HS (the core VBUS_MOTOR) through R_PR_B"
@@ -166,21 +164,42 @@ R_PR_L,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,SENSE,1,B
 C_PR,10nF 50V X7R,0603B103K500NT,C57112,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,Core C_PR (P59): same part and value
 R_PROK_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,PR_OK pull-up to the XIAO 3.3 V (the core RUN_B pull-up goes to WIN)
 R_MW,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,"Stands for the 1 kohm in series with the middle wire inside the battery adapter (revb.py RMW), so the board reads the middle input as the core does"
-R_MID_T,100kohm 0.1%,RT0603BRD07100KL,C122538,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_T (P59): same part and value
-R_MID_B,24kohm 0.1%,RT0603BRD0724KL,C326729,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_B (P59): same part and value
-C_MID,2.2uF 16V X5R,CL10A225KO8NNNC,C23630,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,Core C_MID (P59): same part and value; 40 ms filter
-U_CMP_MID,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SENSE,1,Extended,"Core U_CMP_MID (P59): half 1 lower pack (MID_SNS over REF25), half 2 upper pack (TOP_SNS over REF25), open outputs wired as MID_OK"
+U_REF,REF3425 2.5V 0.05%,REF3425IDBVR,C187836,Package_TO_SOT_SMD:SOT-23-6,SENSE,1,Extended,"Core REF25 (P62): REF3425 on 5 V (the XIAO 5 V pin here, +5V_PRI on the core)"
+C_REF_IN,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,Core C_REF_IN (P62): same part and value
+C_REF,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,Core C_REF (P62): same part and value
+R_MID_T,100kohm 0.1%,TNPW0603100KBEEA,C844888,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_T (P62): same part and value
+R_MID_T2,100kohm 0.1%,TNPW0603100KBEEA,C844888,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_T2 (P62): same part and value
+R_MID_T3,10kohm 0.1%,TNPW060310K0BEEA,C844890,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_T3 (P62): same part and value
+R_MID_T4,10kohm 0.1%,TNPW060310K0BEEA,C844890,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_T4 (P62): same part and value
+R_MID_T5,10kohm 0.1%,TNPW060310K0BEEA,C844890,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_T5 (P62): same part and value
+R_MID_B,100kohm 0.1%,TNPW0603100KBEEA,C844888,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_B (P62): same part and value
+R_MID_B2,100kohm 0.1%,TNPW0603100KBEEA,C844888,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_MID_B2 (P62): same part and value
+C_MID,1uF 50V X5R,CL10A105KB8NNNC,C15849,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,Core C_MID (P62): same part and value
+U_TOP,LM358B dual op amp 36V,LM358BIDR,C1850238,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SENSE,1,Extended,Core U_TOP (P62): same part and value
+C_TOP_V,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,Core C_TOP_V (P62): same part and value
+R_TOP_IN,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOP_IN (P62): same part and value
+Q_TOP,BSS84 50V P-MOSFET,LBSS84LT1G,C8492,Package_TO_SOT_SMD:SOT-23,SENSE,1,Preferred,Core Q_TOP (P62): same part and value
+R_TOP_E,10kohm 0.1%,TNPW060310K0BEEA,C844890,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_TOP_E (P62): same part and value
+R_TOP_E2,10kohm 0.1%,TNPW060310K0BEEA,C844890,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_TOP_E2 (P62): same part and value
+R_TOP_E3,100kohm 0.1%,TNPW0603100KBEEA,C844888,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_TOP_E3 (P62): same part and value
+R_TOP_E4,100kohm 0.1%,TNPW0603100KBEEA,C844888,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_TOP_E4 (P62): same part and value
+R_TOP_L,13.7kohm 0.1%,TNPW060313K7BEEA,C2075559,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_TOP_L (P62): same part and value
+C_TOP,4.7uF 25V X5R,CL21A475KAQNNNE,C1779,Capacitor_SMD:C_0805_2012Metric,SENSE,1,Basic,Core C_TOP (P62): same part and value
+Q_TOPN,MMBT5551 160V NPN,MMBT5551,C2145,Package_TO_SOT_SMD:SOT-23,SENSE,1,Basic,Core Q_TOPN (P62): same part and value
+R_TOP_BIAS,47kohm 1%,0603WAF4702T5E,C25819,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOP_BIAS (P62): same part and value
+D_TOP,BZT52C33 33V zener,BZT52C33,C19077419,Diode_SMD:D_SOD-123,SENSE,1,Preferred,Core D_TOP (P62): same part and value
+Q_TOPS,MMBT5401 150V PNP,MMBT5401,C8326,Package_TO_SOT_SMD:SOT-23,SENSE,1,Basic,Core Q_TOPS (P62): same part and value
+Q_TOPG,2N7002 60V,2N7002,C8545,Package_TO_SOT_SMD:SOT-23,SENSE,1,Basic,"Core Q_TOPG (P62): gate on +5V_USB here (SYS_PWR_EN on the core), so the op amp supply is always on"
+R_TOPS_E,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOPS_E (P62): same part and value
+R_TOPS_B,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOPS_B (P62): same part and value
+R_PRS_T,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_PRS_T (P62): same part and value
+R_PRS_B,100kohm 1%,0603WAF1003T5E,C25803,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_PRS_B (P62): same part and value
+Q_LWEAK,2N7002DW dual 60V,2N7002DW-7-F,C83571,Package_TO_SOT_SMD:SOT-363_SC-70-6,SENSE,1,Extended,"Core Q_LWEAK (P62): half 1 only, drain to PRS_OUT (pulled up to 3.3 V) so the bench reads the presence level; half 2 is unused here (on the core it is gated by MODE14)"
+R_PRS_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,PRS_OUT pull-up to the XIAO 3.3 V (test board only)
+TP_PRS_OUT,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,SENSE,0,none,Presence output: low when the middle input reads present
+TP_TOP_X,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,SENSE,0,none,Q_TOP source: equals the middle input when the op amp holds the loop
+U_CMP_MID,LM2903B dual comparator,LM2903BIDR,C2869804,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,SENSE,1,Extended,"Core U_CMP_MID (P62): half 1 lower pack (MID_SNS over REF25), half 2 upper pack (TOP_SNS over REF25); here both open outputs are wired as MID_OK (on the core half 2 pulls FAULT_N)"
 C_CMP_MID,100nF 50V X7R,CC0603KRX7R9BB104,C14663,Capacitor_SMD:C_0603_1608Metric,SENSE,1,Basic,"U_CMP_MID bypass, as the core C_CMP_MID"
-Q_TOP,MMBT5401 150V PNP,MMBT5401,C8326,Package_TO_SOT_SMD:SOT-23,SENSE,1,Basic,Core Q_TOP (P59): same part and value
-Q_TOPN,MMBT5551 160V NPN,MMBT5551,C2145,Package_TO_SOT_SMD:SOT-23,SENSE,1,Basic,Core Q_TOPN (P59): same part and value
-R_TOP_E,24kohm 0.1%,RT0603BRD0724KL,C326729,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,"Core R_TOP_E (P59): same part and value; with the middle input open and 60 V on VIN_HS it takes about 98 mW (Q_TOP saturated), inside its 0.1 W rating at room temperature"
-R_TOP_E2,1kohm 1%,0603WAF1001T5E,C21190,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOP_E2 (P59): same part and value
-R_TOP_L,4.7kohm 0.1%,RT0603BRD074K7L,C513565,Resistor_SMD:R_0603_1608Metric,SENSE,1,Extended,Core R_TOP_L (P59): same part and value
-C_TOP,10uF 25V X5R,CL21A106KAYNNNE,C15850,Capacitor_SMD:C_0805_2012Metric,SENSE,1,Basic,Core C_TOP (P59): same part and value; 47 ms filter
-R_TOP_BIAS,150kohm 1%,0603WAF1503T5E,C22807,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,Core R_TOP_BIAS (P59): same part and value
-D_TOP,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,SENSE,1,Basic,Core D_TOP (P59): same part and value
-D_TOPB,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,SENSE,1,Basic,Core D_TOPB (P59): same part and value
-D_TOPC,1N4148W,1N4148W,C81598,Diode_SMD:D_SOD-123,SENSE,1,Basic,Core D_TOPC (P59): same part and value
 R_MIDOK_PU,10kohm 1%,0603WAF1002T5E,C25804,Resistor_SMD:R_0603_1608Metric,SENSE,1,Basic,"MID_OK pull-up to the XIAO 3.3 V (core value, to +5V_PRI there)"
 J_MID,Middle-wire input pads,,,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,SENSE,0,none,"Plated holes MID, GND for a soldered twisted pair to the second bench supply (the battery middle wire); 0-25 V in use; survives 60 V"
 TP_MID,test pad,,,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm,SENSE,0,none,Middle input at the supply side of R_MW: the DMM reads the lower pack here and the upper pack from TP_HS_VIN_KELVIN to here
