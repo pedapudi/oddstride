@@ -3,7 +3,7 @@ net,normal_min_v,normal_max_v,fault_min_v,fault_max_v,basis,i_cont_a,i_peak_a,cl
 +12V_LOGIC,0,12.81,-0.8,12.81,"P45 regulated upper source 12.81 V. Load cable interruption or hard short can ring negative. The installed Schottky catches it. −0.8 V is a pulse screen, with the actual peak and duration to verify.",8.5,10.8@trip,power,upper bound: TPS259827 trip 8.5-10.8 A (parts.csv value); budget split not in pdn2 files
 +12V_SUP,0,12.81,same,same,P45 protected 0–12.81 V. The healthy TPS48111 controls startup. The buck model bounds full-load release. During rail loss the protected capacitors fall within the existing range.,12.5,,power,"P8 150 W budget, 12.46-12.54 A (P45)"
 +3V3_TELEM,0,3.35,same,same,Direct from logic +3V3_CLEAN on the mated telemetry GH4. Late insertion and loss exercise the 0 V state. The telemetry board has no alternate supply on this pin.,0.001,,power,"TMP1075 and BSS138 gates, microamps-milliamps"
-+5V_LINK,0,5.65,same,same,P63 0–5.65 V from the mated core 5 V rail through its 100 Ω path. Rail loss is included and the pdn2 protection circuit has no separate higher pull-up.,0.003,,power,LM4040 2.1 mA + LM2903B + 10k pull-up (estimate)
++5V_LINK,0,5.65,0,14.0,P63 0–5.65 V through the core 100 Ω feed. P47 LM5017 weld with D_LINK_CLAMP in avalanche.,0.003,0.61@weld,power,LM4040 2.1 mA + LM2903B + 10k pull-up (estimate)
 AUX_EN,0,5.25,0,5.5,"motor-core latch output (POWER-SEQUENCE D91); level set on the core, coordinator check",,,digital,signal
 BUCK_BST,0,70.99,0,95.11,Bootstrap or high-side driver can retain up to 12.81 V above SW during input transition. Compare the differential rating separately.,,,gate_drive,gate charge pulses
 BUCK_COMP,0,3.5,0,5,LM5146 error-amp output (estimate; abs max 6 V),,,sensitive_analog,signal
@@ -40,15 +40,15 @@ LOGIC_RTRY,0,3,0,3,"estimate (not analysed in the design files): TPS25982 RETRY_
 OVP_BST,0,24.81,same,same,"P45 protected load-release ceiling 12.81 V plus 12 V charge-pump screen. On loss, the slew or bootstrap capacitor may retain the locally generated high.",,,gate_drive,charge pump 100 uA (TPS4811 DS)
 OVP_GATE,0,24.81,same,same,"P45 protected load-release ceiling 12.81 V plus 12 V charge-pump screen. On loss, the slew or bootstrap capacitor may retain the locally generated high.",,,gate_drive,gate charge
 OVP_GATE_2,0,24.81,same,same,"P45 protected load-release ceiling 12.81 V plus 12 V charge-pump screen. On loss, the slew or bootstrap capacitor may retain the locally generated high.",,,gate_drive,gate charge
-OVP_INP,0,5.25,0,5.5,"10k pull-up to PROT_5V, LM2903B OUT1 pulls low",,,digital,signal
+OVP_INP,0,5.25,0,14.0,10k pull-up to PROT_5V. LM2903B OUT1 pulls low. Open output can reach the link clamp during a P47 weld.,,,digital,signal
 OVP_OV,0,2.02,same,same,P45 healthy raw maximum 12.81 V × 28/178 = 2.02 V. Divider falls to ground with its source.,,,sensitive_analog,comparator input
 OVP_PU,0,24.81,same,same,"P45 protected load-release ceiling 12.81 V plus 12 V charge-pump screen. On loss, the slew or bootstrap capacitor may retain the locally generated high.",,,gate_drive,gate charge
 OVP_SLEW,0,24.81,same,same,"P45 protected load-release ceiling 12.81 V plus 12 V charge-pump screen. On loss, the slew or bootstrap capacitor may retain the locally generated high.",,,gate_drive,TPS48111 gate-slew capacitor charge; POWER-SEQUENCE step 3.
 PDN_I2C_SCL,0,3.4,0,3.6,"3.3 V telemetry segment, pull-ups on the logic board",,,digital,signal
 PDN_I2C_SDA,0,3.4,0,3.6,"3.3 V telemetry segment, pull-ups on the logic board",,,digital,signal
-PDN_PRI_I2C_SCL,0,5.65,same,same,P63 core 5.65 V upper pull-up corner on the mated GH5 bus. BSS138 separates the low-side 3.3 V power domain during back-power cases.,,,digital,signal
-PDN_PRI_I2C_SDA,0,5.65,same,same,P63 core 5.65 V upper pull-up corner on the mated GH5 bus. BSS138 separates the low-side 3.3 V power domain during back-power cases.,,,digital,signal
-PROT_5V,0,5.65,same,same,P63 0–5.65 V from the core through R_PROT_FEED. Loss of either board supply discharges or loads this rail.,0.003,,power,as +5V_LINK
+PDN_PRI_I2C_SCL,0,5.65,0,14.0,P63 5.65 V at the core pull-up. In a P47 weld the core pull-up follows the 14 V clamped link.,,,digital,signal
+PDN_PRI_I2C_SDA,0,5.65,0,14.0,P63 5.65 V at the core pull-up. In a P47 weld the core pull-up follows the 14 V clamped link.,,,digital,signal
+PROT_5V,0,5.65,0,14.0,P63 0–5.65 V through R_PROT_FEED. P47 LM5017 weld with D_LINK_CLAMP in avalanche.,0.003,,power,as +5V_LINK
 USBC_DVDT,0,3,0,3,"estimate (not analysed in the design files): TPS25982 dVdt pin, internally limited, not analysed",,,sensitive_analog,slew capacitor
 USBC_EN,0,2.39,same,same,P45 12.81 V × 22/122 = 2.31 V. Allow 2.39 V for resistor drift. Loss of power discharges the local RC. R_TEMP_ALERT limits discharge current into the open-drain TMP1075 to at most 2.39 mA.,,,digital,signal
 USBC_ILM,0,3,0,3,"estimate (not analysed in the design files): TPS25982 ILIM resistor node, not analysed",,,sensitive_analog,"ILIM current, microamps"

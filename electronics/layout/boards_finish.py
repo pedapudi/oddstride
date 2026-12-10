@@ -641,7 +641,31 @@ def pdn2_input_dampers(board):
     return save(b, path, regenerate=c)
 
 
+def pdn2_link_clamp(board):
+    ref = 'D_LINK_CLAMP'
+    part = dict(ref=ref, value='SM6T12A', mpn='SM6T12A', lcsc='C133698', footprint='board:SMB_ST',
+                subsystem='POWER', populate='1', notes='P47 core 5 V link clamp', **{'class': 'Extended'})
+    pins = [(ref, '1', 'K', '+5V_LINK'), (ref, '2', 'A', 'GND')]
+    b, path = add_parts(board, [part], pins, [(ref, 27.15, 14.95, 0)], HERE / 'pdn2/positions.csv')
+
+    # Branch from the connector stub before its signal via, west of the bus transistors.
+    track(b, '+5V_LINK', [(27.2, 6.0), (26.0, 7.2), (24.75, 7.2), (23.85, 8.1),
+                          (23.85, 13.76), (25.04, 14.95)], w=0.6)
+    # Land immediately in both ground planes. Keep the drills out of the paste opening.
+    for x in (28.86, 29.66):
+        p = (x, 16.35)
+        track(b, 'GND', [(x, 14.95), p], w=0.6)
+        ground = pcb.PCB_VIA(b)
+        ground.SetPosition(v(*p))
+        ground.SetWidth(nm(0.6))
+        ground.SetDrill(nm(0.3))
+        ground.SetNet(b.FindNet('GND'))
+        b.Add(ground)
+    return save(b, path)
+
+
 EDITS = {
+    'pdn2-link-clamp': (['pdn2'], pdn2_link_clamp),
     'pdn2-input-dampers': (['pdn2'], pdn2_input_dampers),
     'logic-fan-peg-holes': (['logic'], logic_fan_peg_holes),
     'logic-port1-bank2': (['logic'], lambda bd: refill(logic_port1_bank2(bd))),
