@@ -15,7 +15,7 @@ How sure: high that the claim holds at room temperature and walking currents, be
 
 ## Table: charge and energy delivered to each loaded cutoff
 
-Each entry is the percentage of the same discharge continued to 2.5 V, then the charge and energy delivered by one pair of FORGE 8.0 packs in series (10S2P). Four packs (D96) carry half the per-cell current and give twice the Ah and Wh. The pair is scaled as 8.0 Ah and 288 Wh to 2.5 V at a low rate and 23 °C (Milwaukee's rating, 8 Ah × 18 V × 2). The robot rows are explained under "The robot's current".
+Each entry is the percentage of the same discharge continued to 2.5 V, then the charge and energy delivered by one pair of FORGE 8.0 packs in series (10S2P). The four-pack column under "The robot's current" is kept for reference only; no robot carries four packs (D96). The pair is scaled as 8.0 Ah and 288 Wh to 2.5 V at a low rate and 23 °C (Milwaukee's rating, 8 Ah × 18 V × 2). The robot rows are explained under "The robot's current".
 
 | Cell, temperature, current per cell (robot case) | 3.0 V | 2.9 V | 2.8 V | 2.7 V | 2.6 V | 2.5 V |
 |---|---|---|---|---|---|---|
@@ -74,7 +74,7 @@ The JP40's resistance is about half the P45B's: AC at most 4 mΩ [A-SPEC] agains
 | Trot down a 15° slope | 113–306 W | 2.0–5.5 A | 1.0–2.7 A |
 | Crouch-jump, hottest 1 s window | 464–1292 W | 8.3–23 A | 4.1–12 A |
 
-Tinfox carries two packs (owner, 2026-12-09). Other robots may carry four, as two series pairs in parallel (D96). The table covers both.
+Every robot, Tinfox included, carries at most two packs (owner, 2026-12-09; D96). The four-pack column is kept for reference only.
 
 The cutoff acts on the 1 s average, so a jump late in a discharge sets the current at which it trips. If the trip latches, as P60's wiring of ALERT to FAULT_N suggests, a robot that jumps runs to the jump-current row of the table, not the trot row.
 
