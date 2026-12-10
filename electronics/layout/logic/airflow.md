@@ -1,36 +1,56 @@
-# Logic board cooling: required convection, airflow and fan (2026-12-05)
+# Logic board cooling
 
-**Current basis (2026-12-10).** At 3 m/s with the fin sink, the logic board has a modeled inlet ceiling of **42.2 °C**, set by the USB-C receptacle for data port 2.
+## Mounted logic board at a 35 °C inlet
 
-## The USB-C receptacle sets the inlet ceiling
+The Tinfox sustained workload dissipates 6.46 W in the components. Running all three USB-C power ports at their full 3 A raises the component total to 9.35 W. Both thermal cases include the same 1.02 W copper-loss map from the electrical design-current solve. That map preserves a conservative allowance for the supply planes, traces and vias.
 
-The fitted Xinyangze YZ113915125R-01 spring contacts are rated −40 to +85 °C. HRO rates the TYPE-C-31-M-12 receptacles −30 to +80 °C (drawing rev A, LCSC C165948, note 5). [Spring contact drawing, A.0, p. 3, note 5](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2306191048_Xinyangze-YZ113915125R-01_C7429476.pdf).
+The 12 V to 5 V converters dissipate 1.32 W in the Tinfox case and 2.98 W at full USB service. The limb modules dissipate 0.285 W each at 144 MHz with CAN, USB and their on-module loads. The supervisor module dissipates 0.92 W at the assumed control and telemetry workload. The earlier mounted solve deposited 1.06 W under each limb module and 3.45 W under the supervisor. That contributed to the previous 74.5 °C spring-land estimate at 3 m/s. [Sustained loads, source calculations and fault cases](../../logic/CONTACTS-2026-12-10.md#sustained-heat-at-the-fitted-parts).
 
-Both limits are in `airflow.py` `RATINGS`, which `land_thermal.py`, `inlet_rebase.py` and `copper_weight.py` share.
+The model uses the 41.5 × 38.5 mm bottom land, gap pad and fin sink. It deposits module heat over the exposed board region under each module. The reported contact temperature is the hottest parent-board solder land. The spring touches a module pad at its other end, so spring temperature also depends on module cooling. The model includes no separate module or spring thermal mass and no radiation. It retains the existing 39.4 W allowance from the other boards when calculating the mixed bay air rise. A compute board cooled in the same airstream adds its heat to that mixed air. The Tinfox Orange Pi allowance adds up to another 0.7 K at 3 m/s if it is in that stream.
 
-The mounted-model sweep in `copper/neon-r5-speeds.json` uses the 2026-12-09 board (SHA-256 0a1059c4…). Its heat sources come from `post-spec.json`:
-- the RT6243B dies from Richtek's efficiency curve (`curve_thermal.die_w`);
-- all three TPS25810 switches at their margin current. `inlet_rebase.py` had charged the Orange Pi switch 37 mW and the bucks a flat 91 %.
-- the XIAO module watts spread over the board under each module body;
-- the copper loss from `post.py`.
+The fitted Xinyangze YZ02615125R-01 is rated to 70 °C. The YZ113915125R-01 alternate is rated to 85 °C. The HRO TYPE-C-31-M-12 USB-C receptacle limit is 80 °C. [70 °C contact drawing](https://datasheet.lcsc.com/datasheet/pdf/2f11e4266595723d4ddb06b35b6f73af.pdf?productCode=C54799669), [85 °C contact drawing p. 3](https://datasheet.lcsc.com/datasheet/pdf/0deb3e0c4c74593dc8556971bfbd40da.pdf?productCode=C7429476), [HRO TYPE-C-31-M-12 specifications](https://en.krhro.com/Product-Details/726.html).
 
-The convection coefficient follows air speed using the flat-plate relation in `inlet_rebase.h_air`. The fin sink has a thermal resistance of 2.13 K/W at 3 m/s, from `land_thermal.fin_sink`. Bay air is the inlet plus 57.8 W/(ρcQ), where ρ is air density, c is specific heat and Q is airflow. The load includes 18.4 W from the logic board.
+| Workload | Air speed | Bay air | Fin plate | Hottest spring land | Second USB-C outlet | Inlet ceiling with 85 / 70 °C spring |
+|---|---:|---:|---:|---:|---:|---:|
+| Tinfox workload | 1.5 m/s | 43.4 °C | 51.9 °C | 61.7 °C | 63.8 °C | 51.2 / 43.3 °C |
+| Tinfox workload | 2 m/s | 41.3 °C | 48.4 °C | 56.5 °C | 59.1 °C | 55.9 / 48.5 °C |
+| Tinfox workload | 3 m/s | 39.2 °C | 44.8 °C | 50.8 °C | 53.8 °C | 61.2 / 54.2 °C |
+| Full USB service | 1.5 m/s | 43.9 °C | 57.2 °C | 64.0 °C | 76.4 °C | 38.6 / 38.6 °C |
+| Full USB service | 2 m/s | 41.6 °C | 52.9 °C | 58.1 °C | 70.7 °C | 44.4 / 44.4 °C |
+| Full USB service | 3 m/s | 39.4 °C | 48.5 °C | 51.7 °C | 64.2 °C | 50.8 / 50.8 °C |
 
-The new contacts have the same base and barrel dimensions and carry signals, so the rating check reuses the saved temperatures. From `electronics/tools`, run `.venv/bin/python ../layout/logic/neon_thermal.py --cached`. The judge applies the fitted contact's limit to the hottest stored contact at each speed and compares its margin with the stored USB-C and other-part margins. The inlet ceiling is the 35 °C reference inlet plus the smallest margin.
+At full USB service the 80 °C outlet sets the component-rating inlet ceiling. At 3 m/s that ceiling is 50.8 °C nominal or 46.4 °C if the modeled rise is 15% higher. At that same airflow the contact land reaches 51.7 °C nominal or 54.2 °C with the higher rise. At the 35 °C design inlet, the warm case reaches 82.6 °C at the outlet at 1.5 m/s and 76.0 °C at 2 m/s. Keep the fin sink fitted and use the 2 m/s firmware floor and 3 m/s design target. [Airflow requirement](../../logic/placement_notes.md#cooling-and-airflow)
 
-| Air speed | Bay air at a 35 °C inlet | Hottest spring contact (85 °C) | Hottest USB-C (80 °C) | Other part with least margin | Board margin | Inlet ceiling |
-|---|---:|---:|---:|---|---:|---:|
-| 1.5 m/s | 45.3 °C | 98.3 °C | 91.3 °C | C_CAN_PHY_VCC_1 100.0 °C (85) | −15.0 K | 20.1 °C |
-| 2.5 m/s | 41.2 °C | 79.8 °C | 76.9 °C | C_CAN_PHY_VCC_1 81.0 °C (85) | +3.1 K | 38.1 °C |
-| **3 m/s (specified)** | 40.1 °C | **74.5 °C** | 72.8 °C | C_CAN_PHY_VCC_1 75.6 °C (85) | **+7.2 K** | **42.2 °C** |
-| 3.5 m/s | 39.4 °C | 70.5 °C | 69.8 °C | C_CAN_PHY_VCC_1 71.6 °C (85) | +10.2 K | 45.2 °C |
-| 4 m/s | 38.9 °C | 67.3 °C | 67.4 °C | U_USB_HUB_2 68.9 °C (85) | +12.6 K | 47.6 °C |
-| 5 m/s | 38.1 °C | 62.6 °C | 63.8 °C | U_USB_HUB_2 65.2 °C (85) | +16.2 K | 51.2 °C |
+With the original 70 °C contact and Tinfox loads, the spring land sets the nominal 54.2 °C inlet ceiling at 3 m/s. The ARGB fuse's hold current can further limit operation at hotter inlets. At full USB service and 3 m/s the fuse land is estimated at 50–59 °C, against about 71.4 °C for holding 0.8 A. [Warm-rise sensitivity, fuse bound and contacts](../../logic/CONTACTS-2026-12-10.md#mounted-temperatures-at-a-35-c-inlet).
 
-At the design point, the hottest contact has 10.5 K of nominal margin and about 5 K at the warm end of the modeled 69–80 °C range. The thermal model puts 1.06 W from each module into the board under its body. In service some heat leaves through the module faces, and the contacts touch the warmer module pads. The range applies ±15% to the modeled rise. With the 70 °C fallback contacts, the same solve gives a 30.5 °C inlet ceiling.
+## Reproducing the mounted case
 
-The sections below record the earlier cooling models and estimates.
+Run from `electronics/tools`. Select the current heat-source file explicitly. The judge's default source function reconstructs both regulator losses from the electrical design currents. The default `--cached` mode applies part ratings to the older 2026-12-09 heat map.
 
+```bash
+.venv/bin/python - <<'PYCODE'
+import json
+from pathlib import Path
+import sys
+from tempfile import mkdtemp
+
+sys.path.insert(0, str(Path('../layout/logic').resolve()))
+import neon_thermal as judge
+
+spec = json.loads(Path('../layout/logic/post-spec.json').read_text())
+judge.spec_with_curve = lambda: spec
+judge.SPEEDS = (1.5, 2.0, 3.0)
+judge.OUT = Path(mkdtemp(prefix='logic-thermal-'))
+judge.main()
+print(judge.OUT)
+PYCODE
+```
+
+For full USB service, set the bank 2 regulator to 1.61020 W and its winding to 0.83050 W. Set the camera switches to 0.497 W each and the upstream switch to 0.507 W. For the cooling sensitivity runs, use the full USB values and apply the source changes in the contact report. Keep heat that leaves the logic PCB within the mixed bay-air balance if it is released into that air. [Cooling scenarios and assumptions](../../logic/CONTACTS-2026-12-10.md#heat-paths-and-the-original-spring).
+
+## Earlier estimates
+
+The historical sections below preserve the basis for the land, fins and airflow. Their logic-board temperature tables use earlier power and heat-source assumptions.
 
 ## Re-base at a 35 °C inlet (2026-12-05)
 

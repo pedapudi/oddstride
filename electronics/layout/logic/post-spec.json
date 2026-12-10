@@ -1280,102 +1280,154 @@
   "h_w_m2k": 20.7,
   "k_fr4": 0.3,
   "max_rise_c": 45,
+  "purpose": "Sustained Tinfox workload at a 35 °C inlet. The mounted model and sustained 3 A per USB port are documented in airflow.md and electronics/logic/CONTACTS-2026-12-10.md.",
+  "copper": "The DC paths retain their electrical design and fault-screening currents. The mounted judge uses their conservative copper loss map.",
+  "peaks": "Check Wi-Fi transmit, USB attach or inrush, and CAN dominant or short-circuit events separately. No battery is fitted to a XIAO. Sustained 3 A port service is a separate operating case, not a pulse.",
   "sources": [
    {
     "ref": "L_BUCK5_B1",
-    "w": 0.11698
+    "w": 0.03942,
+    "basis": "SRP1265A data sheet p. 1. 1.913 A plus 1.57 A peak-to-peak ripple, hot winding resistance 10.2 mΩ. Evaluation-inductor core loss stays in the regulator estimate."
    },
    {
     "ref": "U_BUCK_5V_BANK1",
-    "w": 1.75454
+    "w": 0.50174,
+    "basis": "Richtek DS6243A/B-01 pp. 6, 13, 17. 12 V, 400 kHz FPWM curve at 1.913 A, minus evaluation winding loss plus hot conduction allowance."
    },
    {
     "ref": "U_USBC_PORT_1",
-    "w": 0.59895
+    "w": 0.057,
+    "basis": "TI SLVSCR1C §6.5 and logic/CHANGES.md camera workload. 1.0 A for a 5 W camera, 55 mΩ hot plus 2 mW controller. Full 3 A service is checked separately."
    },
    {
     "ref": "U_EFUSE_FAN_1",
-    "w": 0.03781
+    "w": 0.033,
+    "basis": "TI TPS25947 SLVSFC9C §6.5. Two 5 W fans at 12 V, 0.833 A through 45 mΩ hot plus 2 mW modeled control. The maximum bias raises this source to 0.039 W."
    },
    {
     "ref": "L_BUCK5_B2",
-    "w": 0.85354
+    "w": 0.13517,
+    "basis": "SRP1265A data sheet p. 1. 3.612 A plus 1.57 A peak-to-peak ripple, hot winding resistance 10.2 mΩ."
    },
    {
     "ref": "U_BUCK_5V_BANK2",
-    "w": 4.26723
+    "w": 0.64454,
+    "basis": "Richtek DS6243A/B-01 pp. 6, 13, 17. Curve at 3.612 A for two 1 A cameras, 1.6 A Orange Pi and 12 mA control. Full 9.012 A service is checked separately."
    },
    {
     "ref": "U_USBC_PORT_2",
-    "w": 0.59895
+    "w": 0.057,
+    "basis": "TI SLVSCR1C §6.5 and logic/CHANGES.md camera workload. 1.0 A, 55 mΩ hot plus 2 mW controller."
    },
    {
     "ref": "U_EFUSE_FAN_2",
-    "w": 0.03781
+    "w": 0.033,
+    "basis": "TI TPS25947 SLVSFC9C §6.5. Two 5 W fans at 12 V, 0.833 A through 45 mΩ hot plus 2 mW modeled control. The maximum bias raises this source to 0.039 W."
    },
    {
     "ref": "U_USBC_UP_CC",
-    "w": 0.63551
+    "w": 0.153,
+    "basis": "TI SLVSCR1C §6.5. Orange Pi allowance 1.6 A from 6.6 W sustained CPU measurement plus peripheral allowance. 55 mΩ hot plus 12 mW for controller and active CC."
    },
    {
     "ref": "R_UP_VBUS_BLEED",
-    "w": 0.00273
+    "w": 0.0028,
+    "basis": "Fitted 10 kΩ draws 5.28 V squared divided by 10 kΩ while the upstream port is on."
    },
    {
     "ref": "U_LDO_3V3_CLEAN",
-    "w": 0.73659
+    "w": 0.629,
+    "basis": "TI TLV1117LV §6.5 and logic/power_check.py. Keep 315 mA, mainly six 50 mA external allowances and 10 mA core link. At 5.28 V in, (5.28−3.3) × 0.315 A plus regulator ground current. External loads dissipate their own output power."
    },
    {
     "ref": "U_XIAO_SUP_5",
-    "w": 3.44718
+    "w": 0.92,
+    "basis": "Seeed ESP32-S3 module data sheet Table 4-6 and Espressif ESP32-C5 v1.5, table 5-8. Supervisor control and telemetry, no LiPo or Sense camera. 190 mA at bank 1 includes module regulator and separate Schottky loss."
    },
    {
     "ref": "U_SUP_CANFD_PHY",
-    "w": 0.43873
+    "w": 0.16,
+    "basis": "TI TCAN1042HGV-Q1 SLLSES9D §7.7. 35% local dominant duty at 80 mA, remainder at 2.5 mA, with VIO. Counts exported termination power here as an upper estimate. Bus faults are separate."
    },
    {
     "ref": "U_USB_HUB_1",
-    "w": 0.62676
+    "w": 0.528,
+    "basis": "WCH CH334DS1 electrical table gives 85 mA typical with all five links at high speed. Use 100 mA at 5.28 V."
    },
    {
     "ref": "U_USB_HUB_2",
-    "w": 0.62676
+    "w": 0.528,
+    "basis": "WCH CH334DS1 electrical table gives 85 mA typical with all five links at high speed. Use 100 mA at 5.28 V."
    },
    {
     "ref": "F_AUX_5V",
-    "w": 0.18432
+    "w": 0.128,
+    "basis": "BHFuse BSMD1812-150-24V at 0.8 A ARGB design load. Use 0.20 Ω effective hot/post-trip resistance for the heat screen. LED strip heat is off-board."
+   },
+   {
+    "ref": "D_XIAO_SUP_VBUS",
+    "w": 0.057,
+    "basis": "B5819W Schottky at 0.19 A and estimated 0.30 V forward drop."
    },
    {
     "ref": "U_CAN_PHY_1",
-    "w": 0.43992
+    "w": 0.16,
+    "basis": "TI TCAN1042HGV-Q1 SLLSES9D §7.7. 35% local dominant duty at 80 mA, remainder at 2.5 mA, with VIO. Counts exported termination power here as an upper estimate. Bus faults are separate."
    },
    {
     "ref": "U_XIAO_1",
-    "w": 1.05552
+    "w": 0.285,
+    "basis": "ST DS15137 run and peripheral current tables at 144 MHz, both FDCAN channels, USB FS and timers. Seeed schematic adds the second on-module CAN PHY, IMU and LED. Budget 60 mA at the module with its charger idle."
+   },
+   {
+    "ref": "D_XIAO_VBUS_1",
+    "w": 0.018,
+    "basis": "B5819W Schottky at 60 mA and estimated 0.30 V forward drop."
    },
    {
     "ref": "U_CAN_PHY_2",
-    "w": 0.43992
+    "w": 0.16,
+    "basis": "TI TCAN1042HGV-Q1 SLLSES9D §7.7. 35% local dominant duty at 80 mA, remainder at 2.5 mA, with VIO. Counts exported termination power here as an upper estimate. Bus faults are separate."
    },
    {
     "ref": "U_XIAO_2",
-    "w": 1.05552
+    "w": 0.285,
+    "basis": "ST DS15137 run and peripheral current tables at 144 MHz, both FDCAN channels, USB FS and timers. Seeed schematic adds the second on-module CAN PHY, IMU and LED. Budget 60 mA at the module with its charger idle."
+   },
+   {
+    "ref": "D_XIAO_VBUS_2",
+    "w": 0.018,
+    "basis": "B5819W Schottky at 60 mA and estimated 0.30 V forward drop."
    },
    {
     "ref": "U_CAN_PHY_3",
-    "w": 0.43992
+    "w": 0.16,
+    "basis": "TI TCAN1042HGV-Q1 SLLSES9D §7.7. 35% local dominant duty at 80 mA, remainder at 2.5 mA, with VIO. Counts exported termination power here as an upper estimate. Bus faults are separate."
    },
    {
     "ref": "U_XIAO_3",
-    "w": 1.05552
+    "w": 0.285,
+    "basis": "ST DS15137 run and peripheral current tables at 144 MHz, both FDCAN channels, USB FS and timers. Seeed schematic adds the second on-module CAN PHY, IMU and LED. Budget 60 mA at the module with its charger idle."
+   },
+   {
+    "ref": "D_XIAO_VBUS_3",
+    "w": 0.018,
+    "basis": "B5819W Schottky at 60 mA and estimated 0.30 V forward drop."
    },
    {
     "ref": "U_CAN_PHY_4",
-    "w": 0.43992
+    "w": 0.16,
+    "basis": "TI TCAN1042HGV-Q1 SLLSES9D §7.7. 35% local dominant duty at 80 mA, remainder at 2.5 mA, with VIO. Counts exported termination power here as an upper estimate. Bus faults are separate."
    },
    {
     "ref": "U_XIAO_4",
-    "w": 1.05552
+    "w": 0.285,
+    "basis": "ST DS15137 run and peripheral current tables at 144 MHz, both FDCAN channels, USB FS and timers. Seeed schematic adds the second on-module CAN PHY, IMU and LED. Budget 60 mA at the module with its charger idle."
+   },
+   {
+    "ref": "D_XIAO_VBUS_4",
+    "w": 0.018,
+    "basis": "B5819W Schottky at 60 mA and estimated 0.30 V forward drop."
    }
   ]
  },

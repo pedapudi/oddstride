@@ -1,5 +1,12 @@
 # Logic board: changes from v8.6
 
+## 2026-12-10 · Sustained heat re-base and original spring contacts restored
+
+- The mounted thermal model now uses sustained dissipation at the operating load. It assigns 0.285 W to each limb module, 0.92 W to the supervisor and 0.16 W to each CAN transceiver. Component losses total 6.46 W at Tinfox loads and 9.35 W with all three USB-C outputs at 3 A, plus 1.02 W of copper loss in both cases. The 5 V conversion accounts for 1.32 W and 2.98 W, respectively. [Heat sources and mounted results](CONTACTS-2026-12-10.md)
+- Restored all 32 Xinyangze YZ02615125R-01 contacts (C54799669, 70 °C). At a 35 °C inlet and 3 m/s the hottest contact land reaches 50.8–51.7 °C across the two workloads, with 18.3 °C nominal margin at full USB service. The 330-unit stock observed on 2026-12-10 covers five sets plus attrition. YZ113915125R-01 (C7429476, 85 °C, 94 in stock on the same date) remains the alternate. The 2.1 mm round land and zero placement offset serve both parts. Keep strapped continuity checks across the stack because the restored contact has 0.10 mm nominal travel left at 10.6 mm. [Contact drawing and fit](CONTACTS-2026-12-10.md#contact-geometry-and-supply)
+- Documented a firmware airflow floor of 2 m/s through the assembled logic duct at the 35 °C design inlet. At full USB service the warm estimate puts the limiting socket at 76.0 °C at 2 m/s and 82.6 °C at 1.5 m/s, against 80 °C. The 3 m/s design target preserves the hold-current margin for the 0.8 A ARGB load. [Airflow requirement](placement_notes.md#cooling-and-airflow)
+- The board check, contact fit check and JLC placement gate passed. The regenerated CPL is byte-identical. The only BOM change is the catalogue code and manufacturer part number on the 32-contact line.
+
 ## 2026-12-10 · Fan output clamps and 85 °C spring contacts
 
 - **Fan protection.** `D_FAN1_OUT` and `D_FAN2_OUT` are B5819W SL Schottkys (C8598, Basic, SOD-123). Each cathode connects to its eFuse OUT and each anode connects to logic ground. TI recommends an OUT-to-ground Schottky for negative inductive spikes and a low-ESR output capacitor larger than 1 µF close to the device. TI gives no diode current or reverse-voltage rating in that recommendation. The OUT pin is rated down to −0.3 V, or −0.8 V for pulses under 1 µs. [TI SLVSFC9C, May 2026, §§6.1, 8.3.1 and 8.4.1](https://www.ti.com/lit/ds/symlink/tps25947.pdf).

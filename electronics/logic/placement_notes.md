@@ -99,9 +99,9 @@ North: one XT30 input (logic), right-angle, its mating face 0.5 mm past the edge
 
 ## Heat
 
-- The two RT6243B stages supply 6.02 A and 6.012 A. Bank 1 feeds camera port 1, the supervisor module and the ARGB header. Bank 2 feeds camera port 2 and the Orange Pi. At 5.223 V and 93% efficiency the stages dissipate 2.37 W and 2.36 W, including winding losses; the sink estimate below used 2.01 W for bank 1, and the extra 0.36 W raises the plate about 0.8 K. Richtek's efficiency curve (about 96.7 % at 6 A) puts the real loss lower. Use thermal vias into both ground planes and keep at least 15 mm between regulators.
-- `U_LDO_3V3_CLEAN`: 0.8 W, 400 mm2 of copper on its tab.
-- `U_EFUSE_*`: 0.03 to 0.4 W each, copper on the input and output pads.
+- The RT6243B stages and their inductors dissipate 1.32 W at Tinfox loads and 2.98 W with all three USB-C outputs supplying 3 A each. Bank 1 supplies the logic loads, including the supervisor and ARGB. Bank 2 supplies both USB-C camera ports and the Orange Pi. Use thermal vias into both ground planes and keep at least 15 mm between regulators.
+- `U_LDO_3V3_CLEAN` dissipates 0.63 W with 315 mA on the clean rail. Its tab has 400 mm² of copper.
+- Each fan eFuse dissipates about 0.033 W with two fitted 5 W fans. Keep copper on the input and output pads. [Sustained heat inputs](CONTACTS-2026-12-10.md#sustained-heat-at-the-fitted-parts)
 
 ## Stay apart
 
@@ -132,7 +132,7 @@ Two 4-wire fan headers, `FAN 1` (`J_FAN_1`) and `FAN 2` (`J_FAN_2`), take 12 V f
 
 PWM: the supervisor drives D7 at 25 kHz into both AO3400A switches, which pull each fan's PWM input low (open drain; the fan has its own pull-up). Both headers get the same duty. A 2.2 kΩ gate pull-down keeps the switches off while the supervisor is off or in reset, so the fans then run at full speed. Tach: each fan's open-collector output has a 2.2 kΩ pull-up to clean 3.3 V and reaches the supervisor through 10 kΩ, on D10 (fan 1) and D6 (fan 2). The series resistor holds a mis-plugged 12 V under 1 mA into the pin clamp. A daisy-chained pair reports only one fan's tach. D6 and D7 are the module's UART0 pins: firmware must leave that UART unused.
 
-Temperature: the supervisor reads the computer power board's TMP1075 at 0x4A (buck) and the motor core's INA237 die temperature at 0x40 (DIETEMP register, pdn P52) through `J_QWIIC_SUP_PDN`, and the modules' die sensors. Fan duty follows the hottest. This board's own TMP1075 (0x49) was removed on 2026-12-07 (L76); the core's TMP1075 (0x48) was removed on 2026-12-08 (pdn P52).
+Temperature: the supervisor reads the computer power board's TMP1075 at 0x4A (buck) and the motor core's INA237 die temperature at 0x40 (DIETEMP register, pdn P52) through `J_QWIIC_SUP_PDN`, and the modules' die sensors. Fan duty follows the hottest, subject to the minimum airflow through the assembled duct. This board's own TMP1075 (0x49) was removed on 2026-12-07 (L76); the core's TMP1075 (0x48) was removed on 2026-12-08 (pdn P52). [Airflow floor](#cooling-and-airflow)
 
 Expander `0x22`: P6 reads `LOGIC_5V_PGOOD` (both 5 V stages in regulation). P5 is on `J_EXP_SUP` pin 7 and its bare tap. P7 is a spare with a 10 kΩ pull-up to clean 3.3 V (`R_REC_P7_PU`).
 
@@ -1086,9 +1086,8 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
 }
 ```
 
-**Cooling (2026-12-05).** At 55 °C air the board needs both of the following:
+## Cooling and airflow
 
-- At least 3 m/s of fan air over both faces.
-- A 6061 fin sink pressed through a soft 1.0 mm gap pad onto the 41.5 × 38.5 mm bottom land under both buck stages. The land is board (11.5, 66)–(53, 104.5), marked on B.Fab and kept free of bottom parts.
+At the 35 °C design inlet, firmware must keep at least **2.0 m/s** over both faces and through the sink, equivalent to **6.6 L/s (14 CFM)** delivered through the 110 × 30 mm free air path. Set the minimum PWM for that flow in the assembled duct. In the mounted full-USB case (three ports at 3 A each), the warm estimate puts the limiting USB-C socket at 76.0 °C at 2 m/s and 82.6 °C at 1.5 m/s, against its 80 °C rating. The restored contacts reach 61.6 °C at 2 m/s, against 70 °C. The lowest tested speed that clears the component temperature ratings is 2 m/s. Keep **3 m/s (9.9 L/s)** as the design target and for the full 0.8 A ARGB allowance, which relies on extra fuse hold-current margin. [Mounted temperatures, warm sensitivity and fuse bound](CONTACTS-2026-12-10.md#mounted-temperatures-at-a-35-c-inlet)
 
-The sink must give at most 3.67 K/W to air. The estimate is 2.13 K/W, which puts the plate at 69 °C with every part at least 4 K inside its rating. At 2 m/s the board fails. [Thermal design](../layout/logic/airflow.md#conducted-cooling-design-2026-12-05)
+Fit the 6061 fin sink through a soft 1.0 mm gap pad onto the 41.5 × 38.5 mm bottom land under both buck stages. The land is board (11.5, 66)–(53, 104.5), marked on B.Fab and kept free of bottom parts. [Sink and air path](../layout/logic/airflow.md#conducted-cooling-design-2026-12-05)

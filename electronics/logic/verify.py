@@ -81,7 +81,7 @@ C473913|TPS25810RVCR|Extended
 C474920|KF128-2.54-2P|Extended
 C52917434|WS2812B-2020-V6|Extended
 C5452689|SX3M40.000B10F20TNN|Extended
-C7429476|YZ113915125R-01|Extended
+C54799669|YZ02615125R-01|Extended
 C54876729|PM2.54-1x7PZZ-H8.5|Extended
 C552486|PESD2CANFD24V-TR|Extended
 C57112|0603B103K500NT|Basic
@@ -381,7 +381,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     for pats, lo, hi, why in RANGE:
         rs = [r for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)]; ok(rs and all(lo*.999 <= val(r) <= hi*1.001 for r in rs), f'values: {why}', [r for r in rs if not lo*.999 <= val(r) <= hi*1.001] or len(rs))
     # the same maker part where the circuit depends on it
-    KIND = {'U_BUCK_5V_BANK?':'RT6243BGQVF','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','U_EFUSE_FAN_?':'TPS259470ARPWR','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TCAN1042HGVDRQ1','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LV1T34DCKR','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_LOGIC_*':'KT-0603R','LED_SYNC_1KHZ':'KT-0603R','LED_CANFD1_ACT':'KT-0603R','POGO_*':'YZ113915125R-01','D_FAN?_OUT':'B5819W SL','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_FAN_?_PWM':'AO3400A','J_FAN_?':'470531000','J_UMBILICAL_*':'XT30PW-M30.G.Y','F_AUX_5V':'BSMD1812-150-24V'}
+    KIND = {'U_BUCK_5V_BANK?':'RT6243BGQVF','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','U_EFUSE_FAN_?':'TPS259470ARPWR','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TCAN1042HGVDRQ1','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LV1T34DCKR','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_LOGIC_*':'KT-0603R','LED_SYNC_1KHZ':'KT-0603R','LED_CANFD1_ACT':'KT-0603R','POGO_*':'YZ02615125R-01','D_FAN?_OUT':'B5819W SL','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_FAN_?_PWM':'AO3400A','J_FAN_?':'470531000','J_UMBILICAL_*':'XT30PW-M30.G.Y','F_AUX_5V':'BSMD1812-150-24V'}
     for pat, m in KIND.items():
         rs = [r for r in parts if fnmatch.fnmatchcase(r, pat)]; ok(rs and all(parts[r]['mpn'] == m for r in rs), f'{pat} is {m}', len(rs))
     unfit = [r for r, p in parts.items() if p['populate'] != '1' and not r.startswith(('J_','JP_','TP_','H_','U_XIAO_')) and r not in UNFIT_BY_DESIGN]
@@ -892,9 +892,9 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     f = fps['board:XIAO_Socket_2x7_StrapSlots']; P = {p.GetNumber(): p.GetPosition() for p in f.Pads() if p.GetNumber()}
     ok(all(abs(P[str(i+1)].x/1e6-(7.62-2.54*i)) < .002 and abs(P[str(i+1)].y/1e6+7.62) < .002 and abs(P[str(14-i)].x/1e6-(7.62-2.54*i)) < .002 and abs(P[str(14-i)].y/1e6-7.62) < .002 for i in range(7)), 'module socket pads: 1-7 and 8-14 on 15.24 mm rows')
     lo, hi = 8.5-.2+2.5-.2, 8.5+.2+2.5+.2+.3
-    # Xinyangze YZ113915125R-01 drawing A.0, p. 3: free height 12.50 ±0.15 mm,
-    # compression limit 9.50 mm (general tolerance ±0.10 mm).
-    free_min, stop_max = 12.5 - .15, 9.5 + .1
+    # Xinyangze YZ02615125R-01 drawing A.0: free height 12.50 ±0.20 mm,
+    # compression limit 10.50 mm (general X.XX tolerance ±0.05 mm).
+    free_min, stop_max = 12.5 - .2, 10.5 + .05
     ok(stop_max < lo <= hi < free_min, 'spring contacts stay compressed and clear of the travel limit',
        f'gap {lo:.1f}–{hi:.1f} mm, at least {free_min-hi:.2f} mm compression and {lo-stop_max:.2f} mm travel left')
     # the finished layout; trial layouts in tools/out are not the design
