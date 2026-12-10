@@ -1,32 +1,32 @@
 net,normal_min_v,normal_max_v,fault_min_v,fault_max_v,basis,i_cont_a,i_peak_a,class,i_basis
-+5V_LINK,0,5.06,0,5.06,"+5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V through 2 x 200 ohm strings (P13)",0.03,,power,P13: 100 ohm effective limits current; estimate
-+5V_PRI,0,5.06,0,5.06,"+5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",0.15,0.6@1ms,power,board 5 V loads plus link 5 V through 100 ohm; LM5017 0.6 A rating; estimate
++5V_LINK,0,5.65,same,same,P63 0–5.65 V from +5V_PRI through the two parallel 200 Ω legs. Plugging the signal harness or losing the peer rail can load the source or pull the node to 0 V. The specified mate has no higher source.,0.03,,power,P13: 100 ohm effective limits current; estimate
++5V_PRI,0,5.65,same,same,P63 working regulator reaches 5.65 V. Battery insertion is on its VIN. Loss of the input discharges the local rail to 0 V. The healthy Link and button loads are current limited.,0.15,0.6@1ms,power,board 5 V loads plus link 5 V through 100 ohm; LM5017 0.6 A rating; estimate
 ARM_LOOP_B,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
 AUX_EN,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
 BAT_ID,0,5.06,0,5.06,"100k pull-up to +5V_PRI, adapter ties to minus for 10S-13S (P2)",,,digital,
-BAT_MID_IN,0,21.05,-21,96.8,"CONTRACT: actual 5S midpoint up to 21 V via 1k, loaded 10S stand-in up to 21.05 V at 42 V with P62 resistor drift, 12S-14S open. Upper pack alone or reversed wiring can apply -21 V before board loading. A board-side short to VBAT_RAW can apply the raw rail including the SMDJ60CA clamp.",,,sensitive_analog,
-BK_B,0,60.15,-1,96.8,"Q_BK diode-connected base, under BK_E1 when biased. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json)",,,sensitive_analog,
-BK_BUSF,0,60.15,0,96.8,"R_BK_FB/C_BK_FB low-pass from VBUS_MOTOR; off at 0 V, see P59 and D88",,,sensitive_analog,
-BK_C,0,60.15,-1,96.8,"Q_BKC cascode collector, fed from the rail leg. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json)",,,sensitive_analog,
-BK_E1,0,60.15,-1,96.8,"D_BK_RAW cathode, held to BK_B by R_BK_K1 when the diode blocks. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json)",,,sensitive_analog,
-BK_E2,0,60.15,-1,96.8,"Q_BK rail emitter, after R_BK_E and held by the shared base when off. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json)",,,sensitive_analog,
-BK_K,0,60.15,-1,96.8,"Q_BKC cascode emitter, fed by the Q_BK rail half. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json)",,,sensitive_analog,
-BK_N2,0,60.15,-1,96.8,"D_BK_BUS cathode, held to BK_B by R_BK_K2 when the diode blocks. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json)",,,sensitive_analog,
+BAT_MID_IN,0,21.05,-21,83,"P62: 5S midpoint up to 21 V, two-wire 10S stand-in up to 21.05 V. Reverse exposes −21 V. A midpoint wire contacting raw positive during insertion can see up to the 83 V raw-source screen. 12S–14S harness leaves the midpoint unused.",,,sensitive_analog,
+BK_B,0,60.15,-1,96.8,"Q_BK diode-connected base, under BK_E1 when biased. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json) | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,sensitive_analog,
+BK_BUSF,0,60.15,0,68.8,"D54: 51.95 V at the breakout on interruption at 42 V battery. Rebase the same cable-energy excursion to 58.8 V: 68.75 V. The motor rail stays isolated during the P08 battery insertion. R_BK_FB/C_BK_FB low-pass from VBUS_MOTOR; off at 0 V, see P59 and D88",,,sensitive_analog,
+BK_C,0,60.15,-1,96.8,"Q_BKC cascode collector, fed from the rail leg. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json) | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,sensitive_analog,
+BK_E1,0,60.15,-1,96.8,"D_BK_RAW cathode, held to BK_B by R_BK_K1 when the diode blocks. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json) | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,sensitive_analog,
+BK_E2,0,60.15,-1,96.8,"Q_BK rail emitter, after R_BK_E and held by the shared base when off. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json) | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,sensitive_analog,
+BK_K,0,60.15,-1,96.8,"Q_BKC cascode emitter, fed by the Q_BK rail half. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json) | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,sensitive_analog,
+BK_N2,0,60.15,-1,96.8,"D_BK_BUS cathode, held to BK_B by R_BK_K2 when the diode blocks. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json) | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,sensitive_analog,
 BK_OUT,0,12.55,0,19.65,"P59: R_BK_C 10k to BK_C, R_BK_L 2.4k to ground, R_BK_HYS 33k to the 15.75 V max driver. Divider corners use P59 ±3.65% and BK_C bounds; rev B §2 models 16.8 V at the clamp",,,sensitive_analog,
-BK_RAWF,0,58.8,-58.8,96.8,R_BK_FR/C_BK_FR low-pass from the 30–58.8 V raw pack; reverse pack −58.8 V,,,sensitive_analog,
+BK_RAWF,0,58.8,-58.8,83,R_BK_FR/C_BK_FR see VBAT_RAW. Screen the P08 source at 83 V without low-pass credit. Reverse pack can apply −58.8 V.,,,sensitive_analog,
 BK_S,0,2.52,0,2.52,"P59: Q_BK_SINK emitter below REF_CHOP (LM4040A 2.5 V +20 mV), with 1.8k to ground",,,sensitive_analog,
-BK_X,0,60.15,-1,96.8,"Q_BKC level-shifted bias node, from BK_B to Q_BK_SINK. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json)",,,sensitive_analog,
+BK_X,0,60.15,-1,96.8,"Q_BKC level-shifted bias node, from BK_B to Q_BK_SINK. Bound from P59 brake trigger from VBAT_RAW and VBUS_MOTOR: 30–58.8 V pack, 60.15 V braking envelope (D88 model), 96.8 V clamp. At reversal, reverse leakage can pull the unbiased junctions slightly below ground (rev B brake-faults.json) | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,sensitive_analog,
 BRAKE_DRAIN,0,58.8,-1,102.5,"chopper drain, P48 modelled peak 102.5 V",,27@1s,switch_node,as BRAKE_POS
-BRAKE_FEED,0,58.8,0,96.8,"brake bank after L_BRAKE_FEED/F_BRAKE; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,27@1s,power,"F_BRAKE 30 A, dump 2.2 ohm min (J_BRAKE_DUMP): 58.8/2.2 = 26.7 A while braking; duty unknown, estimate"
-BRAKE_POS,0,58.8,0,96.8,"brake bank after L_BRAKE_FEED/F_BRAKE; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,27@1s,power,"F_BRAKE 30 A, dump 2.2 ohm min (J_BRAKE_DUMP): 58.8/2.2 = 26.7 A while braking; duty unknown, estimate"
+BRAKE_FEED,0,58.8,0,68.8,"D54: 51.95 V at the breakout on interruption at 42 V battery. Rebase the same cable-energy excursion to 58.8 V: 68.75 V. The motor rail stays isolated during the P08 battery insertion. brake bank after L_BRAKE_FEED/F_BRAKE; pack 30-58.8 V (10S-14S, P2/P3)",,27@1s,power,"F_BRAKE 30 A, dump 2.2 ohm min (J_BRAKE_DUMP): 58.8/2.2 = 26.7 A while braking; duty unknown, estimate"
+BRAKE_POS,0,58.8,0,68.8,"D54: 51.95 V at the breakout on interruption at 42 V battery. Rebase the same cable-energy excursion to 58.8 V: 68.75 V. The motor rail stays isolated during the P08 battery insertion. brake bank after L_BRAKE_FEED/F_BRAKE; pack 30-58.8 V (10S-14S, P2/P3)",,27@1s,power,"F_BRAKE 30 A, dump 2.2 ohm min (J_BRAKE_DUMP): 58.8/2.2 = 26.7 A while braking; duty unknown, estimate"
 BRAKE_SNUB_MID,0,58.8,-1,102.5,snubber RC mid node (P48),,1@20ns,switch_node,10 ohm snubber; estimate
 BTN_LED,0,5.06,0,15.75,"J_MASTER_PWR pin 2 lamp feed: +5V_PRI through R_BTN_LED and D_BTN_LED (P50); an E-stop lead in this socket joins it to MASTER_CONTACT (15.75 V clamp), which D_BTN_LED blocks",0.005,,digital,"lamp 2.3 mA, 5 mA into a short (P50)"
 BTN_LED_A,0,5.06,0,5.06,"R_BTN_LED to D_BTN_LED anode, at or below +5V_PRI (P50)",0.005,,digital,as BTN_LED
-BUCK5_BST,0,66.4,0,104,SW + VCC (7.6 V),,0.1@100ns,gate_drive,estimate
+BUCK5_BST,0,66.4,0,89.9,"During the P08 insertion, 82.3 V switch screen plus 7.6 V of locally retained VCC. Check BOOT−SW separately.",,0.1@100ns,gate_drive,estimate
 BUCK5_FB,0,1.225,0,5,LM5017 FB,,,sensitive_analog,
 BUCK5_RIP,0,5.2,0,5.2,ripple injection node near +5V (estimate),,,sensitive_analog,
-BUCK5_RON,0,58.8,0,96.8,RON pin via 220k from VBAT_AUX (pin level is low; bounded by VIN),,,sensitive_analog,
-BUCK5_SW,-1.5,58.8,-5,96.8,"LM5017 switch node, VIN = VBAT_AUX",0.3,0.7@1us,switch_node,LM5017 600 mA class; 5 V load estimate
+BUCK5_RON,0,58.8,0,82.3,The 220 kΩ from VBAT_AUX carries the input step toward the RON structure. P08 core and pdn2 CHANGES input surge: allow 82.3 V for the mated fused auxiliary path. The replay with the link and damper gives up to 74.52 V at pdn2 for the cases sampled.,,,sensitive_analog,
+BUCK5_SW,-1.5,58.8,-5,82.3,"LM5017 switch high follows VBAT_AUX. P08 core and pdn2 CHANGES input surge: allow 82.3 V for the mated fused auxiliary path. The replay with the link and damper gives up to 74.52 V at pdn2 for the cases sampled. −5 V remains the layout ring screen, pending a waveform and comparison with the DC limit.",0.3,0.7@1us,switch_node,LM5017 600 mA class; 5 V load estimate
 BUCK5_VCC,0,7.6,0,7.6,LM5017 VCC regulator,,,power,internal bias
 BUTTON_DIS,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
 BUTTON_EDGE,0,15.75,0,21,edge RC node; release step couples above MASTER_SRC (estimate),,,digital,
@@ -37,14 +37,14 @@ BUTTON_RC,0,5.06,0,5.06,press timer RC from +5V_PRI,,,sensitive_analog,
 BUTTON_SENSE,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
 CB_A,0,8.94,0,14.37,P59 backup brake: tap between R_CB_T1 100k and R_CB_T2 12k above R_CB_B 4.7k; includes 6.1M hysteresis and P59 drift. VBUS up to 60.15 V in braking or 96.8 V at clamp,,,sensitive_analog,
 CB_B_LO,0,0.06,0,0.1,R_CB_TRIM 100 ohm under R_CB_B: VBUS x 0.1/120 (P54),,,sensitive_analog,
-CHASSIS_PE,,,,,Heatsink/chassis has only a 1 nF Y-cap to PWR_GND. No DC reference or bounded chassis voltage follows from the 10S–14S pack,,,ground,Y-cap only
+CHASSIS_PE,0,0,-58.8,83,"Normal 0 V is a zero-offset installation screen. The 1 nF capacitor provides no DC chassis reference. Ground shift can put −58.8 V on the frame, or contact with raw positive can apply the 83 V P08 source screen.",,,chassis,Y-cap only
 CHOPPER_GATE,0,15.75,0,15.75,UCC27517 output from VCHOP,,4@20ns,gate_drive,UCC27517 4 A peak
 CHOP_DRV_OUT,0,15.75,0,15.75,"UCC27517 OUT, VDD = VCHOP",,4@20ns,gate_drive,UCC27517 4 A peak
 CHOP_HYS_M,0,15.75,0,15.75,"between R_CHOP_HYS_2 (1M, driver end) and R_CHOP_HYS (5.1M); at most the driver output VCHOP (P54)",,,sensitive_analog,
 CHOP_LED_SINK,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
 CHOP_N,0,15.2,0,15.75,LM2903B outputs pulled to VCHOP,,,digital,
 CHOP_REF_ESR,0,5.0,0,5.0,ESR resistor node on REF_CHOP cap,,,sensitive_analog,
-CORE_CAP_DAMPED,0,58.8,0,96.8,"core motor-rail caps behind R_CORE_DAMP; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",1.36,,power,"D88 / pdn P45: pdn/distributed_ripple.py, 200 harmonics. Sum the three complex can currents per source, then RSS independent motor PWM and brake harmonics. At 75.85 µF per motor, 0.515 A RMS largest can and 1.272 A RMS through R_CORE_DAMP with all cans at −20%; 0.683 A and 1.360 A with one +20% 47 µF can at the 0.35 µH link, 1.2 µH choke and 25.833 kHz/56% brake corner"
+CORE_CAP_DAMPED,0,58.8,0,68.8,"D54: 51.95 V at the breakout on interruption at 42 V battery. Rebase the same cable-energy excursion to 58.8 V: 68.75 V. The motor rail stays isolated during the P08 battery insertion. core motor-rail caps behind R_CORE_DAMP; pack 30-58.8 V (10S-14S, P2/P3)",1.36,,power,"D88 / pdn P45: pdn/distributed_ripple.py, 200 harmonics. Sum the three complex can currents per source, then RSS independent motor PWM and brake harmonics. At 75.85 µF per motor, 0.515 A RMS largest can and 1.272 A RMS through R_CORE_DAMP with all cans at −20%; 0.683 A and 1.360 A with one +20% 47 µF can at the 0.35 µH link, 1.2 µH choke and 25.833 kHz/56% brake corner"
 CW_SW,0,5.06,0,5.06,Q_ARM drain via 150k to VCW,,,digital,
 DONE,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
 DONE_G,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
@@ -52,41 +52,41 @@ DONE_SNS,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k
 ESTOP_LOOP_A,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
 ESTOP_LOOP_L,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
 FAULT_N,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
-FLED_BRAKE,0,58.8,0,96.8,fuse LED node between BRAKE_FEED and BRAKE_POS,,,digital,
+FLED_BRAKE,0,58.8,0,96.8,"fuse LED node between BRAKE_FEED and BRAKE_POS | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,digital,
 HS_BST,0,70.8,0,100,TPS48111 BST = SRC (VBUS) + 12 V charge pump,,4@1us,gate_drive,TPS48111 PU 3.7 A / PD 4 A peak
-HS_CSN,0,58.8,0,96.8,"R_HS_KN from shunt low-side Kelvin; P58 RC slew filter does not set the DC level. 30–58.8 V connected pack with up to 30 mV shunt drop; 0 V absent or blocked, 96.8 V clamp",,,kelvin_sense,
-HS_CSP,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
-HS_DRAIN_NODE,30,58.8,0,96.8,"pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
+HS_CSN,0,58.8,0,82.2,P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off. The pin is fed from the protected rail through its fitted switch or resistor. No extra filtering credit.,,,kelvin_sense,
+HS_CSP,30,58.8,0,82.2,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,kelvin_sense,
+HS_DRAIN_NODE,30,58.8,0,82.2,"pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
 HS_GATE_COMMON,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
 HS_GATE_Q1,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
 HS_GATE_Q2,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
 HS_GATE_Q3,0,70.8,0,100,gate = VBUS + up to 12 V (TPS48111 BST),,4@1us,gate_drive,TPS48111 PU/PD peak
-HS_ISCP,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
+HS_ISCP,30,58.8,0,82.2,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,kelvin_sense,
 HS_IWRN,0,2,0,5.5,TPS48111 IWRN resistor node (estimate),,,sensitive_analog,
-HS_KP,0,58.8,0,96.8,"R_HS_KP from shunt high-side Kelvin; P58 RC slew filter does not set the DC level. 30–58.8 V connected pack with up to 30 mV shunt drop; 0 V absent or blocked, 96.8 V clamp",,,kelvin_sense,
-HS_SENSE_KELVIN,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
+HS_KP,0,58.8,0,82.2,P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off. The pin is fed from the protected rail through its fitted switch or resistor. No extra filtering credit.,,,kelvin_sense,
+HS_SENSE_KELVIN,30,58.8,0,82.2,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,kelvin_sense,
 HS_TMR,0,1.2,0,5.5,TPS48111 TMR (1.1 V fault threshold),,,sensitive_analog,
 HS_UVLO_NODE,0,5.9,0,5.9,P62: LOOP_SENSE × 10k/(16.85k + 10k) with both switched legs off; ±0.38% and 15.75 V clamp. Each switched leg lowers the node,,,sensitive_analog,
-HS_VIN_KELVIN,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
-HS_VS,0,58.8,0,96.8,"R_HS_VS from shunt high-side Kelvin; P58 RC slew filter does not set the DC level. 30–58.8 V connected pack with up to 30 mV shunt drop; 0 V absent or blocked, 96.8 V clamp",,,kelvin_sense,
+HS_VIN_KELVIN,30,58.8,0,82.2,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,kelvin_sense,
+HS_VS,0,58.8,0,82.2,P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off. The pin is fed from the protected rail through its fitted switch or resistor. No extra filtering credit.,,,kelvin_sense,
 ID_GATE,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
 ID_GATE_Q1,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
 ID_GATE_Q2,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
 ID_GATE_Q3,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
 ID_GND,0,0.5,0,0.5,LM5050 GND one SS210 drop above PWR_GND,,,ground,"LM5050 bias, mA"
 ID_OPEN,0,5.06,0,15.75,"BAT_ID via 100k, 15 V zener D_IDZ",,,digital,
-ID_VS,30,58.8,0,96.8,LM5050 VS via 100 ohm from VBAT_PROT,,,power,"LM5050 bias, mA"
-INA_IN_MINUS_FILT,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
-INA_IN_PLUS_FILT,30,58.8,0,96.8,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",,,kelvin_sense,
+ID_VS,30,58.8,0,96.8,"LM5050 VS via 100 ohm from VBAT_PROT | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,power,"LM5050 bias, mA"
+INA_IN_MINUS_FILT,30,58.8,0,82.2,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,kelvin_sense,
+INA_IN_PLUS_FILT,30,58.8,0,82.2,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,kelvin_sense,
 LATCH_X,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
 LED_5V_A,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
 LED_CHOP_A,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
-LED_M_A,0,58.8,0,96.8,"LED anode, LED string from VBAT_PROT",,,digital,
+LED_M_A,0,58.8,0,96.8,"LED anode, LED string from VBAT_PROT | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,digital,
 LED_M_B,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
-LED_M_K,0,58.8,0,96.8,"MMBT5551 collector, up to VBAT_PROT when off",,,digital,
-LED_M_M,0,58.8,0,96.8,22k/22k LED string from VBAT_PROT,,,digital,
-LED_VBUS_A,0,58.8,0,96.8,LED anode on VBUS string,,,digital,
-LED_VB_M,0,58.8,0,96.8,22k/22k LED string from VBUS,,,digital,
+LED_M_K,0,58.8,0,96.8,"MMBT5551 collector, up to VBAT_PROT when off | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,digital,
+LED_M_M,0,58.8,0,96.8,"22k/22k LED string from VBAT_PROT | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,digital,
+LED_VBUS_A,0,58.8,0,96.8,"LED anode on VBUS string | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,digital,
+LED_VB_M,0,58.8,0,96.8,"22k/22k LED string from VBUS | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,digital,
 LINK5_M1,0,5.06,0,5.06,mid of 2 x 100 ohm link-5V string,,,power,
 LINK5_M2,0,5.06,0,5.06,mid of 2 x 100 ohm link-5V string,,,power,
 LOOP_MID,0,37.3,0,56,mid of 9.1k/9.1k between VBAT_PROT and the 15 V loop clamp,,,digital,
@@ -105,41 +105,41 @@ OFF_REF,0,2.3,0,2.3,+5V_PRI x 10/22,,,sensitive_analog,
 OV_DIV,0,5,0,8.5,OV ladder tap (estimate),,,sensitive_analog,
 OV_LOW,0,1.5,0,2.5,OV ladder bottom (1.5k to ground / 2N7002DW) (estimate),,,sensitive_analog,
 OV_MID,0,52,0,86,VBAT_PROT ladder 100k/10k/4.7k(+1.5k) (estimate),,,sensitive_analog,
-PCH_DRAIN,30,58.8,0,96.8,"precharge drain, VBAT_PROT minus R_PCH_CS drop; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",1.3,59.9@10us,power,P47 0.92-1.30 A; P39 59.9 A pulse if Q_PCH shorts
+PCH_DRAIN,30,58.8,0,82.2,"precharge drain, VBAT_PROT minus R_PCH_CS drop; pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",1.3,59.9@10us,power,P47 0.92-1.30 A; P39 59.9 A pulse if Q_PCH shorts
 PCH_GATE,0,71,0,100,"TPS2490 gate, up to about OUT+12 V (estimate from TPS2490 gate drive)",,0.1@1us,gate_drive,estimate
 PCH_GATE_Q,0,71,0,100,as PCH_GATE behind 10 ohm,,0.1@1us,gate_drive,estimate
-PCH_OUT,0,58.8,-0.5,96.8,TPS2490 OUT via 560 ohm to VBUS; BAT46W clamps below ground,,,sensitive_analog,
+PCH_OUT,0,58.8,-0.5,68.8,D54: 51.95 V at the breakout on interruption at 42 V battery. Rebase the same cable-energy excursion to 58.8 V: 68.75 V. The motor rail stays isolated during the P08 battery insertion. TPS2490 OUT via 560 ohm to VBUS; BAT46W clamps below ground,,,sensitive_analog,
 PCH_PROG,0,4,0,6,TPS2490 PROG from VREF via 47k,,,sensitive_analog,
 PCH_REF,0,4,0,6,TPS2490 VREF output (4 V typ per TPS2490 DS),,,sensitive_analog,
-PCH_SENSE,30,58.8,0,96.8,"TPS2490 SENSE, VBAT_PROT minus <=50 mV",,,kelvin_sense,
+PCH_SENSE,30,58.8,0,82.2,"TPS2490 SENSE, VBAT_PROT minus <=50 mV | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,kelvin_sense,
 PCH_TIMER,0,4,0,6,TPS2490 TIMER cap 22 uF,,,sensitive_analog,
 PC_OFF,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
 PC_OFF_G,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
-PDN_PRI_I2C_SCL,0,5.06,0,5.06,4.7k pull-ups to +5V_LINK (P13),,,digital,
-PDN_PRI_I2C_SDA,0,5.06,0,5.06,4.7k pull-ups to +5V_LINK (P13),,,digital,
+PDN_PRI_I2C_SCL,0,5.65,0,5.65,P63 5.65 V pull-up upper corner. A powered mate with the core off can assert the line through the pdn2 BSS138 path. Pull-up voltage and zero cover this service case.,,,digital,
+PDN_PRI_I2C_SDA,0,5.65,0,5.65,P63 5.65 V pull-up upper corner. A powered mate with the core off can assert the line through the pdn2 BSS138 path. Pull-up voltage and zero cover this service case.,,,digital,
 PDN_SOFT_DISARM_GATE,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
 PRS_G,0,10.94,0,17.53,"P64, sim/circuits/top-guard/REPORT.md. TOP_G through the 100k divider. P59 drift allows a divide ratio of 0.51825.",,,sensitive_analog,
-PR_B,0,60.15,0,96.8,"P59 precharge-ready: MMBT5401 base pulled to VBUS_MOTOR through R_PR_B. Envelope allows 0 V at power-off, regen on VBUS, and the clamp on either rail",,,sensitive_analog,
-PR_C,0,60.15,0,96.8,"P59 precharge-ready: MMBT5401 collector fed from VBAT_PROT via emitter and loaded by R_PR_C/R_PR_L. Envelope allows 0 V at power-off, regen on VBUS, and the clamp on either rail",,,sensitive_analog,
-PR_E,0,60.15,0,96.8,"P59 precharge-ready: MMBT5401 emitter pulled to VBAT_PROT through R_PR_E. Envelope allows 0 V at power-off, regen on VBUS, and the clamp on either rail",,,sensitive_analog,
+PR_B,0,60.15,0,68.8,D54: 51.95 V at the breakout on interruption at 42 V battery. Rebase the same cable-energy excursion to 58.8 V: 68.75 V. The motor rail stays isolated during the P08 battery insertion.,,,sensitive_analog,
+PR_C,0,60.15,0,96.8,"P59 precharge-ready: MMBT5401 collector fed from VBAT_PROT via emitter and loaded by R_PR_C/R_PR_L. Envelope allows 0 V at power-off, regen on VBUS, and the clamp on either rail | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,sensitive_analog,
+PR_E,0,60.15,0,96.8,"P59 precharge-ready: MMBT5401 emitter pulled to VBAT_PROT through R_PR_E. Envelope allows 0 V at power-off, regen on VBUS, and the clamp on either rail | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,sensitive_analog,
 PR_SNS,0,19.4,0,31.9,P59: R_PR_L 100k over R_PR_C 220k and R_PR_L; max ratio 0.329 with ±3.65%. Q_PR collector cannot source above VBAT_PROT. Rev B ready.json gives 8.92 V at 58.8 V with empty rail,,,sensitive_analog,
-PWR_GND,0,0,0,0,"board ground (star, P29)",60,100@10s,ground,"D79/P27: 60 A continuous, 100 A for 10 s"
+PWR_GND,0,0,same,same,"board ground (star, P29) | Fault same at the P29 board reference. Cable and copper drops are separate.",60,100@10s,ground,"D79/P27: 60 A continuous, 100 A for 10 s"
 REF25,0,2.504,0,2.504,P62: REF3425IDBVR 2.5 V ±0.15% design envelope (TI ZHCSGP2A §7.5 plus long-term allowance),,,sensitive_analog,
 REF_CHOP,0,2.52,0,2.52,"P59: LM4040A 2.5 V, +19 mV over temperature and +1 mV to 1 mA (TI SNOS633N §5.8)",,,sensitive_analog,
 RUN_B,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
 SYS_PWR_EN,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
-TOP_COL,0,58.8,0,96.8,"P64, follower collector fed through the isolation diode from VBAT_PROT.",,,sensitive_analog,
+TOP_COL,0,58.8,0,82.2,"P64, follower collector fed through the isolation diode from VBAT_PROT. | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,sensitive_analog,
 TOP_EA,0,51.85,0,88.7,"P64, sim/circuits/top-guard/REPORT.md. VBAT_PROT less the first 10k share of (VBAT_PROT - TOP_X), including thin-film drift.",,,sensitive_analog,
 TOP_EB,0,44.85,0,80.5,"P64, sim/circuits/top-guard/REPORT.md. VBAT_PROT less the first 20k share of (VBAT_PROT - TOP_X), including thin-film drift.",,,sensitive_analog,
 TOP_G,0,21.1,0,33.81,"P64, sim/circuits/top-guard/REPORT.md. U_TOP output bounded by the supply clamp. The gate resistor separates this output from the gate catch diode.",,,sensitive_analog,
 TOP_GATE,0,21.1,-0.5,33.81,"P64, Q_TOP gate after the 10k series resistor. The catch diode limits positive VGS.",,,sensitive_analog,
 TOP_GB,0,1.0,-1.3,1.0,"P64, MMBT5551 grounded emitter and 100k base feed with 47k shunt.",,,sensitive_analog,
-TOP_INP,0,21.1,-0.9,35.1,"P64, sim/circuits/top-guard/REPORT.md. C523797 and 39k bound a positive fault. A reversed 5S lead can forward bias the input. TI SLOS068AB 7.3.4 specifies limiting such current to 1 mA. The 39k limits it to 0.56 mA without credit for the adapter resistor.",,,sensitive_analog,
+TOP_INP,0,21.1,-0.9,35.1,P64: the 58.8 V steady positive miswire models 34.98 V peak and the clamp-level attach-short qualification peaks at 35.03 V. A reversed 5S lead through the 39 kΩ resistor meets TI SLOS068AB §7.3.4 current guidance: 0.56 mA vs 1 mA. Rounded screening range.,,,sensitive_analog,
 TOP_SNS,0,9.7,0,16.0,P62: Q_TOP and 70k feed 13.7k to ground. Worst divider ratio 0.165 with ±0.38% and middle lead open. The upper bound takes zero switch drop and the 58.8/96.8 V pack/clamp,,,sensitive_analog,
 TOP_SPARE,0,0.01,0,0.01,P62: spare LM358B channel is a follower at ground; allow 10 mV for offset and low swing at light load (SLOS068AB §5.5),,,sensitive_analog,
-TOP_SWB,0,58.8,0,96.8,"P64, sim/circuits/top-guard/REPORT.md. The PNP base tracks VBAT_PROT. The local diode clamps reverse base-emitter voltage.",,,switch_node,
-TOP_SWC,0,58.8,0,96.8,P62: Q_TOPS collector before the R_TOP_BIAS/zener feed. Check the full 96.8 V clamp without credit for device avalanche,,,switch_node,
-TOP_SWD,0,58.8,-0.21,96.8,"P64, sim/circuits/top-guard/REPORT.md. MMBT5551 collector sees the 96.8 V input TVS clamp with the master off, below its 160 V rating.",,,switch_node,
+TOP_SWB,0,58.8,0,82.2,"P64, sim/circuits/top-guard/REPORT.md. The PNP base tracks VBAT_PROT. The local diode clamps reverse base-emitter voltage. | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,switch_node,
+TOP_SWC,0,58.8,0,82.2,P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off. The pin is fed from the protected rail through its fitted switch or resistor. No extra filtering credit.,,,switch_node,
+TOP_SWD,0,58.8,-0.19,81.51,P64 top-guard results.json insert_*_fix gives −0.1802 to 81.5013 V at the MMBT5551 collector under the 82.2 V P08 insertion. The separate 96.8 V injected qualification pulse gives 96.71 V versus 160 V.,,,switch_node,
 TOP_VB,0,33.5,0,33.81,"P64, sim/circuits/top-guard/REPORT.md. BZT52C30 worst 31.5 V at 2 mA plus temperature and resistor-limited heat.",,,sensitive_analog,
 TOP_VCC,0,33.5,0,33.81,"P64, sim/circuits/top-guard/REPORT.md. Emitter follower on the 30 V zener. Upper bound omits the forward base-emitter drop.",,,power,
 TOP_X,0,21.1,0,39,"P64, sim/circuits/top-guard/REPORT.md. At 39 V and TOP_G at its 33.81 V ceiling the MOSFET has more than 5 V gate drive. The 70k feed supplies less than 0.83 mA and TOP_SNS is at most 16 V. The MOSFET carries the entire feed current before the feedback input reaches 39 V.",,,sensitive_analog,
@@ -149,11 +149,11 @@ UV_14S_B,0,5.9,0,5.9,"P62 12S/13S switched leg: tap after the first 10k. With Q_
 UV_14S_SW,0,5.06,0,5.06,"5 V logic node: +5V_PRI from LM5017, FB 1.225 V x (1+47k/15k) = 5.06 V",,,digital,
 UV_SER_M,0,9.92,0,9.92,P62: 10k series drop from LOOP_SENSE with 6.85k + 10k below the tap. Worst unloaded ratio 0.630 with TNPW ±0.38% and LOOP_SENSE ≤15.75 V,,,sensitive_analog,
 V5_KILL,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
-VBAT_AUX,30,58.8,0,96.8,"fused link feed (F_AUX 20 A); pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",15,20@1s,power,link wire rule 15 A (placement_notes Wire rule); F_AUX 20 A; estimate
-VBAT_PROT,30,58.8,0,96.8,"pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
-VBAT_RAW,30,58.8,0,96.8,"pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
+VBAT_AUX,30,58.8,0,82.3,P08 core and pdn2 CHANGES input surge: allow 82.3 V for the mated fused auxiliary path. The replay with the link and damper gives up to 74.52 V at pdn2 for the cases sampled.,15,20@1s,power,link wire rule 15 A (placement_notes Wire rule); F_AUX 20 A; estimate
+VBAT_PROT,30,58.8,0,82.2,"pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
+VBAT_RAW,30,58.8,-58.8,83,P08 positive insertion screen of 82.2 V at VBAT_PROT plus allowance for the input ideal-diode path. Reversed battery can apply −58.8 V to the raw terminal.,60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
 VBUS_DIV,0,2.64,0,4.35,VBUS x 4.7/104.7,,,sensitive_analog,
-VBUS_MOTOR,0,58.8,0,96.8,"motor rail, 0 when disarmed; pack 30-58.8 V (10S-14S, P2/P3); fault = 5.0SMDJ60CA clamp 96.8 V (D_TVS_IN/VBUS)",60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
+VBUS_MOTOR,0,58.8,0,68.8,D54: 51.95 V at the breakout on interruption at 42 V battery. Rebase the same cable-energy excursion to 58.8 V: 68.75 V. The motor rail stays isolated during the P08 battery insertion.,60,100@10s,power,"D79/P27: 60 A continuous, 100 A for 10 s"
 VBUS_SNS,0,2.50,0,4.02,"P59 backup brake: 4.7k over 100k + 12k from VBUS_MOTOR, with 6.1M hysteresis from the driver; P59 drift and 60.15/96.8 V rail envelopes",,,sensitive_analog,
 VCHOP,0,15.2,0,15.75,"PZTA42 follower from the 15 V zener, about 14.3 V",0.02,,power,"comparator, ADR02 and UCC27517 bias; estimate"
 VCHOP_Z,0,15.75,0,15.75,1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
