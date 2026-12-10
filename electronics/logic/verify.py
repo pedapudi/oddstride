@@ -90,6 +90,7 @@ C7420339|BSS138|Preferred
 C78541|SN74LV1T34DCKR|Extended
 C2969755|USBLC6-2SC6Y|Extended
 C8598|B5819W SL|Basic
+C2892054|RBR3MM30ATR|Extended
 C883153|BSMD1812-150-24V|Extended
 C9002|X322512MSB4SI|Basic
 C431092|XT30PW-M30.G.Y|Extended
@@ -381,7 +382,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     for pats, lo, hi, why in RANGE:
         rs = [r for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)]; ok(rs and all(lo*.999 <= val(r) <= hi*1.001 for r in rs), f'values: {why}', [r for r in rs if not lo*.999 <= val(r) <= hi*1.001] or len(rs))
     # the same maker part where the circuit depends on it
-    KIND = {'U_BUCK_5V_BANK?':'RT6243BGQVF','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','U_EFUSE_FAN_?':'TPS259470ARPWR','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TCAN1042HGVDRQ1','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LV1T34DCKR','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_LOGIC_*':'KT-0603R','LED_SYNC_1KHZ':'KT-0603R','LED_CANFD1_ACT':'KT-0603R','POGO_*':'YZ02615125R-01','D_FAN?_OUT':'B5819W SL','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_FAN_?_PWM':'AO3400A','J_FAN_?':'470531000','J_UMBILICAL_*':'XT30PW-M30.G.Y','F_AUX_5V':'BSMD1812-150-24V'}
+    KIND = {'U_BUCK_5V_BANK?':'RT6243BGQVF','U_USBC_PORT_?':'TPS25810RVCR','U_USBC_UP_CC':'TPS25810RVCR','U_EFUSE_FAN_?':'TPS259470ARPWR','Q_USB_VBUS_SENSE':'AO3400A','Q_USB_RESET':'AO3400A','U_USB_HUB_?':'CH334R','U_SUP_CANFD_PHY':'TCAN1042HGVDRQ1','U_CAN_PHY_*':'TCAN1042HGVDRQ1','U_LDO_3V3_CLEAN':'TLV1117LV33DCYR','U_SYNC_STAR_BUF':'SN74LV1T34DCKR','U_USB*ESD*':'USBLC6-2SC6Y','Q_SUP_USB_D?':'BSS138','U_RGB_BUF':'SN74LV1T34DCKR','D_XIAO*':'B5819W SL','L_BUCK5_B?':'SRP1265A-4R7M','Y_USB_HUB?':'X322512MSB4SI','LED_LOGIC_*':'KT-0603R','LED_SYNC_1KHZ':'KT-0603R','LED_CANFD1_ACT':'KT-0603R','POGO_*':'YZ02615125R-01','D_FAN?_OUT':'RBR3MM30ATR','J_USBC*':'TYPE-C-31-M-12','J_EXP_*':'BM08B-GHS-TBT(LF)(SN)','J_CAN_BUS_?':'BM03B-GHS-TBT(LF)(SN)','U_RECOVERY':'TCA9534PWR','Q_REC_BOOT':'AO3401A','Q_FAN_?_PWM':'AO3400A','J_FAN_?':'470531000','J_UMBILICAL_*':'XT30PW-M30.G.Y','F_AUX_5V':'BSMD1812-150-24V'}
     for pat, m in KIND.items():
         rs = [r for r in parts if fnmatch.fnmatchcase(r, pat)]; ok(rs and all(parts[r]['mpn'] == m for r in rs), f'{pat} is {m}', len(rs))
     unfit = [r for r, p in parts.items() if p['populate'] != '1' and not r.startswith(('J_','JP_','TP_','H_','U_XIAO_')) and r not in UNFIT_BY_DESIGN]
@@ -557,8 +558,10 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     pu = [val(f'R_FAN_{i}_TACH_PU') for i in (1, 2)]; sr = [val(f'R_FAN_{i}_TACH') for i in (1, 2)]
     ok(all(1e-3 <= 3.3/(v*1.01) and 3.6/(v*.99) <= 5e-3 for v in pu) and all(on(f'R_FAN_{i}_TACH_PU') == {V3, f'FAN{i}_TACH'} for i in (1, 2)),
        'fan tach: open-collector output pulled up to 3.3 V at 1 to 5 mA', f'{3.3/pu[0]*1e3:.1f} mA')
-    ok(all((12.6-3.6)/(v*.99) < 1e-3 and on(f'R_FAN_{i}_TACH') == {f'FAN{i}_TACH', f'SUP_FAN{i}_TACH'} for i, v in zip((1, 2), sr)),
-       'fan tach: 12 V on the tach wire (mis-plug) puts under 1 mA into the supervisor pin clamp', f'{(12.6-3.6)/(sr[0]*.99)*1e3:.2f} mA')
+    ok(all(v >= 10e3 and on(f'R_FAN_{i}_TACH') == {f'FAN{i}_TACH', f'SUP_FAN{i}_TACH'} for i, v in zip((1, 2), sr)),
+       'fan tach: each input has at least 10 kΩ in series')
+    open_(False, 'fan tach: 12 V miswire survival',
+          'the ESP32-C5 datasheet gives no allowed injection current for these GPIOs')
     ok((ilogic+fans)*1.1 <= 8.51,
        'B2-1, D3: logic load plus both fan headers stays 10 % below the pdn2 logic outlet minimum limit (8.51 A)', f'{ilogic:.2f} + {fans:.2f} = {ilogic+fans:.2f} A')
     ok(all(parts[r]['mpn'].startswith('BSMD') for r in parts if r.startswith('F_')), 'G20: no fuse is soldered for good: every fuse resets itself')

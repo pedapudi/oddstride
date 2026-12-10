@@ -2,6 +2,14 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## 2026-12-10 · Brake load and 30 A fuse
+
+The 152 W simulated descent envelope corresponds to about 8.3 A RMS through the 2.21 Ω dump path. The 30 A TAC blade, T508 clips and KF950 terminal have margin in the model at that duty. The 20 A held test represents about 884 W continuously dumped and establishes the hot-site sensitivity. The installed dump resistor and its continuous and pulse ratings at the actual mount remain unspecified. Confirm those ratings before releasing the core. [Load, fuse and terminal evidence](../reviews/readiness/NETS-FILL-2026-12-10.md#hardware-changes-and-remaining-faults)
+
+## 2026-12-10 · 40 A brake fuse candidate from the held-load review
+
+The 40 A Littelfuse TAC ATO 58 V `142.6185.540_` used as the RS06 reference has enough thermal headroom for the core’s 20 A load. The 32 V ATO curve and the newer ATOF table put the proxy capacity at roughly 25–27 A at the modeled hot site. The current-carrying path prevents releasing the substitution. A 40 A TAC can carry 44 A for at least 100 hours at the catalogue test condition. The fitted T508 clip is rated 30 A and the KF950 brake terminal is rated 32 A. Neither maker gives a fault-current withstand curve to qualify them for the larger fuse. The 30 A reference remains in the board contract pending qualification. [Calculations and sources](../reviews/readiness/NETS-FILL-2026-12-10.md#hardware-changes-and-remaining-faults)
+
 ## Upper-pack guard overstress fixes (2026-12-10, P64)
 
 - Replaced the 60 V guard supply driver with the board’s 160 V MMBT5551 (C2145, Basic), fed by a 100 kΩ resistor

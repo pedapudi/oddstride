@@ -1,5 +1,5 @@
 net,normal_min_v,normal_max_v,fault_min_v,fault_max_v,basis,i_cont_a,i_peak_a,class,i_basis
-+5V_LINK,0,5.65,same,same,P63 0–5.65 V from +5V_PRI through the two parallel 200 Ω legs. Plugging the signal harness or losing the peer rail can load the source or pull the node to 0 V. The specified mate has no higher source.,0.03,,power,P13: 100 ohm effective limits current; estimate
++5V_LINK,0,5.65,0,14.0,"P63: 0–5.65 V from +5V_PRI through two parallel 200 Ω legs. P47: with the GH5 cable connected, the pdn2 SM6T12A holds the shared wire to a 13.9 V screen during an LM5017 high-side weld. Use the 14.0 V screen on both ends. Applies with the peer clamp connected, per pdn2 CHANGES.md and ST DS0684 rev. 15 pp. 3–5.",0.03,,power,P13: 100 ohm effective limits current; estimate
 +5V_PRI,0,5.65,same,same,P63 working regulator reaches 5.65 V. Battery insertion is on its VIN. Loss of the input discharges the local rail to 0 V. The healthy Link and button loads are current limited.,0.15,0.6@1ms,power,board 5 V loads plus link 5 V through 100 ohm; LM5017 0.6 A rating; estimate
 ARM_LOOP_B,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
 AUX_EN,0,15.75,0,15.75,node at or below the clamped MASTER_SRC / loop level: 1SMA4744A 15 V +-5 % zener clamp (15.75 V max),,,digital,
@@ -73,7 +73,7 @@ ID_GATE,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,
 ID_GATE_Q1,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
 ID_GATE_Q2,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
 ID_GATE_Q3,30,70.8,0,100,LM5050 gate = IN + 12 V typ (LM5050-1 DS note 2),,0.1@1us,gate_drive,LM5050 gate drive; estimate
-ID_GND,0,0.5,0,0.5,LM5050 GND one SS210 drop above PWR_GND,,,ground,"LM5050 bias, mA"
+ID_GND,0,0.5,-58.8,0.5,"Normal: local ground returns through D_ID_GND. Reversed battery: D_ID_GND blocks and D_ID_IN pulls ID_GND to VBAT_RAW + VF. At −58.8 V and room-temperature bias ~3–3.5 mA, typical VF is ~0.26 V, so ID_GND ≈ −58.54 V. The table uses −58.8 V as the board-referenced lower endpoint without claiming a minimum VF. TI SNVS629F §6.1 and Fig. 31 p. 20. R+O BAT46W rev. 2.0 p. 2 Fig. 1. The coordinator accepted the local IN-to-GND insertion pulse separately in accepted.csv.",,,ground,"LM5050 bias, mA"
 ID_OPEN,0,5.06,0,15.75,"BAT_ID via 100k, 15 V zener D_IDZ",,,digital,
 ID_VS,30,58.8,0,96.8,"LM5050 VS via 100 ohm from VBAT_PROT | If an external source forces enough current into the connected raw or motor rail to operate both SMDJ60CA TVSs near the maker peak-current test point, the clamp bound is 96.8 V. P08 battery insertion and D54 remote cable interruption are lower.",,,power,"LM5050 bias, mA"
 INA_IN_MINUS_FILT,30,58.8,0,82.2,"shunt Kelvin side of VBAT_PROT (S+/S-), differential <= 30 mV; pack 30-58.8 V (10S-14S, P2/P3) | P08: 82.2 V at VBAT_PROT for a 2 µH battery loop and 15 mΩ source. This also covers the modeled 69.13 V trip turn-off.",,,kelvin_sense,

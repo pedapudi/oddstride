@@ -1,0 +1,821 @@
+{
+ "board": "breakout6",
+ "released": "2026-12-10T15:22:12",
+ "files": {
+  "breakout6-bom.csv": "84622ead20b7bf45952c164dcc88c5d696a1680cb2ee7893a83c038081e6bed6",
+  "breakout6-cpl.csv": "2b71c845338c4a017e7126fa7c62c17212015330e45bbc6dbb3f3377d633399a",
+  "export.json": "b20234f1ce95b5e58ee4e1a6244ccb19fc159d79dfa3c64f451cc8478bc9d9eb",
+  "gerbers/breakout6-B_Cu.gbr": "983ca9ef656a9fe992f4f4e7e55ca67c9a9ea6aa8cda1033381b0cd16f447e66",
+  "gerbers/breakout6-B_Mask.gbr": "bf09a2b0b0f589f0aace80fb8f26d2301a31937d45f44db1348a5fc261ba7631",
+  "gerbers/breakout6-B_Paste.gbr": "fc7635d63b6eb8565d1bf1cf3510b1dff02717a68ec6c1ec8f106f034718f73c",
+  "gerbers/breakout6-B_Silkscreen.gbr": "65a661f116038e8a7bc7c94fe71ac667e8c99334ab8483b3100495fdac514614",
+  "gerbers/breakout6-Edge_Cuts.gbr": "6704665e973a717d31720c72a0d34bec91e058b527cdf2476139cd3aae30c638",
+  "gerbers/breakout6-F_Cu.gbr": "957b5c7c18ceac62a68c45a18a05790de7bfbe4b58289c919ab645691009096c",
+  "gerbers/breakout6-F_Mask.gbr": "e70eea4aedd07c00005fa871ebe2ff8d19a8364103900fb99c6e83de9f4630b6",
+  "gerbers/breakout6-F_Paste.gbr": "da2662c901dc801e1352cf7e286c1b432d153cf58a35b58506a9e4a460364064",
+  "gerbers/breakout6-F_Silkscreen.gbr": "bf2a706d5de83c5c39f5860e01f45f6038d85c7c1f74794e49a36112e8293ebf",
+  "gerbers/breakout6-In1_Cu.gbr": "ff62b3dcb77eb0c51dee3397b1a74a84eff951bcb5546cef1cb7342df71debcb",
+  "gerbers/breakout6-In2_Cu.gbr": "a7520da87024c9729cf87e310e5255a008438489b8b07e7b7518aba5dbc67d30",
+  "gerbers/breakout6-NPTH.drl": "de35f6bfe97b20008d1f4c701fb2ff5cbf4e79239c4f97d2bc7e562c53676e4f",
+  "gerbers/breakout6-PTH.drl": "7e57ce094d663e51464923cef61ac1abe32b290bb568786d43123a897ac1b502",
+  "gerbers/breakout6-job.gbrjob": "49c0999e9cb1c1d09136e840e2192b8cd591ee0134c7c198f795d8d61dc64fa2"
+ },
+ "checks": {
+  "_system/connectors": {
+   "config": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/pcbcheck.json",
+    "sha256": "4c36ec0fb2e0f7b6235b0155b280f1459dc0d339fb6652a9eae7a53ccbac3ee3"
+   },
+   "cfg:pins_dir": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+    "sha256": "c5a9e2c2154347167c61420580e03f43c7f656125e4f94e9792a8ca9dd034178"
+   },
+   "cfg:footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "cfg:easyeda_cache": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+    "sha256": "32f940d7da9ab8f1d11691e7812b29c2e266ebe8c3fe084f2c0417c9f1b249bf"
+   },
+   "cfg:orientation_manual": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+    "sha256": "f198175c29ebc6ba1dcd5d5a7455f3c47eb820cae8d0eae388bac7f1889b0c37"
+   },
+   "cfg:connector_marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "cfg:mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "cfg:signoff": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/signoff.csv",
+    "sha256": "791ccbbb987c8d0e5db2aa11036d0188fe0d6d42373bb0ff10cda2db05dd071f"
+   },
+   "cfg:accepted": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+    "sha256": "600b4252fbce5bf79696aeed1e4eea14cc4e9921113dee223222e259a54ce274"
+   },
+   "pcb:pdn": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/pdn/pdn.kicad_pcb",
+    "sha256": "f669989edd0ff22aa70f00543e39e5f4b733d5951f104acc7811a06e4f88653c"
+   },
+   "pcb:pdn2": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/pdn2/pdn2.kicad_pcb",
+    "sha256": "dedab6007f197c98aaa42b19988298ee6b90f0610b32632f730fc2e04e1bfc1c"
+   },
+   "pcb:logic": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/logic/logic.kicad_pcb",
+    "sha256": "17b8da44385e16f079ca4efe6fc9034d743df45a49ae413839ac5e77f45c4542"
+   },
+   "pcb:breakout6": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "pdn:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/pdn/pdn.kicad_pcb",
+    "sha256": "f669989edd0ff22aa70f00543e39e5f4b733d5951f104acc7811a06e4f88653c"
+   },
+   "pdn:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/parts.csv",
+    "sha256": "e5de1e1161ecb3b5d3767b010137b50d000eb6743fa5af09be868129727ffc39"
+   },
+   "pdn:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-pdn.csv",
+    "sha256": "7c7d02e7a3417332510476e09d26f89ee68d10b4fe47f742a7aa2d6c4837732d"
+   },
+   "pdn:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-pdn.csv",
+    "sha256": "c9cd7b368779d39a57a3e908889a3a6692df0c68e73b110c79d42cda88b94d7a"
+   },
+   "pdn:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/rotation_offsets.csv",
+    "sha256": "72eaec952fcdcc70ee4435a92fa33f6100eb39407aa021715156607ba1ea42ef"
+   },
+   "pdn2:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/pdn2/pdn2.kicad_pcb",
+    "sha256": "dedab6007f197c98aaa42b19988298ee6b90f0610b32632f730fc2e04e1bfc1c"
+   },
+   "pdn2:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn2/parts.csv",
+    "sha256": "9c021828ed6fc8079a29a8a5f8e3e76a17bfd0fb5cfb82ec140d20d0682b39bb"
+   },
+   "pdn2:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-pdn2.csv",
+    "sha256": "933f5a68e2fb34bfb985fbfeeb8db80872bae60eb5c575a001a1091c6234d5cb"
+   },
+   "pdn2:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-pdn2.csv",
+    "sha256": "1753457528bf4d4abcd140ef65bd36904bafe020452cf07184e5582bdd7d14c4"
+   },
+   "pdn2:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn2/rotation_offsets.csv",
+    "sha256": "0847e413fb83d9bff68e5fb1382df3697058ba83ce04290c654afeb722084b02"
+   },
+   "logic:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/logic/logic.kicad_pcb",
+    "sha256": "17b8da44385e16f079ca4efe6fc9034d743df45a49ae413839ac5e77f45c4542"
+   },
+   "logic:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/logic/parts.csv",
+    "sha256": "7ef12f40bdab7fb7a55d06ccb0ab8b53a2a81e3bf959c739c50d160d20c925a9"
+   },
+   "logic:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-logic.csv",
+    "sha256": "8a7d0e74db53faafdc35de35d8b1576540ea29779fdd3c690ed34c044a73fbc4"
+   },
+   "logic:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-logic.csv",
+    "sha256": "df2e78ca9ee8a5f6202e6363a51de1ee3856e87c96e52bb3516d24bc0b42ab56"
+   },
+   "logic:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/logic/rotation_offsets.csv",
+    "sha256": "39fdc63f2370fe0ac25bb26966bca01a23cef3cc24a3be38e7034fa444d6f940"
+   },
+   "breakout6:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "breakout6:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "sha256": "98ea1a6d04a44ffa4b498b80d4058fe1696cc4dc032e13c04731ee711fb4a986"
+   },
+   "breakout6:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   },
+   "breakout6:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   },
+   "breakout6:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+    "sha256": "83a735028e97085809455133e6586ce7a13c7c075e3a65e92f6f8a543d472460"
+   }
+  },
+  "_system/supply": {
+   "config": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/pcbcheck.json",
+    "sha256": "4c36ec0fb2e0f7b6235b0155b280f1459dc0d339fb6652a9eae7a53ccbac3ee3"
+   },
+   "cfg:pins_dir": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+    "sha256": "c5a9e2c2154347167c61420580e03f43c7f656125e4f94e9792a8ca9dd034178"
+   },
+   "cfg:footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "cfg:easyeda_cache": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+    "sha256": "32f940d7da9ab8f1d11691e7812b29c2e266ebe8c3fe084f2c0417c9f1b249bf"
+   },
+   "cfg:orientation_manual": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+    "sha256": "f198175c29ebc6ba1dcd5d5a7455f3c47eb820cae8d0eae388bac7f1889b0c37"
+   },
+   "cfg:connector_marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "cfg:mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "cfg:signoff": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/signoff.csv",
+    "sha256": "791ccbbb987c8d0e5db2aa11036d0188fe0d6d42373bb0ff10cda2db05dd071f"
+   },
+   "cfg:accepted": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+    "sha256": "600b4252fbce5bf79696aeed1e4eea14cc4e9921113dee223222e259a54ce274"
+   },
+   "pcb:pdn": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/pdn/pdn.kicad_pcb",
+    "sha256": "f669989edd0ff22aa70f00543e39e5f4b733d5951f104acc7811a06e4f88653c"
+   },
+   "pcb:pdn2": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/pdn2/pdn2.kicad_pcb",
+    "sha256": "dedab6007f197c98aaa42b19988298ee6b90f0610b32632f730fc2e04e1bfc1c"
+   },
+   "pcb:logic": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/logic/logic.kicad_pcb",
+    "sha256": "17b8da44385e16f079ca4efe6fc9034d743df45a49ae413839ac5e77f45c4542"
+   },
+   "pcb:breakout6": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "pdn:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/pdn/pdn.kicad_pcb",
+    "sha256": "f669989edd0ff22aa70f00543e39e5f4b733d5951f104acc7811a06e4f88653c"
+   },
+   "pdn:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/parts.csv",
+    "sha256": "e5de1e1161ecb3b5d3767b010137b50d000eb6743fa5af09be868129727ffc39"
+   },
+   "pdn:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-pdn.csv",
+    "sha256": "7c7d02e7a3417332510476e09d26f89ee68d10b4fe47f742a7aa2d6c4837732d"
+   },
+   "pdn:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-pdn.csv",
+    "sha256": "c9cd7b368779d39a57a3e908889a3a6692df0c68e73b110c79d42cda88b94d7a"
+   },
+   "pdn:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/rotation_offsets.csv",
+    "sha256": "72eaec952fcdcc70ee4435a92fa33f6100eb39407aa021715156607ba1ea42ef"
+   },
+   "pdn2:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/pdn2/pdn2.kicad_pcb",
+    "sha256": "dedab6007f197c98aaa42b19988298ee6b90f0610b32632f730fc2e04e1bfc1c"
+   },
+   "pdn2:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn2/parts.csv",
+    "sha256": "9c021828ed6fc8079a29a8a5f8e3e76a17bfd0fb5cfb82ec140d20d0682b39bb"
+   },
+   "pdn2:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-pdn2.csv",
+    "sha256": "933f5a68e2fb34bfb985fbfeeb8db80872bae60eb5c575a001a1091c6234d5cb"
+   },
+   "pdn2:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-pdn2.csv",
+    "sha256": "1753457528bf4d4abcd140ef65bd36904bafe020452cf07184e5582bdd7d14c4"
+   },
+   "pdn2:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn2/rotation_offsets.csv",
+    "sha256": "0847e413fb83d9bff68e5fb1382df3697058ba83ce04290c654afeb722084b02"
+   },
+   "logic:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/logic/logic.kicad_pcb",
+    "sha256": "17b8da44385e16f079ca4efe6fc9034d743df45a49ae413839ac5e77f45c4542"
+   },
+   "logic:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/logic/parts.csv",
+    "sha256": "7ef12f40bdab7fb7a55d06ccb0ab8b53a2a81e3bf959c739c50d160d20c925a9"
+   },
+   "logic:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-logic.csv",
+    "sha256": "8a7d0e74db53faafdc35de35d8b1576540ea29779fdd3c690ed34c044a73fbc4"
+   },
+   "logic:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-logic.csv",
+    "sha256": "df2e78ca9ee8a5f6202e6363a51de1ee3856e87c96e52bb3516d24bc0b42ab56"
+   },
+   "logic:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/logic/rotation_offsets.csv",
+    "sha256": "39fdc63f2370fe0ac25bb26966bca01a23cef3cc24a3be38e7034fa444d6f940"
+   },
+   "breakout6:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "breakout6:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "sha256": "98ea1a6d04a44ffa4b498b80d4058fe1696cc4dc032e13c04731ee711fb4a986"
+   },
+   "breakout6:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   },
+   "breakout6:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   },
+   "breakout6:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+    "sha256": "83a735028e97085809455133e6586ce7a13c7c075e3a65e92f6f8a543d472460"
+   }
+  },
+  "breakout6/orientation": {
+   "config": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/pcbcheck.json",
+    "sha256": "4c36ec0fb2e0f7b6235b0155b280f1459dc0d339fb6652a9eae7a53ccbac3ee3"
+   },
+   "cfg:pins_dir": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+    "sha256": "c5a9e2c2154347167c61420580e03f43c7f656125e4f94e9792a8ca9dd034178"
+   },
+   "cfg:footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "cfg:easyeda_cache": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+    "sha256": "32f940d7da9ab8f1d11691e7812b29c2e266ebe8c3fe084f2c0417c9f1b249bf"
+   },
+   "cfg:orientation_manual": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+    "sha256": "f198175c29ebc6ba1dcd5d5a7455f3c47eb820cae8d0eae388bac7f1889b0c37"
+   },
+   "cfg:connector_marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "cfg:mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "cfg:signoff": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/signoff.csv",
+    "sha256": "791ccbbb987c8d0e5db2aa11036d0188fe0d6d42373bb0ff10cda2db05dd071f"
+   },
+   "cfg:accepted": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+    "sha256": "600b4252fbce5bf79696aeed1e4eea14cc4e9921113dee223222e259a54ce274"
+   },
+   "breakout6:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "breakout6:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "sha256": "98ea1a6d04a44ffa4b498b80d4058fe1696cc4dc032e13c04731ee711fb4a986"
+   },
+   "breakout6:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   },
+   "breakout6:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   },
+   "breakout6:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+    "sha256": "83a735028e97085809455133e6586ce7a13c7c075e3a65e92f6f8a543d472460"
+   },
+   "pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "cpl": {
+    "path": "/tmp/claude-1000/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a/scratchpad/pcb-skills/out/breakout6/staging/breakout6-cpl.csv",
+    "sha256": "2b71c845338c4a017e7126fa7c62c17212015330e45bbc6dbb3f3377d633399a"
+   },
+   "bom": {
+    "path": "/tmp/claude-1000/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a/scratchpad/pcb-skills/out/breakout6/staging/breakout6-bom.csv",
+    "sha256": "84622ead20b7bf45952c164dcc88c5d696a1680cb2ee7893a83c038081e6bed6"
+   }
+  },
+  "breakout6/footprints": {
+   "config": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/pcbcheck.json",
+    "sha256": "4c36ec0fb2e0f7b6235b0155b280f1459dc0d339fb6652a9eae7a53ccbac3ee3"
+   },
+   "cfg:pins_dir": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+    "sha256": "c5a9e2c2154347167c61420580e03f43c7f656125e4f94e9792a8ca9dd034178"
+   },
+   "cfg:footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "cfg:easyeda_cache": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+    "sha256": "32f940d7da9ab8f1d11691e7812b29c2e266ebe8c3fe084f2c0417c9f1b249bf"
+   },
+   "cfg:orientation_manual": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+    "sha256": "f198175c29ebc6ba1dcd5d5a7455f3c47eb820cae8d0eae388bac7f1889b0c37"
+   },
+   "cfg:connector_marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "cfg:mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "cfg:signoff": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/signoff.csv",
+    "sha256": "791ccbbb987c8d0e5db2aa11036d0188fe0d6d42373bb0ff10cda2db05dd071f"
+   },
+   "cfg:accepted": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+    "sha256": "600b4252fbce5bf79696aeed1e4eea14cc4e9921113dee223222e259a54ce274"
+   },
+   "breakout6:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "breakout6:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "sha256": "98ea1a6d04a44ffa4b498b80d4058fe1696cc4dc032e13c04731ee711fb4a986"
+   },
+   "breakout6:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   },
+   "breakout6:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   },
+   "breakout6:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+    "sha256": "83a735028e97085809455133e6586ce7a13c7c075e3a65e92f6f8a543d472460"
+   },
+   "pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "orientation": {
+    "path": "/tmp/claude-1000/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a/scratchpad/pcb-skills/out/breakout6/orientation.csv",
+    "sha256": "ffcbbbeae80592e495bfa36820509b9fa99abeb9e9fde8091bca40827892af94"
+   },
+   "orientation_json": {
+    "path": "/tmp/claude-1000/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a/scratchpad/pcb-skills/out/breakout6/orientation.json",
+    "sha256": "702e2ce5d9f9add04c62a819e602a5ea43c57702663999909c882a21405fa14f"
+   }
+  },
+  "breakout6/pins": {
+   "config": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/pcbcheck.json",
+    "sha256": "4c36ec0fb2e0f7b6235b0155b280f1459dc0d339fb6652a9eae7a53ccbac3ee3"
+   },
+   "cfg:pins_dir": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+    "sha256": "c5a9e2c2154347167c61420580e03f43c7f656125e4f94e9792a8ca9dd034178"
+   },
+   "cfg:footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "cfg:easyeda_cache": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+    "sha256": "32f940d7da9ab8f1d11691e7812b29c2e266ebe8c3fe084f2c0417c9f1b249bf"
+   },
+   "cfg:orientation_manual": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+    "sha256": "f198175c29ebc6ba1dcd5d5a7455f3c47eb820cae8d0eae388bac7f1889b0c37"
+   },
+   "cfg:connector_marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "cfg:mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "cfg:signoff": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/signoff.csv",
+    "sha256": "791ccbbb987c8d0e5db2aa11036d0188fe0d6d42373bb0ff10cda2db05dd071f"
+   },
+   "cfg:accepted": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+    "sha256": "600b4252fbce5bf79696aeed1e4eea14cc4e9921113dee223222e259a54ce274"
+   },
+   "breakout6:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "breakout6:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "sha256": "98ea1a6d04a44ffa4b498b80d4058fe1696cc4dc032e13c04731ee711fb4a986"
+   },
+   "breakout6:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   },
+   "breakout6:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   },
+   "breakout6:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+    "sha256": "83a735028e97085809455133e6586ce7a13c7c075e3a65e92f6f8a543d472460"
+   },
+   "pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "nets": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   }
+  },
+  "breakout6/bom": {
+   "config": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/pcbcheck.json",
+    "sha256": "4c36ec0fb2e0f7b6235b0155b280f1459dc0d339fb6652a9eae7a53ccbac3ee3"
+   },
+   "cfg:pins_dir": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+    "sha256": "c5a9e2c2154347167c61420580e03f43c7f656125e4f94e9792a8ca9dd034178"
+   },
+   "cfg:footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "cfg:easyeda_cache": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+    "sha256": "32f940d7da9ab8f1d11691e7812b29c2e266ebe8c3fe084f2c0417c9f1b249bf"
+   },
+   "cfg:orientation_manual": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+    "sha256": "f198175c29ebc6ba1dcd5d5a7455f3c47eb820cae8d0eae388bac7f1889b0c37"
+   },
+   "cfg:connector_marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "cfg:mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "cfg:signoff": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/signoff.csv",
+    "sha256": "791ccbbb987c8d0e5db2aa11036d0188fe0d6d42373bb0ff10cda2db05dd071f"
+   },
+   "cfg:accepted": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+    "sha256": "600b4252fbce5bf79696aeed1e4eea14cc4e9921113dee223222e259a54ce274"
+   },
+   "breakout6:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "breakout6:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "sha256": "98ea1a6d04a44ffa4b498b80d4058fe1696cc4dc032e13c04731ee711fb4a986"
+   },
+   "breakout6:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   },
+   "breakout6:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   },
+   "breakout6:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+    "sha256": "83a735028e97085809455133e6586ce7a13c7c075e3a65e92f6f8a543d472460"
+   },
+   "pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   }
+  },
+  "breakout6/drc": {
+   "config": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/pcbcheck.json",
+    "sha256": "4c36ec0fb2e0f7b6235b0155b280f1459dc0d339fb6652a9eae7a53ccbac3ee3"
+   },
+   "cfg:pins_dir": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+    "sha256": "c5a9e2c2154347167c61420580e03f43c7f656125e4f94e9792a8ca9dd034178"
+   },
+   "cfg:footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "cfg:easyeda_cache": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+    "sha256": "32f940d7da9ab8f1d11691e7812b29c2e266ebe8c3fe084f2c0417c9f1b249bf"
+   },
+   "cfg:orientation_manual": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+    "sha256": "f198175c29ebc6ba1dcd5d5a7455f3c47eb820cae8d0eae388bac7f1889b0c37"
+   },
+   "cfg:connector_marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "cfg:mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "cfg:signoff": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/signoff.csv",
+    "sha256": "791ccbbb987c8d0e5db2aa11036d0188fe0d6d42373bb0ff10cda2db05dd071f"
+   },
+   "cfg:accepted": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+    "sha256": "600b4252fbce5bf79696aeed1e4eea14cc4e9921113dee223222e259a54ce274"
+   },
+   "breakout6:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "breakout6:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "sha256": "98ea1a6d04a44ffa4b498b80d4058fe1696cc4dc032e13c04731ee711fb4a986"
+   },
+   "breakout6:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   },
+   "breakout6:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   },
+   "breakout6:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+    "sha256": "83a735028e97085809455133e6586ce7a13c7c075e3a65e92f6f8a543d472460"
+   },
+   "pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "drc:breakout6.kicad_dru": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_dru",
+    "sha256": "f61a58d89861a44719b4acc1c528e9ae7de5f6f9ce0e8b3c6734b5794bdc8b51"
+   },
+   "drc:breakout6.kicad_pro": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pro",
+    "sha256": "628d5197b791202fb52fbcaa39d0fb81c8b10304eea77d8c43af0420e9cc4270"
+   },
+   "drc:breakout6.kicad_sch": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_sch",
+    "sha256": "530547416d61ce3820c103eb44850e471f3e7857fdd82aaf032594c198b7af34"
+   },
+   "drc:fp-lib-table": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/fp-lib-table",
+    "sha256": "d7ea756dcd038608867c3b74e695f30927b03c43c4dd8f363ad933461bf435b4"
+   },
+   "drc:lib.pretty": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/lib.pretty",
+    "sha256": "f727b1ec2e68de49746885b91bb0c2a0774eb7daaa267239ec49aa04786c09d0"
+   },
+   "drc:sheet_1.kicad_sch": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/sheet_1.kicad_sch",
+    "sha256": "0e70a8b1c1470a7afba07b0e4bb7c464fff184cac2eb71a48733f522161b2dc3"
+   },
+   "drc:sheet_2.kicad_sch": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/sheet_2.kicad_sch",
+    "sha256": "01aa426f60ad127615c59ee4cca9cf7106289813dce9882a4b9c46ac32afba1c"
+   },
+   "drc:sheet_3.kicad_sch": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/sheet_3.kicad_sch",
+    "sha256": "0c29b590c092a1bede495aab7cf04622b804a955d6606ec51bf1f3ade54e13c4"
+   },
+   "drc:sheet_4.kicad_sch": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/sheet_4.kicad_sch",
+    "sha256": "cabd75ce261428b19310c4c6c959d47dea0e5aa23a3b3b5df0e3e2769f803b51"
+   }
+  },
+  "breakout6/current": {
+   "config": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/pcbcheck.json",
+    "sha256": "4c36ec0fb2e0f7b6235b0155b280f1459dc0d339fb6652a9eae7a53ccbac3ee3"
+   },
+   "cfg:pins_dir": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+    "sha256": "c5a9e2c2154347167c61420580e03f43c7f656125e4f94e9792a8ca9dd034178"
+   },
+   "cfg:footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "cfg:easyeda_cache": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+    "sha256": "32f940d7da9ab8f1d11691e7812b29c2e266ebe8c3fe084f2c0417c9f1b249bf"
+   },
+   "cfg:orientation_manual": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+    "sha256": "f198175c29ebc6ba1dcd5d5a7455f3c47eb820cae8d0eae388bac7f1889b0c37"
+   },
+   "cfg:connector_marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "cfg:mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "cfg:signoff": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/signoff.csv",
+    "sha256": "791ccbbb987c8d0e5db2aa11036d0188fe0d6d42373bb0ff10cda2db05dd071f"
+   },
+   "cfg:accepted": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+    "sha256": "600b4252fbce5bf79696aeed1e4eea14cc4e9921113dee223222e259a54ce274"
+   },
+   "breakout6:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "breakout6:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "sha256": "98ea1a6d04a44ffa4b498b80d4058fe1696cc4dc032e13c04731ee711fb4a986"
+   },
+   "breakout6:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   },
+   "breakout6:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   },
+   "breakout6:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+    "sha256": "83a735028e97085809455133e6586ce7a13c7c075e3a65e92f6f8a543d472460"
+   },
+   "pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "nets": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   }
+  },
+  "breakout6/thermal": {
+   "config": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/pcbcheck.json",
+    "sha256": "4c36ec0fb2e0f7b6235b0155b280f1459dc0d339fb6652a9eae7a53ccbac3ee3"
+   },
+   "cfg:pins_dir": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+    "sha256": "c5a9e2c2154347167c61420580e03f43c7f656125e4f94e9792a8ca9dd034178"
+   },
+   "cfg:footprint_reference": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+    "sha256": "8ed42810ccaddb8250065dda2642bc31fc56a99bc721c91ce46b3a96e989c3ca"
+   },
+   "cfg:easyeda_cache": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+    "sha256": "32f940d7da9ab8f1d11691e7812b29c2e266ebe8c3fe084f2c0417c9f1b249bf"
+   },
+   "cfg:orientation_manual": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+    "sha256": "f198175c29ebc6ba1dcd5d5a7455f3c47eb820cae8d0eae388bac7f1889b0c37"
+   },
+   "cfg:connector_marks": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+    "sha256": "56f89bca6709ad922f272ce8a91522e4b19b1b3e18dc561f4868f074062ff760"
+   },
+   "cfg:mates": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+    "sha256": "7faa0f834e5ca056d1e8ab3c514d40dd826124b458e0861d7c4d4cf8f065611d"
+   },
+   "cfg:signoff": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/signoff.csv",
+    "sha256": "791ccbbb987c8d0e5db2aa11036d0188fe0d6d42373bb0ff10cda2db05dd071f"
+   },
+   "cfg:accepted": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+    "sha256": "600b4252fbce5bf79696aeed1e4eea14cc4e9921113dee223222e259a54ce274"
+   },
+   "breakout6:pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "breakout6:parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "sha256": "98ea1a6d04a44ffa4b498b80d4058fe1696cc4dc032e13c04731ee711fb4a986"
+   },
+   "breakout6:nets_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+    "sha256": "9fef06571ca0ade1dd64694111fab59d495028970ef584a14009a5834160a1c9"
+   },
+   "breakout6:thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   },
+   "breakout6:offsets": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+    "sha256": "83a735028e97085809455133e6586ce7a13c7c075e3a65e92f6f8a543d472460"
+   },
+   "pcb": {
+    "path": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+    "sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+   },
+   "thermal_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/thermal-breakout6.csv",
+    "sha256": "2735858c2b4aeba8fffa309f6450af4cae25d54133465a362ec1eaa21ebe293a"
+   }
+  }
+ },
+ "signoff": {
+  "render-review": {
+   "board": "breakout6",
+   "item": "render-review",
+   "by": "neon",
+   "date": "2026-12-10",
+   "evidence": "Inspected top/bottom 3D renders of breakout6.kicad_pcb; all 12 fuse clips face closed backs outward; XT30/cap/LED/diode polarity marks legends thermal reliefs and clearances verified",
+   "pcb_sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+  },
+  "independent-review": {
+   "board": "breakout6",
+   "item": "independent-review",
+   "by": "neon",
+   "date": "2026-12-10",
+   "evidence": "Verified unified T508 fuse-clip footprint and 180-deg opposite CPL rotations against EasyEDA C41355742 geometry plus fuse/hardware/service documentation updates",
+   "pcb_sha256": "f6f96deeb386697a90e4d461d269ecb8415b5be5be5b9409f9e8fc211ffbee21"
+  }
+ }
+}

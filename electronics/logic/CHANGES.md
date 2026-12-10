@@ -1,5 +1,13 @@
 # Logic board: changes from v8.6
 
+## 2026-12-10 · Stocked fan clamps
+
+Both fan eFuse outputs now use ROHM RBR3MM30ATR (C2892054), with 573 listed against 12 required for five sets including two spare pieces. The replacement uses the existing SOD-123 pads and cathode orientation. The coordinator accepted the remaining cable-short transient with TI’s recommended output clamp. The copper and heat solve again gives a 56.64 °C peak rise. The previous board is in `tools/out/logic/superseded/before-deep-stock-fan-clamps-2026-12-10/`. [Fault evidence](../reviews/readiness/NETS-FILL-2026-12-10.md#hardware-changes-and-remaining-faults) · [Field solve](../tools/out/logic/post/post.json)
+
+## 2026-12-10 · Lower-drop fan clamps
+
+The previous trial fitted ROHM RBR3MM30ATFTR (C4355010) at `D_FAN1_OUT` and `D_FAN2_OUT` on their existing SOD-123 lands. The manufacturer’s 75–125 °C curves give about 0.45 V at 3.12 A and 0.55 V at 6.24 A. JLC listed 14 pieces against ten required. The board before that trial is in `tools/out/logic/superseded/before-verified-fan-clamps-2026-12-10/`. [Calculations and sources](../reviews/readiness/NETS-FILL-2026-12-10.md#hardware-changes-and-remaining-faults) The full copper and heat solve was rerun on the revised board. A fill-reducing matrix ordering kept the relative solve residual below 6 × 10⁻¹¹. The peak modeled rise from copper and component heat remained 56.64 °C and all DC path resistances agreed with the previous run. [Field solve](../tools/out/logic/post/post.json)
+
 ## 2026-12-10 · The fan-header locating holes match the Molex drawing
 
 Enlarged the unplated locating holes on `J_FAN_1` and `J_FAN_2` from 1.10 mm to the specified 1.25 mm nominal. The drawing specifies ±0.05 mm. The library footprint and both placed headers use that nominal diameter. The hand-fit instructions call for seating the peg and checking that the housing sits flat before soldering. [Molex SD-47053-001 rev C4 p. 1](https://www.digikey.tw/htmldatasheets/production/763701/0/0/1/470531000.pdf) · [Hand fitting](HAND-FIT.md)
