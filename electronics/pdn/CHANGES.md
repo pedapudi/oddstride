@@ -2,6 +2,35 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Upper-pack guard overstress fixes (2026-12-10, P64)
+
+- Replaced the 60 V guard supply driver with the board’s 160 V MMBT5551 (C2145, Basic), fed by a 100 kΩ resistor
+  (C25803, Basic) and shunted by 47 kΩ (C25819, Basic). Its collector reaches 96.73 V in the worst master-off case.
+  The loaded 12 V enable remains 1.74 V at 28 V battery.
+- Changed the amplifier input resistor to 39 kΩ (C23153, Basic) and fitted TVS2700DRVR (C523797, Extended). Its
+  450 nA hot leakage and 35.1 V fault bound pass the guard checks, and it costs less than the first TVS2200
+  selection on the same land. The resistor limits reverse current to 0.56 mA if the 5S lead is
+  reversed. TI SLOS068AB §7.3.4 permits 1 mA in the latter condition. Over P59 drift and −40 to 85 °C, the lower
+  and upper trip windows are 12.588–12.837 V and 12.519–12.880 V.
+- Added 1N4148WS diodes (C2128, Basic) across both guard supply transistor base-emitter junctions and ahead of the
+  follower collector. They keep the charged supply bypass capacitor from overstressing the transistors during
+  rail loss. The BAV199 (C40919, Extended) and 10 kΩ gate resistor (C25804, Basic) limit sense-FET gate stress.
+- Replaced the supply zener with BZT52C30 (C19077418, Preferred Extended). The 33.81 V hot bound is
+  before the emitter follower drop. At the cold 21 V midpoint corner, the amplifier has at least 2.81 V of
+  common-mode margin after reserving the datasheet’s two volts.
+- Before and after, KiCad reports zero DRC errors, unconnected nets and parity mismatches, with 36 warnings.
+  All five copper field solves were repeated and `check.py` reports zero failures. The coordinator review aligned
+  the core and breakout link-hardware notes, clearing the D54/D62 hard failure. `verify.py` reports eight soft
+  misses and 53 open items. The pin audit passes
+  TOP_SWD and the positive TOP_INP limit. The reverse-voltage row remains visible and is judged against the
+  maker’s current limit in `reviews/pcbcheck/accepted.csv`. The pre-order pin check passes with that documented
+  judgement. The broader `sim.py` passes before and after.
+- The prior board is in `tools/out/pdn/superseded/before-top-guard/`. [Board script](../layout/pdn/top_guard.py),
+  [render](../layout/pdn/renders/top-guard/guard-detail.png), [proof and sources](../sim/circuits/top-guard/REPORT.md)
+- The release checks proved the new parts' orientations and the DRV0006A lands. The core and breakout6
+  passed `fab.py`. The new core BOM adds eight placements and changes three existing part selections. The
+  original core placements and both breakout6 assembly files match their previous exports.
+
 ## Neon pin review fixes (2026-12-09)
 
 From `reviews/neon-pinreview/REVIEW-pdn.md`, checked against the makers' datasheets before any change.

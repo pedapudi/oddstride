@@ -16,7 +16,7 @@ pads, a square pad grid), the fit says nothing about orientation and conf says s
 then proves the orientation from the body outline, pin labels or the + mark (2026-12-09: the pad fit rated
 the breakout6 fuse clips "high" while one clip of each pair was turned).
 
-Run: tools/.venv/bin/python -I reviews/readiness/jlc_rotation.py <vendor dir> <cache.json>
+Run: tools/.venv/bin/python -I reviews/readiness/jlc_rotation.py <vendor dir> <cache.json> [board ...]
   The cache is kept in reviews/readiness/data/easyeda-cache.json; missing entries are fetched into it.
 Writes reviews/readiness/data/jlc-rotation.csv.
 """
@@ -41,7 +41,8 @@ client = EasyEdaClient()
 
 boards = {}
 codes = set()
-for name, src in BOARDS.items():
+for name in sys.argv[3:] or BOARDS:
+    src = BOARDS[name]
     parts = {r['ref']: r for r in csv.DictReader(open(src/'parts.csv'))}
     pins = {(r['ref'], r['pad']): r['pin_name'] for r in csv.DictReader(open(src/'netlist.csv'))}
     boards[name] = (parts, pins, pcbnew.LoadBoard(str(E/'tools'/'out'/name/f'{name}.kicad_pcb')))
@@ -112,6 +113,11 @@ for name, (parts, pins, b) in boards.items():
                          origin_dx='' if o is None else f'{o[0]:.2f}', origin_dy='' if o is None else f'{o[1]:.2f}',
                          notes=v.note_text))
 out = Path(__file__).resolve().parent/'data'/'jlc-rotation.csv'
+if out.exists() and set(boards) != set(BOARDS):
+    with out.open(newline='') as f:
+        rows.extend(row for row in csv.DictReader(f) if row['board'] not in boards)
+    order = {board: index for index, board in enumerate(BOARDS)}
+    rows.sort(key=lambda row: order[row['board']])
 with open(out, 'w', newline='') as f:
     w = csv.DictWriter(f, list(rows[0])); w.writeheader(); w.writerows(rows)
 print(out, len(rows))

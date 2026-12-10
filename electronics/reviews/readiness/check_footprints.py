@@ -51,7 +51,7 @@ Custom-shaped pads are split into their anchor rectangle and the bounding box of
 each primitive polygon, so a comb or L-shaped land is compared rectangle by
 rectangle.
 
-Run: python3 reviews/readiness/check_footprints.py
+Run: python3 reviews/readiness/check_footprints.py [board ...]
 Writes reviews/readiness/FOOTPRINT-AUDIT.csv and prints the per-pad detail of
 any footprint that does not pass.
 """
@@ -391,7 +391,9 @@ def main():
     for r in csv.DictReader(open(HERE/'data'/'jlc-rotation.csv')):
         jlc.setdefault((r['board'], r['fpid']), r)
     out_rows, detail = [], []
-    for board, src in BOARDS.items():
+    boards = sys.argv[1:] or BOARDS
+    for board in boards:
+        src = BOARDS[board]
         parts = list(csv.DictReader(open(src/'parts.csv')))
         placed = board_footprints((E/'tools'/'out'/board/f'{board}.kicad_pcb').read_text())
         used = {}
@@ -423,7 +425,7 @@ def main():
             populate = '/'.join(pops)
             j = jlc.get((board, fpname))
             jlc_ok = j and j['status'] in ('green', 'yellow') and \
-                j['fit'] in ('fits', 'fits_larger_pads', 'fits_tight') and j['conf'] in ('high', 'medium')
+                j['fit'] in ('fits', 'fits_larger_pads', 'fits_tight') and j['conf'].split(' ', 1)[0] in ('high', 'medium')
             methods, sources = [], []
             result, worst = 'unverified', ''
             if jlc_ok:
@@ -462,10 +464,16 @@ def main():
                                  method=' + '.join(methods) or 'none', source=' ; '.join(sources),
                                  result=result, worst_deviation_mm=worst, note=' ; '.join(notes)))
     path = HERE/'FOOTPRINT-AUDIT.csv'
+    previous = []
+    if path.exists() and set(boards) != set(BOARDS):
+        with path.open(newline='') as f:
+            previous = [r for r in csv.DictReader(f) if r['board'] not in boards]
+    order = {board: index for index, board in enumerate(BOARDS)}
+    combined = sorted(out_rows + previous, key=lambda r: order[r['board']])
     with open(path, 'w', newline='') as f:
         w = csv.DictWriter(f, list(out_rows[0]))
         w.writeheader()
-        w.writerows(out_rows)
+        w.writerows(combined)
     for r in out_rows:
         print(f"{r['board']:9} {r['footprint']:42} {r['result']:10} {r['worst_deviation_mm']:6} {r['method']}")
     if detail:

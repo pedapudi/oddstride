@@ -8,6 +8,7 @@ from collections import Counter
 import distributed_ripple as d88
 from button_timing import limits as button_limits, sink_at as button_sink_at
 from soft_off import held_enable
+from top_guard_limits import INPUT_CLAMP_LEAKAGE, threshold_windows
 from soft_power import (ACTUATOR_IDLE_A, ARM_LIMIT_S, C_MAX, V_MAX,
                         failed_fet_pulse, fault_timer_s, power_limits, short_limits,
                         ramp_duration, regulated_current, sense_corner, ramp_limited, short_current)
@@ -195,19 +196,14 @@ print('-- weak-pack check, each 5S pack against its own threshold (P59, P62)')
 # (INA_CUT), so two balanced packs always reach the main cutoff first, wherever firmware sets it from 2.6 V/cell up.
 RMW=float((re.search(r'([\d.]+) kohm 1 % 1 W resistor inside the adapter',P['J_BAT_MID']['notes']) or [0,'0'])[1])*1e3
 ck('D45: middle wire shorted to either battery wire at 21 V: heat in the adapter resistor (W; 1 W part, half allowed)',21**2/max(RMW*.99,1e-3),None,.5)
-RM=R('R_MID_T')+R('R_MID_B'); VOSO=.004; IBO=50e-9
+RM=R('R_MID_T')+R('R_MID_B'); IBO=50e-9
 WLO,WHI=12.5,INA_LO(10)/2
-# Lower: MID at the board when MID_SNS meets REF25 + offset; the comparator's pin current raises MID_SNS. The pack's own
-# middle sits higher by the divider current through the adapter's 1k (its 1 % thick film on RTK).
-def low_b(a,b,c,d): return (2.5*(1+a*REFB25)+b*VIOB)*(1+Rt('R_MID_T',c)/Rt('R_MID_B',d))-(IBI*Rt('R_MID_T',c) if b>0 else 0)
-lowb=[low_b(*x) for x in itertools.product((-1,1),repeat=4)]
-lowt=[v*(1+RMW*(1+e*RTK)/RM) for v in lowb for e in (-1,1)]
-# Upper: VBAT - TOP_X = I x R_TOP_E with I = (REF25 + offset)/R_TOP_L less the comparator's pin current, +-the op amp's
-# input current at TOP_X; TOP_X = MID at the board +-(offset + bias x R_TOP_IN). The pack's upper half reads lower by the
-# divider current through the 1k, at a 12.5-21 V lower pack.
-def up_b(a,b,c,d,e,f): return ((2.5*(1+a*REFB25)+b*VIOB)/Rt('R_TOP_L',d)-(IBI if b>0 else 0)+e*IBO)*Rt('R_TOP_E',c)+f*(VOSO+IBO*R('R_TOP_IN'))
-upb=[up_b(*x) for x in itertools.product((-1,1),repeat=6)]
-upt=[v-RMW*(1+e*RTK)*vm/RM for v in upb for e in (-1,1) for vm in (12.5,21.0)]
+# P64: the input TVS can draw 450 nA (TI SLVSED6A 7.6, 85 C).
+# The gate clamp adds at most 80 nA to the BSS84's 10 nA (BAV199 §10, 150 C).
+thresholds = threshold_windows(R('R_TOP_IN'), INPUT_CLAMP_LEAKAGE, 90e-9,
+    middle_top=R('R_MID_T'), middle_bottom=R('R_MID_B'), sense_feed=R('R_TOP_E'),
+    sense_load=R('R_TOP_L'), adapter_resistor=RMW, reference_tolerance=REFB25)
+lowt, upt, stop = (thresholds[key] for key in ('lower', 'upper', 'standin'))
 print(f'   lower pack weak under {min(lowt):.3f} to {max(lowt):.3f} V; upper pack weak under {min(upt):.3f} to {max(upt):.3f} V (window {WLO}-{WHI:.3f} V)')
 ck('P62: weak lower pack: lowest trip (V; 2.5 V/cell = 12.5)',min(lowt),WLO)
 ck('P62: weak upper pack: lowest trip (V; 12.5)',min(upt),WLO)
@@ -216,18 +212,26 @@ ck('P62: ... before the upper stage trips: highest upper trip (V)',max(upt),None
 _cmin=.9*.85*.8   # X5R: -10 % tolerance, -15 % hot, -20 % DC bias at 2.5 V (ours)
 ck('P59: weak-pack filters ride through the sags the undervoltage cutoff ignores, shorter of the two (ms; P57 filter 20.5 ms minimum)',min(C('C_MID')*_cmin*par(R('R_MID_T'),R('R_MID_B')),C('C_TOP')*_cmin*R('R_TOP_L'))*1e3,20.5)
 # The op amp's supply: Q_TOPN follows R_TOP_BIAS/D_TOP. Base current at hFE 80 (onsemi MMBT5551 at 1 mA) and the LM358B's
-# 0.8 mA per amplifier at 36 V (ZHCSIT6AA 6.5); BZT52C33 31.35-34.65 V; VBE 0.5-0.75 V.
+# 0.8 mA per amplifier at 36 V (SLOS068AB 5.5). P64 changes D_TOP to BZT52C30.
 IQO=2*.8e-3; VCC_DROP=.75+.25+IQO/80*R('R_TOP_BIAS')*(1+RTK)   # .25: Q_TOPS saturated (ours, 0.6 mA with 0.25 mA base drive)
-ck('P62: op amp supply at most (V; LM358B 36)',34.65-.5,None,36)
+# The hot zener bin and maximum possible resistor-fed zener heat, P64 report.
+TOP_Z_MAX = 31.5 + .0294 * (85 - 25 + 357 * 96.8**2 / (4*Rt('R_TOP_BIAS',-1)))
+ck('P64: op amp supply at most (V; LM358B 36)',TOP_Z_MAX,None,36)
+ck('P64: positive mid-wire short, series feed bound (mA; SLVSED6A 7.1 TVS DC limit 12)',
+    1e3 * 96.8 / Rt('R_TOP_IN',-1),None,12)
+ck('P64: negative 5S lead short, amplifier input current (mA; SLOS068AB 7.3.4 limit 1)',
+    1e3 * 21 / Rt('R_TOP_IN',-1),None,1)
 ck('P62: op amp input range reaches the middle wire for an upper pack down to (V; below 25.0 - 21 = 4.0, the 10S cutoff stops the battery)',VCC_DROP+2.0,None,25.0-21.0)
 ck('P62: op amp output reaches the gate drive: headroom at a 12.5 V upper pack (V; output within 1.48 V of V+ at 1 mA, ZHCSIT6AA 6.5)',12.5-VCC_DROP-1.48+.8,0)
 ck('P62: Q_TOP gate-source with no middle wire at 58.8 V (V; BSS84 20)',58.8*R('R_TOP_L')/(R('R_TOP_E')+R('R_TOP_L')),None,20)
-ck('P62: Q_LWEAK gate at most (V; 2N7002DW 20): the op amp at its rail through R_PRS_T/R_PRS_B',34.65*R('R_PRS_B')/(R('R_PRS_T')+R('R_PRS_B')),None,20)
+ck('P62: Q_LWEAK gate at most (V; 2N7002DW 20): the op amp at its rail through R_PRS_T/R_PRS_B',TOP_Z_MAX*Rt('R_PRS_B',1)/(Rt('R_PRS_T',-1)+Rt('R_PRS_B',1)),None,20)
 ck('P62: TOP_SNS with no middle wire at 25 V, lowest (V; reads OK above 2.5 plus offset)',25.0*Rt('R_TOP_L',-1)/(Rt('R_TOP_E',1)+Rt('R_TOP_L',-1)),2.6)
 ck('P62: heat in R_TOP_E\'s 10k parts at 58.8 V with no middle wire (mW; 0603 TNPW 110)',(58.8/(R('R_TOP_E')+R('R_TOP_L')))**2*R('R_TOP_E2')*1e3,None,55)
-ck('P62: heat in R_TOP_BIAS at 58.8 V (mW; 100)',(58.8-31.35)**2/R('R_TOP_BIAS')*1e3,None,50)
-ck('P62: op amp supply switch drive: Q_TOPS base current over the collector current it carries at 25 V, x hFE 50 (MMBT5401 at 1 mA)',50*(25-.75-(.75/R('R_TOPS_E'))*R('R_TOPS_B'))/R('R_TOPS_B')/((25-31.35*0+0)/R('R_TOP_BIAS')+IQO/80),5)
-ck('P62: Q_TOPG gate with the master on (V; 2N7002 20)',15.8,None,20)
+ck('P62: heat in R_TOP_BIAS at 58.8 V (mW; 100)',(58.8-28.5)**2/R('R_TOP_BIAS')*1e3,None,50)
+ck('P62: op amp supply switch drive: Q_TOPS base current over the collector current it carries at 25 V, x hFE 50 (MMBT5401 at 1 mA)',50*(25-.75-(.75/R('R_TOPS_E'))*R('R_TOPS_B'))/R('R_TOPS_B')/((25)/R('R_TOP_BIAS')+IQO/80),5)
+ck('P64: Q_TOPG collector with the master off (V; MMBT5551 160)',96.8,None,160)
+ck('P64: Q_TOPG base below turn-on at 85 C with master off (V)',
+    2.55e-6 * par(Rt('R_TOPG_PD',1),Rt('R_TOPG_B',1)+Rt('R_SYS_EN_PD',1)),None,.15)
 # Middle-wire presence (P62). TOP_G is the middle wire less Q_TOP's VSG: VGS(th) 0.8-2.0 V at 25 C (LRC LBSS84LT1G Rev.A
 # p.1), widened to 0.6-2.3 V over -40..85 C (ours, about 3 mV/K); R_PRS_T/R_PRS_B halve it onto Q_LWEAK half 1, whose
 # VGS(th) is 1.0-2.0 V (Diodes DS30120 Rev. 22-2 p.2), 0.7 V hot (ours). Sure on at a 4 V gate (7.5 ohm at 5 V).
@@ -240,10 +244,6 @@ notmet('P62: dead upper pack below the op amp\'s reach: the 10S cutoff stops a f
 # G3: a two-wire 10S battery's adapter carries a stand-in for the middle wire (CONTRACT.md): Rs1 from + and Rs2 to -,
 # TNPW 0.1 % like the board's, so that loaded by the board's 253.3k divider the halves are equal. No 1k in this path. The
 # stop is the battery voltage at which the first stage trips, worst corner.
-STANDIN=(49.9e3,61.9e3); stop=[]
-for x,y,zz in itertools.product((-1,1),repeat=3):
-    rm_=Rt('R_MID_T',zz)+Rt('R_MID_B',-zz); b_=par(STANDIN[1]*(1+RTW*y),rm_); k_=b_/(STANDIN[0]*(1+RTW*x)+b_)
-    stop+=[max(u/(1-k_),l/k_) for u in (min(upb),max(upb)) for l in (min(lowb),max(lowb))]
 print(f'   G3 stand-in: a two-wire 10S battery stops at {min(stop):.2f} to {max(stop):.2f} V')
 ck('G3: two-wire 10S battery: lowest stop by the weak stages (V; 2.5 V/cell = 25.0)',min(stop),25.0)
 notmet('G3: two-wire 10S battery: highest stop by the weak stages below the INA237\'s lowest 10S cutoff at 2.6 V/cell (V)',INA_LO(10)-max(stop),0,'soft: the stand-in\'s own two resistors add their ratio error, so its weak stages may stop such a battery at up to %.3f V per cell; firmware sets BUVL at %.2f V per cell or more for a two-wire battery'%(max(stop)/10,math.ceil((max(stop)+.011)/(10*(1-.006))*100)/100))
@@ -253,17 +253,26 @@ flag('P62: weak-pack wiring: lower legs and the op-amp upper stage into U_CMP_MI
      and all(ref_pads[r_]=={'1':'MID_T_B','2':'MID_SNS'} for r_ in ('R_MID_T3','R_MID_T4','R_MID_T5'))
      and all(ref_pads[r_]=={'1':'MID_SNS','2':G} for r_ in ('R_MID_B','R_MID_B2','C_MID'))
      and ref_pads['U_TOP']=={'1':'TOP_G','2':'TOP_X','3':'TOP_INP','4':G,'5':G,'6':'TOP_SPARE','7':'TOP_SPARE','8':'TOP_VCC'}
-     and ref_pads['R_TOP_IN']=={'1':'BAT_MID_IN','2':'TOP_INP'} and ref_pads['Q_TOP']=={'1':'TOP_G','2':'TOP_X','3':'TOP_SNS'}
+     and ref_pads['R_TOP_IN']=={'1':'BAT_MID_IN','2':'TOP_INP'} and ref_pads['Q_TOP']=={'1':'TOP_GATE','2':'TOP_X','3':'TOP_SNS'}
+     and ref_pads['R_TOP_GATE']=={'1':'TOP_G','2':'TOP_GATE'}
+     and ref_pads['D_TOP_GS']=={'1':'TOP_GATE','2':'','3':'TOP_X'}
+     and ref_pads['D_TOP_IN']=={'1':G,'2':G,'3':G,'4':'TOP_INP','5':'TOP_INP','6':'TOP_INP','7':G}
+     and P['D_TOP_IN']['lcsc']=='C523797'
      and ref_pads['R_TOP_E']=={'1':'VBAT_PROT','2':'TOP_EA'} and ref_pads['R_TOP_E2']=={'1':'TOP_EA','2':'TOP_EB'}
      and all(ref_pads[r_]=={'1':'TOP_EB','2':'TOP_X'} for r_ in ('R_TOP_E3','R_TOP_E4'))
      and ref_pads['R_TOP_L']=={'1':'TOP_SNS','2':G} and ref_pads['C_TOP']=={'1':'TOP_SNS','2':G}
-     and ref_pads['Q_TOPN']=={'1':'TOP_VB','2':'TOP_VCC','3':'VBAT_PROT'}
+     and ref_pads['Q_TOPN']=={'1':'TOP_VB','2':'TOP_VCC','3':'TOP_COL'}
+     and ref_pads['D_TOP_ISO']=={'1':'TOP_COL','2':'VBAT_PROT'}
+     and ref_pads['D_TOP_EB']=={'1':'TOP_VB','2':'TOP_VCC'}
+     and ref_pads['D_TOPS_EB']=={'1':'VBAT_PROT','2':'TOP_SWB'}
      and ref_pads['D_TOP']=={'1':'TOP_VB','2':G} and ref_pads['C_TOP_V']=={'1':'TOP_VCC','2':G}
      and ref_pads['R_TOP_BIAS']=={'1':'TOP_SWC','2':'TOP_VB'} and ref_pads['Q_TOPS']=={'1':'TOP_SWB','2':'VBAT_PROT','3':'TOP_SWC'}
-     and ref_pads['Q_TOPG']=={'1':'SYS_PWR_EN','2':G,'3':'TOP_SWD'} and ref_pads['R_TOPS_E']=={'1':'VBAT_PROT','2':'TOP_SWB'} and ref_pads['R_TOPS_B']=={'1':'TOP_SWB','2':'TOP_SWD'}
+     and ref_pads['Q_TOPG']=={'1':'TOP_GB','2':G,'3':'TOP_SWD'}
+     and ref_pads['R_TOPG_B']=={'1':'SYS_PWR_EN','2':'TOP_GB'} and ref_pads['R_TOPG_PD']=={'1':'TOP_GB','2':G}
+     and ref_pads['R_TOPS_E']=={'1':'VBAT_PROT','2':'TOP_SWB'} and ref_pads['R_TOPS_B']=={'1':'TOP_SWB','2':'TOP_SWD'}
      and ref_pads['R_PRS_T']=={'1':'TOP_G','2':'PRS_G'} and ref_pads['R_PRS_B']=={'1':'PRS_G','2':G}
      and ref_pads['Q_LWEAK']=={'1':'LW_MID','2':'PRS_G','3':'LW_MID','4':G,'5':'MODE14','6':'FAULT_N'}
-     and P['U_TOP']['mpn']=='LM358BIDR' and P['Q_TOP']['mpn']=='LBSS84LT1G' and P['D_TOP']['mpn']=='BZT52C33' and P['Q_LWEAK']['mpn']=='2N7002DW-7-F')
+     and P['U_TOP']['mpn']=='LM358BIDR' and P['Q_TOP']['mpn']=='LBSS84LT1G' and P['D_TOP']['mpn']=='BZT52C30' and P['Q_TOPG']['mpn']=='MMBT5551' and P['Q_LWEAK']['mpn']=='2N7002DW-7-F')
 openitem('P62: 2.5 V/cell is Milwaukee\'s M18 cutoff as the owner reports it (2026-12-09, source pending); the packs leave the cutoff to the tool (teardown of an older XC pack, medium confidence), so these checks are the cells\' only guard')
 ck('H6: middle wire present but identity wire open: a full 10S battery (42.0 V) cannot start (V below the lowest start)',UVR['14S'][2]-42.0,0)
 ck('H6: 10S battery in an adapter wired for 12S/13S (needs up to this to start; a full pack is 42.0): runs only near full, harmless',UVR['13S'][3],None,42.0)
@@ -719,18 +728,20 @@ power_parts = {p['ref']:p for p in rd('../pdn2/parts.csv')}
 receiver = par(float(power_parts['R_BUCK_EN_PD']['value'].split('kohm')[0])*1e3,
                float(power_parts['R_VBAT_UV_H']['value'].split('kohm')[0])*1e3) * .99
 series = float(power_parts['R_BUCK_EN']['value'].split('kohm')[0])*1.01e3
+# Grounding the driver series resistor gives a conservative enable-load bound.
+active_sys_load = par(Rt('R_SYS_EN_PD',-1),Rt('R_TOPG_B',-1))
 _, receiver_load = held_enable(
-    28, R('R_MSTR')*(1+RTK), R('R_SYS_EN_PD')*(1-RTK), R('R_AUX_EN')*(1+RTK),
+    28, R('R_MSTR')*(1+RTK), active_sys_load, R('R_AUX_EN')*(1+RTK),
     R('R_LED_MB')*(1-RTK), R('R_OFF_BASE')*(1-RTK), R('R_OFF_PULL')*(1-RTK), receiver+series)   # the base path draws as R_OFF_BASE to ground would
 ck('D81, D85: board 2 LM5146 enable at 28 V (V; max rising threshold 1.236)',receiver_load*receiver/(receiver+series),1.50)
 ck('D85: hold transistor collector-emitter voltage at the 15 V zener high end (V; MMBT5401 150)',15.8,None,100)
 # Q_OFF_HOLD drive (MMBT5401, hFE 80 min at 1 mA and 25 C; about 0.6x at -40 C): held at the lowest pack, the
 # base current through R_OFF_BASE against the SYS_PWR_EN load. Base at MASTER - 0.75 V; R_OFF_BASE's far end at a
 # 1N4148WS (0.75 V cold at 0.1 mA) plus the comparator's 0.4 V; R_OFF_GATE takes 0.75 V / 47 k back.
-_sys28, _ = held_enable(28, R('R_MSTR')*(1+RTK), R('R_SYS_EN_PD')*(1-RTK), R('R_AUX_EN')*(1+RTK),
+_sys28, _ = held_enable(28, R('R_MSTR')*(1+RTK), active_sys_load, R('R_AUX_EN')*(1+RTK),
     R('R_LED_MB')*(1-RTK), R('R_OFF_BASE')*(1-RTK), R('R_OFF_PULL')*(1-RTK), receiver+series)
 _ib = (_sys28 - .75 - .75 - .4)/(R('R_OFF_BASE')*(1+RTK)) - .75/(R('R_OFF_GATE')*(1-RTK))
-_ic = _sys28*sum(1/x for x in (R('R_SYS_EN_PD')*(1-RTK), R('R_LED_MB')*(1-RTK), R('R_AUX_EN')*(1-RTK) + receiver + series, R('R_BTN_FB')*(1-RTK)))
+_ic = _sys28*sum(1/x for x in (active_sys_load, R('R_LED_MB')*(1-RTK), R('R_AUX_EN')*(1-RTK) + receiver + series, R('R_BTN_FB')*(1-RTK)))
 ck('D91: hold transistor forced gain at 28 V (Ic/Ib; under half of the cold hFE 48)',_ic/_ib,None,24)
 # Off at 85 C: collector-base leakage bound from the maker's 0.1 uA at 120 V, 25 C, scaled by the intrinsic carrier
 # density (x51 to 85 C) and depletion width (x0.37 at 15.8 V); it leaves through R_OFF_GATE.
@@ -1078,9 +1089,12 @@ print('-- D54: the breakout on posts or on a short cable (the same pads)')
 import glob as _g2
 _BN=open(f'{BRK}/placement_notes.md').read() if os.path.exists(f'{BRK}/placement_notes.md') else ''; _CNOT=open(f'{HERE}/placement_notes.md').read()
 flag('D76: LEDs placed beside their clips with "LIT = FUSE OPEN" in both notes',all('LIT = FUSE OPEN' in n_ for n_ in(_CNOT,_BN)) and 'Blown-fuse LEDs (D76)' in _BN and 'Blown-fuse LED for F_BRAKE (D76)' in _CNOT)
-_LN={P[r]['notes'] for r in('P_OUT_PLUS','P_OUT_MINUS','P_OUT_MINUS_2','P_IN_PLUS','P_IN_MINUS','P_IN_MINUS_2') if r in P}
+_LINK_OUT=('P_OUT_PLUS','P_OUT_MINUS','P_OUT_MINUS_2')
+_LINK_IN=('P_IN_PLUS','P_IN_MINUS','P_IN_MINUS_2')
+_LINK6={r['ref']: r['notes'] for r in csv.DictReader(open(f'{HERE}/breakout6/parts.csv'))}
+_LN={P[r]['notes'] for r in (*_LINK_OUT, *_LINK_IN)} | {_LINK6[r] for r in _LINK_IN}
 flag('D54, D62: all six link pads take posts or a lug cable, same hardware text on both boards',len(_LN)==1 and all(r in P for r in('P_OUT_MINUS_2','P_IN_MINUS_2')) and all(w_ in next(iter(_LN)) for w_ in('Posts:','Cable:','M5 x 8 socket head','ring lugs')))
-# Screws (Fable 1): length minus what the screw passes through, mm. Board 1.6, flat washer 1.0, conical washer about 1.3; lug palm 1.0 to 2.0. Standoff 10 long.
+# Screw engagement is screw length less the parts under its head, in mm.
 _SL=float((re.search(r'M5 x ([\d.]+) socket head',next(iter(_LN))) or [0,0])[1]); _BD,_FW,_CW,_SO=1.6,1.0,1.3,10.0; _lm=re.search(r'palm ([\d.]+) to ([\d.]+) mm',next(iter(_LN))); _LUG=tuple(float(x) for x in (_lm.groups() if _lm else (9,9)))
 _EB=_SL-_BD-_FW-_CW; _EL=(_SL-_LUG[1]-_FW-_CW,_SL-_LUG[0]-_FW-_CW)
 _STRIP=1.43   # kN per mm of M5 engaged in brass, low end (Fable: 3 to 4.5 kN for 2.1 mm)
@@ -1138,7 +1152,7 @@ if D88_FITTED:
         for caps in (d88.CORE_CAN, (*d88.TRUNK_CAN, *((d88.CAN_C,) * d88.OUTLET_COUNT))))
 ck('D54: cable and the two capacitor banks: resonance Q (1.2: motor switching ripple is not built up)',(math.sqrt(_L5/_CS)/(_series_esr+_RL5)) if _CS else 99,None,1.2)
 ck('D54: posts with the far-end capacitor: rail at the breakout for the same stop (V; 20 nH)',_VR+_IT*math.sqrt(20e-9/_CF) if _CF else 999,None,58)
-flag('D54: cable rules in the notes: twisted, tied near each lug, lug palm, service order',all(w_ in _BN for w_ in('one full twist per 50 mm or less','within 50 mm of each lug','palm 1.0 to 2.0 mm','## Link service (D54)','Unplug the motor data cables at the logic board before a link is loosened','Never power the robot with the data cables in and a link open')))
+flag('D54: cable rules in the notes: twisted, tied near each lug, lug palm, service order',all(w_ in _BN for w_ in('one full twist per 50 mm or less','within 50 mm of each lug','palm 1.6 to 2.0 mm','## Link service (D54)','Unplug the motor data cables at the logic board before a link is loosened','Never power the robot with the data cables in and a link open')))
 openitem('D62, D74: two ground links; only if both open with the rail live and the data cables in does the motor return find the CAN wires (through the motors and the logic board CAN ground). Service rule written: one ground link at a time, data cables out first')
 openitem('D54: lug and cable heat is a model (still air, 0.75 of the surface, 20 K/W board). Measure the lug post at the robot steady ceiling. Lug and wire supply (Amazon Prime) not checked; C_BRK_BULK ripple (3.5 A part) not measured')
 # Fable 7, 8, 13, 10, 12 notes; Codex 12 placement per board
