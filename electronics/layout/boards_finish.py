@@ -43,9 +43,10 @@ def drc(path):
             len(d['schematic_parity']), sum(x['severity'] == 'warning' for x in d['violations'])), d
 
 
-def save(b, path, refill=True):
+def save(b, path, refill=True, regenerate=None):
     if refill: pcb.ZONE_FILLER(b).Fill(b.Zones())
     if not pcb.SaveBoard(str(path), b): raise OSError('save failed')
+    if regenerate is not None: schematic(regenerate)
     s, d = drc(path)
     print(f'{path.parent.parent.name} work board: errors %d, unconnected %d, parity %d, warnings %d' % s)
     for x in d['violations']:
@@ -580,7 +581,69 @@ def umbilical_polarity(board):
     return save(b, path)
 
 
+def logic_fan_peg_holes(board):
+    # Molex SD-47053-001 rev C4 p. 1 specifies a 1.25 ±0.05 mm locator hole.
+    path = work(board)
+    footprint = 'FanPinHeader_1x04_P2.54mm_Vertical'
+    library = pcb.FootprintLoad(str(SRC[board] / 'lib.pretty'), footprint)
+    locator, = [p for p in library.Pads() if p.GetAttribute() == pcb.PAD_ATTRIB_NPTH]
+    b = pcb.LoadBoard(str(path))
+    for ref in ('J_FAN_1', 'J_FAN_2'):
+        header = b.FindFootprintByReference(ref)
+        assert str(header.GetFPID().GetLibItemName()) == footprint, ref
+        pad, = [p for p in header.Pads() if p.GetAttribute() == pcb.PAD_ATTRIB_NPTH]
+        pad.SetDrillSize(locator.GetDrillSize())
+        pad.SetSize(locator.GetSize())
+    return save(b, path)
+
+
+def pdn2_input_dampers(board):
+    path = work(board)
+    c = Contract(SRC[board])
+    c.out = path.parent
+    land = c.footprint(c.byref['R_BUCK_DAMP_1'])
+    lands = {p.GetNumber(): p for p in land.Pads()}
+    b = pcb.LoadBoard(str(path))
+    def outlines(footprint):
+        return sorted((g for g in footprint.GraphicalItems() if g.GetClass() == 'PCB_SHAPE'),
+                      key=lambda g: (g.GetLayer(), g.GetStartY()))
+    reference = outlines(land)
+    for ref in ('R_BUCK_DAMP_1', 'R_BUCK_DAMP_2'):
+        footprint = b.FindFootprintByReference(ref)
+        footprint.SetFPID(pcb.LIB_ID('board', 'WSL2512'))
+        footprint.SetValue(c.byref[ref]['value'])
+        footprint.SetLibDescription(land.GetLibDescription())
+        angle = footprint.GetOrientationDegrees()
+        footprint.SetOrientationDegrees(0)
+        for pad in footprint.Pads():
+            model = lands[pad.GetNumber()]
+            pad.SetFPRelativePosition(model.GetFPRelativePosition())
+            pad.SetSize(model.GetSize())
+            pad.SetShape(model.GetShape())
+        for shape, model in zip(outlines(footprint), reference, strict=True):
+            assert (shape.GetLayer(), shape.GetShape()) == (model.GetLayer(), model.GetShape()), ref
+            shape.SetStart(model.GetStart() + footprint.GetPosition())
+            shape.SetEnd(model.GetEnd() + footprint.GetPosition())
+        footprint.SetOrientationDegrees(angle)
+
+    # Pad 1 of R_BUCK_DAMP_1 now reaches x=4.51 and y=22.68.
+    # Move the 0.35 mm trace west of the pad and bend it below the lower-left corner.
+    old_route = [(4.8, 16.55), (4.25, 17.1), (4.25, 22.6), (5.3, 23.65), (6.7, 23.65)]
+    new_route = [(4.8, 16.55), (4.05, 17.3), (4.05, 22.85), (4.85, 23.65), (6.7, 23.65)]
+    junctions = dict(zip(old_route, new_route))
+    for t in b.GetTracks():
+        if t.GetClass() != 'PCB_TRACK' or t.GetNetname() != 'BUCK_DAMP_A' or t.GetLayer() != pcb.F_Cu:
+            continue
+        start, end = mm(t.GetStart()), mm(t.GetEnd())
+        if start in junctions and end in junctions:
+            t.SetStart(v(*junctions[start]))
+            t.SetEnd(v(*junctions[end]))
+    return save(b, path, regenerate=c)
+
+
 EDITS = {
+    'pdn2-input-dampers': (['pdn2'], pdn2_input_dampers),
+    'logic-fan-peg-holes': (['logic'], logic_fan_peg_holes),
     'logic-port1-bank2': (['logic'], lambda bd: refill(logic_port1_bank2(bd))),
     'logic-buck-loops': (['logic'], lambda bd: refill(logic_buck_loops(bd))),
     'logic-sup-unfit': (['logic'], logic_sup_unfit),

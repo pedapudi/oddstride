@@ -1,5 +1,13 @@
 # Logic board: changes from v8.6
 
+## 2026-12-10 · The fan-header locating holes match the Molex drawing
+
+Enlarged the unplated locating holes on `J_FAN_1` and `J_FAN_2` from 1.10 mm to the specified 1.25 mm nominal. The drawing specifies ±0.05 mm. The library footprint and both placed headers use that nominal diameter. The hand-fit instructions call for seating the peg and checking that the housing sits flat before soldering. [Molex SD-47053-001 rev C4 p. 1](https://www.digikey.tw/htmldatasheets/production/763701/0/0/1/470531000.pdf) · [Hand fitting](HAND-FIT.md)
+
+Each locating hole has at least 0.300 mm of copper clearance across the six layers and 0.615 mm to the board edge. The closest contact drill is 1.025 mm away, edge to edge. Each plated contact has a 0.355 mm nominal minimum annular ring. KiCad DRC found zero errors, unconnected items or schematic mismatches. The prior board is in `tools/out/logic/superseded/before-logic-fan-peg-holes/`.
+
+Both headers pass the maker footprint comparison. The full board solve gives a 6.4 °C peak rise from copper losses, matching the prior board. Separate fan-feed solves pass at the 2 A continuous design load and the 3.12 A eFuse limit. The assembly BOM and placement files are byte-identical to the previous release.
+
 ## 2026-12-10 · Sustained heat re-base and original spring contacts restored
 
 - The mounted thermal model now uses sustained dissipation at the operating load. It assigns 0.285 W to each limb module, 0.92 W to the supervisor and 0.16 W to each CAN transceiver. Component losses total 6.46 W at Tinfox loads and 9.35 W with all three USB-C outputs at 3 A, plus 1.02 W of copper loss in both cases. The 5 V conversion accounts for 1.32 W and 2.98 W, respectively. [Heat sources and mounted results](CONTACTS-2026-12-10.md)

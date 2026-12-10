@@ -9,7 +9,7 @@ JLC still fits the XIAO socket rows (70 joints), the USB-C receptacles, the spri
 | Ref | Part | LCSC | Qty | Joints | Fitting |
 |---|---|---|---|---|---|
 | `J_UMBILICAL_LOGIC` | XT30PW-M30.G.Y, right angle, 12 V input | C431092 | 1 | 4 | Two contacts and two pegs. Mate the pdn2 cable while soldering so the plug sits square at the edge |
-| `J_FAN_1` | Molex 470531000, 4-pin fan header | C240840 | 1 | 4 | The plastic peg goes in the unplated hole, which sets the orientation; it has no joint |
+| `J_FAN_1` | Molex 470531000, 4-pin fan header | C240840 | 1 | 4 | Seat the plastic peg in the 1.25 mm unplated hole. Check that the housing sits flat before soldering the four contacts. [Molex SD-47053-001 rev C4 p. 1](https://www.digikey.tw/htmldatasheets/production/763701/0/0/1/470531000.pdf) |
 | `J_FAN_2` | Molex 470531000, 4-pin fan header | C240840 | 1 | 4 | As `J_FAN_1` |
 | `J_ARGB` | HX PZ2.54-1x2P ZZ, 1×2 pin header (ARGB 5V, DATA) | C32713268 | 1 | 2 | With `J_ARGB_GND`, it forms the 4-position ARGB header. Plug an ARGB cable onto both while soldering so the pins stand square |
 | `J_ARGB_GND` | 2.54-1*1PPin, 1×1 pin (ARGB GND) | C81276 | 1 | 1 | Fit with `J_ARGB`, as above |
