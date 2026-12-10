@@ -74,7 +74,7 @@ The JP40's resistance is about half the P45B's: AC at most 4 mΩ [A-SPEC] agains
 | Trot down a 15° slope | 113–306 W | 2.0–5.5 A | 1.0–2.7 A |
 | Crouch-jump, hottest 1 s window | 464–1292 W | 8.3–23 A | 4.1–12 A |
 
-Two packs is what the current Tinfox CAD carries. D96 describes four packs as two series pairs in parallel. The table covers both.
+Tinfox carries two packs (owner, 2026-12-09). Other robots may carry four, as two series pairs in parallel (D96). The table covers both.
 
 The cutoff acts on the 1 s average, so a jump late in a discharge sets the current at which it trips. If the trip latches, as P60's wiring of ALERT to FAULT_N suggests, a robot that jumps runs to the jump-current row of the table, not the trot row.
 
