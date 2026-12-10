@@ -31,7 +31,7 @@ Why:
 
 ## What we cannot rely on
 
-- **We do not know if a pack protects itself on a bare adapter.** The manual says the pack "will turn OFF the tool". It does not say the pack disconnects its own terminals. Forum users say older packs connect straight to the cells. Until tested, plan for both cases: the pack never turns off, or it turns off suddenly. Each pack needs its own low-voltage cutoff and fuse.
+- **A pack does not protect itself on a bare adapter.** The manual says the pack "will turn OFF the tool": the pack decides and the tool switches. A FORGE 12.0 teardown found no switch in the discharge path, only a MOSFET on the charge pin and a 15 A fuse [60][60], and an older pack drained to zero on a resistor [58][58] (hobby sources, high confidence). The robot must provide each pack's low-voltage cutoff and fuse. The pack's J2 stop signal reflects its weakest cell group and could serve as that cutoff (`reviews/bench-research/M18-SIGNALS.md`).
 - Milwaukee gives no current limit, pack resistance, cutoff voltage or upper discharge temperature. Do not read the cell's rating as the pack's rating.
 - No teardown text names the JP40. Only blogs do. One owner who opened FORGE packs names the maker, Ampace. The one teardown video we found could not be read.
 - **Do not count on the pack to stop a short circuit.** Genuine M18 packs (model not named) "tried to power through a dead short for 14 to 17 seconds before failing", verified [45][45]. Fit a fuse.
@@ -74,8 +74,8 @@ Mounting: the pack slides on, verified [3][3]. Latch, direction, rail size, allo
 
 | Item | Finding |
 |---|---|
-| Terminals | B+ and B−: pack power. C: charging. J1: signal out, 3.3 to 5 V. J2: signal in, 0 to 12 V. verified [8][8] (hobby source) |
-| Signal needed to discharge | not found for FORGE |
+| Terminals | B+ and B−: pack power. C: charging. J1 and J2 change roles with the mode (hobby sources, medium confidence; `reviews/bench-research/M18-SIGNALS.md`). On a tool: a pulse of at least 12.7 V for 20–40 ms on J1 wakes the pack, which then holds J2 near 3 V for go and pulls it to 0 V for stop (weakest cell group low, or hot); J2 sources only about 20 µA [58][58]. On a charger or reader: a 4800 baud serial link that the reader starts, J2 the pack's input (0–12 V) and J1 its 3.3 V output [59][59], [8][8] |
+| Signal needed to discharge | None: the pack has no switch in its discharge path (FORGE 12.0 teardown: one MOSFET, on the charge pin only, and a 15 A fuse) [60][60]. The tool reads J2 and stops itself; on High Output 21700 packs the stop came when the weakest group reached 2.5 V [58][58]. Not measured on FORGE |
 | Pack current | See Current below. Milwaukee: not found |
 | Voltage drop under load (sag) | At 40 A: FORGE 12.0 17.4 V; older High Output 12.0 17.2 V, 8.0 16.4 V. Load bank; charge level and time not stated, verified [5][5]. FORGE 8.0: 20.79 V start, never below 19 V, current not stated, verified [9][9] |
 | Pack resistance, cutoff voltage, current limit | not found |
@@ -267,3 +267,6 @@ Each number links to its source. Dates: [5][5] 2026-09-08; [6][6] and [9][9] 202
 [55]: https://www.mig-welding.co.uk/forum/threads/battery-angle-grinder-recommendation.122180/page-3
 [56]: https://www.milwaukeetool.com/products/2785-20
 [57]: https://toolsinaction.com/forum/topic/16240-melted-battery-terminal/
+[58]: https://www.youtube.com/watch?v=q7spzrIbdKY (Tool Scientist, 2023-10-26, scope measurements on older packs; also https://www.youtube.com/watch?v=UXM25F7FG38, 2023-07-12)
+[59]: https://github.com/mnh-jansson/m18-protocol (hobby reverse engineering, 2024–2025)
+[60]: https://www.youtube.com/watch?v=T_HrJB2KraE (Tool Scientist, FORGE 12.0 teardown, 2024-11-09)
