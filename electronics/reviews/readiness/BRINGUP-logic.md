@@ -24,7 +24,7 @@ Power one stage at a time from a current-limited bench supply. Expected values c
 
 ## Stage 1: 12 V input and the fan eFuses
 
-- **Supply.** 12.0 V into J_UMBILICAL_LOGIC: pad 1 is + (silk "+"), pad 2 is −. Limit 0.3 A.
+- **Supply.** 12.0 V into J_UMBILICAL_LOGIC: pad 1 (west contact, silk "+", beside the moulded +) is +, pad 2 is −; a stock XT30 lead from any + outlet fits it the right way round (2026-12-09). Limit 0.3 A.
   - Before the first power-on, check that the wire to the "+" contact matches the moulded mark on the XT30 (see "Could not verify").
 - **Expected input current with no modules and no fans: 50–150 mA (estimate).** Two FCCM bucks at 400 kHz with no load, five CAN PHYs, two hubs in reset, the LDO and LEDs.
 - **Measure:**

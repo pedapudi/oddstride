@@ -20,5 +20,5 @@ Total per board: 6 parts and 17 joints. Each robot carries one logic board.
 ## Soldering
 
 - All six parts sit on the top side. Solder them from the bottom; no surface-mount part lies within 2.9 mm of any of their pads on either side.
-- These pads join pours without thermal relief: both XT30 contacts, pins 1 and 2 of each fan header, pin 1 of `J_ARGB` (5 V), `J_ARGB_GND`, and pin 1 of `J_SBC_SYNC` (ground). The ground pins of `J_UMBILICAL_LOGIC`, `J_FAN_1` and `J_SBC_SYNC` join all six layers. Use an iron of 80 W or more with a chisel tip sized to the pin. Preheat the board from below to about 100 °C. Use flux. Check that solder shows on the top side of every plated hole.
+- These pads join pours without thermal relief: both XT30 contacts, pins 1 and 2 of each fan header, pin 1 of `J_ARGB` (5 V), `J_ARGB_GND`, and pin 1 of `J_SBC_SYNC` (ground). The ground pins of `J_FAN_1` and `J_SBC_SYNC` join all six layers, and `J_UMBILICAL_LOGIC`'s ground pin joins three planes. Its + is the west contact, beside the moulded +. Use an iron of 80 W or more with a chisel tip sized to the pin. Preheat the board from below to about 100 °C. Use flux. Check that solder shows on the top side of every plated hole.
 - The order does not matter: no part blocks another's pads.

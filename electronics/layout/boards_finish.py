@@ -513,6 +513,73 @@ def logic_port1_bank2(board):
     return path
 
 
+# ---------------------------------------------------------------- umbilical polarity (Neon pin review pdn2 E1 / logic E1)
+# The 12 V umbilical had + on the contact Amass moulds - beside, at both ends (pdn2 XT30PW-F, logic XT30PW-M), so a
+# straight lead worked but carried +12 V on its black wire, the umbilical outlet beside the 12V EXT outlet (same
+# female part) had the opposite polarity, and a bench XT30 lead into the logic board reversed its supply. Both ends
+# now follow the moulded marks: pdn2's two outlets share one XT30PW-F (+ at +x), logic's inlet XT30PW-M has + at -x.
+# pdn2: the +12V_LOGIC pours on F.Cu and B.Cu move east over the new + contact; below the connector they keep the
+#   eFuse OUT pins and the four stitching vias. The -x contact, now GND, joins the F/B ground pours and the planes.
+# logic: the + contact is now the -x one (x 6.1), right above the +12V_LOGIC band and its vias on F.Cu and B.Cu;
+#   a priority-400 +12V_LOGIC patch on each outer layer joins it to that band. The +x contact (x 11.1), now
+#   LOGIC_GND, joins the full In1 and In4 ground planes (solid connection, as before).
+def swap_pads(f, lib):
+    want = {p.GetNumber(): p for p in lib.Pads() if p.GetNumber() in ('1', '2')}
+    for pd in f.Pads():
+        if pd.GetNumber() in want:
+            w = want[pd.GetNumber()]
+            pd.SetFPRelativePosition(w.GetFPRelativePosition()); pd.SetShape(w.GetShape()); pd.SetSize(w.GetSize())
+    sign = {g.GetText(): g for g in lib.GraphicalItems() if g.GetClass() == 'PCB_TEXT' and g.GetText() in ('+', '-')}
+    for g in f.GraphicalItems():
+        if g.GetClass() == 'PCB_TEXT' and g.GetText() in sign: g.SetFPRelativePosition(sign[g.GetText()].GetFPRelativePosition())
+    for pd in f.Pads(): print(' ', f.GetReference(), 'pad', pd.GetNumber(), pd.GetNetname(), round(mm(pd.GetPosition().x), 3), round(mm(pd.GetPosition().y), 3))
+
+
+def outline(z, pts):
+    o = z.Outline(); o.RemoveAllContours(); o.NewOutline()
+    for x, y in pts: o.Append(nm(x), nm(y))
+
+
+def umbilical_polarity(board):
+    src = SRC[board]; rows = rcsv(src / 'parts.csv')
+    for r in rows:
+        if r['footprint'] == 'board:XT30PW-F_EXT': r['footprint'] = 'board:XT30PW-F'
+    wcsv(src / 'parts.csv', rows, list(rows[0]))
+    path = work(board); c = Contract(src); c.out = path.parent
+    schematic(c)
+    b = pcb.LoadBoard(str(path))
+    if board == 'pdn2':
+        lib = pcb.FootprintLoad(str(src / 'lib.pretty'), 'XT30PW-F')
+        for ref in ('J_UMBILICAL_PDN', 'J_PDN_EXT_XT30'):
+            f = b.FindFootprintByReference(ref); f.SetFPID(pcb.LIB_ID('board', 'XT30PW-F'))
+            if ref == 'J_UMBILICAL_PDN': swap_pads(f, lib)
+        for z in b.Zones():
+            if z.GetNetname() != '+12V_LOGIC' or z.GetIsRuleArea(): continue
+            if z.IsOnLayer(pcb.F_Cu):
+                # x > 91.2 below y 17.6 stays ground: TP_GND (92.22, 20.2) is an F.Cu pad fed by the ground pour from the north
+                outline(z, [(86.6, 12.5), (93.6, 12.5), (93.6, 17.6), (91.2, 17.6), (91.2, 19.95), (97.6, 19.95), (97.6, 25.3),
+                            (89.9, 25.3), (89.9, 19.95), (83.8, 19.95), (83.8, 17.6), (86.6, 17.6)])
+            else:
+                outline(z, [(86.6, 12.5), (93.6, 12.5), (93.6, 18.9), (83.8, 18.9), (83.8, 17.6), (86.6, 17.6)])
+    else:
+        f = b.FindFootprintByReference('J_UMBILICAL_LOGIC')
+        swap_pads(f, pcb.FootprintLoad(str(src / 'lib.pretty'), 'XT30PW-M'))
+        model = next(z for z in b.Zones() if z.GetNetname() == '+12V_LOGIC' and z.IsOnLayer(pcb.F_Cu) and not z.GetIsRuleArea())
+        for layer in (pcb.F_Cu, pcb.B_Cu):
+            z = pcb.ZONE(b); z.SetNet(model.GetNet()); z.SetLayer(layer); z.SetAssignedPriority(400)
+            z.SetLocalClearance(model.GetLocalClearance()); z.SetMinThickness(model.GetMinThickness())
+            z.SetPadConnection(pcb.ZONE_CONNECTION_FULL); z.SetIslandRemovalMode(model.GetIslandRemovalMode())
+            z.SetZoneName('umbilical +12V'); outline(z, [(0.8, 9.8), (8.6, 9.8), (8.6, 15.8), (0.8, 15.8)]); b.Add(z)
+        # A third ground plane for the - contact's return (up to the pdn2 eFuse limit, about 11 A): on In2 it sits at
+        # the edge of the LOGIC_GND region to its west; a patch joins it.
+        gnd = next(z for z in b.Zones() if z.GetNetname() == 'LOGIC_GND' and z.IsOnLayer(pcb.In2_Cu) and not z.GetIsRuleArea())
+        z = pcb.ZONE(b); z.SetNet(gnd.GetNet()); z.SetLayer(pcb.In2_Cu); z.SetAssignedPriority(400)
+        z.SetLocalClearance(gnd.GetLocalClearance()); z.SetMinThickness(gnd.GetMinThickness())
+        z.SetPadConnection(pcb.ZONE_CONNECTION_FULL); z.SetIslandRemovalMode(gnd.GetIslandRemovalMode())
+        z.SetZoneName('umbilical GND'); outline(z, [(8.9, 10.4), (13.0, 10.4), (13.0, 14.7), (8.9, 14.7)]); b.Add(z)
+    return save(b, path)
+
+
 EDITS = {
     'logic-port1-bank2': (['logic'], lambda bd: refill(logic_port1_bank2(bd))),
     'logic-buck-loops': (['logic'], lambda bd: refill(logic_buck_loops(bd))),
@@ -524,6 +591,7 @@ EDITS = {
     'pdn2-ext-polarity': (['pdn2'], pdn2_ext_polarity),
     'pdn2-testpads': (['pdn2'], pdn2_testpads),
     'xt30-holes': (['pdn2', 'breakout6'], xt30_holes),
+    'umbilical-polarity': (['pdn2', 'logic'], umbilical_polarity),
 }
 
 if __name__ == '__main__':

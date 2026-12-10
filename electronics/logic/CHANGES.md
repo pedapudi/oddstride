@@ -1,5 +1,15 @@
 # Logic board: changes from v8.6
 
+## 2026-12-09 · 12 V inlet polarity follows the moulded marks (Neon pin review E1)
+
+J_UMBILICAL_LOGIC (XT30PW-M) had +12V_LOGIC on the contact Amass moulds - beside. pdn2's umbilical outlet was mirrored the same way, so a stock lead worked, but it carried +12 V on its black wire, and a bench XT30 lead would reverse this board's supply. The board has no reverse protection, so a reversed supply would reach both bucks and both fan eFuses. pdn2's outlets now follow the moulded marks, and so does this inlet.
+
+- **Footprint.** `XT30PW-M` pad 1 (+) is the -x contact (x 6.1 on the board), mirror of the female; KiCad's AMASS_XT30PW-M marks + there. The previous file is kept as `XT30PW-M.kicad_mod.old`. The placed pads moved in place.
+- **Copper.** The new + contact sits just above the +12V_LOGIC band and its vias on F.Cu and B.Cu. A priority-400 `umbilical +12V` patch (x 0.8-8.6, y 9.8-15.8) on each outer layer joins it to that band. The - contact (x 11.1, LOGIC_GND, solid connection as before) joins the full In1 and In4 ground planes. A priority-400 `umbilical GND` patch on In2 (x 8.9-13.0, y 10.4-14.7) joins it to that layer's ground region, a third plane for the return of up to about 11 A, the pdn2 eFuse limit.
+- **Checks.** DRC with parity 0/0/0, 119 warnings (120 before); `check_footprints.py` passes XT30PW-M; the render shows each contact in its pour.
+
+`layout/boards_finish.py umbilical-polarity`; previous board in `tools/out/logic/superseded/before-umbilical-polarity/`. HAND-FIT's note that the ground pin joins all six layers no longer holds for this connector: its ground contact now joins three.
+
 ## 2026-12-09 · USB-C port 1 moves to 5 V bank 2 (L79)
 
 The owner moved port 1 onto bank 2 before ordering. The reason is margin. With the 0.1 % feedback kept on both banks (`reviews/precision-adversarial`, finding 3; `reviews/precision-pdn2-logic`), port 1 at 3 A on bank 1 sat 9 mV over USB-C's 4.75 V at the receptacle. On bank 2 it sits 66 mV over. The feedback resistors are unchanged. Edit `logic-port1-bank2` in `layout/boards_finish.py`; the previous board is in `tools/out/logic/superseded/before-logic-port1-bank2/`.
