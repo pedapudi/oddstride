@@ -34,13 +34,13 @@ POWER = Path('bank-balance/confirmed/power.json')
 # (pattern on MPN or value, limit at the part, kind, source)
 RATINGS = [
     (r'GHS-TBT', 85, 'site', 'JST GH, -25..85 C including current self-heating'),
-    (r'TYPE-C-31-M-12', 85, 'site', 'USB-C receptacle, 85 C'),
+    (r'TYPE-C-31-M-12', 80, 'site', 'HRO TYPE-C-31-M-12 drawing (LCSC C165948, rev A) note 5: -30..80 C'),
     (r'^CH334R', 85, 'site', 'WCH CH334, TA -40..85 C'),
     (r'^TCA9534', 85, 'site', 'TI TCA9534, TA -40..85 C'),
     (r'X322512MSB4SI', 85, 'site', 'YXC crystal, -40..85 C'),
     (r'TJ-S1615', 85, 'site', 'status LED, -40..85 C'),
     (r'^CL(10|21|31)A', 85, 'site', 'Samsung X5R MLCC, -55..85 C'),
-    (r'YZ02615125R', 85, 'site', 'pogo contact, assumed 85 C'),
+    (r'YZ02615125R', 70, 'site', 'Xinyangze YZ02615125R-01 drawing (A.0, 2025-09-23) note 5: -20..70 C'),
     (r'TS-1187A', 85, 'site', 'XKB switch, -30..85 C'),
     (r'BSMD1812', 85, 'site', 'BHFUSE PTC, -40..85 C ambient'),
     (r'PM2.54|PZ2.54', 105, 'site', 'pin header/socket housing, 105 C class'),

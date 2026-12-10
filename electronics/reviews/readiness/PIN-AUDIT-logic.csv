@@ -124,7 +124,7 @@ J_QWIIC_SUP_PDN,2,2,3V3,+3V3_CLEAN,3.25..3.35 (fault 3.25..3.35),name,REVIEW,nam
 J_QWIIC_SUP_PDN,3,3,SDA,SUP_I2C_SDA,0..3.35 (fault 0..3.35),name,REVIEW,name: netlist 'SDA' vs datasheet '3'
 J_QWIIC_SUP_PDN,4,4,SCL,SUP_I2C_SCL,0..3.35 (fault 0..3.35),name,REVIEW,name: netlist 'SCL' vs datasheet '4'
 J_QWIIC_SUP_PDN,MP,MP,MP,LOGIC_GND,0..0 (fault 0..0),,PASS,
-J_UMBILICAL_LOGIC,1,POS,POS,+12V_LOGIC,11.4..12.6 (fault 0..14.04),abs_max | table row unsure,REVIEW,table row unsure: UNSURE: which moulded contact is + not legible in the cached drawing; footprint descr says CHECK the moulded marks. https://www.lcsc.com C431092 Amass XT30PW-M spec (cached electronics/tools/out/pdn2/ext-work/ds/xt30pw-m.pdf): DC 500 V rated
+J_UMBILICAL_LOGIC,1,POS,POS,+12V_LOGIC,11.4..12.6 (fault 0..17),abs_max | table row unsure,REVIEW,table row unsure: UNSURE: which moulded contact is + not legible in the cached drawing; footprint descr says CHECK the moulded marks. https://www.lcsc.com C431092 Amass XT30PW-M spec (cached electronics/tools/out/pdn2/ext-work/ds/xt30pw-m.pdf): DC 500 V rated
 J_UMBILICAL_LOGIC,2,NEG,NEG,LOGIC_GND,0..0 (fault 0..0),abs_max | table row unsure,REVIEW,table row unsure: UNSURE: as pin 1. https://www.lcsc.com C431092 Amass XT30PW-M spec (cached electronics/tools/out/pdn2/ext-work/ds/xt30pw-m.pdf): DC 500 V rated
 J_UMBILICAL_LOGIC,MP,mechanical,mechanical,,,,PASS,
 J_USBC_DATA_15W_1,A1,GND,GND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
@@ -227,7 +227,7 @@ Q_USB_VBUS_SENSE,1,G,G,USB_HOST_VBUS_RAW,0..5.223 (fault 0..5.223),abs_max | abs
 Q_USB_VBUS_SENSE,2,S,S,LOGIC_GND,0..0 (fault 0..0),,PASS,
 Q_USB_VBUS_SENSE,3,D,D,USB_NO_VBUS,0..3.35 (fault 0..3.35),abs_max,REVIEW,abs_max: relative limit S+30
 U_BUCK_5V_BANK1,1,BOOT,BOOT,BUCK5_B1_BOOT,0..17.8 (fault 0..19.5),abs_max | abs_min | 0.1 uF to SW | BOOT-SW 6 V max,REVIEW,0.1 uF to SW: free text | BOOT-SW 6 V max: free text
-U_BUCK_5V_BANK1,2,VIN,VIN,+12V_LOGIC,11.4..12.6 (fault 0..14.04),abs_max | abs_min,PASS,
+U_BUCK_5V_BANK1,2,VIN,VIN,+12V_LOGIC,11.4..12.6 (fault 0..17),abs_max | abs_min,PASS,
 U_BUCK_5V_BANK1,3,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK1,4,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK1,5,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
@@ -236,7 +236,7 @@ U_BUCK_5V_BANK1,7,SW,SW,BUCK5_B1_SW,-0.7..12.6 (fault -1..14.04),"abs_max | abs_
 U_BUCK_5V_BANK1,8,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK1,9,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK1,10,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
-U_BUCK_5V_BANK1,11,VIN,VIN,+12V_LOGIC,11.4..12.6 (fault 0..14.04),abs_max | abs_min,PASS,
+U_BUCK_5V_BANK1,11,VIN,VIN,+12V_LOGIC,11.4..12.6 (fault 0..17),abs_max | abs_min,PASS,
 U_BUCK_5V_BANK1,12,AGND,AGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK1,13,FB,FB,BUCK5_B1_FB,0.594..0.606 (fault 0.594..0.606),abs_max | abs_min | must not float,PASS,
 U_BUCK_5V_BANK1,14,SS,SS,BUCK5_B1_SS,0..0.7 (fault 0..0.7),abs_max | abs_min | capacitor to AGND (open = 1 ms default),REVIEW,capacitor to AGND (open = 1 ms default): free text
@@ -245,7 +245,7 @@ U_BUCK_5V_BANK1,16,PGOOD,PGOOD,LOGIC_5V_PGOOD,0..3.35 (fault 0..3.35),abs_max | 
 U_BUCK_5V_BANK1,17,VCC,VREG5,BUCK5_B1_VREG5,4.5..4.9 (fault 4.5..4.9),name | abs_max | abs_min | 4.7 uF to ground | do not load,REVIEW,name: netlist 'VREG5' vs datasheet 'VCC' | 4.7 uF to ground: free text | do not load: free text
 U_BUCK_5V_BANK1,18,MODE,MODE,BUCK5_B1_MODE,0.2..0.25 (fault 0.2..0.25),abs_max | abs_min | must not float | divider from VCC to AGND (Table 1),REVIEW,divider from VCC to AGND (Table 1): free text
 U_BUCK_5V_BANK2,1,BOOT,BOOT,BUCK5_B2_BOOT,0..17.8 (fault 0..19.5),abs_max | abs_min | 0.1 uF to SW | BOOT-SW 6 V max,REVIEW,0.1 uF to SW: free text | BOOT-SW 6 V max: free text
-U_BUCK_5V_BANK2,2,VIN,VIN,+12V_LOGIC,11.4..12.6 (fault 0..14.04),abs_max | abs_min,PASS,
+U_BUCK_5V_BANK2,2,VIN,VIN,+12V_LOGIC,11.4..12.6 (fault 0..17),abs_max | abs_min,PASS,
 U_BUCK_5V_BANK2,3,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK2,4,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK2,5,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
@@ -254,7 +254,7 @@ U_BUCK_5V_BANK2,7,SW,SW,BUCK5_B2_SW,-0.7..12.6 (fault -1..14.04),"abs_max | abs_
 U_BUCK_5V_BANK2,8,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK2,9,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK2,10,PGND,PGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
-U_BUCK_5V_BANK2,11,VIN,VIN,+12V_LOGIC,11.4..12.6 (fault 0..14.04),abs_max | abs_min,PASS,
+U_BUCK_5V_BANK2,11,VIN,VIN,+12V_LOGIC,11.4..12.6 (fault 0..17),abs_max | abs_min,PASS,
 U_BUCK_5V_BANK2,12,AGND,AGND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_5V_BANK2,13,FB,FB,BUCK5_B2_FB,0.594..0.606 (fault 0.594..0.606),abs_max | abs_min | must not float,PASS,
 U_BUCK_5V_BANK2,14,SS,SS,BUCK5_B2_SS,0..0.7 (fault 0..0.7),abs_max | abs_min | capacitor to AGND (open = 1 ms default),REVIEW,capacitor to AGND (open = 1 ms default): free text
@@ -298,7 +298,7 @@ U_EFUSE_FAN_1,1,EN/UVLO,EN_UVLO,FAN1_EN,0..5 (fault 0..5),abs_max | abs_min | mu
 U_EFUSE_FAN_1,2,OVLO,OVLO,LOGIC_GND,0..0 (fault 0..0),abs_max | abs_min | must not float | low = enabled,REVIEW,low = enabled: free text
 U_EFUSE_FAN_1,3,AUXOFF,AUXOFF,,,,PASS,
 U_EFUSE_FAN_1,4,FLT,FLT,,,,PASS,
-U_EFUSE_FAN_1,5,IN,IN,+12V_LOGIC,11.4..12.6 (fault 0..14.04),abs_max | abs_min,PASS,
+U_EFUSE_FAN_1,5,IN,IN,+12V_LOGIC,11.4..12.6 (fault 0..17),abs_max | abs_min,PASS,
 U_EFUSE_FAN_1,6,OUT,OUT,FAN1_12V,0..12.6 (fault 0..14.04),abs_max | abs_min,PASS,
 U_EFUSE_FAN_1,7,DVDT,DVDT,FAN1_DVDT,0..12.6 (fault 0..14.04),capacitor to GND or open,REVIEW,capacitor to GND or open: free text
 U_EFUSE_FAN_1,8,GND,GND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
@@ -308,7 +308,7 @@ U_EFUSE_FAN_2,1,EN/UVLO,EN_UVLO,FAN2_EN,0..5 (fault 0..5),abs_max | abs_min | mu
 U_EFUSE_FAN_2,2,OVLO,OVLO,LOGIC_GND,0..0 (fault 0..0),abs_max | abs_min | must not float | low = enabled,REVIEW,low = enabled: free text
 U_EFUSE_FAN_2,3,AUXOFF,AUXOFF,,,,PASS,
 U_EFUSE_FAN_2,4,FLT,FLT,,,,PASS,
-U_EFUSE_FAN_2,5,IN,IN,+12V_LOGIC,11.4..12.6 (fault 0..14.04),abs_max | abs_min,PASS,
+U_EFUSE_FAN_2,5,IN,IN,+12V_LOGIC,11.4..12.6 (fault 0..17),abs_max | abs_min,PASS,
 U_EFUSE_FAN_2,6,OUT,OUT,FAN2_12V,0..12.6 (fault 0..14.04),abs_max | abs_min,PASS,
 U_EFUSE_FAN_2,7,DVDT,DVDT,FAN2_DVDT,0..12.6 (fault 0..14.04),capacitor to GND or open,REVIEW,capacitor to GND or open: free text
 U_EFUSE_FAN_2,8,GND,GND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
@@ -336,7 +336,7 @@ U_RECOVERY,16,VCC,VCC,+3V3_CLEAN,3.25..3.35 (fault 3.25..3.35),abs_max | abs_min
 U_RGB_BUF,1,NC,NC,LOGIC_GND,0..0 (fault 0..0),nc pin,REVIEW,nc pin: connected to LOGIC_GND
 U_RGB_BUF,2,A,A,SUP_D0_WS2812_RGB,0..3.35 (fault 0..3.35),abs_max | abs_min | must not float,PASS,
 U_RGB_BUF,3,GND,GND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,
-U_RGB_BUF,4,Y,Y,SUP_WS2812_EXT_CHAIN,0..5.223 (fault 0..5.223),abs_max | abs_min,REVIEW,abs_max: relative limit VCC+0.5
+U_RGB_BUF,4,Y,Y,RGB_BUF_Y,,abs_max | abs_min,REVIEW,abs_max: relative limit VCC+0.5 | abs_min: net not in nets file
 U_RGB_BUF,5,VCC,VCC,+5V_SYS,5.074..5.223 (fault 5.074..5.223),abs_max | abs_min,PASS,
 U_SUP_CANFD_PHY,1,TXD,TXD,SUP_TWAI1_TX_NET,0..3.35 (fault 0..3.35),abs_max | abs_min | internal pull-up to VIO | VI <= VIO+0.3,REVIEW,internal pull-up to VIO: free text | VI <= VIO+0.3: free text
 U_SUP_CANFD_PHY,2,GND,GND,LOGIC_GND,0..0 (fault 0..0),gnd,PASS,

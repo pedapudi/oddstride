@@ -1,5 +1,46 @@
 # Logic board: changes from v8.6
 
+## 2026-12-09 · Neon pin review fixes: fan eFuse input capacitors, ARGB data resistor, contact ratings (R2, R6, R5, R1, R4, R9, R10)
+
+Source: `reviews/neon-pinreview/REVIEW-logic.md`, checked against the makers' documents. Edit `layout/logic/neon_fixes.py`; the previous board is in `tools/out/logic/superseded/before-neon-fixes/`.
+
+- **R2: input capacitor at each fan eFuse.** `C_FAN1_IN` and `C_FAN2_IN` are 1 µF 50 V X5R 0603 (CL10A105KB8NNNC, C15849, Basic, already on the board), from +12V_LOGIC to LOGIC_GND.
+  - **Why.** TI SLVSFC9C (rev. May 2026), 8.4.1: "For all applications, TI recommends a ceramic decoupling capacitor of 0.1 µF or greater between the IN terminal and GND terminal", placed closest to them. 8.3.1 gives CIN = 1 µF, rated at least twice VIN, to absorb the input inductance when the device interrupts current; 50 V is 2x of 24 V. 1 µF is inside TI's range.
+  - **The trip it guards.** The fast trip opens at 2 x ILIM (5.6-6.2 A) within 500 ns. The nearest capacitor on +12V_LOGIC was the bank input group, about 60 mm away. 6.1 limits IN to 100 V/µs rising and 10 V/µs falling.
+  - **`C_FAN1_IN`.** Upright, directly under U_EFUSE_FAN_1's IN pad, with 0.6 mm of copper between them. Its ground pad sits south of the 12 V band that also feeds fan 2, so the band keeps its width. That pad joins In1/In4 through a new via and a strap to LED_LOGIC_12V's ground via.
+  - **`C_FAN2_IN`.** Upright under R_FAN2_EN, the only free place south of the IN pad: the J_ARGB `5V`/`DATA` labels take the ground to its east. A 1.2 mm strap (the class width) joins it to R_FAN2_EN's 12 V pad, 2.5 mm of copper from IN. Its ground pad has its own via.
+- **Output Schottky (B5819W): not fitted; for the coordinator.** TI 8.4.1 recommends one "to address negative transients due to switching of inductive loads", and 8.3.1 lists it among the optional methods (Figure 8-21). OUT is rated -0.3 V, and -0.8 V for pulses under 1 µs (6.1).
+  - **The case that matters** is a short at the far end of a fan cable. The 10 µF output capacitor (about 3.5-5 µF at 12 V) rings with roughly 0.3 µH of lead at about 150 kHz. Lightly damped, OUT can swing several volts negative for about a microsecond, whether or not the eFuse has opened. This is an estimate: the lead inductance and damping are not measured.
+  - **Layout.** Fan 1 has room east of its OUT column at y 8-10. Fan 2 has none: J_FAN_2's courtyard, C_FAN2_DVDT, Q_FAN_1_PWM and the +3V3 drop fill the space round its OUT column, so it needs C_FAN2_DVDT moved.
+  - **Also open.** C_FAN2_OUT is 7 mm of copper from OUT, where TI asks for "very close".
+  - **Recommendation:** fit both diodes, or neither, in one layout pass.
+- **R6: ARGB data series resistor.** `R_ARGB_DATA` is 470 Ω 1 % 0603 (0603WAF4700T5E, C23179, Basic, 4.6 M in stock on 2026-12-09, already on the board).
+  - **Connection.** It sits between U_RGB_BUF Y (new net `RGB_BUF_Y`) and J_ARGB DATA, 1 mm from the buffer pin. Y loses its via-in-pad. It goes north on F.Cu to the resistor, and the resistor's far pad drops by a new via onto the existing In2 route.
+  - **Why.** A DATA short to ground or 5 V, or a strip left unpowered behind a tripped F_AUX_5V, draws about 11 mA, against the SN74LV1T34's 25 mA continuous output rating (SCLS743E 6.1). The RC into 100 pF of lead is 47 ns.
+  - **Note corrected.** The parts.csv note said the buffer "runs from the LED 5 V". The netlist puts it on +5V_SYS, and the note now says so.
+- **R5: contact ratings.** `layout/logic/airflow.py` now rates the spring contacts at 70 °C (Xinyangze YZ02615125R-01 drawing, note 5) and the USB-C receptacles at 80 °C (HRO TYPE-C-31-M-12 drawing, note 5). Both had been assumed 85 °C.
+  - **Rerun.** `layout/logic/neon_thermal.py` runs the mounted model over air speed. It already carries the RT6243B curve and all three TPS25810 switches.
+  - **No longer passes.** At the specified 3 m/s and a 35 °C inlet, the spring contacts under limb modules 1 and 2 reach 74.5 °C, **4.5 K over 70 °C**. The board's ceiling at 3 m/s is a **30.5 °C inlet** (was 55.5 °C). The minimum air speed for a 35 °C inlet is **3.58 m/s** (was 1.5 m/s).
+  - **Without the contacts.** J_USBC_DATA_15W_2 binds at 72.8 °C against 80 °C, which gives a 42.2 °C ceiling.
+  - **How sure.** Moderate confidence. The contact figure rests on the module heat entering the board under each module. Details are in `layout/logic/airflow.md`. No hardware change is made here; it is for the coordinator.
+- **R1 (pdn2 review): I2C low at the motor-core INA237.** The supervisor's bus reaches U_PDN_INA238 (INA237, SDA/SCL on PDN_PRI_I2C_*) through pdn2's BSS138 shifter. Its VIL is a fixed 0.4 V (SBOSA20A 6.5).
+  - **New `verify.py` check,** by pdn2's method. The supervisor's low is 0.1 x VDD at 20 mA, scaled to the 3.33 mA bus sink current. Add the 0.15 V ground shift and 10 Ω of BSS138 channel carrying the core pull-up current.
+  - **Result:** 0.216 V, 184 mV under 0.4 V.
+- **Docs.**
+  - `BRINGUP-logic.md`: the CAN contact margin is now 0.28 mm (R1). The display goes in without its own pull-ups or with 10 kΩ, since a 4.7 kΩ module takes the TCA9534 past its 3 mA VOL point (R10). The ARGB budget is now stated at board temperature (R9).
+  - `placement_notes.md`, ARGB header: F_AUX_5V's board sits at about 63 °C at 35 °C inlet and 3 m/s, where it holds about 0.91 A. 0.8 A keeps 1.1x up to about a 37 °C inlet; 0.7 A keeps it up to about a 45 °C inlet (R9).
+- **R4: proposal only, not applied.** Samsung marks CL21A226MAQNNNE (C45783, the 22 µF output and LDO capacitors, 17 fitted) not recommended for new designs.
+  - **Supply.** JLC, 2026-12-09: C45783 is Basic with 4,412,928 in stock. Its successor CL21A226MAYNNNE is C602037, Extended, with 444,627 in stock. JLC lists no other Basic 22 µF 25 V X5R 0805.
+  - **Recommendation.** Keep C45783 while it is Basic and stocked. Moving would add one Extended type ($3 per order) for no electrical gain.
+- **Checks.**
+  - **DRC with parity:** 0 errors, 0 unconnected, 0 parity. The 119 warnings are the same items as before.
+  - **`check.py`:** 0 failures, before and after.
+  - **`post.py`** (`tools/out/logic/post/post.json`): copper peak 6.4 K and copper loss 1.024 W, both unchanged.
+  - **`verify.py`:** 551 of 551. The wiring list, the +12V decoupling set and the light-data check carry the new parts, and there are new R6 and R1 checks.
+  - **Placement.** `placement_notes.md` gains close rules for the three parts: 3 mm, 3 mm and 2 mm copper gap.
+  - **Rotation.** Both part numbers match verified `rotation_offsets.csv` rows on the same footprints, so no new row is needed.
+  - **Renders.** Net-coloured F.Cu/In1/In2 views of both eFuses and the buffer: each capacitor's 12 V pad is on its IN copper, the fan-2 band is intact, and no label or keepout is touched.
+
 ## 2026-12-09 · 12 V inlet polarity follows the moulded marks (Neon pin review E1)
 
 J_UMBILICAL_LOGIC (XT30PW-M) had +12V_LOGIC on the contact Amass moulds - beside. pdn2's umbilical outlet was mirrored the same way, so a stock lead worked, but it carried +12 V on its black wire, and a bench XT30 lead would reverse this board's supply. The board has no reverse protection, so a reversed supply would reach both bucks and both fan eFuses. pdn2's outlets now follow the moulded marks, and so does this inlet.

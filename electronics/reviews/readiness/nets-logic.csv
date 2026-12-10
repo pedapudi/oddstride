@@ -1,5 +1,5 @@
 net,normal_min_v,normal_max_v,fault_min_v,fault_max_v,basis,i_cont_a,i_peak_a,class,i_basis
-+12V_LOGIC,11.4,12.6,0,14.04,"+12V_LOGIC from pdn2 logic eFuse; 11.4 V low line (L78), 12.6 V high estimate; fault max 14.04 V = what the pdn2 over-voltage path lets through (layout/logic/buck_rt6243.py docstring)",7.25,10.62@modelled peak,power,placement_notes.md wire taps 7.25 A; verify.py D3 12 V plug check 10.62 A total
++12V_LOGIC,11.4,12.6,0,17,"+12V_LOGIC from pdn2 logic eFuse; 11.4 V low line (L78), 12.6 V high estimate; fault max 14.04 V = what the pdn2 over-voltage path lets through (layout/logic/buck_rt6243.py docstring); fault max 17 V since 2026-12-09 to match pdn2 (P46 welded-switch peak 16.17 V against 17 V)",7.25,10.62@modelled peak,power,placement_notes.md wire taps 7.25 A; verify.py D3 12 V plug check 10.62 A total
 +3V3_CLEAN,3.25,3.35,,,"TLV1117LV33 output (TLV1117LV DS 6.5, ±1.5 % estimate)",0.32,1.65@LDO current limit,power,placement_notes wire taps (0.32 A reserved)
 +5V_AUX,0,5.223,,,+5V_SYS through F_AUX_5V PTC,0.8,3.0@PTC trip,power,placement_notes ARGB budget
 +5V_SYS,5.074,5.223,,,"bank 1 RT6243B output, 46.4k/6.2k (L73, CHANGES 2026-12-07)",6.02,15.87@valley limit,power,verify.py bank 1 load; RT6243 ILIM_1 max 15.87 A

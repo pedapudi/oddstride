@@ -67,13 +67,13 @@ Raise the supply limit to 1 A. Load each bank with 1–2 A (a resistor or electr
 1. Fit a XIAO ESP32 in U_XIAO_SUP_5, component side up, USB end to the south (toward J_USBC_SUP). Fit the strap.
 2. Power up. XIAO_SUP_VBUS_5V_IN (D_XIAO_SUP_VBUS pad 1) should read about 4.7–4.9 V: 5.09 V minus the Schottky drop.
 3. **Flash.** Use a C-to-C cable into the module's own USB-C, from the PC, or from camera port USB 1 or USB 2 so that the Pi reaches the module through hub 2. J_USBC_SUP cannot take a standard cable (finding S1). D_XIAO_SUP_VBUS keeps the port's VBUS out of the board's 5 V.
-4. **I2C scan** on D4/D5: expect 0x22. Write the TCA9534 registers and check each line:
+4. **I2C scan** on D4/D5: expect 0x22. **Display (J_LOGIC_OLED_I2C):** use an OLED module with its own pull-ups removed (or 10 kΩ). The bus already has this board's 2.2 kΩ to 3.3 V and the motor core's 4.7 kΩ through pdn2's shifter, about 2.3-2.45 mA into a driver at 0.4 V; a module's 4.7 kΩ adds 0.62 mA, past the TCA9534's 3 mA point for VOL ≤ 0.4 V (TI SCPS197D 6.5; Neon review R10). Write the TCA9534 registers and check each line:
    - P0–P3 driven low: XIAOn_NRST_PAD at the R_REC_NRST_n pad reads 0 V.
    - P4 driven low: SUP_REC_BOOT reads 3.3 V. With no limb modules fitted, each XIAOn_BOOT0_PAD (R_REC_BOOT_n far end) reads 3.0 V: 1 k into the 10 k pull-down. With limb modules fitted it reads about 2.97 V (1 k into 10 k in parallel with the module's 100 k).
    - P6 reads 1 (power good).
 5. **CAN TX/LED.** Toggle D9 (TWAI TX) low: LED_CANFD1_ACT lights at about 2.8 mA.
 6. **Fans.** Plug in one fan. With D7 low (the gate pull-down), the fan runs at full speed. Drive 25 kHz PWM on D7 and check FAN1_PWM at J_FAN_1 pin 4 switches to ground. Read the tach on D10 (fan 1) and D6 (fan 2).
-7. **ARGB.** With an ARGB strip on J_ARGB/J_ARGB_GND, drive D0. J_ARGB pin 2 should swing 0 to 5 V. The data path is not inverted (SN74LV1T34 buffer).
+7. **ARGB.** With an ARGB strip on J_ARGB/J_ARGB_GND, drive D0. J_ARGB pin 2 should swing 0 to 5 V. The data path is not inverted (SN74LV1T34 buffer, then the 470 Ω R_ARGB_DATA). Budget the strip at 0.8 A at a 35 °C inlet, or 0.7 A in a warmer bay. F_AUX_5V sits on board copper about 23 K above the bay air, and its hold current falls about 13 mA per kelvin. At 0.8 A it may open above about a 43 °C inlet (Neon review R9).
 
 ## Stage 5: the Orange Pi link and the USB hubs
 
@@ -97,7 +97,7 @@ Raise the supply limit to 1 A. Load each bank with 1–2 A (a resistor or electr
 1. **Cut JP1 on each XIAO STM32C5 first** (finding S4). JP1 is on the module's bottom side, a copper-bridged solder jumper next to the CAN pads. After cutting, measure CANH to CANL at the module's pads: no 120 Ω path.
 2. Fit the modules one at a time, component side up with the USB end east, and fit the straps.
 3. With all four modules fitted, the internal bus (R_INT_CANFD_TERM_1 pads) should read 60 Ω. If it reads 20 Ω, a JP1 is still closed.
-4. **Spring contacts.** With the board unpowered, check continuity from each module's bottom pads to the board nets: BOOT0 TP13 to XIAOn_BOOT0_PAD, NRST TP12, USB D− TP14, D+ TP4, D11 TP5, D12 TP6, CANH TP19, CANL TP20. Press lightly on the module. The CANL contact sits 0.21 mm inside its pad end, so check it twice.
+4. **Spring contacts.** With the board unpowered, check continuity from each module's bottom pads to the board nets: BOOT0 TP13 to XIAOn_BOOT0_PAD, NRST TP12, USB D− TP14, D+ TP4, D11 TP5, D12 TP6, CANH TP19, CANL TP20. Press lightly on the module. The CAN contacts sit only 0.28 mm inside their pad edges (CANH 0.281/0.279 mm, CANL 0.281/0.406 mm, after the 2026-12-08 move), so check both twice.
 5. Power up. Each XIAOn_VBUS_5V_IN should read about 4.7–4.9 V. Each XIAOn_3V3_LOCAL_OUT (J_EXP_B_n pin 2) should read 3.3 V.
 6. **DFU.** From the Pi, assert BOOT (expander P4 low), pulse NRST (P0–P3 low for 10 ms), then release. `dfu-util -l` should list the STM32 bootloader on each module in turn.
 7. **CAN.** Send frames on the internal bus between the supervisor and the limbs, then on each motor bus J_CAN_BUS_n with a 240 Ω far-end plug. The bus should read 58.7 Ω (77.6 Ω in parallel with 240 Ω).

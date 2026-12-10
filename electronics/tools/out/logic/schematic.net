@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>logic.kicad_sch</source>
-    <date>2026-12-09T22:50:05-0800</date>
+    <date>2026-12-10T00:00:23-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -2373,6 +2373,20 @@
       <sheetpath names="/External RGB data buffer/" tstamps="/e776d065-af30-54e3-be0d-ee1debb5c52c/"/>
       <tstamps>bc6fdbdb-5372-533f-9cbb-b7443808e4fd</tstamps>
     </comp>
+    <comp ref="R_ARGB_DATA">
+      <value>470R 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_ARGB_DATA" description=""/>
+      <property name="Sheetname" value="External RGB data buffer"/>
+      <property name="Sheetfile" value="sheet_10.kicad_sch"/>
+      <sheetpath names="/External RGB data buffer/" tstamps="/e776d065-af30-54e3-be0d-ee1debb5c52c/"/>
+      <tstamps>eecb5792-87b0-5316-b9cc-80246863a188</tstamps>
+    </comp>
     <comp ref="R_RGB_PD">
       <value>100k 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
@@ -4257,6 +4271,20 @@
       <sheetpath names="/Two PWM fan headers/" tstamps="/bdc831f2-18db-529c-919f-03fe04e79fb6/"/>
       <tstamps>287fca87-967a-5aab-8acf-3df00e71f20f</tstamps>
     </comp>
+    <comp ref="C_FAN1_IN">
+      <value>1uF 50V X5R</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_FAN1_IN" description=""/>
+      <property name="Sheetname" value="Two PWM fan headers"/>
+      <property name="Sheetfile" value="sheet_18.kicad_sch"/>
+      <sheetpath names="/Two PWM fan headers/" tstamps="/bdc831f2-18db-529c-919f-03fe04e79fb6/"/>
+      <tstamps>0526eba3-e16b-529e-9e2a-389fc2f6d74f</tstamps>
+    </comp>
     <comp ref="C_FAN1_OUT">
       <value>10uF 25V X5R</value>
       <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
@@ -4284,6 +4312,20 @@
       <property name="Sheetfile" value="sheet_18.kicad_sch"/>
       <sheetpath names="/Two PWM fan headers/" tstamps="/bdc831f2-18db-529c-919f-03fe04e79fb6/"/>
       <tstamps>17b1a17b-dc5e-56a6-8215-88e29a928d70</tstamps>
+    </comp>
+    <comp ref="C_FAN2_IN">
+      <value>1uF 50V X5R</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_C_FAN2_IN" description=""/>
+      <property name="Sheetname" value="Two PWM fan headers"/>
+      <property name="Sheetfile" value="sheet_18.kicad_sch"/>
+      <sheetpath names="/Two PWM fan headers/" tstamps="/bdc831f2-18db-529c-919f-03fe04e79fb6/"/>
+      <tstamps>0047658b-50ac-5906-8d69-b00050f29e54</tstamps>
     </comp>
     <comp ref="C_FAN2_OUT">
       <value>10uF 25V X5R</value>
@@ -5098,6 +5140,19 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_C_FAN1_IN">
+      <fields>
+        <field name="Reference">C_FAN1_IN</field>
+        <field name="Value">1uF 50V X5R</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_C_FAN1_OUT">
       <fields>
         <field name="Reference">C_FAN1_OUT</field>
@@ -5115,6 +5170,19 @@
       <fields>
         <field name="Reference">C_FAN2_DVDT</field>
         <field name="Value">10nF 50V X7R</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_C_FAN2_IN">
+      <fields>
+        <field name="Reference">C_FAN2_IN</field>
+        <field name="Value">1uF 50V X5R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6776,6 +6844,19 @@
       <fields>
         <field name="Reference">R_5V_PGOOD_PU</field>
         <field name="Value">10k 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_ARGB_DATA">
+      <fields>
+        <field name="Reference">R_ARGB_DATA</field>
+        <field name="Value">470R 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -8810,6 +8891,8 @@
       <node ref="C_BUCK5_B2_IN4" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_BUCK5_B2_IN_HF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_BUCK5_B2_IN_HF2" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C_FAN1_IN" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="C_FAN2_IN" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_UMBILICAL_LOGIC" pin="1" pinfunction="POS" pintype="passive"/>
       <node ref="R_BUCK5_EN_T" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_FAN1_EN" pin="1" pinfunction="1" pintype="passive"/>
@@ -9163,8 +9246,10 @@
       <node ref="C_CAN_PHY_VIO_3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_CAN_PHY_VIO_4" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_FAN1_DVDT" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_FAN1_IN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_FAN1_OUT" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_FAN2_DVDT" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="C_FAN2_IN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_FAN2_OUT" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_LDO3V3_IN" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_LDO3V3_OUT" pin="2" pinfunction="2" pintype="passive"/>
@@ -9331,40 +9416,44 @@
       <node ref="Y_USB_HUB2" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="Y_USB_HUB2" pin="4" pinfunction="GND" pintype="passive"/>
     </net>
-    <net code="71" name="SBC_SYNC_RAW" class="Default">
+    <net code="71" name="RGB_BUF_Y" class="Default">
+      <node ref="R_ARGB_DATA" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U_RGB_BUF" pin="4" pinfunction="Y" pintype="passive"/>
+    </net>
+    <net code="72" name="SBC_SYNC_RAW" class="Default">
       <node ref="J_SBC_SYNC" pin="2" pinfunction="SYNC_IN" pintype="passive"/>
       <node ref="R_SYNC_PULLDOWN" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_SYNC_STAR_BUF" pin="2" pinfunction="A" pintype="passive"/>
     </net>
-    <net code="72" name="SUP_D0_WS2812_RGB" class="Default">
+    <net code="73" name="SUP_D0_WS2812_RGB" class="Default">
       <node ref="R_RGB_PD" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_RGB_BUF" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="1" pinfunction="D0" pintype="passive"/>
     </net>
-    <net code="73" name="SUP_D2_GPIO" class="Default">
+    <net code="74" name="SUP_D2_GPIO" class="Default">
       <node ref="J_EXP_SUP" pin="5" pinfunction="D2" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="3" pinfunction="D2" pintype="passive"/>
     </net>
-    <net code="74" name="SUP_D3_GPIO" class="Default">
+    <net code="75" name="SUP_D3_GPIO" class="Default">
       <node ref="J_EXP_SUP" pin="6" pinfunction="D3" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="4" pinfunction="D3" pintype="passive"/>
     </net>
-    <net code="75" name="SUP_FAN1_TACH" class="Default">
+    <net code="76" name="SUP_FAN1_TACH" class="Default">
       <node ref="R_FAN_1_TACH" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="11" pinfunction="D10_MOSI" pintype="passive"/>
     </net>
-    <net code="76" name="SUP_FAN2_TACH" class="Default">
+    <net code="77" name="SUP_FAN2_TACH" class="Default">
       <node ref="R_FAN_2_TACH" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="7" pinfunction="D6" pintype="passive"/>
     </net>
-    <net code="77" name="SUP_FAN_PWM" class="Default">
+    <net code="78" name="SUP_FAN_PWM" class="Default">
       <node ref="Q_FAN_1_PWM" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="Q_FAN_2_PWM" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_FAN_PWM_PD" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP_SUP_D7" pin="1" pinfunction="D7" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="8" pinfunction="D7" pintype="passive"/>
     </net>
-    <net code="78" name="SUP_I2C_SCL" class="Default">
+    <net code="79" name="SUP_I2C_SCL" class="Default">
       <node ref="J_EXP_SUP" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="J_LOGIC_OLED_I2C" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="J_QWIIC_SUP_PDN" pin="4" pinfunction="SCL" pintype="passive"/>
@@ -9372,7 +9461,7 @@
       <node ref="U_RECOVERY" pin="14" pinfunction="SCL" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="6" pinfunction="D5_SCL" pintype="passive"/>
     </net>
-    <net code="79" name="SUP_I2C_SDA" class="Default">
+    <net code="80" name="SUP_I2C_SDA" class="Default">
       <node ref="J_EXP_SUP" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="J_LOGIC_OLED_I2C" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="J_QWIIC_SUP_PDN" pin="3" pinfunction="SDA" pintype="passive"/>
@@ -9380,87 +9469,87 @@
       <node ref="U_RECOVERY" pin="15" pinfunction="SDA" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="5" pinfunction="D4_SDA" pintype="passive"/>
     </net>
-    <net code="80" name="SUP_REC_BOOT" class="Default">
+    <net code="81" name="SUP_REC_BOOT" class="Default">
       <node ref="Q_REC_BOOT" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_REC_BOOT_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_REC_BOOT_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_REC_BOOT_3" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_REC_BOOT_4" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="81" name="SUP_REC_BOOT_EN_N" class="Default">
+    <net code="82" name="SUP_REC_BOOT_EN_N" class="Default">
       <node ref="Q_REC_BOOT" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="R_REC_BOOT_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_RECOVERY" pin="9" pinfunction="P4" pintype="passive"/>
     </net>
-    <net code="82" name="SUP_REC_P5" class="Default">
+    <net code="83" name="SUP_REC_P5" class="Default">
       <node ref="J_EXP_SUP" pin="7" pinfunction="P5" pintype="passive"/>
       <node ref="R_REC_P5_PD" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="TP_SUP_REC_P5" pin="1" pinfunction="P5" pintype="passive"/>
       <node ref="U_RECOVERY" pin="10" pinfunction="P5" pintype="passive"/>
     </net>
-    <net code="83" name="SUP_REC_P7" class="Default">
+    <net code="84" name="SUP_REC_P7" class="Default">
       <node ref="R_REC_P7_PU" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_RECOVERY" pin="12" pinfunction="P7" pintype="passive"/>
     </net>
-    <net code="84" name="SUP_REC_RST1" class="Default">
+    <net code="85" name="SUP_REC_RST1" class="Default">
       <node ref="R_REC_NRST_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_RECOVERY" pin="4" pinfunction="P0" pintype="passive"/>
     </net>
-    <net code="85" name="SUP_REC_RST2" class="Default">
+    <net code="86" name="SUP_REC_RST2" class="Default">
       <node ref="R_REC_NRST_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_RECOVERY" pin="5" pinfunction="P1" pintype="passive"/>
     </net>
-    <net code="86" name="SUP_REC_RST3" class="Default">
+    <net code="87" name="SUP_REC_RST3" class="Default">
       <node ref="R_REC_NRST_3" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_RECOVERY" pin="6" pinfunction="P2" pintype="passive"/>
     </net>
-    <net code="87" name="SUP_REC_RST4" class="Default">
+    <net code="88" name="SUP_REC_RST4" class="Default">
       <node ref="R_REC_NRST_4" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_RECOVERY" pin="7" pinfunction="P3" pintype="passive"/>
     </net>
-    <net code="88" name="SUP_TWAI1_RX_NET" class="Default">
+    <net code="89" name="SUP_TWAI1_RX_NET" class="Default">
       <node ref="U_SUP_CANFD_PHY" pin="4" pinfunction="RXD" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="9" pinfunction="D8_SCK" pintype="passive"/>
     </net>
-    <net code="89" name="SUP_TWAI1_TX_NET" class="Default">
+    <net code="90" name="SUP_TWAI1_TX_NET" class="Default">
       <node ref="LED_CANFD1_ACT" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="R_SUP_CANFD_TXD_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_SUP_CANFD_PHY" pin="1" pinfunction="TXD" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="10" pinfunction="D9_MISO" pintype="passive"/>
     </net>
-    <net code="90" name="SUP_TWAI_ACT_LED_A" class="Default">
+    <net code="91" name="SUP_TWAI_ACT_LED_A" class="Default">
       <node ref="LED_CANFD1_ACT" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="R_LED_CANFD1_ACT" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="91" name="SUP_USBC_VBUS_OPEN1" class="Default">
+    <net code="92" name="SUP_USBC_VBUS_OPEN1" class="Default">
       <node ref="J_USBC_SUP" pin="A4" pinfunction="VBUS" pintype="passive"/>
       <node ref="J_USBC_SUP" pin="B9" pinfunction="VBUS" pintype="passive"/>
     </net>
-    <net code="92" name="SUP_USBC_VBUS_OPEN2" class="Default">
+    <net code="93" name="SUP_USBC_VBUS_OPEN2" class="Default">
       <node ref="J_USBC_SUP" pin="A9" pinfunction="VBUS" pintype="passive"/>
       <node ref="J_USBC_SUP" pin="B4" pinfunction="VBUS" pintype="passive"/>
     </net>
-    <net code="93" name="SUP_WS2812_EXT_CHAIN" class="Default">
+    <net code="94" name="SUP_WS2812_EXT_CHAIN" class="Default">
       <node ref="J_ARGB" pin="2" pinfunction="DATA" pintype="passive"/>
-      <node ref="U_RGB_BUF" pin="4" pinfunction="Y" pintype="passive"/>
+      <node ref="R_ARGB_DATA" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="94" name="SYNC_1" class="Default">
+    <net code="95" name="SYNC_1" class="Default">
       <node ref="R_SYNC_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_1" pin="2" pinfunction="D1" pintype="passive"/>
     </net>
-    <net code="95" name="SYNC_2" class="Default">
+    <net code="96" name="SYNC_2" class="Default">
       <node ref="R_SYNC_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_2" pin="2" pinfunction="D1" pintype="passive"/>
     </net>
-    <net code="96" name="SYNC_3" class="Default">
+    <net code="97" name="SYNC_3" class="Default">
       <node ref="R_SYNC_3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_3" pin="2" pinfunction="D1" pintype="passive"/>
     </net>
-    <net code="97" name="SYNC_4" class="Default">
+    <net code="98" name="SYNC_4" class="Default">
       <node ref="R_SYNC_4" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_4" pin="2" pinfunction="D1" pintype="passive"/>
     </net>
-    <net code="98" name="SYNC_BUF_OUT" class="Default">
+    <net code="99" name="SYNC_BUF_OUT" class="Default">
       <node ref="R_LED_SYNC_1KHZ" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_SYNC_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_SYNC_2" pin="1" pinfunction="1" pintype="passive"/>
@@ -9469,87 +9558,87 @@
       <node ref="R_SYNC_SUP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_SYNC_STAR_BUF" pin="4" pinfunction="Y" pintype="passive"/>
     </net>
-    <net code="99" name="SYNC_SUP" class="Default">
+    <net code="100" name="SYNC_SUP" class="Default">
       <node ref="R_SYNC_SUP" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="2" pinfunction="D1" pintype="passive"/>
     </net>
-    <net code="100" name="UART1_FTDI_RX" class="Default">
+    <net code="101" name="UART1_FTDI_RX" class="Default">
       <node ref="J_EXP_A_1" pin="6" pinfunction="D6_TX_PEER_RX" pintype="passive"/>
       <node ref="U_XIAO_1" pin="7" pinfunction="D6" pintype="passive"/>
     </net>
-    <net code="101" name="UART1_FTDI_TX" class="Default">
+    <net code="102" name="UART1_FTDI_TX" class="Default">
       <node ref="J_EXP_A_1" pin="5" pinfunction="D7_RX_PEER_TX" pintype="passive"/>
       <node ref="U_XIAO_1" pin="8" pinfunction="D7" pintype="passive"/>
     </net>
-    <net code="102" name="UART2_FTDI_RX" class="Default">
+    <net code="103" name="UART2_FTDI_RX" class="Default">
       <node ref="J_EXP_A_2" pin="6" pinfunction="D6_TX_PEER_RX" pintype="passive"/>
       <node ref="U_XIAO_2" pin="7" pinfunction="D6" pintype="passive"/>
     </net>
-    <net code="103" name="UART2_FTDI_TX" class="Default">
+    <net code="104" name="UART2_FTDI_TX" class="Default">
       <node ref="J_EXP_A_2" pin="5" pinfunction="D7_RX_PEER_TX" pintype="passive"/>
       <node ref="U_XIAO_2" pin="8" pinfunction="D7" pintype="passive"/>
     </net>
-    <net code="104" name="UART3_FTDI_RX" class="Default">
+    <net code="105" name="UART3_FTDI_RX" class="Default">
       <node ref="J_EXP_A_3" pin="6" pinfunction="D6_TX_PEER_RX" pintype="passive"/>
       <node ref="U_XIAO_3" pin="7" pinfunction="D6" pintype="passive"/>
     </net>
-    <net code="105" name="UART3_FTDI_TX" class="Default">
+    <net code="106" name="UART3_FTDI_TX" class="Default">
       <node ref="J_EXP_A_3" pin="5" pinfunction="D7_RX_PEER_TX" pintype="passive"/>
       <node ref="U_XIAO_3" pin="8" pinfunction="D7" pintype="passive"/>
     </net>
-    <net code="106" name="UART4_FTDI_RX" class="Default">
+    <net code="107" name="UART4_FTDI_RX" class="Default">
       <node ref="J_EXP_A_4" pin="6" pinfunction="D6_TX_PEER_RX" pintype="passive"/>
       <node ref="U_XIAO_4" pin="7" pinfunction="D6" pintype="passive"/>
     </net>
-    <net code="107" name="UART4_FTDI_TX" class="Default">
+    <net code="108" name="UART4_FTDI_TX" class="Default">
       <node ref="J_EXP_A_4" pin="5" pinfunction="D7_RX_PEER_TX" pintype="passive"/>
       <node ref="U_XIAO_4" pin="8" pinfunction="D7" pintype="passive"/>
     </net>
-    <net code="108" name="USBC1_REF" class="Default">
+    <net code="109" name="USBC1_REF" class="Default">
       <node ref="R_USBC1_REF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_USBC_PORT_1" pin="10" pinfunction="REF" pintype="passive"/>
     </net>
-    <net code="109" name="USBC1_REF_RTN" class="Default">
+    <net code="110" name="USBC1_REF_RTN" class="Default">
       <node ref="R_USBC1_REF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_USBC_PORT_1" pin="9" pinfunction="REF_RTN" pintype="passive"/>
     </net>
-    <net code="110" name="USBC2_REF" class="Default">
+    <net code="111" name="USBC2_REF" class="Default">
       <node ref="R_USBC2_REF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_USBC_PORT_2" pin="10" pinfunction="REF" pintype="passive"/>
     </net>
-    <net code="111" name="USBC2_REF_RTN" class="Default">
+    <net code="112" name="USBC2_REF_RTN" class="Default">
       <node ref="R_USBC2_REF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_USBC_PORT_2" pin="9" pinfunction="REF_RTN" pintype="passive"/>
     </net>
-    <net code="112" name="USBC_15W_1_DN_CONN" class="Default">
+    <net code="113" name="USBC_15W_1_DN_CONN" class="Default">
       <node ref="J_USBC_DATA_15W_1" pin="A7" pinfunction="DN1" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_1" pin="B7" pinfunction="DN2" pintype="passive"/>
       <node ref="U_USBC_15W_ESD_1" pin="1" pinfunction="IO1" pintype="passive"/>
     </net>
-    <net code="113" name="USBC_15W_1_DP_CONN" class="Default">
+    <net code="114" name="USBC_15W_1_DP_CONN" class="Default">
       <node ref="J_USBC_DATA_15W_1" pin="A6" pinfunction="DP1" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_1" pin="B6" pinfunction="DP2" pintype="passive"/>
       <node ref="U_USBC_15W_ESD_1" pin="3" pinfunction="IO2" pintype="passive"/>
     </net>
-    <net code="114" name="USBC_15W_2_DN_CONN" class="Default">
+    <net code="115" name="USBC_15W_2_DN_CONN" class="Default">
       <node ref="J_USBC_DATA_15W_2" pin="A7" pinfunction="DN1" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_2" pin="B7" pinfunction="DN2" pintype="passive"/>
       <node ref="U_USBC_15W_ESD_2" pin="1" pinfunction="IO1" pintype="passive"/>
     </net>
-    <net code="115" name="USBC_15W_2_DP_CONN" class="Default">
+    <net code="116" name="USBC_15W_2_DP_CONN" class="Default">
       <node ref="J_USBC_DATA_15W_2" pin="A6" pinfunction="DP1" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_2" pin="B6" pinfunction="DP2" pintype="passive"/>
       <node ref="U_USBC_15W_ESD_2" pin="3" pinfunction="IO2" pintype="passive"/>
     </net>
-    <net code="116" name="USBC_DATA_15W_1_CC1" class="Default">
+    <net code="117" name="USBC_DATA_15W_1_CC1" class="Default">
       <node ref="J_USBC_DATA_15W_1" pin="A5" pinfunction="CC1" pintype="passive"/>
       <node ref="U_USBC_PORT_1" pin="11" pinfunction="CC1" pintype="passive"/>
     </net>
-    <net code="117" name="USBC_DATA_15W_1_CC2" class="Default">
+    <net code="118" name="USBC_DATA_15W_1_CC2" class="Default">
       <node ref="J_USBC_DATA_15W_1" pin="B5" pinfunction="CC2" pintype="passive"/>
       <node ref="U_USBC_PORT_1" pin="13" pinfunction="CC2" pintype="passive"/>
     </net>
-    <net code="118" name="USBC_DATA_15W_1_VBUS" class="Default">
+    <net code="119" name="USBC_DATA_15W_1_VBUS" class="Default">
       <node ref="C_USBC_15W_VBUS_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_1" pin="A4" pinfunction="VBUS" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_1" pin="A9" pinfunction="VBUS" pintype="passive"/>
@@ -9560,15 +9649,15 @@
       <node ref="U_USBC_PORT_1" pin="14" pinfunction="OUT" pintype="passive"/>
       <node ref="U_USBC_PORT_1" pin="15" pinfunction="OUT" pintype="passive"/>
     </net>
-    <net code="119" name="USBC_DATA_15W_2_CC1" class="Default">
+    <net code="120" name="USBC_DATA_15W_2_CC1" class="Default">
       <node ref="J_USBC_DATA_15W_2" pin="A5" pinfunction="CC1" pintype="passive"/>
       <node ref="U_USBC_PORT_2" pin="11" pinfunction="CC1" pintype="passive"/>
     </net>
-    <net code="120" name="USBC_DATA_15W_2_CC2" class="Default">
+    <net code="121" name="USBC_DATA_15W_2_CC2" class="Default">
       <node ref="J_USBC_DATA_15W_2" pin="B5" pinfunction="CC2" pintype="passive"/>
       <node ref="U_USBC_PORT_2" pin="13" pinfunction="CC2" pintype="passive"/>
     </net>
-    <net code="121" name="USBC_DATA_15W_2_VBUS" class="Default">
+    <net code="122" name="USBC_DATA_15W_2_VBUS" class="Default">
       <node ref="C_USBC_15W_VBUS_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_2" pin="A4" pinfunction="VBUS" pintype="passive"/>
       <node ref="J_USBC_DATA_15W_2" pin="A9" pinfunction="VBUS" pintype="passive"/>
@@ -9578,31 +9667,31 @@
       <node ref="U_USBC_PORT_2" pin="14" pinfunction="OUT" pintype="passive"/>
       <node ref="U_USBC_PORT_2" pin="15" pinfunction="OUT" pintype="passive"/>
     </net>
-    <net code="122" name="USBUP_REF" class="Default">
+    <net code="123" name="USBUP_REF" class="Default">
       <node ref="R_USBUP_REF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_USBC_UP_CC" pin="10" pinfunction="REF" pintype="passive"/>
     </net>
-    <net code="123" name="USBUP_REF_RTN" class="Default">
+    <net code="124" name="USBUP_REF_RTN" class="Default">
       <node ref="R_USBUP_REF" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_USBC_UP_CC" pin="9" pinfunction="REF_RTN" pintype="passive"/>
     </net>
-    <net code="124" name="USB_EXP1_DM" class="Default">
+    <net code="125" name="USB_EXP1_DM" class="Default">
       <node ref="U_USBC_15W_ESD_1" pin="6" pinfunction="IO1" pintype="passive"/>
       <node ref="U_USB_HUB_2" pin="3" pinfunction="DM3" pintype="passive"/>
     </net>
-    <net code="125" name="USB_EXP1_DP" class="Default">
+    <net code="126" name="USB_EXP1_DP" class="Default">
       <node ref="U_USBC_15W_ESD_1" pin="4" pinfunction="IO2" pintype="passive"/>
       <node ref="U_USB_HUB_2" pin="4" pinfunction="DP3" pintype="passive"/>
     </net>
-    <net code="126" name="USB_EXP2_DM" class="Default">
+    <net code="127" name="USB_EXP2_DM" class="Default">
       <node ref="U_USBC_15W_ESD_2" pin="6" pinfunction="IO1" pintype="passive"/>
       <node ref="U_USB_HUB_2" pin="1" pinfunction="DM4" pintype="passive"/>
     </net>
-    <net code="127" name="USB_EXP2_DP" class="Default">
+    <net code="128" name="USB_EXP2_DP" class="Default">
       <node ref="U_USBC_15W_ESD_2" pin="4" pinfunction="IO2" pintype="passive"/>
       <node ref="U_USB_HUB_2" pin="2" pinfunction="DP4" pintype="passive"/>
     </net>
-    <net code="128" name="USB_HOST_VBUS_RAW" class="Default">
+    <net code="129" name="USB_HOST_VBUS_RAW" class="Default">
       <node ref="C_SBCHDR_OUT" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_USBC_UPSTREAM_DATA" pin="A4" pinfunction="VBUS" pintype="passive"/>
       <node ref="J_USBC_UPSTREAM_DATA" pin="A9" pinfunction="VBUS" pintype="passive"/>
@@ -9614,275 +9703,275 @@
       <node ref="U_USBC_UP_CC" pin="15" pinfunction="OUT" pintype="passive"/>
       <node ref="U_USB_ESD" pin="5" pinfunction="VBUS" pintype="passive"/>
     </net>
-    <net code="129" name="USB_HUB_TREE_RST_N" class="Default">
+    <net code="130" name="USB_HUB_TREE_RST_N" class="Default">
       <node ref="Q_USB_RESET" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="U_USB_HUB_1" pin="9" pinfunction="RESET_CDP" pintype="passive"/>
       <node ref="U_USB_HUB_2" pin="9" pinfunction="RESET_CDP" pintype="passive"/>
     </net>
-    <net code="130" name="USB_NO_VBUS" class="Default">
+    <net code="131" name="USB_NO_VBUS" class="Default">
       <node ref="Q_USB_RESET" pin="1" pinfunction="G" pintype="passive"/>
       <node ref="Q_USB_VBUS_SENSE" pin="3" pinfunction="D" pintype="passive"/>
       <node ref="R_USB_RESET_BIAS" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="131" name="USB_UP_CC1" class="Default">
+    <net code="132" name="USB_UP_CC1" class="Default">
       <node ref="J_USBC_UPSTREAM_DATA" pin="A5" pinfunction="CC1" pintype="passive"/>
       <node ref="U_USBC_UP_CC" pin="11" pinfunction="CC1" pintype="passive"/>
     </net>
-    <net code="132" name="USB_UP_CC2" class="Default">
+    <net code="133" name="USB_UP_CC2" class="Default">
       <node ref="J_USBC_UPSTREAM_DATA" pin="B5" pinfunction="CC2" pintype="passive"/>
       <node ref="U_USBC_UP_CC" pin="13" pinfunction="CC2" pintype="passive"/>
     </net>
-    <net code="133" name="USB_UP_DN_CONN" class="Default">
+    <net code="134" name="USB_UP_DN_CONN" class="Default">
       <node ref="J_USBC_UPSTREAM_DATA" pin="A7" pinfunction="DN1" pintype="passive"/>
       <node ref="J_USBC_UPSTREAM_DATA" pin="B7" pinfunction="DN2" pintype="passive"/>
       <node ref="U_USB_ESD" pin="1" pinfunction="IO1" pintype="passive"/>
     </net>
-    <net code="134" name="USB_UP_DP_CONN" class="Default">
+    <net code="135" name="USB_UP_DP_CONN" class="Default">
       <node ref="J_USBC_UPSTREAM_DATA" pin="A6" pinfunction="DP1" pintype="passive"/>
       <node ref="J_USBC_UPSTREAM_DATA" pin="B6" pinfunction="DP2" pintype="passive"/>
       <node ref="U_USB_ESD" pin="3" pinfunction="IO2" pintype="passive"/>
     </net>
-    <net code="135" name="XIAO1_3V3_LOCAL_OUT" class="Default">
+    <net code="136" name="XIAO1_3V3_LOCAL_OUT" class="Default">
       <node ref="C_XIAO_3V3_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_EXP_B_1" pin="2" pinfunction="3V3" pintype="passive"/>
       <node ref="U_XIAO_1" pin="12" pinfunction="3V3" pintype="passive"/>
     </net>
-    <net code="136" name="XIAO1_BOOT0_PAD" class="Default">
+    <net code="137" name="XIAO1_BOOT0_PAD" class="Default">
       <node ref="POGO_XIAO1_BOOT" pin="1" pinfunction="BOOT" pintype="passive"/>
       <node ref="R_REC_BOOT_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_XIAO_BOOT0_PD_1" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="137" name="XIAO1_D0_PA0_PWM" class="Default">
+    <net code="138" name="XIAO1_D0_PA0_PWM" class="Default">
       <node ref="J_EXP_B_1" pin="7" pinfunction="D0" pintype="passive"/>
       <node ref="U_XIAO_1" pin="1" pinfunction="D0" pintype="passive"/>
     </net>
-    <net code="138" name="XIAO1_D2_PA2_ADC_CS" class="Default">
+    <net code="139" name="XIAO1_D2_PA2_ADC_CS" class="Default">
       <node ref="J_EXP_B_1" pin="6" pinfunction="D2" pintype="passive"/>
       <node ref="U_XIAO_1" pin="3" pinfunction="D2" pintype="passive"/>
     </net>
-    <net code="139" name="XIAO1_D3_PA3_GPIO" class="Default">
+    <net code="140" name="XIAO1_D3_PA3_GPIO" class="Default">
       <node ref="J_EXP_B_1" pin="8" pinfunction="D3" pintype="passive"/>
       <node ref="U_XIAO_1" pin="4" pinfunction="D3" pintype="passive"/>
     </net>
-    <net code="140" name="XIAO1_D8_SPI3_SCK" class="Default">
+    <net code="141" name="XIAO1_D8_SPI3_SCK" class="Default">
       <node ref="J_EXP_B_1" pin="3" pinfunction="SCK" pintype="passive"/>
       <node ref="U_XIAO_1" pin="9" pinfunction="D8" pintype="passive"/>
     </net>
-    <net code="141" name="XIAO1_D9_SPI3_MISO" class="Default">
+    <net code="142" name="XIAO1_D9_SPI3_MISO" class="Default">
       <node ref="J_EXP_B_1" pin="4" pinfunction="MISO" pintype="passive"/>
       <node ref="U_XIAO_1" pin="10" pinfunction="D9" pintype="passive"/>
     </net>
-    <net code="142" name="XIAO1_D10_SPI3_MOSI" class="Default">
+    <net code="143" name="XIAO1_D10_SPI3_MOSI" class="Default">
       <node ref="J_EXP_B_1" pin="5" pinfunction="MOSI" pintype="passive"/>
       <node ref="U_XIAO_1" pin="11" pinfunction="D10" pintype="passive"/>
     </net>
-    <net code="143" name="XIAO1_I2C1_SCL" class="Default">
+    <net code="144" name="XIAO1_I2C1_SCL" class="Default">
       <node ref="J_EXP_A_1" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="R_QWIIC_SCL_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_1" pin="6" pinfunction="D5_SCL" pintype="passive"/>
     </net>
-    <net code="144" name="XIAO1_I2C1_SDA" class="Default">
+    <net code="145" name="XIAO1_I2C1_SDA" class="Default">
       <node ref="J_EXP_A_1" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="R_QWIIC_SDA_1" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_1" pin="5" pinfunction="D4_SDA" pintype="passive"/>
     </net>
-    <net code="145" name="XIAO1_NRST_PAD" class="Default">
+    <net code="146" name="XIAO1_NRST_PAD" class="Default">
       <node ref="POGO_XIAO1_NRST" pin="1" pinfunction="NRST" pintype="passive"/>
       <node ref="R_REC_NRST_1" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="146" name="XIAO1_USB_DM" class="Default">
+    <net code="147" name="XIAO1_USB_DM" class="Default">
       <node ref="POGO_XIAO1_USB_DM" pin="1" pinfunction="USB_DM" pintype="passive"/>
       <node ref="U_USB_HUB_1" pin="7" pinfunction="DM1" pintype="passive"/>
     </net>
-    <net code="147" name="XIAO1_USB_DP" class="Default">
+    <net code="148" name="XIAO1_USB_DP" class="Default">
       <node ref="POGO_XIAO1_USB_DP" pin="1" pinfunction="USB_DP" pintype="passive"/>
       <node ref="U_USB_HUB_1" pin="8" pinfunction="DP1" pintype="passive"/>
     </net>
-    <net code="148" name="XIAO1_VBUS_5V_IN" class="Default">
+    <net code="149" name="XIAO1_VBUS_5V_IN" class="Default">
       <node ref="D_XIAO_VBUS_1" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="U_XIAO_1" pin="14" pinfunction="VBUS" pintype="passive"/>
     </net>
-    <net code="149" name="XIAO2_3V3_LOCAL_OUT" class="Default">
+    <net code="150" name="XIAO2_3V3_LOCAL_OUT" class="Default">
       <node ref="C_XIAO_3V3_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_EXP_B_2" pin="2" pinfunction="3V3" pintype="passive"/>
       <node ref="U_XIAO_2" pin="12" pinfunction="3V3" pintype="passive"/>
     </net>
-    <net code="150" name="XIAO2_BOOT0_PAD" class="Default">
+    <net code="151" name="XIAO2_BOOT0_PAD" class="Default">
       <node ref="POGO_XIAO2_BOOT" pin="1" pinfunction="BOOT" pintype="passive"/>
       <node ref="R_REC_BOOT_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_XIAO_BOOT0_PD_2" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="151" name="XIAO2_D0_PA0_PWM" class="Default">
+    <net code="152" name="XIAO2_D0_PA0_PWM" class="Default">
       <node ref="J_EXP_B_2" pin="7" pinfunction="D0" pintype="passive"/>
       <node ref="U_XIAO_2" pin="1" pinfunction="D0" pintype="passive"/>
     </net>
-    <net code="152" name="XIAO2_D2_PA2_ADC_CS" class="Default">
+    <net code="153" name="XIAO2_D2_PA2_ADC_CS" class="Default">
       <node ref="J_EXP_B_2" pin="6" pinfunction="D2" pintype="passive"/>
       <node ref="U_XIAO_2" pin="3" pinfunction="D2" pintype="passive"/>
     </net>
-    <net code="153" name="XIAO2_D3_PA3_GPIO" class="Default">
+    <net code="154" name="XIAO2_D3_PA3_GPIO" class="Default">
       <node ref="J_EXP_B_2" pin="8" pinfunction="D3" pintype="passive"/>
       <node ref="U_XIAO_2" pin="4" pinfunction="D3" pintype="passive"/>
     </net>
-    <net code="154" name="XIAO2_D8_SPI3_SCK" class="Default">
+    <net code="155" name="XIAO2_D8_SPI3_SCK" class="Default">
       <node ref="J_EXP_B_2" pin="3" pinfunction="SCK" pintype="passive"/>
       <node ref="U_XIAO_2" pin="9" pinfunction="D8" pintype="passive"/>
     </net>
-    <net code="155" name="XIAO2_D9_SPI3_MISO" class="Default">
+    <net code="156" name="XIAO2_D9_SPI3_MISO" class="Default">
       <node ref="J_EXP_B_2" pin="4" pinfunction="MISO" pintype="passive"/>
       <node ref="U_XIAO_2" pin="10" pinfunction="D9" pintype="passive"/>
     </net>
-    <net code="156" name="XIAO2_D10_SPI3_MOSI" class="Default">
+    <net code="157" name="XIAO2_D10_SPI3_MOSI" class="Default">
       <node ref="J_EXP_B_2" pin="5" pinfunction="MOSI" pintype="passive"/>
       <node ref="U_XIAO_2" pin="11" pinfunction="D10" pintype="passive"/>
     </net>
-    <net code="157" name="XIAO2_I2C1_SCL" class="Default">
+    <net code="158" name="XIAO2_I2C1_SCL" class="Default">
       <node ref="J_EXP_A_2" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="R_QWIIC_SCL_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_2" pin="6" pinfunction="D5_SCL" pintype="passive"/>
     </net>
-    <net code="158" name="XIAO2_I2C1_SDA" class="Default">
+    <net code="159" name="XIAO2_I2C1_SDA" class="Default">
       <node ref="J_EXP_A_2" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="R_QWIIC_SDA_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_2" pin="5" pinfunction="D4_SDA" pintype="passive"/>
     </net>
-    <net code="159" name="XIAO2_NRST_PAD" class="Default">
+    <net code="160" name="XIAO2_NRST_PAD" class="Default">
       <node ref="POGO_XIAO2_NRST" pin="1" pinfunction="NRST" pintype="passive"/>
       <node ref="R_REC_NRST_2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="160" name="XIAO2_USB_DM" class="Default">
+    <net code="161" name="XIAO2_USB_DM" class="Default">
       <node ref="POGO_XIAO2_USB_DM" pin="1" pinfunction="USB_DM" pintype="passive"/>
       <node ref="U_USB_HUB_1" pin="5" pinfunction="DM2" pintype="passive"/>
     </net>
-    <net code="161" name="XIAO2_USB_DP" class="Default">
+    <net code="162" name="XIAO2_USB_DP" class="Default">
       <node ref="POGO_XIAO2_USB_DP" pin="1" pinfunction="USB_DP" pintype="passive"/>
       <node ref="U_USB_HUB_1" pin="6" pinfunction="DP2" pintype="passive"/>
     </net>
-    <net code="162" name="XIAO2_VBUS_5V_IN" class="Default">
+    <net code="163" name="XIAO2_VBUS_5V_IN" class="Default">
       <node ref="D_XIAO_VBUS_2" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="U_XIAO_2" pin="14" pinfunction="VBUS" pintype="passive"/>
     </net>
-    <net code="163" name="XIAO3_3V3_LOCAL_OUT" class="Default">
+    <net code="164" name="XIAO3_3V3_LOCAL_OUT" class="Default">
       <node ref="C_XIAO_3V3_3" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_EXP_B_3" pin="2" pinfunction="3V3" pintype="passive"/>
       <node ref="U_XIAO_3" pin="12" pinfunction="3V3" pintype="passive"/>
     </net>
-    <net code="164" name="XIAO3_BOOT0_PAD" class="Default">
+    <net code="165" name="XIAO3_BOOT0_PAD" class="Default">
       <node ref="POGO_XIAO3_BOOT" pin="1" pinfunction="BOOT" pintype="passive"/>
       <node ref="R_REC_BOOT_3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_XIAO_BOOT0_PD_3" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="165" name="XIAO3_D0_PA0_PWM" class="Default">
+    <net code="166" name="XIAO3_D0_PA0_PWM" class="Default">
       <node ref="J_EXP_B_3" pin="7" pinfunction="D0" pintype="passive"/>
       <node ref="U_XIAO_3" pin="1" pinfunction="D0" pintype="passive"/>
     </net>
-    <net code="166" name="XIAO3_D2_PA2_ADC_CS" class="Default">
+    <net code="167" name="XIAO3_D2_PA2_ADC_CS" class="Default">
       <node ref="J_EXP_B_3" pin="6" pinfunction="D2" pintype="passive"/>
       <node ref="U_XIAO_3" pin="3" pinfunction="D2" pintype="passive"/>
     </net>
-    <net code="167" name="XIAO3_D3_PA3_GPIO" class="Default">
+    <net code="168" name="XIAO3_D3_PA3_GPIO" class="Default">
       <node ref="J_EXP_B_3" pin="8" pinfunction="D3" pintype="passive"/>
       <node ref="U_XIAO_3" pin="4" pinfunction="D3" pintype="passive"/>
     </net>
-    <net code="168" name="XIAO3_D8_SPI3_SCK" class="Default">
+    <net code="169" name="XIAO3_D8_SPI3_SCK" class="Default">
       <node ref="J_EXP_B_3" pin="3" pinfunction="SCK" pintype="passive"/>
       <node ref="U_XIAO_3" pin="9" pinfunction="D8" pintype="passive"/>
     </net>
-    <net code="169" name="XIAO3_D9_SPI3_MISO" class="Default">
+    <net code="170" name="XIAO3_D9_SPI3_MISO" class="Default">
       <node ref="J_EXP_B_3" pin="4" pinfunction="MISO" pintype="passive"/>
       <node ref="U_XIAO_3" pin="10" pinfunction="D9" pintype="passive"/>
     </net>
-    <net code="170" name="XIAO3_D10_SPI3_MOSI" class="Default">
+    <net code="171" name="XIAO3_D10_SPI3_MOSI" class="Default">
       <node ref="J_EXP_B_3" pin="5" pinfunction="MOSI" pintype="passive"/>
       <node ref="U_XIAO_3" pin="11" pinfunction="D10" pintype="passive"/>
     </net>
-    <net code="171" name="XIAO3_I2C1_SCL" class="Default">
+    <net code="172" name="XIAO3_I2C1_SCL" class="Default">
       <node ref="J_EXP_A_3" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="R_QWIIC_SCL_3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_3" pin="6" pinfunction="D5_SCL" pintype="passive"/>
     </net>
-    <net code="172" name="XIAO3_I2C1_SDA" class="Default">
+    <net code="173" name="XIAO3_I2C1_SDA" class="Default">
       <node ref="J_EXP_A_3" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="R_QWIIC_SDA_3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_3" pin="5" pinfunction="D4_SDA" pintype="passive"/>
     </net>
-    <net code="173" name="XIAO3_NRST_PAD" class="Default">
+    <net code="174" name="XIAO3_NRST_PAD" class="Default">
       <node ref="POGO_XIAO3_NRST" pin="1" pinfunction="NRST" pintype="passive"/>
       <node ref="R_REC_NRST_3" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="174" name="XIAO3_USB_DM" class="Default">
+    <net code="175" name="XIAO3_USB_DM" class="Default">
       <node ref="POGO_XIAO3_USB_DM" pin="1" pinfunction="USB_DM" pintype="passive"/>
       <node ref="U_USB_HUB_1" pin="3" pinfunction="DM3" pintype="passive"/>
     </net>
-    <net code="175" name="XIAO3_USB_DP" class="Default">
+    <net code="176" name="XIAO3_USB_DP" class="Default">
       <node ref="POGO_XIAO3_USB_DP" pin="1" pinfunction="USB_DP" pintype="passive"/>
       <node ref="U_USB_HUB_1" pin="4" pinfunction="DP3" pintype="passive"/>
     </net>
-    <net code="176" name="XIAO3_VBUS_5V_IN" class="Default">
+    <net code="177" name="XIAO3_VBUS_5V_IN" class="Default">
       <node ref="D_XIAO_VBUS_3" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="U_XIAO_3" pin="14" pinfunction="VBUS" pintype="passive"/>
     </net>
-    <net code="177" name="XIAO4_3V3_LOCAL_OUT" class="Default">
+    <net code="178" name="XIAO4_3V3_LOCAL_OUT" class="Default">
       <node ref="C_XIAO_3V3_4" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="J_EXP_B_4" pin="2" pinfunction="3V3" pintype="passive"/>
       <node ref="U_XIAO_4" pin="12" pinfunction="3V3" pintype="passive"/>
     </net>
-    <net code="178" name="XIAO4_BOOT0_PAD" class="Default">
+    <net code="179" name="XIAO4_BOOT0_PAD" class="Default">
       <node ref="POGO_XIAO4_BOOT" pin="1" pinfunction="BOOT" pintype="passive"/>
       <node ref="R_REC_BOOT_4" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_XIAO_BOOT0_PD_4" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="179" name="XIAO4_D0_PA0_PWM" class="Default">
+    <net code="180" name="XIAO4_D0_PA0_PWM" class="Default">
       <node ref="J_EXP_B_4" pin="7" pinfunction="D0" pintype="passive"/>
       <node ref="U_XIAO_4" pin="1" pinfunction="D0" pintype="passive"/>
     </net>
-    <net code="180" name="XIAO4_D2_PA2_ADC_CS" class="Default">
+    <net code="181" name="XIAO4_D2_PA2_ADC_CS" class="Default">
       <node ref="J_EXP_B_4" pin="6" pinfunction="D2" pintype="passive"/>
       <node ref="U_XIAO_4" pin="3" pinfunction="D2" pintype="passive"/>
     </net>
-    <net code="181" name="XIAO4_D3_PA3_GPIO" class="Default">
+    <net code="182" name="XIAO4_D3_PA3_GPIO" class="Default">
       <node ref="J_EXP_B_4" pin="8" pinfunction="D3" pintype="passive"/>
       <node ref="U_XIAO_4" pin="4" pinfunction="D3" pintype="passive"/>
     </net>
-    <net code="182" name="XIAO4_D8_SPI3_SCK" class="Default">
+    <net code="183" name="XIAO4_D8_SPI3_SCK" class="Default">
       <node ref="J_EXP_B_4" pin="3" pinfunction="SCK" pintype="passive"/>
       <node ref="U_XIAO_4" pin="9" pinfunction="D8" pintype="passive"/>
     </net>
-    <net code="183" name="XIAO4_D9_SPI3_MISO" class="Default">
+    <net code="184" name="XIAO4_D9_SPI3_MISO" class="Default">
       <node ref="J_EXP_B_4" pin="4" pinfunction="MISO" pintype="passive"/>
       <node ref="U_XIAO_4" pin="10" pinfunction="D9" pintype="passive"/>
     </net>
-    <net code="184" name="XIAO4_D10_SPI3_MOSI" class="Default">
+    <net code="185" name="XIAO4_D10_SPI3_MOSI" class="Default">
       <node ref="J_EXP_B_4" pin="5" pinfunction="MOSI" pintype="passive"/>
       <node ref="U_XIAO_4" pin="11" pinfunction="D10" pintype="passive"/>
     </net>
-    <net code="185" name="XIAO4_I2C1_SCL" class="Default">
+    <net code="186" name="XIAO4_I2C1_SCL" class="Default">
       <node ref="J_EXP_A_4" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="R_QWIIC_SCL_4" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_4" pin="6" pinfunction="D5_SCL" pintype="passive"/>
     </net>
-    <net code="186" name="XIAO4_I2C1_SDA" class="Default">
+    <net code="187" name="XIAO4_I2C1_SDA" class="Default">
       <node ref="J_EXP_A_4" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="R_QWIIC_SDA_4" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_XIAO_4" pin="5" pinfunction="D4_SDA" pintype="passive"/>
     </net>
-    <net code="187" name="XIAO4_NRST_PAD" class="Default">
+    <net code="188" name="XIAO4_NRST_PAD" class="Default">
       <node ref="POGO_XIAO4_NRST" pin="1" pinfunction="NRST" pintype="passive"/>
       <node ref="R_REC_NRST_4" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="188" name="XIAO4_USB_DM" class="Default">
+    <net code="189" name="XIAO4_USB_DM" class="Default">
       <node ref="POGO_XIAO4_USB_DM" pin="1" pinfunction="USB_DM" pintype="passive"/>
       <node ref="U_USB_HUB_2" pin="7" pinfunction="DM1" pintype="passive"/>
     </net>
-    <net code="189" name="XIAO4_USB_DP" class="Default">
+    <net code="190" name="XIAO4_USB_DP" class="Default">
       <node ref="POGO_XIAO4_USB_DP" pin="1" pinfunction="USB_DP" pintype="passive"/>
       <node ref="U_USB_HUB_2" pin="8" pinfunction="DP1" pintype="passive"/>
     </net>
-    <net code="190" name="XIAO4_VBUS_5V_IN" class="Default">
+    <net code="191" name="XIAO4_VBUS_5V_IN" class="Default">
       <node ref="D_XIAO_VBUS_4" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="U_XIAO_4" pin="14" pinfunction="VBUS" pintype="passive"/>
     </net>
-    <net code="191" name="XIAO_INTERNAL_CANFD2_H" class="Default">
+    <net code="192" name="XIAO_INTERNAL_CANFD2_H" class="Default">
       <node ref="POGO_XIAO1_CANH" pin="1" pinfunction="CANH" pintype="passive"/>
       <node ref="POGO_XIAO2_CANH" pin="1" pinfunction="CANH" pintype="passive"/>
       <node ref="POGO_XIAO3_CANH" pin="1" pinfunction="CANH" pintype="passive"/>
@@ -9891,7 +9980,7 @@
       <node ref="R_INT_CANFD_TERM_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_SUP_CANFD_PHY" pin="7" pinfunction="CANH" pintype="passive"/>
     </net>
-    <net code="192" name="XIAO_INTERNAL_CANFD2_L" class="Default">
+    <net code="193" name="XIAO_INTERNAL_CANFD2_L" class="Default">
       <node ref="POGO_XIAO1_CANL" pin="1" pinfunction="CANL" pintype="passive"/>
       <node ref="POGO_XIAO2_CANL" pin="1" pinfunction="CANL" pintype="passive"/>
       <node ref="POGO_XIAO3_CANL" pin="1" pinfunction="CANL" pintype="passive"/>
@@ -9900,225 +9989,225 @@
       <node ref="R_INT_CANFD_TERM_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_SUP_CANFD_PHY" pin="6" pinfunction="CANL" pintype="passive"/>
     </net>
-    <net code="193" name="XIAO_SUP_USB_DM" class="Default">
+    <net code="194" name="XIAO_SUP_USB_DM" class="Default">
       <node ref="J_USBC_SUP" pin="A7" pinfunction="DN1" pintype="passive"/>
       <node ref="J_USBC_SUP" pin="B7" pinfunction="DN2" pintype="passive"/>
       <node ref="Q_SUP_USB_DM" pin="3" pinfunction="D" pintype="passive"/>
     </net>
-    <net code="194" name="XIAO_SUP_USB_DP" class="Default">
+    <net code="195" name="XIAO_SUP_USB_DP" class="Default">
       <node ref="J_USBC_SUP" pin="A6" pinfunction="DP1" pintype="passive"/>
       <node ref="J_USBC_SUP" pin="B6" pinfunction="DP2" pintype="passive"/>
       <node ref="Q_SUP_USB_DP" pin="3" pinfunction="D" pintype="passive"/>
     </net>
-    <net code="195" name="XIAO_SUP_VBUS_5V_IN" class="Default">
+    <net code="196" name="XIAO_SUP_VBUS_5V_IN" class="Default">
       <node ref="D_XIAO_SUP_VBUS" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="U_XIAO_SUP_5" pin="14" pinfunction="VBUS" pintype="passive"/>
     </net>
-    <net code="196" name="unconnected-(H_LOGIC_HS_M3_1-mechanical-Pad)" class="Default">
+    <net code="197" name="unconnected-(H_LOGIC_HS_M3_1-mechanical-Pad)" class="Default">
       <node ref="H_LOGIC_HS_M3_1" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="197" name="unconnected-(H_LOGIC_HS_M3_2-mechanical-Pad)" class="Default">
+    <net code="198" name="unconnected-(H_LOGIC_HS_M3_2-mechanical-Pad)" class="Default">
       <node ref="H_LOGIC_HS_M3_2" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="198" name="unconnected-(H_LOGIC_HS_M3_3-mechanical-Pad)" class="Default">
+    <net code="199" name="unconnected-(H_LOGIC_HS_M3_3-mechanical-Pad)" class="Default">
       <node ref="H_LOGIC_HS_M3_3" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="199" name="unconnected-(H_LOGIC_HS_M3_4-mechanical-Pad)" class="Default">
+    <net code="200" name="unconnected-(H_LOGIC_HS_M3_4-mechanical-Pad)" class="Default">
       <node ref="H_LOGIC_HS_M3_4" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="200" name="unconnected-(H_LOGIC_HS_M3_5-mechanical-Pad)" class="Default">
+    <net code="201" name="unconnected-(H_LOGIC_HS_M3_5-mechanical-Pad)" class="Default">
       <node ref="H_LOGIC_HS_M3_5" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="201" name="unconnected-(H_LOGIC_HS_M3_6-mechanical-Pad)" class="Default">
+    <net code="202" name="unconnected-(H_LOGIC_HS_M3_6-mechanical-Pad)" class="Default">
       <node ref="H_LOGIC_HS_M3_6" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="202" name="unconnected-(H_LOGIC_HS_M3_7-mechanical-Pad)" class="Default">
+    <net code="203" name="unconnected-(H_LOGIC_HS_M3_7-mechanical-Pad)" class="Default">
       <node ref="H_LOGIC_HS_M3_7" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="203" name="unconnected-(J_CAN_BUS_1-NC-Pad2)" class="Default">
+    <net code="204" name="unconnected-(J_CAN_BUS_1-NC-Pad2)" class="Default">
       <node ref="J_CAN_BUS_1" pin="2" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="204" name="unconnected-(J_CAN_BUS_2-NC-Pad2)" class="Default">
+    <net code="205" name="unconnected-(J_CAN_BUS_2-NC-Pad2)" class="Default">
       <node ref="J_CAN_BUS_2" pin="2" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="205" name="unconnected-(J_CAN_BUS_3-NC-Pad2)" class="Default">
+    <net code="206" name="unconnected-(J_CAN_BUS_3-NC-Pad2)" class="Default">
       <node ref="J_CAN_BUS_3" pin="2" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="206" name="unconnected-(J_CAN_BUS_4-NC-Pad2)" class="Default">
+    <net code="207" name="unconnected-(J_CAN_BUS_4-NC-Pad2)" class="Default">
       <node ref="J_CAN_BUS_4" pin="2" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="207" name="unconnected-(J_EXP_A_1-NC-Pad7)" class="Default">
+    <net code="208" name="unconnected-(J_EXP_A_1-NC-Pad7)" class="Default">
       <node ref="J_EXP_A_1" pin="7" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="208" name="unconnected-(J_EXP_A_2-NC-Pad7)" class="Default">
+    <net code="209" name="unconnected-(J_EXP_A_2-NC-Pad7)" class="Default">
       <node ref="J_EXP_A_2" pin="7" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="209" name="unconnected-(J_EXP_A_3-NC-Pad7)" class="Default">
+    <net code="210" name="unconnected-(J_EXP_A_3-NC-Pad7)" class="Default">
       <node ref="J_EXP_A_3" pin="7" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="210" name="unconnected-(J_EXP_A_4-NC-Pad7)" class="Default">
+    <net code="211" name="unconnected-(J_EXP_A_4-NC-Pad7)" class="Default">
       <node ref="J_EXP_A_4" pin="7" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="211" name="unconnected-(J_FAN_1-mechanical-Pad)" class="Default">
+    <net code="212" name="unconnected-(J_FAN_1-mechanical-Pad)" class="Default">
       <node ref="J_FAN_1" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="212" name="unconnected-(J_FAN_2-mechanical-Pad)" class="Default">
+    <net code="213" name="unconnected-(J_FAN_2-mechanical-Pad)" class="Default">
       <node ref="J_FAN_2" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="213" name="unconnected-(J_UMBILICAL_LOGIC-mechanical-PadMP)" class="Default">
+    <net code="214" name="unconnected-(J_UMBILICAL_LOGIC-mechanical-PadMP)" class="Default">
       <node ref="J_UMBILICAL_LOGIC" pin="MP" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="214" name="unconnected-(J_USBC_DATA_15W_1-SBU1-PadA8)" class="Default">
+    <net code="215" name="unconnected-(J_USBC_DATA_15W_1-SBU1-PadA8)" class="Default">
       <node ref="J_USBC_DATA_15W_1" pin="A8" pinfunction="SBU1" pintype="no_connect"/>
     </net>
-    <net code="215" name="unconnected-(J_USBC_DATA_15W_1-SBU2-PadB8)" class="Default">
+    <net code="216" name="unconnected-(J_USBC_DATA_15W_1-SBU2-PadB8)" class="Default">
       <node ref="J_USBC_DATA_15W_1" pin="B8" pinfunction="SBU2" pintype="no_connect"/>
     </net>
-    <net code="216" name="unconnected-(J_USBC_DATA_15W_1-mechanical-Pad)" class="Default">
+    <net code="217" name="unconnected-(J_USBC_DATA_15W_1-mechanical-Pad)" class="Default">
       <node ref="J_USBC_DATA_15W_1" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="217" name="unconnected-(J_USBC_DATA_15W_2-SBU1-PadA8)" class="Default">
+    <net code="218" name="unconnected-(J_USBC_DATA_15W_2-SBU1-PadA8)" class="Default">
       <node ref="J_USBC_DATA_15W_2" pin="A8" pinfunction="SBU1" pintype="no_connect"/>
     </net>
-    <net code="218" name="unconnected-(J_USBC_DATA_15W_2-SBU2-PadB8)" class="Default">
+    <net code="219" name="unconnected-(J_USBC_DATA_15W_2-SBU2-PadB8)" class="Default">
       <node ref="J_USBC_DATA_15W_2" pin="B8" pinfunction="SBU2" pintype="no_connect"/>
     </net>
-    <net code="219" name="unconnected-(J_USBC_DATA_15W_2-mechanical-Pad)" class="Default">
+    <net code="220" name="unconnected-(J_USBC_DATA_15W_2-mechanical-Pad)" class="Default">
       <node ref="J_USBC_DATA_15W_2" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="220" name="unconnected-(J_USBC_SUP-CC1-PadA5)" class="Default">
+    <net code="221" name="unconnected-(J_USBC_SUP-CC1-PadA5)" class="Default">
       <node ref="J_USBC_SUP" pin="A5" pinfunction="CC1" pintype="no_connect"/>
     </net>
-    <net code="221" name="unconnected-(J_USBC_SUP-CC2-PadB5)" class="Default">
+    <net code="222" name="unconnected-(J_USBC_SUP-CC2-PadB5)" class="Default">
       <node ref="J_USBC_SUP" pin="B5" pinfunction="CC2" pintype="no_connect"/>
     </net>
-    <net code="222" name="unconnected-(J_USBC_SUP-SBU1-PadA8)" class="Default">
+    <net code="223" name="unconnected-(J_USBC_SUP-SBU1-PadA8)" class="Default">
       <node ref="J_USBC_SUP" pin="A8" pinfunction="SBU1" pintype="no_connect"/>
     </net>
-    <net code="223" name="unconnected-(J_USBC_SUP-SBU2-PadB8)" class="Default">
+    <net code="224" name="unconnected-(J_USBC_SUP-SBU2-PadB8)" class="Default">
       <node ref="J_USBC_SUP" pin="B8" pinfunction="SBU2" pintype="no_connect"/>
     </net>
-    <net code="224" name="unconnected-(J_USBC_SUP-mechanical-Pad)" class="Default">
+    <net code="225" name="unconnected-(J_USBC_SUP-mechanical-Pad)" class="Default">
       <node ref="J_USBC_SUP" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="225" name="unconnected-(J_USBC_UPSTREAM_DATA-SBU1-PadA8)" class="Default">
+    <net code="226" name="unconnected-(J_USBC_UPSTREAM_DATA-SBU1-PadA8)" class="Default">
       <node ref="J_USBC_UPSTREAM_DATA" pin="A8" pinfunction="SBU1" pintype="no_connect"/>
     </net>
-    <net code="226" name="unconnected-(J_USBC_UPSTREAM_DATA-SBU2-PadB8)" class="Default">
+    <net code="227" name="unconnected-(J_USBC_UPSTREAM_DATA-SBU2-PadB8)" class="Default">
       <node ref="J_USBC_UPSTREAM_DATA" pin="B8" pinfunction="SBU2" pintype="no_connect"/>
     </net>
-    <net code="227" name="unconnected-(J_USBC_UPSTREAM_DATA-mechanical-Pad)" class="Default">
+    <net code="228" name="unconnected-(J_USBC_UPSTREAM_DATA-mechanical-Pad)" class="Default">
       <node ref="J_USBC_UPSTREAM_DATA" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="228" name="unconnected-(U_BUCK_5V_BANK1-mechanical-Pad)" class="Default">
+    <net code="229" name="unconnected-(U_BUCK_5V_BANK1-mechanical-Pad)" class="Default">
       <node ref="U_BUCK_5V_BANK1" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="229" name="unconnected-(U_BUCK_5V_BANK2-mechanical-Pad)" class="Default">
+    <net code="230" name="unconnected-(U_BUCK_5V_BANK2-mechanical-Pad)" class="Default">
       <node ref="U_BUCK_5V_BANK2" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="230" name="unconnected-(U_EFUSE_FAN_1-AUXOFF-Pad3)" class="Default">
+    <net code="231" name="unconnected-(U_EFUSE_FAN_1-AUXOFF-Pad3)" class="Default">
       <node ref="U_EFUSE_FAN_1" pin="3" pinfunction="AUXOFF" pintype="no_connect"/>
     </net>
-    <net code="231" name="unconnected-(U_EFUSE_FAN_1-FLT-Pad4)" class="Default">
+    <net code="232" name="unconnected-(U_EFUSE_FAN_1-FLT-Pad4)" class="Default">
       <node ref="U_EFUSE_FAN_1" pin="4" pinfunction="FLT" pintype="no_connect"/>
     </net>
-    <net code="232" name="unconnected-(U_EFUSE_FAN_1-ITIMER-Pad10)" class="Default">
+    <net code="233" name="unconnected-(U_EFUSE_FAN_1-ITIMER-Pad10)" class="Default">
       <node ref="U_EFUSE_FAN_1" pin="10" pinfunction="ITIMER" pintype="no_connect"/>
     </net>
-    <net code="233" name="unconnected-(U_EFUSE_FAN_2-AUXOFF-Pad3)" class="Default">
+    <net code="234" name="unconnected-(U_EFUSE_FAN_2-AUXOFF-Pad3)" class="Default">
       <node ref="U_EFUSE_FAN_2" pin="3" pinfunction="AUXOFF" pintype="no_connect"/>
     </net>
-    <net code="234" name="unconnected-(U_EFUSE_FAN_2-FLT-Pad4)" class="Default">
+    <net code="235" name="unconnected-(U_EFUSE_FAN_2-FLT-Pad4)" class="Default">
       <node ref="U_EFUSE_FAN_2" pin="4" pinfunction="FLT" pintype="no_connect"/>
     </net>
-    <net code="235" name="unconnected-(U_EFUSE_FAN_2-ITIMER-Pad10)" class="Default">
+    <net code="236" name="unconnected-(U_EFUSE_FAN_2-ITIMER-Pad10)" class="Default">
       <node ref="U_EFUSE_FAN_2" pin="10" pinfunction="ITIMER" pintype="no_connect"/>
     </net>
-    <net code="236" name="unconnected-(U_RECOVERY-INT_N-Pad13)" class="Default">
+    <net code="237" name="unconnected-(U_RECOVERY-INT_N-Pad13)" class="Default">
       <node ref="U_RECOVERY" pin="13" pinfunction="INT_N" pintype="no_connect"/>
     </net>
-    <net code="237" name="unconnected-(U_SYNC_STAR_BUF-NC-Pad1)" class="Default">
+    <net code="238" name="unconnected-(U_SYNC_STAR_BUF-NC-Pad1)" class="Default">
       <node ref="U_SYNC_STAR_BUF" pin="1" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="238" name="unconnected-(U_USBC_PORT_1-AUDIO-Pad17)" class="Default">
+    <net code="239" name="unconnected-(U_USBC_PORT_1-AUDIO-Pad17)" class="Default">
       <node ref="U_USBC_PORT_1" pin="17" pinfunction="AUDIO" pintype="no_connect"/>
     </net>
-    <net code="239" name="unconnected-(U_USBC_PORT_1-DEBUG-Pad16)" class="Default">
+    <net code="240" name="unconnected-(U_USBC_PORT_1-DEBUG-Pad16)" class="Default">
       <node ref="U_USBC_PORT_1" pin="16" pinfunction="DEBUG" pintype="no_connect"/>
     </net>
-    <net code="240" name="unconnected-(U_USBC_PORT_1-FAULT-Pad1)" class="Default">
+    <net code="241" name="unconnected-(U_USBC_PORT_1-FAULT-Pad1)" class="Default">
       <node ref="U_USBC_PORT_1" pin="1" pinfunction="FAULT" pintype="no_connect"/>
     </net>
-    <net code="241" name="unconnected-(U_USBC_PORT_1-LD_DET-Pad20)" class="Default">
+    <net code="242" name="unconnected-(U_USBC_PORT_1-LD_DET-Pad20)" class="Default">
       <node ref="U_USBC_PORT_1" pin="20" pinfunction="LD_DET" pintype="no_connect"/>
     </net>
-    <net code="242" name="unconnected-(U_USBC_PORT_1-POL-Pad18)" class="Default">
+    <net code="243" name="unconnected-(U_USBC_PORT_1-POL-Pad18)" class="Default">
       <node ref="U_USBC_PORT_1" pin="18" pinfunction="POL" pintype="no_connect"/>
     </net>
-    <net code="243" name="unconnected-(U_USBC_PORT_1-UFP-Pad19)" class="Default">
+    <net code="244" name="unconnected-(U_USBC_PORT_1-UFP-Pad19)" class="Default">
       <node ref="U_USBC_PORT_1" pin="19" pinfunction="UFP" pintype="no_connect"/>
     </net>
-    <net code="244" name="unconnected-(U_USBC_PORT_1-mechanical-Pad)" class="Default">
+    <net code="245" name="unconnected-(U_USBC_PORT_1-mechanical-Pad)" class="Default">
       <node ref="U_USBC_PORT_1" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="245" name="unconnected-(U_USBC_PORT_2-AUDIO-Pad17)" class="Default">
+    <net code="246" name="unconnected-(U_USBC_PORT_2-AUDIO-Pad17)" class="Default">
       <node ref="U_USBC_PORT_2" pin="17" pinfunction="AUDIO" pintype="no_connect"/>
     </net>
-    <net code="246" name="unconnected-(U_USBC_PORT_2-DEBUG-Pad16)" class="Default">
+    <net code="247" name="unconnected-(U_USBC_PORT_2-DEBUG-Pad16)" class="Default">
       <node ref="U_USBC_PORT_2" pin="16" pinfunction="DEBUG" pintype="no_connect"/>
     </net>
-    <net code="247" name="unconnected-(U_USBC_PORT_2-FAULT-Pad1)" class="Default">
+    <net code="248" name="unconnected-(U_USBC_PORT_2-FAULT-Pad1)" class="Default">
       <node ref="U_USBC_PORT_2" pin="1" pinfunction="FAULT" pintype="no_connect"/>
     </net>
-    <net code="248" name="unconnected-(U_USBC_PORT_2-LD_DET-Pad20)" class="Default">
+    <net code="249" name="unconnected-(U_USBC_PORT_2-LD_DET-Pad20)" class="Default">
       <node ref="U_USBC_PORT_2" pin="20" pinfunction="LD_DET" pintype="no_connect"/>
     </net>
-    <net code="249" name="unconnected-(U_USBC_PORT_2-POL-Pad18)" class="Default">
+    <net code="250" name="unconnected-(U_USBC_PORT_2-POL-Pad18)" class="Default">
       <node ref="U_USBC_PORT_2" pin="18" pinfunction="POL" pintype="no_connect"/>
     </net>
-    <net code="250" name="unconnected-(U_USBC_PORT_2-UFP-Pad19)" class="Default">
+    <net code="251" name="unconnected-(U_USBC_PORT_2-UFP-Pad19)" class="Default">
       <node ref="U_USBC_PORT_2" pin="19" pinfunction="UFP" pintype="no_connect"/>
     </net>
-    <net code="251" name="unconnected-(U_USBC_PORT_2-mechanical-Pad)" class="Default">
+    <net code="252" name="unconnected-(U_USBC_PORT_2-mechanical-Pad)" class="Default">
       <node ref="U_USBC_PORT_2" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="252" name="unconnected-(U_USBC_UP_CC-AUDIO-Pad17)" class="Default">
+    <net code="253" name="unconnected-(U_USBC_UP_CC-AUDIO-Pad17)" class="Default">
       <node ref="U_USBC_UP_CC" pin="17" pinfunction="AUDIO" pintype="no_connect"/>
     </net>
-    <net code="253" name="unconnected-(U_USBC_UP_CC-DEBUG-Pad16)" class="Default">
+    <net code="254" name="unconnected-(U_USBC_UP_CC-DEBUG-Pad16)" class="Default">
       <node ref="U_USBC_UP_CC" pin="16" pinfunction="DEBUG" pintype="no_connect"/>
     </net>
-    <net code="254" name="unconnected-(U_USBC_UP_CC-FAULT-Pad1)" class="Default">
+    <net code="255" name="unconnected-(U_USBC_UP_CC-FAULT-Pad1)" class="Default">
       <node ref="U_USBC_UP_CC" pin="1" pinfunction="FAULT" pintype="no_connect"/>
     </net>
-    <net code="255" name="unconnected-(U_USBC_UP_CC-LD_DET-Pad20)" class="Default">
+    <net code="256" name="unconnected-(U_USBC_UP_CC-LD_DET-Pad20)" class="Default">
       <node ref="U_USBC_UP_CC" pin="20" pinfunction="LD_DET" pintype="no_connect"/>
     </net>
-    <net code="256" name="unconnected-(U_USBC_UP_CC-POL-Pad18)" class="Default">
+    <net code="257" name="unconnected-(U_USBC_UP_CC-POL-Pad18)" class="Default">
       <node ref="U_USBC_UP_CC" pin="18" pinfunction="POL" pintype="no_connect"/>
     </net>
-    <net code="257" name="unconnected-(U_USBC_UP_CC-UFP-Pad19)" class="Default">
+    <net code="258" name="unconnected-(U_USBC_UP_CC-UFP-Pad19)" class="Default">
       <node ref="U_USBC_UP_CC" pin="19" pinfunction="UFP" pintype="no_connect"/>
     </net>
-    <net code="258" name="unconnected-(U_USBC_UP_CC-mechanical-Pad)" class="Default">
+    <net code="259" name="unconnected-(U_USBC_UP_CC-mechanical-Pad)" class="Default">
       <node ref="U_USBC_UP_CC" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="259" name="unconnected-(U_XIAO_1-mechanical-Pad)" class="Default">
+    <net code="260" name="unconnected-(U_XIAO_1-mechanical-Pad)" class="Default">
       <node ref="U_XIAO_1" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="260" name="unconnected-(U_XIAO_2-mechanical-Pad)" class="Default">
+    <net code="261" name="unconnected-(U_XIAO_2-mechanical-Pad)" class="Default">
       <node ref="U_XIAO_2" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="261" name="unconnected-(U_XIAO_3-mechanical-Pad)" class="Default">
+    <net code="262" name="unconnected-(U_XIAO_3-mechanical-Pad)" class="Default">
       <node ref="U_XIAO_3" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="262" name="unconnected-(U_XIAO_4-mechanical-Pad)" class="Default">
+    <net code="263" name="unconnected-(U_XIAO_4-mechanical-Pad)" class="Default">
       <node ref="U_XIAO_4" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="263" name="unconnected-(U_XIAO_SUP_5-3V3-Pad12)" class="Default">
+    <net code="264" name="unconnected-(U_XIAO_SUP_5-3V3-Pad12)" class="Default">
       <node ref="U_XIAO_SUP_5" pin="12" pinfunction="3V3" pintype="no_connect"/>
     </net>
-    <net code="264" name="unconnected-(U_XIAO_SUP_5-mechanical-Pad)" class="Default">
+    <net code="265" name="unconnected-(U_XIAO_SUP_5-mechanical-Pad)" class="Default">
       <node ref="U_XIAO_SUP_5" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
   </nets>

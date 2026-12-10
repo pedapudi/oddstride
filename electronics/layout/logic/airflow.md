@@ -1,6 +1,44 @@
 # Logic board cooling: required convection, airflow and fan (2026-12-05)
 
-**Current basis (2026-12-05): 35 °C outside-air inlet. See [Re-base at a 35 °C inlet](#re-base-at-a-35-c-inlet-2026-12-05).** The sections after it keep the earlier 55 °C bay-air design for reference.
+**Current basis (2026-12-09): makers' contact ratings on the mounted model. See [Contact ratings and the mounted model](#contact-ratings-and-the-mounted-model-2026-12-09).** The 2026-12-05 re-base and the 55 °C design below are kept for reference; their ceilings no longer hold.
+
+## Contact ratings and the mounted model (2026-12-09)
+
+Neon pin review R5, checked against the makers' drawings:
+- **Spring contacts** `YZ02615125R-01`: operating -20 to +70 °C (Xinyangze drawing A.0, 2025-09-23, note 5). They were assumed 85 °C.
+- **USB-C receptacles** `TYPE-C-31-M-12`: -30 to +80 °C (HRO drawing rev A, LCSC C165948, note 5). They were 85 °C.
+
+Both limits are in `airflow.py` `RATINGS`, which `land_thermal.py`, `inlet_rebase.py` and `copper_weight.py` share.
+
+**Model.** `neon_thermal.py` runs the mounted model (`copper_weight.mounted_logic`, as `curve_thermal.py` ran it on 2026-12-09) at each air speed, on the current board (sha256 0a1059c4…). Its heat sources are those of `post-spec.json`:
+- the RT6243B dies from Richtek's efficiency curve (`curve_thermal.die_w`);
+- all three TPS25810 switches at their margin current. `inlet_rebase.py` had charged the Orange Pi switch 37 mW and the bucks a flat 91 %.
+- the XIAO module watts spread over the board under each module body;
+- the copper loss from `post.py`.
+
+The two differences from `mounted_logic` are these. The board's h follows the air speed (tripped flat plate, `inlet_rebase.h_air`), and the sink is `land_thermal.fin_sink(v)` (2.13 K/W at 3 m/s; `mounted_logic` holds the 3.67 K/W allowance). Bay air is the inlet plus 57.8 W/(ρcQ), the 56 W bay with this model's 18.4 W logic share. Only fitted parts are judged. Results: `copper/neon-r5-speeds.json`.
+
+| Air speed | Bay air at a 35 °C inlet | Hottest spring contact (70 °C) | Hottest USB-C (80 °C) | Hottest other part | Margin | Ceiling (inlet) |
+|---|---:|---:|---:|---|---:|---:|
+| 1.5 m/s | 45.3 °C | 98.3 °C | 91.3 °C | C_CAN_PHY_VCC_1 100.0 °C (85) | −28.3 K | 6.7 °C |
+| 2.5 m/s | 41.2 °C | 79.8 °C | 76.9 °C | C_CAN_PHY_VCC_1 81.0 °C (85) | −9.8 K | 25.2 °C |
+| **3 m/s (specified)** | 40.1 °C | **74.5 °C** | 72.8 °C | C_CAN_PHY_VCC_1 75.6 °C (85) | **−4.5 K** | **30.5 °C** |
+| 3.5 m/s | 39.4 °C | 70.5 °C | 69.8 °C | C_CAN_PHY_VCC_1 71.6 °C (85) | −0.5 K | 34.5 °C |
+| 4 m/s | 38.9 °C | 67.3 °C | 67.4 °C | U_USB_HUB_2 68.9 °C (85) | +2.7 K | 37.7 °C |
+| 5 m/s | 38.1 °C | 62.6 °C | 63.8 °C | U_USB_HUB_2 65.2 °C (85) | +7.4 K | 42.4 °C |
+
+**What no longer passes.**
+- **At the specified 3 m/s and a 35 °C inlet, the spring contacts under limb modules 1 and 2 are 4.5 K over their 70 °C rating.** The logic board's ceiling at 3 m/s is a **30.5 °C inlet**, not 55.5 °C. The robot ceiling (50.3 °C, pdn2) no longer holds for this board.
+- **The minimum air speed for a 35 °C inlet is 3.58 m/s**, not 1.5 m/s. At 1.5 m/s the spring contacts reach 98 °C and the CAN supply capacitors 100 °C.
+- **Without the spring contacts,** the binding part at 3 m/s is J_USBC_DATA_15W_2: 72.8 °C against 80 °C, which gives a 42.2 °C inlet ceiling. With the old 85 °C contact limit, the mounted model already gave 44.4 °C (C_CAN_PHY_VCC_1). So the 55.5 °C figure was stale before this change: it came from the sheet model, which puts the module heat into the socket pads.
+
+**How sure.**
+- The contacts sit under the modules. Their temperature follows the assumption that each module's 1.06 W enters the board below its body.
+- The module also sheds heat from its own faces. That puts the board below these figures, but the contact touches the module's pads, which run hotter than the board.
+- With the model's ±15 % on a rise, the 3 m/s contact figure is 69-80 °C. Moderate confidence that the contacts exceed 70 °C at a 35 °C inlet and 3 m/s. A bench reading of a contact barrel with modules running would settle it.
+
+The sections below are the earlier bases.
+
 
 ## Re-base at a 35 °C inlet (2026-12-05)
 

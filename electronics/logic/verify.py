@@ -180,7 +180,8 @@ SUP_I2C_SDA: U_RECOVERY.15 J_EXP_SUP.3 U_XIAO_SUP_5.5 R_SUP_I2C_SDA_PU.2 J_QWIIC
 SUP_I2C_SCL: U_RECOVERY.14 J_EXP_SUP.4 U_XIAO_SUP_5.6 R_SUP_I2C_SCL_PU.2 J_QWIIC_SUP_PDN.4 J_LOGIC_OLED_I2C.4
 SUP_TWAI1_RX_NET: U_XIAO_SUP_5.9 U_SUP_CANFD_PHY.4
 SUP_TWAI1_TX_NET: U_XIAO_SUP_5.10 R_SUP_CANFD_TXD_PU.2 U_SUP_CANFD_PHY.1 LED_CANFD1_ACT.1
-SUP_WS2812_EXT_CHAIN: J_ARGB.2 U_RGB_BUF.4
+SUP_WS2812_EXT_CHAIN: J_ARGB.2 R_ARGB_DATA.2
+RGB_BUF_Y: U_RGB_BUF.4 R_ARGB_DATA.1
 SUP_TWAI_ACT_LED_A: R_LED_CANFD1_ACT.2 LED_CANFD1_ACT.2
 XIAO_INTERNAL_CANFD2_H: U_SUP_CANFD_PHY.7 R_INT_CANFD_TERM_1.1 R_INT_CANFD_TERM_2.1 POGO_XIAO{n}_CANH.1
 XIAO_INTERNAL_CANFD2_L: U_SUP_CANFD_PHY.6 R_INT_CANFD_TERM_1.2 R_INT_CANFD_TERM_2.2 POGO_XIAO{n}_CANL.1
@@ -343,7 +344,7 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     ok(set(nets) == set(want) | SUPPLY, 'no net is left out of the wiring list', sorted(set(nets) ^ (set(want) | SUPPLY)))
     DECAP = {V5: 'C_BUCK5_B1_OUT* C_LDO3V3_IN C_USB_HUB?_V5 C_USB_HUB?_V5_HF C_SUP_PHY_VCC C_CAN_PHY_VCC_*',
       VB: 'C_BUCK5_B2_OUT* C_USBC1_IN C_USBC1_IN_HF C_USBC2_IN C_USBC2_IN_HF C_USBUP_IN C_USBUP_IN_HF', V3: 'C_LDO3V3_OUT C_SYNC_BUF C_CAN_PHY_VIO_[1-4] C_RECOVERY C_SUP_PHY_VIO',
-      '+12V_LOGIC': 'C_BUCK5_B?_IN? C_BUCK5_B?_IN_HF C_BUCK5_B?_IN_HF2'}
+      '+12V_LOGIC': 'C_BUCK5_B?_IN? C_BUCK5_B?_IN_HF C_BUCK5_B?_IN_HF2 C_FAN?_IN'}
     dec = {r for pats in DECAP.values() for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)}
     ok(all(on(r) == {v, G} for v, pats in DECAP.items() for p in pats.split() for r in parts if fnmatch.fnmatchcase(r, p)), 'every supply capacitor sits between its supply and its ground', len(dec))
     def port_supply(k):
@@ -621,7 +622,12 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     ok(tj < 125, '3.3 V regulator heat at 50 C air', f'{pd:.2f} W, junction {tj:.0f} C')
     # RGB data buffer SN74LV1T34 (TI SCLS743E, -40 to 125 C columns): VIH 2.11 V at VCC 5.5 V, VIL 0.8 V; VOH VCC-0.1 V at -20 uA; input rate 20 ns/V at 5 V;
     # tpd 7.5 ns max at 30 pF; absolute VI 7.0 V whatever VCC, II 1 uA with VCC 0 V. WS2812B-V6 VIH is 0.7 VDD (from the brief; that sheet not read here).
-    ok([pin['U_RGB_BUF', k] for k in '12345'] == [G, 'SUP_D0_WS2812_RGB', G, 'SUP_WS2812_EXT_CHAIN', V5] and on('C_RGB_BUF') == {V5, G} and pin['J_ARGB','2'] == pin['U_RGB_BUF','4'] and not any(r.startswith(('LED_STRIP_LOGIC_','C_LED_STRIP_')) for r in parts) and parts['U_RGB_BUF']['mpn'] in ('SN74LV1T34DCKR', 'SN74LV1T34DBVR-TP', 'SN74AHCT1G125DBVR') and not [r for r in parts if r.startswith(('Q_RGB', 'R_RGB_PU'))], 'light data: one 3.3 V to 5 V buffer, not inverted, powered and decoupled from the LED 5 V; pin 1 grounded for the AHCT1G125 second source')
+    ok([pin['U_RGB_BUF', k] for k in '12345'] == [G, 'SUP_D0_WS2812_RGB', G, 'RGB_BUF_Y', V5] and on('C_RGB_BUF') == {V5, G} and on('R_ARGB_DATA') == {'RGB_BUF_Y', pin['J_ARGB','2']} and not any(r.startswith(('LED_STRIP_LOGIC_','C_LED_STRIP_')) for r in parts) and parts['U_RGB_BUF']['mpn'] in ('SN74LV1T34DCKR', 'SN74LV1T34DBVR-TP', 'SN74AHCT1G125DBVR') and not [r for r in parts if r.startswith(('Q_RGB', 'R_RGB_PU'))], 'light data: one 3.3 V to 5 V buffer, not inverted, powered and decoupled from +5V_SYS (not the LED 5 V), its output to the header through R_ARGB_DATA; pin 1 grounded for the AHCT1G125 second source')
+    # Neon review R6: the header DATA pin is exposed. A short to ground or 5 V, or a strip unpowered behind a tripped F_AUX_5V
+    # (its DIN clamp), loads the output; the series resistor holds it under the 25 mA continuous output rating (SCLS743E 6.1;
+    # about 40 ohm output resistance assumed) and its RC into 100 pF of lead stays well inside the LED's 150 ns tolerance.
+    rser = val('R_ARGB_DATA'); ok(5.5/(rser*.99+40) <= .025 and rser*1.01*100e-12 <= 75e-9, 'R6: ARGB DATA series resistor limits a pin fault and keeps the edge',
+       f'{5.5/(rser*.99+40)*1e3:.1f} mA of 25 mA; {rser*1.01*100e-12*1e9:.0f} ns RC into 100 pF')
     vih = .7*rails[1][2]; voh = rails[1][0]-.1
     ok(voh > vih+.5, 'light data reaches its input level', f'{voh:.2f} V out at the 5 V minimum against {vih:.2f} V (0.7 VDD at the maximum); edges under 7.5 ns, against the LED 150 ns timing tolerance')
     ok(2.64 > 2.11+.5 and .33 < .8-.3 and val('R_RGB_PD')*1e-6 < .8-.5, 'buffer reads the supervisor data and stays low while it boots', '2.64 V high against VIH 2.11 V; 0.33 V low against VIL 0.8 V; 100k pull-down with 1 uA leakage holds 0.1 V, so the chain stays dark')
@@ -790,6 +796,15 @@ def verify(SRC=HERE, PDN=HERE.parent/'pdn', pcb=()):
     rise = [.8473*v*1.016*100e-12 for v in pu.values()]
     ok(.4*max(drv)/.003+.15 <= .3*(3.04-.15),
        'F9/D81: joined-bus low level with 0.15 V ground shift under the receiver VIL (estimate)', f'{.4*max(drv)/.003+.15:.2f} V at {max(drv)*1e3:.2f} mA')
+    # Neon review R1 (as pdn2/verify.py): the motor-core INA237 (U_PDN_INA238, SDA/SCL on PDN_PRI_I2C_*, the link side of
+    # pdn2's BSS138 shifter, so on this joined bus) has a fixed 0.4 V VIL (TI SBOSA20A 6.5), below the module's 0.3 x VDD.
+    # It must read every low the supervisor drives: ESP32-S3 VOL 0.1 x VDD at 20 mA (default drive) scaled to the bus sink
+    # current, the 0.15 V shift between the board grounds, and the BSS138 channel carrying the core pull-up current
+    # (10 ohm at 3.3 V gate drive, an estimate). Lows from the other board devices come only while one of them answers,
+    # so the INA237 is not addressed then (pdn2/verify.py).
+    vol_ina = .1*3.3*max(drv)/.020 + .15 + 10*core
+    ok(PN.get(('U_PDN_INA238', '4')) == 'PDN_PRI_I2C_SDA' and PN.get(('U_PDN_INA238', '5')) == 'PDN_PRI_I2C_SCL' and vol_ina <= .4,
+       'R1: supervisor-driven low at the motor-core INA237 under its fixed 0.4 V VIL (estimate)', f'{vol_ina:.3f} V, {(.4-vol_ina)*1e3:.0f} mV margin')
     ok(max(drv) <= .006,
        'F9/D81: drivers sink every pull-up on the joined bus within the fast-mode 6 mA point', f'{max(drv)*1e3:.2f} mA')
     ok(max(rise) <= 300e-9, 'F9: rise time into 100 pF within 300 ns', f'{max(rise)*1e9:.0f} ns')

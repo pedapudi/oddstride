@@ -85,7 +85,7 @@ Internal CAN: the module's controller sets the data rate. On the C5 (CAN FD cont
 
 The standard motherboard 5 V addressable-RGB header: four positions on a 2.54 mm line, `5V`, `DATA`, key (no pin), `GND`, printed at each pin with `5V ARGB` and a pin-1 mark. No 1x4 with position 3 removed is stocked, so it is two stocked headers on one line: `J_ARGB`, a 1x2 (the sync header's type), at positions 1-2 and `J_ARGB_GND`, a 1x1, at position 4. Position 3 has no pin and no hole.
 
-Budget: 0.8 A continuous. `F_AUX_5V` (BSMD1812-150) holds 1.02 A at 55 °C, 1.28 times the budget, so it holds the budget with the D3 margin; it trips at 3.0 A at 25 °C. Bank 1 carries the 0.8 A in its load. A WS2812-type LED draws about 60 mA at full white and about 3 mA at a dim status level, so 0.8 A runs 13 LEDs at full white or about 250 at status brightness. Firmware must cap the brightness of a longer strip. The data line comes from `U_RGB_BUF` (3.3 V to 5 V).
+Budget: 0.8 A continuous at the 35 °C design inlet, 0.7 A for a warmer bay. `F_AUX_5V` (BSMD1812-150) is rated by its own temperature. The board under it runs hotter than the bay air: about 63 °C at a 35 °C inlet and 3 m/s (mounted model, `layout/logic/airflow.md`), where the maker's derating (1.50/1.23/1.09/0.95/0.82/0.61 A at 25/40/50/60/70/85 °C) gives about 0.91 A, 1.14 times 0.8 A. The hold falls by about 13 mA per kelvin. 0.8 A keeps the D3 1.1 times up to about a 37 °C inlet, and the fuse may open above about a 43 °C inlet. 0.7 A keeps 1.1 times up to about a 45 °C inlet (Neon review R9). The earlier 1.02 A figure was the hold at 55 °C air, not at the part. The fuse trips at 3.0 A at 25 °C. Bank 1 carries the 0.8 A in its load. A WS2812-type LED draws about 60 mA at full white and about 3 mA at a dim status level, so 0.8 A runs 13 LEDs at full white or about 250 at status brightness. Firmware must cap the brightness of a longer strip. The data line comes from `U_RGB_BUF` (3.3 V to 5 V).
 
 ## Ground and telemetry
 
@@ -659,6 +659,27 @@ The values use `I = C × dV/dt`. Buck values count capacitance directly across t
    "target": "U_BUCK_5V_BANK2",
    "pad": "14",
    "max_mm": 5
+  },
+  {
+   "ref": "C_FAN1_IN",
+   "target": "U_EFUSE_FAN_1",
+   "pad": "5",
+   "max_mm": 3,
+   "reason": "TI SLVSFC9C 8.4.1: input capacitor closest to IN and GND"
+  },
+  {
+   "ref": "C_FAN2_IN",
+   "target": "U_EFUSE_FAN_2",
+   "pad": "5",
+   "max_mm": 3,
+   "reason": "TI SLVSFC9C 8.4.1: input capacitor closest to IN and GND; R_FAN2_EN holds the place under IN"
+  },
+  {
+   "ref": "R_ARGB_DATA",
+   "target": "U_RGB_BUF",
+   "pad": "4",
+   "max_mm": 2,
+   "reason": "series resistor at the source, so the buffer pin never sees the cable"
   },
   {
    "ref": "C_RGB_BUF",
