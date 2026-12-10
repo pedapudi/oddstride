@@ -167,4 +167,26 @@ Counts: "pin-checked" parts are those with a pin table; "placed" parts are those
 
 Neon's pin-by-pin review of breakout6 (E1) found that the six left ATO clips (XF_X30_k_1, XFCN T508, C41355742) had the same placement rotation as their right partners, so JLC would fit them with the closed back toward the fuse, blocking the blade. This check had passed them: a two-leg clip has two identical pads, so the pad test passes either way round. The evidence was already in `data/jlc-cover.txt`: every left clip's JLC body centre sat 1.45 mm from our outline, every right clip 0.05 mm. The left rows now carry offset 270 (`pdn/breakout6/rotation_offsets.csv`), and all twelve bodies sit within 0.05 mm.
 
-**Rule this adds.** Where a part's pads cannot tell its orientation (identical pads, or pins labelled only by number), the pad test is not proof: the body outline must sit on ours, or the maker's polarity mark must sit on our matching pad. Every part with a body offset over 0.3 mm was reviewed on that basis: the SOD-123/SMA/SOD-323 diodes, the TOLL and other transistors, and the D2PAK diodes are orientation-proven by function-labelled pads (K on K, G on G); the radial polymer capacitors (C49233038, C54915544) carry JLC's "+" silk beside its pad 1, which lands on our "+" pad; the XT30(2+2) has unequal pads that only fit one way. The remaining offsets are differences in how the outlines are drawn, not turned parts.
+**What was wrong underneath, and what changed (same day).**
+
+1. *The clip's direction lived only in a drawing JLC never reads.* breakout6 used a mirrored pair of footprints, FUSE_CLIP_ATO_L and _R, with identical pads; only F.Fab and silk differed. Both were placed at the same KiCad rotation, so the CPL gave JLC the same rotation for both. Now every clip is one footprint drawn as the part is (closed back at +x), and the rail clip is placed turned 180°, so the CPL rotation follows the real orientation and one offset row (`T508`) serves all twelve. `FUSE_CLIP_ATO_RAIL` is the same drawing with the fuse finger-access courtyard turned, because that keep-out stays on one board side for both clips. Pads and copper are unchanged: the swap (`layout/breakout6/clip_footprint.py`) asserts each clip keeps its two holes and copies the board's pad settings. The regenerated Gerbers have the same geometry on every layer, and the CPL is identical to the hand-fixed one above. The L/R files are kept as `.old`. The core board's two hand-fitted clip pairs still use the mirrored pair; you fit those by the silk, so JLC never places them.
+2. *The checks reported confidence they did not have.* `jlc_rotation.py` graded the clips "high", because the pad fit was perfect both ways round. Its `conf` column now says when JLC's pads also fit the part turned, which is true of most two-pad parts. The new `check_orientation.py` (shared geometry in `orient.py`) asks, for every fitted part on all four boards, whether any turn that JLC's pads would accept is ruled out by:
+   - pin labels;
+   - the body outline: JLC's outline within a third of the turn's displacement of our F.Fab centre, turned beyond two thirds, undecided between;
+   - JLC's "+" mark on our + pad;
+   - or the turn changing nothing that matters.
+   It also tightens the pad test: polarity terms must agree by function, and other pins by pad number or function.
+   Replayed on the two faults found this week, it fails all twelve clips with the old rotations (JLC body 1.45 mm off, against 1.40 mm for the turned placement) and all seven TOLL parts without their 1.44 mm shift.
+3. *Nothing blocked the export.* `tools/fab.py` now refuses to write order files unless every fitted part has a row in `data/orientation.csv` for its exact LCSC number, CPL point and rotation, with a verdict of shown, irrelevant or manual. Any placement change therefore needs the check rerun. The 22 parts that only a person can judge are recorded in `data/orientation-manual.csv` with the evidence from this report:
+   - the MBRB30150CT and TNPW0603, which have no JLC footprint;
+   - the XIAO socket rows, eFuse and TLV1117 tab, and USB-C shell (drawing and wording differences, above);
+   - the buck inductor (unpolarised).
+
+   Current result: pdn 72 shown, 206 irrelevant, 6 manual; pdn2 22 / 64 / 0; logic 48 / 194 / 16; breakout6 38 / 6 / 0. None unproven.
+
+   The EasyEDA data the check reads is now kept in `data/easyeda-cache.json` rather than a scratch folder.
+
+**Limits.**
+- The body test trusts our F.Fab outline as the statement of the real part. A wrong outline would pass a wrong placement, as the pad test once did.
+- Order-time alternates (`fab.py --alternates`) are not yet evaluated by `check_orientation.py`. Selecting one blocks the export until it is.
+- JLC's **Confirm Parts Placement** option (about $0.45 an order) shows their placement before assembly. It is worth taking on every board, and especially for the six manual-judged pdn parts without JLC footprints.

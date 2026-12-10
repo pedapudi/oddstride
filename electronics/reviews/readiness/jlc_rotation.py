@@ -11,7 +11,13 @@ reports, per populated part: the rotation offset fab.py adds to KiCad's rotation
 (count/pitch/mirror mismatches mean the LCSC part does not fit the footprint),
 and where JLC's package origin sits in the KiCad footprint frame (fab.py shifts Mid X/Y by it).
 
+conf is the resolver's confidence in the pad fit. Where JLC's pads also fit the part turned (two identical
+pads, a square pad grid), the fit says nothing about orientation and conf says so; check_orientation.py
+then proves the orientation from the body outline, pin labels or the + mark (2026-12-09: the pad fit rated
+the breakout6 fuse clips "high" while one clip of each pair was turned).
+
 Run: tools/.venv/bin/python -I reviews/readiness/jlc_rotation.py <vendor dir> <cache.json>
+  The cache is kept in reviews/readiness/data/easyeda-cache.json; missing entries are fetched into it.
 Writes reviews/readiness/data/jlc-rotation.csv.
 """
 import csv, json, math, sys, time
@@ -23,6 +29,9 @@ from jlcfootprint.easyeda_client import EasyEdaClient  # noqa: E402
 from jlcfootprint import easyeda_parse as ep  # noqa: E402
 from jlcfootprint.geometry import Pad  # noqa: E402
 from jlcfootprint.resolving import resolve_record  # noqa: E402
+from jlcfootprint.geometry import easyeda_pads_to_mm  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from orient import symmetries  # noqa: E402
 
 E = Path(__file__).resolve().parents[2]
 BOARDS = {'pdn': E/'pdn', 'pdn2': E/'pdn2', 'logic': E/'logic', 'breakout6': E/'pdn'/'breakout6'}
@@ -90,9 +99,14 @@ for name, (parts, pins, b) in boards.items():
             continue
         v = resolve_record(pads, str(fp.GetFPID().GetLibItemName()), rec)
         o = v.origin
+        # The resolver's confidence is in the pad fit. Where JLC's pads also fit turned, the fit cannot show the
+        # orientation; say so, and leave the proof to check_orientation.py (body, labels or + mark).
+        turns = sorted(symmetries([dict(u=q.x, v=-q.y, w=q.width, h=q.height, rot=q.rotation, shape=q.shape)
+                                   for q in easyeda_pads_to_mm(rec.pads)])[0])
+        conf = v.confidence if not turns else f"{v.confidence} fit; pads also fit turned {'/'.join(map(str, turns))}: orientation in orientation.csv"
         rows.append(dict(board=name, ref=ref, lcsc=p['lcsc'], fpid=str(fp.GetFPID().GetLibItemName()),
                          jlc_package=rec.package_name, status=v.status, fit=v.fit,
-                         offset='' if v.rotation is None else v.rotation % 360, conf=v.confidence,
+                         offset='' if v.rotation is None else v.rotation % 360, conf=conf,
                          kicad_rot=f'{kicad_rot:.0f}',
                          cpl_rot_needed='' if v.rotation is None else f'{(kicad_rot + v.rotation) % 360:.0f}',
                          origin_dx='' if o is None else f'{o[0]:.2f}', origin_dy='' if o is None else f'{o[1]:.2f}',

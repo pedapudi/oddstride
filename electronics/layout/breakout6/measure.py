@@ -70,7 +70,7 @@ for k in O:
     fx, fy, _ = O[k]['fuse']; mid = ((p1[0][0] + p2[0][0]) / 2, (p1[0][1] + p1[1][1]) / 2)
     assert abs(mid[0] - fx) < 1e-6 and abs(mid[1] - fy) < 1e-6
 row('Clip hole rows 13.5 mm apart on one line, fuse centred', f'{sorted(set(cl))} mm', set(cl) == {13.5})
-rail_side_ok = all((pxy(pads(f'XF_X30_{k}_1')[0])[0] < pxy(pads(f'XF_X30_{k}_2')[0])[0]) == (fp[f'XF_X30_{k}_1'].GetOrientationDegrees() % 360 < 1) for k in O)
+rail_side_ok = all((pxy(pads(f'XF_X30_{k}_1')[0])[0] < pxy(pads(f'XF_X30_{k}_2')[0])[0]) == (fp[f'XF_X30_{k}_2'].GetOrientationDegrees() % 360 < 1) for k in O)
 row('L clip left, R clip right in the clip frame (closed backs outward)', 'L = _1 rail, R = _2 outlet in each pair', rail_side_ok)
 # Outlet cell (owner 2026-12-06): fuse directly above its plug, LED beside the fuse outside its length, same cell everywhere
 inline = [round(abs(O[k]['fuse'][0] - mm(fp[f'J_LIMB_XT30_2P2_{k}'].GetPosition().x)), 3) for k in O]

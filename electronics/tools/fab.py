@@ -64,12 +64,33 @@ def placements(c,b,swaps={}):
     return sorted(cpl),groups,swapped,unverified
 
 
+ORIENTATION=Path(__file__).resolve().parent.parent/'reviews'/'readiness'/'data'/'orientation.csv'
+
+def orientation(c,cpl,groups):
+    """Refuse order files unless every fitted part's JLC placement proves its orientation for this exact CPL row.
+
+    Pads landing on pads is not proof where a turned part would land as well (two identical pads: the breakout6
+    fuse clips, PREORDER-CHECK.md addendum 2026-12-09). reviews/readiness/check_orientation.py writes one
+    verdict per part for its CPL point and rotation; a row with another LCSC number, point or rotation is stale."""
+    lcsc={r:k[3] for k,refs in groups.items() for r in refs}
+    have={(r['board'],r['ref']):r for r in rows(ORIENTATION)} if ORIENTATION.exists() else {}
+    bad=[]
+    for ref,x,y,_,rot in cpl:
+        r=have.get((c.name,ref))
+        if not r: bad.append(f'{ref}: no row'); continue
+        if (r['lcsc'],r['cpl_x'],r['cpl_y'],r['cpl_rot'])!=(lcsc[ref],x,y,rot): bad.append(f'{ref}: row is for another part or placement'); continue
+        if r['verdict'] not in ('shown','irrelevant','manual'): bad.append(f"{ref}: {r['verdict']}: {r['evidence']}")
+    if bad:
+        raise ValueError(f'{c.name}: order files not written; {len(bad)} placements without orientation proof in {ORIENTATION.name} '
+                         f'(rerun reviews/readiness/check_orientation.py {c.name}):\n'+'\n'.join('  '+b for b in sorted(bad)))
+
 def fabrication(c,b,select=None):
     swaps=selection(c,select)  # first, so a refused selection writes nothing
     cpl,groups,swapped,unverified=placements(c,b,swaps)
     if unverified:
         raise ValueError(f'{c.name}: order files not written; {len(unverified)} populated parts lack a verified geometry and rotation row in '
                          f'{c.name}/rotation_offsets.csv:\n'+'\n'.join(f'  {k}: {v}' for k,v in sorted(unverified.items())))
+    orientation(c,cpl,groups)
     folder=output(c.out/'fab'/'x').parent;gerber=gerbers(c,folder)
     with zipfile.ZipFile(output(folder/f'{c.name}-gerbers.zip'),'w',zipfile.ZIP_DEFLATED) as z:
         for f in sorted(gerber.iterdir()): z.write(f,f.name)

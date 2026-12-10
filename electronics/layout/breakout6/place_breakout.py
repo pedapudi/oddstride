@@ -32,7 +32,7 @@ def placement():
             x_, y_ = at(dx, y); P[ref] = (round(x_, 4), round(y_, 4), (rot + turn) % 360)
         P[f'J_LIMB_XT30_2P2_{k}'] = o['plug']
         put(f'F_X30_{k}', 0, YF, 0)
-        put(f'XF_X30_{k}_1', -CLIP_DX, YF, 0)          # rail clip
+        put(f'XF_X30_{k}_1', -CLIP_DX, YF, 180)        # rail clip: the one clip footprint turned so its closed back faces away from the fuse
         put(f'XF_X30_{k}_2', CLIP_DX, YF, 0)           # outlet clip, on the plug's + pin side
         put(f'LED_FUSE_X30_{k}', LED_DX, LED_Y, 270)   # K (pad 1) toward the plug, A inboard
         put(f'D_FUSE_X30_{k}', D_DX, D_Y, 180)         # K (pad 1) east, A west
