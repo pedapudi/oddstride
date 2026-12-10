@@ -1,13 +1,13 @@
 # Tinfox order readiness · 2026-12-10
 
-**Hold the four-board order.** The core needs a confirmed brake resistor and the revised logic board needs two reviews. The gate has released no upload package. [Fault evidence](NETS-FILL-2026-12-10.md#hardware-changes-and-remaining-faults) · [Sign-offs](../pcbcheck/signoff.csv)
+**Released 2026-12-10.** All four boards passed the pre-order gate with Neon's independent and render sign-offs bound to each board file. Upload the files in `electronics/orders/release-2026-12-10/<board>/`. Before ordering, confirm the off-board brake resistor's continuous and pulse power ratings (a robot-build item) and re-check the spring contact C54799669 stock (330 against 160). [Fault evidence](NETS-FILL-2026-12-10.md) · [Sign-offs](../pcbcheck/signoff.csv)
 
 | Board | Verdict | Owner hand-fits |
 | --- | --- | --- |
-| `pdn` | **Hold.** The 30 A fuse, clips and terminal have margin at the modeled 8.3 A RMS descent load. Confirm the off-board resistor’s continuous and pulse power ratings in its mounting. The corrected labels passed re-inspection. | Capacitors, precharge resistor, switches, plug, brake terminal, clips, blades and posts. Connect the off-board brake resistor. [List](../../pdn/HAND-FIT.md) |
-| `pdn2` | **Ready at board level.** Checks and both reviews passed. | Four capacitors, three XT30 connectors. [List](../../pdn2/HAND-FIT.md) |
-| `logic` | **Hold for review.** The replacement fan diodes pass the supply check. Design and fabrication checks passed with the coordinator’s fault decisions recorded. The independent and visual reviews need to sign off the updated board file. | Six connectors, five modules, straps and antenna. [List](../../logic/HAND-FIT.md) |
-| `breakout6` | **Ready for Tinfox at board level.** The checks and reviews passed and its 58 V fuses cover Tinfox’s 42 V pack. | Six 40 A blades and three posts per board. [Fuse notes](../../pdn/breakout6/placement_notes.md) |
+| `pdn` | **Released.** The 30 A fuse, clips and terminal have margin at the modeled 8.3 A RMS descent load. Confirm the off-board resistor’s continuous and pulse power ratings in its mounting. The corrected labels passed re-inspection. | Capacitors, precharge resistor, switches, plug, brake terminal, clips, blades and posts. Connect the off-board brake resistor. [List](../../pdn/HAND-FIT.md) |
+| `pdn2` | **Released.** Checks and both reviews passed. | Four capacitors, three XT30 connectors. [List](../../pdn2/HAND-FIT.md) |
+| `logic` | **Released.** The replacement fan diodes pass the supply check, the fault decisions are recorded, and Neon signed off the updated board file. | Six connectors, five modules, straps and antenna. [List](../../logic/HAND-FIT.md) |
+| `breakout6` | **Released for Tinfox.** The checks and reviews passed and its 58 V fuses cover Tinfox’s 42 V pack. | Six 40 A blades and three posts per board. [Fuse notes](../../pdn/breakout6/placement_notes.md) |
 
 ## Assembly estimate in USD
 
@@ -21,7 +21,7 @@
 
 Estimates exclude bare boards, hand-fit parts, shipping and tax. JLC stock covers five sets including expected assembly losses. The new fan diode C2892054 has 573 in stock against 12 required. The logic spring contact C54799669 is the only thin-stock item, with 330 against 160. Recheck its allocation when ordering.
 
-## Upload files after release
+## Upload files (in `orders/release-2026-12-10/<board>/`)
 
 | Gerber ZIP | BOM | Placement |
 | --- | --- | --- |
