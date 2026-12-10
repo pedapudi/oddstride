@@ -1,0 +1,122 @@
+footprint,pins,x,y,dx,dy,w,h,drill,kind,source,note
+# Pad geometry transcribed by hand from the maker's drawing into each footprint's own orientation (KiCad: y down; package centre or maker datum at 0,0). See check_footprints.py for the row syntax.,,,,,,,,,,,
+Infineon_PG-HSOF-8-1,1,-5.25,-4.2,,,2.8,0.8,,land,"Infineon IPT025N15NM6 datasheet Rev 2.0 (2024-04-16) p.11 Fig.2 PG-HSOF-8 copper (top view turned 90 deg so the leads point to -x, pin 1 at -y)",
+Infineon_PG-HSOF-8-1,2,-5.25,0.6,,,2.8,8.0,,land,"Infineon IPT025N15NM6 datasheet Rev 2.0 (2024-04-16) p.11 Fig.2 PG-HSOF-8 copper (top view turned 90 deg so the leads point to -x, pin 1 at -y)",source comb outline 2.8 x 8 (right edge 4.6 from the datum)
+Infineon_PG-HSOF-8-1,2*7,-5.625,-3.0,,1.2,2.05,0.8,,land,"Infineon IPT025N15NM6 datasheet Rev 2.0 (2024-04-16) p.11 Fig.2 PG-HSOF-8 copper (top view turned 90 deg so the leads point to -x, pin 1 at -y)",source fingers 7 x 0.8 at 1.2 pitch; finger length 2.05 assumes the comb bar is 0.75 (read from the drawing scale; the bar is not dimensioned)
+Infineon_PG-HSOF-8-1,3,0.5,0,,,3.7,9.7,,land,"Infineon IPT025N15NM6 datasheet Rev 2.0 (2024-04-16) p.11 Fig.2 PG-HSOF-8 copper (top view turned 90 deg so the leads point to -x, pin 1 at -y)",drain land: 9.7 wide x 3.7 from 1.39 behind the datum
+Infineon_PG-HSOF-8-1,3,3.75,0,,,2.8,8.7,,land,"Infineon IPT025N15NM6 datasheet Rev 2.0 (2024-04-16) p.11 Fig.2 PG-HSOF-8 copper (top view turned 90 deg so the leads point to -x, pin 1 at -y)",drain land notch section 8.7 wide x 2.8
+Infineon_PG-HSOF-8-1,3,5.9,0,,,1.5,10.1,,land,"Infineon IPT025N15NM6 datasheet Rev 2.0 (2024-04-16) p.11 Fig.2 PG-HSOF-8 copper (top view turned 90 deg so the leads point to -x, pin 1 at -y)",drain land end strip 10.1 wide x 1.5
+Infineon_PG-HSOF-8-1,,,,,,,,,note,"HUAYI HYG015N10NS1TA datasheet V1.0 p.1 pinout, p.7 TOLL outline","HYG015 (Q_ID_1/2, Q_HS_1/2): pins 2-7 at 1.2 pitch, outer pairs 1.225, so pins 1 and 8 sit at +-4.225 (lead 0.75 wide: 3.85..4.60) on lands at +-4.2 (3.80..4.60); exposed drain 8.1 x 6.95 inside the 9.7 x 8.0 drain land; pin 1 gate, 2-8 source, tab drain as on Infineon. JLC's 'red count' is its 9-pad model of the same pattern (source fingers split)"
+Infineon_PG-HSOF-8-1,,,,,,,,,note,Infineon IPT025N15NM6 Rev 2.0 p.11 Fig.2,"coordinates moved from Infineon's datum by +0.04 in x so that 0,0 is the centre of the copper extent (-6.69..6.61), KiCad's origin for this land"
+SHUNT_ASR5_KELVIN,1,-4.15,0,,,2.7,6.2,,land,"Yezhan ASR series datasheet (LCSC C6075495) p.2 product dimensions and pcb-layout, ASR-x-5 (3920): pad w 11, c 6.2, a 2.7",
+SHUNT_ASR5_KELVIN,4,4.15,0,,,2.7,6.2,,land,"Yezhan ASR series datasheet (LCSC C6075495) p.2 product dimensions and pcb-layout, ASR-x-5 (3920): pad w 11, c 6.2, a 2.7",
+SHUNT_ASR5_KELVIN,2,-3.9,0,,,2.2,5.1,,within,"Yezhan ASR series datasheet (LCSC C6075495) p.2: W 10.0+-0.2, A 2.2+-0.2, C 5.1+-0.4","Kelvin tap must sit under the terminal (nominal terminal 2.8..5.0 from centre, +-2.55 across); at the far tolerance (inner edge 3.1) the inner 0.25 mm of the tap is beyond the terminal"
+SHUNT_ASR5_KELVIN,3,3.9,0,,,2.2,5.1,,within,"Yezhan ASR series datasheet (LCSC C6075495) p.2: W 10.0+-0.2, A 2.2+-0.2, C 5.1+-0.4",
+TO-263-3_TabPin2,1,,-2.54,,,,,,lead,"Baocheng MBRB30100CT-MBRB30200CT datasheet (LCSC C3874016) p.3 sec.5: E 2.44-2.64 lead pitch, F 1.17-1.37, A 9.8-10.2",
+TO-263-3_TabPin2,3,,2.54,,,,,,lead,"Baocheng MBRB30100CT-MBRB30200CT datasheet (LCSC C3874016) p.3 sec.5: E 2.44-2.64 lead pitch, F 1.17-1.37, A 9.8-10.2",
+TO-263-3_TabPin2,2,,,,,,,,exists,Baocheng MBRB30100CT-MBRB30200CT datasheet (LCSC C3874016) p.3 sec.5,"middle lead cut short, tab = pin 2 (cathode). Baocheng gives no land and no foot width (F 1.17-1.37 is the lead shoulder above the board); lands are KiCad's TO-263-3 (copper identical to stock), the same footprint JLC's overlay passed on pdn2 D_RAW_CLAMP (MBRB20100CT, EasyEDA TO-263-2)"
+TO-263-7_TabPin8,1-3,2.3,-3.81,,1.27,4.6,0.8,,land,"Infineon IPB017N10N5LF datasheet Rev 2.3 (2022-09-09) p.10 Fig.1 PG-TO263-7 footprint F1-F6 (lead lands F3 x F6 at e 1.27, tab F2 x F4, F1 overall)",
+TO-263-7_TabPin8,5-7,2.3,1.27,,1.27,4.6,0.8,,land,Infineon IPB017N10N5LF datasheet Rev 2.3 (2022-09-09) p.10 Fig.1 PG-TO263-7 footprint F1-F6,
+TO-263-7_TabPin8,8,11.45,0,,,9.4,10.8,,land,Infineon IPB017N10N5LF datasheet Rev 2.3 (2022-09-09) p.10 Fig.1 PG-TO263-7 footprint F1-F6,
+TO-263-7_TabPin8,4,,,,,,,,exists,Infineon IPB017N10N5LF datasheet Rev 2.3 (2022-09-09) p.10 Fig.1,"pin 4 (drain) is cut in the package and Infineon draws no land there; the footprint's pad 4 is on the drain net like the tab (harmless copper, 0.47 mm from the source lands)"
+TO-263-7_TabPin8,,-9.95,0,,,,,,origin,Infineon IPB017N10N5LF Rev 2.3 p.10 Fig.1,"Infineon's footprint does not locate the package, so the reference (x 0 = outer end of the lead lands) is registered to this footprint's lead-land outer end at x -9.95; tab-to-lead spacing, pitch and sizes are then checked"
+SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm,1-4,-2.7,-1.905,,1.27,1.55,0.6,,land,TI LM5017 SNVS783K (cached copy) p.36 DDA0008B example board layout 4214849/B,
+SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm,5-8,2.7,1.905,,-1.27,1.55,0.6,,land,TI LM5017 SNVS783K (cached copy) p.36 DDA0008B example board layout 4214849/B,
+SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm,9,0,0,,,2.71,3.4,,land,TI LM5017 SNVS783K (cached copy) p.36 DDA0008B example board layout 4214849/B,exposed pad: TI's mask opening 2.71 x 3.4 (metal 2.95 x 4.9); ours 2.29 x 3.0 sits inside the package's 2.11-2.71 x 2.8-3.4 thermal pad
+VSSOP-8_3x3mm_P0.65mm_DGK,1-4,-2.2,-0.975,,0.65,1.4,0.45,,land,TI TMP1075 SBOS854F p.47 DGK0008A example board layout 4214862/A,
+VSSOP-8_3x3mm_P0.65mm_DGK,5-8,2.2,0.975,,-0.65,1.4,0.45,,land,TI TMP1075 SBOS854F p.47 DGK0008A example board layout 4214862/A,our lands share TI's outer edge and run 0.2 mm further inward (1.625 long)
+VSSOP-19_DGX0019A,1-10,-2.2,-2.25,,0.5,1.45,0.3,,land,TI TPS4811-Q1 SLUSEE5E p.48 DGX0019A example board layout 4226944/A,
+VSSOP-19_DGX0019A,11-15,2.2,2.25,,-0.5,1.45,0.3,,land,TI TPS4811-Q1 SLUSEE5E p.48 DGX0019A example board layout 4226944/A,
+VSSOP-19_DGX0019A,17-20,2.2,-0.75,,-0.5,1.45,0.3,,land,TI TPS4811-Q1 SLUSEE5E p.48 DGX0019A example board layout 4226944/A,pin 16 absent in the package and in TI's land
+IND_CDRH105,1,-4.5,0,,,1.7,3.6,,land,"SXN SMDRH105R datasheet (LCSC C10168) p.2: land H 3.6, I 1.7, J 7.3; terminal D 7.7 (inner edges), E 3.0, F 1.2","our 2.12 x 3.42 pads (JLC EasyEDA's) sit 0.48 further out than SXN's land: 3.92..6.04 from centre, terminal 3.85..5.05; 94 % of the terminal length is on copper"
+IND_CDRH105,2,4.5,0,,,1.7,3.6,,land,SXN SMDRH105R datasheet (LCSC C10168) p.2,
+XT30PW-2P2-M,1,-5.0,0,,,1.6,,1.9,hole,"Amass XT30PW(2+2)-M spec (LCSC C19268030) p.3 sec.9 installation hole dimensions: 2 x d1.90 holes at 5.00, pins d1.60",
+XT30PW-2P2-M,2,0,0,,,1.6,,1.9,hole,Amass XT30PW(2+2)-M spec (LCSC C19268030) p.3 sec.9,
+XT30PW-2P2-M,3,3.85,1.23,,,0.6,0.6,,hole,"Amass XT30PW(2+2)-M spec (LCSC C19268030) p.3 sec.9: signal pins 0.60 x 0.60, 3.85 from the near power pin, 1.23 and 3.23 toward the face",maker gives no hole size for the signal pins; JLC's EasyEDA footprint uses 0.91 mm
+XT30PW-2P2-M,4,3.85,3.23,,,0.6,0.6,,hole,Amass XT30PW(2+2)-M spec (LCSC C19268030) p.3 sec.9,the drawing does not number the contacts; numbering follows the RS02 convention (see pdn findings)
+XT30PW-2P2-M,2,,,,,,,,origin,Amass XT30PW(2+2)-M spec p.3 sec.9,Amass dimensions the holes from the power pin beside the signal pins (pad 2); the reference is registered there
+FUSE_CLIP_ATO_L,1-2,0,-1.7,,3.4,1.58,0.4,1.6,hole,"XFCN T508 drawing rev A1 2024-04-17 (LCSC C41355742): mounting detail (1.60) dia x4, legs 3.4 apart, W 13.5; leg 1.58 x 0.40 (0.50 at the barb)",maker's hole is under the leg diagonal (barbed legs grip); ours 1.7 eases insertion
+FUSE_CLIP_ATO_R,1-2,0,-1.7,,3.4,1.58,0.4,1.6,hole,"XFCN T508 drawing rev A1 2024-04-17 (LCSC C41355742): mounting detail (1.60) dia x4, legs 3.4 apart, W 13.5; leg 1.58 x 0.40 (0.50 at the barb)",
+KF950-9.5-2P,1-2,-4.75,0,9.5,,0.8,1.3,1.6,hole,Kefa KF950-9.5 drawing rev A 21.03.13 (LCSC C475106): PCB layout d1.60 +0.10 at 9.50; pin 0.80 x 1.30,"ours 2.0 mm, 0.4 over the maker's hole (more solder to fill by hand; pin still centred by the housing)"
+PAC05_Vertical_7.62,1,0,0,,,0.83,,,hole,Vishay PAC series datasheet (LCSC C1366639): lead d 0.8 +-0.03; body d 7.5 max,"7.62 lead spacing is the project's upright form (return lead bent beside the body), not a maker dimension"
+PAC05_Vertical_7.62,2,7.62,0,,,0.83,,,hole,Vishay PAC series datasheet (LCSC C1366639): lead d 0.8 +-0.03,
+SK12D07VG3,1-3,-2.0,0,2.0,,0.5,0.4,,hole,"Shou Han SK12D07VG3 spec (LCSC C431547) p.4: P.C.B layout bottom view, 3 contacts at 2.0, frame tabs at 8.3; terminal 0.5 x 0.4 thk, tab 1.2 x 0.3 thk",maker gives no hole size; SPDT is symmetric end to end
+SK12D07VG3,SH,-4.15,0,,,1.2,0.3,,hole,Shou Han SK12D07VG3 spec (LCSC C431547) p.4,
+SK12D07VG3,SH,4.15,0,,,1.2,0.3,,hole,Shou Han SK12D07VG3 spec (LCSC C431547) p.4,
+IND_MTP2915,1,-5,11.25,,,4.8,4.5,,land,"COILMX MTP2915 spec Rev A/0 p.3 recommended land: 3 x 4.8 x 4.5 at the 27 mm body edges, pads 1-2 at D 10",
+IND_MTP2915,2,5,11.25,,,4.8,4.5,,land,COILMX MTP2915 spec Rev A/0 p.3,
+IND_MTP2915,3,0,-11.25,,,4.8,4.5,,land,COILMX MTP2915 spec Rev A/0 p.3,mounting pad on the opposite face
+R_2512_Kelvin_Dual,1,-2.85,0,,,0.5,3.0,,lead,"Milliohm HoYLR2512-3W-5mR spec (LCSC C5375461) p.3: L 6.4+-0.2, W 3.2+-0.2, C 0.9+-0.2; p.4 recommended pads for 5 mR: A 4.0, L 4.1 (gap), B 2.1","lead row = the part of the terminal present at every tolerance (2.6..3.1 from centre, 3.0 wide); maker's land is 2.1 x 4.0 at +-3.1, ours the IPC 2512 land 1.225 x 3.35 at +-2.96: lands the terminal, smaller than the maker asks for heat"
+R_2512_Kelvin_Dual,2,2.85,0,,,0.5,3.0,,lead,Milliohm HoYLR2512-3W-5mR spec (LCSC C5375461) p.3-4,
+R_2512_Kelvin_Dual,3,,,,,,,,exists,net-tie Kelvin tap (net_tie_pad_groups 1-3 and 2-4),
+R_2512_Kelvin_Dual,4,,,,,,,,exists,net-tie Kelvin tap (net_tie_pad_groups 1-3 and 2-4),
+VQFN-24_RGE0024M,1-6,-1.9125,-1.25,,0.5,0.575,0.24,,land,TI TPS25982 SLVSEI3D p.56 RGE0024M example board layout 4223975/B,
+VQFN-24_RGE0024M,7-12,-1.25,1.9125,0.5,,0.24,0.575,,land,TI TPS25982 SLVSEI3D p.56 RGE0024M example board layout 4223975/B,
+VQFN-24_RGE0024M,13-18,1.9125,1.25,,-0.5,0.575,0.24,,land,TI TPS25982 SLVSEI3D p.56 RGE0024M example board layout 4223975/B,
+VQFN-24_RGE0024M,19-24,1.25,-1.9125,-0.5,,0.24,0.575,,land,TI TPS25982 SLVSEI3D p.56 RGE0024M example board layout 4223975/B,
+VQFN-24_RGE0024M,25,0,-0.625,,,2.7,1.45,,land,TI TPS25982 SLVSEI3D p.56 RGE0024M example board layout 4223975/B,
+VQFN-24_RGE0024M,26,0,0.925,,,2.7,0.85,,land,TI TPS25982 SLVSEI3D p.56 RGE0024M example board layout 4223975/B,
+XT30PW-F,1-2,2.5,0,-5.0,,,,1.7,hole,"Amass XT30PW-F spec V1.2 p.2 mounting hole diagram: contacts 2 x d1.7 at 5.00; pegs 2 x d1.0 11.00 apart, 5.00 from the contact row","pad 1 (plus) at the +x contact, beside the + moulded on the PCB-side face in LCSC C2913282 listing photos (about 80 % sure, not the maker's drawing); KiCad AMASS_XT30PW-F marks + at the same contact"
+XT30PW-F,MP,-5.5,-5.0,,,,,1.0,hole,Amass XT30PW-F spec V1.2 p.2 mounting hole diagram,
+XT30PW-F,MP,5.5,-5.0,,,,,1.0,hole,Amass XT30PW-F spec V1.2 p.2 mounting hole diagram,
+XT30PW-M,1,-2.5,0,,,1.6,,1.9,hole,"Amass XT30PW-M spec (LCSC C431092) p.3 sec.9 installation hole diagram: contacts 2 x d1.90 at 5.00 (pins d1.60), pegs 2 x d1.00 11.00 apart, 10.00 from the contact row","pad 1 (plus) at the -x contact, mirror of the female: KiCad AMASS_XT30PW-M marks + there; the drawing marks no polarity (2026-12-09)"
+XT30PW-M,2,2.5,0,,,1.6,,1.9,hole,Amass XT30PW-M spec (LCSC C431092) p.3 sec.9,
+XT30PW-M,MP,-5.5,-10.0,,,,,1.0,hole,Amass XT30PW-M spec (LCSC C431092) p.3 sec.9,
+XT30PW-M,MP,5.5,-10.0,,,,,1.0,hole,Amass XT30PW-M spec (LCSC C431092) p.3 sec.9,
+IND_SRP1265_Border025,1,-5.55,0,,,3.1,5.0,,land,"Bourns SRP1265A datasheet p.1 recommended layout: 14.2 outer, 8.0 gap, 5.0 wide","ours runs 0.4 further out (3.5 long), same inner edge"
+IND_SRP1265_Border025,2,5.55,0,,,3.1,5.0,,land,Bourns SRP1265A datasheet p.1 recommended layout,
+PogoPin_SMD_D2.0mm_H12.5mm,1,0,0,,,2.03,2.03,,lead,"XYZ YZ02615125R-01 drawing A.0 2025-09-23 (LCSC C54799669): base flange d2.00+-0.03, flat bottom",maker gives no land; 2.1 round pad covers the 2.03 flange
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,A1,-3.2,-1.07,,,0.6,1.14,,land,"HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout: 4 x 0.60 + 8 x 0.30 pads at 0.50, spans 2.50/3.50/4.80/6.40, pads 0.50..1.64 from the d0.60 peg line; slots 8.65 apart, 4.18 between rows",origin = midpoint of the two d0.60 pegs (5.78 apart)
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,B12,-3.2,-1.07,,,0.6,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,A4,-2.4,-1.07,,,0.6,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,B9,-2.4,-1.07,,,0.6,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,B8,-1.75,-1.07,,,0.3,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,A5,-1.25,-1.07,,,0.3,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,B7,-0.75,-1.07,,,0.3,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,A6,-0.25,-1.07,,,0.3,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,A7,0.25,-1.07,,,0.3,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,B6,0.75,-1.07,,,0.3,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,A8,1.25,-1.07,,,0.3,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,B5,1.75,-1.07,,,0.3,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,B4,2.4,-1.07,,,0.6,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,A9,2.4,-1.07,,,0.6,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,B1,3.2,-1.07,,,0.6,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,A12,3.2,-1.07,,,0.6,1.14,,land,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948) recommended P.C.B layout,KiCad's (and our) contact lands sit 0.05 further out on the 0.6 pads and run 0.375 further back than HRO's; every lead (HRO bottom view: pairs at 2.275/2.525 and 3.075/3.325) stays on copper
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,S1,-4.325,-0.5,,,,,0.6,hole,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948): rear slots 0.60 x 1.70,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,S1,4.325,-0.5,,,,,0.6,hole,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948): rear slots 0.60 x 1.70,
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,S1,-4.325,3.68,,,,,0.6,hole,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948): front slots 0.60 x 1.40 (legs 0.80),"ours (KiCad) front slot is 1.2 long, HRO 1.4, for a 0.80 leg"
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,S1,4.325,3.68,,,,,0.6,hole,HRO TYPE-C-31-M-12 drawing 2020-12-08 (LCSC C165948): front slots 0.60 x 1.40 (legs 0.80),
+USB_C_HRO_TYPE-C-31-M-12_WideShellPads,NPTH,,,,,,,,origin,HRO TYPE-C-31-M-12 drawing 2020-12-08,HRO dimensions the layout from the two d0.60 pegs; the reference origin is their midpoint in the footprint
+VQFN-HR-10_RPW0010A_2x2mm,1,-0.9,-0.7,,,0.6,0.3,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,corner pins are L-shaped: two rectangles each
+VQFN-HR-10_RPW0010A_2x2mm,1,-0.725,-0.875,,,0.25,0.65,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,2,-0.9,-0.225,,,0.6,0.25,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,3,-0.9,0.225,,,0.6,0.25,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,4,-0.9,0.7,,,0.6,0.3,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,4,-0.725,0.875,,,0.25,0.65,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,5,-0.25,0,,,0.3,2.4,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,6,0.25,0,,,0.3,2.4,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,7,0.9,0.7,,,0.6,0.3,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,7,0.725,0.875,,,0.25,0.65,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,8,0.9,0.225,,,0.6,0.25,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,9,0.9,-0.225,,,0.6,0.25,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,10,0.9,-0.7,,,0.6,0.3,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,
+VQFN-HR-10_RPW0010A_2x2mm,10,0.725,-0.875,,,0.25,0.65,,land,TI TPS25947 SLVSFC9C p.73 RPW0010A example board layout 4225183/A,JLC's 'fits_tight' is its single-rectangle model of TI's L-shaped corner lands
+WQFN-20_RVC0020A_3x4mm_P0.5mm,1-6,-1.4,-1.25,,0.5,0.6,0.2,,land,TI TPS25810 SLVSCR1C p.37 RVC0020A example board layout 4219150/B,
+WQFN-20_RVC0020A_3x4mm_P0.5mm,7-10,-0.75,1.9,0.5,,0.2,0.6,,land,TI TPS25810 SLVSCR1C p.37 RVC0020A example board layout 4219150/B,
+WQFN-20_RVC0020A_3x4mm_P0.5mm,11-16,1.4,1.25,,-0.5,0.6,0.2,,land,TI TPS25810 SLVSCR1C p.37 RVC0020A example board layout 4219150/B,
+WQFN-20_RVC0020A_3x4mm_P0.5mm,17-20,0.75,-1.9,-0.5,,0.2,0.6,,land,TI TPS25810 SLVSCR1C p.37 RVC0020A example board layout 4219150/B,
+WQFN-20_RVC0020A_3x4mm_P0.5mm,21,0,0,,,1.6,2.6,,land,TI TPS25810 SLVSCR1C p.37 RVC0020A example board layout 4219150/B,
+XIAO_Socket_2x7_StrapSlots,1-7,7.62,-7.62,-2.54,,,,1.02,hole,"Seeed XIAO STM32C5 module design (layout/logic/ref/manufacturer/module.kicad_pcb, footprint U10 XIAO-14P): rows 15.24 apart, pin 1 at +x -y; hole d1.02 from Shou Han PM2.54-1x7PZZ-H8.5 (LCSC C54876729) p.1 recommended PCB layout",
+XIAO_Socket_2x7_StrapSlots,8-14,-7.62,7.62,2.54,,,,1.02,hole,Seeed XIAO STM32C5 module design (module.kicad_pcb U10); Shou Han PM2.54-1x7PZZ-H8.5 p.1,
+XIAO_Socket_Row_Assembly,,,,,,,,,note,EasyEDA HDR-TH_7P-P2.54-V-F_PM2.54-1X7PZZ-H8.5 (JLC's footprint for C54876729: 7 pins along x at 2.54),no pads by design: JLC places the socket by its own footprint at this anchor; the placement check below confirms each anchor is a XIAO row centre
+LINK_M5_STANDOFF,1,0,0,,,5.0,,5.3,hole,ISO 273 fine clearance for M5 (5.3),power link pad for a brass M5 standoff; 12 x 0.6 stitch vias on the same pad number
+FUSE_ATO_BODY,,,,,,,,,note,Littelfuse ATO outline (footprint description),"outline only, no pads; the fuse is held by the two T508 clips (checked by their pair spacing)"
+WireTap_2x3mm,,,,,,,,,note,project wire-solder pad,2 x 3 mm bare pad for a soldered wire; no part to match
+FanPinHeader_1x04_P2.54mm_Vertical,,,,,,,,,missing,KiCad stock Connector:FanPinHeader_1x04_P2.54mm_Vertical (identical copper; cites Molex 47053-1000 and the Intel 4-wire fan spec),Molex 47053-1000 sales drawing not obtained (molex.com refuses scripted download): the 1.1 mm NPTH polarising-peg position is unconfirmed. Holes 1.02 at 2.54 suit KK 254 0.64 mm square pins (diagonal 0.91). Hand-fitted
+LM5146QRGYRQ1,1,-0.75,-2.15,,,0.25,0.6,,land,"TI SNVSB32B (LM5146-Q1, rev. June 2021) p.56 RGY0020E Example Board Layout: 20X (0.6) x (0.25) lands, 14X (0.5) pitch, (3.3) and (4.3) across the land rows, pins 1/20 and 10/11 on the short sides (2X 1.5 apart, p.55 outline), EP (1.7) x (2.7); top view, pin 1 at top left",
+LM5146QRGYRQ1,2-9,-1.65,-1.75,0,0.5,0.6,0.25,,land,"TI SNVSB32B (LM5146-Q1, rev. June 2021) p.56 RGY0020E Example Board Layout: 20X (0.6) x (0.25) lands, 14X (0.5) pitch, (3.3) and (4.3) across the land rows, pins 1/20 and 10/11 on the short sides (2X 1.5 apart, p.55 outline), EP (1.7) x (2.7); top view, pin 1 at top left",
+LM5146QRGYRQ1,10,-0.75,2.15,,,0.25,0.6,,land,"TI SNVSB32B (LM5146-Q1, rev. June 2021) p.56 RGY0020E Example Board Layout: 20X (0.6) x (0.25) lands, 14X (0.5) pitch, (3.3) and (4.3) across the land rows, pins 1/20 and 10/11 on the short sides (2X 1.5 apart, p.55 outline), EP (1.7) x (2.7); top view, pin 1 at top left",
+LM5146QRGYRQ1,11,0.75,2.15,,,0.25,0.6,,land,"TI SNVSB32B (LM5146-Q1, rev. June 2021) p.56 RGY0020E Example Board Layout: 20X (0.6) x (0.25) lands, 14X (0.5) pitch, (3.3) and (4.3) across the land rows, pins 1/20 and 10/11 on the short sides (2X 1.5 apart, p.55 outline), EP (1.7) x (2.7); top view, pin 1 at top left",
+LM5146QRGYRQ1,12-19,1.65,1.75,0,-0.5,0.6,0.25,,land,"TI SNVSB32B (LM5146-Q1, rev. June 2021) p.56 RGY0020E Example Board Layout: 20X (0.6) x (0.25) lands, 14X (0.5) pitch, (3.3) and (4.3) across the land rows, pins 1/20 and 10/11 on the short sides (2X 1.5 apart, p.55 outline), EP (1.7) x (2.7); top view, pin 1 at top left",
+LM5146QRGYRQ1,20,0.75,-2.15,,,0.25,0.6,,land,"TI SNVSB32B (LM5146-Q1, rev. June 2021) p.56 RGY0020E Example Board Layout: 20X (0.6) x (0.25) lands, 14X (0.5) pitch, (3.3) and (4.3) across the land rows, pins 1/20 and 10/11 on the short sides (2X 1.5 apart, p.55 outline), EP (1.7) x (2.7); top view, pin 1 at top left",
+LM5146QRGYRQ1,21,0,0,,,1.7,2.7,,land,"TI SNVSB32B (LM5146-Q1, rev. June 2021) p.56 RGY0020E Example Board Layout: 20X (0.6) x (0.25) lands, 14X (0.5) pitch, (3.3) and (4.3) across the land rows, pins 1/20 and 10/11 on the short sides (2X 1.5 apart, p.55 outline), EP (1.7) x (2.7); top view, pin 1 at top left",

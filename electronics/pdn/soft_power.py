@@ -2,6 +2,8 @@
 from itertools import product
 from math import log, sqrt
 
+from rail5 import BAND
+
 from soft_power_round2 import (
     ACTUATOR_IDLE_A, ARM_LIMIT_S, CASE_C, DC_SOA_AT_60V_A, PACK_V, MOTOR_CAP_F, READY_RATIO, SENSE_LIMIT_V,
     PULSE_SOA_10MS_AT_60V_A, START_DELAY_S, TIMER_CURRENT_A, TJ_LIMIT_C, ZTH_DC_K_W,
@@ -165,7 +167,7 @@ def deadline_bounds(clock_r, clock_c, threshold_r):
     for signs in product((-1, 1), repeat=3):
         conductance = [1 / (threshold_r * (1 + sign * .017)) for sign in signs]
         for supply, output_low, headroom, offset in product(
-                (4.75, 5.35), (0, .05), (0, .05), (-.006, .006)):
+                BAND, (0, .05), (0, .05), (-.006, .006)):
             output_high = supply - headroom
             def trip(output):
                 return (conductance[0] * supply + conductance[2] * output) / sum(conductance) + offset

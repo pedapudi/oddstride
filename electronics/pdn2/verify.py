@@ -61,7 +61,10 @@ ext=ref_pads['J_PDN_EXT_XT30']
 flag('12V EXT: right-angle female XT30 (source side, touch-safe pins), plus on the eFuse output, minus on the board ground, pegs unconnected',
      P['J_PDN_EXT_XT30']['mpn']=='XT30PW-F20.G.Y' and ext=={'1':'+12V_EXT','2':G,'MP':''} and ref_pads['U_USBC_EFUSE']['17']=='+12V_EXT')
 flag('12V EXT: only the eFuse output, the outlet and its clamp are on the outlet net',{q for q,d in ref_pads.items() if '+12V_EXT' in d.values()}=={'U_USBC_EFUSE','J_PDN_EXT_XT30','D_EXT_CLAMP'})
-flag('12V EXT: Schottky from the outlet to ground beside the eFuse output for the fast-trip negative spike (TPS2597 layout guidance)',ref_pads['D_EXT_CLAMP']=={'1':'+12V_EXT','2':G} and P['D_EXT_CLAMP']['mpn'].startswith('B5819W'))
+# The clamp carries the cable current when the fast-trip (210 % of the limit, 12.3-16.2 A, about 20-25 A at the cut
+# into a 1 uH lead) opens the outlet; TPS25982 SLVSEI3D 8.4.1 asks for a Schottky and 6.1 holds OUT above -0.8 V.
+# SMA SS210 (50 A surge), as D_LOGIC_OUT, since the 2026-12-09 Neon review (R5); the SOD-123 B5819W was 9 A surge.
+flag('12V EXT: SMA Schottky (SS210, as the logic outlet) from the outlet to ground for the fast-trip negative spike (TPS25982 8.4.1)',ref_pads['D_EXT_CLAMP']=={'1':'+12V_EXT','2':G} and P['D_EXT_CLAMP']['lcsc']==P['D_LOGIC_OUT']['lcsc']=='C14996')
 flag('12V EXT: the USB-C PD converters, ports, settings and their thermal shed moved to the usbpd board',
      not any(r.startswith(('U_PDN_PD_','J_PDN_USBC','U_PD1','U_PD2','Q_PD1','Q_PD2','R_PD1','R_PD2','C_PD1','C_PD2','L_PD_','U_USB_TEMP','C_USB_TEMP','D_USB_TEMP','RT_USB','R_USB_TEMP','Q_USB_CC','C_USB_HB','D_USB_P','C_USB_ALIVE','R_USB_ALIVE','R_USB_CC')) for r in P)
      and not os.path.exists(f'{HERE}/usb_settings.csv') and 'R_USBC_ILM2' not in P)
@@ -107,8 +110,11 @@ flag('D81: the 12 V loads are downstream of the overvoltage disconnect',
      and ref_pads['Q_OVP_FWD']['4']==op['14']=='OVP_GATE' and P['U_OVP']['mpn']=='TPS48111LQDGXRQ1'
      and ref_pads['Q_OVP_FWD_2']['5']=='BUCK_RAW' and all(ref_pads['Q_OVP_FWD_2'][q]==SUP12 for q in '123')
      and ref_pads['Q_OVP_FWD_2']['4']=='OVP_GATE_2' and ref_pads['R_OVP_G2']=={'1':'OVP_GATE','2':'OVP_GATE_2'})
-flag('TPS48111: current sense, timer, temperature diode and pre-charge driver unused (CS+, CS-, ISCP on VS; IWRN, TMR, IMON, DIODE, INP_G grounded; G and fault flags open)',
-     op['17']==op['18']==op['19']=='BUCK_RAW' and all(op[q]==G for q in ('2','6','7','8','9','10')) and not op['11'] and not op['4'] and not op['5'])
+# SLUSEE5E Table 5-1: "Connect a 50 - 100 ohm resistor across CS+ to the external current sense resistor", with no
+# exception for an unused sense input; with CS+ tied straight to VS the sense amplifier's loop cannot close (Neon review
+# R4). R_OVP_SET (100 ohm) from the raw rail to CS+ bounds its sink current to the 200 uV offset over 100 ohm, 2 uA.
+flag('TPS48111: current sense, timer, temperature diode and pre-charge driver unused (CS- and ISCP on VS, CS+ through 50-100 ohm R_SET to VS; IWRN, TMR, IMON, DIODE, INP_G grounded; G and fault flags open)',
+     op['17']==op['19']=='BUCK_RAW' and op['18']=='OVP_CSP' and ref_pads['R_OVP_SET']=={'1':'OVP_CSP','2':'BUCK_RAW'} and 50<=R('R_OVP_SET')<=100 and all(op[q]==G for q in ('2','6','7','8','9','10')) and not op['11'] and not op['4'] and not op['5'])
 flag('TPS48111: INP is the overvoltage comparator output, pulled up from the protection 5 V; slew network PU-R-gate, gate-R-C to ground; bootstrap capacitor to SRC',
      op['3']==ref_pads['U_OV_CMP']['1']=='OVP_INP' and ref_pads['R_OVP_INP_PU']=={'1':'PROT_5V','2':'OVP_INP'}
      and ref_pads['R_OVP_SLEW']=={'1':op['15'],'2':'OVP_GATE'} and ref_pads['R_OVP_DAMP']=={'1':'OVP_GATE','2':'OVP_SLEW'}
@@ -145,14 +151,14 @@ flag('Mixed raw bank matches the temperature-corner model',
 from buck_analysis import C_RAW_MIN, fault_peak, RATED_A, L_RESIDUAL
 ck('D81: raw bank capacitance at initial minimum tolerance matches the fault model (uF)',1e6*.8*sum(C(f'C_RAW_{n}') for n in (1,2,3)),1e6*C_RAW_MIN-.01,1e6*C_RAW_MIN+.01)
 # Overvoltage trip: LM2903B channel 1 compares the divided raw rail with the stop threshold (2.5 V LM4040A on the
-# R_STOP_REF/R_STOP_GND divider). Corners: reference 0.7 %, comparator offset 5 mV, and each resistor by its kind:
+# R_STOP_REF/R_STOP_GND divider). Corners: reference 0.75 % (LM4040A over -40 to 85 C, SNOS633N 5.8 note), comparator offset 5 mV, and each resistor by its kind:
 # 0.1 % thin film (R_STOP_GND, R_OVP_OV_B) 0.1 % plus 25 ppm/K to 100 C plus 0.2 % life; 1 % Basic thick film
 # (R_STOP_REF since 2026-12-07, R_OVP_OV_T) 1 % plus 100 ppm/K to 100 C plus the UNI-ROYAL 1 % load-life change.
 _pt=.001+25e-6*75+.002
 _pk1=.01+100e-6*75+.01
 def _tol(ref): return _pt if '0.1%' in P[ref]['value'] else _pk1
 _sr,_sg,_ot,_ob=(_tol(r) for r in ('R_STOP_REF','R_STOP_GND','R_OVP_OV_T','R_OVP_OV_B'))
-_th=[2.5*a*R('R_STOP_GND')*g/(R('R_STOP_REF')*b+R('R_STOP_GND')*g)+o for a in (.993,1.007) for b in (1-_sr,1+_sr) for g in (1-_sg,1+_sg) for o in (-.005,.005)]
+_th=[2.5*a*R('R_STOP_GND')*g/(R('R_STOP_REF')*b+R('R_STOP_GND')*g)+o for a in (.9925,1.0075) for b in (1-_sr,1+_sr) for g in (1-_sg,1+_sg) for o in (-.005,.005)]
 _rat=[1+R('R_OVP_OV_T')*t/(R('R_OVP_OV_B')*b) for t in (1-_ot,1+_ot) for b in (1-_ob,1+_ob)]
 ov_min, ov_max = min(_th)*min(_rat), max(_th)*max(_rat)
 print(f'   overvoltage trip {ov_min:.2f} .. {ov_max:.2f} V, nominal {2.5*R("R_STOP_GND")/(R("R_STOP_REF")+R("R_STOP_GND"))*(1+R("R_OVP_OV_T")/R("R_OVP_OV_B")):.2f}')
@@ -330,7 +336,7 @@ _xt=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_PDN_EXT_XT30')
 ck('12V EXT: XT30 contact rating over the highest outlet limit (x; D3 1.1 to 1.2)',float(_xt['rating_a'])/UL[3],1.1)
 ck('12V EXT: ratings row carries the highest outlet limit (A)',float(_xt['i_cont_a']),UL[3]-.005)
 ck('12V EXT: output slew (V/ms; TPS25982 4.6 uA into the dV/dt capacitor)',4.6e-9/C('C_USBC_DVDT'),.1,1)
-ck('12V EXT: clamp diode rating over the 13.2 V rail (V; B5819W 40 V)',40,13.2*2)
+ck('12V EXT: clamp diode rating over the 13.2 V rail (V; SS210 100 V)',100,13.2*2)
 openitem('12V EXT: a load plugged onto the live outlet can reach the TPS25982 fast-trip (210 % of the limit) and retry; scope a hot-plug of the computer on the outlet')
 openitem('12V EXT: + is the east contact (XT30PW-F_EXT), read from LCSC photos of the moulded mark and KiCad AMASS_XT30PW-F, not a drawing; confirm on the first part before soldering (BRINGUP-pdn2.md 0.2)')
 _um=next(x for x in rd('switch_ratings.csv') if x['ref']=='J_UMBILICAL_PDN'); IST=ILOG+1.64     # logic board maximum plus half of one 3.25 A USB-C port on an accessory such as the usbpd board, shared by two good ground wires (estimate, agreed with the logic board)
@@ -363,6 +369,15 @@ I_JOIN=(3.6-.4)/(R_SUP*.99)+(3.6-.4)/(R_DISP*.95)+(5.35-.4)/(R_CORE*.99)
 print(f'   joined-bus sink current at 0.4 V {1e3*I_JOIN:.2f} mA ({100*(I_JOIN/3e-3-1):+.0f} % on the 3 mA specification point)')
 ck('D81: joined-bus low level, estimate (V; VIL 0.99 V less 0.33 V noise margin)',.4*I_JOIN/3e-3,None,.3*3.3-.1*3.3)
 ck('D81: joined-bus sink current within the fast-mode 6 mA point (mA)',1e3*I_JOIN,None,6)
+# The motor-core INA237 has a fixed 0.4 V VIL (SBOSA20A 6.5), lower than the 0.3 x VDD above (Neon review R1). It must
+# read every low the master drives: the XIAO ESP32-S3 (VOL 0.1 x VDD at 20 mA, default drive; scaled to the bus sink
+# current), the 0.15 V allowance for the shift between the logic-board and motor-core grounds (the umbilical and link
+# returns, about 0.08-0.10 V at full load by the 2026-12-09 check), and the BSS138 channel carrying the core pull-up
+# current (10 ohm at 3.3 V gate drive, an estimate). Lows driven by this board's TMP1075 can reach about 0.47 V at
+# the INA237 at the worst corner: they come only while another device answers, so the INA237 is not addressed, and
+# SDA does not change while SCL is high, so no false start or stop is seen.
+_vol_master = .1*3.3*I_JOIN/20e-3 + .15 + 10*(5.35-.4)/(R_CORE*.99)
+ck('R1: master-driven low at the motor-core INA237, estimate (V; INA237 VIL 0.4 V)',_vol_master,None,.4)
 for board, prefix, cap_pf, volts in [('logic','R_SUP_I2C_',250,3.6),('pdn','R_PDN_PRI_',225,5.35)]:
     for signal in ('SDA','SCL'):
         resistance=remote_resistor(board,f'{prefix}{signal}_PU')
@@ -386,11 +401,19 @@ _tp=ref_pads['U_BUCK_TEMP']; _ta=0x48+4*(_tp['5']=='+3V3_TELEM')+2*(_tp['6']=='+
 SUPERVISOR_BUS={0x21:'pdn expander',0x22:'logic recovery expander',0x3C:'logic display',0x40:'pdn INA237 (also the core temperature, pdn P52)'}
 flag('board temperature sensor: TMP1075 on the telemetry I2C and 3.3 V, address pins strapped to rails, ALERT on the 12V EXT enable, 100 nF at its supply',
      P['U_BUCK_TEMP']['mpn']=='TMP1075DGKR' and (_tp['1'],_tp['2'])==('PDN_I2C_SDA','PDN_I2C_SCL') and _tp['4']==LG and _tp['8']=='+3V3_TELEM'
-     and all(_tp[x] in (LG,'+3V3_TELEM') for x in '567') and _tp['3']=='USBC_EN'==ref_pads['U_USBC_EFUSE']['6'] and ref_pads['C_BUCK_TEMP']=={'1':'+3V3_TELEM','2':LG})
+     and all(_tp[x] in (LG,'+3V3_TELEM') for x in '567') and _tp['3']=='TEMP_ALERT' and ref_pads['R_TEMP_ALERT']=={'1':'TEMP_ALERT','2':'USBC_EN'}
+     and ref_pads['U_USBC_EFUSE']['6']=='USBC_EN' and ref_pads['C_BUCK_TEMP']=={'1':'+3V3_TELEM','2':LG})
 flag('board temperature sensor address 0x4A is free on the supervisor bus', _ta==0x4A and _ta not in SUPERVISOR_BUS, hex(_ta))
 _en_hi=12.28*R('R_USBC_EN_B')*1.0175/(R('R_USBC_EN_T')*.9825+R('R_USBC_EN_B')*1.0175)
 ck('TMP1075 ALERT: highest 12V EXT enable voltage within the ALERT pin rating (V; 6.5)',_en_hi,None,6.5)
 ck('TMP1075 ALERT: sink current at the 12V EXT enable (mA; its 0.4 V low level is specified at 3 mA)',1e3*12.28/(R('R_USBC_EN_T')*.9825),None,3.)
+# Since 2026-12-09 (Neon review R2) C_USBC_EN is 10 uF, so ALERT would discharge it at about 40 mA through its own
+# output resistance; SBOS854F lists no output-current limit and characterizes VOL only to 3 mA. R_TEMP_ALERT (1 kohm)
+# in series holds the peak under that point, and the enable still falls below the eFuse's lowest falling threshold
+# (SLVSEI3D 6.5: VUVLO(F) 1.08 V min) with ALERT at its 0.4 V and the divider current through the 1 kohm.
+ck('TMP1075 ALERT: peak discharge of C_USBC_EN through R_TEMP_ALERT (mA; VOL specified at 3 mA)',1e3*_en_hi/(R('R_TEMP_ALERT')*.99),None,3.)
+ck('TMP1075 ALERT: 12V EXT enable low level through R_TEMP_ALERT (V; VUVLO(F) 1.08 V min)',
+   .4+R('R_TEMP_ALERT')*1.01*12.28/(R('R_USBC_EN_T')*.9825),None,1.08)
 ck('12V EXT limit, highest (A); part rating',UL[3],None,UL[4])
 for r in sorted({x[0] for x in [UL] if x[0]}):
     e=ref_pads[r]['6']; t=next((q for q,d in ref_pads.items() if d.get('2')==e and d.get('1')==SUP12),None); b=next((q for q,d in ref_pads.items() if d.get('1')==e and d.get('2')==LG and q.startswith('R_')),None)
@@ -435,7 +458,7 @@ flag('D81: AUX_EN controls both high-side stages',
 ck('D81: minimum LM5146 enable with 8 V and 114 kΩ motor-core source (V)',
    8*R('R_BUCK_EN_PD')*.99/(114e3+R('R_BUCK_EN')*1.01+R('R_BUCK_EN_PD')*.99), 1.236)
 # The TPS48111 EN/UVLO shares BUCK_EN: 1.20 V maximum rising threshold, under the LM5146's 1.236 V check above.
-from power_sequence import soft_start, undervoltage
+from power_sequence import soft_start, undervoltage, ext_delay_min, pump_delay_max
 voltage_uvlo = undervoltage(R)
 flag('D85: comparator channel 2 senses the battery and inhibits the buck',
      ref_pads['U_OV_CMP']['5']=='VBAT_UV_SENSE'
@@ -490,6 +513,15 @@ ck('D85: raw buck charging current (A)',i_raw,None,IBR)
 print(f'   buck SS nominal {1e3*ss[1]:.1f} ms, range {1e3*ss[0]:.2f}–{1e3*ss[2]:.2f} ms')
 ck('D85: group-enable delay starts the logic outlet after the pass gate ramps (ms)',
    1e3*delay_min,1e3*gate_full)
+# 12V EXT has the same need (Neon review R2): with its enable at 10 nF the TPS25982 turned on at +12V_SUP about 7 V,
+# with 4.8 V still across Q_OVP_FWD and 10 ms of ramp left, and a short or heavy load on the outlet then held up to
+# 7.72 A (startup current limit, SLVSEI3D 7.3.3 note 1) in that one linear MOSFET: 37 W for 5 ms equivalent against
+# 32.8 W of SOA at the 50.3 C bay ceiling. Its RC starts when +12V_SUP starts to rise (the divider is fed from it),
+# so the delay is held against the ramp after the pump delay; tD,ON (1.24 ms min) is extra margin.
+_ext_min = ext_delay_min(R, C)
+_ramp = gate_full - pump_delay_max(C)
+ck(f'R2: 12V EXT enable delay after the pass gate ramps from the start of the protected-rail rise (ms; ramp {1e3*_ramp:.1f} ms; fast corner, capacitor at 50 %)',
+   1e3*_ext_min,1e3*_ramp)
 flag('D85: passive startup delay and eFuse slew capacitors are wired',
      ref_pads['C_FAN_EN']=={'1':'FAN_EN','2':G}
      and ref_pads['U_LOGIC_EFUSE']['6']=='FAN_EN')
@@ -518,8 +550,8 @@ ck('D85: logic outlet at its peak plus both outlets charging, after the main ram
 openitem('D85: a Jetson that starts drawing before its 12V EXT ramp ends adds its boot current to the 1 A charging current; at the worst-case running load that would reach the buck limit for a few ms. Scope a cold start with the Jetson fitted')
 print(f'   gate fast-off charge estimate {1e6*cutoff:.2f} µs at the specified gate-charge test point')
 flag('D85: the TMP1075 ALERT can disable 12V EXT without dropping the buck or the logic outlet',
-     ref_pads['U_BUCK_TEMP']['3']=='USBC_EN'==ref_pads['U_USBC_EFUSE']['6']
-     and {q for q,d in ref_pads.items() if 'USBC_EN' in d.values()}=={'U_BUCK_TEMP','U_USBC_EFUSE','R_USBC_EN_T','R_USBC_EN_B','C_USBC_EN'})
+     ref_pads['U_BUCK_TEMP']['3']=='TEMP_ALERT' and ref_pads['R_TEMP_ALERT']['2']=='USBC_EN'==ref_pads['U_USBC_EFUSE']['6']
+     and {q for q,d in ref_pads.items() if 'USBC_EN' in d.values()}=={'R_TEMP_ALERT','U_USBC_EFUSE','R_USBC_EN_T','R_USBC_EN_B','C_USBC_EN'})
 openitem('D85: scope the loaded ramps, pass MOSFET turn-off and branch release. Measure the connected fan and Orin capacitance and confirm the gate capacitor bias allowance')
 openitem('D85: confirm early heartbeat stop and the upstream hold of AUX_EN, VBAT_AUX and +5V_LINK through supervisor release or the motor-core timeout')
 openitem('D81: short the high-side switch on a current-limited fixture to measure peak protected voltage and disconnect timing')

@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn.kicad_sch</source>
-    <date>2026-12-09T12:44:39-0800</date>
+    <date>2026-12-09T23:54:18-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -330,6 +330,20 @@
       <property name="Sheetfile" value="sheet_1.kicad_sch"/>
       <sheetpath names="/Battery input: fuse, clamp, ideal diode/" tstamps="/4bde0c6f-e7f0-506b-aaa2-c05befbec3ff/"/>
       <tstamps>59d4d48c-4364-5fc4-89c4-9745db40097c</tstamps>
+    </comp>
+    <comp ref="D_ID_IN">
+      <value>BAT46W 100V Schottky</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_D_ID_IN" description=""/>
+      <property name="Sheetname" value="Battery input: fuse, clamp, ideal diode"/>
+      <property name="Sheetfile" value="sheet_1.kicad_sch"/>
+      <sheetpath names="/Battery input: fuse, clamp, ideal diode/" tstamps="/4bde0c6f-e7f0-506b-aaa2-c05befbec3ff/"/>
+      <tstamps>6c3054a6-3af4-5f72-bb6a-e85fc62296eb</tstamps>
     </comp>
     <comp ref="D_TVS_IN_1">
       <value>SMDJ60CA bidirectional</value>
@@ -950,7 +964,7 @@
       <tstamps>227eaa47-b3ca-5bca-a755-806187c888d9</tstamps>
     </comp>
     <comp ref="C_REF">
-      <value>100nF 50V X7R</value>
+      <value>1uF 50V X5R</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
@@ -2884,6 +2898,20 @@
       <property name="Sheetfile" value="sheet_7.kicad_sch"/>
       <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
       <tstamps>92429f45-f614-5497-b87b-a7814380a409</tstamps>
+    </comp>
+    <comp ref="D_VCHOP_EB">
+      <value>1N4148W</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_D_VCHOP_EB" description=""/>
+      <property name="Sheetname" value="Braking chopper"/>
+      <property name="Sheetfile" value="sheet_7.kicad_sch"/>
+      <sheetpath names="/Braking chopper/" tstamps="/b54398e8-0ee0-5337-8da9-21a2caa73c89/"/>
+      <tstamps>93af88aa-7797-5e88-a304-8f399aa764a9</tstamps>
     </comp>
     <comp ref="F_BRAKE">
       <value>30A 58V ATO blade fuse, user fitted</value>
@@ -5805,7 +5833,7 @@
     <libpart lib="" part="Part_C_REF">
       <fields>
         <field name="Reference">C_REF</field>
-        <field name="Value">100nF 50V X7R</field>
+        <field name="Value">1uF 50V X5R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -6063,6 +6091,19 @@
         <pin num="2" name="A" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_D_ID_IN">
+      <fields>
+        <field name="Reference">D_ID_IN</field>
+        <field name="Value">BAT46W 100V Schottky</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_D_LOOP">
       <fields>
         <field name="Reference">D_LOOP</field>
@@ -6225,6 +6266,19 @@
         <field name="Reference">D_VCHOP</field>
         <field name="Value">15V 1W zener</field>
         <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_D_VCHOP_EB">
+      <fields>
+        <field name="Reference">D_VCHOP_EB</field>
+        <field name="Value">1N4148W</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -9947,6 +10001,7 @@
     <net code="73" name="ID_GND" class="Default">
       <node ref="C_ID_VS" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="D_ID_GND" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="D_ID_IN" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="U_IDEAL_DIODE" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="U_IDEAL_DIODE" pin="3" pinfunction="OFF" pintype="passive"/>
     </net>
@@ -10531,6 +10586,7 @@
     </net>
     <net code="148" name="VBAT_RAW" class="Default">
       <node ref="C_RAW_HF" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D_ID_IN" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="D_TVS_IN_1" pin="1" pinfunction="A1" pintype="passive"/>
       <node ref="D_TVS_IN_2" pin="1" pinfunction="A1" pintype="passive"/>
       <node ref="P_BAT_PLUS" pin="1" pinfunction="1" pintype="passive"/>
@@ -10583,6 +10639,7 @@
     <net code="151" name="VCHOP" class="Default">
       <node ref="C_DRV_DEC1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_VCHOP" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D_VCHOP_EB" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="Q_VCHOP" pin="3" pinfunction="E" pintype="passive"/>
       <node ref="R_CHOP_PULLUP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_CHOP_REF" pin="1" pinfunction="1" pintype="passive"/>
@@ -10593,6 +10650,7 @@
     </net>
     <net code="152" name="VCHOP_Z" class="Default">
       <node ref="D_VCHOP" pin="1" pinfunction="K" pintype="passive"/>
+      <node ref="D_VCHOP_EB" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="Q_VCHOP" pin="1" pinfunction="B" pintype="passive"/>
       <node ref="R_VZ2" pin="2" pinfunction="2" pintype="passive"/>
     </net>

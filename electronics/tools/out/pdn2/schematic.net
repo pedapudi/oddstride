@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>pdn2.kicad_sch</source>
-    <date>2026-12-09T22:50:01-0800</date>
+    <date>2026-12-09T23:54:33-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -1114,6 +1114,20 @@
       <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
       <tstamps>baf39768-bc25-5d74-b11f-796ccefd9d11</tstamps>
     </comp>
+    <comp ref="R_OVP_SET">
+      <value>100ohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_OVP_SET" description=""/>
+      <property name="Sheetname" value="Battery buck, overvoltage protection and link"/>
+      <property name="Sheetfile" value="sheet_1.kicad_sch"/>
+      <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
+      <tstamps>b16e6e27-ecdd-542e-bd15-c7f277e91c13</tstamps>
+    </comp>
     <comp ref="R_OVP_SLEW">
       <value>1Mohm 1%</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
@@ -1169,6 +1183,20 @@
       <property name="Sheetfile" value="sheet_1.kicad_sch"/>
       <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
       <tstamps>f8604a65-4f9a-557c-8213-bba80383a4f8</tstamps>
+    </comp>
+    <comp ref="R_TEMP_ALERT">
+      <value>1kohm 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_R_TEMP_ALERT" description=""/>
+      <property name="Sheetname" value="Battery buck, overvoltage protection and link"/>
+      <property name="Sheetfile" value="sheet_1.kicad_sch"/>
+      <sheetpath names="/Battery buck, overvoltage protection and link/" tstamps="/b3c2609a-465c-54a6-b0e3-12249601ea07/"/>
+      <tstamps>a9b20975-ae19-5b21-bc8b-df35edcab3e0</tstamps>
     </comp>
     <comp ref="R_VBAT_UV_B">
       <value>13kohm 1%</value>
@@ -1375,7 +1403,7 @@
       <tstamps>6b7baccf-60f5-5b97-88c2-21db54820c8b</tstamps>
     </comp>
     <comp ref="C_USBC_EN">
-      <value>10nF 50V X7R</value>
+      <value>10uF 10V X5R</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
@@ -1403,10 +1431,10 @@
       <tstamps>f5492a70-d0c9-5c93-bfcf-bef75979dbd1</tstamps>
     </comp>
     <comp ref="D_EXT_CLAMP">
-      <value>B5819W 40 V 1 A Schottky</value>
-      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <value>SS210 100V 2A</value>
+      <footprint>Diode_SMD:D_SMA</footprint>
       <fields>
-        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -2000,7 +2028,7 @@
     <libpart lib="" part="Part_C_USBC_EN">
       <fields>
         <field name="Reference">C_USBC_EN</field>
-        <field name="Value">10nF 50V X7R</field>
+        <field name="Value">10uF 10V X5R</field>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -2039,8 +2067,8 @@
     <libpart lib="" part="Part_D_EXT_CLAMP">
       <fields>
         <field name="Reference">D_EXT_CLAMP</field>
-        <field name="Value">B5819W 40 V 1 A Schottky</field>
-        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Value">SS210 100V 2A</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -2699,6 +2727,19 @@
         <pin num="2" name="2" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="" part="Part_R_OVP_SET">
+      <fields>
+        <field name="Reference">R_OVP_SET</field>
+        <field name="Value">100ohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="" part="Part_R_OVP_SLEW">
       <fields>
         <field name="Reference">R_OVP_SLEW</field>
@@ -2742,6 +2783,19 @@
       <fields>
         <field name="Reference">R_STOP_REF</field>
         <field name="Value">5.1kohm 1%</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_R_TEMP_ALERT">
+      <fields>
+        <field name="Reference">R_TEMP_ALERT</field>
+        <field name="Value">1kohm 1%</field>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -3228,8 +3282,8 @@
       <node ref="R_BUCK_FB_T" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_BUCK_FF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OVP_OV_T" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_OVP_SET" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_OVP" pin="17" pinfunction="CS-" pintype="passive"/>
-      <node ref="U_OVP" pin="18" pinfunction="CS+" pintype="passive"/>
       <node ref="U_OVP" pin="19" pinfunction="ISCP" pintype="passive"/>
       <node ref="U_OVP" pin="20" pinfunction="VS" pintype="passive"/>
     </net>
@@ -3380,81 +3434,89 @@
       <node ref="C_OVP_BST" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_OVP" pin="12" pinfunction="BST" pintype="passive"/>
     </net>
-    <net code="40" name="OVP_GATE" class="Default">
+    <net code="40" name="OVP_CSP" class="Default">
+      <node ref="R_OVP_SET" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U_OVP" pin="18" pinfunction="CS+" pintype="passive"/>
+    </net>
+    <net code="41" name="OVP_GATE" class="Default">
       <node ref="Q_OVP_FWD" pin="4" pinfunction="G" pintype="passive"/>
       <node ref="R_OVP_DAMP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OVP_G2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OVP_SLEW" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_OVP" pin="14" pinfunction="PD" pintype="passive"/>
     </net>
-    <net code="41" name="OVP_GATE_2" class="Default">
+    <net code="42" name="OVP_GATE_2" class="Default">
       <node ref="Q_OVP_FWD_2" pin="4" pinfunction="G" pintype="passive"/>
       <node ref="R_OVP_G2" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="42" name="OVP_INP" class="Default">
+    <net code="43" name="OVP_INP" class="Default">
       <node ref="R_OVP_INP_PU" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="TP_OVP_INP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_OVP" pin="3" pinfunction="INP" pintype="passive"/>
       <node ref="U_OV_CMP" pin="1" pinfunction="OUT1" pintype="passive"/>
     </net>
-    <net code="43" name="OVP_OV" class="Default">
+    <net code="44" name="OVP_OV" class="Default">
       <node ref="R_OVP_OV_B" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OVP_OV_T" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_OV_CMP" pin="2" pinfunction="IN1-" pintype="passive"/>
     </net>
-    <net code="44" name="OVP_PU" class="Default">
+    <net code="45" name="OVP_PU" class="Default">
       <node ref="R_OVP_SLEW" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_OVP" pin="15" pinfunction="PU" pintype="passive"/>
     </net>
-    <net code="45" name="OVP_SLEW" class="Default">
+    <net code="46" name="OVP_SLEW" class="Default">
       <node ref="C_OVP_SLEW" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OVP_DAMP" pin="2" pinfunction="2" pintype="passive"/>
     </net>
-    <net code="46" name="PDN_I2C_SCL" class="Default">
+    <net code="47" name="PDN_I2C_SCL" class="Default">
       <node ref="J_PDN_TELEM_QWIIC" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="Q_I2C_SCL" pin="2" pinfunction="S" pintype="passive"/>
       <node ref="U_BUCK_TEMP" pin="2" pinfunction="SCL" pintype="passive"/>
     </net>
-    <net code="47" name="PDN_I2C_SDA" class="Default">
+    <net code="48" name="PDN_I2C_SDA" class="Default">
       <node ref="J_PDN_TELEM_QWIIC" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="Q_I2C_SDA" pin="2" pinfunction="S" pintype="passive"/>
       <node ref="U_BUCK_TEMP" pin="1" pinfunction="SDA" pintype="passive"/>
     </net>
-    <net code="48" name="PDN_PRI_I2C_SCL" class="Default">
+    <net code="49" name="PDN_PRI_I2C_SCL" class="Default">
       <node ref="J_LINK_SIG" pin="4" pinfunction="SCL" pintype="passive"/>
       <node ref="Q_I2C_SCL" pin="3" pinfunction="D" pintype="passive"/>
     </net>
-    <net code="49" name="PDN_PRI_I2C_SDA" class="Default">
+    <net code="50" name="PDN_PRI_I2C_SDA" class="Default">
       <node ref="J_LINK_SIG" pin="3" pinfunction="SDA" pintype="passive"/>
       <node ref="Q_I2C_SDA" pin="3" pinfunction="D" pintype="passive"/>
     </net>
-    <net code="50" name="PROT_5V" class="Default">
+    <net code="51" name="PROT_5V" class="Default">
       <node ref="C_OV_CMP" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_CUT_REF" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_OVP_INP_PU" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_PROT_FEED" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_OV_CMP" pin="8" pinfunction="VCC" pintype="passive"/>
     </net>
-    <net code="51" name="USBC_DVDT" class="Default">
+    <net code="52" name="TEMP_ALERT" class="Default">
+      <node ref="R_TEMP_ALERT" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="U_BUCK_TEMP" pin="3" pinfunction="ALERT" pintype="passive"/>
+    </net>
+    <net code="53" name="USBC_DVDT" class="Default">
       <node ref="C_USBC_DVDT" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_USBC_EFUSE" pin="15" pinfunction="dVdt" pintype="passive"/>
     </net>
-    <net code="52" name="USBC_EN" class="Default">
+    <net code="54" name="USBC_EN" class="Default">
       <node ref="C_USBC_EN" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="R_TEMP_ALERT" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_USBC_EN_B" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_USBC_EN_T" pin="2" pinfunction="2" pintype="passive"/>
-      <node ref="U_BUCK_TEMP" pin="3" pinfunction="ALERT" pintype="passive"/>
       <node ref="U_USBC_EFUSE" pin="6" pinfunction="EN" pintype="passive"/>
     </net>
-    <net code="53" name="USBC_ILM" class="Default">
+    <net code="55" name="USBC_ILM" class="Default">
       <node ref="R_USBC_ILM" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_USBC_EFUSE" pin="8" pinfunction="ILIM" pintype="passive"/>
     </net>
-    <net code="54" name="USBC_RTRY" class="Default">
+    <net code="56" name="USBC_RTRY" class="Default">
       <node ref="C_USBC_RTRY" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="U_USBC_EFUSE" pin="10" pinfunction="RETRY_DLY" pintype="passive"/>
     </net>
-    <net code="55" name="VBAT_AUX" class="Default">
+    <net code="57" name="VBAT_AUX" class="Default">
       <node ref="C_BUCK_HF_1" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_BUCK_HF_2" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="C_BUCK_HF_3" pin="1" pinfunction="1" pintype="passive"/>
@@ -3470,109 +3532,109 @@
       <node ref="Q_BUCK_HS" pin="5" pinfunction="D" pintype="passive"/>
       <node ref="R_VBAT_UV_T" pin="1" pinfunction="1" pintype="passive"/>
     </net>
-    <net code="56" name="VBAT_UV_SENSE" class="Default">
+    <net code="58" name="VBAT_UV_SENSE" class="Default">
       <node ref="R_VBAT_UV_B" pin="1" pinfunction="1" pintype="passive"/>
       <node ref="R_VBAT_UV_H" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="R_VBAT_UV_T" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="U_OV_CMP" pin="5" pinfunction="IN2+" pintype="passive"/>
     </net>
-    <net code="57" name="unconnected-(D_RAW_CLAMP-Paste-Pad)" class="Default">
+    <net code="59" name="unconnected-(D_RAW_CLAMP-Paste-Pad)" class="Default">
       <node ref="D_RAW_CLAMP" pin="" pinfunction="Paste" pintype="no_connect"/>
     </net>
-    <net code="58" name="unconnected-(H_MOUNT_1-hole-Pad)" class="Default">
+    <net code="60" name="unconnected-(H_MOUNT_1-hole-Pad)" class="Default">
       <node ref="H_MOUNT_1" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="59" name="unconnected-(H_MOUNT_2-hole-Pad)" class="Default">
+    <net code="61" name="unconnected-(H_MOUNT_2-hole-Pad)" class="Default">
       <node ref="H_MOUNT_2" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="60" name="unconnected-(H_MOUNT_3-hole-Pad)" class="Default">
+    <net code="62" name="unconnected-(H_MOUNT_3-hole-Pad)" class="Default">
       <node ref="H_MOUNT_3" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="61" name="unconnected-(H_MOUNT_4-hole-Pad)" class="Default">
+    <net code="63" name="unconnected-(H_MOUNT_4-hole-Pad)" class="Default">
       <node ref="H_MOUNT_4" pin="" pinfunction="hole" pintype="no_connect"/>
     </net>
-    <net code="62" name="unconnected-(H_THERM_1-mechanical-Pad)" class="Default">
+    <net code="64" name="unconnected-(H_THERM_1-mechanical-Pad)" class="Default">
       <node ref="H_THERM_1" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="63" name="unconnected-(H_THERM_2-mechanical-Pad)" class="Default">
+    <net code="65" name="unconnected-(H_THERM_2-mechanical-Pad)" class="Default">
       <node ref="H_THERM_2" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="64" name="unconnected-(H_THERM_3-mechanical-Pad)" class="Default">
+    <net code="66" name="unconnected-(H_THERM_3-mechanical-Pad)" class="Default">
       <node ref="H_THERM_3" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="65" name="unconnected-(H_THERM_4-mechanical-Pad)" class="Default">
+    <net code="67" name="unconnected-(H_THERM_4-mechanical-Pad)" class="Default">
       <node ref="H_THERM_4" pin="" pinfunction="mechanical" pintype="no_connect"/>
     </net>
-    <net code="66" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
+    <net code="68" name="unconnected-(J_LINK_SIG-mount-PadMP)" class="Default">
       <node ref="J_LINK_SIG" pin="MP" pinfunction="mount" pintype="no_connect"/>
     </net>
-    <net code="67" name="unconnected-(J_PDN_EXT_XT30-peg-PadMP)" class="Default">
+    <net code="69" name="unconnected-(J_PDN_EXT_XT30-peg-PadMP)" class="Default">
       <node ref="J_PDN_EXT_XT30" pin="MP" pinfunction="peg" pintype="no_connect"/>
     </net>
-    <net code="68" name="unconnected-(J_PDN_TELEM_QWIIC-NC-Pad1)" class="Default">
+    <net code="70" name="unconnected-(J_PDN_TELEM_QWIIC-NC-Pad1)" class="Default">
       <node ref="J_PDN_TELEM_QWIIC" pin="1" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="69" name="unconnected-(J_PDN_TELEM_QWIIC-PadMP)" class="Default">
+    <net code="71" name="unconnected-(J_PDN_TELEM_QWIIC-PadMP)" class="Default">
       <node ref="J_PDN_TELEM_QWIIC" pin="MP" pinfunction="MP" pintype="no_connect"/>
     </net>
-    <net code="70" name="unconnected-(J_UMBILICAL_PDN-peg-PadMP)" class="Default">
+    <net code="72" name="unconnected-(J_UMBILICAL_PDN-peg-PadMP)" class="Default">
       <node ref="J_UMBILICAL_PDN" pin="MP" pinfunction="peg" pintype="no_connect"/>
     </net>
-    <net code="71" name="unconnected-(L_BUCK-Mounting-Pad3)" class="Default">
+    <net code="73" name="unconnected-(L_BUCK-Mounting-Pad3)" class="Default">
       <node ref="L_BUCK" pin="3" pinfunction="Mounting" pintype="no_connect"/>
     </net>
-    <net code="72" name="unconnected-(Q_BUCK_HS-Paste-Pad)" class="Default">
+    <net code="74" name="unconnected-(Q_BUCK_HS-Paste-Pad)" class="Default">
       <node ref="Q_BUCK_HS" pin="" pinfunction="Paste" pintype="no_connect"/>
     </net>
-    <net code="73" name="unconnected-(Q_BUCK_LS-Paste-Pad)" class="Default">
+    <net code="75" name="unconnected-(Q_BUCK_LS-Paste-Pad)" class="Default">
       <node ref="Q_BUCK_LS" pin="" pinfunction="Paste" pintype="no_connect"/>
     </net>
-    <net code="74" name="unconnected-(Q_OVP_FWD-Paste-Pad)" class="Default">
+    <net code="76" name="unconnected-(Q_OVP_FWD-Paste-Pad)" class="Default">
       <node ref="Q_OVP_FWD" pin="" pinfunction="Paste" pintype="no_connect"/>
     </net>
-    <net code="75" name="unconnected-(Q_OVP_FWD_2-Paste-Pad)" class="Default">
+    <net code="77" name="unconnected-(Q_OVP_FWD_2-Paste-Pad)" class="Default">
       <node ref="Q_OVP_FWD_2" pin="" pinfunction="Paste" pintype="no_connect"/>
     </net>
-    <net code="76" name="unconnected-(U_BUCK-NC-Pad9)" class="Default">
+    <net code="78" name="unconnected-(U_BUCK-NC-Pad9)" class="Default">
       <node ref="U_BUCK" pin="9" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="77" name="unconnected-(U_BUCK-NC-Pad16)" class="Default">
+    <net code="79" name="unconnected-(U_BUCK-NC-Pad16)" class="Default">
       <node ref="U_BUCK" pin="16" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="78" name="unconnected-(U_BUCK-PGOOD-Pad10)" class="Default">
+    <net code="80" name="unconnected-(U_BUCK-PGOOD-Pad10)" class="Default">
       <node ref="U_BUCK" pin="10" pinfunction="PGOOD" pintype="no_connect"/>
     </net>
-    <net code="79" name="unconnected-(U_BUCK-SYNCOUT-Pad7)" class="Default">
+    <net code="81" name="unconnected-(U_BUCK-SYNCOUT-Pad7)" class="Default">
       <node ref="U_BUCK" pin="7" pinfunction="SYNCOUT" pintype="no_connect"/>
     </net>
-    <net code="80" name="unconnected-(U_CUT_REF-NC-Pad3)" class="Default">
+    <net code="82" name="unconnected-(U_CUT_REF-NC-Pad3)" class="Default">
       <node ref="U_CUT_REF" pin="3" pinfunction="NC" pintype="no_connect"/>
     </net>
-    <net code="81" name="unconnected-(U_LOGIC_EFUSE-IMON-Pad9)" class="Default">
+    <net code="83" name="unconnected-(U_LOGIC_EFUSE-IMON-Pad9)" class="Default">
       <node ref="U_LOGIC_EFUSE" pin="9" pinfunction="IMON" pintype="no_connect"/>
     </net>
-    <net code="82" name="unconnected-(U_LOGIC_EFUSE-ITIMER-Pad7)" class="Default">
+    <net code="84" name="unconnected-(U_LOGIC_EFUSE-ITIMER-Pad7)" class="Default">
       <node ref="U_LOGIC_EFUSE" pin="7" pinfunction="ITIMER" pintype="no_connect"/>
     </net>
-    <net code="83" name="unconnected-(U_LOGIC_EFUSE-PG-Pad13)" class="Default">
+    <net code="85" name="unconnected-(U_LOGIC_EFUSE-PG-Pad13)" class="Default">
       <node ref="U_LOGIC_EFUSE" pin="13" pinfunction="PG" pintype="no_connect"/>
     </net>
-    <net code="84" name="unconnected-(U_OVP-FLT_I-Pad5)" class="Default">
+    <net code="86" name="unconnected-(U_OVP-FLT_I-Pad5)" class="Default">
       <node ref="U_OVP" pin="5" pinfunction="FLT_I" pintype="no_connect"/>
     </net>
-    <net code="85" name="unconnected-(U_OVP-FLT_T-Pad4)" class="Default">
+    <net code="87" name="unconnected-(U_OVP-FLT_T-Pad4)" class="Default">
       <node ref="U_OVP" pin="4" pinfunction="FLT_T" pintype="no_connect"/>
     </net>
-    <net code="86" name="unconnected-(U_OVP-G-Pad11)" class="Default">
+    <net code="88" name="unconnected-(U_OVP-G-Pad11)" class="Default">
       <node ref="U_OVP" pin="11" pinfunction="G" pintype="no_connect"/>
     </net>
-    <net code="87" name="unconnected-(U_USBC_EFUSE-IMON-Pad9)" class="Default">
+    <net code="89" name="unconnected-(U_USBC_EFUSE-IMON-Pad9)" class="Default">
       <node ref="U_USBC_EFUSE" pin="9" pinfunction="IMON" pintype="no_connect"/>
     </net>
-    <net code="88" name="unconnected-(U_USBC_EFUSE-ITIMER-Pad7)" class="Default">
+    <net code="90" name="unconnected-(U_USBC_EFUSE-ITIMER-Pad7)" class="Default">
       <node ref="U_USBC_EFUSE" pin="7" pinfunction="ITIMER" pintype="no_connect"/>
     </net>
-    <net code="89" name="unconnected-(U_USBC_EFUSE-PG-Pad13)" class="Default">
+    <net code="91" name="unconnected-(U_USBC_EFUSE-PG-Pad13)" class="Default">
       <node ref="U_USBC_EFUSE" pin="13" pinfunction="PG" pintype="no_connect"/>
     </net>
   </nets>

@@ -1,0 +1,162 @@
+{
+ "out": "/tmp/claude-1000/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a/scratchpad/pcb-skills/out",
+ "boards": {
+  "pdn": {
+   "pcb": "/home/sunil/git/oddstride/electronics/tools/out/pdn/pdn.kicad_pcb",
+   "parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/parts.csv",
+    "columns": {
+     "assembled": "populate",
+     "value": "value"
+    }
+   },
+   "nets_csv": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-pdn.csv",
+   "offsets": "/home/sunil/git/oddstride/electronics/pdn/rotation_offsets.csv",
+   "current": {
+    "ambient_c": 51.4,
+    "_why": "D92 electronics ambient ceiling (electronics/tools/check.py CEILING_C)"
+   },
+   "review": {
+    "purpose": "The motor core (board 1, six layers, about $800 an order). It takes two M18 packs in series (10S, 28-42 V; the board is rated for 10S-14S, 28-58.8 V, D1a/D96) on two M5 posts, protects against reversal and plug-in spikes, switches the pack onto the motor rail through a hot-swap controller with current limit and a precharge stage, arms only through the arm/E-stop loop, cuts off at undervoltage (main cutoff by the INA237 BUVL written from BAT_ID; analog per-pack and whole-pack guards as backup, P60-P62), absorbs motor regeneration with a brake chopper, makes the auxiliary 5 V and master-power logic, and reports current, voltage, temperature and IO to the supervisor over an I2C link (through pdn2) on J_LINK_SIG. Motor power leaves to breakout6 through link pads; no CAN on this board (D74).",
+    "goals": {
+     "BATIN": "Bring pack power in on the M5 posts; block reversed polarity (LM5050 ideal-diode controller with TOLL FETs); clamp plug-in spikes so nothing downstream (notably the INA237, 85 V abs max) is exceeded (P08); bring in the middle wire and BAT_ID from the adapter on J_BAT_MID.",
+     "HOTSWAP": "TPS48111 hot-swap controller with three HYG015 FETs and the 0.2 mOhm ASR shunt: switch the pack onto the motor rail, trip on overload after its timer and on short circuit at once, latch off; the trip levels and wait are pdn P36, P51, P56, P58 and D79.",
+     "SEQ": "Arm/E-stop loop, precharge sequencing (DONE/ready signal, arm window P61), undervoltage cutoffs, and the per-pack (middle-wire) guards of P59-P62 including the REF3425 reference, LM2903B comparators, LM358B upper-pack level shifter and Q_LWEAK presence logic. Must never let the motors arm with a fault present, and must stop them at the guard levels.",
+     "PRECHARGE": "Charge the motor-rail capacitance through resistors before the main FETs close, within the ready timing (sim7_precharge.py, revb REPORT section 5).",
+     "MOTORBUS": "Motor-rail bulk capacitance, clamp and bleed; hold the rail during load steps and bleed it safely when off.",
+     "LIMB": "Three power link pads to breakout6 (D62); carry the motor current.",
+     "CHOPPER": "Brake chopper (rev B, P59): relative trigger (fires a set margin above the pack using DMMT5401 matched pairs) and an absolute backup level (LM4040A REF_CHOP, 0.1 % divider), LM2903B comparators, UCC27517 driver, HYG015 switch into the brake resistor bank; must clamp regeneration below the actuators' 60 V trip.",
+     "AUX": "Auxiliary 5 V buck (+5V_PRI), master power switch and soft power logic, and the power/signal link to board 2 (pdn2).",
+     "MONITOR": "INA237 current/voltage monitor (with BUVL undervoltage alert to FAULT_N), temperature sensor, TCA9534 IO expander, indicators; all on the I2C link to the supervisor.",
+     "CAN": "Empty on purpose: motor CAN and its supply are on the logic board (D74, D81).",
+     "MOUNT": "Mounting and heatsink holes."
+    },
+    "notes": [
+     "electronics/pdn/DECISIONS.md",
+     "electronics/reviews/readiness/pdn-findings.md"
+    ]
+   }
+  },
+  "pdn2": {
+   "pcb": "/home/sunil/git/oddstride/electronics/tools/out/pdn2/pdn2.kicad_pcb",
+   "parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn2/parts.csv",
+    "columns": {
+     "assembled": "populate",
+     "value": "value"
+    }
+   },
+   "nets_csv": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-pdn2.csv",
+   "offsets": "/home/sunil/git/oddstride/electronics/pdn2/rotation_offsets.csv",
+   "current": {
+    "ambient_c": 50.3,
+    "_why": "D92 electronics ambient ceiling (electronics/tools/check.py CEILING_C)"
+   },
+   "review": {
+    "purpose": "Board 2. It takes battery power over the XT30(2+2) link from the core and makes 12 V with a non-isolated 100 V buck (LM5146) for the computers and the logic board, with overvoltage protection on the 12 V rail so a failed buck cannot put battery voltage on the computers, high-side enable (D81). It carries the 12V EXT outlet behind an electronic fuse (EXT12), and the I2C level shifters (BSS138) between the supervisor's 3.3 V bus and the core's 5 V link (pdn2 P23, D112).",
+    "goals": {
+     "POWER": "From the link input (battery voltage, up to 58.8 V) make 12 V with the LM5146 buck; overvoltage protection on 12 V; high-side enable; the I2C level shifters and link connectors (J_LINK_SIG, J_PDN_TELEM_QWIIC).",
+     "EXT12": "Electronic fuse and the 12V EXT computer outlet (XT30PW-F): current limit, fault behaviour, polarity.",
+     "MOUNT": "Mounting holes."
+    },
+    "notes": [
+     "electronics/pdn2/DECISIONS.md",
+     "electronics/reviews/readiness/pdn2-findings.md"
+    ]
+   }
+  },
+  "logic": {
+   "pcb": "/home/sunil/git/oddstride/electronics/tools/out/logic/logic.kicad_pcb",
+   "parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/logic/parts.csv",
+    "columns": {
+     "assembled": "populate",
+     "value": "value"
+    }
+   },
+   "nets_csv": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-logic.csv",
+   "offsets": "/home/sunil/git/oddstride/electronics/logic/rotation_offsets.csv",
+   "current": {
+    "ambient_c": 55.5,
+    "_why": "D92 electronics ambient ceiling (electronics/tools/check.py CEILING_C)"
+   },
+   "review": {
+    "purpose": "The logic board. 12 V in from pdn2; two 5 V buck banks and a 3.3 V LDO; the supervisor XIAO module with buttons, I2C to pdn2/core and an internal classic CAN bus (D83); four limb XIAO STM32C5 modules on spring contacts, each with its own motor CAN-FD transceiver and header (D73, D74, no isolation D81); a USB hub path for the Orange Pi computer (one-cable USB-C power and data) and two downstream USB-C ports; a 1 kHz sync fan-out; RGB data buffer; two PWM fan headers (D106). Pin use of the modules is in electronics/reviews/readiness/MCU-PINS.md.",
+    "goals": {
+     "POWER_IN": "12 V input and wire taps; input protection.",
+     "BUCK1": "5 V bank 1 buck: output level, current, stability, enable.",
+     "BUCK2": "5 V bank 2 buck: output level, current, stability, enable.",
+     "LDO": "3.3 V supply for the logic that needs it.",
+     "USB_UP": "Orange Pi one-cable USB-C: power to the computer and hub upstream data; CC/role resistors correct.",
+     "USB_PORT1": "Downstream USB-C port 1: VBUS switch/limit, CC resistors, data pair to the hub.",
+     "USB_PORT2": "Downstream USB-C port 2: as port 1.",
+     "USB_HUBS": "USB hub ICs: strapping, crystal/clock, supplies, port mapping to the limb modules, ports and upstream.",
+     "SUPERVISOR": "Supervisor XIAO module: pin use per MCU-PINS.md, buttons, I2C pull-ups and link connector to pdn2/core.",
+     "RGB": "External RGB data buffer: level and drive.",
+     "SUP_CAN": "Supervisor internal classic CAN at 1 Mbit/s (D83): transceiver pins, standby, termination.",
+     "SYNC": "1 kHz sync fan-out from the supervisor to the four limb modules.",
+     "LIMB1": "Limb 1 STM32C5 module on spring contacts, its motor CAN-FD transceiver, supply, reset/boot, and USB to the hub.",
+     "LIMB2": "Limb 2: as limb 1.",
+     "LIMB3": "Limb 3: as limb 1.",
+     "LIMB4": "Limb 4: as limb 1.",
+     "CAN_OUT": "Motor CAN connectors (D74): pinout to the motor harness, one per independent bus.",
+     "FANS": "Two 4-pin PWM fan headers each behind a PTC (D106): PWM switch, tach pull-up and series resistor, supervisor pins."
+    },
+    "notes": [
+     "electronics/logic/DECISIONS.md",
+     "electronics/reviews/readiness/logic-findings.md"
+    ]
+   }
+  },
+  "breakout6": {
+   "pcb": "/home/sunil/git/oddstride/electronics/tools/out/breakout6/breakout6.kicad_pcb",
+   "parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/pdn/breakout6/parts.csv",
+    "columns": {
+     "assembled": "populate",
+     "value": "value"
+    }
+   },
+   "nets_csv": "/home/sunil/git/oddstride/electronics/reviews/readiness/nets-breakout6.csv",
+   "offsets": "/home/sunil/git/oddstride/electronics/pdn/breakout6/rotation_offsets.csv",
+   "current": {
+    "ambient_c": 51.4,
+    "_why": "D92 electronics ambient ceiling (electronics/tools/check.py CEILING_C)"
+   },
+   "review": {
+    "purpose": "The motor breakout (board 4). Six XT30(2+2) motor power ports, each behind its own fuse, fed from the core through power link pads, with a far-end bulk capacitor. Power only: CAN runs from the logic board through the motors' own two ports (D73, D74). Boards are common to all robots (D43).",
+    "goals": {
+     "LIMB": "Six motor ports XT30(2+2), power pins only, each behind its own fuse sized to the motor (D67 onward); polarity to the RobStride lead.",
+     "LINK": "Power link pads to the core.",
+     "FEED": "Far-end bulk capacitor on the feed (D54).",
+     "MOUNT": "Board holes."
+    },
+    "notes": [
+     "electronics/pdn/breakout6/DECISIONS.md",
+     "electronics/reviews/readiness/breakout6-findings.md"
+    ]
+   }
+  },
+  "usbpd": {
+   "pcb": "/home/sunil/git/oddstride/electronics/tools/out/usbpd/usbpd.kicad_pcb",
+   "parts_csv": {
+    "path": "/home/sunil/git/oddstride/electronics/usbpd/parts.csv",
+    "columns": {
+     "assembled": "populate",
+     "value": "value"
+    }
+   }
+  }
+ },
+ "pins_dir": "/home/sunil/git/oddstride/electronics/reviews/readiness/pins",
+ "footprint_reference": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/footprint-reference.csv",
+ "easyeda_cache": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/easyeda-cache.json",
+ "orientation_manual": "/home/sunil/git/oddstride/electronics/reviews/readiness/data/orientation-manual.csv",
+ "connector_marks": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/connector-marks.csv",
+ "mates": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/mates.csv",
+ "accepted": "/home/sunil/git/oddstride/electronics/reviews/pcbcheck/accepted.csv",
+ "current": {
+  "copper_limit_c": 130,
+  "_why": "project working limit below JLC FR-4 Tg 135-140 C (check.py LAMINATE_C)"
+ }
+}

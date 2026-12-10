@@ -28,6 +28,20 @@ def cutoff_time(resistance, cap):
     return 1.5e-6+1e-6+3*(1.34+resistance('R_OVP_DAMP'))*cap('C_OVP_SLEW')*1.265+DISCONNECT_FETS*QG/4.
 
 
+def pump_delay_max(cap):
+    """TPS48111 charge pump (80-126 uA from VS, the raw rail) charging C_OVP_BST to its BST UVLO before the gate moves."""
+    return cap('C_OVP_BST')*CERAMIC_MAX*8.1/80e-6
+
+
+def ext_delay_min(resistance, cap):
+    """12V EXT enable (TPS25982 EN/UVLO, rising 1.18 V min, SLVSEI3D 6.5) from the start of the +12V_SUP rise: the
+    R_USBC_EN_T/B divider charging C_USBC_EN, taken as a step to the 12.28 V regulation top (a ramp only delays it
+    more), resistors at the 1.75 % corner that raises the divided voltage, capacitor at DELAY_CAP_MIN."""
+    rt, rb = resistance('R_USBC_EN_T')*.9825, resistance('R_USBC_EN_B')*1.0175
+    final = 12.28*rb/(rt+rb)
+    return -parallel(rt, rb)*cap('C_USBC_EN')*DELAY_CAP_MIN*log(1-1.18/final)
+
+
 def soft_start(resistance, cap, raw, protected, logic, usb, fans, orin_dvdt, orin_onboard):
     """Capacitances are high-corner farads. Slopes are V/s. fans: one capacitance per fan feed on this board
     (none since the fans moved to the logic board)."""
@@ -46,11 +60,10 @@ def soft_start(resistance, cap, raw, protected, logic, usb, fans, orin_dvdt, ori
     gate = cap('C_OVP_SLEW'); r_slew = resistance('R_OVP_SLEW')
     switch_slope = ((12.-4.)/(r_slew*gate), (13.-2.2)/(r_slew*.9825*gate*GATE_CAP_MIN))
     slope_min = (11.-4.8)/(r_slew*1.0175*gate*CERAMIC_MAX)
-    bst = cap('C_OVP_BST')
-    pump_delay_max = bst*CERAMIC_MAX*8.1/80e-6          # pump 80-126 uA from VS (the raw rail) to the BST UVLO
+    pump_delay = pump_delay_max(cap)
     # End of the output ramp at the slowest corner, with both MOSFETs' full gate charge drawn through R_OVP_SLEW at
     # the slowest drive as an upper bound on their share.
-    gate_start_max = pump_delay_max+13.2/slope_min+DISCONNECT_FETS*QG*r_slew*1.0175/(11.-4.8)
+    gate_start_max = pump_delay+13.2/slope_min+DISCONNECT_FETS*QG*r_slew*1.0175/(11.-4.8)
     cutoff_estimate = cutoff_time(resistance, cap)
 
     def slew(dvdt, nominal_gain, charging_current_max):
@@ -99,13 +112,13 @@ def ramp_stress(cap_f, slope_v_s):
 
 
 def undervoltage(resistance):
-    # LM4040A reference and LM2903B offset and bias match the D84 thermostat.
+    # LM4040A reference (0.75 % over -40 to 85 C, SNOS633N 5.8 note) and LM2903B offset and bias match the D84 thermostat.
     # The core's measured minimum and its 15 V Zener with ±5% define AUX_EN.
     def resistance_bounds(ref):
         return bounds(resistance(ref), .0175)
     trips = []
     for vref, rref, rgnd, rt, rb, rh, rp, ri, aux_r, aux_v, vol, offset, bias in product(
-            bounds(2.5,.007), resistance_bounds('R_STOP_REF'), resistance_bounds('R_STOP_GND'),
+            bounds(2.5,.0075), resistance_bounds('R_STOP_REF'), resistance_bounds('R_STOP_GND'),
             resistance_bounds('R_VBAT_UV_T'), resistance_bounds('R_VBAT_UV_B'),
             resistance_bounds('R_VBAT_UV_H'), resistance_bounds('R_BUCK_EN_PD'),
             resistance_bounds('R_BUCK_EN'), (98e3,114e3), (8.,15.75), (0.,.55),

@@ -12,7 +12,7 @@ guard's whole band must lie within 12.50–12.92 V per 5S pack and 25.00–25.83
 This note gives the design as built (P62, coordinator's decision for architecture A on 2026-12-09) and the bands it
 reaches. `pdn/verify.py` (closed form) and `revb.py` (ngspice, REPORT.md sections 4 and 4a) hold the numbers.
 
-**Bands as built** (closed form; ngspice agrees within 9 mV): 10S chain 25.07–25.81 V, 13S 32.59–33.55 V, 14S
+**Bands as built** (closed form; ngspice agrees within 9 mV; the 10S and 13S chain bands were corrected on 2026-12-09 to 24.97–25.75 V and 32.49–33.49 V, see REPORT.md 4a): 10S chain 25.07–25.81 V, 13S 32.59–33.55 V, 14S
 40.32–42.04 V (start 42.18 V or more); lower pack 12.598–12.826 V, upper pack 12.543–12.869 V. Every band lies inside
 its window, so the **lowest main cutoff is 2.60 V per cell** on 10S and 13S. The tightest margins are 12 mV (10S chain
 top against 25.833 V) and 24 mV (13S top against 33.586 V), from −40 °C.

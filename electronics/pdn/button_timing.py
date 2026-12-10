@@ -7,6 +7,7 @@ analog switch started after the 47 ms press filter). The 4.7 uF acrylic film ver
 """
 from math import log
 from soft_off import charge_time
+from rail5 import LO5
 
 # Capacitor: +-10 % initial, +-15 % X5R over -55 to 85 C, 5 % ageing allowance, and 0 to -3 % bias loss under 2.4 V on a
 # 50 V part (estimate; the motor timers use 0.95 to 1.04 for X7R parts at higher bias).
@@ -21,7 +22,7 @@ C_HIGH = 1.10 * 1.15
 SOURCE_A = 60e-9
 SINK_A = 160e-9
 RT = .01 + 65 * 100e-6        # 1 % resistors, 100 ppm/K over 65 K
-V = 4.75                      # worst fractional offset and leakage occur at minimum supply
+V = LO5                       # worst fractional offset and leakage occur at minimum supply (pdn/rail5.py)
 
 
 def _ref(upper, lower):
@@ -35,6 +36,8 @@ def limits(r, c, upper, lower, sink=SINK_A):
     """Nominal, earliest and latest forced power-off (s)."""
     ref_lo, ref_hi, err = _ref(upper, lower)
     fast = charge_time(r * (1 - RT), c * C_LOW, V, V * ref_lo - err, .001, SOURCE_A)
+    if V - r * (1 + RT) * sink <= V * ref_hi + err:   # this sink holds the node under the threshold: never ends
+        return r * c * log(1 + lower / upper), fast, float('inf')
     slow = charge_time(r * (1 + RT), c * C_HIGH, V, V * ref_hi + err, 0, -sink)
     return r * c * log(1 + lower / upper), fast, slow + .020
 

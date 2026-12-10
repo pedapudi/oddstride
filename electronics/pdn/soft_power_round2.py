@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Calculate the D85 current-regulated start and hardware off-delay margins."""
+from rail5 import BAND   # +5V_PRI (pdn/rail5.py)
 
 PACK_V = 58.8
 MOTOR_CAP_F = 5.32e-3
@@ -87,8 +88,8 @@ def main():
     timer_slope_hi = TIMER_CURRENT_A[1] / TIMER_C_F[0]
     normal_slope = (current_lo - ACTUATOR_IDLE_A) / MOTOR_CAP_F
     score_slope_lo = score_weight * READY_DIVIDER * normal_slope
-    earliest_trip = (4.75 * offset_weight - MONITOR_OFFSET_V) / timer_slope_hi
-    latest_trip = (5.35 * offset_weight + MONITOR_OFFSET_V) / timer_slope_lo
+    earliest_trip = (BAND[0] * offset_weight - MONITOR_OFFSET_V) / timer_slope_hi
+    latest_trip = (BAND[1] * offset_weight + MONITOR_OFFSET_V) / timer_slope_lo
     print(f'Healthy monitor slopes: rail score ≥{score_slope_lo:.2f} V/s, '
           f'TIMER ≤{timer_slope_hi:.2f} V/s')
     print(f'Stalled rail trips {earliest_trip * 1e3:.1f}–{latest_trip * 1e3:.1f} ms '

@@ -712,6 +712,12 @@ CH = dict(L1='R_LOOP_1', L2='R_LOOP_2', WET='R_LOOP_WET', SER=('R_UV_SER', ('R_U
 ZLEAK = 5e-6   # D_LOOP 1SMA4744A leakage allowance at the trip (ours; IR is given at 11.4 V, 25 C only)
 CFACT = ('ref', 'vio', 'L1', 'L2', 'WET', 'SER', 'z', 'BOT', 'S14', 'S14B')
 MODES = {'10S': ('BOT',), '13S': ('BOT', 'S14'), '14S': ('BOT', 'S14', 'S14B')}
+# Running, R_LATCH ends at LATCH_X, not 0 V (Neon pin review R7, 2026-12-09; the old model read 0.10 V high at the pack):
+# D_CLR (1N4148W at about 1 uA, 0.25-0.5 V) holds LATCH_X above FAULT_N, which is +5V_PRI through R_FAULT_PU 4.7k into
+# R_WIN_PU 22k with WIN held low by the closed precharge window. With the 5 V rail at 4.73-5.65 V (pdn/verify.py, stability
+# basis) that is 4.10-5.25 V (pdn/verify.py VLX). At start DONE is held low and R_DONE ends near 0 V. The comparator's
+# input current (0 to 50 nA out of IN1+) is its own corner, and R_ARM_PD, R_DONE and R_LATCH take RTOL together.
+VLX = (4.10, 5.25)
 
 
 def chain_r(k, s):
@@ -719,16 +725,16 @@ def chain_r(k, s):
     return tolr(v, s) if isinstance(v, str) else leg(v, s)
 
 
-def chain_cf(mode, s, load):
+def chain_cf(mode, s, load, vend=0.0, ib=None, kl=1.0):
     vr = 2.5 * (1 + s['ref'] * REF25TOL) + s['vio'] * VIO
     r1 = chain_r('L1', s['L1']) + chain_r('L2', s['L2'])
-    rw = 1 / (1 / chain_r('WET', s['WET']) + 1 / val('R_ARM_PD') + 1 / load)
+    rw = 1 / (1 / chain_r('WET', s['WET']) + 1 / (val('R_ARM_PD') * kl))
     rb = 1 / sum(1 / chain_r(k, s[k]) for k in MODES[mode])
-    i = vr / rb - (IIB if s['vio'] > 0 else 0); node = vr + i * chain_r('SER', s['SER'])
-    return node + (i + node / rw + (ZLEAK if s['z'] > 0 else 0)) * r1
+    i = vr / rb - (IIB if (s['vio'] > 0 if ib is None else ib) else 0); node = vr + i * chain_r('SER', s['SER'])
+    return node + (i + node / rw + max(node - vend, 0) / (load * kl) + (ZLEAK if s['z'] > 0 else 0)) * r1
 
 
-def chain_body(mode, vb, T, s, load):
+def chain_body(mode, vb, T, s, load, vend=0.0):
     s = dict(zip(CFACT, s))
     legs = '\n'.join(f'RB{k} node 0 {chain_r(k, s[k])}' for k in MODES[mode])
     return f"""undervoltage chain
@@ -737,7 +743,8 @@ RL1 vb la {chain_r('L1', s['L1']) + chain_r('L2', s['L2'])}
 IZ la 0 {ZLEAK if s['z'] > 0 else 0}
 RWET la 0 {chain_r('WET', s['WET'])}
 RARM la 0 {val('R_ARM_PD')}
-RLOAD la 0 {load}
+RLOAD la lx {load}
+VLX lx 0 {vend}
 RSER la node {chain_r('SER', s['SER'])}
 {legs}
 VREF ref 0 {2.5 * (1 + s['ref'] * REF25TOL)}
@@ -748,27 +755,30 @@ RPU v5 out 4.7k"""
 
 
 def _chain_job(args):
-    mode, T, sg, run = args
+    mode, T, sg, run, vend = args
     load = val('R_DONE') + (val('R_LATCH') if run else 0)
     lo, hi = {'10S': (23.0, 28.0), '13S': (30.0, 37.0), '14S': (38.0, 46.0)}[mode]
     mdl = model_text()
     for _ in range(14):
         m = (lo + hi) / 2
-        r = sim_tran(chain_body(mode, m, T, sg, load), T, '1m', 2e-3, ['v(out)'], mdl)
+        r = sim_tran(chain_body(mode, m, T, sg, load, vend), T, '1m', 2e-3, ['v(out)'], mdl)
         lo, hi = (lo, m) if r['v(out)'][-1] > 2.5 else (m, hi)
-    return dict(mode=mode, T=T, run=run, signs=list(sg), trip=(lo + hi) / 2, cf=chain_cf(mode, dict(zip(CFACT, sg)), load))
+    return dict(mode=mode, T=T, run=run, signs=list(sg), vend=vend, trip=(lo + hi) / 2, cf=chain_cf(mode, dict(zip(CFACT, sg)), load, vend))
 
 
 def run_chain():
     import multiprocessing as mp
     hi_s = (1, 1, 1, 1, -1, 1, 1, -1, -1, -1); lo_s = tuple(-x for x in hi_s)
-    jobs = [(m, T, s, run) for m in MODES for T in TEMPS for s in (hi_s, lo_s, (0,) * 10) for run in (1, 0)]
+    ends = {hi_s: VLX[0], lo_s: VLX[1], (0,) * 10: sum(VLX) / 2}   # the high trip has the most current, LATCH_X lowest
+    jobs = [(m, T, s, run, ends[s] if run else 0.0) for m in MODES for T in TEMPS for s in (hi_s, lo_s, (0,) * 10) for run in (1, 0)]
     with mp.get_context('spawn').Pool(12) as pool:
         res = pool.map(_chain_job, jobs)
     cf = {}
     for m in MODES:
         for run, load in ((1, val('R_DONE') + val('R_LATCH')), (0, val('R_DONE'))):
-            v = [chain_cf(m, dict(zip(CFACT, sg)), load) for sg in itertools.product((-1, 1), repeat=len(CFACT))]
+            v = [chain_cf(m, dict(zip(CFACT, sg)), load, ve if run else 0.0, ib, kl)
+                 for sg in itertools.product((-1, 1), repeat=len(CFACT)) for ib in (0, 1)
+                 for kl, ve in ((1 - RTOL, VLX[0]), (1 + RTOL, VLX[1]))]
             cf[f"{m} {'running' if run else 'start'}"] = (min(v), max(v))
     summary = dict(closed_form=cf, spice={f"{m} {'running' if run else 'start'}": (min(r['trip'] for r in res if r['mode'] == m and r['run'] == run),
                                                                                 max(r['trip'] for r in res if r['mode'] == m and r['run'] == run))

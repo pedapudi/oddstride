@@ -14,6 +14,10 @@ This plan powers one stage at a time. Expected values come from `pdn2/DECISIONS.
   - Two XT30 male leads for the outputs.
 - I2C pull-ups for the bench: 2.2 kΩ to 3.3 V on PDN_I2C (the logic board supplies these in the robot), and 4.7 kΩ to 5 V on the J_LINK_SIG SDA/SCL (the motor core supplies these in the robot).
 
+## Cautions on the link signal plug (J_LINK_SIG)
+- **Logic board on USB alone, pdn2 unpowered: unplug J_LINK_SIG** (or the telemetry GH, J_PDN_TELEM_QWIIC). The BSS138 shifters' gates sit on +3V3_TELEM and their link-side pull-ups on the motor core's unpowered +5V_LINK, so the body diodes conduct from the 3.3 V side. The bus is then not held low but divided to about 2.25-2.5 V, at or below the ESP32-S3 and TMP1075 input-high levels, so transfers fail at random. About 0.5 mA per line flows into the core's 5 V rail; nothing is damaged. This cannot happen in the robot, where the logic board takes its power from pdn2. (Neon pin review R6, checked 2026-12-09.)
+- **A pack on J_LINK_PWR: unplug the battery before J_LINK_SIG.** With only J_LINK_SIG pulled on a live 14S pack (58.8 V), BUCK_EN rests at about 0.39-0.44 V through R_VBAT_UV_H and R_BUCK_EN_PD, around the LM5146's 0.42 V shutdown threshold (typical only). The buck does not switch (enable needs 1.164 V), but it may sit in standby at up to 2 mA, 0.12 W from the pack. Nothing is damaged. (Neon pin review R7.)
+
 ## Probe points
 There are no test pads except TP_12V_LOGIC and TP_GND. Probe these part pads:
 
@@ -82,22 +86,22 @@ This happens in the same power-up as step 4.
 - **OVP_GATE:** rises to about +12V_SUP + 12 V, slowed by C_OVP_SLEW.
 - **+12V_SUP:** follows BUCK_RAW to about 12.0 V, and LED_12V lights.
 - **+12V_LOGIC** (TP_12V_LOGIC): comes up about 0.3 s after +12V_SUP. FAN_EN delays it: 22 µF × 18 kΩ to 1.2 V.
-- **+12V_EXT** (J_PDN_EXT_XT30 pad 1): comes up after USBC_EN reaches 1.2 V (about 2.2 V final).
+- **+12V_EXT** (J_PDN_EXT_XT30 pad 1): comes up after USBC_EN reaches 1.2 V (about 2.2 V final), about 0.15 s after +12V_SUP starts to rise (10 µF × 18 kΩ, since 2026-12-09; at least 67 ms at the fast corner). It must come up after +12V_SUP has finished its ramp, never during it: scope USBC_EN and +12V_SUP together and record both times.
 - Check the polarity at both XT30 outlets with a meter: at 12V EXT the lead's + (moulded mark) must read +12 V; at the umbilical, the stock lead's + (moulded mark) must read +12 V at its far end, the same as at 12V EXT. This is the finding 2 check.
 
 ## 6. Overvoltage comparator, statically
 1. Turn AUX_EN low and supply A off. Keep supply B on.
 2. Feed BUCK_RAW from a third current-limited supply at 0.2 A, on a C_RAW + leg.
    - D_RAW_CLAMP back-feeds VBAT_AUX to about BUCK_RAW - 0.5 V. That is harmless, and it keeps UVLO asserted, so the buck stays off.
-3. Raise from 12 V. **OVP_INP must fall low between 12.89 and 14.01 V** (P45). Record the trip voltage.
+3. Raise from 12 V. **OVP_INP must fall low between 12.89 and 14.02 V** (P45, with the LM4040A's 0.75 % tolerance). Record the trip voltage.
 4. Lower the supply again. OVP_INP must return high.
 
 ## 7. I2C and the thermal shed
 1. Apply supply C (3.3 V) to J_PDN_TELEM_QWIIC pin 2, and fit the bench pull-ups on both sides. Repeat steps 4 and 5 to power the board.
 2. Scan the 3.3 V side: the TMP1075 answers at **0x4A**. The Device ID register 0Fh reads **7500h**, the temperature register about room temperature, THIGH (03h) 5000h = 80 °C and TLOW (02h) 4B00h = 75 °C.
 3. Repeat the scan from the 5 V side (J_LINK_SIG pins 3 and 4). It must reach 0x4A through the BSS138 pair. Scope a 100 kHz transfer on both sides: the low level must be below 0.4 V and the rise time within spec at the fitted pull-ups (P23).
-4. Write THIGH = TLOW = -128 °C (8000h). USBC_EN must go low, +12V_EXT must drop to 0, and +12V_LOGIC must stay up. This is the P28 shutdown path.
-5. Restore THIGH = 92 °C and TLOW = 87 °C. +12V_EXT must return.
+4. Write THIGH = TLOW = -128 °C (8000h). USBC_EN must go low, +12V_EXT must drop to 0, and +12V_LOGIC must stay up. This is the P28 shutdown path. ALERT discharges the 10 µF C_USBC_EN through the 1 kΩ R_TEMP_ALERT, so USBC_EN falls below 1.08 V about 10 ms after ALERT asserts (time constant 9.5 ms) and settles near 0.5 V.
+5. Restore THIGH = 92 °C and TLOW = 87 °C. +12V_EXT must return, about 0.15 s later.
 6. Remove supply C. The 5 V-side bus must stay free, with the FETs off.
 
 ## 8. Load steps and limits
@@ -107,7 +111,7 @@ Raise supply A's limit to 7 A at 30 V. The output stage is 150 W, about 5.8 A in
 3. **Trips:**
    - Logic outlet: raise the load. The eFuse trips between **8.5 and 10.8 A** and retries after the RETRY_DLY time.
    - 12V EXT: trips between **5.9 and 7.7 A**.
-   - Scope the outlet for the negative spike at the trip. D_LOGIC_OUT and D_EXT_CLAMP must hold it to about -0.8 V or above.
+   - Scope each outlet's OUT (the eFuse side, against board ground) for the negative spike when a short at the far end of a representative lead (the L2 run, about 1 µH) hits the fast trip. D_LOGIC_OUT and D_EXT_CLAMP (both SS210 since 2026-12-09) then carry about 20-25 A for about 12 µs. TPS25982 OUT is rated to -0.8 V (SLVSEI3D 6.1), and by extrapolation from the diode's 2 A rating no Schottky of this size holds that at 25 A, so a dip below -0.8 V lasting microseconds is expected. Record the minimum and its width, and check that the eFuse still works after ten such trips (Neon pin review R5).
 4. **Combined load, optional:** load both outlets above 12.5 A in total. The buck valley limit (P45: 12.51 A minimum average at 30 V) makes it hiccup. Confirm it recovers when the load drops.
 5. **Repeat at 42 V**, and briefly at 58.8 V with the full load (P21 envelope). Monitor the Q_BUCK_HS case temperature against the P38 target.
 

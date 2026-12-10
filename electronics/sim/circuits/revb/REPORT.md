@@ -195,18 +195,22 @@ the 8000 h endurance figure (±0.38 %; `RTOL_TNPW` in `revb.py` gives the reason
 `U_CMP_A` half 1 through the E-stop loop: `R_LOOP_1` + `R_LOOP_2` (TNPW 10k each), `R_LOOP_WET` (TNPW 10k), `R_UV_SER`
 (16.85k: 10k + two 13.7k in parallel), `R_UV_BOT` (10k), the 12S/13S leg `R_UV_14S` (23.33k: 10k + 10k + three 10k in
 parallel) and the 14S leg `R_UV_14SB` (22k 1 %). D_LOOP's leakage at the trip is a 0–5 µA allowance (ours). Running
-load R_DONE + R_LATCH, start load R_DONE. `results/chain.json`, the LM2903B model, −40, 25 and 85 °C:
+load R_DONE + R_LATCH, ending at LATCH_X (4.10–5.25 V: D_CLR's drop above FAULT_N, which R_WIN_PU loads while WIN is
+low); start load R_DONE to about 0 V. Until 2026-12-09 both models ended R_LATCH at 0 V, which read 0.10 V high at the
+pack (Neon pin review R7). The closed form also takes the comparator's 0–50 nA input current as its own corner and
+R_ARM_PD, R_DONE and R_LATCH at the 1 % thick-film basis. `results/chain.json`, the LM2903B model, −40, 25 and 85 °C:
 
 | Setting | Closed form (V) | ngspice (V) | Limit |
 |---|---|---|---|
-| 10S running | 25.08–25.81 | 25.07–25.81 | ≥ 25.0 and < 25.83 |
-| 10S start | 26.28–27.05 | 26.28–27.05 | ≤ 33 |
-| 13S running | 32.60–33.55 | 32.59–33.55 | ≥ 32.5 and < 33.59 |
-| 13S start | 34.13–35.12 | 34.12–35.12 |  |
-| 14S running | 40.32–42.04 | 40.31–42.03 | ≥ 35.0 |
-| 14S start | 42.18–43.97 | 42.18–43.97 | ≥ 42.0 (H6) |
+| 10S running | 24.97–25.75 | 24.98–25.74 | ≥ 24.97 (2.497 V per cell, owner-accepted 2026-12-09) and < 25.83 |
+| 10S start | 26.23–27.11 | 26.28–27.05 | ≤ 33 |
+| 13S running | 32.49–33.49 | 32.50–33.47 | ≥ 32.46 and < 33.59 |
+| 13S start | 34.06–35.19 | 34.12–35.12 |  |
+| 14S running | 40.21–41.98 | 40.22–41.96 | ≥ 35.0 |
+| 14S start | 42.10–44.06 | 42.18–43.97 | ≥ 42.0 (H6) |
 
-The ngspice levels agree with the closed form within 6.5 mV. The 10S and 13S tops are below the INA237's lowest
+The ngspice runs (nominal R_ARM_PD and R_DONE, so their start bands are narrower) agree with the closed form within
+6.5 mV. The 10S and 13S tops are below the INA237's lowest
 cutoffs (25.83 V and 33.59 V at 2.6 V per cell), so the chain never stops a balanced battery first. 12S shares the
 13S leg (up to 2.80 V per cell) and 14S stays above the INA237 (2.88–3.00 V per cell); verify.py records both as soft.
 

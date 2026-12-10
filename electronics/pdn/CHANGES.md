@@ -2,6 +2,97 @@
 
 **Status: not ready to order. Nothing is built.** `verify.py` and `sim.py` pass; the OPEN lines they print are not proven. The single board before the split (296 parts) is kept in `reference_single_board/`. Sections further down were written for that single board; where they disagree with this section, this section wins.
 
+## Neon pin review fixes (2026-12-09)
+
+From `reviews/neon-pinreview/REVIEW-pdn.md`, checked against the makers' datasheets before any change.
+
+- **R2, C_REF 100 nF → 1 µF 50 V X5R** (CL10A105KB8NNNC, C15849, Basic, already on the board). The REF3425 is
+  stable only with 0.1–10 µF on OUT (SBAS804G 6.5; ZHCSGP2A 7.3). The 100 nF X7R part was 90 nF at its −10 % tolerance
+  and about 77 nF cold or hot. 1 µF stays 0.65–1.1 µF over tolerance, temperature and 2.5 V bias (the bias figure is
+  our estimate). Same 0603 land, no copper change.
+- **R1a, D_ID_IN added: TI's D1 from the LM5050 ground (ID_GND, anode) to IN (VBAT_RAW, cathode)** (LM5050-1 SNVS629F
+  Fig. 31 p.20). With the battery reversed, D_ID_GND blocks, and C_ID_VS charges through R_ID_VS at up to 0.59 A for
+  10 µs (5.9 µC). The IC's bias current, about 3 mA, then flows from its ground to IN. Without D1 both go through the
+  LM5050, past its −0.3 V IN-to-GND rating (6.1). A damaged LM5050 leaves Q_ID_1–3 carrying the load on their body
+  diodes (about 48 W at 60 A).
+  - **Part: BAT46W** (C7420332, SOD-123, Preferred, as D_PCH_OUT), not the SS210 that was asked for. An SMA's 7.1 ×
+    3.6 mm courtyard has no site here: beside the LM5050 it cannot clear Q_ID_2's courtyard (to y 80.55), Q_PR's
+    (from x 70.53) and the IN track (y 83.04) at once. Other sites would need moved parts or cut VBAT_RAW pours.
+  - **Ratings.** 100 V: VBAT_RAW reaches the 96.8 V input clamp, and a 60 V diode would break down into ID_GND on
+    plug-in peaks. IFSM 0.75 A for 8.3 ms, against a 10 µs pulse. VF 0.45 V at 10 mA, which covers the bias current;
+    at the 0.59 A peak VF is about 1.1 V, and the IC shares that brief pulse. IR 1 µA at 50 V (SS210: up to 0.3 mA),
+    added to G9.
+  - **Layout.** At (67.8, 81.9) on the VBAT_RAW pour's east edge, 8 mm from U_IDEAL_DIODE. The cathode sits on the
+    F.Cu VBAT_RAW pour. The anode goes through a via at (69.45, 80.15) and a 6.3 mm In4 run to the ID_GND via beside
+    pin 3. In3 is crossed by five signal runs here; In1 and In2 stay whole, and the In4 ground stays joined around
+    the run. Four VBAT_RAW stitching vias at and beside the cathode pad are removed (65.95 and 66.95 × 81.65 and
+    82.65), so no open via sits in a solder joint.
+- **R4b, D_VCHOP_EB added: 1N4148W** (C81598, Basic, already on the board). The anode is on Q_VCHOP's emitter (VCHOP)
+  and the cathode on its base (VCHOP_Z); the netlist gives BCP56-16 pins 1 = B (VCHOP_Z) and 3 = E (VCHOP).
+  - **Why.** On a loaded E-stop or trip, VBUS falls about 11 V/ms. C_VCHOP holds the emitter near 14.3 V while
+    R_VZ/R_VZ2 pull the base down, which takes the emitter-base junction past its 5 V V_EBO.
+  - **With the diode.** V_EB stays near 0.7 V. C_VCHOP follows the bus through the diode and the collector-base
+    junction, at a peak of about 0.11 A (1N4148W IFSM 1 A at 1 ms). In normal running the diode is reverse-biased by
+    one V_BE.
+  - **Layout.** At (21.35, 45.13), west of R_VZ2's base end. The cathode joins the VCHOP_Z run at x 22.2, and the
+    anode goes 1 mm to the emitter pad. VCHOP_Z's diagonal to its via at (24.2, 46.8) becomes a vertical and a
+    horizontal, to clear the anode pad.
+- **R7, undervoltage model (verify.py, sim/circuits/revb/revb.py).**
+  - **Model.** While running, R_LATCH now ends at LATCH_X instead of 0 V. LATCH_X is FAULT_N plus D_CLR's drop at
+    about 1 µA (0.25–0.5 V). FAULT_N is +5V_PRI through R_FAULT_PU into R_WIN_PU, whose far end WIN is low while
+    running. That gives 4.10–5.25 V. sim.py's logic model gives 4.23–4.74 V at 4.75–5.35 V rails, inside that range.
+    The review's 5.0–6.0 V left out R_WIN_PU's load.
+  - **Corners.** The comparator's 0–50 nA input current is now its own corner in revb.py. R_ARM_PD, R_DONE and R_LATCH
+    take the 1 % basis (they were nominal).
+  - **Bands.** 10S 24.97–25.75 V running (was 25.07–25.81), 13S 32.49–33.49 V, 14S 40.21–41.98 V, start 42.10 V or
+    more. revb.py's ngspice gives 24.98–25.74 and 32.50–33.47 V, within 6.5 mV of the closed form.
+  - **Owner acceptance.** The owner accepts the 2.497 V per cell low corner (2026-12-09, DECISIONS P62), so no resistor
+    changes. The 2.5 V per cell rows are now soft, and the hard floor is 2.497 V per cell.
+  - **Knock-on (P62, soft).** The dead-upper-pack check now misses by 1.1 mV. At the stacked lowest corner, an upper
+    pack within about 1 mV of 3.97 V (0.79 V per cell) escapes both guards when firmware is stopped. With firmware
+    running, the INA237 stops the battery at 26 V or more. Coordinator to confirm.
+  - **INP pull-down.** The TPS48111 INP pin has a pull-down on DONE whose current the datasheet does not give. Each 2 µA
+    raises both ends by about 0.04 V. It is an open item for bring-up S4.
+- **R3, 5 V rail check (verify.py).**
+  - **Basis.** The rail is now judged on the P59 basis, with the LM5017's valley-regulation ripple offset: half the
+    type 3 FB triangle, using the tON3 spread of 0.75–1.5× and C_RIP's tolerance and temperature range. The band is
+    4.73–5.65 V (FB ripple 20–86 mV p-p). It was 4.89–5.25 V at ±1 % with no ripple term.
+  - **Hard check.** 6.0 V absolute maximum for the INA237 VS and the TCA9534 VCC.
+  - **Soft check.** The 5.5 V recommended maximum, missed by 0.15 V at the stacked corner, for the owner to decide:
+    accept, or a 0.1 % divider.
+  - **One source.** `pdn/rail5.py` computes the band from parts.csv. verify.py, sim.py, button_timing.py, soft_off.py
+    (and hold_timing.py through it), soft_power.py, soft_power_round2.py and `sim/circuits/revb/precharge.py` import it
+    in place of their fixed 4.75–5.35 V (soft_off 4.75–5.25 V, sim.py's WIN check 4.9–5.3 V).
+  - **Models rerun on 4.73–5.65 V.** All pass; no part change needed.
+    - Precharge window (precharge.py, sim.py, verify.py _WC): 1944.7–3596.8 ms → 1944.7–3597.0 ms. The window is
+      ratiometric to the rail, so only the comparator offset and bias terms move. Window over the slowest ramp is still
+      1.229×; the shorted-rail SOA margin is still 1.207×.
+    - sim.py: WIN while precharging is 3.74–4.46 V (3.87–4.18 V before), against 2.0 V needed. C2 re-arm WIN peak is
+      0.0106 V (0.0100 V), against 0.8 V. The ngspice window matches the closed form at both corners. The C1 pin-high
+      limit is now the TCA9534's 6.0 V absolute maximum. Its 5.5 V recommended maximum stays the owner item above.
+    - button_timing (D91): the earliest press is still 4.018 s. The latest press is 8.434 s (8.432 s before), against
+      the 8.46 s the owner accepted. The leakage that still meets 8.46 s is 170 nA (171 nA before), against 160 nA
+      allowed. `sink_at`'s search now returns "never ends" when a trial sink holds the node under the threshold, where
+      before it took a log of a negative number at the lower rail. That is a fix to the search, not to the circuit.
+    - soft_power_round2: stalled-rail trip 4.3–26.8 ms → 4.3–28.1 ms. The hard-short cutoff is 29.1 ms, against the
+      35 ms limit.
+    - hold_timing (C0G motor timer and computer timer): 0.208–0.446 s → 0.208–0.447 s, and 29.44–38.98 s →
+      29.44–39.00 s. The guard asserts still hold.
+    - `soft_off.delay_limits` and `soft_power.deadline_bounds` now take the band, but nothing calls them.
+  - **C1 checks.** These now use the rail's own corners instead of a fixed 4.75 V or 5.35 V.
+- **N1, N2.** INA237 TEMP_LIMIT reads 0x7FF0 after reset, not 0x7FFF (SBOSA20A Table 7-18: bits 3–0 read 0). Firmware
+  now treats anything but 0x3580 as a reset (DECISIONS P52, POWER-SEQUENCE.md, this file). U_CMP_MID's parts.csv note
+  now matches the P62 wiring: half 2 pulls FAULT_N.
+- **Checks.**
+  - DRC: 0 errors, 0 unconnected, 0 parity, 36 warnings (36 before).
+  - `tools/check.py ../pdn`: 0 failures.
+  - Field solves: all five rerun. Peak rise 82.05 → 82.09 K (main100), 29.48 → 29.49 (main60), 45.77 → 45.79
+    (review4); aux and brake20 unchanged; no DC errors.
+  - `verify.py`: passes, with 8 soft items (4 before). `sim.py` passes, as does `sim/circuits/revb/precharge.py`.
+  - Rotation rows by MPN: BAT46W 180 (JLC preview on D_PCH_OUT) and 1N4148W 0 (D_AUX_OFF and five more).
+- **Script and history.** Script: `layout/pdn/neon_pinreview.py` (`boards_finish.add_parts`, then `--adopt`). The
+  previous board is in `tools/out/pdn/superseded/before-neon-pinreview/`.
+
 ## Precise voltage guards (2026-12-09, P62)
 
 The INA237's main cutoff may now be set from 2.6 V per cell (it was 2.8), because every analog guard sits between
@@ -312,7 +403,7 @@ Owner: "core's 39 extended parts: fix this. consult with neon and astra." This p
 
   Held braking reaches steady state only after minutes (time constant about 150 s); real braking lasts seconds. `post.py` lumps the board through its thickness, so tab vias would not change these figures; only copper around the tab would. `measure.py` now weights each layer by its copper_oz; its IPC width rows fail at 1 oz. They are the 20 K sizing heuristic, not a limit. The hand-fit polymer pads keep at least 0.62 mm of 2 oz-equivalent copper (half the 1.24 mm figure above, at worst) against 0.41 mm. The artwork is unchanged and DRC is 0/0/0.
 - **Third main transistor per stage, 3 + 3 (P51).** Owner on `OVERLOAD-OPTIONS.md`: "go with D". The TPS48111 lets 177-242 A flow for up to 6.18 s before its overload timer ends, and with 2 + 2 the busiest transistor passed 175 °C from about 185 A. `Q_ID_3`, `Q_HS_3` (HYG015N10NS1TA, the existing type) and their gate resistors `R_ID_G3` 10 Ω and `R_HS_G3` 22 Ω (Basic) sit 11.25 mm west of `Q_x_1` under the heatsink, with `Q_x_1`'s tab and source via fields (108 vias; 80 positions already had a band via). The four power bands now start at x 33.2, the battery-entry no-track area ends at x 33.0, and `HS_GATE_COMMON` runs round the west edge of the bands. `C_HS_VIN`, `R_INA_FILT_N`, `TP_VCHOP`, `C_VCHOP` and `Q_LED_CHOP` moved to make room; the controller's SRC pin now reaches VBUS_MOTOR through the boot capacitors' via. `overload_transient.py` (same settings): busiest junction 149.9 °C after 6.18 s at 242 A, under 175 °C at every current, so `verify.py` C5, F6 passes; at 60 A each transistor makes 1.7 W instead of 3.9 W. `sim.py` uses the three-device switch again: switch-on 153.4 A against the 177 A lowest trip, short at turn-on 51.5 K of 57 K. D79 and P27 are amended.
-- **No TMP1075; the INA237 die sensor trips on temperature (P52).** `U_PDN_TEMP` (C2864807, Extended) and `C_TMP` are removed, with the TMP1075's ground islands. The INA237 stays at (33, 62.5), now 4.5 mm from `Q_ID_3`'s tab. The supervisor writes TEMP_LIMIT 0x3580 (107 °C, which is 130 °C at the hottest tab by the board model) before it permits arming, reads it back, and re-reads it with each current reading (`POWER-SEQUENCE.md`). An INA237 reset puts the limit at 0x7FFF; a TCA9534 reset disarms through P0's pull-up, `Q_SOFT_DISARM`, FAULT_N, `D_CLR` and LATCH_X, and re-arming needs the arm loop (D10). A dip that resets only the INA237 is caught by the readback, not by hardware. The IN- filter resistor turned to face the shunt and joins the S- Kelvin run on In1; IN+ and the I2C are unchanged. The logic board's fan control (L76) and `pdn_mcu` still name the core sensor at 0x48: they should read the INA237's DIETEMP at 0x40.
+- **No TMP1075; the INA237 die sensor trips on temperature (P52).** `U_PDN_TEMP` (C2864807, Extended) and `C_TMP` are removed, with the TMP1075's ground islands. The INA237 stays at (33, 62.5), now 4.5 mm from `Q_ID_3`'s tab. The supervisor writes TEMP_LIMIT 0x3580 (107 °C, which is 130 °C at the hottest tab by the board model) before it permits arming, reads it back, and re-reads it with each current reading (`POWER-SEQUENCE.md`). An INA237 reset puts the limit at 0x7FF0 (SBOSA20A Table 7-18: bits 15–4 reset to 7FFh, bits 3–0 read 0); firmware tests for any value other than 0x3580; a TCA9534 reset disarms through P0's pull-up, `Q_SOFT_DISARM`, FAULT_N, `D_CLR` and LATCH_X, and re-arming needs the arm loop (D10). A dip that resets only the INA237 is caught by the readback, not by hardware. The IN- filter resistor turned to face the shunt and joins the S- Kelvin run on In1; IN+ and the I2C are unchanged. The logic board's fan control (L76) and `pdn_mcu` still name the core sensor at 0x48: they should read the INA237's DIETEMP at 0x40.
 - **Superseded by P55 (above): moving the brake chopper switch (`Q_CHOP`) to the 100 V HYG015N10NS1TA.** First not adopted: a simulation with TI's LM2903B and UCC27517 models (20 µs turn-off at 59.5 V, 27 nH loop) rang the drain to about 117 V; that model named no snubber, HF capacitors or brake bank, and kept the 10 Ω gate. With them and 20 Ω the HYG peaks at 77.9 V (`brake_edge.py`).
 
 ## Simpler precharge and brake gate (2026-12-07)

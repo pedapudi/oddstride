@@ -30,6 +30,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import sim7_precharge as s7  # noqa: E402  (the board stage, models, measurement)
 import soft_power as sp       # noqa: E402  (imported by sim7 from pdn/)
+from rail5 import LO5, HI5    # noqa: E402  (pdn/rail5.py: +5V_PRI on the stability basis, Neon pin review R3)
 
 S = s7.STAGE; VAL = s7.VAL
 CS, TOP, BOT, PROG = VAL['R_PCH_CS'], VAL['R_PCH_SENSE_TOP'], VAL['R_PCH_SENSE'], VAL['R_PCH_PROG']
@@ -41,7 +42,7 @@ s7.ready_fraction = lambda pack: (pack - READY_BELOW) / pack   # rev B ready sen
 def window():
     """Arm window from the parts, rev B 555 form (pdn/sim.py winT, verify.py tw_min/TWMAX): Q_ARM grounds CW_SW and
     C_WIN falls through R_CW_DIS alone from its idle level to R_WTH_B/(R_WTH_T+R_WTH_B) of the same 5 V rail.
-    Capacitor -30/+20 %, each resistor on its stability basis (P59), rail 4.75/5.35 V, LM2903B 4 mV and 0-50 nA."""
+    Capacitor -30/+20 %, each resistor on its stability basis (P59), rail LO5/HI5 (pdn/rail5.py), LM2903B 4 mV and 0-50 nA."""
     import itertools
     p = {r: s7._val(s7.PARTS[r]['value']) for r in ('R_CW_DIS', 'R_CW_T', 'R_WTH_T', 'R_WTH_B', 'C_WIN')}
     tol = {r: (.001 + 25e-6 * 65 + .005 + .005) if '0.1%' in s7.PARTS[r]['value'] else (.01 + 100e-6 * 65 + .01 + .01)
@@ -50,7 +51,7 @@ def window():
         rd, rt, ru, rl = (p[r] * (1 + sg * tol[r]) for r, sg in zip(('R_CW_DIS', 'R_CW_T', 'R_WTH_T', 'R_WTH_B'), signs))
         top = v5 + ib * (rd + rt); floor = ib * rd; th = v5 * rl / (ru + rl) + ib * ru * rl / (ru + rl) + vio
         return rd * p['C_WIN'] * kc * math.log((top - floor) / (th - floor))
-    corners = [(v5, ib, vio, sg) for v5 in (4.75, 5.35) for ib in (0, 50e-9) for vio in (-.004, .004)
+    corners = [(v5, ib, vio, sg) for v5 in (LO5, HI5) for ib in (0, 50e-9) for vio in (-.004, .004)
                for sg in itertools.product((-1, 1), repeat=4)]
     return min(wt(.7, *c) for c in corners), max(wt(1.2, *c) for c in corners)
 

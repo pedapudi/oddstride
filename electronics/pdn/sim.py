@@ -15,6 +15,7 @@ from pisi_ratings import (BRAKE_DIODE_V, BRAKE_FET_V, BRAKE_FILTER_TOL, BRAKE_RA
 from soft_power import (ACTUATOR_IDLE_A, ARM_LIMIT_S, FAILED_FET_TRANSIENT_S,
                         failed_fet_pulse, fault_timer_s, power_limits, regulated_current, short_limits)
 from soft_power_round2 import START_DELAY_S
+from rail5 import LO5, HI5   # +5V_PRI band on the stability basis with the LM5017 ripple offset (Neon pin review R3)
 import distributed_ripple as d88
 from distributed_brake import circuit as brake_circuit
 from hand_fit import listed as hand_listed, fitted
@@ -168,7 +169,7 @@ DVR=(2.13,3.48)
 CWMIN=.7; IBS=50e-9 if all(P[u]['mpn']=='LM2903BIDR' for u in('U_CMP_MID','U_CMP_A','U_CMP_B','U_CMP_C')) else 400e-9   # one capacitor minimum (-30 %), input current out of each comparator pin (same numbers as verify.py)
 _rt=lambda r: (.001+25e-6*65+.005+.005) if '0.1%' in P[r]['value'] else RTK   # stability basis per part (P59)
 def winT(kc,v5,ib,vio,sd,st,su,sl): rd,rt,ru,rl=(val(r)*(1+s_*_rt(r)) for r,s_ in (('R_CW_DIS',sd),('R_CW_T',st),('R_WTH_T',su),('R_WTH_B',sl))); k=rl/(ru+rl); return rd*val('C_WIN')*kc*math.log((v5+ib*rt)/(k*v5+ib*ru*k+vio-ib*rd))   # rev B, 555 form: Q_ARM grounds CW_SW and C_WIN falls through R_CW_DIS alone from v5 + ib(rd+rt) toward ib rd; the threshold k v5 is a divider of the same rail
-win=[f(winT(kc,v5,ib,vio,*s_) for v5 in (4.75,5.35) for ib in (0,IBS) for vio in (-.004,.004) for s_ in itertools.product((-1,1),repeat=4)) for f,kc in ((min,CWMIN),(max,1.2))]   # capacitor -30/+20 % (tolerance, bias, heat), every resistor on its stability basis, rail 4.75-5.35 V, LM2903B 4 mV and 0-50 nA
+win=[f(winT(kc,v5,ib,vio,*s_) for v5 in (LO5,HI5) for ib in (0,IBS) for vio in (-.004,.004) for s_ in itertools.product((-1,1),repeat=4)) for f,kc in ((min,CWMIN),(max,1.2))]   # capacitor -30/+20 % (tolerance, bias, heat), every resistor on its stability basis, rail LO5-HI5 (rail5.py), LM2903B 4 mV and 0-50 nA
 tmin,tmax=min(win),max(win); print(f'   ready {DVR[0]:.2f} to {DVR[1]:.2f} V below the battery; window {tmin*1e3:.0f}..{tmax*1e3:.0f} ms')
 # D77 uses two identical breakouts. The protected-input capacitor is upstream
 # of the precharge switch. Motor capacitance and standby draw are bench bounds.
@@ -424,7 +425,7 @@ for vb in LV:
         ck(f'{vb} V off {off}: after start, DONE (V) must not exceed the switch chip limit of 20',max(dn),None,20)
 for vb in LV:
     rise_=f'0 0 8 0 8.03 {.97*vb} 20 {.97*vb}'; half=f'0 0 8 0 8.03 {.5*vb} 20 {.5*vb}'
-    for v5 in (4.9,5.3):
+    for v5 in (LO5,HI5):
         t,dn,wi,fa,lx=logic(vb,'0 0 7.99 0 8 5 20 5','0 5 20 5',half,'0 0 20 0',9,v5=v5); tr=next((x for x,v in zip(t,fa) if x>8 and v>3.5),99); ck(f'{vb} V, 5 V rail {v5}: WIN level while precharging, 20 ms after FAULT_N releases (V; switch chip needs 2.0)',at(t,wi,tr+.02),2.0*1.25)
     for wait,v0 in ((20,5.1*(1-math.exp(-2))),(40,5.1*(1-math.exp(-4)))):     # capacitor voltage after that wait from empty
         t,dn,wi,fa,lx=logic(vb,'0 0 0.02 0 0.03 5 20 5','0 5 20 5',half,'0 0 20 0',1.5,vcw0=v0); w=sum(t[j]-t[j-1] for j in range(1,len(t)) if wi[j]>1.0); print(f'   {vb} V: armed {wait} s after power-on, precharge window {w*1e3:.0f} ms ({slow*1e3:.1f} ms needed with 4 mF of motors)')
@@ -456,14 +457,14 @@ for vb in LV:
 print('-- C1: the armed reading at the expander (inverted: low = motors on), and C2: re-arm wait')
 def sns(): return vec('time'),vec('v(done_sns)'),vec('v(done_g)') if 'R_DONE_PU' in P else vec('v(done_sns)')
 for vb in(30,33,36,42,50.4,58.8):
-    for v5 in(4.75,5.35):
+    for v5 in(LO5,HI5):
         for vz in(14.25,15.75):
             up=max(vb,33); dn=logic(up,'0 0 7.99 0 8 5 20 5','0 5 20 5',f'0 0 8 0 8.03 {.97*up} 9 {.97*up} 9.5 {.97*vb} 20 {.97*vb}','0 0 20 0',12,sag=f'0 {up} 9 {up} 9.5 {vb} 20 {vb}',v5=v5,vz=vz)
-            tt,sn,_=sns(); ck(f'C1: {vb} V (sagged from {up}), 5 V rail {v5}, zener {vz}: motors are on (DONE, V)',at(dn[0],dn[1],11.5),2.0,20); ck('C1:   pin while on reads low (V; 0.3 x supply)',at(tt,sn,11.5),None,.3*v5); ck('C1:   pin before arming reads high (V; 0.7 x supply, 5.5 at most)',at(tt,sn,7),.7*v5,5.5)
+            tt,sn,_=sns(); ck(f'C1: {vb} V (sagged from {up}), 5 V rail {v5}, zener {vz}: motors are on (DONE, V)',at(dn[0],dn[1],11.5),2.0,20); ck('C1:   pin while on reads low (V; 0.3 x supply)',at(tt,sn,11.5),None,.3*v5); ck('C1:   pin before arming reads high (V; 0.7 x supply; 6.0 TCA9534 absolute maximum, SCPS197D 6.1; 5.5 recommended is the owner item R3 in verify.py)',at(tt,sn,7),.7*v5,6.0)
 for vb in LV:
     dn=logic(vb,'0 0 7.99 0 8 5 20 5','0 5 20 5',f'0 0 8 0 8.03 {.97*vb} 20 {.97*vb}','0 0 20 0',12,v5='PWL(0 5.1 10 5.1 10.01 0 20 0)'); tt,sn,_=sns(); ck(f'C1: {vb} V, the 5 V rail is off: pin voltage (V; nothing is pushed into the unpowered expander)',max(sn[j] for j in range(len(tt)) if tt[j]>10.2),None,.3)
 t,dn,*_=logic(58.8,'0 0 7.99 0 8 5 20 5','0 5 10 5 10.001 0 20 0','0 0 8 0 8.03 57 20 57','0 0 20 0',12,extra='RGD done_g done_sns 100\nCGD done_g 0 100p IC=0\nCDN done 0 100p IC=0\nCDS done_sns 0 100p IC=0'); ck('C1: inverter transistor shorted gate to drain: E-stop still drops DONE (V)',at(t,dn,10.02),None,.8)
-t,dn,wi,*_=logic(36,'0 0 0.02 0 0.03 5 20 5','0 5 20 5','0 0 8 0 8.03 18 20 18','0 0 20 0',.6,vcw0=(5.35+IBS*(val('R_CW_T')+val('R_CW_DIS')))*(1-math.exp(-3/((val('R_CW_T')*(1-_rt('R_CW_T'))+val('R_CW_DIS')*(1-_rt('R_CW_DIS')))*val('C_WIN')*CWMIN))),v5=5.35,kd=CWMIN); ck('C2: re-arm 3 s after the last try, capacitor -30 %, 5.35 V rail: precharge must not start (WIN peak, V)',max(wi[1:]),None,.8)
+t,dn,wi,*_=logic(36,'0 0 0.02 0 0.03 5 20 5','0 5 20 5','0 0 8 0 8.03 18 20 18','0 0 20 0',.6,vcw0=(HI5+IBS*(val('R_CW_T')+val('R_CW_DIS')))*(1-math.exp(-3/((val('R_CW_T')*(1-_rt('R_CW_T'))+val('R_CW_DIS')*(1-_rt('R_CW_DIS')))*val('C_WIN')*CWMIN))),v5=HI5,kd=CWMIN); ck('C2: re-arm 3 s after the last try, capacitor -30 %, highest 5 V rail: precharge must not start (WIN peak, V)',max(wi[1:]),None,.8)
 print('-- G3: battery settings (all from the real netlist). DONE high means the robot may run')
 def start(vb,mid,cells):
     t,dn,*_=logic(vb,'0 0 7.99 0 8 5 20 5','0 5 20 5',f'0 0 8 0 8.03 {.97*vb} 20 {.97*vb}','0 0 20 0',11.5,mid=mid,cells=cells); return at(t,dn,11)>2
@@ -480,14 +481,14 @@ for kd in (CWMIN,1.0,1.2):
     print(f'   C x{kd}: window '+', '.join(f'{a} s: {b:.0f} ms' for a,b in w)+f'   ({slow*1e3:.1f} ms needed)'); ok=[a for a,b in w if b>=slow*1e3]
     ck(f'C x{kd}: wait of at most 14 s gives the slowest-start window (s)',float(min(ok) if ok else 99),None,14)
 print('-- rev B arm window: the board netlist in ngspice against the closed form (nominal resistors, full charge, input current on)')
-for v5_,kd in ((4.75,CWMIN),(5.1,1.0),(5.35,1.2)):
+for v5_,kd in ((LO5,CWMIN),(5.1,1.0),(HI5,1.2)):
     t,dn,wi,*_=logic(36,'0 0 0.02 0 0.03 5 20 5','0 5 20 5','0 0 8 0 8.03 18 20 18','0 0 20 0',4.6,vcw0=v5_+IBS*(val('R_CW_T')+val('R_CW_DIS')),kd=kd,v5=v5_)
     vc,vt,sw=vec('v(vcw)'),vec('v(win_th)'),vec('v(cw_sw)')   # from Q_ARM on (CW_SW under 0.5 V) to VCW crossing the threshold
     t0=next(t[j] for j in range(len(t)) if sw[j]<.5); t1=next(t[j] for j in range(len(t)) if t[j]>t0 and vc[j]<vt[j]); ww=t1-t0; cf=winT(kd,v5_,IBS,0,0,0,0,0)
     ck(f'rev B window, {v5_} V rail, C_WIN x{kd}: ngspice {ww*1e3:.0f} ms over the closed form {cf*1e3:.0f} ms (x)',ww/cf,.99,1.01)
 # WIN (the TPS2490 enable) is pulled up from FAULT_N, which the undervoltage filter releases only after arming, so the
 # precharge gets the comparator window less that release; it is shortest-lived at 58.8 V, where the ramp is slowest
-t,dn,wi,*_=logic(58.8,'0 0 0.02 0 0.03 5 20 5','0 5 20 5','0 0 8 0 8.03 29 20 29','0 0 20 0',.6,vcw0=4.75+IBS*(val('R_CW_T')+val('R_CW_DIS')),kd=CWMIN,v5=4.75,kuv=1.1)
+t,dn,wi,*_=logic(58.8,'0 0 0.02 0 0.03 5 20 5','0 5 20 5','0 0 8 0 8.03 29 20 29','0 0 20 0',.6,vcw0=LO5+IBS*(val('R_CW_T')+val('R_CW_DIS')),kd=CWMIN,v5=LO5,kuv=1.1)
 sw=vec('v(cw_sw)'); t0=next(t[j] for j in range(len(t)) if sw[j]<.5); WIN_DELAY=next(t[j] for j in range(len(t)) if t[j]>t0 and wi[j]>1.0)-t0
 print(f'   WIN rises {WIN_DELAY*1e3:.1f} ms after Q_ARM starts the window (58.8 V, largest C_UV_FILT)')
 ck('D85, rev B: shortest precharge window as the TPS2490 sees it (closed form less the FAULT_N release) over the slowest regulated precharge (x; about 1.2)',(tmin-WIN_DELAY)/slow,1.19)

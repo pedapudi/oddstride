@@ -2,9 +2,11 @@
 from itertools import product
 from math import log
 
+from rail5 import BAND
+
 BASE_TEMP_C = 25
 TEMP_RANGE_C = (-40, 85)
-SUPPLY_V = (4.75, 5.25)
+SUPPLY_V = BAND   # +5V_PRI (pdn/rail5.py; was 4.75-5.25 V)
 COMPARATOR_OFFSET_V = .004
 COMPARATOR_SOURCE_A = 50e-9
 RESET_DIODE_SOURCE_A = 80e-9

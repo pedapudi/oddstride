@@ -53,5 +53,5 @@ USBC_DVDT,0,3,0,3,"estimate (not analysed in the design files): TPS25982 dVdt pi
 USBC_EN,0,2.31,0,3.07,+12V_SUP x 22k/122k; TMP1075 ALERT pulls low (P26/P28),,,digital,signal
 USBC_ILM,0,3,0,3,"estimate (not analysed in the design files): TPS25982 ILIM resistor node, not analysed",,,sensitive_analog,"ILIM current, microamps"
 USBC_RTRY,0,3,0,3,"estimate (not analysed in the design files): TPS25982 RETRY_DLY, internally limited, not analysed",,,sensitive_analog,timer capacitor
-VBAT_AUX,30,42,0,96.8,"verify.py lines 170-194 (96.8 V core-clamp surge), P21 (30-42 V running, 58.8 V envelope)",5.8,20@fuse,power,estimate: 150 W / 30 V / 0.87; peak bound = motor-core 20 A F_AUX (POWER-SEQUENCE step 1)
+VBAT_AUX,30,58.8,0,96.8,"verify.py lines 170-194 (96.8 V core-clamp surge), P21 (30-42 V running, 58.8 V envelope); normal max 58.8 V since 2026-12-09 (boards common to all robots: 14S packs, as nets-pdn.csv)",5.8,20@fuse,power,estimate: 150 W / 30 V / 0.87; peak bound = motor-core 20 A F_AUX (POWER-SEQUENCE step 1)
 VBAT_UV_SENSE,2.39,3.35,0,7.72,VBAT_AUX x 13k/163k plus 470k hysteresis (P45); fault 96.8 V,,,sensitive_analog,comparator input

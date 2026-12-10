@@ -1,5 +1,5 @@
 ref,pin,name,netlist_name,net,range,rules,result,detail
-C_BUCK_IN,1,+,+,VBAT_AUX,30..42 (fault 0..96.8),abs_max,PASS,
+C_BUCK_IN,1,+,+,VBAT_AUX,30..58.8 (fault 0..96.8),abs_max,PASS,
 C_BUCK_IN,2,-,-,BUCK_DAMP_LOW,-0.5..0.5 (fault -0.5..0.5),,PASS,
 C_RAW_1,1,+,1,BUCK_RAW,0..12.81 (fault 0..17),name | abs_max | abs_min | table row unsure,REVIEW,"name: netlist '1' vs datasheet '+' | table row unsure: UNSURE (polarity only): Ymin LKM series catalogue (LCSC C443153 copy, https://datasheet.lcsc.com/datasheet/pdf/14f2a501fb50c2dc936073b196e7e91a.pdf) p.2 dimension drawing: D 12.5 lead pitch F 5.0, lead d 0.6-0.7 (= KiCad CP_Radial_D12.5mm_P5.00mm); 330 uF 100 V in the LKM 100 V table. The drawing does not label polarity; the sleeve's negative stripe sets it at hand fit (HAND-FIT.md); KiCad CP_Radial pad 1 = +"
 C_RAW_1,2,-,2,GND,0..0 (fault 0..0),name | table row unsure,REVIEW,"name: netlist '2' vs datasheet '-' | table row unsure: UNSURE (polarity only): Ymin LKM series catalogue (LCSC C443153 copy, https://datasheet.lcsc.com/datasheet/pdf/14f2a501fb50c2dc936073b196e7e91a.pdf) p.2 dimension drawing: D 12.5 lead pitch F 5.0, lead d 0.6-0.7 (= KiCad CP_Radial_D12.5mm_P5.00mm); 330 uF 100 V in the LKM 100 V table. The drawing does not label polarity; the sleeve's negative stripe sets it at hand fit (HAND-FIT.md); KiCad CP_Radial pad 1 = +"
@@ -8,17 +8,17 @@ C_RAW_2,2,-,2,GND,0..0 (fault 0..0),name,REVIEW,name: netlist '2' vs datasheet '
 C_RAW_3,1,+,1,BUCK_RAW,0..12.81 (fault 0..17),name | abs_max,REVIEW,name: netlist '1' vs datasheet '+'
 C_RAW_3,2,-,2,GND,0..0 (fault 0..0),name,REVIEW,name: netlist '2' vs datasheet '-'
 D_BUCK_VIN,1,K,K,BUCK_VIN_BIAS,29.3..41.3 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit A+1000
-D_BUCK_VIN,2,A,A,VBAT_AUX,30..42 (fault 0..96.8),,PASS,
-D_EXT_CLAMP,1,K,K,+12V_EXT,0..12.81 (fault -0.8..17),abs_max,REVIEW,abs_max: relative limit A+40
+D_BUCK_VIN,2,A,A,VBAT_AUX,30..58.8 (fault 0..96.8),,PASS,
+D_EXT_CLAMP,1,K,K,+12V_EXT,0..12.81 (fault -0.8..17),abs_max,REVIEW,abs_max: relative limit A+100
 D_EXT_CLAMP,2,A,A,GND,0..0 (fault 0..0),,PASS,
 D_GATE_BIAS,1,K,K,BUCK_VCC,7.5..12.19 (fault 0..13.7),abs_max,REVIEW,abs_max: relative limit A+40
 D_GATE_BIAS,2,A,A,+12V_SUP,0..12.81 (fault 0..17),,PASS,
 D_LOGIC_OUT,1,K,K,+12V_LOGIC,0..12.81 (fault -0.8..17),abs_max,REVIEW,abs_max: relative limit A+100
 D_LOGIC_OUT,2,A,A,GND,0..0 (fault 0..0),,PASS,
 D_RAW_CLAMP,1,A1,A1,BUCK_RAW,0..12.81 (fault 0..17),,PASS,
-D_RAW_CLAMP,2,K,K,VBAT_AUX,30..42 (fault 0..96.8),abs_max | tab and centre lead are the common cathode,REVIEW,abs_max: relative limit A1+100 | tab and centre lead are the common cathode: free text
+D_RAW_CLAMP,2,K,K,VBAT_AUX,30..58.8 (fault 0..96.8),abs_max | tab and centre lead are the common cathode,REVIEW,abs_max: relative limit A1+100 | tab and centre lead are the common cathode: free text
 D_RAW_CLAMP,3,A2,A2,BUCK_RAW,0..12.81 (fault 0..17),,PASS,
-J_LINK_PWR,1,+,VBAT,VBAT_AUX,30..42 (fault 0..96.8),name,REVIEW,name: netlist 'VBAT' vs datasheet '+'
+J_LINK_PWR,1,+,VBAT,VBAT_AUX,30..58.8 (fault 0..96.8),name,REVIEW,name: netlist 'VBAT' vs datasheet '+'
 J_LINK_PWR,2,-,GND,GND,0..0 (fault 0..0),name,REVIEW,name: netlist 'GND' vs datasheet '-'
 J_LINK_PWR,3,S1,LOOP_B,LINK_LOOP,0..5.5 (fault 0..5.5),name | table row unsure,REVIEW,"name: netlist 'LOOP_B' vs datasheet 'S1' | table row unsure: UNSURE: https://datasheet.lcsc.com/datasheet/pdf/8944965b55f2e42f32b9c15cf057ec85.pdf Amass XT30PW(2+2)-M spec p.3 installation hole drawing (power pins 5.00 pitch, signal pins 0.60 sq 2.00 apart, 3.85 from the near power pin); which signal contact is 3 vs 4 not shown (harmless here: pdn2 joins both)"
 J_LINK_PWR,4,S2,LOOP_A,LINK_LOOP,0..5.5 (fault 0..5.5),name | table row unsure,REVIEW,"name: netlist 'LOOP_A' vs datasheet 'S2' | table row unsure: UNSURE: https://datasheet.lcsc.com/datasheet/pdf/8944965b55f2e42f32b9c15cf057ec85.pdf Amass XT30PW(2+2)-M spec p.3 installation hole drawing (power pins 5.00 pitch, signal pins 0.60 sq 2.00 apart, 3.85 from the near power pin); which signal contact is 3 vs 4 not shown"
@@ -48,7 +48,7 @@ Q_BUCK_HS,1,S,S,BUCK_SW,-1..42 (fault -1..96.8),,PASS,
 Q_BUCK_HS,2,S,S,BUCK_SW,-1..42 (fault -1..96.8),,PASS,
 Q_BUCK_HS,3,S,S,BUCK_SW,-1..42 (fault -1..96.8),,PASS,
 Q_BUCK_HS,4,G,G,BUCK_HG,-1..54.2 (fault -1..109),abs_max | abs_min | must not float,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20
-Q_BUCK_HS,5,D,D,VBAT_AUX,30..42 (fault 0..96.8),abs_max | KiCad pad 5 = pins 5-8 and the drain tab,REVIEW,abs_max: relative limit S+100 | KiCad pad 5 = pins 5-8 and the drain tab: free text
+Q_BUCK_HS,5,D,D,VBAT_AUX,30..58.8 (fault 0..96.8),abs_max | KiCad pad 5 = pins 5-8 and the drain tab,REVIEW,abs_max: relative limit S+100 | KiCad pad 5 = pins 5-8 and the drain tab: free text
 Q_BUCK_LS,1,S,S,BUCK_LS_SOURCE,-0.15..0.15 (fault -1.03..0.3),,PASS,
 Q_BUCK_LS,2,S,S,BUCK_LS_SOURCE,-0.15..0.15 (fault -1.03..0.3),,PASS,
 Q_BUCK_LS,3,S,S,BUCK_LS_SOURCE,-0.15..0.15 (fault -1.03..0.3),,PASS,
@@ -97,7 +97,7 @@ U_BUCK,20,VIN,VIN,BUCK_VIN_BIAS,29.3..41.3 (fault 0..96.8),abs_max | abs_min,PAS
 U_BUCK,21,EP,EP,GND,0..0 (fault 0..0),gnd | exposed pad connected,PASS,
 U_BUCK_TEMP,1,SDA,SDA,PDN_I2C_SDA,0..3.4 (fault 0..3.6),abs_max | abs_min | pull-up,FAIL,pull-up: none on this board
 U_BUCK_TEMP,2,SCL,SCL,PDN_I2C_SCL,0..3.4 (fault 0..3.6),abs_max | abs_min | pull-up,FAIL,pull-up: none on this board
-U_BUCK_TEMP,3,ALERT,ALERT,USBC_EN,0..2.31 (fault 0..3.07),pull-up,PASS,
+U_BUCK_TEMP,3,ALERT,ALERT,TEMP_ALERT,,pull-up,PASS,
 U_BUCK_TEMP,4,GND,GND,GND,0..0 (fault 0..0),gnd,PASS,
 U_BUCK_TEMP,5,A2,A2,GND,0..0 (fault 0..0),abs_min | must not float,PASS,
 U_BUCK_TEMP,6,A1,A1,+3V3_TELEM,3.2..3.4 (fault 0..3.6),abs_max | abs_min | must not float,PASS,
@@ -148,7 +148,7 @@ U_OVP,13,SRC,SRC,+12V_SUP,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
 U_OVP,14,PD,PD,OVP_GATE,0..24.8 (fault 0..29),abs_max | abs_min,REVIEW,abs_max: relative limit SRC+16 | abs_min: relative limit SRC-0.3
 U_OVP,15,PU,PU,OVP_PU,0..24.8 (fault 0..29),abs_max | abs_min,REVIEW,abs_max: relative limit SRC+16 | abs_min: relative limit SRC-0.3
 U_OVP,17,CS-,CS-,BUCK_RAW,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
-U_OVP,18,CS+,CS+,BUCK_RAW,0..12.81 (fault 0..17),abs_max | abs_min | 50-100 ohm series resistor to sense resistor,REVIEW,50-100 ohm series resistor to sense resistor: free text
+U_OVP,18,CS+,CS+,OVP_CSP,,abs_max | abs_min | 50-100 ohm series resistor to sense resistor,REVIEW,abs_max: net not in nets file | abs_min: net not in nets file | 50-100 ohm series resistor to sense resistor: free text
 U_OVP,19,ISCP,ISCP,BUCK_RAW,0..12.81 (fault 0..17),abs_max | abs_min | RISCP to CS+ side (or tie to CS- to disable SCP),REVIEW,RISCP to CS+ side (or tie to CS- to disable SCP): free text
 U_OVP,20,VS,VS,BUCK_RAW,0..12.81 (fault 0..17),abs_max | abs_min,PASS,
 U_OV_CMP,1,1OUT,OUT1,OVP_INP,0..5.25 (fault 0..5.5),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT1' vs datasheet '1OUT'
