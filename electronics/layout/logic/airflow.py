@@ -41,6 +41,7 @@ RATINGS = [
     (r'TJ-S1615', 85, 'site', 'status LED, -40..85 C'),
     (r'^CL(10|21|31)A', 85, 'site', 'Samsung X5R MLCC, -55..85 C'),
     (r'YZ02615125R', 70, 'site', 'Xinyangze YZ02615125R-01 drawing (A.0, 2025-09-23) note 5: -20..70 C'),
+    (r'YZ113915125R', 85, 'site', 'Xinyangze YZ113915125R-01 drawing (A.0, 2018-01-18) p. 3 note 5: -40..85 C'),
     (r'TS-1187A', 85, 'site', 'XKB switch, -30..85 C'),
     (r'BSMD1812', 85, 'site', 'BHFUSE PTC, -40..85 C ambient'),
     (r'PM2.54|PZ2.54', 105, 'site', 'pin header/socket housing, 105 C class'),

@@ -1,43 +1,35 @@
 # Logic board cooling: required convection, airflow and fan (2026-12-05)
 
-**Current basis (2026-12-09): makers' contact ratings on the mounted model. See [Contact ratings and the mounted model](#contact-ratings-and-the-mounted-model-2026-12-09).** The 2026-12-05 re-base and the 55 °C design below are kept for reference; their ceilings no longer hold.
+**Current basis (2026-12-10).** At 3 m/s with the fin sink, the logic board has a modeled inlet ceiling of **42.2 °C**, set by the USB-C receptacle for data port 2.
 
-## Contact ratings and the mounted model (2026-12-09)
+## The USB-C receptacle sets the inlet ceiling
 
-Neon pin review R5, checked against the makers' drawings:
-- **Spring contacts** `YZ02615125R-01`: operating -20 to +70 °C (Xinyangze drawing A.0, 2025-09-23, note 5). They were assumed 85 °C.
-- **USB-C receptacles** `TYPE-C-31-M-12`: -30 to +80 °C (HRO drawing rev A, LCSC C165948, note 5). They were 85 °C.
+The fitted Xinyangze YZ113915125R-01 spring contacts are rated −40 to +85 °C. HRO rates the TYPE-C-31-M-12 receptacles −30 to +80 °C (drawing rev A, LCSC C165948, note 5). [Spring contact drawing, A.0, p. 3, note 5](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2306191048_Xinyangze-YZ113915125R-01_C7429476.pdf).
 
 Both limits are in `airflow.py` `RATINGS`, which `land_thermal.py`, `inlet_rebase.py` and `copper_weight.py` share.
 
-**Model.** `neon_thermal.py` runs the mounted model (`copper_weight.mounted_logic`, as `curve_thermal.py` ran it on 2026-12-09) at each air speed, on the current board (sha256 0a1059c4…). Its heat sources are those of `post-spec.json`:
+The mounted-model sweep in `copper/neon-r5-speeds.json` uses the 2026-12-09 board (SHA-256 0a1059c4…). Its heat sources come from `post-spec.json`:
 - the RT6243B dies from Richtek's efficiency curve (`curve_thermal.die_w`);
 - all three TPS25810 switches at their margin current. `inlet_rebase.py` had charged the Orange Pi switch 37 mW and the bucks a flat 91 %.
 - the XIAO module watts spread over the board under each module body;
 - the copper loss from `post.py`.
 
-The two differences from `mounted_logic` are these. The board's h follows the air speed (tripped flat plate, `inlet_rebase.h_air`), and the sink is `land_thermal.fin_sink(v)` (2.13 K/W at 3 m/s; `mounted_logic` holds the 3.67 K/W allowance). Bay air is the inlet plus 57.8 W/(ρcQ), the 56 W bay with this model's 18.4 W logic share. Only fitted parts are judged. Results: `copper/neon-r5-speeds.json`.
+The convection coefficient follows air speed using the flat-plate relation in `inlet_rebase.h_air`. The fin sink has a thermal resistance of 2.13 K/W at 3 m/s, from `land_thermal.fin_sink`. Bay air is the inlet plus 57.8 W/(ρcQ), where ρ is air density, c is specific heat and Q is airflow. The load includes 18.4 W from the logic board.
 
-| Air speed | Bay air at a 35 °C inlet | Hottest spring contact (70 °C) | Hottest USB-C (80 °C) | Hottest other part | Margin | Ceiling (inlet) |
+The new contacts have the same base and barrel dimensions and carry signals, so the rating check reuses the saved temperatures. From `electronics/tools`, run `.venv/bin/python ../layout/logic/neon_thermal.py --cached`. The judge applies the fitted contact's limit to the hottest stored contact at each speed and compares its margin with the stored USB-C and other-part margins. The inlet ceiling is the 35 °C reference inlet plus the smallest margin.
+
+| Air speed | Bay air at a 35 °C inlet | Hottest spring contact (85 °C) | Hottest USB-C (80 °C) | Other part with least margin | Board margin | Inlet ceiling |
 |---|---:|---:|---:|---|---:|---:|
-| 1.5 m/s | 45.3 °C | 98.3 °C | 91.3 °C | C_CAN_PHY_VCC_1 100.0 °C (85) | −28.3 K | 6.7 °C |
-| 2.5 m/s | 41.2 °C | 79.8 °C | 76.9 °C | C_CAN_PHY_VCC_1 81.0 °C (85) | −9.8 K | 25.2 °C |
-| **3 m/s (specified)** | 40.1 °C | **74.5 °C** | 72.8 °C | C_CAN_PHY_VCC_1 75.6 °C (85) | **−4.5 K** | **30.5 °C** |
-| 3.5 m/s | 39.4 °C | 70.5 °C | 69.8 °C | C_CAN_PHY_VCC_1 71.6 °C (85) | −0.5 K | 34.5 °C |
-| 4 m/s | 38.9 °C | 67.3 °C | 67.4 °C | U_USB_HUB_2 68.9 °C (85) | +2.7 K | 37.7 °C |
-| 5 m/s | 38.1 °C | 62.6 °C | 63.8 °C | U_USB_HUB_2 65.2 °C (85) | +7.4 K | 42.4 °C |
+| 1.5 m/s | 45.3 °C | 98.3 °C | 91.3 °C | C_CAN_PHY_VCC_1 100.0 °C (85) | −15.0 K | 20.1 °C |
+| 2.5 m/s | 41.2 °C | 79.8 °C | 76.9 °C | C_CAN_PHY_VCC_1 81.0 °C (85) | +3.1 K | 38.1 °C |
+| **3 m/s (specified)** | 40.1 °C | **74.5 °C** | 72.8 °C | C_CAN_PHY_VCC_1 75.6 °C (85) | **+7.2 K** | **42.2 °C** |
+| 3.5 m/s | 39.4 °C | 70.5 °C | 69.8 °C | C_CAN_PHY_VCC_1 71.6 °C (85) | +10.2 K | 45.2 °C |
+| 4 m/s | 38.9 °C | 67.3 °C | 67.4 °C | U_USB_HUB_2 68.9 °C (85) | +12.6 K | 47.6 °C |
+| 5 m/s | 38.1 °C | 62.6 °C | 63.8 °C | U_USB_HUB_2 65.2 °C (85) | +16.2 K | 51.2 °C |
 
-**What no longer passes.**
-- **At the specified 3 m/s and a 35 °C inlet, the spring contacts under limb modules 1 and 2 are 4.5 K over their 70 °C rating.** The logic board's ceiling at 3 m/s is a **30.5 °C inlet**, not 55.5 °C. The robot ceiling (50.3 °C, pdn2) no longer holds for this board.
-- **The minimum air speed for a 35 °C inlet is 3.58 m/s**, not 1.5 m/s. At 1.5 m/s the spring contacts reach 98 °C and the CAN supply capacitors 100 °C.
-- **Without the spring contacts,** the binding part at 3 m/s is J_USBC_DATA_15W_2: 72.8 °C against 80 °C, which gives a 42.2 °C inlet ceiling. With the old 85 °C contact limit, the mounted model already gave 44.4 °C (C_CAN_PHY_VCC_1). So the 55.5 °C figure was stale before this change: it came from the sheet model, which puts the module heat into the socket pads.
+At the design point, the hottest contact has 10.5 K of nominal margin and about 5 K at the warm end of the modeled 69–80 °C range. The thermal model puts 1.06 W from each module into the board under its body. In service some heat leaves through the module faces, and the contacts touch the warmer module pads. The range applies ±15% to the modeled rise. With the 70 °C fallback contacts, the same solve gives a 30.5 °C inlet ceiling.
 
-**How sure.**
-- The contacts sit under the modules. Their temperature follows the assumption that each module's 1.06 W enters the board below its body.
-- The module also sheds heat from its own faces. That puts the board below these figures, but the contact touches the module's pads, which run hotter than the board.
-- With the model's ±15 % on a rise, the 3 m/s contact figure is 69-80 °C. Moderate confidence that the contacts exceed 70 °C at a 35 °C inlet and 3 m/s. A bench reading of a contact barrel with modules running would settle it.
-
-The sections below are the earlier bases.
+The sections below record the earlier cooling models and estimates.
 
 
 ## Re-base at a 35 °C inlet (2026-12-05)

@@ -98,6 +98,7 @@ Raise the supply limit to 1 A. Load each bank with 1–2 A (a resistor or electr
 2. Fit the modules one at a time, component side up with the USB end east, and fit the straps.
 3. With all four modules fitted, the internal bus (R_INT_CANFD_TERM_1 pads) should read 60 Ω. If it reads 20 Ω, a JP1 is still closed.
 4. **Spring contacts.** With the board unpowered, check continuity from each module's bottom pads to the board nets: BOOT0 TP13 to XIAOn_BOOT0_PAD, NRST TP12, USB D− TP14, D+ TP4, D11 TP5, D12 TP6, CANH TP19, CANL TP20. Press lightly on the module. The CAN contacts sit only 0.28 mm inside their pad edges (CANH 0.281/0.279 mm, CANL 0.281/0.406 mm, after the 2026-12-08 move), so check both twice.
+   Seat and strap one module at each end of the 10.6–11.7 mm stack tolerance and confirm continuity on all eight contacts without added hand pressure. The 85 °C contacts exert less force at the same seat height.
 5. Power up. Each XIAOn_VBUS_5V_IN should read about 4.7–4.9 V. Each XIAOn_3V3_LOCAL_OUT (J_EXP_B_n pin 2) should read 3.3 V.
 6. **DFU.** From the Pi, assert BOOT (expander P4 low), pulse NRST (P0–P3 low for 10 ms), then release. `dfu-util -l` should list the STM32 bootloader on each module in turn.
 7. **CAN.** Send frames on the internal bus between the supervisor and the limbs, then on each motor bus J_CAN_BUS_n with a 240 Ω far-end plug. The bus should read 58.7 Ω (77.6 Ω in parallel with 240 Ω).

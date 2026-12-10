@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>logic.kicad_sch</source>
-    <date>2026-12-10T00:00:23-0800</date>
+    <date>2026-12-10T09:06:21-0800</date>
     <tool>Eeschema 9.0.8+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -4341,6 +4341,34 @@
       <sheetpath names="/Two PWM fan headers/" tstamps="/bdc831f2-18db-529c-919f-03fe04e79fb6/"/>
       <tstamps>5ed7160a-0882-5f9a-a0f3-ba0195fff44c</tstamps>
     </comp>
+    <comp ref="D_FAN1_OUT">
+      <value>B5819W</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_D_FAN1_OUT" description=""/>
+      <property name="Sheetname" value="Two PWM fan headers"/>
+      <property name="Sheetfile" value="sheet_18.kicad_sch"/>
+      <sheetpath names="/Two PWM fan headers/" tstamps="/bdc831f2-18db-529c-919f-03fe04e79fb6/"/>
+      <tstamps>6df84af9-66d4-5766-a638-7bc84fb32eb5</tstamps>
+    </comp>
+    <comp ref="D_FAN2_OUT">
+      <value>B5819W</value>
+      <footprint>Diode_SMD:D_SOD-123</footprint>
+      <fields>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="" part="Part_D_FAN2_OUT" description=""/>
+      <property name="Sheetname" value="Two PWM fan headers"/>
+      <property name="Sheetfile" value="sheet_18.kicad_sch"/>
+      <sheetpath names="/Two PWM fan headers/" tstamps="/bdc831f2-18db-529c-919f-03fe04e79fb6/"/>
+      <tstamps>ddc51935-6824-5348-9d68-213c1f15c43d</tstamps>
+    </comp>
     <comp ref="J_FAN_1">
       <value>4-pin fan header, user fitted</value>
       <footprint>board:FanPinHeader_1x04_P2.54mm_Vertical</footprint>
@@ -5541,6 +5569,32 @@
       <pins>
         <pin num="1" name="1" type="passive"/>
         <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_D_FAN1_OUT">
+      <fields>
+        <field name="Reference">D_FAN1_OUT</field>
+        <field name="Value">B5819W</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="" part="Part_D_FAN2_OUT">
+      <fields>
+        <field name="Reference">D_FAN2_OUT</field>
+        <field name="Value">B5819W</field>
+        <field name="Footprint">Diode_SMD:D_SOD-123</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
       </pins>
     </libpart>
     <libpart lib="" part="Part_D_XIAO_SUP_VBUS">
@@ -9083,6 +9137,7 @@
     </net>
     <net code="41" name="FAN1_12V" class="Default">
       <node ref="C_FAN1_OUT" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D_FAN1_OUT" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="J_FAN_1" pin="2" pinfunction="12V" pintype="passive"/>
       <node ref="U_EFUSE_FAN_1" pin="6" pinfunction="OUT" pintype="passive"/>
     </net>
@@ -9109,6 +9164,7 @@
     </net>
     <net code="47" name="FAN2_12V" class="Default">
       <node ref="C_FAN2_OUT" pin="1" pinfunction="1" pintype="passive"/>
+      <node ref="D_FAN2_OUT" pin="1" pinfunction="K" pintype="passive"/>
       <node ref="J_FAN_2" pin="2" pinfunction="12V" pintype="passive"/>
       <node ref="U_EFUSE_FAN_2" pin="6" pinfunction="OUT" pintype="passive"/>
     </net>
@@ -9277,6 +9333,8 @@
       <node ref="C_XIAO_3V3_2" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_XIAO_3V3_3" pin="2" pinfunction="2" pintype="passive"/>
       <node ref="C_XIAO_3V3_4" pin="2" pinfunction="2" pintype="passive"/>
+      <node ref="D_FAN1_OUT" pin="2" pinfunction="A" pintype="passive"/>
+      <node ref="D_FAN2_OUT" pin="2" pinfunction="A" pintype="passive"/>
       <node ref="J_ARGB_GND" pin="1" pinfunction="GND" pintype="passive"/>
       <node ref="J_CAN_BUS_1" pin="MP" pinfunction="MP" pintype="passive"/>
       <node ref="J_CAN_BUS_2" pin="MP" pinfunction="MP" pintype="passive"/>
