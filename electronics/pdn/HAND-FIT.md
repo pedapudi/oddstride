@@ -36,13 +36,13 @@ Total per board: 24 parts, 9 types and 56 joints. Each robot carries one motor c
 ## Soldering
 
 - All parts sit on the top side, and no surface-mount part is on the bottom. Solder every joint from the bottom.
-- Pads at 30 A join their pours solidly, with no thermal relief. These are both pads of the brake terminal, the four fuse clips and pins 1 and 2 of `J_LINK_PWR`. Spokes for 30 A at the D3 margin would need 10.7 mm of 2 oz copper, which is the whole joint. A relieved trial also cut the brake and link paths below their width (`layout/pdn/hand_fit.py`). These pads join as many as all six layers of this 2 oz board, which draws heat away fast. Use an iron of 80 W or more with a large chisel tip. Preheat the board to about 100 °C with a hot plate or hot air. Use flux. Check that solder shows on the top side of every plated hole.
+- Both pads of the brake terminal, the four fuse clips and pins 1 and 2 of `J_LINK_PWR` join their pours solidly. A thermal-relief trial narrowed the brake and link paths (`layout/pdn/hand_fit.py`). The original 30 A sizing check at 20 K rise, including the D3 current margin, calls for 21.5 mm of combined spoke width on the fitted 1 oz copper. The core uses 1 oz outer and inner copper on all six layers (P53). Solid pads can join several layers, which draw heat away fast. Use an iron of 80 W or more with a large chisel tip. Preheat the board to about 100 °C with a hot plate or hot air. Use flux. Check that solder shows on the top side of every plated hole.
 - These pads join the pours through 0.6 mm thermal-relief spokes with a 0.5 mm gap, so an ordinary iron heats them:
   - `C_PROT_BULK`, `C_PROT_DAMP` and `R_PCH_CS`;
   - the ground pins and shell tabs of the switches;
   - both pins of the 22 µF polymers, except the + pins of `C_BRAKE_BULK_3` and `C_VBUS_BULK_3`, which join one 1 oz inner pour.
 
-  Their currents are 3.9 A ripple or less. The PAC05's precharge pulse needs 0.8 mm of copper. Each pad keeps 2.4 mm of 2 oz-equivalent copper or more (`tools/out/pdn/hand-fit-pads.json`). The 22 µF cans carry at most 2.8 A of ripple (D88/P45 tolerance corner, 108 % of 2.6 A), which needs 0.41 mm; their pads keep 1.24 mm or more (`tools/out/pdn/polymer-pads.json`).
+  The PAC05 precharge resistor has at least 2.4 mm of connected 1 oz copper at each pad. The 22 µF cans also have at least 2.4 mm of connected 1 oz copper per pad, summed over the connected layers. The per-layer widths come from the filled board, measured with `layout/pdn/hand_fit.py` and `layout/pdn/core_cuts.py`. The 2.8 A check in `polymer-pads.json` sizes the copper for the can's rated ripple at 108% and a 20 K rise, which calls for 0.82 mm at 1 oz.
 - On each 47 µF capacitor, the + pin joins one 1 oz inner pour. The − pin has the ground planes' standard relief. Both solder easily.
 - The 22 µF cans sit outside the heatsink area on the underside, so every joint is open to the iron from below. Fit them before the taller 47 µF and 220 µF cans beside them.
 - Fitting order:
