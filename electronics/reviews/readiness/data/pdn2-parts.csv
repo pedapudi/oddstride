@@ -48,7 +48,7 @@ H_THERM_3,MountingHole:MountingHole_2.2mm_M2,MountingHole:MountingHole_2.2mm_M2,
 H_THERM_4,MountingHole:MountingHole_2.2mm_M2,MountingHole:MountingHole_2.2mm_M2,0,,,none,M2 insulated thermal clamp,Top,0.0,0.0,58.000,32.200,58.025,31.825,1,0
 J_LINK_PWR,board:XT30PW-2P2-M,board:XT30PW-2P2-M,0,XT30PW(2+2)-M.G.B,C19268030,Extended,"XT30PW(2+2)-M link power and arm loop, right angle, user fitted",Top,180.0,180.0,11.800,11.280,11.825,52.745,4,4
 J_LINK_SIG,Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal,Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal,1,SM05B-GHS-TB(LF)(SN),C189896,Extended,"JST GH 5 link signals, right angle",Top,180.0,180.0,29.500,3.300,29.525,60.725,7,6
-J_PDN_EXT_XT30,board:XT30PW-F,board:XT30PW-F,0,XT30PW-F20.G.Y,C2913282,Extended,"XT30PW-F 12V EXT outlet, right angle, user fitted",Top,0.0,0.0,64.400,14.550,64.425,49.475,4,3
+J_PDN_EXT_XT30,board:XT30PW-F_EXT,board:XT30PW-F_EXT,0,XT30PW-F20.G.Y,C2913282,Extended,"XT30PW-F 12V EXT outlet, right angle, user fitted",Top,0.0,0.0,64.400,14.550,64.425,49.475,4,3
 J_PDN_TELEM_QWIIC,Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical,1,BM04B-GHS-TBT(LF)(SN),C161692,Extended,JST GH 4,Top,0.0,0.0,40.500,3.400,40.525,60.625,6,5
 J_UMBILICAL_PDN,board:XT30PW-F,board:XT30PW-F,0,XT30PW-F20.G.Y,C2913282,Extended,"XT30PW-F 12 V to logic, right angle, user fitted",Top,0.0,0.0,88.250,14.550,88.275,49.475,4,3
 LED_12V,LED_SMD:LED_0603_1608Metric,LED_SMD:LED_0603_1608Metric,1,KT-0603R,C2286,Basic,Red LED,Top,90.0,90.0,87.650,36.000,87.675,28.025,2,2
@@ -94,8 +94,10 @@ R_VBAT_UV_B,Resistor_SMD:R_0603_1608Metric,Resistor_SMD:R_0603_1608Metric,1,0603
 R_VBAT_UV_H,Resistor_SMD:R_0603_1608Metric,Resistor_SMD:R_0603_1608Metric,1,0603WAF4703T5E,C23178,Basic,470kohm 1%,Top,0.0,0.0,50.340,21.200,50.365,42.825,2,2
 R_VBAT_UV_T,Resistor_SMD:R_0805_2012Metric,Resistor_SMD:R_0805_2012Metric,1,0805W8F1503T5E,C17470,Basic,150kohm 1%,Top,90.0,90.0,22.850,17.200,22.875,46.825,2,2
 TP_12V_LOGIC,TestPoint:TestPoint_Pad_D1.5mm,TestPoint:TestPoint_Pad_D1.5mm,0,,,none,test pad,Top,0.0,0.0,91.620,23.010,91.645,41.015,1,1
+TP_BUCK_EN,TestPoint:TestPoint_Pad_D1.5mm,TestPoint:TestPoint_Pad_D1.5mm,0,,,none,test pad,Top,0.0,0.0,9.600,38.300,9.625,25.725,1,1
 TP_GND,TestPoint:TestPoint_Pad_D1.5mm,TestPoint:TestPoint_Pad_D1.5mm,0,,,none,test pad,Top,0.0,0.0,92.220,20.200,92.245,43.825,1,1
-U_BUCK,board:VQFN-20_RGY0020G,board:VQFN-20_RGY0020G,1,LM5146QRGYRQ1,C1850329,Extended,LM5146QRGYRQ1 100V synchronous buck,Top,0.0,0.0,15.000,44.450,15.025,19.575,21,21
+TP_OVP_INP,TestPoint:TestPoint_Pad_D1.5mm,TestPoint:TestPoint_Pad_D1.5mm,0,,,none,test pad,Top,0.0,0.0,61.000,36.000,61.025,28.025,1,1
+U_BUCK,board:VQFN-20_RGY0020G,board:VQFN-20_RGY0020G,1,LM5146QRGYRQ1,C1850329,Extended,LM5146QRGYRQ1 100V synchronous buck,Top,0.0,0.0,15.000,44.700,15.025,19.325,21,21
 U_BUCK_TEMP,board:VSSOP-8_3x3mm_P0.65mm_DGK,board:VSSOP-8_3x3mm_P0.65mm_DGK,1,TMP1075DGKR,C2864807,Extended,TMP1075 board temperature,Top,90.0,90.0,26.000,22.600,26.025,41.425,8,8
 U_CUT_REF,Package_TO_SOT_SMD:SOT-23,Package_TO_SOT_SMD:SOT-23,1,LM4040AIM3X-2.5/NOPB,C111866,Extended,LM4040A 2.5V 0.1%,Top,90.0,90.0,50.650,16.340,50.675,47.685,3,3
 U_LOGIC_EFUSE,board:VQFN-24_RGE0024M,board:VQFN-24_RGE0024M,1,TPS259827ONRGER,C2155761,Extended,"TPS259827O electronic fuse, 8.5 to 10.8 A, retries",Top,0.0,0.0,87.500,21.400,87.525,42.625,26,26
