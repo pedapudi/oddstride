@@ -1,123 +1,31 @@
 # Logic board bring-up
 
-Power one stage at a time from a current-limited bench supply. Expected values come from the design files; values marked "estimate" are mine. The board's ground for every measurement is TP_LOGIC_GND (65.0, 1.6) or TP_TAP_GND_1/2.
+Feed this board only from PDN2's verified 12 V logic outlet. A 36 V supply or pack connection will damage the logic board. Do [PDN2's unloaded checks](BRINGUP-pdn2.md) first.
 
-## Before power
+1. **Fit and check with power disconnected.** Follow [HAND-FIT.md](../../logic/HAND-FIT.md). Inspect for solder bridges, IC pin-1 orientation, diode bands and complete through-hole joints. On `J_UMBILICAL_LOGIC`, the moulded + is on the west contact, pad 1. Verify continuity from that contact to `TP_12V_LOGIC` and from − to `TP_LOGIC_GND`. Check the same marks at both ends of the 12 V lead. Leave all modules, fans, ARGB, USB and telemetry cables off. [D103](../../DECISIONS.md) · [Inlet polarity](../../logic/CHANGES.md#2026-12-09--12-v-inlet-polarity-follows-the-moulded-marks-neon-pin-review-e1)
 
-1. **Inspect the board.**
-   - Check every QFN and SOT-223 for solder bridges: U_BUCK_5V_BANK1/2, U_USBC_PORT_1/2, U_USBC_UP_CC and U_EFUSE_FAN_1/2.
-   - On each TPS25810, look for solder that has wicked through the six thermal-pad holes onto the bottom side (finding S3). A large bead there means a thin joint on top.
-   - Check the pin-1 marks against the assembly drawing for U_USB_HUB_1/2 (CH334R, QSOP-16), the five SOIC-8 CAN chips and U_RECOVERY.
-2. **Resistance checks**, power off, meter on the ohms range:
+   Measure resistance to `TP_LOGIC_GND` after the capacitors charge from the meter. Look for more than 10 kΩ at `TP_12V_LOGIC`, more than 1 kΩ at `TP_5V_SYS` and `TP_5V_BANK2`, and more than 500 Ω at `TP_3V3_CLEAN`. These are short-screen estimates. Check for a steady short at both fan pin 2 contacts, ARGB 5 V, both buck bias capacitors and the hub and USB supply capacitors in the table below. With red on ground and black on either fan pin 2, diode mode should show a few tenths of a volt through its Schottky clamp. The reading should be higher with the probes reversed. A steady near-zero reading both ways calls for a bridge or reversed-part inspection. [L77](../../logic/DECISIONS.md) · [Logic rail table](nets-logic.csv)
 
-| From | To | Expected |
-|---|---|---|
-| +12V_LOGIC (TP_12V_LOGIC) | GND | Above 10 kΩ once the input capacitors charge. The EN dividers are 122 k and 470 k. |
-| +5V_SYS (TP_5V_SYS) | GND | Above 1 kΩ. The feedback divider is 52.6 k; the hubs and LDO add load. |
-| +5V_USBC_BANK2 (TP_5V_BANK2) | GND | Above 1 kΩ |
-| +3V3_CLEAN (TP_3V3_CLEAN) | GND | Above 500 Ω |
-| BUCK5_B1_SW (L_BUCK5_B1 pad 1) | GND | Not a short. Repeat for bank 2. |
-| CANn H to L (J_CAN_BUS_n pins 1–3) | — | 77.6 Ω (120 Ω in parallel with 220 Ω) |
-| XIAO_INTERNAL_CANFD2 H to L (R_INT_CANFD_TERM_1 pads) | — | 60 Ω with no modules fitted |
+2. **Power the bare logic board through a resistor.** With 36 V unplugged, fit a **10 Ω, 25 W wirewound power resistor** in the positive wire of a temporary XT30 12 V lead. The resistor limits a short to about 1.2 A at 12 V. Insulate its terminals and mount a metal-clad part to its specified heat sink. Feed the core through the [47–50 Ω bench lead](BRINGUP-pdn.md) and start it in RUN, DISARMED. Measure DC volts with black on `TP_LOGIC_GND`. Keep the resistor in this test while the sockets are empty. [10 Ω resistor on Amazon](https://www.amazon.com/dp/B098QMCLKW)
 
-3. **Do not fit the modules yet.** Leave the fans, the Pi and every cable unplugged.
+   | Point | Expected with the bare board powered | If wrong, check with power off |
+   |---|---|---|
+   | `TP_12V_LOGIC` | Positive and within about 1.5 V below PDN2's output. A 0.5–1.5 V drop across 10 Ω corresponds to an estimated 50–150 mA idle current. | Reversed lead or open contact if polarity is wrong or the input is missing. A much larger drop suggests overload. Check both buck inputs for shorts. |
+   | `TP_5V_SYS` and `TP_5V_BANK2` | Bank 1 is 5.017–5.164 V. Bank 2 is 5.074–5.223 V. These bands use the fitted dividers in verify.py. | Both absent with good 12 V suggests the shared enable divider. One out of range points to that bank's regulator, inductor or feedback parts. |
+   | `C_BUCK5_B1_VREG5` and `C_BUCK5_B2_VREG5`, pad 1 | 4.5–4.9 V each. | Check the relevant buck input and its bias capacitor. |
+   | `TP_3V3_CLEAN` and `TP_5V_PGOOD` | Clean 3.3 V is 3.25–3.35 V. Power-good should read the clean 3.3 V once both banks are up. | Check the 3.3 V regulator if bank 1 is good. If all rails are good but power-good is low, check the buck status outputs and pull-up. |
+   | `C_USB_HUB1_DEC` and `C_USB_HUB2_DEC`, pad 1 | 3.0–3.6 V each from the hub's local regulator. | Check the affected hub's 5 V feed, local capacitor and solder joints. |
+   | Fan headers pin 2 and ARGB pin 1 | Both fan supplies follow `TP_12V_LOGIC`. ARGB 5 V follows bank 1. Allow about 0.2 V for the comparison at idle. | Check the affected fan's electronic fuse or the ARGB resettable fuse and header. |
+   | `TP_USBC_DATA_15W_1_VBUS`, `C_USBC_15W_VBUS_2` pad 1 and `C_SBCHDR_OUT` pad 1 | 0 V with all USB sockets empty. Each follows bank 2 when its intended device attaches. | A live empty port suggests an attach or switch fault. If a known sink fails to power later, check its cable and the port controller. |
 
-## Stage 1: 12 V input and the fan eFuses
+   **Stop if** a rail is out of range, the 12 V input cycles, or anything smokes. Set LOCK, unplug the source and confirm 0 V before changing any lead. [L71, L75, L77 and L79](../../logic/DECISIONS.md) · [Logic verify.py](../../logic/verify.py) · [Logic rail table](nets-logic.csv) · [TI TLV1117LV §6.5, p. 5](https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf)
 
-- **Supply.** 12.0 V into J_UMBILICAL_LOGIC: pad 1 (west contact, silk "+", beside the moulded +) is +, pad 2 is −; a stock XT30 lead from any + outlet fits it the right way round (2026-12-09). Limit 0.3 A.
-  - Before the first power-on, check that the wire to the "+" contact matches the moulded mark on the XT30 (see "Could not verify").
-- **Expected input current with no modules and no fans: 50–150 mA (estimate).** Two FCCM bucks at 400 kHz with no load, five CAN PHYs, two hubs in reset, the LDO and LEDs.
-- **Measure:**
-  - TP_12V_LOGIC: 12.0 V. LED_LOGIC_12V lit at about 2 mA.
-  - R_BUCK5_EN_B pad 1 (BUCK5_EN): 2.16 V at 12 V input.
-  - J_FAN_1 and J_FAN_2 pin 2: 12 V. The eFuses enable through 470 k; FAN1_EN and FAN2_EN sit at their internal clamp.
+3. **Add the supervisor and telemetry.** With all sources disconnected, replace the temporary 10 Ω lead with the normal + to + 12 V lead. Flash the supervisor XIAO from the laptop through the module's own USB-C while it is out of the board. Unplug USB, then strap the module in with its USB end toward the south edge. Connect the PDN2 telemetry lead. Keep the motors disarmed and power up. Check `D_XIAO_SUP_VBUS` pad 1 for 4.6–5.223 V from the logic board. Then connect the laptop to the module's own USB-C and check that the firmware sees `0x22` (logic expander), `0x21` (core expander), `0x40` (core INA237) and `0x4A` (PDN2 temperature). The logic board's `J_USBC_SUP` receptacle is unfitted. [D109](../../DECISIONS.md) · [Logic rail table](nets-logic.csv) · [Supervisor USB connection](../../logic/CHANGES.md#2026-12-08--j_usbc_sup-cannot-mate-unfitted-supervisor-flashed-through-usb-1-or-usb-2-readiness-s1)
 
-## Stage 2: the 5 V stages
+   **Stop if** the module feed or clean 3.3 V is wrong, telemetry disappears, or PDN2's 12 V output drops. Unplug USB and the source. Check the module orientation and the 12 V and telemetry connections before trying again.
 
-The bucks start on their own with 12 V present.
+4. **Add peripherals one at a time.** Finish the [unloaded pack checks](BRINGUP-pdn.md) before using the normal pack harness for this step. Keep the motors disconnected. With power and USB disconnected, cut JP1 on each STM32C5 limb module before fitting it. Check that its CAN pads no longer read 120 Ω. Strap each module down and check continuity at its spring contacts, especially CANH and CANL. Measure about 60 Ω across the logic board's internal CAN pair at `R_INT_CANFD_TERM_1` with the modules fitted. At each power-up, recheck bank 1, the added module's 4.6–5.223 V feed at `D_XIAO_VBUS_n` pad 1 and its 3.2–3.4 V rail at `J_EXP_B_n` pin 2. With the board on the normal pack harness, check each installed fan spins and that the Orange Pi, if fitted, sees both USB hubs in `lsusb` over SSH. Check the camera outlets with their intended USB-C devices, one at a time. [D109](../../DECISIONS.md) · [L75 and L79](../../logic/DECISIONS.md) · [Logic rail table](nets-logic.csv)
 
-| Point | Expected |
-|---|---|
-| TP_5V_SYS (bank 1) | 5.09 V nominal, 5.074–5.223 V |
-| TP_5V_BANK2 | 5.15 V nominal, 5.07–5.22 V |
-| C_BUCK5_B1_VREG5 / C_BUCK5_B2_VREG5 | About 4.7 V (RT6243 VCC) |
-| R_BUCK5_B1_MODE_L pad 1 (MODE) | About 0.22 V (mode 2: FCCM, 400 kHz) |
-| L_BUCK5_Bn pad 1 (switch node) | 400 kHz square wave on a scope, 0 to 12 V |
-| Soft start (scope on TP_5V_SYS at power-on) | Monotonic ramp of about 10 ms |
-| LED_LOGIC_5V | Lit |
+   **Stop if** a rail drops, a new module is missing, a fan fails to turn, or the Pi sees no hubs. Power down and remove the last item. Check its strap and pins, the fan's 12 V, or the Pi's USB power and host configuration as applicable.
 
-Raise the supply limit to 1 A. Load each bank with 1–2 A (a resistor or electronic load at TP_TAP_5V for bank 1, at C_USBC2_IN for bank 2). Check regulation within the range above and look at the inductor temperature.
-
-## Stage 3: 3.3 V, power-good and the I2C expander
-
-| Point | Expected |
-|---|---|
-| TP_3V3_CLEAN | 3.30 V; LED_LOGIC_3V3 lit |
-| TP_5V_PGOOD | 3.3 V (both stages in regulation; 10 k pull-up to +3V3_CLEAN) |
-| U_RECOVERY pin 2 (A1) | 3.3 V; pins 1 and 3 at 0 V, giving address 0x22 |
-| SUP_REC_BOOT_EN_N (Q_REC_BOOT gate) | 3.3 V through the pull-up, so the BOOT line is off |
-| SUP_REC_BOOT (Q_REC_BOOT drain) | 0 V |
-| USB_NO_VBUS | 3.3 V; no Pi yet |
-| USB_HUB_TREE_RST_N | 0 V; hubs held in reset |
-| CAN PHY pin 3 and pin 5, each PHY | 5.09 V and 3.3 V |
-| Each PHY RXD (pin 4) | 3.3 V (recessive) |
-
-## Stage 4: the supervisor module
-
-1. Fit a XIAO ESP32 in U_XIAO_SUP_5, component side up, USB end to the south (toward J_USBC_SUP). Fit the strap.
-2. Power up. XIAO_SUP_VBUS_5V_IN (D_XIAO_SUP_VBUS pad 1) should read about 4.7–4.9 V: 5.09 V minus the Schottky drop.
-3. **Flash.** Use a C-to-C cable into the module's own USB-C, from the PC, or from camera port USB 1 or USB 2 so that the Pi reaches the module through hub 2. J_USBC_SUP cannot take a standard cable (finding S1). D_XIAO_SUP_VBUS keeps the port's VBUS out of the board's 5 V.
-4. **I2C scan** on D4/D5: expect 0x22. **Display (J_LOGIC_OLED_I2C):** use an OLED module with its own pull-ups removed (or 10 kΩ). The bus already has this board's 2.2 kΩ to 3.3 V and the motor core's 4.7 kΩ through pdn2's shifter, about 2.3-2.45 mA into a driver at 0.4 V; a module's 4.7 kΩ adds 0.62 mA, past the TCA9534's 3 mA point for VOL ≤ 0.4 V (TI SCPS197D 6.5; Neon review R10). Write the TCA9534 registers and check each line:
-   - P0–P3 driven low: XIAOn_NRST_PAD at the R_REC_NRST_n pad reads 0 V.
-   - P4 driven low: SUP_REC_BOOT reads 3.3 V. With no limb modules fitted, each XIAOn_BOOT0_PAD (R_REC_BOOT_n far end) reads 3.0 V: 1 k into the 10 k pull-down. With limb modules fitted it reads about 2.97 V (1 k into 10 k in parallel with the module's 100 k).
-   - P6 reads 1 (power good).
-5. **CAN TX/LED.** Toggle D9 (TWAI TX) low: LED_CANFD1_ACT lights at about 2.8 mA.
-6. **Fans.** Plug in one fan. With D7 low (the gate pull-down), the fan runs at full speed. Drive 25 kHz PWM on D7 and check FAN1_PWM at J_FAN_1 pin 4 switches to ground. Read the tach on D10 (fan 1) and D6 (fan 2).
-7. **ARGB.** With an ARGB strip on J_ARGB/J_ARGB_GND, drive D0. J_ARGB pin 2 should swing 0 to 5 V. The data path is not inverted (SN74LV1T34 buffer, then the 470 Ω R_ARGB_DATA). Budget the strip at 0.8 A at a 35 °C inlet, or 0.7 A in a warmer bay. F_AUX_5V sits on board copper about 23 K above the bay air, and its hold current falls about 13 mA per kelvin. At 0.8 A it may open above about a 43 °C inlet (Neon review R9).
-
-## Stage 5: the Orange Pi link and the USB hubs
-
-1. Connect the Pi's USB 2.0 power port to J_USBC_UPSTREAM_DATA ("SBC"). Raise the supply limit to 3 A.
-2. Measure:
-   - USB_HOST_VBUS_RAW at C_SBCHDR_OUT: 5.15 V once the Pi presents Rd. It is 0 V with no device attached; U_USBC_UP_CC holds the socket cold.
-   - USB_NO_VBUS: goes to 0 V.
-   - USB_HUB_TREE_RST_N: goes high. **If it stays low or floats, check finding V1 (no confirmed pull-up on CH334 pin 9).**
-3. On the Pi, `lsusb` should show two cascaded CH334 hubs (WCH, vendor 1a86). J_USBC_SUP cannot be looped (S1), so hub 2 port 2 stays empty; the supervisor appears behind USB 1 or USB 2 when its module is cabled there.
-4. Check the hub crystals with a scope through a 10× probe on HUB1_XO and HUB2_XO: 12 MHz. Measuring the crystal capacitance is not possible, so enumeration is the test.
-
-## Stage 6: the camera ports
-
-1. Plug a USB-C device (or a 5.1 k Rd test plug) into USB 1. TP_USBC_DATA_15W_1_VBUS should read 5.09 V.
-2. Load the port to 3 A. VBUS must stay at 4.76 V or more (L71 worst case). The TPS25810 limits at 3.16–3.64 A.
-3. Repeat on USB 2. It has no test point; probe C_USBC_15W_VBUS_2 at 5.15 V.
-4. After an hour at 3 A, check each TPS25810 case temperature. L71's reopen clause is 100 °C.
-
-## Stage 7: the limb modules
-
-1. **Cut JP1 on each XIAO STM32C5 first** (finding S4). JP1 is on the module's bottom side, a copper-bridged solder jumper next to the CAN pads. After cutting, measure CANH to CANL at the module's pads: no 120 Ω path.
-2. Fit the modules one at a time, component side up with the USB end east, and fit the straps.
-3. With all four modules fitted, the internal bus (R_INT_CANFD_TERM_1 pads) should read 60 Ω. If it reads 20 Ω, a JP1 is still closed.
-4. **Spring contacts.** With the board unpowered, check continuity from each module's bottom pads to the board nets: BOOT0 TP13 to XIAOn_BOOT0_PAD, NRST TP12, USB D− TP14, D+ TP4, D11 TP5, D12 TP6, CANH TP19, CANL TP20. Press lightly on the module. The CAN contacts sit only 0.28 mm inside their pad edges (CANH 0.281/0.279 mm, CANL 0.281/0.406 mm, after the 2026-12-08 move), so check both twice.
-   At the 10.6 mm and 11.7 mm ends of the stack tolerance, confirm the strapped module seats fully and check all eight contacts without hand pressure. At 10.6 mm the contacts have only 0.10 mm nominal travel left before bottoming. At 11.7 mm the contacts have less compression and may lose continuity.
-   If your multimeter has a thermocouple input, you can also check the mounted temperature during normal operation. With power off, tape an electrically insulated bead against an accessible spring barrel near its solder land, keeping the bead and wire clear of the contacts and the strap. Read the temperature after it stabilizes with the cover and fans in place.
-5. Power up. Each XIAOn_VBUS_5V_IN should read about 4.7–4.9 V. Each XIAOn_3V3_LOCAL_OUT (J_EXP_B_n pin 2) should read 3.3 V.
-6. **DFU.** From the Pi, assert BOOT (expander P4 low), pulse NRST (P0–P3 low for 10 ms), then release. `dfu-util -l` should list the STM32 bootloader on each module in turn.
-7. **CAN.** Send frames on the internal bus between the supervisor and the limbs, then on each motor bus J_CAN_BUS_n with a 240 Ω far-end plug. The bus should read 58.7 Ω (77.6 Ω in parallel with 240 Ω).
-
-## Probe points
-
-| Signal | Probe point | Test point? |
-|---|---|---|
-| 12 V | TP_12V_LOGIC | yes |
-| 5 V bank 1 | TP_5V_SYS | yes |
-| 5 V bank 2 | TP_5V_BANK2 | yes |
-| 3.3 V | TP_3V3_CLEAN | yes |
-| Power good | TP_5V_PGOOD | yes |
-| Ground | TP_LOGIC_GND | yes |
-| Port 1 VBUS | TP_USBC_DATA_15W_1_VBUS | yes |
-| Port 2 VBUS | C_USBC_15W_VBUS_2 pad | no test point |
-| Pi VBUS | C_SBCHDR_OUT pad | no test point |
-| Switch nodes | Inductor pad 1 | no test point |
-| Hub reset | Q_USB_RESET drain | no test point |
-
-None of the missing test points is needed for a pass or fail judgement; every signal can be reached on a component pad.
+Ripple, USB load limits and fan PWM waveforms require lab equipment. Use the meter for DC rails and the laptop for fan tachometer readings and USB enumeration.
