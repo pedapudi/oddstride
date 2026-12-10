@@ -181,6 +181,8 @@ It passes or fails for stated reasons:
 
 ## Could not verify
 
+**Superseded in part by `PREORDER-CHECK.md` (2026-12-09).** The ADR02 is on no board (its table is in `pins/superseded/`). The SS210, 1N4148W/WS, MMBT5551/5401, BSS138, B5819W, SM4007PL and BSC070N10NS5 rows are now checked against their own sheets, as is the XT30(2+2) outlet polarity. That check also finds two `pdn/rotation_offsets.csv` errors (TOLL origin, MBRB30150CT row). The table below is the state at the first review.
+
 | Item | Why | What resolves it |
 |---|---|---|
 | ADR02ARZ pinout (pdn `U_CHOP_REF`) | Written from memory; analog.com refused the download and LCSC has no sheet | Check against the ADI sheet before ordering |
