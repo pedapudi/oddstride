@@ -29,33 +29,39 @@ C_VBUS_BULK_2,1,+,+,CORE_CAP_DAMPED,0..58.8 (fault 0..96.8),abs_max,PASS,
 C_VBUS_BULK_2,2,-,-,PWR_GND,0..0 (fault 0..0),,PASS,
 C_VBUS_BULK_3,1,+,+,CORE_CAP_DAMPED,0..58.8 (fault 0..96.8),abs_max,PASS,
 C_VBUS_BULK_3,2,-,-,PWR_GND,0..0 (fault 0..0),,PASS,
-D_AUX_OFF,1,K,K,SYS_PWR_EN,0..15.75 (fault 0..15.75),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
-D_AUX_OFF,2,A,A,AUX_EN,0..15.75 (fault 0..15.75),table row unsure,REVIEW,"table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
+D_AUX_OFF,1,K,K,SYS_PWR_EN,0..15.75 (fault 0..15.75),abs_max,REVIEW,abs_max: relative limit A+75
+D_AUX_OFF,2,A,A,AUX_EN,0..15.75 (fault 0..15.75),,PASS,
+D_BK_BUS,1,K,K,BK_N2,,abs_max,REVIEW,abs_max: relative limit A+75
+D_BK_BUS,2,A,A,BK_BUSF,,,PASS,
+D_BK_RAW,1,K,K,BK_E1,,abs_max,REVIEW,abs_max: relative limit A+75
+D_BK_RAW,2,A,A,BK_RAWF,,,PASS,
 D_BRAKE_FREEWHEEL,1,A1,A,BRAKE_DRAIN,0..58.8 (fault -1..102.5),name,REVIEW,name: netlist 'A' vs datasheet 'A1'
 D_BRAKE_FREEWHEEL,2,K,K,BRAKE_POS,0..58.8 (fault 0..96.8),abs_max | tab and centre lead are the common cathode,REVIEW,abs_max: relative limit A1+150 | tab and centre lead are the common cathode: free text
 D_BRAKE_FREEWHEEL,3,A2,A,BRAKE_DRAIN,0..58.8 (fault -1..102.5),name,REVIEW,name: netlist 'A' vs datasheet 'A2'
-D_BTN_LED,1,K,K,BTN_LED,0..5.06 (fault 0..15.75),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148WS (LCSC C2128) sheet not opened; SOD-323, VR 75 V, band = cathode; KiCad D_SOD-323 pad 1 = cathode"
-D_BTN_LED,2,A,A,BTN_LED_A,0..5.06 (fault 0..5.06),table row unsure,REVIEW,"table row unsure: UNSURE: 1N4148WS (LCSC C2128) sheet not opened; SOD-323, VR 75 V, band = cathode; KiCad D_SOD-323 pad 1 = cathode"
-D_CLR,1,K,K,FAULT_N,0..5.06 (fault 0..5.06),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
-D_CLR,2,A,A,LATCH_X,0..15.75 (fault 0..15.75),table row unsure,REVIEW,"table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
-D_FUSE_BRAKE,1,K,K,FLED_BRAKE,0..58.8 (fault 0..96.8),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
-D_FUSE_BRAKE,2,A,A,BRAKE_POS,0..58.8 (fault 0..96.8),table row unsure,REVIEW,"table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
+D_BTN_LED,1,K,K,BTN_LED,0..5.06 (fault 0..15.75),abs_max,REVIEW,abs_max: relative limit A+100
+D_BTN_LED,2,A,A,BTN_LED_A,0..5.06 (fault 0..5.06),,PASS,
+D_CLR,1,K,K,FAULT_N,0..5.06 (fault 0..5.06),abs_max,REVIEW,abs_max: relative limit A+75
+D_CLR,2,A,A,LATCH_X,0..15.75 (fault 0..15.75),,PASS,
+D_FUSE_BRAKE,1,K,K,FLED_BRAKE,0..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit A+75
+D_FUSE_BRAKE,2,A,A,BRAKE_POS,0..58.8 (fault 0..96.8),,PASS,
 D_IDZ,1,K,K,ID_OPEN,0..5.06 (fault 0..15.75),,PASS,
 D_IDZ,2,A,A,PWR_GND,0..0 (fault 0..0),,PASS,
-D_ID_GND,1,K,K,PWR_GND,0..0 (fault 0..0),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+100 | table row unsure: UNSURE: SS210 (LCSC C14996) sheet not opened; DO-214AC (SMA) Schottky 100 V 2 A, band = cathode; KiCad D_SMA pad 1 = cathode"
-D_ID_GND,2,A,A,ID_GND,0..0.5 (fault 0..0.5),table row unsure,REVIEW,"table row unsure: UNSURE: SS210 (LCSC C14996) sheet not opened; DO-214AC (SMA) Schottky 100 V 2 A, band = cathode; KiCad D_SMA pad 1 = cathode"
+D_ID_GND,1,K,K,PWR_GND,0..0 (fault 0..0),abs_max,REVIEW,abs_max: relative limit A+100
+D_ID_GND,2,A,A,ID_GND,0..0.5 (fault 0..0.5),,PASS,
 D_LOOP,1,K,K,ESTOP_LOOP_A,0..15.75 (fault 0..15.75),,PASS,
 D_LOOP,2,A,A,PWR_GND,0..0 (fault 0..0),,PASS,
 D_MSTR,1,K,K,MASTER_SRC,0..15.75 (fault 0..15.75),,PASS,
 D_MSTR,2,A,A,PWR_GND,0..0 (fault 0..0),,PASS,
-D_OFF_EDGE,1,K,K,BUTTON_EDGE,0..15.75 (fault 0..21),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148WS (LCSC C2128) sheet not opened; SOD-323, VR 75 V, band = cathode; KiCad D_SOD-323 pad 1 = cathode"
-D_OFF_EDGE,2,A,A,OFF_HOLD_GATE,0..15.75 (fault 0..15.75),table row unsure,REVIEW,"table row unsure: UNSURE: 1N4148WS (LCSC C2128) sheet not opened; SOD-323, VR 75 V, band = cathode; KiCad D_SOD-323 pad 1 = cathode"
-D_OFF_HELD,1,K,K,BUTTON_HOLD_N,0..15.75 (fault 0..15.75),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148WS (LCSC C2128) sheet not opened; SOD-323, VR 75 V, band = cathode; KiCad D_SOD-323 pad 1 = cathode"
-D_OFF_HELD,2,A,A,OFF_HOLD_GATE,0..15.75 (fault 0..15.75),table row unsure,REVIEW,"table row unsure: UNSURE: 1N4148WS (LCSC C2128) sheet not opened; SOD-323, VR 75 V, band = cathode; KiCad D_SOD-323 pad 1 = cathode"
+D_OFF_EDGE,1,K,K,BUTTON_EDGE,0..15.75 (fault 0..21),abs_max,REVIEW,abs_max: relative limit A+100
+D_OFF_EDGE,2,A,A,OFF_HOLD_GATE,0..15.75 (fault 0..15.75),,PASS,
+D_OFF_HELD,1,K,K,BUTTON_HOLD_N,0..15.75 (fault 0..15.75),abs_max,REVIEW,abs_max: relative limit A+100
+D_OFF_HELD,2,A,A,OFF_HOLD_GATE,0..15.75 (fault 0..15.75),,PASS,
 D_PCH_OUT,1,K,K,PCH_OUT,0..58.8 (fault -0.5..96.8),abs_max,REVIEW,abs_max: relative limit A+100
 D_PCH_OUT,2,A,A,PWR_GND,0..0 (fault 0..0),,PASS,
-D_SET,1,K,K,LATCH_X,0..15.75 (fault 0..15.75),abs_max | table row unsure,REVIEW,"abs_max: relative limit A+75 | table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
-D_SET,2,A,A,RUN_B,0..5.06 (fault 0..5.06),table row unsure,REVIEW,"table row unsure: UNSURE: 1N4148W (LCSC C81598) sheet not opened; SOD-123, VR 75 V, band = cathode; KiCad D_SOD-123 pad 1 = cathode"
+D_SET,1,K,K,LATCH_X,0..15.75 (fault 0..15.75),abs_max,REVIEW,abs_max: relative limit A+75
+D_SET,2,A,A,RUN_B,0..5.06 (fault 0..5.06),,PASS,
+D_TOP,1,K,K,TOP_VB,,,PASS,
+D_TOP,2,A,A,PWR_GND,0..0 (fault 0..0),,PASS,
 D_TVS_IN_1,1,A1,A1,VBAT_RAW,30..58.8 (fault 0..96.8),,PASS,
 D_TVS_IN_1,2,A2,A2,PWR_GND,0..0 (fault 0..0),,PASS,
 D_TVS_IN_2,1,A1,A1,VBAT_RAW,30..58.8 (fault 0..96.8),,PASS,
@@ -78,7 +84,7 @@ J_ESTOP,1,circuit 1,ESTOP_IN,ARM_LOOP_B,0..15.75 (fault 0..15.75),name | abs_max
 J_ESTOP,2,circuit 2,ESTOP_OUT,LOOP_SENSE,0..15.75 (fault 0..15.75),name | abs_max,REVIEW,name: netlist 'ESTOP_OUT' vs datasheet 'circuit 2'
 J_ESTOP,3,circuit 3,NC,,,name,REVIEW,name: netlist 'NC' vs datasheet 'circuit 3'
 J_ESTOP,MP,nail,mount,,,name,REVIEW,name: netlist 'mount' vs datasheet 'nail'
-J_LINK_PWR,1,+,VBAT,VBAT_AUX,30..58.8 (fault 0..96.8),name,REVIEW,name: netlist 'VBAT' vs datasheet '+'
+J_LINK_PWR,1,+,VBAT,VBAT_AUX,30..58.8 (fault 0..96.8),name | table row unsure,REVIEW,"name: netlist 'VBAT' vs datasheet '+' | table row unsure: UNSURE: https://datasheet.lcsc.com/datasheet/pdf/8944965b55f2e42f32b9c15cf057ec85.pdf Amass XT30PW(2+2)-M spec p.3 installation hole drawing (power pins 5.00 pitch, signal pins 0.60 sq 2.00 apart, 3.85 from the near power pin); which power contact is + is taken from the board silk/mating convention, drawing has no polarity mark Rechecked 2026-12-09 (PREORDER-CHECK.md): the LCSC copy of the spec (C19268030) and LCSC's two listing photos show no polarity mark; only a part in hand settles which contact Amass moulds as +."
 J_LINK_PWR,2,-,GND,PWR_GND,0..0 (fault 0..0),name,REVIEW,name: netlist 'GND' vs datasheet '-'
 J_LINK_PWR,3,S1,LOOP_B,ESTOP_LOOP_L,0..15.75 (fault 0..15.75),name | table row unsure,REVIEW,"name: netlist 'LOOP_B' vs datasheet 'S1' | table row unsure: UNSURE: https://datasheet.lcsc.com/datasheet/pdf/8944965b55f2e42f32b9c15cf057ec85.pdf Amass XT30PW(2+2)-M spec p.3 installation hole drawing (power pins 5.00 pitch, signal pins 0.60 sq 2.00 apart, 3.85 from the near power pin); which signal contact is 3 vs 4 not shown (harmless here: pdn2 joins both)"
 J_LINK_PWR,4,S2,LOOP_A,ESTOP_LOOP_A,0..15.75 (fault 0..15.75),name | table row unsure,REVIEW,"name: netlist 'LOOP_A' vs datasheet 'S2' | table row unsure: UNSURE: https://datasheet.lcsc.com/datasheet/pdf/8944965b55f2e42f32b9c15cf057ec85.pdf Amass XT30PW(2+2)-M spec p.3 installation hole drawing (power pins 5.00 pitch, signal pins 0.60 sq 2.00 apart, 3.85 from the near power pin); which signal contact is 3 vs 4 not shown"
@@ -105,6 +111,21 @@ LED_VBUS,2,A,A,LED_VBUS_A,0..58.8 (fault 0..96.8),,PASS,
 Q_ARM,1,G,G,ARM_LOOP_B,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 Q_ARM,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_ARM,3,D,D,CW_SW,0..5.06 (fault 0..5.06),abs_max,PASS,
+Q_BK,1,C1,C1,BK_B,,abs_min,REVIEW,abs_min: relative limit E1-150
+Q_BK,2,B1,B1,BK_B,,abs_max,REVIEW,abs_max: relative limit E1+5
+Q_BK,3,B2,B2,BK_B,,abs_max,REVIEW,abs_max: relative limit E2+5
+Q_BK,4,C2,C2,BK_K,,abs_min,REVIEW,abs_min: relative limit E2-150
+Q_BK,5,E2,E2,BK_E2,,,PASS,
+Q_BK,6,E1,E1,BK_E1,,,PASS,
+Q_BKC,1,C1,C1,BK_X,,abs_min,REVIEW,abs_min: relative limit E1-150
+Q_BKC,2,B1,B1,BK_X,,abs_max,REVIEW,abs_max: relative limit E1+5
+Q_BKC,3,B2,B2,BK_X,,abs_max,REVIEW,abs_max: relative limit E2+5
+Q_BKC,4,C2,C2,BK_C,,abs_min,REVIEW,abs_min: relative limit E2-150
+Q_BKC,5,E2,E2,BK_K,,,PASS,
+Q_BKC,6,E1,E1,BK_B,,,PASS,
+Q_BK_SINK,1,B,B,REF_CHOP,0..5 (fault 0..5),abs_min,PASS,
+Q_BK_SINK,2,E,E,BK_S,,,PASS,
+Q_BK_SINK,3,C,C,BK_X,,abs_max,REVIEW,abs_max: net not in nets file
 Q_CHOP,1,G,G,CHOPPER_GATE,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20
 Q_CHOP,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_CHOP,3,D,D,BRAKE_DRAIN,0..58.8 (fault -1..102.5),abs_max,REVIEW,abs_max: relative limit S+100
@@ -132,15 +153,21 @@ Q_ID_3,3,D,D,VBAT_PROT,30..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative
 Q_LED_CHOP,1,G,G,CHOP_DRV_OUT,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 Q_LED_CHOP,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_LED_CHOP,3,D,D,CHOP_LED_SINK,0..5.06 (fault 0..5.06),abs_max,PASS,
-Q_LED_M,1,B,B,LED_M_B,0..15.75 (fault 0..15.75),abs_min | table row unsure,REVIEW,"table row unsure: UNSURE: CJ MMBT5551 (LCSC C2145) sheet not opened in this review; standard SOT-23 BJT pin-out 1 B, 2 E, 3 C (as cj-mmbt5551.pdf cached in tools/out/pdn2/availability/superseded/research), VCEO 160 V, VEBO 6 V"
-Q_LED_M,2,E,E,PWR_GND,0..0 (fault 0..0),table row unsure,REVIEW,"table row unsure: UNSURE: CJ MMBT5551 (LCSC C2145) sheet not opened in this review; standard SOT-23 BJT pin-out 1 B, 2 E, 3 C (as cj-mmbt5551.pdf cached in tools/out/pdn2/availability/superseded/research), VCEO 160 V, VEBO 6 V"
-Q_LED_M,3,C,C,LED_M_K,0..58.8 (fault 0..96.8),abs_max | table row unsure,REVIEW,"table row unsure: UNSURE: CJ MMBT5551 (LCSC C2145) sheet not opened in this review; standard SOT-23 BJT pin-out 1 B, 2 E, 3 C (as cj-mmbt5551.pdf cached in tools/out/pdn2/availability/superseded/research), VCEO 160 V, VEBO 6 V"
+Q_LED_M,1,B,B,LED_M_B,0..15.75 (fault 0..15.75),abs_min,PASS,
+Q_LED_M,2,E,E,PWR_GND,0..0 (fault 0..0),,PASS,
+Q_LED_M,3,C,C,LED_M_K,0..58.8 (fault 0..96.8),abs_max,PASS,
+Q_LWEAK,1,S1,S1,LW_MID,,,PASS,
+Q_LWEAK,2,G1,G1,PRS_G,,abs_max | abs_min | must not float,REVIEW,abs_max: net not in nets file | abs_min: net not in nets file
+Q_LWEAK,3,D2,D2,LW_MID,,abs_max,REVIEW,abs_max: net not in nets file
+Q_LWEAK,4,S2,S2,PWR_GND,0..0 (fault 0..0),,PASS,
+Q_LWEAK,5,G2,G2,MODE14,0..5.06 (fault 0..5.06),abs_max | abs_min | must not float,PASS,
+Q_LWEAK,6,D1,D1,FAULT_N,0..5.06 (fault 0..5.06),abs_max,PASS,
 Q_MID_OFF,1,G,G,ID_OPEN,0..5.06 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 Q_MID_OFF,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_MID_OFF,3,D,D,MID_SNS,0..2.7 (fault 0..5.35),abs_max,PASS,
-Q_OFF_HOLD,1,B,B,OFF_HOLD_BASE,0..15.75 (fault 0..15.75),abs_max | table row unsure,REVIEW,"abs_max: relative limit E+5 | table row unsure: UNSURE: CJ MMBT5401 (LCSC C8326) sheet not opened in this review; standard SOT-23 PNP pin-out 1 B, 2 E, 3 C, VCEO -150 V, VEBO -5 V"
-Q_OFF_HOLD,2,E,E,MASTER_SRC,0..15.75 (fault 0..15.75),table row unsure,REVIEW,"table row unsure: UNSURE: CJ MMBT5401 (LCSC C8326) sheet not opened in this review; standard SOT-23 PNP pin-out 1 B, 2 E, 3 C, VCEO -150 V, VEBO -5 V"
-Q_OFF_HOLD,3,C,C,SYS_PWR_EN,0..15.75 (fault 0..15.75),abs_min | table row unsure,REVIEW,"abs_min: relative limit E-150 | table row unsure: UNSURE: CJ MMBT5401 (LCSC C8326) sheet not opened in this review; standard SOT-23 PNP pin-out 1 B, 2 E, 3 C, VCEO -150 V, VEBO -5 V"
+Q_OFF_HOLD,1,B,B,OFF_HOLD_BASE,0..15.75 (fault 0..15.75),abs_max,REVIEW,abs_max: relative limit E+5
+Q_OFF_HOLD,2,E,E,MASTER_SRC,0..15.75 (fault 0..15.75),,PASS,
+Q_OFF_HOLD,3,C,C,SYS_PWR_EN,0..15.75 (fault 0..15.75),abs_min,REVIEW,abs_min: relative limit E-150
 Q_OFF_SENSE,1,S1,S1,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_OFF_SENSE,2,G1,G1,BUTTON_SENSE,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 Q_OFF_SENSE,3,D2,D2,BUTTON_DIS,0..5.06 (fault 0..5.06),abs_max,PASS,
@@ -167,9 +194,24 @@ Q_PCOFF,3,D,D,SYS_PWR_EN,0..15.75 (fault 0..15.75),abs_max,PASS,
 Q_PCOFF_BLK,1,G,G,DONE,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 Q_PCOFF_BLK,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_PCOFF_BLK,3,D,D,PC_OFF_G,0..5.06 (fault 0..5.06),abs_max,PASS,
+Q_PR,1,B,B,PR_B,,abs_max,REVIEW,abs_max: relative limit E+5
+Q_PR,2,E,E,PR_E,,,PASS,
+Q_PR,3,C,C,PR_C,,abs_min,REVIEW,abs_min: relative limit E-150
 Q_SOFT_DISARM,1,G,G,PDN_SOFT_DISARM_GATE,0..5.06 (fault 0..5.06),abs_max | abs_min | must not float,PASS,
 Q_SOFT_DISARM,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_SOFT_DISARM,3,D,D,FAULT_N,0..5.06 (fault 0..5.06),abs_max,PASS,
+Q_TOP,1,G,G,TOP_G,,abs_max | abs_min | must not float,REVIEW,abs_max: relative limit S+20 | abs_min: relative limit S-20
+Q_TOP,2,S,S,TOP_X,,,PASS,
+Q_TOP,3,D,D,TOP_SNS,,abs_min,REVIEW,abs_min: relative limit S-50
+Q_TOPG,1,G,G,SYS_PWR_EN,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
+Q_TOPG,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
+Q_TOPG,3,D,D,TOP_SWD,,abs_max,REVIEW,abs_max: net not in nets file
+Q_TOPN,1,B,B,TOP_VB,,abs_min,REVIEW,abs_min: net not in nets file
+Q_TOPN,2,E,E,TOP_VCC,,,PASS,
+Q_TOPN,3,C,C,VBAT_PROT,30..58.8 (fault 0..96.8),abs_max,PASS,
+Q_TOPS,1,B,B,TOP_SWB,,abs_max,REVIEW,abs_max: relative limit E+5
+Q_TOPS,2,E,E,VBAT_PROT,30..58.8 (fault 0..96.8),,PASS,
+Q_TOPS,3,C,C,TOP_SWC,,abs_min,REVIEW,abs_min: relative limit E-150
 Q_UV_14S,1,G,G,MODE14,0..5.06 (fault 0..5.06),abs_max | abs_min | must not float,PASS,
 Q_UV_14S,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
 Q_UV_14S,3,D,D,UV_14S_SW,0..5.06 (fault 0..5.06),abs_max,PASS,
@@ -185,6 +227,9 @@ Q_V5_OK,3,D,D,V5_KILL,0..15.75 (fault 0..15.75),abs_max,PASS,
 Q_VCHOP,1,B,B,VCHOP_Z,0..15.75 (fault 0..15.75),abs_min,REVIEW,abs_min: relative limit E-5
 Q_VCHOP,2,C,C,VBUS_MOTOR,0..58.8 (fault 0..96.8),abs_max,REVIEW,abs_max: relative limit E+80
 Q_VCHOP,3,E,E,VCHOP,0..15.2 (fault 0..15.75),,PASS,
+Q_WIN_END,1,G,G,DONE_G,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
+Q_WIN_END,2,S,S,PWR_GND,0..0 (fault 0..0),,PASS,
+Q_WIN_END,3,D,D,WIN_END,,abs_max,REVIEW,abs_max: net not in nets file
 R_SHUNT,1,I+,I+,VBAT_PROT,30..58.8 (fault 0..96.8),,PASS,
 R_SHUNT,2,S+,S+,HS_VIN_KELVIN,30..58.8 (fault 0..96.8),Kelvin tap of terminal 1,REVIEW,Kelvin tap of terminal 1: free text
 R_SHUNT,3,S-,S-,HS_SENSE_KELVIN,30..58.8 (fault 0..96.8),Kelvin tap of terminal 2,REVIEW,Kelvin tap of terminal 2: free text
@@ -207,8 +252,8 @@ U_BUCK_5V,7,BST,BST,BUCK5_BST,0..66.4 (fault 0..104),abs_max | 0.01 uF to SW,REV
 U_BUCK_5V,8,SW,SW,BUCK5_SW,-1.5..58.8 (fault -5..96.8),abs_max | abs_min,FAIL,abs_max: relative limit VIN+0.3 | abs_min: -5 vs -1.5
 U_BUCK_5V,9,EP,EP,PWR_GND,0..0 (fault 0..0),gnd | exposed pad connected,PASS,
 U_CHOP_COMP,1,1OUT,OUT1,CHOP_N,0..15.2 (fault 0..15.75),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT1' vs datasheet '1OUT'
-U_CHOP_COMP,2,1IN-,IN1-,VBUS_SNS,0..4.95 (fault 0..8.2),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1-' vs datasheet '1IN-'
-U_CHOP_COMP,3,1IN+,IN1+,VRAW_SNS,0..5.03 (fault 0..8.3),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1+' vs datasheet '1IN+'
+U_CHOP_COMP,2,1IN-,IN1-,BK_OUT,,name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1-' vs datasheet '1IN-' | abs_max: net not in nets file | abs_min: net not in nets file
+U_CHOP_COMP,3,1IN+,IN1+,REF_CHOP,0..5 (fault 0..5),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1+' vs datasheet '1IN+'
 U_CHOP_COMP,4,GND,GND,PWR_GND,0..0 (fault 0..0),gnd,PASS,
 U_CHOP_COMP,5,2IN+,IN2+,REF_CHOP,0..5 (fault 0..5),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2+' vs datasheet '2IN+'
 U_CHOP_COMP,6,2IN-,IN2-,VBUS_SNS,0..4.95 (fault 0..8.2),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2-' vs datasheet '2IN-'
@@ -219,25 +264,20 @@ U_CHOP_DRV,2,GND,GND,PWR_GND,0..0 (fault 0..0),gnd,PASS,
 U_CHOP_DRV,3,IN+,IN+,VCHOP,0..15.2 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 U_CHOP_DRV,4,IN-,IN-,CHOP_N,0..15.2 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 U_CHOP_DRV,5,OUT,OUT,CHOP_DRV_OUT,0..15.75 (fault 0..15.75),abs_max | abs_min,REVIEW,abs_max: relative limit VDD+0.3
-U_CHOP_REF,1,TP,DNC,,,name | leave open | table row unsure,REVIEW,"name: netlist 'DNC' vs datasheet 'TP' | table row unsure: UNSURE: Analog Devices ADR01/ADR02/ADR03/ADR06 data sheet (https://www.analog.com/media/en/technical-documentation/data-sheets/ADR01_02_03_06.pdf) SOIC-8 pin configuration, transcribed from memory: download timed out and LCSC C34740 has no sheet; supply abs max 36 V"
-U_CHOP_REF,2,VIN,VIN,VCHOP,0..15.2 (fault 0..15.75),abs_max | table row unsure,REVIEW,"table row unsure: UNSURE: Analog Devices ADR01/ADR02/ADR03/ADR06 data sheet (https://www.analog.com/media/en/technical-documentation/data-sheets/ADR01_02_03_06.pdf) SOIC-8 pin configuration, transcribed from memory: download timed out and LCSC C34740 has no sheet; supply abs max 36 V"
-U_CHOP_REF,3,TEMP,TEMP,,,table row unsure,REVIEW,"table row unsure: UNSURE: Analog Devices ADR01/ADR02/ADR03/ADR06 data sheet (https://www.analog.com/media/en/technical-documentation/data-sheets/ADR01_02_03_06.pdf) SOIC-8 pin configuration, transcribed from memory: download timed out and LCSC C34740 has no sheet; supply abs max 36 V (may be left open)"
-U_CHOP_REF,4,GND,GND,PWR_GND,0..0 (fault 0..0),gnd | table row unsure,REVIEW,"table row unsure: UNSURE: Analog Devices ADR01/ADR02/ADR03/ADR06 data sheet (https://www.analog.com/media/en/technical-documentation/data-sheets/ADR01_02_03_06.pdf) SOIC-8 pin configuration, transcribed from memory: download timed out and LCSC C34740 has no sheet; supply abs max 36 V"
-U_CHOP_REF,5,TRIM,TRIM,,,floating input | table row unsure,FAIL,"floating input: unconnected | table row unsure: UNSURE: Analog Devices ADR01/ADR02/ADR03/ADR06 data sheet (https://www.analog.com/media/en/technical-documentation/data-sheets/ADR01_02_03_06.pdf) SOIC-8 pin configuration, transcribed from memory: download timed out and LCSC C34740 has no sheet; supply abs max 36 V (may be left open)"
-U_CHOP_REF,6,VOUT,VOUT,REF_CHOP,0..5 (fault 0..5),table row unsure,REVIEW,"table row unsure: UNSURE: Analog Devices ADR01/ADR02/ADR03/ADR06 data sheet (https://www.analog.com/media/en/technical-documentation/data-sheets/ADR01_02_03_06.pdf) SOIC-8 pin configuration, transcribed from memory: download timed out and LCSC C34740 has no sheet; supply abs max 36 V"
-U_CHOP_REF,7,NC,NC,,,table row unsure,REVIEW,"table row unsure: UNSURE: Analog Devices ADR01/ADR02/ADR03/ADR06 data sheet (https://www.analog.com/media/en/technical-documentation/data-sheets/ADR01_02_03_06.pdf) SOIC-8 pin configuration, transcribed from memory: download timed out and LCSC C34740 has no sheet; supply abs max 36 V"
-U_CHOP_REF,8,TP,DNC,,,name | leave open | table row unsure,REVIEW,"name: netlist 'DNC' vs datasheet 'TP' | table row unsure: UNSURE: Analog Devices ADR01/ADR02/ADR03/ADR06 data sheet (https://www.analog.com/media/en/technical-documentation/data-sheets/ADR01_02_03_06.pdf) SOIC-8 pin configuration, transcribed from memory: download timed out and LCSC C34740 has no sheet; supply abs max 36 V"
+U_CHOP_REF,1,CATHODE,K,REF_CHOP,0..5 (fault 0..5),name,REVIEW,name: netlist 'K' vs datasheet 'CATHODE'
+U_CHOP_REF,2,ANODE,A,PWR_GND,0..0 (fault 0..0),name | gnd,REVIEW,name: netlist 'A' vs datasheet 'ANODE'
+U_CHOP_REF,3,*,NC,,,name | leave open,REVIEW,name: netlist 'NC' vs datasheet '*'
 U_CMP_A,1,1OUT,OUT1,FAULT_N,0..5.06 (fault 0..5.06),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT1' vs datasheet '1OUT'
 U_CMP_A,2,1IN-,IN1-,REF25,0..2.5 (fault 0..2.5),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1-' vs datasheet '1IN-'
 U_CMP_A,3,1IN+,IN1+,HS_UVLO_NODE,0..4.6 (fault 0..4.6),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1+' vs datasheet '1IN+'
 U_CMP_A,4,GND,GND,PWR_GND,0..0 (fault 0..0),gnd,PASS,
 U_CMP_A,5,2IN+,IN2+,VCW,0..5.06 (fault 0..5.06),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2+' vs datasheet '2IN+'
-U_CMP_A,6,2IN-,IN2-,REF25,0..2.5 (fault 0..2.5),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2-' vs datasheet '2IN-'
+U_CMP_A,6,2IN-,IN2-,WIN_TH,,name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2-' vs datasheet '2IN-' | abs_max: net not in nets file | abs_min: net not in nets file
 U_CMP_A,7,2OUT,OUT2,WIN,0..5.06 (fault 0..5.06),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT2' vs datasheet '2OUT'
 U_CMP_A,8,VCC,VCC,+5V_PRI,0..5.06 (fault 0..5.06),abs_max | abs_min,PASS,
 U_CMP_B,1,1OUT,OUT1,RUN_B,0..5.06 (fault 0..5.06),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT1' vs datasheet '1OUT'
-U_CMP_B,2,1IN-,IN1-,VPROT_DIV,0..2.47 (fault 0..4.1),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1-' vs datasheet '1IN-'
-U_CMP_B,3,1IN+,IN1+,VBUS_DIV,0..2.64 (fault 0..4.35),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1+' vs datasheet '1IN+'
+U_CMP_B,2,1IN-,IN1-,PR_SNS,,name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1-' vs datasheet '1IN-' | abs_max: net not in nets file | abs_min: net not in nets file
+U_CMP_B,3,1IN+,IN1+,REF25,0..2.5 (fault 0..2.5),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1+' vs datasheet '1IN+'
 U_CMP_B,4,GND,GND,PWR_GND,0..0 (fault 0..0),gnd,PASS,
 U_CMP_B,5,2IN+,IN2+,LATCH_X,0..15.75 (fault 0..15.75),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2+' vs datasheet '2IN+'
 U_CMP_B,6,2IN-,IN2-,REF25,0..2.5 (fault 0..2.5),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2-' vs datasheet '2IN-'
@@ -252,12 +292,12 @@ U_CMP_C,6,2IN-,IN2-,MID_OK,0..5.06 (fault 0..5.06),name | abs_max | abs_min | mu
 U_CMP_C,7,2OUT,OUT2,MODE14,0..5.06 (fault 0..5.06),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT2' vs datasheet '2OUT'
 U_CMP_C,8,VCC,VCC,+5V_PRI,0..5.06 (fault 0..5.06),abs_max | abs_min,PASS,
 U_CMP_MID,1,1OUT,OUT1,MID_OK,0..5.06 (fault 0..5.06),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT1' vs datasheet '1OUT'
-U_CMP_MID,2,1IN-,IN1-,VW_LO,0..2.5 (fault 0..4.1),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1-' vs datasheet '1IN-'
+U_CMP_MID,2,1IN-,IN1-,REF25,0..2.5 (fault 0..2.5),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1-' vs datasheet '1IN-'
 U_CMP_MID,3,1IN+,IN1+,MID_SNS,0..2.7 (fault 0..5.35),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN1+' vs datasheet '1IN+'
 U_CMP_MID,4,GND,GND,PWR_GND,0..0 (fault 0..0),gnd,PASS,
-U_CMP_MID,5,2IN+,IN2+,VW_HI,0..2.87 (fault 0..4.7),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2+' vs datasheet '2IN+'
-U_CMP_MID,6,2IN-,IN2-,MID_SNS,0..2.7 (fault 0..5.35),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2-' vs datasheet '2IN-'
-U_CMP_MID,7,2OUT,OUT2,MID_OK,0..5.06 (fault 0..5.06),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT2' vs datasheet '2OUT'
+U_CMP_MID,5,2IN+,IN2+,TOP_SNS,,name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2+' vs datasheet '2IN+' | abs_max: net not in nets file | abs_min: net not in nets file
+U_CMP_MID,6,2IN-,IN2-,REF25,0..2.5 (fault 0..2.5),name | abs_max | abs_min | must not float,REVIEW,name: netlist 'IN2-' vs datasheet '2IN-'
+U_CMP_MID,7,2OUT,OUT2,FAULT_N,0..5.06 (fault 0..5.06),name | abs_max | abs_min | pull-up,REVIEW,name: netlist 'OUT2' vs datasheet '2OUT'
 U_CMP_MID,8,VCC,VCC,+5V_PRI,0..5.06 (fault 0..5.06),abs_max | abs_min,PASS,
 U_HOTSWAP,1,EN/UVLO,EN/UVLO,SYS_PWR_EN,0..15.75 (fault 0..15.75),abs_max | abs_min | must not float,PASS,
 U_HOTSWAP,2,INP_G,INP_G,PWR_GND,0..0 (fault 0..0),abs_max | abs_min | gnd,PASS,
@@ -274,10 +314,10 @@ U_HOTSWAP,12,BST,BST,HS_BST,0..70.8 (fault 0..100),abs_max | abs_min | capacitor
 U_HOTSWAP,13,SRC,SRC,VBUS_MOTOR,0..58.8 (fault 0..96.8),abs_max | abs_min,PASS,
 U_HOTSWAP,14,PD,PD,HS_GATE_COMMON,0..70.8 (fault 0..100),abs_max | abs_min,REVIEW,abs_max: relative limit SRC+16 | abs_min: relative limit SRC-0.3
 U_HOTSWAP,15,PU,PU,HS_GATE_COMMON,0..70.8 (fault 0..100),abs_max | abs_min,REVIEW,abs_max: relative limit SRC+16 | abs_min: relative limit SRC-0.3
-U_HOTSWAP,17,CS-,CS-,HS_SENSE_KELVIN,30..58.8 (fault 0..96.8),abs_max | abs_min,PASS,
+U_HOTSWAP,17,CS-,CS-,HS_CSN,,abs_max | abs_min,REVIEW,abs_max: net not in nets file | abs_min: net not in nets file
 U_HOTSWAP,18,CS+,CS+,HS_CSP,30..58.8 (fault 0..96.8),abs_max | abs_min | 50-100 ohm series resistor to sense resistor,REVIEW,50-100 ohm series resistor to sense resistor: free text
 U_HOTSWAP,19,ISCP,ISCP,HS_ISCP,30..58.8 (fault 0..96.8),abs_max | abs_min | RISCP to CS+ side (or tie to CS- to disable SCP),REVIEW,RISCP to CS+ side (or tie to CS- to disable SCP): free text
-U_HOTSWAP,20,VS,VS,HS_VIN_KELVIN,30..58.8 (fault 0..96.8),abs_max | abs_min,PASS,
+U_HOTSWAP,20,VS,VS,HS_VS,,abs_max | abs_min,REVIEW,abs_max: net not in nets file | abs_min: net not in nets file
 U_IDEAL_DIODE,1,VS,VS,ID_VS,30..58.8 (fault 0..96.8),abs_max | abs_min,PASS,
 U_IDEAL_DIODE,2,GND,GND,ID_GND,0..0.5 (fault 0..0.5),,PASS,
 U_IDEAL_DIODE,3,OFF,OFF,ID_GND,0..0.5 (fault 0..0.5),abs_max | abs_min,PASS,
@@ -328,6 +368,17 @@ U_PDN_IO_EXP,13,INT,INT,,,,PASS,
 U_PDN_IO_EXP,14,SCL,SCL,PDN_PRI_I2C_SCL,0..5.06 (fault 0..5.06),abs_max | abs_min | pull-up,PASS,
 U_PDN_IO_EXP,15,SDA,SDA,PDN_PRI_I2C_SDA,0..5.06 (fault 0..5.06),abs_max | abs_min | pull-up,PASS,
 U_PDN_IO_EXP,16,VCC,VCC,+5V_PRI,0..5.06 (fault 0..5.06),abs_max | abs_min,PASS,
-U_REF,1,CATHODE,K,REF25,0..2.5 (fault 0..2.5),name,REVIEW,name: netlist 'K' vs datasheet 'CATHODE'
-U_REF,2,ANODE,A,PWR_GND,0..0 (fault 0..0),name | gnd,REVIEW,name: netlist 'A' vs datasheet 'ANODE'
-U_REF,3,*,NC,,,name | leave open,REVIEW,name: netlist 'NC' vs datasheet '*'
+U_REF,1,GND_F,GND_F,PWR_GND,0..0 (fault 0..0),gnd,PASS,
+U_REF,2,GND_S,GND_S,PWR_GND,0..0 (fault 0..0),gnd,PASS,
+U_REF,3,EN,EN,+5V_PRI,0..5.06 (fault 0..5.06),abs_max | abs_min | must not float,REVIEW,abs_max: relative limit IN+0.3
+U_REF,4,IN,IN,+5V_PRI,0..5.06 (fault 0..5.06),abs_max,PASS,
+U_REF,5,OUT_S,OUT_S,REF25,0..2.5 (fault 0..2.5),abs_max | abs_min | tie to OUT_F,PASS,
+U_REF,6,OUT_F,OUT_F,REF25,0..2.5 (fault 0..2.5),abs_max | abs_min,PASS,
+U_TOP,1,OUT1,OUT1,TOP_G,,,PASS,
+U_TOP,2,IN1-,IN1-,TOP_X,,abs_max | abs_min | must not float,REVIEW,abs_max: net not in nets file | abs_min: net not in nets file
+U_TOP,3,IN1+,IN1+,TOP_INP,,abs_max | abs_min | must not float,REVIEW,abs_max: net not in nets file | abs_min: net not in nets file
+U_TOP,4,V-,V-,PWR_GND,0..0 (fault 0..0),gnd,PASS,
+U_TOP,5,IN2+,IN2+,PWR_GND,0..0 (fault 0..0),abs_max | abs_min | must not float,PASS,
+U_TOP,6,IN2-,IN2-,TOP_SPARE,,abs_max | abs_min | must not float,REVIEW,abs_max: net not in nets file | abs_min: net not in nets file
+U_TOP,7,OUT2,OUT2,TOP_SPARE,,,PASS,
+U_TOP,8,V+,V+,TOP_VCC,,abs_max,REVIEW,abs_max: net not in nets file
