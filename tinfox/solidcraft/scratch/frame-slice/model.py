@@ -35,7 +35,10 @@ CAMERA = {
     "inside-covers": ([0, 0, 3], 1250, -0.91, 0.64, 0.39),
 }
 STOP_FACE_X = 173.8
-RELEASE_MM = sculpt_profiles.EAR_DEPTH+1.1
+# Pull the cradle clear of everything that enters the wall before sliding it
+# sideways. The ring's bearing pilot reaches about 5.6 mm into the motor window,
+# deeper than the 4 mm flat ear pads (and level with the old 5.5 mm keys).
+RELEASE_MM = 6.6
 RECESSED_CRADLE = True
 if RECESSED_CRADLE:
     CRADLE_SCREW_D, CRADLE_SCREW_L = 6, 30

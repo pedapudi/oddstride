@@ -41,6 +41,20 @@ LOGIC_Z, LOGIC_X = 45.5, 159.8
 # One bent 3.175 mm sheet replaces the deck and spine (top_one_piece.py).
 ONE_PIECE_TOP = True
 FRONT_LAP_SCREW_Y = {"-13 mm": "-14.5 mm", "-4 mm": "-2.5 mm", "4 mm": "2.5 mm", "13 mm": "14.5 mm"}
+# Flat keys (owner, 2026-12-11): each wall pocket takes its part's own outline,
+# so neither the ears nor the stop carry a shaped key. The ear pad is the ear's
+# own D outline (inner side, lower side and the R9.2 end round the M6) cut off
+# by one straight shoulder where the ear meets the ring body; it stays a pad
+# because the ring seats on the wall face and fixes the hip. The stop's key is
+# its own 12 mm rib, kept to |z| <= 13: above that the rib ends sit 1.4 mm from
+# the ears, and pocketing them would leave 1.3 mm webs between the stop pocket
+# and the ear pockets, which are what the ears push against. Depths come from
+# the pocket-bearing and twist screen in flat_keys.py.
+FLAT_KEYS = True
+FLAT_EAR_DEPTH, FLAT_STOP_DEPTH = 4.0, 5.0
+EAR_PAD_IN, EAR_PAD_LOW, EAR_PAD_BODY = 7.4, 15.5, 20.6
+EAR_PAD_ROUND = 2.0      # pocket corners take a 4 mm end mill
+STOP_KEY_HALF, STOP_KEY_END = 6.0, 13.0
 
 
 def c(command, **params):
@@ -379,7 +393,50 @@ def ear_insets(target, datum, direction, operation, local_y=0):
     return features
 
 
+def ear_pad_profile(cut, side=1, end=1, local_y=0):
+    """The ear's D outline: inner side, lower side, R9.2 end and body shoulder."""
+    g = FIT_GAP if cut else 0
+    cy, cz = M6_ROW, 25.0
+    rho, r = M6_EAR_R + g, EAR_PAD_ROUND + g
+    a, b, low = EAR_PAD_IN - g, EAR_PAD_BODY + g, EAR_PAD_LOW - g
+    # Round between the shoulder and the end circle, tangent to both.
+    fy = b - r
+    fz = cz + sqrt((rho-r)**2 - (fy-cy)**2)
+    on_arc = (cy + (fy-cy)*rho/(rho-r), cz + (fz-cz)*rho/(rho-r))
+    segments = [line((a, low+r), (a, cz)), circle_arc((cy, cz), (a, cz), (cy, cz+rho)),
+                circle_arc((cy, cz), (cy, cz+rho), on_arc), circle_arc((fy, fz), on_arc, (b, fz)),
+                line((b, fz), (b, low+r)), quarter((b, low+r), (b-r, low+r), (b-r, low)),
+                line((b-r, low), (a+r, low)), quarter((a+r, low), (a+r, low+r), (a, low+r))]
+    return [(kind, tuple((side*y+local_y, end*z) for y, z in points)) for kind, points in segments]
+
+
+def ear_pads(target, datum, depth, operation, local_y=0):
+    cut = operation == "cut"
+    features = []
+    for side in ((-1, 1) if cut else (1,)):
+        for end in (-1, 1):
+            name = f"Ear pad {side:+} {end:+}"
+            features += [c("sketch.create", plane="YZ", offset=datum, name=name),
+                         *sketch(ear_pad_profile(cut, side, end, local_y)), c("sketch.finish"),
+                         c("solid.extrude", sketch=name, distance=depth,
+                           operation=operation, targets=[target], name=name)]
+    return features
+
+
+def stop_key(name, target, datum, depth, operation):
+    """The stop rib's own section over |z| <= STOP_KEY_END, as a slot with R6 ends."""
+    g = FIT_GAP if operation == "cut" else 0
+    w, centre = STOP_KEY_HALF + g, STOP_KEY_END - STOP_KEY_HALF
+    outline = [line((w, -centre), (w, centre)), arc((w, centre), (0, centre+w), (-w, centre)),
+               line((-w, centre), (-w, -centre)), arc((-w, -centre), (0, -centre-w), (w, -centre))]
+    return [c("sketch.create", plane="YZ", offset=datum, name=name), *sketch(outline), c("sketch.finish"),
+            c("solid.extrude", sketch=name, distance=depth, operation=operation, targets=[target], name=name)]
+
+
 def wall_insets():
+    if FLAT_KEYS:
+        return ear_pads("Wall", f"e_fo - {FLAT_EAR_DEPTH} mm", FLAT_EAR_DEPTH+1, "cut") + stop_key(
+            "Stop slot", "Wall", f"e_fo - {FLAT_STOP_DEPTH} mm", FLAT_STOP_DEPTH+1, "cut")
     return ear_insets("Wall", f"e_fo - {EAR_DEPTH} mm", EAR_DEPTH+1, "cut") + locating_box(
         "Stop inset", "Wall", f"e_fo - {STOP_DEPTH} mm", STOP_DEPTH+1,
         (STOP_KEY_Y[0]-FIT_GAP,STOP_KEY_Y[1]+FIT_GAP),
@@ -442,7 +499,7 @@ def rims(part):
     if part == "stop":
         return [fillet("Stop", [[205.25, 0, z] for z in (-30, 30)],
                        STOP_FRONT_ROUND, "Working wing round"),
-                fillet("Stop", [[173.8, y, 0] for y in (-6, 6)], RIM, "Screw rib round")]
+                *([] if FLAT_KEYS else [fillet("Stop", [[173.8, y, 0] for y in (-6, 6)], RIM, "Screw rib round")])]
     if part.startswith("wall"):
         top = 61.4 if part == "wall_front" else 49.25
         return [fillet("Wall", [[x, 0, z] for x in ("ev_fi", 173.8) for z in (-47.325, top)],
@@ -527,7 +584,13 @@ def recipe(part, include_bumpers=True):
         link = k.index(original[5])
         k[link:link+1] = sketch(link_window())
     recesses = wall_ear_toes(part)+wall_insets()+wall_back_clearance(part=="wall_front") if part.startswith("wall") else []
-    if part == "stop":
+    if part == "stop" and FLAT_KEYS:
+        # The key stops 0.08 mm short of the slot floor so the rib seats on the wall face.
+        bottom = f"e_fo - {FLAT_STOP_DEPTH-.08} mm"
+        recesses = stop_key("Stop rib key", "Stop", bottom, FLAT_STOP_DEPTH+.17, "join")
+        recesses.append(c("solid.fillet", body="Stop", edges=[[173.8-FLAT_STOP_DEPTH+.08, 0, z] for z in (-13, 13)],
+                          radius=.3, name="Key lead-in"))
+    elif part == "stop":
         recesses = locating_box("Stop inset tongue", "Stop", f"e_fo - {STOP_DEPTH-.08} mm",
                                 STOP_DEPTH+.17, STOP_KEY_Y, STOP_KEY_Z, STOP_RADIUS+.08, "join")
         if include_bumpers:

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Tinfox sculpted frame</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>body{margin:0;font:14px system-ui;background:#e9edf2}header{padding:8px 14px}button{margin-right:6px}model-viewer{width:100vw;height:calc(100vh - 44px);background:#eef1f5}</style></head>
+<body><header><b>Tinfox sculpted frame</b> &nbsp;
+<button onclick="mv.src='frame.glb?t='+Date.now()">Frame with roll cradles</button>
+<button onclick="mv.src='inside-covers.glb?t='+Date.now()">Inside the covers</button>
+<a href="limb.html">Exploded limb</a>
+<span style="color:#555">drag to orbit · scroll to zoom · right-drag to pan</span></header>
+<model-viewer id="mv" src="frame.glb" camera-controls shadow-intensity="0.6" exposure="1.05" environment-image="neutral"></model-viewer>
+</body></html>

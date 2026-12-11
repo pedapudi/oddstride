@@ -13,11 +13,15 @@ from model import CAD, ROOT, RELEASE_MM, assembly, build, c, insert, sculpt_prof
 import tinfox_params
 
 ROW, EAR_R, EAR_T = p.M6_ROW,p.M6_EAR_R,p.M6_EAR_T
-CB_D, CB_DEPTH, CLEAR = p.M6_RECESS_D,p.M6_RECESS_DEPTH,p.M6_PASSAGE_D
+# With flat keys the ear pad drops FLAT_EAR_DEPTH into the wall and the tap
+# starts at the pocket floor. Deepen the counterbore and the inside thread pads
+# by the same amount: the M6 x 30, its grip and its 17.2 mm engagement stay.
+DROP = p.FLAT_EAR_DEPTH if p.FLAT_KEYS else 0
+CB_D, CB_DEPTH, CLEAR = p.M6_RECESS_D,p.M6_RECESS_DEPTH+DROP,p.M6_PASSAGE_D
 SEAT = 173.8 + EAR_T - CB_DEPTH
 WASHER_T = 1.6
 SCREW = 30
-BOSS_INNER = p.M6_WALL_BACK
+BOSS_INNER = p.M6_WALL_BACK-DROP
 EAR_Y, EAR_Z = (7.2,20.6),(15.5,35.5)
 THROAT = (18.4,31.6)
 TOE_Y, TOE_Z = (18.5,28.8),(19.0,33.5)
@@ -86,9 +90,9 @@ def wall(part):
         commands += taps
     for side,sign in product((-1,1),repeat=2):
         y,z=side*ROW,sign*25
-        commands += [c('solid.cylinder',base=[BOSS_INNER,y,z],diameter=10.5,height=4.5,
+        commands += [c('solid.cylinder',base=[BOSS_INNER,y,z],diameter=10.5,height=4.5+DROP,
                        axis='X',operation='join',targets=['Wall'],name=f'Thread pad {side:+} {sign:+}'),
-                     c('solid.cylinder',base=[BOSS_INNER-1,y,z],diameter=5,height=21,
+                     c('solid.cylinder',base=[BOSS_INNER-1,y,z],diameter=5,height=21+DROP,
                        axis='X',operation='cut',targets=['Wall'],name=f'M6 tap drill {side:+} {sign:+}')]
     state=build(f'M6_{part}',commands)
     step=state.with_suffix('.step')
@@ -112,8 +116,11 @@ def housing(motor):
         if cmd['command']=='parameters.add' and name in update: q['expression']=update[name]
         if name in ('SleeveBoreTop','SleeveBoreBottom'): q['diameter']=CLEAR
     commands=[cmd for cmd in commands if not cmd['params'].get('name','').startswith('SleeveRelief')]
-    with temporary(p,KEY_CHANGES):
-        commands += p.ear_insets('RollHousing','hx0 - 5.5 mm',6.1,'join',local_y=-68)
+    if p.FLAT_KEYS:
+        commands += p.ear_pads('RollHousing',f'hx0 - {DROP} mm',DROP+.6,'join',local_y=-68)
+    else:
+        with temporary(p,KEY_CHANGES):
+            commands += p.ear_insets('RollHousing','hx0 - 5.5 mm',6.1,'join',local_y=-68)
     commands += p.locating_box('Stop service relief','RollHousing','hx0 - 1 mm',34,(-75,-45.35),(-15.4,15.4),3,'cut')
     for sign in (-1,1):
         commands += [c('solid.cylinder',base=['hx0 - 6 mm',f'{ROW} mm - roll_y',sign*25],
@@ -128,7 +135,7 @@ def housing(motor):
 def physical():
     case=max((loads.worst_stop_pull(a,drive,PITCH_ARM,YAW_ARM,ROW)
               for a,drive in product((-62,62),(0,loads.PEAK))),key=lambda r:r['external_pull_N'])
-    grip=SEAT-173.8+WASHER_T
+    grip=SEAT-(173.8-DROP)+WASHER_T
     old_grip=16+1.2
     length=grip+17.2/2+3
     stiff=200_000*20.1/length
@@ -145,10 +152,12 @@ def physical():
         min_force=preload*(1-scatter-.07)
         peak=preload*(1+scatter)+.39*pull
         demand=peak/(2*sqrt(3))
-        thread_web=min(ROW-p.EAR_ISLAND_Y,25-THROAT[0],THROAT[1]-25)-p.FIT_GAP-3
+        # The C key's tapped island had a thin lip toward the recess. Flat
+        # keys bury the tap below the pocket floor, so there is no lip.
+        thread_web=None if p.FLAT_KEYS else min(ROW-p.EAR_ISLAND_Y,25-THROAT[0],THROAT[1]-25)-p.FIT_GAP-3
         alternatives[str(scatter)]={"retained_clamp_low_N":min_force,"peak_N":peak,
             "separation_margin":min_force/(.80*pull),"proof_margin":proof/peak,
-            "wall_thread_margin":capacity/peak,"lip_margin":2*thread_web*p.EAR_DEPTH*loads.AL_SHEAR/demand,
+            "wall_thread_margin":capacity/peak,"lip_margin":None if thread_web is None else 2*thread_web*p.EAR_DEPTH*loads.AL_SHEAR/demand,
             "washer_area_required_at_181_MPa":peak/loads.BEARING_LIMIT,
             "washer_area_required_at_315_MPa":peak/315}
     return {"governing_case":case,"preload_nom_N":preload,"torque_at_K_0_17_Nm":.17*.006*preload,
@@ -157,7 +166,7 @@ def physical():
             "surface_grip_mm":EAR_T+WASHER_T,"full_thread_mm":effective_thread,
             "m6_grip_with_head_and_thread_compliance_mm":length,"bolt_stiffness_N_per_mm":stiff,
             "stretch_at_nominal_mm":preload/stiff,"wall_thread_capacity_N":capacity,
-            "wall_deeper_threads_mm":173.8-BOSS_INNER,"min_bolt_projection_mm":SCREW-grip-.4,
+            "wall_deeper_threads_mm":173.8-DROP-BOSS_INNER,"min_bolt_projection_mm":SCREW-grip-.4,
             "scatters":alternatives}
 
 
