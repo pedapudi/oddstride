@@ -178,8 +178,7 @@ def twist(variants):
         scaled = dict(walls)
         ratios = {}
         for side, part, top in WALLS:
-            rib = p.FRONT_WAIST if part == 'wall_front' else None
-            new = compliance(outlines[part], top, p.WALL_THICKNESS[part], cuts, rib)
+            new = compliance(outlines[part], top, p.WALL_THICKNESS[part], cuts, p.column_land(part))
             lower, column, upper = scaled[side]
             scaled[side] = (lower, column*base[part]/new, upper)
             ratios[part] = base[part]/new

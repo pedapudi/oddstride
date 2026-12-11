@@ -61,6 +61,17 @@ POCKET_FLOOR_R, KEY_ROOT_R, KEY_BREAK = .5, .5, .6
 EAR_PAD_IN, EAR_PAD_LOW, EAR_PAD_BODY = 7.4, 15.5, 20.6
 EAR_PAD_ROUND = 2.0      # pocket corners take a 4 mm end mill
 STOP_KEY_HALF, STOP_KEY_END = 6.0, 13.0
+# Wall columns (owner, 2026-12-11): the walls come from 1-inch plate, so the
+# column between the motor windows stays 20 mm thick over |y| <= 19, |z| <= 44,
+# clear of the tunnel liners and the front logic relief; the interior parts
+# leave 6.5 mm free behind both columns. It replaces the front wall's 2 mm waist
+# land and roughly halves the columns' share of body twist.
+COLUMN_T, COLUMN_HALF_Y, COLUMN_HALF_Z, COLUMN_R = 20.0, 19.0, 44.0, 4.0
+
+
+def column_land(part):
+    """(depth, half-width, half-height, corner radius) of the inboard column land."""
+    return (COLUMN_T-WALL_THICKNESS[part], COLUMN_HALF_Y, COLUMN_HALF_Z, COLUMN_R)
 
 
 def c(command, **params):

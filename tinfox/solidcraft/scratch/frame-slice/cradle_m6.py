@@ -79,15 +79,18 @@ def wall(part):
     with temporary(p,{**KEY_CHANGES,"wall_profile":flared_wall,"EAR_TOE_Y":TOE_Y,"EAR_TOE_Z":TOE_Z}):
         commands=p.recipe(part)
     commands=[cmd for cmd in commands if not cmd['params'].get('name','').startswith('HipTap')]
-    if part == 'wall_front':
-        depth, half_y, half_z, radius = p.FRONT_WAIST
-        taps = [cmd for cmd in commands if cmd['params'].get('name','').startswith('ResistorTap')]
-        commands = [cmd for cmd in commands if cmd not in taps]
-        commands += p.locating_box('Front waist land','Wall',f'ev_fi - {depth} mm',depth+.25,
-                                   (-half_y,half_y),(-half_z,half_z),radius,'join')
-        for tap in taps:
-            tap['params']['base'][0] = f'ev_fi - {depth+1} mm'
-        commands += taps
+    # The inboard column land on both walls; the taps that start on the inside
+    # face (brake resistor, stop M4) start on its face instead.
+    depth, half_y, half_z, radius = p.column_land(part)
+    taps = [cmd for cmd in commands if cmd['params'].get('name','').startswith(('ResistorTap','StopTap'))]
+    commands = [cmd for cmd in commands if cmd not in taps]
+    commands += p.locating_box('Column land','Wall',f'ev_fi - {depth} mm',depth+.25,
+                               (-half_y,half_y),(-half_z,half_z),radius,'join')
+    for tap in taps:
+        tap['params']['base'][0] = f'ev_fi - {depth+1} mm'
+        if tap['params']['name'].startswith('StopTap'):
+            tap['params']['height'] = f'ev_t + {depth+2} mm'
+    commands += taps
     for side,sign in product((-1,1),repeat=2):
         y,z=side*ROW,sign*25
         commands += [c('solid.cylinder',base=[BOSS_INNER,y,z],diameter=10.5,height=4.5+DROP,
@@ -301,7 +304,7 @@ def sections():
         with temporary(structure,section_limits):
             structure.pocket_torsion_ratio.cache_clear()
             new_c=structure.wall_compliance(new,top,t,pocketed=True,
-                                            rib=p.FRONT_WAIST if part=='wall_front' else None)
+                                            rib=p.column_land(part))
         structure.pocket_torsion_ratio.cache_clear()
         lower,column,upper=walls[side]
         walls[side]=(lower,column*old_c/new_c,upper)

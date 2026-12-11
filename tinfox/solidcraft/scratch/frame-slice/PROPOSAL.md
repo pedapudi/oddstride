@@ -322,14 +322,22 @@ What a simple addition would buy:
 - **A closed tube from wall to wall** adds G·J/L in parallel. A 1 × 1 × 1/16-inch 6061 square tube with rigid end fittings would bring the frame to about 0.68°. No straight path is free for it. A 1 × ½-inch flat tube fits at only one place, Y 12–19 mm and Z 38–39 mm, with 0.5 mm all round. It would give about 1.2° and would take the last free channel above the boards.
 - **An open U-channel adds almost nothing.** Its torsion constant goes with the wall thickness cubed: about 100 mm⁴ against 9,660 mm⁴ for the same channel closed by the floor. Closing it against the floor needs a continuous seam, about 24 N/mm of shear flow, which means a fastener every 20–25 mm.
 - **Gussets at the top laps** could recover at most the 0.33° the laps account for, and realistically about half of that, for added screws. The lap stiffness itself is an assumed value with low confidence.
-- **Thicker wall columns need no extra part.** The walls already come from 1-inch plate. The interior is clear for 6.5 mm behind both columns, within |Y| < 19.5 mm and |Z| < 44 mm.
+- **Thicker wall columns need no extra part.** The walls already come from 1-inch plate. The interior is clear for 6.5 mm behind both columns, within |Y| < 19.5 mm and |Z| < 44 mm. The first screen, which thickened each wall's whole width, gave 1.50° at 19.05 mm and 1.33° at 22.5 mm. [Study](stiffen_study.py) · [Results](stiffen-results.json)
 
-| Inner columns left thicker | Twist | Added mass, both walls |
-|---|---:|---:|
-| 19.05 mm | 1.50° | about 66 g |
-| 22.5 mm | 1.33° | about 135 g |
+**Adopted: 20 mm wall columns (owner, 2026-12-11).** Each wall keeps a land on its inside face over |Y| ≤ 19 mm and |Z| ≤ 44 mm, with R4 corners, so the column between the motor windows is 20 mm thick. The land replaces the front wall's earlier 2 mm waist land.
 
-The frame already meets the 2.01° target, so this is an option rather than a fix. The harness pull paths past the inner wall faces would need rechecking before it is adopted. [Study](stiffen_study.py) · [Results](stiffen-results.json)
+- **Where it sits:** the land stops 1 mm short of the tunnel-liner reliefs and below the front logic relief.
+- **Clearances:** the installed package shows no overlap and no new near pair; the lid at 0.25 mm and the tunnels at 0.5 mm are unchanged. The plug withdrawal paths run at |Y| 63–84 mm, well outside the land.
+- **Twist:** 1.82° becomes **1.56°** at 33.8 N·m, with the land modelled as an inboard rib in the column's finite-difference section.
+- **Mass:** front wall 238 → 260 g, rear 205 → 242 g, so about 59 g for both.
+- **Taps:** the brake-resistor and stop M4 taps start on the land face, and the stop taps still run through. The M6 thread bosses stand 3.5 mm proud of the land. The stop's M4 × 35 keeps its 11.55 mm engagement.
+- **Machining:** the land is cut in the same inboard setup as the bosses and reliefs.
+
+**Considered and not adopted (owner's questions, 2026-12-11):**
+
+- **A fully flat cradle-housing back.** Here the ring face and its webs would drop to the ear-pad plane in one pocket of the housing's outline. Twist would rise only to about 1.85°. But the pad's straight shoulder is the face that stops the housing sliding outward toward its own leg. A flat back runs on into the motor window, where there is no wall. Only about 2.7 mm of each ear's blend arc faces outward, which gives about 450 MPa against the 181 MPa screen. A spigot fit in the window cannot take over that job, because the motor (44 mm radius) passes through the 45.5 mm window.
+- **A full-length stop slot.** A 12 mm slot over the rib's whole length leaves 1.3 mm webs between the slot and the ear pockets. With the fit gap behind them, the webs bend and yield before the rib backs them. Widening the rib to the ears' inner sides removes the webs, but then an ear pushing inward has only the rib behind it. The rib carries that load either into the slot sides below the ears (about 280 MPa) or across into the other housing's ear shoulder (about 178 MPa when both legs push sideways together, about 1.0×). The R6-ended key over |Z| ≤ 13 mm stays. Its rib-end steps are cut in the stop's existing back-face setup, with the cheek reliefs.
+- **Laps bent into flanges on the wall faces**, which would leave the walls with only two setups. This was built and rejected in the chassis E study: the chord-end moment would bend the ⅛-inch leg to 110–400 MPa. [COST-VARIANTS](../chassis_e/COST-VARIANTS.md)
 
 #### Earlier screening
 
@@ -379,7 +387,7 @@ Tested corner envelopes are two opposing 24 × 24 × 12 mm triangular blocks per
 
 Each block would take two M4 screws and two steel compression sleeves. The six that fit add 12 screws and sleeves, or 16 for all eight. Print the triangle flat so the compression diagonal lies along the layers. The sleeves carry the clamp and leave the polymer snug against both plates. A loosened or crept seat would reduce the already small stiffness gain. Assemble the walls and floor, attach the lower braces before the electronics, and fit the rear upper pair with access from below before the dock and packs go on. At an assumed 60 °C service review temperature, the published 0.45 MPa heat-deflection figures are 69 °C for PETG HF and 100 °C for ASA. Those short-term tests give no usable creep allowable for the block. The stiffness estimate assumes a measured, seated print without using the polymer to retain preload. [Printed material data](https://cdn1.bambulab.com/filament/filament-guide/wksdyyzd8n9/filament-guide-en.pdf#page=1) · [Measured PETG creep](https://pmc.ncbi.nlm.nih.gov/articles/PMC12349189/)
 
-The front wall retains 2 mm of additional stock on its inside face over a 34 × 66 mm land with R4 corners. The exterior profile and plate laps retain their dimensions. The same inboard milling setup forms the land and the four brake-resistor taps. The seat moves to X = 155.8 mm. The four Ø2.5 mm tap-drill gauges retain their Y and Z centers and 6 mm of drill depth. The fitted cover and board envelopes clear the added stock. The resistor body is absent from the package model, so the check covers its mounting pattern and seating surface. The wall gains **11.0 g** and body twist drops to **1.71°**. [Twist, fit and mounting checks](clearance.json)
+*Superseded by the 20 mm column land on both walls ([Adding stiffness](#adding-stiffness)).* The front wall retained 2 mm of additional stock on its inside face over a 34 × 66 mm land with R4 corners. The exterior profile and plate laps retain their dimensions. The same inboard milling setup forms the land and the four brake-resistor taps. The seat moves to X = 155.8 mm. The four Ø2.5 mm tap-drill gauges retain their Y and Z centers and 6 mm of drill depth. The fitted cover and board envelopes clear the added stock. The resistor body is absent from the package model, so the check covers its mounting pattern and seating surface. The wall gains **11.0 g** and body twist drops to **1.71°**. [Twist, fit and mounting checks](clearance.json)
 
 ## Thin sections
 
