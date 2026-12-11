@@ -3,7 +3,9 @@
 import json
 import subprocess
 
-from model import CAD, FRAME_REVISION, PLUGS, POCKET_Z, RELEASE_MM, ROOT, SC, bare_frame, baseline_parts, build, c, box, insert, sculpt_profiles
+from model import (CAD, FRAME_REVISION, PLUGS, POCKET_Z, RELEASE_MM, ROOT, SC,
+                   CRADLE_SCREW_D, CRADLE_SCREW_L, CRADLE_WASHER_OD, CRADLE_WASHER_T,
+                   bare_frame, baseline_parts, build, c, box, insert, sculpt_profiles)
 
 
 def inspect(design, command, params):
@@ -56,9 +58,9 @@ def verify_hip_tool():
                 d = [sx, 0, 0]
                 commands += [
                     c("solid.cylinder", body_name=f"Driver{tag}", name=f"Driver{tag}",
-                      base=[sx*189.8, sy*15, z], diameter=3.5, height=80, axis=d),
+                      base=[sx*189.8, sy*15, z], diameter=4.7, height=80, axis=d),
                     c("solid.cylinder", body_name=f"Head{tag}", name=f"Head{tag}",
-                      base=[sx*189.8, sy*15, z], diameter=7, height=30, axis=d),
+                      base=[sx*189.8, sy*15, z], diameter=CRADLE_WASHER_OD, height=30, axis=d),
                 ]
                 pairs += [[probe + tag, other] for probe in ("Driver", "Head") for other in body_obstacles]
                 pairs += [[probe + tag, "RollHousing (5)"] for probe in ("Driver", "Head")]
@@ -110,6 +112,48 @@ def verify_spine_brow():
     return summarize(result) | {"near": result["near"]}
 
 
+def verify_cradle_tips():
+    commands = []
+    pairs = []
+    obstacles = ("TunnelFront", "TunnelRear", "Belly", "BreakoutFront", "BreakoutRear",
+                 "PDN2", "Core", "Logic", "Deck", "Floor", "Spine")
+    for sx,part in ((-1,"wall_rear"),(1,"wall_front")):
+        wall_inner = 173.8-sculpt_profiles.WALL_THICKNESS[part]
+        screw_tip = 173.8+16+CRADLE_WASHER_T-CRADLE_SCREW_L
+        for sy in (-1,1):
+            for z in (-25,25):
+                name = f"CradleTip_{sx:+d}{sy:+d}_{z:+d}"
+                commands.append(c("solid.cylinder", body_name=name, name=name,
+                                  base=[sx*wall_inner,sy*15,z], axis=[-sx,0,0],
+                                  diameter=CRADLE_SCREW_D, height=wall_inner-screw_tip))
+                pairs.extend([name,neighbor] for neighbor in obstacles)
+    design = build("CradleTipAudit",commands,CAD/f"{FRAME_REVISION}PackageAudit.sc")
+    result = inspect(design,"inspect.clearance",{"pairs":pairs,"min_volume":.001,"clearance":2})
+    return summarize(result) | {"near":result["near"]}
+
+
+def verify_cradle_washers():
+    seat_depth = .05
+    results = {}
+    for motor in ("RS02","RS06"):
+        features = [insert(CAD/f"Pocket{motor}Housing.sc","Housing",(250.25,68,0))]
+        pairs = []
+        for i,z in enumerate((-25,25)):
+            name = f"WasherSeat{i}"
+            # Sample just inside the seating face using the minimum washer OD
+            # and maximum ID. The overlapping volume measures supported area.
+            features += [c("solid.cylinder",base=[189.8-seat_depth,15,z],diameter=14.57,
+                           height=seat_depth,axis="X",body_name=name),
+                         c("solid.cylinder",base=[189.74,15,z],diameter=5.48,height=.07,
+                           axis="X",operation="cut",targets=[name])]
+            pairs.append(["RollHousing",name])
+        design = build(f"M5{motor}WasherAudit",features)
+        result = inspect(design,"inspect.clearance",{"pairs":pairs,"min_volume":.0001})
+        results[motor] = {"supported_area_mm2":[p['volume_mm3']/seat_depth for p in result['overlaps']],
+                          "unchecked":result['unchecked']}
+    return results
+
+
 def verify_roll_stop():
     design = build("RollStopsAudit", [
         insert(CAD / f"{FRAME_REVISION}_wall_front.sc", "Front wall"),
@@ -140,5 +184,7 @@ if __name__ == "__main__":
     print(json.dumps({"pocket": verify_pocket(), "tools": verify_hip_tool(),
                       "release_mm": RELEASE_MM,
                       "limb": verify_limb_path(), "axial_release": verify_limb_path(axial=True),
-                      "installed": verify_installed_frame(), "brow": verify_spine_brow(), "insets": verify_insets(),
+                      "installed": verify_installed_frame(), "brow": verify_spine_brow(),
+                      "cradle_tips": verify_cradle_tips(), "cradle_washers": verify_cradle_washers(),
+                      "insets": verify_insets(),
                       "stop_range": verify_roll_stop()}, indent=2))

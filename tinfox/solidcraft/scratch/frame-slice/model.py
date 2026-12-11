@@ -36,6 +36,8 @@ CAMERA = {
 }
 STOP_FACE_X = 173.8
 RELEASE_MM = sculpt_profiles.EAR_DEPTH+1.1
+CRADLE_SCREW_D, CRADLE_SCREW_L = 5, 35
+CRADLE_WASHER_OD, CRADLE_WASHER_ID, CRADLE_WASHER_T = 15, 5.3, 1.2
 
 TRANSLUCENT_SKIN = ("Belly", "Nose", "Lid", "Brow", "Dock", "TunnelFront", "TunnelRear",
                     "TTrack", "TTrack (2)", "Pack", "Pack (2)", "RubberBase", "RubberBase (2)")
