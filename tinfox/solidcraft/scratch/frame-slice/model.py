@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Assemble the frame-slicing study from the shared E parts and private service details."""
 import json
+import struct
 from pathlib import Path
 import subprocess
 import sys
@@ -10,7 +11,7 @@ ROOT = HERE.parents[1]
 CAD = HERE / "cad"
 BUILD = ROOT / "build"
 SC = ROOT / "bin" / "sc"
-FRAME_REVISION = "Flow"
+FRAME_REVISION = "Web"
 sys.path.insert(0, str(ROOT))
 # assemble.py uses sys.argv for its frame and motor selection.
 import assemble as assembly
@@ -54,12 +55,14 @@ def insert(path, name, shift=(0, 0, 0), rotation=None):
     return c("component.insert_design", path=str(path), name=name, matrix=assembly.mat(rotation, shift))
 
 
-def build(name, commands, base=None):
+def build(name, commands, base=None, render_only=False):
     recipe, design = CAD / f"{name}.json", CAD / f"{name}.sc"
     recipe.write_text(json.dumps({"commands": commands}, indent=2) + "\n")
     args = [str(SC), "run", str(recipe), "--quiet", "--save", str(design)]
     if base:
         args += ["--in", str(base)]
+    if render_only:
+        args += ["--allow-errors"]
     subprocess.run(args, cwd=ROOT, check=True)
     return design
 
@@ -232,6 +235,51 @@ def motor_detail():
     return commands
 
 
+def export_review_scene(stem, design, translucent=()):
+    view = HERE / "view"
+    view.mkdir(exist_ok=True)
+    path = view / f"{stem}.glb"
+    params = {"path": str(path), "format": "glb", "chord": .15}
+    subprocess.run([str(SC), "exec", "--in", str(design), "file.export", json.dumps(params)],
+                   cwd=ROOT, check=True)
+    if translucent:
+        translucent_glb(path, translucent)
+
+
+def translucent_glb(path, names):
+    """Carry the cover opacity into GLB, which SolidCraft 0.55 exports opaque."""
+    original = path.read_bytes()
+    length, tag = struct.unpack_from("<I4s", original, 12)
+    assert tag == b"JSON"
+    data = json.loads(original[20:20+length])
+    materials, meshes = data["materials"], data["meshes"]
+    changed = set()
+    replacements = {}
+    for node in data["nodes"]:
+        if node.get("name") not in names or "mesh" not in node:
+            continue
+        if node["mesh"] in changed:
+            continue
+        changed.add(node["mesh"])
+        # Duplicate the material because the cover and an interior part can
+        # otherwise share the same original material index.
+        for primitive in meshes[node["mesh"]]["primitives"]:
+            idx = primitive["material"]
+            if idx not in replacements:
+                mat = materials[idx]
+                pbr = mat["pbrMetallicRoughness"].copy()
+                pbr["baseColorFactor"] = [*pbr["baseColorFactor"][:3], .23]
+                replacements[idx] = len(materials)
+                materials.append({**mat, "pbrMetallicRoughness": pbr, "alphaMode": "BLEND"})
+            primitive["material"] = replacements[idx]
+    assert changed
+    document = json.dumps(data, separators=(",", ":")).encode()
+    document += b" " * (-len(document) % 4)
+    binary = original[20+length:]
+    path.write_bytes(struct.pack("<4sIII4s", b"glTF", 2, 20+len(document)+len(binary),
+                                 len(document), b"JSON") + document + binary)
+
+
 def frame_views(parts, belly, cover, leg):
     structure = bare_frame(parts)
     shell = installed_skin(belly, cover, open_corner=(1, -1))
@@ -250,6 +298,8 @@ def frame_views(parts, belly, cover, leg):
     }
     for stem, design in cad.items():
         snap(stem, design, TRANSLUCENT_SKIN if stem == "inside-covers" else ())
+    export_review_scene("frame", cad["frame"])
+    export_review_scene("inside-covers", cad["inside-covers"], TRANSLUCENT_SKIN)
 
 
 def main():

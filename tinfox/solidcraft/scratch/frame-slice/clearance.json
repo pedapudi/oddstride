@@ -16,7 +16,7 @@
   "limb": {
     "steps": 51,
     "pairs_tested": 4,
-    "pairs_culled": 1116,
+    "pairs_culled": 1200,
     "pairs": [
       {
         "a": "RollHousing",
@@ -57,12 +57,24 @@
     ]
   },
   "installed": {
-    "Flow": {
+    "Web": {
       "bodies": 32,
-      "pairs_checked": 34,
-      "pairs_pruned": 162,
+      "pairs_checked": 35,
+      "pairs_pruned": 161,
       "overlaps": [],
-      "unchecked": []
+      "unchecked": [
+        {
+          "a": "Deck",
+          "b": "Spine",
+          "distance_mm": 0.0,
+          "reason": "overlap at [30.050, -18.250, 67.750] could not be intersected by the boolean kernel"
+        }
+      ],
+      "deck_spine_mate_section": {
+        "spine_top_z_mm": 67.75,
+        "tongue_bottom_z_mm": 67.75,
+        "nominal_vertical_gap_mm": 0.0
+      }
     },
     "Edge": {
       "bodies": 32,

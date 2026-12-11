@@ -74,13 +74,16 @@ def verify_limb_path():
         insert(CAD / "FrontRightLeg.sc", "TravelLimb", (1.5, 0, 0)),
         insert(CAD / f"{FRAME_REVISION}_wall_front.sc", "FrontWall"),
         insert(CAD / f"{FRAME_REVISION}_stop.sc", "FrontStop"),
+        insert(CAD / f"{FRAME_REVISION}_spine.sc", "Spine"),
+        insert(CAD / f"{FRAME_REVISION}_floor.sc", "Floor"),
+        insert(CAD / f"{FRAME_REVISION}_deck.sc", "Deck"),
     ], CAD / "Pocket.sc")
     items = inspect(design, "inspect.measure", {"names_only": True})["bodies"]
     pockets = [item["name"] for item in items if item["name"].startswith(("Power", "CAN", "Cover"))]
     result = inspect(design, "inspect.sweep_clearance",
                      {"occurrence": "TravelLimb:1", "direction": [0, -1, 0],
                       "from": 0, "to": 100, "step": 2, "clearance": .01,
-                      "against": pockets + ["Belly", "TunnelFront", "Wall", "Stop"]})
+                      "against": pockets + ["Belly", "TunnelFront", "Wall", "Stop", "Spine", "Floor", "Deck"]})
     return {key: result[key] for key in ("steps", "pairs_tested", "pairs_culled", "pairs")}
 
 
