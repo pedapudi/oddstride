@@ -218,7 +218,8 @@ def verify_bumper_backstop():
     names = []
     for side,end in sculpt_profiles.PAD_POSITIONS:
         name = f"Hard land {side:+} {end:+}"
-        probes += sculpt_profiles.face_prism(name,side,end,(193.85,204.85),(47.648,51.2),
+        probes += sculpt_profiles.face_prism(name,side,end,(sculpt_profiles.STOP_BACK_X,
+                                            sculpt_profiles.STOP_FRONT_X-sculpt_profiles.STOP_FRONT_ROUND),(47.648,51.2),
                                             (-.04,.02),.005,"new",name)
         names.append(name)
     volumes = {}

@@ -103,6 +103,8 @@ def revised_carrier():
     "Build the widened and reinforced fingers on the original carrier datums."
     recipe = json.loads((ROOT/"parts/carrier.json").read_text())["commands"]
     changes = {"ca_lr2": "ca_lr1 + 4.5 mm", "ca_ra1": "ca_th1 + 14 deg"}
+    # Reference the wider working face to the common wall mating plane.
+    changes['ca_lx0'] = f'hx0 + {sculpt_profiles.STOP_BACK_X-sculpt_profiles.STOP_MATE_X:.2f} mm'
     for command in recipe:
         params = command["params"]
         if command["command"]=="parameters.add" and params["name"] in changes:
