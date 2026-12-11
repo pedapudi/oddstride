@@ -278,7 +278,10 @@ if __name__ == '__main__':
         variants = {"adopted": flat_cuts(p.FLAT_EAR_DEPTH, p.FLAT_STOP_DEPTH, p.STOP_KEY_END)}
         result = {"twist": twist(variants), "bearing": bearing(), "cad_check": cad_check(),
                   "depth_alternatives": {f"ear {e} stop {s}": bearing(e, s) for e, s in ((4, 5), (4.5, 5.5), (5.5, 6.5))}}
-        (structure.ROOT/'scratch/frame-slice/flat-keys-results.json').write_text(json.dumps(result, indent=1)+"\n")
+        path = structure.ROOT/'scratch/frame-slice/flat-keys-results.json'
+        if path.exists():  # keep the CAD checks recorded from cradle_m6.py
+            result.setdefault("checks", json.loads(path.read_text()).get("checks"))
+        path.write_text(json.dumps(result, indent=1)+"\n")
         print(json.dumps({k: result[k] for k in ("twist", "bearing", "cad_check")}, indent=1))
 
     elif sys.argv[1:] == ['twist']:
