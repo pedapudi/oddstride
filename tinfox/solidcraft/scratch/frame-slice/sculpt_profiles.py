@@ -51,7 +51,13 @@ FRONT_LAP_SCREW_Y = {"-13 mm": "-14.5 mm", "-4 mm": "-2.5 mm", "4 mm": "2.5 mm",
 # and the ear pockets, which are what the ears push against. Depths come from
 # the pocket-bearing and twist screen in flat_keys.py.
 FLAT_KEYS = True
-FLAT_EAR_DEPTH, FLAT_STOP_DEPTH = 4.0, 5.0
+FLAT_EAR_DEPTH, FLAT_STOP_DEPTH = 5.0, 6.0
+# No sharp corners along the depth either (owner, 2026-12-11). Pocket floors
+# take a 0.5 mm corner-radius end mill; pad and key roots take R0.5. Each part
+# tip and each pocket rim then carries a 0.6 mm chamfer to clear its partner's
+# round. The breaks cost 1.2 mm of bearing depth, so the pockets are 1 mm
+# deeper than the 4 / 5 mm sharp-cornered versions.
+POCKET_FLOOR_R, KEY_ROOT_R, KEY_BREAK = .5, .5, .6
 EAR_PAD_IN, EAR_PAD_LOW, EAR_PAD_BODY = 7.4, 15.5, 20.6
 EAR_PAD_ROUND = 2.0      # pocket corners take a 4 mm end mill
 STOP_KEY_HALF, STOP_KEY_END = 6.0, 13.0
@@ -433,10 +439,30 @@ def stop_key(name, target, datum, depth, operation):
             c("solid.extrude", sketch=name, distance=depth, operation=operation, targets=[target], name=name)]
 
 
+def pocket_edges():
+    """Round the pocket floors and chamfer the rims; one pick takes each tangent loop."""
+    face, low = 173.8, EAR_PAD_LOW-FIT_GAP
+    ears = [(side*13.5, end*low) for side in (-1, 1) for end in (-1, 1)]
+    slot = STOP_KEY_HALF+FIT_GAP
+    return [c("solid.fillet", body="Wall", radius=POCKET_FLOOR_R, name="Pocket floor rounds",
+              edges=[[face-FLAT_EAR_DEPTH, y, z] for y, z in ears]+[[face-FLAT_STOP_DEPTH, slot, 0]]),
+            c("solid.chamfer", body="Wall", distance=KEY_BREAK, name="Pocket rim chamfers",
+              edges=[[face, y, z] for y, z in ears]+[[face, slot, 0]])]
+
+
+def pad_edges(target, face, local_y=0):
+    """Root rounds where each ear pad leaves the cradle face, and tip chamfers."""
+    shoulder = EAR_PAD_BODY+local_y
+    tip = [[face-FLAT_EAR_DEPTH, 13.5+local_y, end*EAR_PAD_LOW] for end in (-1, 1)]
+    return [c("solid.fillet", body=target, radius=KEY_ROOT_R, name="Ear pad root rounds",
+              edges=[[face, shoulder, end*24] for end in (-1, 1)]),
+            c("solid.chamfer", body=target, distance=KEY_BREAK, name="Ear pad tip chamfers", edges=tip)]
+
+
 def wall_insets():
     if FLAT_KEYS:
         return ear_pads("Wall", f"e_fo - {FLAT_EAR_DEPTH} mm", FLAT_EAR_DEPTH+1, "cut") + stop_key(
-            "Stop slot", "Wall", f"e_fo - {FLAT_STOP_DEPTH} mm", FLAT_STOP_DEPTH+1, "cut")
+            "Stop slot", "Wall", f"e_fo - {FLAT_STOP_DEPTH} mm", FLAT_STOP_DEPTH+1, "cut") + pocket_edges()
     return ear_insets("Wall", f"e_fo - {EAR_DEPTH} mm", EAR_DEPTH+1, "cut") + locating_box(
         "Stop inset", "Wall", f"e_fo - {STOP_DEPTH} mm", STOP_DEPTH+1,
         (STOP_KEY_Y[0]-FIT_GAP,STOP_KEY_Y[1]+FIT_GAP),
@@ -588,8 +614,10 @@ def recipe(part, include_bumpers=True):
         # The key stops 0.08 mm short of the slot floor so the rib seats on the wall face.
         bottom = f"e_fo - {FLAT_STOP_DEPTH-.08} mm"
         recesses = stop_key("Stop rib key", "Stop", bottom, FLAT_STOP_DEPTH+.17, "join")
-        recesses.append(c("solid.fillet", body="Stop", edges=[[173.8-FLAT_STOP_DEPTH+.08, 0, z] for z in (-13, 13)],
-                          radius=.3, name="Key lead-in"))
+        recesses += [c("solid.fillet", body="Stop", edges=[[173.8, 0, z] for z in (-13, 13)],
+                         radius=KEY_ROOT_R, name="Key root rounds"),
+                     c("solid.chamfer", body="Stop", edges=[[173.8-FLAT_STOP_DEPTH+.08, 0, 13]],
+                       distance=KEY_BREAK, name="Key tip chamfer")]
     elif part == "stop":
         recesses = locating_box("Stop inset tongue", "Stop", f"e_fo - {STOP_DEPTH-.08} mm",
                                 STOP_DEPTH+.17, STOP_KEY_Y, STOP_KEY_Z, STOP_RADIUS+.08, "join")

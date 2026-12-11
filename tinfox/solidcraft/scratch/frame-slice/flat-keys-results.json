@@ -1,19 +1,19 @@
 {
  "twist": {
-  "committed_deg": 1.8377335937445978,
+  "committed_deg": 1.8377405003926046,
   "variants": {
    "adopted": {
-    "twist_deg": 1.7501508744924936,
+    "twist_deg": 1.8156795488482118,
     "column_stiffness_ratio": {
-     "wall_front": 1.105402884338882,
-     "wall_rear": 1.1117262513524682
+     "wall_front": 1.0319864735350328,
+     "wall_rear": 1.0127362617652942
     }
    }
   }
  },
  "bearing": {
-  "ear_depth_mm": 4.0,
-  "stop_depth_mm": 5.0,
+  "ear_depth_mm": 5.0,
+  "stop_depth_mm": 6.0,
   "ear": {
    "side_force_per_ear_N": 4627.997519334608,
    "vertical_force_one_ear_N": 4565.620931644877,
@@ -23,90 +23,57 @@
     "lower_end_mm": 9.120000000000001,
     "round_end_projected_mm": 13.200000000000001
    },
-   "side_MPa": 92.01324690775473,
-   "end_MPa": 136.4077194071441
+   "side_MPa": 88.86542530301577,
+   "end_MPa": 131.7411395326892
   },
   "stop": {
    "force_N": 8480.985571370944,
-   "end_MPa": 151.33807229427094,
-   "side_MPa": 132.94373102717296,
-   "wall_tearout_N": 9499.935757136082,
-   "tearout_margin": 1.1201452563726535
+   "end_MPa": 149.7349147487808,
+   "side_MPa": 131.53542879171565,
+   "wall_tearout_N": 9601.648131409485,
+   "tearout_margin": 1.1321382462695768
   },
   "screen_MPa": 180.75,
   "yield_MPa": 241,
   "margins_on_screen": {
-   "ear": 1.325071636602214,
-   "stop": 1.1943458593059038
+   "ear": 1.3720087790431639,
+   "stop": 1.207133288206395
   },
   "margins_on_yield": {
-   "ear": 1.766762182136285,
-   "stop": 1.5924611457412048
+   "ear": 1.8293450387242185,
+   "stop": 1.60951105094186
   }
  },
  "cad_check": {
   "wall_front": {
    "1 mm below face": {
-    "cad_pocket_area_mm2": 1189.9789196793263,
+    "cad_pocket_area_mm2": 1192.0380210634198,
     "model_area_mm2": 1202.29332928486,
     "pockets": 5
    },
-   "4.5 mm below face": {
-    "cad_pocket_area_mm2": 283.0494334503959,
+   "5.5 mm below face (stop slot only)": {
+    "cad_pocket_area_mm2": 283.48930246372737,
     "model_area_mm2": 283.7185603694653,
     "pockets": 1
    }
   },
   "wall_rear": {
    "1 mm below face": {
-    "cad_pocket_area_mm2": 1189.9789196793279,
+    "cad_pocket_area_mm2": 1192.0408691570306,
     "model_area_mm2": 1202.29332928486,
     "pockets": 5
    },
-   "4.5 mm below face": {
-    "cad_pocket_area_mm2": 283.04943345039607,
+   "5.5 mm below face (stop slot only)": {
+    "cad_pocket_area_mm2": 283.48930246372737,
     "model_area_mm2": 283.7185603694653,
     "pockets": 1
    }
   }
  },
  "depth_alternatives": {
-  "ear 3.5 stop 4.5": {
-   "ear_depth_mm": 3.5,
-   "stop_depth_mm": 4.5,
-   "ear": {
-    "side_force_per_ear_N": 4627.997519334608,
-    "vertical_force_one_ear_N": 4565.620931644877,
-    "faces": {
-     "shoulder_side_mm": 13.704926070883188,
-     "inner_side_projected_mm": 16.660000000000004,
-     "lower_end_mm": 9.120000000000001,
-     "round_end_projected_mm": 13.200000000000001
-    },
-    "side_MPa": 106.52637733484539,
-    "end_MPa": 157.92313256284507
-   },
-   "stop": {
-    "force_N": 8480.985571370944,
-    "end_MPa": 169.48412412811638,
-    "side_MPa": 148.8842263541721,
-    "wall_tearout_N": 8482.812014402025,
-    "tearout_margin": 1.0002153574034185
-   },
-   "screen_MPa": 180.75,
-   "yield_MPa": 241,
-   "margins_on_screen": {
-    "ear": 1.1445441656754816,
-    "stop": 1.0664715703009888
-   },
-   "margins_on_yield": {
-    "ear": 1.526058887567309,
-    "stop": 1.421962093734652
-   }
-  },
-  "ear 4 stop 4.5": {
+  "ear 4 stop 5": {
    "ear_depth_mm": 4,
-   "stop_depth_mm": 4.5,
+   "stop_depth_mm": 5,
    "ear": {
     "side_force_per_ear_N": 4627.997519334608,
     "vertical_force_one_ear_N": 4565.620931644877,
@@ -116,25 +83,25 @@
      "lower_end_mm": 9.120000000000001,
      "round_end_projected_mm": 13.200000000000001
     },
-    "side_MPa": 92.01324690775473,
-    "end_MPa": 136.4077194071441
+    "side_MPa": 120.60307719694997,
+    "end_MPa": 178.79154650864962
    },
    "stop": {
     "force_N": 8480.985571370944,
-    "end_MPa": 169.48412412811638,
-    "side_MPa": 148.8842263541721,
-    "wall_tearout_N": 8482.812014402025,
-    "tearout_margin": 1.0002153574034185
+    "end_MPa": 189.98623591780787,
+    "side_MPa": 166.8944150260478,
+    "wall_tearout_N": 7567.400645941375,
+    "tearout_margin": 0.8922784483311073
    },
    "screen_MPa": 180.75,
    "yield_MPa": 241,
    "margins_on_screen": {
-    "ear": 1.325071636602214,
-    "stop": 1.0664715703009888
+    "ear": 1.0109538371896998,
+    "stop": 0.9513847101965657
    },
    "margins_on_yield": {
-    "ear": 1.766762182136285,
-    "stop": 1.421962093734652
+    "ear": 1.3479384495862663,
+    "stop": 1.2685129469287542
    }
   },
   "ear 4.5 stop 5.5": {
@@ -149,434 +116,59 @@
      "lower_end_mm": 9.120000000000001,
      "round_end_projected_mm": 13.200000000000001
     },
-    "side_MPa": 80.98048348955872,
-    "end_MPa": 120.05187775161126
+    "side_MPa": 102.32988368226057,
+    "end_MPa": 151.7019182497633
    },
    "stop": {
     "force_N": 8480.985571370944,
-    "end_MPa": 136.701895089796,
-    "side_MPa": 120.08650365510594,
-    "wall_tearout_N": 10517.059499870136,
-    "tearout_margin": 1.2400751553418883
+    "end_MPa": 167.47601839200127,
+    "side_MPa": 147.1201952362317,
+    "wall_tearout_N": 8584.524388675429,
+    "tearout_margin": 1.0122083473003418
    },
    "screen_MPa": 180.75,
    "yield_MPa": 241,
    "margins_on_screen": {
-    "ear": 1.5055991075289457,
-    "stop": 1.3222201483108182
+    "ear": 1.191481308116432,
+    "stop": 1.0792589992014803
    },
    "margins_on_yield": {
-    "ear": 2.007465476705261,
-    "stop": 1.7629601977477576
+    "ear": 1.5886417441552425,
+    "stop": 1.4390119989353072
+   }
+  },
+  "ear 5.5 stop 6.5": {
+   "ear_depth_mm": 5.5,
+   "stop_depth_mm": 6.5,
+   "ear": {
+    "side_force_per_ear_N": 4627.997519334608,
+    "vertical_force_one_ear_N": 4565.620931644877,
+    "faces": {
+     "shoulder_side_mm": 13.704926070883188,
+     "inner_side_projected_mm": 16.660000000000004,
+     "lower_end_mm": 9.120000000000001,
+     "round_end_projected_mm": 13.200000000000001
+    },
+    "side_MPa": 78.532236314293,
+    "end_MPa": 116.42240237772533
+   },
+   "stop": {
+    "force_N": 8480.985571370944,
+    "end_MPa": 135.3924899644148,
+    "side_MPa": 118.93624978867773,
+    "wall_tearout_N": 10618.771874143542,
+    "tearout_margin": 1.2520681452388118
+   },
+   "screen_MPa": 180.75,
+   "yield_MPa": 241,
+   "margins_on_screen": {
+    "ear": 1.552536249969896,
+    "stop": 1.33500757721131
+   },
+   "margins_on_yield": {
+    "ear": 2.0700483332931947,
+    "stop": 1.7800101029484132
    }
   }
- },
- "checks": {
-  "checker": "SolidCraft inspect.clearance / inspect.sweep_clearance via cradle_m6.py fit, withdrawal, roll, loads (2026-12-11)",
-  "package": {
-   "overlaps": [],
-   "near_0_7mm": [
-    [
-     "Brow",
-     "Wall",
-     0
-    ],
-    [
-     "Lid",
-     "Wall",
-     0
-    ],
-    [
-     "TunnelFront",
-     "Wall",
-     0
-    ],
-    [
-     "TunnelRear",
-     "Wall (2)",
-     0
-    ],
-    [
-     "Wall",
-     "Floor",
-     0
-    ],
-    [
-     "Wall",
-     "Spine",
-     0
-    ],
-    [
-     "Wall",
-     "Stop",
-     0
-    ],
-    [
-     "Wall (2)",
-     "Deck",
-     0
-    ],
-    [
-     "Wall (2)",
-     "Floor",
-     0
-    ],
-    [
-     "Wall (2)",
-     "Stop (2)",
-     0
-    ]
-   ],
-   "unchecked": []
-  },
-  "housing_fit": {
-   "RS02": {
-    "overlaps": [],
-    "near_1_5mm": [
-     [
-      "Stop",
-      "RollHousing",
-      0
-     ],
-     [
-      "Wall",
-      "RollHousing",
-      0
-     ]
-    ],
-    "washer_seat_mm2": [
-     70.71764333136376,
-     70.71764333136376
-    ],
-    "mass_g": 272.69925108384444
-   },
-   "RS06": {
-    "overlaps": [],
-    "near_1_5mm": [
-     [
-      "Stop",
-      "RollHousing",
-      0
-     ],
-     [
-      "Wall",
-      "RollHousing",
-      0
-     ]
-    ],
-    "washer_seat_mm2": [
-     70.71764333136376,
-     70.71764333136376
-    ],
-    "mass_g": 246.87949229513822
-   }
-  },
-  "wall_mass_g": {
-   "wall_front": 240.43913784791388,
-   "wall_rear": 207.3474477581321
-  },
-  "withdrawal": {
-   "axial": [
-    [
-     "RollHousing",
-     "Wall",
-     0.02
-    ],
-    [
-     "RS06",
-     "Wall",
-     1.091
-    ],
-    [
-     "RS06",
-     "TunnelFront",
-     1.11
-    ],
-    [
-     "RollHousing",
-     "Stop",
-     1.202
-    ],
-    [
-     "Carrier",
-     "Stop",
-     2.099
-    ],
-    [
-     "Carrier",
-     "Brow",
-     2.857
-    ],
-    [
-     "RollHousing",
-     "Lid",
-     2.882
-    ],
-    [
-     "ThighInner",
-     "Brow",
-     3.333
-    ],
-    [
-     "RollHousing",
-     "Brow",
-     9.058
-    ],
-    [
-     "RollRetainer",
-     "Brow",
-     9.082
-    ],
-    [
-     "RS06 (2)",
-     "Brow",
-     9.147
-    ],
-    [
-     "RS06 (3)",
-     "Brow",
-     10.789
-    ],
-    [
-     "RS06",
-     "Brow",
-     11.454
-    ],
-    [
-     "Brg6810 (RollBrgA:2)",
-     "Brow",
-     22.229
-    ],
-    [
-     "RollOuterSpacer",
-     "Brow",
-     22.229
-    ],
-    [
-     "Brg6810",
-     "Brow",
-     22.232
-    ],
-    [
-     "RollClampWasher",
-     "Brow",
-     26.84
-    ],
-    [
-     "RollInnerSpacer",
-     "Brow",
-     27.729
-    ],
-    [
-     "ThighInner",
-     "Lid",
-     33.828
-    ],
-    [
-     "ThighInner",
-     "TunnelFront",
-     45.988
-    ],
-    [
-     "ThighInner",
-     "Nose",
-     60.197
-    ]
-   ],
-   "side": [
-    [
-     "RS06",
-     "Wall",
-     1.091
-    ],
-    [
-     "RS06",
-     "TunnelFront",
-     1.11
-    ],
-    [
-     "RollHousing",
-     "Stop",
-     1.202
-    ],
-    [
-     "Carrier",
-     "Brow",
-     2.857
-    ],
-    [
-     "ThighInner",
-     "Brow",
-     4.767
-    ],
-    [
-     "Carrier",
-     "Stop",
-     5.687
-    ],
-    [
-     "RS06 (2)",
-     "Brow",
-     9.147
-    ],
-    [
-     "RollHousing",
-     "Brow",
-     9.169
-    ],
-    [
-     "RollRetainer",
-     "Brow",
-     9.248
-    ],
-    [
-     "RS06",
-     "Brow",
-     11.454
-    ],
-    [
-     "RS06 (3)",
-     "Brow",
-     12.167
-    ],
-    [
-     "RollOuterSpacer",
-     "Brow",
-     22.229
-    ],
-    [
-     "Brg6810",
-     "Brow",
-     22.232
-    ],
-    [
-     "Brg6810 (RollBrgA:2)",
-     "Brow",
-     22.269
-    ],
-    [
-     "RollClampWasher",
-     "Brow",
-     26.84
-    ],
-    [
-     "RollInnerSpacer",
-     "Brow",
-     27.729
-    ],
-    [
-     "ThighInner",
-     "Lid",
-     40.016
-    ],
-    [
-     "ThighInner",
-     "TunnelFront",
-     52.304
-    ],
-    [
-     "ThighInner",
-     "Nose",
-     64.113
-    ]
-   ]
-  },
-  "withdrawal_release_mm": 6.6,
-  "roll_travel": {
-   "RS02": [
-    [
-     "Carrier",
-     "Surface head gauge +1",
-     -62.0,
-     0.0,
-     [
-      [
-       -62.0,
-       -46.0
-      ]
-     ]
-    ],
-    [
-     "Carrier",
-     "Surface head gauge -1",
-     46.0,
-     0.0,
-     [
-      [
-       46.0,
-       62.0
-      ]
-     ]
-    ],
-    [
-     "Carrier",
-     "RollHousing",
-     40.0,
-     0.47,
-     []
-    ]
-   ],
-   "RS06": [
-    [
-     "Carrier",
-     "Surface head gauge +1",
-     -62.0,
-     0.0,
-     [
-      [
-       -62.0,
-       -46.0
-      ]
-     ]
-    ],
-    [
-     "Carrier",
-     "Surface head gauge -1",
-     46.0,
-     0.0,
-     [
-      [
-       46.0,
-       62.0
-      ]
-     ]
-    ],
-    [
-     "Carrier",
-     "RollHousing",
-     40.0,
-     0.47,
-     []
-    ]
-   ]
-  },
-  "roll_note": "Carrier to housing 0.47 mm at +40 deg is the same with the committed C keys rebuilt against the current carrier; the 0.985 mm in m6-study-results.json predates it.",
-  "m6_screws": {
-   "grip_mm": 10.900000000000011,
-   "thread_depth_mm": 18.5,
-   "scatters": {
-    "0.2": {
-     "retained_clamp_low_N": 7884.0,
-     "peak_N": 16160.015540160508,
-     "separation_margin": 1.2010722922324364,
-     "proof_margin": 1.2066820079188065,
-     "wall_thread_margin": 1.2445626031971366,
-     "lip_margin": null,
-     "washer_area_required_at_181_MPa": 89.40534185427667,
-     "washer_area_required_at_315_MPa": 51.301636635430185
-    },
-    "0.25": {
-     "retained_clamp_low_N": 7343.999999999999,
-     "peak_N": 16700.015540160508,
-     "separation_margin": 1.118807066737064,
-     "proof_margin": 1.167663584091047,
-     "wall_thread_margin": 1.2043192989852176,
-     "lip_margin": null,
-     "washer_area_required_at_181_MPa": 92.39289372149659,
-     "washer_area_required_at_315_MPa": 53.0159223497159
-    }
-   }
-  },
-  "withdrawal_note": "The ring's bearing pilot enters the motor window about 5.6 mm, so the 6.6 mm pull is kept; a 5.1 mm pull (pads + 1.1) left the pilot 0.5 mm in the window with 0.67 mm to the wall at the start of the side slide."
  }
 }

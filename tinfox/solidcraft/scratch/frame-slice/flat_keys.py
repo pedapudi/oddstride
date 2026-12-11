@@ -188,7 +188,11 @@ def twist(variants):
     return out
 
 
-ALLOWANCE = .33   # pocket-floor corner and edge break, as in joint_loads
+# Bearing band: the depth less the part's 0.6 mm tip chamfer (which clears the
+# R0.5 pocket floor) and the pocket's 0.6 mm rim chamfer (which clears the
+# part's R0.5 root). The stop key also stops 0.08 mm short of the floor.
+EAR_LOSS = 2*p.KEY_BREAK
+STOP_LOSS = 2*p.KEY_BREAK+.08
 
 
 def bearing(ear_depth=p.FLAT_EAR_DEPTH, stop_depth=p.FLAT_STOP_DEPTH):
@@ -215,14 +219,14 @@ def bearing(ear_depth=p.FLAT_EAR_DEPTH, stop_depth=p.FLAT_STOP_DEPTH):
              "inner_side_projected_mm": EAR_CENTRE[1]+EAR_END_R-EAR_LOW-r,  # -y, straight side and end round
              "lower_end_mm": EAR_BODY-EAR_IN-2*r,                       # flat end
              "round_end_projected_mm": EAR_BODY-EAR_IN}                # R9.2 end
-    d = ear_depth-ALLOWANCE
+    d = ear_depth-EAR_LOSS
     ear = {"side_force_per_ear_N": ear_side, "vertical_force_one_ear_N": ear_vertical, "faces": faces,
            "side_MPa": ear_side/(min(faces["shoulder_side_mm"], faces["inner_side_projected_mm"])*d),
            "end_MPa": ear_vertical/(min(faces["lower_end_mm"], faces["round_end_projected_mm"])*d)}
     stop_cases = [(n, f, m) for n, (_, f, m, _, _) in hits]
     powered = [(f, m) for n, f, m in stop_cases if n == "severe feet and powered"]
     stop_cases += [("two powered severe feet", *loads.both_wings(a, b)) for a, b in product(powered, repeat=2)]
-    d = stop_depth-ALLOWANCE
+    d = stop_depth-STOP_LOSS
     width, half_length = 2*STOP_HALF, STOP_END-GAP
     # The old screen took the roll couple over 20 mm on a 25 mm key: keep the
     # same 0.8 of the key length for the 26 mm slot.
@@ -249,7 +253,9 @@ def cad_check():
     out = {}
     for _, part, _ in WALLS:
         out[part] = {}
-        for label, x, ear_d, stop_d in (("1 mm below face", 172.8, True, True), ("4.5 mm below face", 169.3, False, True)):
+        between = (p.FLAT_EAR_DEPTH+p.FLAT_STOP_DEPTH)/2
+        for label, x, ear_d, stop_d in (("1 mm below face", 172.8, True, True),
+                                        (f"{between} mm below face (stop slot only)", 173.8-between, False, True)):
             shape = structure.section('M6', f'{part}_rt', 0, x)
             holes = [Polygon(r) for r in shape.interiors]
             pockets = [h for h in holes if h.centroid.distance(Polygon([(0, 0), (0, 1e-3), (1e-3, 0)]).centroid) < 45
@@ -271,7 +277,7 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['report']:
         variants = {"adopted": flat_cuts(p.FLAT_EAR_DEPTH, p.FLAT_STOP_DEPTH, p.STOP_KEY_END)}
         result = {"twist": twist(variants), "bearing": bearing(), "cad_check": cad_check(),
-                  "depth_alternatives": {f"ear {e} stop {s}": bearing(e, s) for e, s in ((3.5, 4.5), (4, 4.5), (4.5, 5.5))}}
+                  "depth_alternatives": {f"ear {e} stop {s}": bearing(e, s) for e, s in ((4, 5), (4.5, 5.5), (5.5, 6.5))}}
         (structure.ROOT/'scratch/frame-slice/flat-keys-results.json').write_text(json.dumps(result, indent=1)+"\n")
         print(json.dumps({k: result[k] for k in ("twist", "bearing", "cad_check")}, indent=1))
 

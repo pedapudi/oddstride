@@ -118,6 +118,8 @@ def housing(motor):
     commands=[cmd for cmd in commands if not cmd['params'].get('name','').startswith('SleeveRelief')]
     if p.FLAT_KEYS:
         commands += p.ear_pads('RollHousing',f'hx0 - {DROP} mm',DROP+.6,'join',local_y=-68)
+        hx0=-76.45  # the cradle's mating face in its own coordinates
+        commands += p.pad_edges('RollHousing',hx0,local_y=-68)
     else:
         with temporary(p,KEY_CHANGES):
             commands += p.ear_insets('RollHousing','hx0 - 5.5 mm',6.1,'join',local_y=-68)

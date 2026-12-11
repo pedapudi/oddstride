@@ -54,12 +54,12 @@ The previous D body budget was $406 with new end frames and $190 with reworked d
 
 | Fabricated piece | Qty per robot | Stock and operations |
 |---|---:|---|
-| Front and rear end walls | 1 each | 6061-T6/T651 with the same hip features on both designs. Finish the main front wall to 16.0 mm and the rear to 15.5 mm. Leave 22.5 mm at the inboard thread bosses, which carry the M6 thread below the ear pockets. Use nominal 1-inch 6061-T651, which cleans up at that thickness. See [Flat keys](#flat-keys-on-the-ears-and-stop-adopted). Mill the profile and locating pockets from the end. Round the reverse face and drill each lap along its normal. |
-| Roll stop | 2 identical | 7075-T651, nominal 2-inch plate to include the 38.87 mm axial span and facing allowance. Use the front and back for the profile, M4 seats and locating key. The key is the 12 mm rib itself over |Z| ≤ 13 mm with R6 ends; face the rib ends back 5 mm. Mill the fin cheeks from the two sides. The front part turns 180° at the rear. Two M4 × 35 screws and hardened washers per stop. |
+| Front and rear end walls | 1 each | 6061-T6/T651 with the same hip features on both designs. Finish the main front wall to 16.0 mm and the rear to 15.5 mm. Leave 23.5 mm at the inboard thread bosses, which carry the M6 thread below the ear pockets. Use nominal 1-inch 6061-T651, which cleans up at that thickness. See [Flat keys](#flat-keys-on-the-ears-and-stop-adopted). Mill the profile and locating pockets from the end. Round the reverse face and drill each lap along its normal. |
+| Roll stop | 2 identical | 7075-T651, nominal 2-inch plate to include the 38.87 mm axial span and facing allowance. Use the front and back for the profile, M4 seats and locating key. The key is the 12 mm rib itself over |Z| ≤ 13 mm with R6 ends; face the rib ends back 6 mm. Mill the fin cheeks from the two sides. The front part turns 180° at the rear. Two M4 × 35 screws and hardened washers per stop. |
 | Floor | 1 | ⅛-inch 6061 sheet per the E model. Cut the outline and holes flat, then the normal-axis post-operations. |
 | One-piece top | 1 | ⅛-inch 6061-T6 sheet, replacing the deck and the ¼-inch spine. Laser-cut flat, form one joggle (two 35° bends, 6.35 mm inside radius in the CAD; confirm the shop's 6061-T6 tooling), tap six M3 holes (four lid, two dock), then ream the four dowel holes through the matched walls. Deburr or tumble the edges. See [One-piece top](#one-piece-top-adopted). |
 | Local hatch | 4 identical caps | Printed ASA for splash and abrasion protection. One open 60 × 30 mm service opening per corner, with a split elastomer cable gland, plug retention and two standard M3 screws. The concept model contains the opening, cap and plug envelopes. |
-| Roll cradle | 4 installed | Motor-specific 7075-T651 housing and 6061 retainer, one of each per limb. Both housings get the same flat ear pads, each the ear's own outline standing 4 mm proud. Allow a 116 × 110 × 32 mm blank for the housing, milled from both ends with axial boring for the bearing seat. The retainer is turned from nominal Ø4-inch × ½-inch stock, then spot-faced and drilled axially. The cradle also carries its existing metal bearing spacers and journal clamp washer. |
+| Roll cradle | 4 installed | Motor-specific 7075-T651 housing and 6061 retainer, one of each per limb. Both housings get the same flat ear pads, each the ear's own outline standing 5 mm proud with R0.5 roots and 0.6 mm tip chamfers. Allow a 116 × 110 × 32 mm blank for the housing, milled from both ends with axial boring for the bearing seat. The retainer is turned from nominal Ø4-inch × ½-inch stock, then spot-faced and drilled axially. The cradle also carries its existing metal bearing spacers and journal clamp washer. |
 
 The structural package has six pieces instead of E's five: the one-piece top removes the midspan lap and its four M4 screws and two dowels. Four more M4 screws attach the stops. Each remaining lap keeps four screws and two locating dowels. At each lap, a plate overlaps the top or bottom edge of the wall, so the dowels can take shear across a broad face. Front and rear use the same wall machining strategy. A single wall shape adds a spacer at the front or puts the front spine post in the rear pack space. Keep the tension and compression path through the top and floor, with no splices between the end walls. The printed covers carry equipment and close the air path.
 
@@ -74,10 +74,10 @@ Both walls gain material inboard to recover the stiffness lost to the pockets. T
 | Part | Profile and cutter access |
 |---|---|
 | Spine | Route the waisted outline, crowned nose and power-button relief in XY. Run an R0.8 edge cutter from ±Z. |
-| End walls | Mill the profile and pockets from +X. One standard Ø4 mm end mill finishes the four ear pockets at 4 mm depth with R2 corners and the R6-ended stop slot at 5 mm depth. Use R0.8 on both perimeter rims from ±X in part coordinates. The pocket-free side, R48.1 tunnel reliefs, and front logic step are accessible from −X. The logic step is open at the top. Drill the laps from ±Z. |
+| End walls | Mill the profile and pockets from +X. One standard Ø4 mm end mill with a 0.5 mm corner radius finishes the four ear pockets at 5 mm depth with R2 corners and the R6-ended stop slot at 6 mm depth. A chamfer mill breaks the pocket rims 0.6 mm. Use R0.8 on both perimeter rims from ±X in part coordinates. The pocket-free side, R48.1 tunnel reliefs, and front logic step are accessible from −X. The logic step is open at the top. Drill the laps from ±Z. |
 | Deck | Blend the joggle's foot into the blank with tangent R4 returns. Round both lips of the existing battery-wire exit, keeping its R4.25 cable seat. Run R0.8 on the two exposed outline faces while flat, then form the two bends. |
 | Floor | Use a full R4 end on the tab between the harness exits and R4 tangent returns at their mouths. Use R0.8 from ±Z on the outline and service windows. The link and post windows leave at least 3 mm between them in plan, which retains at least 1.4 mm of flat material after two rounds. |
-| Stops | Use R5 into the working wings, R0.45 on their plan tips and R0.4 on the forward rim from +X. Cut the open R3 cheek roots and face the rib ends back around the R6 key ends from −X. The ±10° working planes provide 12.3 mm of flat axial contact before the TPU pockets. |
+| Stops | Use R5 into the working wings, R0.45 on their plan tips and R0.4 on the forward rim from +X. Cut the open R3 cheek roots and face the rib ends back around the R6 key ends from −X with the corner-radius mill, leaving R0.5 roots. Chamfer the key tip 0.6 mm. The ±10° working planes provide 12.3 mm of flat axial contact before the TPU pockets. |
 
 The previous Flow revision weighed 1.061 kg in CAD. The web revision changes the stock profiles and local cutouts within the existing manufacturing routes. The shop can reach the specified rounds and profiles with straight tools. A controlled back-face round takes a flip or an accessible fixture. The roll stop retains its existing cutter directions.
 
@@ -154,31 +154,39 @@ The recessed grip stretches about 0.060 mm at the selected preload. A surface-se
 
 **Each wall pocket now takes the outline of the part that sits in it.** The cradle ears and the stop lose their shaped keys, so neither needs a profiled block on its mating face.
 
-- **Ears.** Each ear ends in a pad that is the ear's own outline: the straight inner side, the straight lower side and the R9.2 end round the M6. One straight shoulder at |Y| = 20.6 mm cuts it off where the ear meets the ring body. The pad stands 4 mm proud, because the bearing ring seats on the wall face and fixes the hip position. The pocket is the same outline plus 0.04 mm a side. Its inside corners are R2, so one Ø4 mm end mill cuts all four ear pockets and the stop slot. The old C-shaped key needed a Ø2 mm cutter at 5.5 mm depth around a tapped island.
-- **Stop.** The key is the stop's own 12 mm rib, kept to |Z| ≤ 13 mm with R6 ends. Its sides are the rib's sides, so the stop only has its two rib ends faced back 5 mm. The old 13 × 25 mm key was 0.5 mm wider than the rib on each side.
+- **Ears.** Each ear ends in a pad that is the ear's own outline: the straight inner side, the straight lower side and the R9.2 end round the M6. One straight shoulder at |Y| = 20.6 mm cuts it off where the ear meets the ring body. The pad stands 5 mm proud, because the bearing ring seats on the wall face and fixes the hip position. The pocket is the same outline plus 0.04 mm a side. Its inside corners are R2, so one Ø4 mm end mill cuts all four ear pockets and the stop slot. The old C-shaped key needed a Ø2 mm cutter at 5.5 mm depth around a tapped island.
+- **Stop.** The key is the stop's own 12 mm rib, kept to |Z| ≤ 13 mm with R6 ends. Its sides are the rib's sides, so the stop only has its two rib ends faced back 6 mm. The old 13 × 25 mm key was 0.5 mm wider than the rib on each side.
 - **Why the stop rib is not pocketed full length.** The rib runs to Z = ±30 mm for the M4 screws at Z = ±22 mm, and its ends pass 1.4 mm from the ears. A slot the full length of the rib would leave 1.3 mm webs between it and the ear pockets. Those webs are the walls the ears push against when the leg is pushed inward.
 
-**The M6 tap now starts at the ear-pocket floor, 4 mm below the wall face.** The screw stays an ISO 4762 M6 × 30 class 12.9 with the same grip and the same 17.2 mm of engaged thread:
+**No corner is sharp along the depth either.**
 
-- the counterbore deepens from 8 to 12 mm;
-- the inboard thread bosses lengthen by 4 mm.
+- The pocket floors are cut with a 0.5 mm corner-radius end mill.
+- The pad and key roots, where they leave the cradle face or the stop's rib, have R0.5 rounds.
+- Each pad and key tip, and each pocket rim, carries a 0.6 mm chamfer that clears its partner's round.
 
-The wall is then 22.5 mm thick at the bosses, against 18.5 mm before. **That no longer cleans up from ⅞-inch plate, so the walls move to nominal 1-inch 6061-T651.** A 3 mm pad would still need 21.5 mm. Less thread would put the stripping margin below 1.0×, against 1.20× now. Mass changes little: each wall gains about 4 g, each housing loses 1.6 g and each stop about 3 g.
+The breaks take 1.2 mm off the bearing band, so the pockets are 1 mm deeper than the sharp-cornered first version: 5 mm for the ears and 6 mm for the stop slot.
+
+**The M6 tap now starts at the ear-pocket floor, 5 mm below the wall face.** The screw stays an ISO 4762 M6 × 30 class 12.9 with the same grip and the same 17.2 mm of engaged thread:
+
+- the counterbore deepens from 8 to 13 mm;
+- the inboard thread bosses lengthen by 5 mm.
+
+The wall is then 23.5 mm thick at the bosses, against 18.5 mm before. **That no longer cleans up from ⅞-inch plate, so the walls move to nominal 1-inch 6061-T651**, which leaves 1.9 mm for facing. Even a 3 mm pad would need 21.5 mm. Less thread would put the stripping margin below 1.0×, against 1.20× now. Mass changes little: each wall gains about 2 g, and each housing and each stop loses 1–2 g.
 
 | Check | C keys (committed) | Flat keys |
 |---|---:|---:|
-| Body twist at 33.8 N·m, one-piece top | 1.84° | **1.75°** |
-| Ear pocket, side / end bearing | 129 / 92 MPa | 92 / 136 MPa |
-| Stop pocket, end / side bearing | 134 / 112 MPa | 151 / 133 MPa |
-| Tighter pocket margin on the 181 MPa screen, ear / stop | 1.40× / 1.35× | 1.33× / 1.19× |
-| Stop slot shear-out toward the M4 taps | 1.85× | 1.12× |
+| Body twist at 33.8 N·m, one-piece top | 1.84° | **1.82°** |
+| Ear pocket, side / end bearing | 129 / 92 MPa | 89 / 132 MPa |
+| Stop pocket, end / side bearing | 134 / 112 MPa | 150 / 132 MPa |
+| Tighter pocket margin on the 181 MPa screen, ear / stop | 1.40× / 1.35× | 1.37× / 1.21× |
+| Stop slot shear-out toward the M4 taps | 1.85× | 1.13× |
 | M6 separation / proof / thread margins at ±25% preload | 1.12× / 1.17× / 1.20× | unchanged |
-| Wall behind an ear pocket at a tunnel relief / behind the stop pocket | 8.2 / 8.0 mm | 9.7 / 10.5 mm |
-| Thickest wall section (stock) | 18.5 mm (⅞-inch) | 22.5 mm (1-inch) |
+| Wall behind an ear pocket at a tunnel relief / behind the stop pocket | 8.2 / 8.0 mm | 8.7 / 9.5 mm |
+| Thickest wall section (stock) | 18.5 mm (⅞-inch) | 23.5 mm (1-inch) |
 
-The twist improves because the shallower pockets leave more of the wall column at full thickness. The column carries more than half of the body's twist compliance.
+The twist improves slightly because the ear pockets no longer reach into the column's middle band; the 4 mm and 5 mm sharp-cornered version gave 1.75°. The wall columns carry about half of the body's twist compliance.
 
-The stop margin is the smaller one. Its end load still puts 8.48 kN on the R6 end of a 4.67 mm effective depth. The shear-out figure is a conservative bound: it credits only two planes from the slot end to the edge of the M4 tap. The bearing screens use the same load cases as before and take no friction credit.
+The stop margin is the smaller one. Its end load still puts 8.48 kN on the R6 end of a 4.72 mm effective depth. The shear-out figure is a conservative bound: it credits only two planes from the slot end to the edge of the M4 tap. The bearing screens use the same load cases as before and take no friction credit.
 
 **Fit and motion.**
 
@@ -280,7 +288,7 @@ In firmware, start the roll deceleration zone at ±45° and keep the commanded p
 | Peak nominal stress, severe pitch couple | 150 MPa | 120 MPa |
 | Pieces, and screws and dowels in the top laps | 2; 12 screws, 6 dowels | 1; 8 screws, 4 dowels |
 
-The twist rises because the front half of the top bends in its own plane under body twist, and that in-plane stiffness is proportional to thickness: halving the ¼-inch spine's thickness halves it. The 1.84° stays below the previous chassis's 2.06° and the 2.01° figure used earlier as the target. The later flat keys bring the frame to 1.75°, because their shallower pockets leave more of each wall column at full thickness; see [Flat keys](#flat-keys-on-the-ears-and-stop-adopted). Widening the strip over the logic board would recover the stiffness, giving 1.74° at ±22 mm and 1.67° at ±25 mm, against about ±19 mm now. The XIAO sockets on the logic board reach about ±24.7 mm from the centreline if the board sits centred as modelled. So the outline over the board stays as the spine had it until the plug access under a wider strip is checked.
+The twist rises because the front half of the top bends in its own plane under body twist, and that in-plane stiffness is proportional to thickness: halving the ¼-inch spine's thickness halves it. The 1.84° stays below the previous chassis's 2.06° and the 2.01° figure used earlier as the target. The later flat keys bring the frame to 1.82°; see [Flat keys](#flat-keys-on-the-ears-and-stop-adopted). Widening the strip over the logic board would recover the stiffness, giving 1.74° at ±22 mm and 1.67° at ±25 mm, against about ±19 mm now. The XIAO sockets on the logic board reach about ±24.7 mm from the centreline if the board sits centred as modelled. So the outline over the board stays as the spine had it until the plug access under a wider strip is checked.
 
 **Control panel.** The front flat sits 6.35 mm lower than the old tongue. The joggle's front bend apex is at X = −32.5 mm, so the E-stop moves from X = −20 to −9 mm. That leaves 12.3 mm from the apex to its hole, outside the 7.7 mm distortion zone Fabworks gives for this bend. The power button moves from 16 to 24 mm to clear the E-stop's case. Their bodies hang 6.35 mm lower and clear the boards and covers in native CAD. **The printed lid needs four changes:**
 - move its E-stop opening to X = −9 mm and its power opening to X = 24 mm;
@@ -295,6 +303,33 @@ The E-stop head stays 1.4 mm above the lid at rest and presses down into its ope
 **Service cost.** The ¼-inch spine used to lift out alone for logic-board removal. With one piece, removing the logic board means lifting the whole top: lid and packs off, E-stop and power leads unplugged, the PDN2 ear's two M3 screws out, then the eight lap screws. The dock can stay on the top. Routine plug access beside the strip is unchanged.
 
 **Cost.** Cut, two bends, six taps and four dowel holes: about $53–83 for one set, $91–141 for two and $205–315 for five, against $55–78, $90–126 and $195–270 for the deck and spine. The ranges overlap and the part has no shop quote yet.
+
+#### Adding stiffness
+
+The frame is an open box: the floor and the top are joined only by the two narrow end walls. Under body twist each plate bends in its own plane and each wall column twists between the motor windows. Making one element 100 times stiffer shows what it costs in the 1.82°:
+
+| Element | Twist it accounts for |
+|---|---:|
+| Front wall column | 0.59° |
+| Top sheet (mostly the ±19 mm strip over the logic board) | 0.46° |
+| Rear wall column | 0.33° |
+| Front top lap | 0.24° |
+| Rear top lap | 0.09° |
+| Floor plate and floor laps | 0.18° |
+
+What a simple addition would buy:
+
+- **A closed tube from wall to wall** adds G·J/L in parallel. A 1 × 1 × 1/16-inch 6061 square tube with rigid end fittings would bring the frame to about 0.68°. No straight path is free for it. A 1 × ½-inch flat tube fits at only one place, Y 12–19 mm and Z 38–39 mm, with 0.5 mm all round. It would give about 1.2° and would take the last free channel above the boards.
+- **An open U-channel adds almost nothing.** Its torsion constant goes with the wall thickness cubed: about 100 mm⁴ against 9,660 mm⁴ for the same channel closed by the floor. Closing it against the floor needs a continuous seam, about 24 N/mm of shear flow, which means a fastener every 20–25 mm.
+- **Gussets at the top laps** could recover at most the 0.33° the laps account for, and realistically about half of that, for added screws. The lap stiffness itself is an assumed value with low confidence.
+- **Thicker wall columns need no extra part.** The walls already come from 1-inch plate. The interior is clear for 6.5 mm behind both columns, within |Y| < 19.5 mm and |Z| < 44 mm.
+
+| Inner columns left thicker | Twist | Added mass, both walls |
+|---|---:|---:|
+| 19.05 mm | 1.50° | about 66 g |
+| 22.5 mm | 1.33° | about 135 g |
+
+The frame already meets the 2.01° target, so this is an option rather than a fix. The harness pull paths past the inner wall faces would need rechecking before it is adopted. [Study](stiffen_study.py) · [Results](stiffen-results.json)
 
 #### Earlier screening
 
@@ -363,7 +398,7 @@ Xometry's general CNC guide gives 0.794 mm as a minimum wall width. SendCutSend 
 | One-piece top laps | 3.175 mm | Both dowels at each end sit 9.2 mm inside the edge, 7.2 mm of metal ahead of the hole. Front screw-to-dowel webs are 2.39 mm, above the 1.59 mm laser-bridge baseline. The front screws keep 3.95 mm to the crowned nose. |
 | Deck tongue and rear dowel (superseded) | 3.175 mm | The forward tongue screws gain 3.05 mm of edge distance. The rear dowel has 1.35 mm at the sampled face and remains borderline. |
 | Floor tool windows and tabs | 3.175 mm | The brake-fuse web next to its standoff grows from 1.68 to 2.92 mm at the face. The battery-minus window leaves 3.26 mm to the nearby standoff, up from 1.76 mm. The tab grows from 8 to 10 mm. The standoff on the far side of harness exit B remains borderline at 1.75 mm at the face. Its plug gauge limits further growth into the opening. |
-| Wall laps and pockets | 16.0 mm front / 15.5 mm rear | The brake-resistor taps stop short of the ear pockets. At least 9.7 mm of wall remains behind an ear pocket even where it faces a tunnel relief, and 10.5 mm behind the stop slot. The 0.95–0.96 mm lap-dowel lips and short edge distances of the outer lap taps remain flagged. |
+| Wall laps and pockets | 16.0 mm front / 15.5 mm rear | The brake-resistor taps stop short of the ear pockets. At least 8.7 mm of wall remains behind an ear pocket even where it faces a tunnel relief, and 9.5 mm behind the stop slot. The 0.95–0.96 mm lap-dowel lips and short edge distances of the outer lap taps remain flagged. |
 | Brow mounts and stop | 16.0 mm nominal wall / 11.4 mm stop wings and 31.45 mm axial rib | The brow taps sit 4.40 mm below the top edge. The stop has a 12 mm rib and 1.52 mm at the lip of its head recess. Both retain their fixed locations and need the load checks below. |
 
 For the Web revision, 500 N vertical and 300 N side load per foot gave about 31 MPa combined nominal wall bending. Its vertical case gave about 0.019 mm and 0.008 mm estimated deflection at the front and rear. The ear pockets redistribute the local bearing loads. Their individual faces are checked above. The normal foot loads go through the wall and the lap joints. The small floor webs around cables and fuse tools carry no concentrated foot load.
@@ -386,7 +421,7 @@ Two recessed M6 screws pass through the cradle's ears and fasten it to the end w
 
 1. Support the robot and bring the roll to neutral for screw access. Shut down and slide both packs out to isolate power. Leave the pack sleds, boards and skin attached. Remove the affected corner's hatch with a 2.5 mm hex key.
 2. Draw the three power pairs and one CAN pair outward on their pigtail slack, then separate them outside the hatch. The pair of signal wires runs to the logic board and through that limb's motor chain. The board-side XT30(2+2) outlets keep their original three separate fused power circuits. The current breakout's two signal positions are unconnected, so CAN bypasses the breakout PCB. Release the local split gland and park the body-side leads. [Breakout wiring and fuse ratings](../../../../electronics/pdn/breakout6/placement_notes.md)
-3. At neutral roll, remove both M6 screws and washers with a straight 5 mm hex driver. Keep the cradle seated and support the limb while turning the front-right roll to −50° for extraction. Use the mirrored pose at the front-left. The 50° setting clears the brow while the cradle moves forward. Pull axially by 6.6 mm to clear the 4 mm ear pads and the bearing pilot, then slide sideways. The motor and bearings leave with the limb. The stop stays bolted to the wall.
+3. At neutral roll, remove both M6 screws and washers with a straight 5 mm hex driver. Keep the cradle seated and support the limb while turning the front-right roll to −50° for extraction. Use the mirrored pose at the front-left. The 50° setting clears the brow while the cradle moves forward. Pull axially by 6.6 mm to clear the 5 mm ear pads and the bearing pilot, then slide sideways. The motor and bearings leave with the limb. The stop stays bolted to the wall.
 4. On the bench, release the journal and stator screws as above. Replace the motor and use its matching cradle if its pattern differs. Seat both ears in their pockets, bring the two clamp screws to verified preload, reconnect the marked leads, verify the installed fuse, and check joint zero and direction before returning it to load.
 
 ![One roll motor withdrawing axially from its cradle on the bench](motor.png)
