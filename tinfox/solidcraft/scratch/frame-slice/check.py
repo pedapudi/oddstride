@@ -3,7 +3,7 @@
 import json
 import subprocess
 
-from model import CAD, PLUGS, POCKET_Z, ROOT, SC, build, c, box, insert
+from model import CAD, FRAME_REVISION, PLUGS, POCKET_Z, ROOT, SC, bare_frame, baseline_parts, build, c, box, insert, sculpt_profiles
 
 
 def inspect(design, command, params):
@@ -30,8 +30,8 @@ def verify_pocket():
                 own_pair = installed[(i-1)*2:i*2]
                 pairs += [[name, other] for other in installed if other not in own_pair]
     # The four covers have to come off before these paths exist.
-    commands += [insert(CAD / "Edge_floor.sc", "AuditFloor"),
-                 insert(CAD / "Edge_deck.sc", "AuditDeck")]
+    commands += [insert(CAD / f"{FRAME_REVISION}_floor.sc", "AuditFloor"),
+                 insert(CAD / f"{FRAME_REVISION}_deck.sc", "AuditDeck")]
     design = build("PocketAudit", commands, CAD / "Pocket.sc")
     result = inspect(design, "inspect.clearance", dict(pairs=pairs, min_volume=0.01))
     return summarize(result)
@@ -72,18 +72,48 @@ def verify_limb_path():
     # sideways travel with the new pockets and the retained tunnel geometry.
     design = build("LimbTravel", [
         insert(CAD / "FrontRightLeg.sc", "TravelLimb", (1.5, 0, 0)),
-        insert(CAD / "Edge_wall_front.sc", "FrontWall"),
-        insert(CAD / "Edge_stop.sc", "FrontStop"),
+        insert(CAD / f"{FRAME_REVISION}_wall_front.sc", "FrontWall"),
+        insert(CAD / f"{FRAME_REVISION}_stop.sc", "FrontStop"),
     ], CAD / "Pocket.sc")
     items = inspect(design, "inspect.measure", {"names_only": True})["bodies"]
     pockets = [item["name"] for item in items if item["name"].startswith(("Power", "CAN", "Cover"))]
     result = inspect(design, "inspect.sweep_clearance",
                      {"occurrence": "TravelLimb:1", "direction": [0, -1, 0],
-                      "from": 0, "to": 100, "step": 10, "clearance": .01,
+                      "from": 0, "to": 100, "step": 2, "clearance": .01,
                       "against": pockets + ["Belly", "TunnelFront", "Wall", "Stop"]})
+    return {key: result[key] for key in ("steps", "pairs_tested", "pairs_culled", "pairs")}
+
+
+def verify_installed_frame():
+    envelope = ("Belly", "Lid", "Nose", "Dock", "Brow", "TTrack", "TTrack (2)",
+                "TunnelFront", "TunnelRear", "Pack", "Pack (2)", "RubberBase", "RubberBase (2)",
+                "Pdn2Carrier", "Pdn2Standoffs", "Core", "CoreSink", "Logic", "LogicSink",
+                "PDN2", "BellyFan", "Pdn2Booster", "LogicSinkFan", "BreakoutFront", "BreakoutRear")
+    structure = ("Wall", "Wall (2)", "Floor", "Deck", "Spine", "Stop", "Stop (2)")
+    pairs = [[part, neighbor] for part in structure for neighbor in envelope]
+    pairs += [[a, b] for i, a in enumerate(structure) for b in structure[i+1:]]
+    result = {}
+    sculpted = {part: CAD / f"{FRAME_REVISION}_{part}.sc" for part in sculpt_profiles.PARTS}
+    for variant, parts in ((FRAME_REVISION, sculpted), ("Edge", baseline_parts())):
+        design = build(f"{variant}PackageAudit", bare_frame(parts), CAD / "Pocket.sc")
+        result[variant] = summarize(inspect(design, "inspect.clearance",
+                                            dict(pairs=pairs, min_volume=.02)))
+    return result
+
+
+def verify_roll_stop():
+    design = build("RollStopsAudit", [
+        insert(CAD / f"{FRAME_REVISION}_wall_front.sc", "Front wall"),
+        insert(CAD / f"{FRAME_REVISION}_stop.sc", "Front stop"),
+    ], CAD / "FrontRightLeg.sc")
+    result = inspect(design, "inspect.sweep_clearance",
+                     {"occurrence": "FR_carrier:1", "joint": "FR_roll",
+                      "from": -62, "to": 62, "step": 4, "clearance": .001,
+                      "against": ["Wall", "Stop"]})
     return {key: result[key] for key in ("steps", "pairs_tested", "pairs_culled", "pairs")}
 
 
 if __name__ == "__main__":
     print(json.dumps({"pocket": verify_pocket(), "tools": verify_hip_tool(),
-                      "limb": verify_limb_path()}, indent=2))
+                      "limb": verify_limb_path(), "installed": verify_installed_frame(),
+                      "stop_range": verify_roll_stop()}, indent=2))

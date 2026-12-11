@@ -1,8 +1,8 @@
 # Tinfox frame slicing and motor service
 
-**Keep the spine and floor continuous. Use two ½-inch end walls, two identical bolt-on aluminum roll stops, and the existing two-bolt bearing cradle at each corner.** Put a small harness hatch next to each limb. A roll motor change then starts by removing that limb and finishes on the bench. The two battery packs lift off for electrical isolation. The dock, covers, boards, and structure stay assembled.
+**Keep the spine and floor continuous. Use two plate end walls, two identical bolt-on aluminum roll stops, and the existing two-bolt bearing cradle at each corner.** Put a small harness hatch next to each limb. A roll motor change then starts by removing that limb and finishes on the bench. The two battery packs lift off for electrical isolation. The dock, covers, boards, and structure stay assembled.
 
-The service details are block-level. The structural plates now include finished outline radii and edge breaks. The CAD uses the compact Chassis E layout with upright PDN2, front and rear motor breakout boards, and the sculpted outer panels. Chassis D is still the shared build default. Both appear in the cost table so the price of the split is visible apart from the change in body layout. [Default body](../../frames/D.json) · [Compact body](../../frames/E.json) · [Existing plate-wall study](../chassis_e/COST-VARIANTS.md)
+The frame echoes the covers' broad shoulders and restrained curves. A muted blue identifies the mechanical stops. The harness hatch remains a packaging mock-up. The CAD uses the compact Chassis E layout with upright PDN2, front and rear motor breakout boards, and the sculpted outer panels. Chassis D is still the shared build default. Both appear in the cost table so the price of the split is visible apart from the change in body layout. [Default body](../../frames/D.json) · [Compact body](../../frames/E.json) · [Existing plate-wall study](../chassis_e/COST-VARIANTS.md)
 
 ![Assembled plate frame and four roll motor cradles](frame.png)
 
@@ -48,11 +48,11 @@ The previous D body budget was $406 with new end frames and $190 with reworked d
 
 ## The proposed cuts
 
-![Exploded frame with the flat end walls, stops, deck, spine, floor and one cradle](exploded.png)
+![Exploded frame showing the end walls, stops, deck, spine, floor and one cradle](exploded.png)
 
 | Fabricated piece | Qty per robot | Stock and operations |
 |---|---:|---|
-| Front and rear end walls | 1 each | 6061-T6/T651, ½-inch plate, two designs with the same hip features. Three straight tool directions per wall. Mill profile, lead gates, sleeve seats and face holes from the end. Drill and tap the deck or spine lap from above and the floor lap from below. |
+| Front and rear end walls | 1 each | 6061-T6/T651 with the same hip features on both designs. Finish the front to 14 mm from ⅝-inch plate and use ½-inch plate at the rear. Mill the profile and sleeve features from the end. Round the reverse face and drill each lap along its normal. |
 | Roll stop | 2 identical | 6061-T6/T651, nominal 1¼-inch block. Use the front and back for the profile, M4 seats and wall seat. Mill the fin cheeks from the two sides. The front part turns 180° at the rear. Two M4 × 30 screws per stop. |
 | Floor and upper deck | 1 each | ⅛-inch 6061 sheet per the E model. Cut the outlines and holes flat. The deck needs two brake bends and both parts need normal-axis post-operations. Keep the 3.2 mm bend callout as a CAD value until the fabricator confirms tooling and temper. |
 | Spine plate | 1 | ¼-inch 6061 plate. Cut the profile and holes flat, tap from above, then ream the locating holes through the matched wall and deck tongue. |
@@ -61,21 +61,27 @@ The previous D body budget was $406 with new end frames and $190 with reworked d
 
 The structural package has seven pieces instead of E's five. Four more M4 screws attach the stops. The main plate joints keep their four screws and two locating dowels apiece. At each lap, a plate overlaps the top or bottom edge of the wall, so the dowels can take shear across a broad face. Front and rear use the same wall machining strategy. A single wall shape adds a spacer at the front or puts the front spine post in the rear pack space. Keep the tension and compression path through the spine, deck and floor, with no splices between the end walls. The printed covers carry equipment and close the air path.
 
-### Plate edges and cutter access
+### Continuous profiles and cutter access
 
-![Rounded spine ends and chamfered front wall and stop](edges.png)
+![Full spine noses, rounded deck transitions and the floor's rounded service tab](edges.png)
 
-The long, flat spine stays the main line under the covers. R6 rounds the free corners of its outline, the deck and floor blanks, and the feet of the two end walls. R3.5 serves the tighter shoulders, nose of the deck tongue, and floor-window returns. A Ø6 end mill fits the R3.5 returns in the 12.7 mm wall. The short rear shoulder uses R3 and a Ø5 cutter. The 6 mm camera ribbon slot keeps its R2.9 ends and takes the same smaller cutter or the sheet profile cut.
+Each end wall has one concave side between its rounded ends. Two long arcs share a tangent at hip height, so the front lid shoulder flows into the floor lap without an intermediate lobe. The end rounds are R9. At the front, the flat lap extends to 16.25 mm from center and the lid relief extends to 25.5 mm. A continuous round into this nearly vertical sweep has about 9.25 mm of room. At the floor, the M4 land and the motor opening set the limit. A round several wall thicknesses in size would require changing those interfaces. The 45 mm web at hip height and the sleeve seats retain their dimensions.
 
-| Part | Edge treatment and straight tool access |
+The front wall gains 1.3 mm on its inboard side to recover body stiffness. The outer mating face and the holes in both laps keep their existing positions. The floor's side rails remain broad across the service openings. The deck and floor use R16 rear corners, and their smaller transitions use R12, R8 and R4 as space allows. The spine has full elliptical ends within its original length. Their shorter axial sweep retains bearing land around the fixed end fasteners. [Master profiles](sculpt_profiles.py)
+
+| Part | Profile and cutter access |
 |---|---|
-| Spine | R6 through the flat profile. C0.6 × 45° on the upper and lower perimeter from ±Z. The flat lands under the screws and dowels remain. |
-| End walls | R6 at the feet and tangent returns around the windows. C0.6 on the accessible faces from ±X. The Ø8.06 sleeve seats and locating depths are unchanged. The lap drills still enter from +Z and −Z. |
-| Deck | Profile rounds and the broad blank's C0.6 from ±Z while flat, before bending. The narrower tongue ends have R3.5 corners and accessible face breaks. The two bends use straight brake tooling. |
-| Floor | R6 on the blank, rounded mouths on the open service reliefs, and C0.6 on the open exterior edges. The enclosed service windows use C0.25 from ±Z. The two nearest windows leave a 1 mm web, so two 0.25 mm breaks retain 0.5 mm of flat material at each face. |
-| Stops | C0.6 on the exposed fin perimeter from ±X and the exposed lens rim from +X. The working stop faces keep their angle and location. The front break uses 0.6 mm of the 11.4 mm axial contact land. |
+| Spine | Route the waisted outline and full end curves in XY. Run an R0.8 edge cutter from ±Z. |
+| End walls | Mill the profile and the sleeve seats from +X. Use R0.8 on both perimeter rims from ±X in part coordinates. The front wall's new inboard face is accessible from −X. Drill the laps from ±Z. |
+| Deck | Blend the joggle's foot into the blank with tangent R4 returns. Round both lips of the existing battery-wire exit, keeping its R4.25 cable seat. Run R0.8 on the two exposed outline faces while flat, then form the two bends. |
+| Floor | Use a full R4 end on the tab between the harness exits and R4 tangent returns at their mouths. Use R0.8 from ±Z on the outline and service windows. The link and post windows leave at least 3 mm between them in plan, which retains at least 1.4 mm of flat material after two rounds. |
+| Stops | Use R5 into the working wings, R1.2 on their plan tips, and R1 on the forward rim from +X. Cut the open R3 cheek roots from −X. The wall face, screw head seats and ±10° working planes stay in place. The round leaves 10.4 mm of flat axial contact. |
 
-The outlines and rim cuts are reachable with straight tools. Profile arcs replace square corners in the same cut. Specify accessible rear-face or sheet edge breaks as a normal deburring operation to avoid separate CNC fixturing. If both wall faces need a controlled machined chamfer, add a −X setup. A fully CNC-finished sheet edge also requires its own flat hold. The cost table is the original structure estimate. Allow **$12–25 per set** for edge finishing with the existing setup and deburring route, using the $65/hour shop proxy and about 10–20 extra minutes. Separate CNC fixtures for the rear faces or the sheets need a shop quote. CAD removed about 6 g from the full structure. This is an edge change to the RS06-size proposal.
+The seven solid pieces total 1.061 kg in CAD, within 1 g of the previous pass. The shop can reach all rounds and profiles with straight tools. A controlled back-face round takes a flip or an accessible fixture. The roll stop retains its existing cutter directions.
+
+![Wall outline and roll-stop wing and root rounds](wall-stop.png)
+
+![The revised frame inside the translucent compact E covers and pack envelopes](inside-covers.png)
 
 ### Load path and limits
 
@@ -83,9 +89,9 @@ In a 17 kg stance, four equally loaded feet carry about 42 N each. A diagonal pa
 
 The flat pad sets the roll cradle's axial position. Two Ø8 sleeves at body |Y| = 15 mm and Z = ±25 mm locate it in Ø8.06 mm seats and transfer shear in bearing. The two ISO 4762 M4 socket-head screws clamp it. The 50 mm separation gives a force couple of about 720 N at the 36 N·m motor torque alone. In the existing 500 N foot-load check, the 76 mm fore-aft lever gives 38 N·m and about 760 N of bolt-couple load in a different direction. The roll shaft keeps its Ø50 journal, two Ø65 outer-ring seats and 14 mm bearing centre spacing.
 
-The end wall is the flexible part of E. At 33.8 N·m diagonal support torque, the existing beam and wall model predicts **2.06°** of body twist with the plate walls and **1.98°** with the thick integral stops. Its approximately 2° target depends on roll-control gains. The flat wall remains a borderline stiffness choice. Retain the wide wall between the motor windows and the dowelled edge laps. Bending a thin deck or floor flange onto the face makes the flange take the joint moment in bending. The previous calculation reached 110–400 MPa in that flange. [Load and wall model](../chassis_e/cost/torsion.py) · [Lap and wall checks](../chassis_e/cost/checks.py)
+At the 33.8 N·m diagonal support case, the estimated body twist is **1.85°**, down from **2.01°** in the previous pass. The model uses the measured sections and the same joint springs. In its 1 mm floor mesh, the new floor has 14% more lateral stiffness than the original rounded-edge layout. The inboard thickness recovers the front wall stiffness lost to the calmer outline. [Body-twist model](../chassis_e/cost/torsion.py) · [Current load and floor-service results](sculpt-loads.json)
 
-The separate mechanical stops take loads that bypass motor torque control. An RS06 at peak applies about 0.76 kN at a 47.2 mm stop radius. Twice that is 1.53 kN, above the 0.59–0.74 kN scenarios used for the existing printed-stop estimate. The same static web calculation gives about 26 MPa at 1.53 kN, which supports using aluminum for the stop. A separate unpowered impact study predicted about 9 kN in one hard-stop strike. The earlier flat stop plate for Frame A also had inadequate slip margin at its supported joint. Check the proposed stop, wall threads and carrier fingers as a joint under impact and repeated loads. [Previous stop load model](../roll_actuator/REPORT.md) · [Printed stop assessment](../chassis_e/COST-VARIANTS.md) · [Flat stop plate trial](../delegate/stop/report.md)
+Twice the RS06 peak is **72 N·m**. At the 47.2 mm tip radius it puts **1.53 kN** into the stop. The static rib and wing estimates are 32 and 31 MPa. The rounded tip leaves about 13.7 mm² of nominal contact, giving 112 MPa average pressure against the 241 MPa aluminum plate yield used for comparison. The class 12.9 M4 screws see an estimated 553 MPa combined stress after slip, against a 970 MPa proof-stress reference. Average wall-thread shear is about 100 MPa over 8.05 mm of engagement. The joint can shift within screw clearance because the estimated friction capacity is 1.50 kN before the twisting load. Local contact stress and repeated impacts still need validation. [Stop and thread calculations](sculpt_loads.py) · [6061-T651 plate strength](https://online.kaiseraluminum.com/depot/PublicProductInformation/Document/1015/Kaiser_Aluminum_6061_Sheet_Coil_and_Plate.pdf#page=1) · [ISO 898 screw properties](https://www.bossard.com/ch-en/knowledge-hub/resources/technical-information/screws-property-class-04-to-12/) · [Previous impact case](../roll_actuator/REPORT.md)
 
 ## Swapping one limb motor
 
@@ -115,14 +121,22 @@ USD, rounded planning estimates. Each cell shows the order total and the cost pe
 | Plate walls and aluminum stops | $233 / $233 | $402 / $201 | $909 / $182 |
 | **Plate structure with four local disconnects** | **$288 / $288** | **$512 / $256** | **$1,184 / $237** |
 
+| Cost of the continuous-profile revision | 1 set | 2 sets | 5 sets |
+|---|---:|---:|---:|
+| Previous sculpted structure with edge finishing, order total | $271–298 | $456–499 | $1,011–1,102 |
+| Added machining and stock, order total | $30–48 | $40–64 | $70–112 |
+| Revised structure, order total | $301–346 | $496–563 | $1,081–1,214 |
+
+At the same $65/hour shop proxy, allow $20–32 once for about 18–30 minutes of CAM edits. Allow $10–16 per set for 8–13 minutes of two-face round-over, handling and front-wall facing, plus about $1 for the thicker stock. The profiles use the same straight tool directions. The estimate includes backside handling for a controlled rim round. Custom workholding or a shop minimum can change the charge.
+
 **How the estimate was made.** For each wall, SolidCraft supplied the net solid volume. Stock is the smallest practical rectangular blank with edge and thickness allowance. Removing a protruding stop cuts the amount of stock the shop has to buy and clear. Blank and removed volume per piece are below.
 
 | Wall | Blank, mm | Blank / removed, cm³ | Setups |
 |---|---:|---:|---:|
 | D, one design | 202 × 103 × 50.8 | 1,057 / 948 | 4 |
 | E, front and rear | 116 × 92 × 50.8 and 104 × 92 × 50.8 | 542 / 451 and 486 / 401 | 4 each for the estimate |
-| Proposed front and rear | 116 × 80 × 12.7 and 104 × 80 × 12.7 | 118 / 45 and 106 / 39 | 3 each |
-| Separate roll stop | 66 × 48 × 31.75 | 101 / 73 | 4 tool directions. Prior pair price used below. |
+| Current front and rear | 116 × 80 × 15.875 and 104 × 80 × 12.7 | 147 / 71 and 106 / 42 | ±X faces and ±Z lap drills |
+| Separate roll stop | 66 × 48 × 31.75 | 101 / 74 | 4 tool directions. Prior pair price used below. |
 
 The estimate adds a one-time $5 per design plus $2.10 per setup. Then add $0.036/cm³ for stock and $65/hour for machining. Cycle time assumes 25 cm³/min effective roughing, two minutes of handling per setup, and 12 minutes of finish passes and holes on each thick wall or five minutes on each plate wall. These are planning inputs. The change in cut directions and the one-time charges are based on how machinists price programming, setups and production. [CNC cost and shop-rate guide](https://www.dfma.com/resources/machining-cost-estimator.asp) · [CNC design and setup guide](https://www.xometry.com/resources/machining/cnc-machining-cost-reduction/) · [6061 plate prices](https://www.materialpricebook.com/prices/aluminum/6061-t651/plate)
 
@@ -138,6 +152,8 @@ Expect order totals to vary by roughly ±30% before drawings and fits are quoted
 
 The E model keeps the outer roof, T-tracks, head, packs, upright PDN2, breakout envelopes and fan openings in place. The legacy layout study found that its low end-frame breakout carrier intersected the inward-rolled thigh. E uses the inboard end bays instead. The latest breakout6 PCB is 96.05 × 67.1 mm. Verify the end bays with that PCB revision, the PDN2 top-link clearance and the final harness routing before detail release. [Legacy layout study](../delegate/layout2/report.md) · [E packaging limits](../chassis_e/NOTES.md#open-items-and-limits) · [Current breakout6 dimensions](../../../../electronics/pdn/breakout6/placement_notes.md)
 
-The edge parts rebuilt as closed solids in SolidCraft 0.55.0 from the E plate recipes. The pull envelopes for all sixteen connector pairs and the straight driver and screw-head paths at all eight hip bolts cleared their modeled obstacles. After the front-right RS06 limb moved 1.5 mm off the locating seats, it cleared the wall, stop, tunnel and pocket solids through 100 mm of sideways travel sampled every 10 mm. The smallest sampled gap was 1.00 mm at the housing and stop. The roll motor kept 1.11 mm to the tunnel. Production tolerances, hard-stop impacts, flexible leads, gasket seals and airflow remain unverified. [Clearance results](clearance.json)
+The seven machined pieces rebuilt as closed solids in SolidCraft 0.55.0. The floor clears all sixteen underside service gauges, including the link plug and the auxiliary fuse puller. The minimum gap at the floor is 0.40 mm. The board, pack and fan placements remain in their original positions. [Floor-section checks](sculpt-loads.json)
 
-Run `python3 scratch/frame-slice/model.py`, `python3 scratch/frame-slice/check.py` and `python3 scratch/frame-slice/rs04_study.py --fit` from `tinfox/solidcraft` to regenerate the scenes and checks from the local part builds.
+The assembled structure clears the checked covers, rails, packs, boards and fans. The sixteen harness-pair pull gauges and the straight tool and head paths at all eight hip screws also clear. After a 1.5 mm axial release, the front-right RS06 limb retained **1.00 mm** at the housing and stop and **1.11 mm** at the motor and tunnel over a 100 mm sideways sweep sampled every 2 mm. The front-right carrier contacted the mechanical stop only at the two modeled limits, −62° and +62°, in a 4°-step sweep. These are nominal CAD clearances. The tolerance stack, flexible leads and repeated impacts remain open. [SolidCraft clearance and motion results](clearance.json)
+
+Run `python3 scratch/frame-slice/model.py` and `python3 scratch/frame-slice/check.py` from `tinfox/solidcraft` to regenerate the renders and clearance results. Run `../.venv/bin/python scratch/frame-slice/sculpt_loads.py` for the load, stiffness and floor-service calculations. The rounded-edge recipes supply the reference geometry for the comparison.

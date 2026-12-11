@@ -10,10 +10,11 @@ ROOT = HERE.parents[1]
 CAD = HERE / "cad"
 BUILD = ROOT / "build"
 SC = ROOT / "bin" / "sc"
+FRAME_REVISION = "Flow"
 sys.path.insert(0, str(ROOT))
 # assemble.py uses sys.argv for its frame and motor selection.
 import assemble as assembly
-import edge_parts
+import sculpt_profiles
 
 WIDTH = 60
 HEIGHT = 30
@@ -24,12 +25,16 @@ SIDE = 70
 PLUGS = ((63.5, 16, 8.2, 28), (81.5, 16, 8.2, 28), (98.8, 16, 8.2, 28), (110.4, 6, 6, 20))
 CAMERA = {
     "frame": ([6, 0, -2], 1410, -0.88, 0.48, 0.34),
-    "exploded": ([0, 0, 18], 1950, -0.76, 0.48, 0.34),
+    "exploded": ([0, 0, 5], 1680, -0.76, 0.48, 0.34),
     "service": ([45, -62, -110], 2010, -0.91, 0.39, 0.34),
     "pocket": ([86, -65, -28], 405, 0.32, 0.24, 0.39),
     "motor": ([43, 0, 0], 680, -0.49, 0.29, 0.38),
-    "edges": ([132, 0, 34], 570, -0.96, 0.63, 0.35),
+    "edges": ([56, 0, 32], 810, -0.88, 0.66, 0.38),
+    "wall-stop": ([180, 0, 6], 355, -1.13, 0.23, 0.40),
+    "inside-covers": ([0, 0, 3], 1250, -0.91, 0.64, 0.39),
 }
+TRANSLUCENT_SKIN = ("Belly", "Nose", "Lid", "Brow", "Dock", "TunnelFront", "TunnelRear",
+                    "TTrack", "TTrack (2)", "Pack", "Pack (2)", "RubberBase", "RubberBase (2)")
 
 
 def c(command, **params):
@@ -60,7 +65,18 @@ def build(name, commands, base=None):
 
 
 def machined_parts():
-    return {part: build(f"Edge_{part}", edge_parts.recipe(part)) for part in edge_parts.RIMS}
+    return {part: build(f"{FRAME_REVISION}_{part}", sculpt_profiles.recipe(part))
+            for part in sculpt_profiles.PARTS}
+
+
+def baseline_parts():
+    from edge_parts import recipe
+
+    parts = {name: CAD / f"Edge_{name}.sc" for name in sculpt_profiles.PARTS}
+    for name, design in parts.items():
+        if not design.exists():
+            build(f"Edge_{name}", recipe(name))
+    return parts
 
 
 def hatch_openings():
@@ -190,11 +206,14 @@ def front_right_leg():
     ] + joints + assembly.pose_commands("FR"))
 
 
-def snap(stem, design):
+def snap(stem, design, translucent=()):
     target, distance, yaw, pitch, fov = CAMERA[stem]
     subprocess.run([str(SC), "snapshot", "--in", str(design), "--out", str(HERE / f"{stem}.png"),
                     "--camera", json.dumps(dict(target=target, distance=distance, yaw=yaw, pitch=pitch, fov=fov)),
-                    "--no-grid", "--no-axes", "--width", "1440", "--height", "900", "--quality", "coarse"],
+                    "--no-grid", "--no-axes", "--width", "1440", "--height", "900",
+                    "--quality", "normal",
+                    *[option for name in translucent for option in
+                      ("--body", f"{name}:opacity=0.19")]],
                    cwd=ROOT, check=True)
 
 
@@ -223,9 +242,14 @@ def frame_views(parts, belly, cover, leg):
                          + sum([roll_parts(k) for k in ("FL", "RL", "RR")], [])
                          + [insert(leg, "FR limb out", (1.5, -150, 0))]),
         "edges": build("Edges", structure),
+        "wall-stop": build("WallStop", [
+            insert(parts["wall_front"], "Front wall"),
+            insert(parts["stop"], "Front stop"),
+        ]),
+        "inside-covers": build("InsideCovers", structure + installed_skin(belly, cover)),
     }
     for stem, design in cad.items():
-        snap(stem, design)
+        snap(stem, design, TRANSLUCENT_SKIN if stem == "inside-covers" else ())
 
 
 def main():
