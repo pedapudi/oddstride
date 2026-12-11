@@ -5,7 +5,9 @@ import subprocess
 
 from model import (CAD, FRAME_REVISION, PLUGS, POCKET_Z, RELEASE_MM, ROOT, SC, assembly,
                    CRADLE_SCREW_D, CRADLE_SCREW_L, CRADLE_WASHER_OD, CRADLE_WASHER_T,
-                   bare_frame, baseline_parts, bumper_path, bumpers, build, c, box, insert, sculpt_profiles)
+                   CRADLE_ROW, CRADLE_SEAT_X, RECESSED_CRADLE, SERVICE_ROLL, bare_frame,
+                   baseline_parts, bumper_path, bumpers, build, c, box, housing_path, insert,
+                   sculpt_profiles, wall_path)
 
 
 def inspect(design, command, params):
@@ -67,9 +69,10 @@ def verify_hip_tool():
                 d = [sx, 0, 0]
                 commands += [
                     c("solid.cylinder", body_name=f"Driver{tag}", name=f"Driver{tag}",
-                      base=[sx*189.8, sy*15, z], diameter=4.7, height=80, axis=d),
+                      base=[sx*CRADLE_SEAT_X, sy*CRADLE_ROW, z],
+                      diameter=6.1 if RECESSED_CRADLE else 4.7, height=80, axis=d),
                     c("solid.cylinder", body_name=f"Head{tag}", name=f"Head{tag}",
-                      base=[sx*189.8, sy*15, z], diameter=CRADLE_WASHER_OD, height=30, axis=d),
+                      base=[sx*CRADLE_SEAT_X, sy*CRADLE_ROW, z], diameter=CRADLE_WASHER_OD, height=30, axis=d),
                 ]
                 pairs += [[probe + tag, other] for probe in ("Driver", "Head") for other in body_obstacles]
                 pairs += [[probe + tag, "RollHousing (5)"] for probe in ("Driver", "Head")]
@@ -81,8 +84,9 @@ def verify_hip_tool():
 def verify_limb_path(axial=False):
     # Unseat the ear keys along X before moving the complete limb sideways.
     design = build("LimbAxialRelease" if axial else "LimbTravel", [
-        insert(CAD / "FrontRightLeg.sc", "TravelLimb", (0 if axial else RELEASE_MM, 0, 0)),
-        insert(CAD / f"{FRAME_REVISION}_wall_front.sc", "FrontWall"),
+        insert(CAD / ("FrontRightLegService.sc" if SERVICE_ROLL else "FrontRightLeg.sc"),
+               "TravelLimb", (0 if axial else RELEASE_MM, 0, 0)),
+        insert(wall_path('wall_front'), "FrontWall"),
         insert(CAD / f"{FRAME_REVISION}_stop.sc", "FrontStop"),
         insert(CAD / f"{FRAME_REVISION}_spine.sc", "Spine"),
         insert(CAD / f"{FRAME_REVISION}_floor.sc", "Floor"),
@@ -94,7 +98,7 @@ def verify_limb_path(axial=False):
                      {"occurrence": "TravelLimb:1", "direction": [1,0,0] if axial else [0,-1,0],
                       "from": .02 if axial else 0, "to": RELEASE_MM if axial else 100,
                       "step": .5 if axial else 2, "clearance": .01,
-                      "against": pockets + ["Belly", "TunnelFront", "Wall", "Stop", "Spine", "Floor", "Deck"]})
+                      "against": pockets + ["Belly", "Brow", "Nose", "Lid", "TunnelFront", "Wall", "Stop", "Spine", "Floor", "Deck"]})
     return {key: result[key] for key in ("steps", "pairs_tested", "pairs_culled", "pairs")}
 
 
@@ -108,6 +112,7 @@ def verify_installed_frame():
     pairs += [[a, b] for i, a in enumerate(structure) for b in structure[i+1:]]
     result = {}
     sculpted = {part: CAD / f"{FRAME_REVISION}_{part}.sc" for part in sculpt_profiles.PARTS}
+    sculpted.update({part:wall_path(part) for part in ('wall_front','wall_rear')})
     for variant, parts in ((FRAME_REVISION, sculpted), ("Edge", baseline_parts())):
         design = build(f"{variant}PackageAudit", bare_frame(parts), CAD / "Pocket.sc")
         audit_pairs = pairs
@@ -131,13 +136,13 @@ def verify_cradle_tips():
     obstacles = ("TunnelFront", "TunnelRear", "Belly", "BreakoutFront", "BreakoutRear",
                  "PDN2", "Core", "Logic", "Deck", "Floor", "Spine")
     for sx,part in ((-1,"wall_rear"),(1,"wall_front")):
-        wall_inner = 173.8-sculpt_profiles.WALL_THICKNESS[part]
-        screw_tip = 173.8+16+CRADLE_WASHER_T-CRADLE_SCREW_L
+        wall_inner = sculpt_profiles.M6_WALL_BACK if RECESSED_CRADLE else 173.8-sculpt_profiles.WALL_THICKNESS[part]
+        screw_tip = CRADLE_SEAT_X+CRADLE_WASHER_T-CRADLE_SCREW_L
         for sy in (-1,1):
             for z in (-25,25):
                 name = f"CradleTip_{sx:+d}{sy:+d}_{z:+d}"
                 commands.append(c("solid.cylinder", body_name=name, name=name,
-                                  base=[sx*wall_inner,sy*15,z], axis=[-sx,0,0],
+                                  base=[sx*wall_inner,sy*CRADLE_ROW,z], axis=[-sx,0,0],
                                   diameter=CRADLE_SCREW_D, height=wall_inner-screw_tip))
                 pairs.extend([name,neighbor] for neighbor in obstacles)
     design = build("CradleTipAudit",commands,CAD/f"{FRAME_REVISION}PackageAudit.sc")
@@ -149,18 +154,20 @@ def verify_cradle_washers():
     seat_depth = .05
     results = {}
     for motor in ("RS02","RS06"):
-        features = [insert(CAD/f"Pocket{motor}Housing.sc","Housing",(250.25,68,0))]
+        features = [insert(housing_path(motor),"Housing",(250.25,68,0))]
         pairs = []
         for i,z in enumerate((-25,25)):
             name = f"WasherSeat{i}"
             # Sample just inside the seating face using the minimum washer OD
             # and maximum ID. The overlapping volume measures supported area.
-            features += [c("solid.cylinder",base=[189.8-seat_depth,15,z],diameter=14.57,
+            features += [c("solid.cylinder",base=[CRADLE_SEAT_X-seat_depth,CRADLE_ROW,z],
+                           diameter=11.57 if RECESSED_CRADLE else 14.57,
                            height=seat_depth,axis="X",body_name=name),
-                         c("solid.cylinder",base=[189.74,15,z],diameter=5.48,height=.07,
+                         c("solid.cylinder",base=[CRADLE_SEAT_X-.06,CRADLE_ROW,z],
+                           diameter=6.62 if RECESSED_CRADLE else 5.48,height=.07,
                            axis="X",operation="cut",targets=[name])]
             pairs.append(["RollHousing",name])
-        design = build(f"M5{motor}WasherAudit",features)
+        design = build(f"M{CRADLE_SCREW_D}{motor}WasherAudit",features)
         result = inspect(design,"inspect.clearance",{"pairs":pairs,"min_volume":.0001})
         results[motor] = {"supported_area_mm2":[p['volume_mm3']/seat_depth for p in result['overlaps']],
                           "unchecked":result['unchecked']}
@@ -169,7 +176,7 @@ def verify_cradle_washers():
 
 def verify_roll_stop():
     design = build("RollStopsAudit", [
-        insert(CAD / f"{FRAME_REVISION}_wall_front.sc", "Front wall"),
+        insert(wall_path('wall_front'), "Front wall"),
         insert(CAD / f"{FRAME_REVISION}_stop.sc", "Front stop"),
     ], CAD / "FrontRightLeg.sc")
     result = inspect(design, "inspect.sweep_clearance",
@@ -260,9 +267,9 @@ def verify_insets():
     results = {}
     for motor in ("RS02", "RS06"):
         design = build(f"{motor}InsetFit", [
-            insert(CAD/f"{FRAME_REVISION}_wall_front.sc", "Wall"),
+            insert(wall_path('wall_front'), "Wall"),
             insert(CAD/f"{FRAME_REVISION}_stop.sc", "Stop"),
-            insert(CAD/f"Pocket{motor}Housing.sc", "Housing", (250.25,68,0)),
+            insert(housing_path(motor), "Housing", (250.25,68,0)),
         ])
         results[motor] = summarize(inspect(design, "inspect.clearance", {
             "pairs": [["Wall","RollHousing"],["Stop","RollHousing"],["Wall","Stop"]],

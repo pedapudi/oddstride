@@ -36,8 +36,17 @@ CAMERA = {
 }
 STOP_FACE_X = 173.8
 RELEASE_MM = sculpt_profiles.EAR_DEPTH+1.1
-CRADLE_SCREW_D, CRADLE_SCREW_L = 5, 35
-CRADLE_WASHER_OD, CRADLE_WASHER_ID, CRADLE_WASHER_T = 15, 5.3, 1.2
+RECESSED_CRADLE = True
+if RECESSED_CRADLE:
+    CRADLE_SCREW_D, CRADLE_SCREW_L = 6, 30
+    CRADLE_WASHER_OD, CRADLE_WASHER_ID, CRADLE_WASHER_T = 12, 6.4, 1.6
+    CRADLE_ROW = sculpt_profiles.M6_ROW
+    CRADLE_SEAT_X = STOP_FACE_X + sculpt_profiles.M6_EAR_T - sculpt_profiles.M6_RECESS_DEPTH
+    SERVICE_ROLL = sculpt_profiles.M6_SERVICE_ROLL
+else:
+    CRADLE_SCREW_D, CRADLE_SCREW_L = 5, 35
+    CRADLE_WASHER_OD, CRADLE_WASHER_ID, CRADLE_WASHER_T = 15, 5.3, 1.2
+    CRADLE_ROW, CRADLE_SEAT_X, SERVICE_ROLL = 15, 189.8, 0
 
 TRANSLUCENT_SKIN = ("Belly", "Nose", "Lid", "Brow", "Dock", "TunnelFront", "TunnelRear",
                     "TTrack", "TTrack (2)", "Pack", "Pack (2)", "RubberBase", "RubberBase (2)")
@@ -103,8 +112,19 @@ def revised_carrier():
 
 
 def machined_parts():
-    return {part: build(f"{FRAME_REVISION}_{part}", frame_recipe(part))
-            for part in sculpt_profiles.PARTS}
+    if RECESSED_CRADLE:
+        from cradle_m6 import wall
+        return {part:wall(part) if part.startswith('wall') else build(f'{FRAME_REVISION}_{part}',frame_recipe(part))
+                for part in sculpt_profiles.PARTS}
+    return {part:build(f'{FRAME_REVISION}_{part}',frame_recipe(part)) for part in sculpt_profiles.PARTS}
+
+
+def wall_path(part):
+    return CAD / (f'M6_{part}_rt.sc' if RECESSED_CRADLE else f'{FRAME_REVISION}_{part}.sc')
+
+
+def housing_path(motor='RS06'):
+    return CAD / (f'M6_{motor}_housing.sc' if RECESSED_CRADLE else f'Pocket{motor}Housing.sc')
 
 
 def bumper_path(side, end):
@@ -180,7 +200,7 @@ def pocket(sx, sy, open_plugs):
 def roll_parts(corner, move=(0, 0, 0), motor=True):
     sx, sy, rotation, _ = assembly.LEGS[corner]
     hip = (sx * 250.25 + move[0], sy * 68 + move[1], move[2])
-    parts = [insert(CAD/"PocketRS06Housing.sc", f"{corner}_roll_housing", hip, rotation),
+    parts = [insert(housing_path(), f"{corner}_roll_housing", hip, rotation),
              insert(BUILD/"roll_retainer.sc", f"{corner}_roll_retainer", hip, rotation)]
     if motor:
         motor_xyz = (hip[0] - sx * 78.5, hip[1], hip[2])
@@ -238,7 +258,7 @@ def installed_skin(belly, cover, open_corner=None):
     return commands
 
 
-def front_right_leg():
+def front_right_leg(roll=0):
     assembly.ASM = CAD
     assembly.FRAME = "E"
     assembly.P["hip_px"] = 250.25
@@ -256,7 +276,7 @@ def front_right_leg():
         if name == "roll_fixed":
             for feature in features:
                 if Path(feature["params"].get("path","")).stem == "roll_housing":
-                    feature["params"]["path"] = str(CAD/"PocketRS06Housing.sc")
+                    feature["params"]["path"] = str(housing_path())
         if name == "carrier_group":
             for feature in features:
                 if Path(feature["params"].get("path","")).stem == "carrier":
@@ -265,9 +285,11 @@ def front_right_leg():
     commands = assembly.leg_commands("FR", "unused")
     sources = [entry for entry in commands if entry["command"] == "component.insert_design"]
     joints = [entry for entry in commands if entry["command"] in {"joint.create", "joint.dynamics"}]
-    return build("FrontRightLeg", sources + [
+    pose=assembly.pose_commands("FR")
+    pose[-1]['params']['value']=roll
+    return build("FrontRightLegService" if roll else "FrontRightLeg", sources + [
         c("occurrence.ground", occurrence="FR_rollfixed:1", grounded=True)
-    ] + joints + assembly.pose_commands("FR"))
+    ] + joints + pose)
 
 
 def snap(stem, design, translucent=()):
@@ -287,7 +309,7 @@ def motor_detail():
     shift = (150, 0, 0)
     commands = [
         insert(ROOT / "purchased/rs06_step.sc", "RS06 withdrawing", (-31, 0, 0), assembly.rot("y", 90)),
-        insert(CAD / "PocketRS06Housing.sc", "RS06 cradle", (96, 0, 0)),
+        insert(housing_path(), "RS06 cradle", (96, 0, 0)),
         insert(BUILD / "roll_retainer.sc", "Bearing retainer", (130, 0, 0)),
         insert(BUILD / "brg_6810.sc", "Inner 6810", (50, 0, 0), assembly.rot("y", 90)),
         insert(BUILD / "brg_6810.sc", "Outer 6810", (65, 0, 0), assembly.rot("y", 90)),
@@ -368,9 +390,16 @@ def main():
     belly, cover = hatch_openings(), cover_block()
     parts = machined_parts()
     make_bumpers()
-    revised_housing()
-    revised_housing(rs02=True)
+    if RECESSED_CRADLE:
+        from cradle_m6 import housing
+        for motor in ('RS06','RS02'):
+            housing(motor)
+    else:
+        revised_housing()
+        revised_housing(rs02=True)
     leg = front_right_leg()
+    if SERVICE_ROLL:
+        leg = front_right_leg(SERVICE_ROLL)
     frame_views(parts, belly, cover, leg)
     snap("motor", build("Motor", motor_detail()))
     snap("pocket", build("Pocket", installed_skin(belly, cover, open_corner=(1, -1))))
