@@ -116,9 +116,23 @@ def revised_carrier():
 def machined_parts():
     if RECESSED_CRADLE:
         from cradle_m6 import wall
-        return {part:wall(part) if part.startswith('wall') else build(f'{FRAME_REVISION}_{part}',frame_recipe(part))
-                for part in sculpt_profiles.PARTS}
-    return {part:build(f'{FRAME_REVISION}_{part}',frame_recipe(part)) for part in sculpt_profiles.PARTS}
+        parts = {part:wall(part) if part.startswith('wall') else build(f'{FRAME_REVISION}_{part}',frame_recipe(part))
+                 for part in sculpt_profiles.PARTS}
+    else:
+        parts = {part:build(f'{FRAME_REVISION}_{part}',frame_recipe(part)) for part in sculpt_profiles.PARTS}
+    if sculpt_profiles.ONE_PIECE_TOP:
+        from top_one_piece import build_top
+        parts["deck"] = build_top()
+    return parts
+
+
+def machined_parts_paths():
+    """The built machined parts, without rebuilding them."""
+    parts = {part: wall_path(part) if part.startswith('wall') else CAD / f'{FRAME_REVISION}_{part}.sc'
+             for part in sculpt_profiles.PARTS}
+    if sculpt_profiles.ONE_PIECE_TOP:
+        parts["deck"] = CAD / "OnePieceTop.sc"
+    return parts
 
 
 def wall_path(part):
@@ -220,6 +234,8 @@ def bare_frame(parts, explode=False):
     manifest = json.loads((ROOT / "frames/E_FLAT.json").read_text())["parts"]
     commands = []
     for e in manifest[:7]:
+        if e["name"] == "Spine" and sculpt_profiles.ONE_PIECE_TOP:
+            continue
         rotation = assembly.rot("z", e.get("rot_z_deg", 0))
         path = parts[e["part"].removeprefix("chassis_ev_")]
         shift = offsets.get(e["name"], (0, 0, 0))

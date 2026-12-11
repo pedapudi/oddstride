@@ -1,6 +1,6 @@
 # Tinfox frame slicing and motor service
 
-**Keep the spine and floor continuous. Use two plate end walls, two identical bolt-on aluminum roll stops, and a two-bolt bearing cradle with inset ears at each corner.** Put a small harness hatch next to each limb. A roll motor change then starts by removing that limb and finishes on the bench. The two battery packs lift off for electrical isolation. The dock, covers, boards, and structure stay assembled.
+**Make the top one bent sheet and keep it and the floor continuous. Use two plate end walls, two identical bolt-on aluminum roll stops, and a two-bolt bearing cradle with inset ears at each corner.** Put a small harness hatch next to each limb. A roll motor change then starts by removing that limb and finishes on the bench. The two battery packs lift off for electrical isolation. The dock, covers, boards, and structure stay assembled.
 
 The frame echoes the covers' broad shoulders and restrained curves. A muted blue identifies the mechanical stops. The harness hatch remains a packaging mock-up. The CAD uses the compact Chassis E layout with upright PDN2, front and rear motor breakout boards, and the sculpted outer panels. Chassis D is still the shared build default. Both appear in the cost table so the price of the split is visible apart from the change in body layout. [Default body](../../frames/D.json) · [Compact body](../../frames/E.json) · [Existing plate-wall study](../chassis_e/COST-VARIANTS.md)
 
@@ -50,18 +50,18 @@ The previous D body budget was $406 with new end frames and $190 with reworked d
 
 ## The proposed cuts
 
-![Exploded frame showing the end walls, stops, deck, spine, floor and one cradle](exploded.png)
+![Exploded frame showing the end walls, stops, one-piece top, floor and one cradle](exploded.png)
 
 | Fabricated piece | Qty per robot | Stock and operations |
 |---|---:|---|
 | Front and rear end walls | 1 each | 6061-T6/T651 with the same hip features on both designs. Finish the main front wall to 16.0 mm and the rear to 15.5 mm. Leave 18.5 mm at the inboard thread bosses. Use stock that cleans up at that thickness, for example nominal ⅞-inch 6061-T651 if the available ¾-inch blank leaves too little facing allowance. Mill the profile and locating pockets from the end. Round the reverse face and drill each lap along its normal. |
 | Roll stop | 2 identical | 7075-T651, nominal 2-inch plate to include the 38.87 mm axial span and facing allowance. Use the front and back for the profile, M4 seats and integral locating key. Mill the fin cheeks from the two sides. The front part turns 180° at the rear. Two M4 × 35 screws and hardened washers per stop. |
-| Floor and upper deck | 1 each | ⅛-inch 6061 sheet per the E model. Cut the outlines and holes flat. The deck needs two brake bends and both parts need normal-axis post-operations. Keep the 3.2 mm bend callout as a CAD value until the fabricator confirms tooling and temper. |
-| Spine plate | 1 | ¼-inch 6061 plate. Cut the profile and holes flat, tap from above, then ream the locating holes through the matched wall and deck tongue. |
+| Floor | 1 | ⅛-inch 6061 sheet per the E model. Cut the outline and holes flat, then the normal-axis post-operations. |
+| One-piece top | 1 | ⅛-inch 6061-T6 sheet, replacing the deck and the ¼-inch spine. Laser-cut flat, form one joggle (two 35° bends, 6.35 mm inside radius in the CAD; confirm the shop's 6061-T6 tooling), tap six M3 holes (four lid, two dock), then ream the four dowel holes through the matched walls. Deburr or tumble the edges. See [One-piece top](#one-piece-top-adopted). |
 | Local hatch | 4 identical caps | Printed ASA for splash and abrasion protection. One open 60 × 30 mm service opening per corner, with a split elastomer cable gland, plug retention and two standard M3 screws. The concept model contains the opening, cap and plug envelopes. |
 | Roll cradle | 4 installed | Motor-specific 7075-T651 housing and 6061 retainer, one of each per limb. Both housings get the same integral keys under their ears. Allow a 116 × 110 × 32 mm blank for the housing, milled from both ends with axial boring for the bearing seat. The retainer is turned from nominal Ø4-inch × ½-inch stock, then spot-faced and drilled axially. The cradle also carries its existing metal bearing spacers and journal clamp washer. |
 
-The structural package has seven pieces instead of E's five. Four more M4 screws attach the stops. The main plate joints keep their four screws and two locating dowels apiece. At each lap, a plate overlaps the top or bottom edge of the wall, so the dowels can take shear across a broad face. Front and rear use the same wall machining strategy. A single wall shape adds a spacer at the front or puts the front spine post in the rear pack space. Keep the tension and compression path through the spine, deck and floor, with no splices between the end walls. The printed covers carry equipment and close the air path.
+The structural package has six pieces instead of E's five: the one-piece top removes the midspan lap and its four M4 screws and two dowels. Four more M4 screws attach the stops. Each remaining lap keeps four screws and two locating dowels. At each lap, a plate overlaps the top or bottom edge of the wall, so the dowels can take shear across a broad face. Front and rear use the same wall machining strategy. A single wall shape adds a spacer at the front or puts the front spine post in the rear pack space. Keep the tension and compression path through the top and floor, with no splices between the end walls. The printed covers carry equipment and close the air path.
 
 ### Continuous profiles and cutter access
 
@@ -228,11 +228,41 @@ In firmware, start the roll deceleration zone at ±45° and keep the commanded p
 
 ### Top plate and frame stiffness
 
-Keep the bolted deck and spine on the current chassis. A single ⅛-inch 5052-H32 top can be formed with shallow opposing bends. Its control-panel bend, lid mounts and dowel bearing need changes before it can replace the pair. Moving the split onto the front wall is the better two-piece concept if the control panel is repackaged. The present spine lifts out for logic-board service while the battery dock and PDN2 stay installed.
+#### One-piece top (adopted)
+
+**One bent ⅛-inch 6061-T6 sheet replaces the deck and the ¼-inch spine.** It runs from the rear wall to the front wall with no midspan joint. The rear part keeps the deck's outline, dock taps, battery-wire seat and the flat PDN2 ear. A joggle of two 35° bends rises 12.15 mm just ahead of the deck's shoulder. Ahead of the joggle, the strip keeps the old tongue's 38.1 mm width and continues into the spine's waisted outline and crowned nose. It is the same stock as the old deck, so the dock, packs and PDN2 stay at their heights. The sheet's underside sits on the front wall at Z = 61.40 mm, where the spine's underside sat, so the logic board keeps its 0.525 mm gap. The part weighs 198 g, against 257 g for the deck and spine. [Part and checks](top_one_piece.py) · [Twist and beam results](one-piece-results.json)
+
+| Check | Deck and spine | One-piece top |
+|---|---:|---:|
+| Body twist at 33.8 N·m, M6 walls with the thicker front waist | 1.71° | **1.84°** |
+| Gravity sag with packs, dock and boards, clamped ends | 0.11 mm | 0.18 mm |
+| Highest sag over the logic envelope, severe pitch couple | 1.06 mm | 1.10 mm |
+| Peak nominal stress, severe pitch couple | 150 MPa | 120 MPa |
+| Pieces, and screws and dowels in the top laps | 2; 12 screws, 6 dowels | 1; 8 screws, 4 dowels |
+
+The twist rises because the front half of the top bends in its own plane under body twist, and that in-plane stiffness is proportional to thickness: halving the ¼-inch spine's thickness halves it. The 1.84° stays below the previous chassis's 2.06° and the 2.01° figure used earlier as the target. Widening the strip over the logic board would recover the stiffness, giving 1.74° at ±22 mm and 1.67° at ±25 mm, against about ±19 mm now. The XIAO sockets on the logic board reach about ±24.7 mm from the centreline if the board sits centred as modelled. So the outline over the board stays as the spine had it until the plug access under a wider strip is checked.
+
+**Control panel.** The front flat sits 6.35 mm lower than the old tongue. The joggle's front bend apex is at X = −32.5 mm, so the E-stop moves from X = −20 to −9 mm. That leaves 12.3 mm from the apex to its hole, outside the 7.7 mm distortion zone Fabworks gives for this bend. The power button moves from 16 to 24 mm to clear the E-stop's case. Their bodies hang 6.35 mm lower and clear the boards and covers in native CAD. **The printed lid needs four changes:**
+- move its E-stop opening to X = −9 mm and its power opening to X = 24 mm;
+- move the first lid screw from X = 34 to 40 mm, clear of the power bezel;
+- lengthen its four bosses by 3.175 mm (6.35 mm at X = 40, which previously landed on the tongue);
+- deepen the power button's finger well. The button head now sits 9.4 mm below the lid top, against 3.1 mm before. A 6 mm printed riser under its bezel restores the old height within its 1–10 mm panel range, if wanted.
+
+The E-stop head stays 1.4 mm above the lid at rest and presses down into its opening, which already clears the Ø40 mm head so the lid can lift past it.
+
+**Laps.** At each end the sheet now carries the dowel couple in 3.175 mm instead of 6.35 mm. The old outer dowels sat 3.5 mm from the sheet edge, where that couple would tear them out. Both dowels at each end now sit 9.2 mm inside the edge and 2.85 mm behind the screw row. The front screws spread to ±2.5 and ±14.5 mm to keep a 2.4 mm web to the dowels; the rear screws stay at ±4 and ±16 mm. The walls get the matching taps and dowel holes in the same setup. With no friction credit, the front pair carries 3.70 kN per dowel at the 60.4 N·m twist-case lap moment. That gives 292 MPa bearing, about 1.3× below the roughly 390 MPa bearing yield of 6061-T6 sheet at this edge distance (MMPDS-type value from memory; confirm). Shear-out has 9.5 kN capacity, 2.6×. With the earlier clamp assumption of 3.75 kN per screw and 0.20 friction, the dowel load falls to about 2.1 kN. The old spine's outer front dowel screened at 207 MPa shear-out with no friction against a 139 MPa screen; the new front lap screens at 81 MPa.
+
+**Service cost.** The ¼-inch spine used to lift out alone for logic-board removal. With one piece, removing the logic board means lifting the whole top: lid and packs off, E-stop and power leads unplugged, the PDN2 ear's two M3 screws out, then the eight lap screws. The dock can stay on the top. Routine plug access beside the strip is unchanged.
+
+**Cost.** Cut, two bends, six taps and four dowel holes: about $53–83 for one set, $91–141 for two and $205–315 for five, against $55–78, $90–126 and $195–270 for the deck and spine. The ranges overlap and the part has no shop quote yet.
+
+#### Earlier screening
+
+The sections below record the screening that preceded the adopted design. They used 5052-H32, the old E-stop position and the M5 frame, and kept the deck and spine. The adopted design above supersedes their recommendations.
 
 ![Side section through the top transition and breakdown of frame twist](top-study.png)
 
-#### The one-piece bent top
+##### One bent top with the old control panel
 
 The underside seats at Z = 49.25 mm at the rear and 61.40 mm at the front. The 12.15 mm rise stays the same with any sheet gauge. A 3.175 mm sheet holds the rear deck and dock at their current heights. A thicker sheet raises the dock or requires remachining its seat. Fabworks stocks this gauge in 5052-H32 and publishes a K-factor of 0.420. Its calculator gives a 19.3 mm minimum offset for two 90° bends, and 12.2 mm at two 45° bends. Both consume the available rise before fabrication tolerance. At two 35° direction changes, the shop minimum offset is 9.73 mm, inside radius is 5.25 mm, minimum end flange is 10.30 mm and the distortion zone is 7.72 mm. [Fabworks gauge and joggle calculators](https://www.fabworks.com/resources/guidelines/bending)
 
@@ -254,7 +284,7 @@ The beam uses the two 1.08 kg packs, 0.15 kg dock and 0.5 kg for the top-mounted
 
 For the retained pair, the deck rises 18.50 mm to its existing control panel. A separate bend gauge keeps both of those planes using 70° direction changes, with a 2.62 mm inside radius. Fabworks gives a 17.07 mm minimum rise at that angle. Starting the bend at X = −54 mm leaves 13.17 mm from the front apex to the E-stop hole edge, against the 8.49 mm distortion zone. The gauge has zero solid overlap with the control case, dock or lid. Its smallest lid gap is 0.50 mm. The gauge keeps the current split and shows a forming path to check on a first sheet. The installed review uses the current deck geometry. [Fabworks bend and joggle data](https://www.fabworks.com/resources/guidelines/bending) · [Native fit results](top-study-results.json)
 
-#### Both parts can meet over the front wall
+##### Both parts can meet over the front wall
 
 Carry the folded sheet continuously from the rear wall to the front wall. Place a short 3.175 mm 6061 cap over the 16 mm front wall land and share the four M4 screws and two dowels through both parts. That cap puts the total stack back at 6.35 mm at the brow, and gives the pins a thicker local seat if both pieces share their load. The cap gauge clears the brow by 0.50 mm. Twist is about 2.01° if the front lap behaves like the present joint, with a 1.75° ideal limit if its rotation were eliminated. The front cap leaves the long thin section and the control-panel conflict in place. The existing PDN2 bracket hangs from one side of the deck, from Y = −65 to −53 mm. It has no independent floor attachment and misses the central spine, so it cannot support a midspan split. The front-wall cap is the supported split to revisit if the control-panel and service changes are acceptable. [Fit and twist results](top-study-results.json)
 
@@ -266,7 +296,7 @@ Carry the folded sheet continuously from the rear wall to the front wall. Place 
 
 These are estimates before freight and control or lid redesign. The current pair carries $20–30 once and $35–48 per set. The bent sheet carries $15–25 once, $33–48 per set for the cut, two bends and locating holes, and $7–13 per set for the six inserts and their press work. Raw nuts list at $0.41–0.55 in the relevant quantities. The cap adds $10–18 once and $10–16 per set. The public price anchor is a smaller sheet part at $19.51 cut and $37.49 with bend and thread operations. The ranges overlap, and the full-width chassis part has no shop quote. [Public cut-and-bend example](https://sendcutsend.com/pricing/#how-post-processing-adds-to-price) · [Flush nut prices](https://www.mouser.com/ProductDetail/PEM/F-M3-2?qs=l4Gc20tDgJLp6wtuW0Z%252Bcg%3D%3D)
 
-#### Printed corner blocks offer little improvement
+##### Printed corner blocks offer little improvement
 
 At 33.8 N·m, the front and rear wall columns account for 0.75° and 0.30° of the M5 reference’s 1.86°. All four wall-to-top and wall-to-floor joints account for 0.47°. Bending across the open plate spans contributes 0.27°. The deck step contributes 0.063° and the midspan lap 0.018°. These contributions come from each element's strain energy at the same applied torque. The wall model twists the narrowed columns between the motor windows. The plate model bends the roof and floor in opposite directions. Making the middle lap rigid reduces total twist only to 1.85°. [Wall and plate model](../chassis_e/cost/torsion.py) · [Twist breakdown](top-study-results.json)
 
@@ -288,9 +318,10 @@ Xometry's general CNC guide gives 0.794 mm as a minimum wall width. SendCutSend 
 
 | Location | Stock t | Change or judgment |
 |---|---:|---|
-| Spine at the tongue joint | 6.35 mm | Both rear M4 taps now have 5.35 mm to the edge at mid-thickness. The rounded power-button relief preserves the space at the center. |
-| Spine front post | 6.35 mm | The outer screw centers now sit 6.23 mm from the edge at mid-thickness, compared with 3.86 mm. The front dowel lip and the approximately 1.08 mm screw-to-dowel webs remain borderline. |
-| Deck tongue and rear dowel | 3.175 mm | The forward tongue screws gain 3.05 mm of edge distance. The rear dowel has 1.35 mm at the sampled face and remains borderline. |
+| Spine at the tongue joint (superseded by the one-piece top) | 6.35 mm | Both rear M4 taps now have 5.35 mm to the edge at mid-thickness. The rounded power-button relief preserves the space at the center. |
+| Spine front post (superseded) | 6.35 mm | The outer screw centers now sit 6.23 mm from the edge at mid-thickness, compared with 3.86 mm. The front dowel lip and the approximately 1.08 mm screw-to-dowel webs remain borderline. |
+| One-piece top laps | 3.175 mm | Both dowels at each end sit 9.2 mm inside the edge, 7.2 mm of metal ahead of the hole. Front screw-to-dowel webs are 2.39 mm, above the 1.59 mm laser-bridge baseline. The front screws keep 3.95 mm to the crowned nose. |
+| Deck tongue and rear dowel (superseded) | 3.175 mm | The forward tongue screws gain 3.05 mm of edge distance. The rear dowel has 1.35 mm at the sampled face and remains borderline. |
 | Floor tool windows and tabs | 3.175 mm | The brake-fuse web next to its standoff grows from 1.68 to 2.92 mm at the face. The battery-minus window leaves 3.26 mm to the nearby standoff, up from 1.76 mm. The tab grows from 8 to 10 mm. The standoff on the far side of harness exit B remains borderline at 1.75 mm at the face. Its plug gauge limits further growth into the opening. |
 | Wall laps and pockets | 16.0 mm front / 15.5 mm rear | The brake-resistor taps stop short of the ear pockets. At least 8.2 mm of wall remains behind an ear pocket even where it faces a tunnel relief, and 8.0 mm behind the stop pocket. The 0.95–0.96 mm lap-dowel lips and short edge distances of the outer lap taps remain flagged. |
 | Brow mounts and stop | 16.0 mm nominal wall / 11.4 mm stop wings and 31.45 mm axial rib | The brow taps sit 4.40 mm below the top edge. The stop has a 12 mm rib and 1.52 mm at the lip of its head recess. Both retain their fixed locations and need the load checks below. |
@@ -380,7 +411,7 @@ The E model keeps the outer roof, T-tracks, head, packs, upright PDN2, breakout 
 
 The seven machined pieces rebuilt as closed solids in SolidCraft 0.55.0. The floor clears all sixteen underside service gauges, including the link plug and the auxiliary fuse puller. The minimum gap at the floor is 0.40 mm. The board, pack and fan placements remain in their original positions. [Floor-section checks](sculpt-loads.json)
 
-The assembled structure clears the checked covers, rails, packs, boards and fans. Both housings seat in the same wall pockets. The deck and spine share a mating plane at Z = 67.75 mm. A section check resolved that contact after the interference tool could not classify the coincident faces. The sixteen harness-pair pull gauges and the straight tool, washer and head paths at all eight hip screws also clear. The nominal M6 tips and their allowance clear the checked parts on the inside of the walls. In native CAD the front-right carrier clears the stop and pads through the commanded ±60° range, touches the unloaded pads from ±61.1° and meets the metal lands at ±62° in the 0.1° end sweeps. The tolerance stack, flexible leads, preload verification and repeated impacts remain open. [Fit and roll travel](clearance.json)
+The assembled structure clears the checked covers, rails, packs, boards and fans. Both housings seat in the same wall pockets. The one-piece top seats on both walls and the rear tunnel with no overlap. Its only collision in the installed package is the E-stop bezel against the lid, whose opening has not yet moved to the new switch position. [One-piece fit](one-piece-fit.json) The sixteen harness-pair pull gauges and the straight tool, washer and head paths at all eight hip screws also clear. The nominal M6 tips and their allowance clear the checked parts on the inside of the walls. In native CAD the front-right carrier clears the stop and pads through the commanded ±60° range, touches the unloaded pads from ±61.1° and meets the metal lands at ±62° in the 0.1° end sweeps. The tolerance stack, flexible leads, preload verification and repeated impacts remain open. [Fit and roll travel](clearance.json)
 
 The revised front-right RS06 withdrawal uses −50° roll, 30° pitch and −60° knee. The nominal minimum outside the separating ear key is **1.09 mm** from the motor to the wall. The tunnel gap is **1.11 mm**, the housing-to-stop gap is **1.20 mm**, and the carrier clears the brow by **2.86 mm**. The closest pad gap is **2.60 mm**. Native CAD checked the 6.6 mm axial release and 100 mm sideways pull at 0.5 mm and 2 mm steps. The front-right screw and washer path is clear at neutral. At −50° the upper washer path intersects the carrier, so remove both screws and washers before turning to the service pose. [Current withdrawal results](clearance.json) · [Screw and washer checks](m6-study-results.json)
 
