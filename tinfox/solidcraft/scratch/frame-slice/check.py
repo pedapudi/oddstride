@@ -3,9 +3,9 @@
 import json
 import subprocess
 
-from model import (CAD, FRAME_REVISION, PLUGS, POCKET_Z, RELEASE_MM, ROOT, SC,
+from model import (CAD, FRAME_REVISION, PLUGS, POCKET_Z, RELEASE_MM, ROOT, SC, assembly,
                    CRADLE_SCREW_D, CRADLE_SCREW_L, CRADLE_WASHER_OD, CRADLE_WASHER_T,
-                   bare_frame, baseline_parts, build, c, box, insert, sculpt_profiles)
+                   bare_frame, baseline_parts, bumper_path, bumpers, build, c, box, insert, sculpt_profiles)
 
 
 def inspect(design, command, params):
@@ -43,6 +43,15 @@ def summarize(result):
     return {key: result[key] for key in ("bodies", "pairs_checked", "pairs_pruned", "overlaps", "unchecked")}
 
 
+def bumper_fastener_gauges():
+    gauges = []
+    for end in (-1, 1):
+        y,z = sculpt_profiles.face_yz(-1,end,sculpt_profiles.PAD_SCREW_R,sculpt_profiles.PAD_SCREW_N)
+        gauges.append(c("solid.cylinder",base=[sculpt_profiles.PAD_ACCESS_X,y,z],axis="X",
+                        diameter=7,height=3.5,body_name=f"Bumper fastener {end:+}"))
+    return gauges
+
+
 def verify_hip_tool():
     commands = []
     body_obstacles = ["Stop", "Stop (2)", "Brow", "Nose", "Dock", "Lid", "TunnelFront", "TunnelRear",
@@ -78,9 +87,9 @@ def verify_limb_path(axial=False):
         insert(CAD / f"{FRAME_REVISION}_spine.sc", "Spine"),
         insert(CAD / f"{FRAME_REVISION}_floor.sc", "Floor"),
         insert(CAD / f"{FRAME_REVISION}_deck.sc", "Deck"),
-    ], CAD / "Pocket.sc")
+    ] + bumpers() + bumper_fastener_gauges(), CAD / "Pocket.sc")
     items = inspect(design, "inspect.measure", {"names_only": True})["bodies"]
-    pockets = [item["name"] for item in items if item["name"].startswith(("Power", "CAN", "Cover"))]
+    pockets = [item["name"] for item in items if item["name"].startswith(("Power", "CAN", "Cover", "Bumper"))]
     result = inspect(design, "inspect.sweep_clearance",
                      {"occurrence": "TravelLimb:1", "direction": [1,0,0] if axial else [0,-1,0],
                       "from": .02 if axial else 0, "to": RELEASE_MM if axial else 100,
@@ -101,8 +110,12 @@ def verify_installed_frame():
     sculpted = {part: CAD / f"{FRAME_REVISION}_{part}.sc" for part in sculpt_profiles.PARTS}
     for variant, parts in ((FRAME_REVISION, sculpted), ("Edge", baseline_parts())):
         design = build(f"{variant}PackageAudit", bare_frame(parts), CAD / "Pocket.sc")
+        audit_pairs = pairs
+        if variant==FRAME_REVISION:
+            pads = [sculpt_profiles.pad_name(s,e) for s,e in sculpt_profiles.PAD_POSITIONS]
+            audit_pairs = pairs + [[name,neighbor] for pad in pads for name in (pad,f"{pad} (2)") for neighbor in envelope]
         result[variant] = summarize(inspect(design, "inspect.clearance",
-                                            dict(pairs=pairs, min_volume=.02)))
+                                            dict(pairs=audit_pairs, min_volume=.02)))
     return result
 
 
@@ -166,6 +179,83 @@ def verify_roll_stop():
     return {key: result[key] for key in ("steps", "pairs_tested", "pairs_culled", "pairs")}
 
 
+def verify_bumpers():
+    stop = insert(CAD/f"{FRAME_REVISION}_stop.sc","Front stop")
+    axis_at = (250.25,-68,0)
+    carrier = insert(CAD/"JointCarrier.sc","Rolling carrier",axis_at,assembly.LEGS['FR'][2])
+    def axis(occurrence):
+        return {"occurrence":occurrence,"point":axis_at,"z":[1,0,0]}
+    joint = c("joint.create",name="bumper_test_roll",type="revolute",flip=True,
+              a=axis("Front stop:1"),b=axis("Rolling carrier:1"))
+    assembled = build("BumpersOnLeg",[stop,carrier,c("occurrence.ground",occurrence="Front stop:1",grounded=True),joint]
+                      +bumpers()+bumper_fastener_gauges())
+    names = [sculpt_profiles.pad_name(s,e) for s,e in sculpt_profiles.PAD_POSITIONS]
+    fit = inspect(assembled,"inspect.clearance",{"pairs":[[n,b] for n in names for b in ("Stop","Carrier")],
+                                                  "min_volume":.002})
+    limits = {}
+    for lo,hi in ((60,62),(-62,-60)):
+        result = inspect(assembled,"inspect.sweep_clearance", {
+            "occurrence":"Rolling carrier:1","joint":"bumper_test_roll","from":lo,"to":hi,"step":.1,
+            "clearance":.001,"against":["Stop","Bumper -1 +1","Bumper -1 -1","Bumper fastener -1","Bumper fastener +1"]})
+        limits[str(lo)] = result['pairs']
+    result = inspect(assembled,"inspect.sweep_clearance", {
+        "occurrence":"Rolling carrier:1","joint":"bumper_test_roll","from":-60,"to":60,"step":4,
+        "clearance":.001,"against":["Stop","Bumper -1 +1","Bumper -1 -1","Bumper fastener -1","Bumper fastener +1"]})
+    return {"seated":summarize(fit),"end_travel":limits,"command_range":result['pairs']}
+
+
+def verify_bumper_backstop():
+    """Compare the metal contact band with the unpadded 7075 stop."""
+    baseline = build("StopWithoutBumpers",sculpt_profiles.recipe("stop",include_bumpers=False))
+    probes = []
+    names = []
+    for side,end in sculpt_profiles.PAD_POSITIONS:
+        name = f"Hard land {side:+} {end:+}"
+        probes += sculpt_profiles.face_prism(name,side,end,(193.85,204.85),(47.648,51.2),
+                                            (-.04,.02),.005,"new",name)
+        names.append(name)
+    volumes = {}
+    for label,path in (("before",baseline),("bumper",CAD/f"{FRAME_REVISION}_stop.sc")):
+        design = build(f"HardLandAudit-{label}",probes,path)
+        result = inspect(design,"inspect.clearance",{"pairs":[[name,"Stop"] for name in names],"min_volume":.001})
+        volumes[label] = {"volumes_mm3":sorted(row['volume_mm3'] for row in result['overlaps']),
+                          "unchecked":result['unchecked']}
+    return volumes
+
+
+def verify_bumper_service():
+    columns = []
+    pairs = []
+    parts = [insert(CAD/"FrontRightLeg.sc","Front-right limb"),
+             insert(CAD/f"{FRAME_REVISION}_stop.sc","Front stop"),*bumpers()]
+    obstacles = ("Carrier","RollHousing","RollRetainer","Stop","Nose","Dock","Lid","Belly","Brow")
+    for end in (-1,1):
+        name = f"Bumper tool {end:+}"
+        y,z = sculpt_profiles.face_yz(-1,end,sculpt_profiles.PAD_SCREW_R,sculpt_profiles.PAD_SCREW_N)
+        columns.append(c("solid.cylinder",base=[sculpt_profiles.PAD_ACCESS_X,y,z],axis="X",
+                         diameter=7,height=40,body_name=name))
+        pairs.extend([name,part] for part in obstacles)
+    design = build("BumperService",parts+columns,CAD/"Pocket.sc")
+    result = inspect(design,"inspect.clearance",{"pairs":pairs,"min_volume":.005})
+    travel = {}
+    seats = {}
+    for end in (-1,1):
+        name = sculpt_profiles.pad_name(-1,end)
+        q = inspect(design,"inspect.sweep_clearance",{"occurrence":f"{name}:1","direction":[1,0,0],
+                    "from":.05,"to":12,"step":.5,"clearance":.001,"against":list(obstacles)})
+        travel[name] = [pair for pair in q['pairs'] if pair['b'] != 'Stop']
+        # The cushion bears directly on its pocket floor and has a coplanar
+        # axial slide there. Check solid overlap separately from touching the floor.
+        seats[name] = []
+        for x in (.05,.55,1.55,3.05,5.55):
+            seat = build(f"BumperSeatSlide{end:+}-{x}",[
+                insert(CAD/f"{FRAME_REVISION}_stop.sc","Front stop"),
+                insert(bumper_path(-1,end),name,(x,0,0))])
+            q = inspect(seat,"inspect.clearance",{"pairs":[[name,"Stop"]],"min_volume":.001})
+            seats[name].append({"mm":x,**summarize(q)})
+    return {"tools":summarize(result),"axial_pad_pull":travel,"pocket_slide":seats}
+
+
 def verify_insets():
     results = {}
     for motor in ("RS02", "RS06"):
@@ -187,4 +277,5 @@ if __name__ == "__main__":
                       "installed": verify_installed_frame(), "brow": verify_spine_brow(),
                       "cradle_tips": verify_cradle_tips(), "cradle_washers": verify_cradle_washers(),
                       "insets": verify_insets(),
-                      "stop_range": verify_roll_stop()}, indent=2))
+                      "stop_range": verify_roll_stop(),"roll_bumpers":verify_bumpers(),
+                      "bumper_service":verify_bumper_service(),"bumper_backstop":verify_bumper_backstop()}, indent=2))

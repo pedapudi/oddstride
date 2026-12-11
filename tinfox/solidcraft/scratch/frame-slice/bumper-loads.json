@@ -1,0 +1,342 @@
+{
+  "model_inertia_kgm2": {
+    "FR_carrier:1": 0.0009479440747407672,
+    "FR_thigh:1": 0.006813797035632524,
+    "FR_crank:1": 0.00021996615096874474,
+    "FR_rod:1": 0.00033406690692950095,
+    "FR_shin:1": 0.017005962020700302
+  },
+  "limb_inertia_kgm2": 0.02532173618897184,
+  "rotor_inertia_kgm2": 0.012,
+  "energy": {
+    "prior_13": {
+      "rad_s": 13,
+      "limb_J": 2.1396867079681203,
+      "with_rotor_J": 3.1536867079681206
+    },
+    "prior_24": {
+      "rad_s": 24,
+      "limb_J": 7.29266002242389,
+      "with_rotor_J": 10.74866002242389
+    },
+    "entry_braking_to_soft": {
+      "rad_s": 9.546732854346915,
+      "limb_J": 1.1539128879394656,
+      "with_rotor_J": 1.7007535370930664
+    },
+    "powered_from_other_end": {
+      "rad_s": 44.665711919725254,
+      "limb_J": 25.258758768520657,
+      "with_rotor_J": 37.228913696295976
+    },
+    "42_V_high_no_load": {
+      "rad_s": 48.38052686528282,
+      "limb_J": 29.63498223518188,
+      "with_rotor_J": 43.679034513755994
+    },
+    "48_V_high_no_load": {
+      "rad_s": 55.29203070318036,
+      "limb_J": 38.70691557248245,
+      "with_rotor_J": 57.05016752817109
+    }
+  },
+  "pad_working_area_mm2": 4.7260000000000515,
+  "pad_first_contact_est_deg": 61.047143496699036,
+  "firmware": {
+    "entry_deg": 45,
+    "soft_deg": 60,
+    "latency_s": 0.02,
+    "net_brake_Nm": 24,
+    "entry_to_pad_rad_s": 10.065218512028133
+  },
+  "metal": {
+    "retained_contact_fraction": 0.8367093144474835,
+    "hard_land_probe": {
+      "before": {
+        "volumes_mm3": [
+          1.5627619688434775,
+          1.562761968843478,
+          1.5627619690615724,
+          1.5627619690615726
+        ],
+        "unchecked": []
+      },
+      "bumper": {
+        "volumes_mm3": [
+          1.307577495778108,
+          1.3075774957781097,
+          1.3075774959596411,
+          1.307577495959645
+        ],
+        "unchecked": []
+      }
+    },
+    "pressure_limited_N": 4431.95240918619,
+    "finger_limited_N": 6096.120349914144,
+    "wing_limited_N": 23159.563457185068,
+    "static_bearing_MPa": 175.6095327829798,
+    "absolute_local_work_bound_J": 3.5455619273489525,
+    "identical_pads_in_series_ideal_work_bound_J": 7.091123854697905,
+    "minimum_constant_force_fault_travel_mm": 9.855483651679483,
+    "minimum_linear_force_fault_travel_mm": 19.710967303358967,
+    "estimated_series_stiffness_N_m": 1944221.7516648246
+  },
+  "materials": {
+    "Print PolyFlex 95A, solid": {
+      "source": "Le\u00f3n-Calero et al., Fig. A4",
+      "stress_at_20pct_MPa": 4.599729729729728,
+      "force_at_metal_N": 21.738322702702934,
+      "work_to_metal_J": 0.007982597189189276,
+      "screen_repeated_strain": 0.2,
+      "repeated_work_J": 0.007982597189189276,
+      "repeated_force_N": 21.738322702702934,
+      "with_rotor_touch_limit_rad_s": 0.6540428252733332,
+      "force_at_20pct_if_1_5x_stiffer_N": 32.6074840540544,
+      "touch_at_0_5_rad_s": {
+        "strain": 0.15583469944553488,
+        "pad_peak_N": 15.940016954811922
+      },
+      "impacts": {
+        "prior_13": {
+          "pad_force_at_metal_N": 21.738322702702934,
+          "residual_J": 3.145704110778931,
+          "illustrative_metal_force_N": 3497.4122881004046
+        },
+        "prior_24": {
+          "pad_force_at_metal_N": 21.738322702702934,
+          "residual_J": 10.7406774252347,
+          "illustrative_metal_force_N": 6462.54728071782
+        },
+        "42_V_high_no_load": {
+          "pad_force_at_metal_N": 21.738322702702934,
+          "residual_J": 43.6710519165668,
+          "illustrative_metal_force_N": 13031.209387794597
+        }
+      }
+    },
+    "Print PolyFlex 95A, 80% grid": {
+      "source": "Le\u00f3n-Calero et al., Fig. A3",
+      "stress_at_20pct_MPa": 2.7449999999999997,
+      "force_at_metal_N": 12.972870000000139,
+      "work_to_metal_J": 0.004763808000000052,
+      "screen_repeated_strain": 0.2,
+      "repeated_work_J": 0.004763808000000052,
+      "repeated_force_N": 12.972870000000139,
+      "with_rotor_touch_limit_rad_s": 0.5052556784853742,
+      "force_at_20pct_if_1_5x_stiffer_N": 19.459305000000207,
+      "touch_at_0_5_rad_s": {
+        "strain": 0.19808831958473178,
+        "pad_peak_N": 12.813750296702409
+      },
+      "impacts": {
+        "prior_13": {
+          "pad_force_at_metal_N": 12.972870000000139,
+          "residual_J": 3.1489228999681207,
+          "illustrative_metal_force_N": 3499.2011649613682
+        },
+        "prior_24": {
+          "pad_force_at_metal_N": 12.972870000000139,
+          "residual_J": 10.74389621442389,
+          "illustrative_metal_force_N": 6463.515563176481
+        },
+        "42_V_high_no_load": {
+          "pad_force_at_metal_N": 12.972870000000139,
+          "residual_J": 43.674270705755994,
+          "illustrative_metal_force_N": 13031.689613724588
+        }
+      }
+    },
+    "Print Flex Medium 98A, solid proxy": {
+      "source": "Spinfortec 2022, Table 3 tensile modulus",
+      "stress_at_20pct_MPa": 37.41333333333332,
+      "force_at_metal_N": 176.8154133333352,
+      "work_to_metal_J": 0.06492893866666737,
+      "screen_repeated_strain": 0.15,
+      "repeated_work_J": 0.03498796800000042,
+      "repeated_force_N": 123.84801882353078,
+      "with_rotor_touch_limit_rad_s": 1.369283701477994,
+      "force_at_20pct_if_1_5x_stiffer_N": 265.2231200000028,
+      "touch_at_0_5_rad_s": {
+        "strain": 0.05677750696413231,
+        "pad_peak_N": 41.92356286925011
+      },
+      "impacts": {
+        "prior_13": {
+          "pad_force_at_metal_N": 176.8154133333352,
+          "residual_J": 3.0887577693014534,
+          "illustrative_metal_force_N": 3465.611068974592
+        },
+        "prior_24": {
+          "pad_force_at_metal_N": 176.8154133333352,
+          "residual_J": 10.683731083757221,
+          "illustrative_metal_force_N": 6445.39251899811
+        },
+        "42_V_high_no_load": {
+          "pad_force_at_metal_N": 176.8154133333352,
+          "residual_J": 43.614105575089326,
+          "illustrative_metal_force_N": 13022.710373689093
+        }
+      }
+    },
+    "Print Ultrafuse 64D, solid proxy": {
+      "source": "Forward AM TPU 64D TDS v2, XY tensile modulus",
+      "stress_at_20pct_MPa": 52.10416666666665,
+      "force_at_metal_N": 246.24429166666926,
+      "work_to_metal_J": 0.09042413333333431,
+      "screen_repeated_strain": 0.1,
+      "repeated_work_J": 0.020811903703703987,
+      "repeated_force_N": 108.04647325102995,
+      "with_rotor_touch_limit_rad_s": 1.0560633776759267,
+      "force_at_20pct_if_1_5x_stiffer_N": 369.3664375000039,
+      "touch_at_0_5_rad_s": {
+        "strain": 0.04825896867502362,
+        "pad_peak_N": 49.16555202750347
+      },
+      "impacts": {
+        "prior_13": {
+          "pad_force_at_metal_N": 246.24429166666926,
+          "residual_J": 3.0632625746347864,
+          "illustrative_metal_force_N": 3451.2785250297447
+        },
+        "prior_24": {
+          "pad_force_at_metal_N": 246.24429166666926,
+          "residual_J": 10.658235889090555,
+          "illustrative_metal_force_N": 6437.6974222068775
+        },
+        "42_V_high_no_load": {
+          "pad_force_at_metal_N": 246.24429166666926,
+          "residual_J": 43.58861038042266,
+          "illustrative_metal_force_N": 13018.903519610312
+        }
+      }
+    },
+    "Cast polyether 80A": {
+      "source": "Precision Urethane PP1801 ASTM D575",
+      "stress_at_20pct_MPa": 4.194434738189187,
+      "force_at_metal_N": 19.822898572682316,
+      "work_to_metal_J": 0.007279228328329246,
+      "screen_repeated_strain": 0.2,
+      "repeated_work_J": 0.007279228328329246,
+      "repeated_force_N": 19.822898572682316,
+      "with_rotor_touch_limit_rad_s": 0.6245637149129526,
+      "force_at_20pct_if_1_5x_stiffer_N": 29.734347859023472,
+      "touch_at_0_5_rad_s": {
+        "strain": 0.16272020947560456,
+        "pad_peak_N": 15.316992056883675
+      },
+      "impacts": {
+        "prior_13": {
+          "pad_force_at_metal_N": 19.822898572682316,
+          "residual_J": 3.1464074796397914,
+          "illustrative_metal_force_N": 3497.8032710593034
+        },
+        "prior_24": {
+          "pad_force_at_metal_N": 19.822898572682316,
+          "residual_J": 10.74138079409556,
+          "illustrative_metal_force_N": 6462.758881901038
+        },
+        "42_V_high_no_load": {
+          "pad_force_at_metal_N": 19.822898572682316,
+          "residual_J": 43.671755285427665,
+          "illustrative_metal_force_N": 13031.31432813373
+        }
+      }
+    },
+    "Cast polyether 90A": {
+      "source": "Precision Urethane PP1901 ASTM D575",
+      "stress_at_20pct_MPa": 4.803139291658107,
+      "force_at_metal_N": 22.69963629237646,
+      "work_to_metal_J": 0.008335604146708734,
+      "screen_repeated_strain": 0.15,
+      "repeated_work_J": 0.004491769881577296,
+      "repeated_force_N": 15.899660158730766,
+      "with_rotor_touch_limit_rad_s": 0.49061726583399135,
+      "force_at_20pct_if_1_5x_stiffer_N": 34.049454438564695,
+      "touch_at_0_5_rad_s": {
+        "strain": 0.1526981332754362,
+        "pad_peak_N": 16.242821145670906
+      },
+      "impacts": {
+        "prior_13": {
+          "pad_force_at_metal_N": 22.69963629237646,
+          "residual_J": 3.1453511038214117,
+          "illustrative_metal_force_N": 3497.216044991374
+        },
+        "prior_24": {
+          "pad_force_at_metal_N": 22.69963629237646,
+          "residual_J": 10.740324418277181,
+          "illustrative_metal_force_N": 6462.441079646506
+        },
+        "42_V_high_no_load": {
+          "pad_force_at_metal_N": 22.69963629237646,
+          "residual_J": 43.670698909609285,
+          "illustrative_metal_force_N": 13031.156719989804
+        }
+      }
+    },
+    "Cast GC1095 95A": {
+      "source": "Gallagher at 13% and shape factor 0.5",
+      "stress_at_20pct_MPa": 8.156586850686459,
+      "force_at_metal_N": 38.54802945634462,
+      "work_to_metal_J": 0.014155341964297047,
+      "screen_repeated_strain": 0.1,
+      "repeated_work_J": 0.0032579755314652028,
+      "repeated_force_N": 16.91401090090167,
+      "with_rotor_touch_limit_rad_s": 0.4178380515232458,
+      "force_at_20pct_if_1_5x_stiffer_N": 57.82204418451693,
+      "touch_at_0_5_rad_s": {
+        "strain": 0.11879316968310097,
+        "pad_peak_N": 20.554614261068778
+      },
+      "impacts": {
+        "prior_13": {
+          "pad_force_at_metal_N": 38.54802945634462,
+          "residual_J": 3.1395313660038235,
+          "illustrative_metal_force_N": 3493.979156153801
+        },
+        "prior_24": {
+          "pad_force_at_metal_N": 38.54802945634462,
+          "residual_J": 10.734504680459592,
+          "illustrative_metal_force_N": 6460.689977563914
+        },
+        "42_V_high_no_load": {
+          "pad_force_at_metal_N": 38.54802945634462,
+          "residual_J": 43.664879171791696,
+          "illustrative_metal_force_N": 13030.28839816017
+        }
+      }
+    },
+    "Cast polyether 60D": {
+      "source": "Precision Urethane PP1602 ASTM D575",
+      "stress_at_20pct_MPa": 13.903016607802702,
+      "force_at_metal_N": 65.70565648847628,
+      "work_to_metal_J": 0.024127978776096216,
+      "screen_repeated_strain": 0.05,
+      "repeated_work_J": 0.0013379236351406527,
+      "repeated_force_N": 13.617938159638804,
+      "with_rotor_touch_limit_rad_s": 0.26776249209886793,
+      "force_at_20pct_if_1_5x_stiffer_N": 98.55848473271442,
+      "touch_at_0_5_rad_s": {
+        "strain": 0.09193806974039785,
+        "pad_peak_N": 26.254848814498178
+      },
+      "impacts": {
+        "prior_13": {
+          "pad_force_at_metal_N": 65.70565648847628,
+          "residual_J": 3.1295587291920244,
+          "illustrative_metal_force_N": 3488.4254770333446
+        },
+        "prior_24": {
+          "pad_force_at_metal_N": 65.70565648847628,
+          "residual_J": 10.724532043647793,
+          "illustrative_metal_force_N": 6457.688204874319
+        },
+        "42_V_high_no_load": {
+          "pad_force_at_metal_N": 65.70565648847628,
+          "residual_J": 43.6549065349799,
+          "illustrative_metal_force_N": 13028.800317159123
+        }
+      }
+    }
+  }
+}

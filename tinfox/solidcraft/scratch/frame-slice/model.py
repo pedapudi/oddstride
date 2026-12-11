@@ -107,6 +107,20 @@ def machined_parts():
             for part in sculpt_profiles.PARTS}
 
 
+def bumper_path(side, end):
+    return CAD/f"Bumper_{side:+}_{end:+}.sc"
+
+
+def make_bumpers():
+    for side,end in sculpt_profiles.PAD_POSITIONS:
+        build(bumper_path(side,end).stem,sculpt_profiles.bumper_recipe(side,end))
+
+
+def bumpers(shift=(0,0,0), rotation=None):
+    return [insert(bumper_path(side,end),sculpt_profiles.pad_name(side,end),shift,rotation)
+            for side,end in sculpt_profiles.PAD_POSITIONS]
+
+
 def baseline_parts():
     from edge_parts import recipe
 
@@ -188,6 +202,8 @@ def bare_frame(parts, explode=False):
         path = parts[e["part"].removeprefix("chassis_ev_")]
         shift = offsets.get(e["name"], (0, 0, 0))
         commands.append(insert(path, e["name"], shift, rotation))
+        if e["name"] in ("StopFront","StopRear") and path.stem.startswith(FRAME_REVISION):
+            commands += bumpers(shift,rotation)
     return commands
 
 
@@ -338,7 +354,7 @@ def frame_views(parts, belly, cover, leg):
         "wall-stop": build("WallStop", [
             insert(parts["wall_front"], "Front wall"),
             insert(parts["stop"], "Front stop"),
-        ]),
+        ] + bumpers()),
         "inside-covers": build("InsideCovers", structure + installed_skin(belly, cover)),
     }
     for stem, design in cad.items():
@@ -351,6 +367,7 @@ def main():
     CAD.mkdir(exist_ok=True)
     belly, cover = hatch_openings(), cover_block()
     parts = machined_parts()
+    make_bumpers()
     revised_housing()
     revised_housing(rs02=True)
     leg = front_right_leg()
