@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Assemble the frame-slicing study from the shared E parts and private service details."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+CAD = HERE / "cad"
+BUILD = ROOT / "build"
+SC = ROOT / "bin" / "sc"
+sys.path.insert(0, str(ROOT))
+# assemble.py uses sys.argv for its frame and motor selection.
+import assemble as assembly
+
+WIDTH = 60
+HEIGHT = 30
+POCKET_X = 84
+POCKET_Z = -31
+SIDE = 70
+# x, width along X, thickness along Y, and mated length along Z, in mm.
+PLUGS = ((63.5, 16, 8.2, 28), (81.5, 16, 8.2, 28), (98.8, 16, 8.2, 28), (110.4, 6, 6, 20))
+CAMERA = {
+    "frame": ([6, 0, -2], 1410, -0.88, 0.48, 0.34),
+    "exploded": ([0, 0, 18], 1950, -0.76, 0.48, 0.34),
+    "service": ([45, -62, -110], 2010, -0.91, 0.39, 0.34),
+    "pocket": ([86, -65, -28], 405, 0.32, 0.24, 0.39),
+    "motor": ([43, 0, 0], 680, -0.49, 0.29, 0.38),
+}
+
+
+def c(command, **params):
+    return {"command": command, "params": params}
+
+
+def box(name, x, y, z, dx, dy, dz, color):
+    return [
+        c("solid.box", body_name=name, name=name, center=[x, y, z],
+          length=dx, width=dy, height=dz),
+        c("appearance.assign", bodies=[name], color=color),
+    ]
+
+
+def insert(path, name, shift=(0, 0, 0), rotation=None):
+    rotation = assembly.I3 if rotation is None else rotation
+    return c("component.insert_design", path=str(path), name=name, matrix=assembly.mat(rotation, shift))
+
+
+def build(name, commands, base=None):
+    recipe, design = CAD / f"{name}.json", CAD / f"{name}.sc"
+    recipe.write_text(json.dumps({"commands": commands}, indent=2) + "\n")
+    args = [str(SC), "run", str(recipe), "--quiet", "--save", str(design)]
+    if base:
+        args += ["--in", str(base)]
+    subprocess.run(args, cwd=ROOT, check=True)
+    return design
+
+
+def metal_stop():
+    return build("MetalStop", [
+        c("material.assign", bodies=["Stop"], material="Aluminum"),
+        c("appearance.assign", bodies=["Stop"], color="#8094a0"),
+    ], BUILD / "chassis_ev_stop.sc")
+
+
+def hatch_openings():
+    commands = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            suffix = f"{sx:+d}{sy:+d}"
+            name = f"Hatch{suffix}"
+            x, z = sx * POCKET_X, POCKET_Z
+            commands += [
+                c("sketch.create", plane="XZ", offset=sy * SIDE - 8, name=name),
+                c("sketch.rectangle.rounded", p0=[x - WIDTH / 2, -z - HEIGHT / 2],
+                  p1=[x + WIDTH / 2, -z + HEIGHT / 2], radius=3),
+                c("sketch.finish"),
+                c("solid.extrude", sketch=name, distance=16, operation="cut",
+                  targets=["Belly"], name=f"{name}Cut"),
+            ]
+    return build("ServiceBelly", commands, BUILD / "chassis_e_belly_rt.sc")
+
+
+def cover_block():
+    # Flush insert with clearance at the edges. Mounting and seals are design details.
+    return build("HatchCover", [
+        c("sketch.create", plane="XZ", offset=-SIDE, name="CoverProfile"),
+        c("sketch.rectangle.rounded", p0=[-WIDTH / 2 + .5, -HEIGHT / 2 + .5],
+          p1=[WIDTH / 2 - .5, HEIGHT / 2 - .5], radius=2.5),
+        c("sketch.finish"),
+        c("solid.extrude", sketch="CoverProfile", distance=2.4, body_name="Cover", name="Cover"),
+        c("appearance.assign", bodies=["Cover"], color="#535d64"),
+    ])
+
+
+def pocket(sx, sy, open_plugs):
+    # The mated plugs lie along Z in the thin gap behind the flank.
+    # Both halves draw out together on pigtails before separating outside.
+    sides = []
+    for i, (x, width, thick, length) in enumerate(PLUGS, 1):
+        tag = "CAN" if i == 4 else f"Power{i}"
+        key = f"{tag}_{sx:+d}{sy:+d}"
+        y = sy * (84 if open_plugs else 63)
+        gap = 6 if open_plugs else 0
+        sides += box(f"{key}_socket", sx*x, y, POCKET_Z + length/4 + gap,
+                     width, thick, length/2, "#82949d")
+        sides += box(f"{key}_plug", sx*x, y, POCKET_Z - length/4 - gap,
+                     width, thick, length/2, "#e1ac53")
+    return sides
+
+
+def roll_parts(corner, move=(0, 0, 0), motor=True):
+    sx, sy, rotation, _ = assembly.LEGS[corner]
+    hip = (sx * 250.25 + move[0], sy * 68 + move[1], move[2])
+    parts = [insert(BUILD / f"{name}.sc", f"{corner}_{name}", hip, rotation)
+             for name in ("roll_housing", "roll_retainer")]
+    if motor:
+        motor_xyz = (hip[0] - sx * 78.5, hip[1], hip[2])
+        parts.append(insert(ROOT / "purchased/rs06_step.sc", f"{corner}_RS06", motor_xyz,
+                            assembly.mul(rotation, assembly.rot("y", 90))))
+    return parts
+
+
+def bare_frame(stop, explode=False):
+    offsets = {
+        "EndFrameFront": (37, 0, 0), "EndFrameRear": (-37, 0, 0),
+        "StopFront": (83, 0, 0), "StopRear": (-83, 0, 0),
+        "Floor": (0, 0, -63), "Deck": (0, 0, 49), "Spine": (0, 0, 98),
+    } if explode else {}
+    manifest = json.loads((ROOT / "frames/E_FLAT.json").read_text())["parts"]
+    commands = []
+    for e in manifest[:7]:
+        rotation = assembly.rot("z", e.get("rot_z_deg", 0))
+        path = stop if e["part"] == "chassis_ev_stop" else BUILD / f"{e['part']}.sc"
+        commands.append(insert(path, e["name"],
+                               offsets.get(e["name"], (0, 0, 0)), rotation))
+    return commands
+
+
+def installed_skin(belly, cover, open_corner=None):
+    commands = []
+    manifest = json.loads((ROOT / "frames/E.json").read_text())["parts"]
+    included = {"Belly", "Nose", "Lid", "Brow", "Dock", "TunnelFront", "TunnelRear",
+                "TrackRight", "TrackLeft", "PackRight", "PackLeft", "Fans", "Boards",
+                "Pdn2Carrier", "LidarL2", "StereoCamera"}
+    for e in manifest:
+        name = e.get("name")
+        if name not in included:
+            continue
+        path = BUILD / f"{e['part']}.sc"
+        roundtrip = BUILD / f"{e['part']}_rt.sc"
+        if roundtrip.exists():
+            path = roundtrip
+        if name == "Belly":
+            path = belly
+        params = {"path": str(path), "name": name}
+        if "matrix" in e:
+            params["matrix"] = e["matrix"]
+        elif e.get("rot_z_deg"):
+            params["matrix"] = assembly.mat(assembly.rot("z", e["rot_z_deg"]))
+        commands.append(c("component.insert_design", **params))
+    for sx, sy, _, _ in assembly.LEGS.values():
+        opened = (sx, sy) == open_corner
+        commands += pocket(sx, sy, opened)
+        commands += [insert(cover, f"ServiceCover_{sx:+d}{sy:+d}",
+                            (sx * POCKET_X, sy * (25 if opened else 0), POCKET_Z - (38 if opened else 0)),
+                            assembly.rot("z", 180 if sy == 1 else 0))]
+    return commands
+
+
+def front_right_leg():
+    assembly.ASM = CAD
+    assembly.FRAME = "E"
+    assembly.P["hip_px"] = 250.25
+    groups = {
+        "roll_fixed": assembly.group_roll_fixed,
+        "carrier_group": assembly.group_carrier,
+        "thigh_group_R": lambda: assembly.group_thigh(-1),
+        "crank_group_R": lambda: assembly.group_crank(-1),
+        "rod_group_R": lambda: assembly.group_rod(-1),
+        "shin_group_R": lambda: assembly.group_shin(-1),
+    }
+    for name, group in groups.items():
+        build(name, group())
+    commands = assembly.leg_commands("FR", "unused")
+    sources = [entry for entry in commands if entry["command"] == "component.insert_design"]
+    joints = [entry for entry in commands if entry["command"] in {"joint.create", "joint.dynamics"}]
+    return build("FrontRightLeg", sources + [
+        c("occurrence.ground", occurrence="FR_rollfixed:1", grounded=True)
+    ] + joints + assembly.pose_commands("FR"))
+
+
+def snap(stem, design):
+    target, distance, yaw, pitch, fov = CAMERA[stem]
+    subprocess.run([str(SC), "snapshot", "--in", str(design), "--out", str(HERE / f"{stem}.png"),
+                    "--camera", json.dumps(dict(target=target, distance=distance, yaw=yaw, pitch=pitch, fov=fov)),
+                    "--no-grid", "--no-axes", "--width", "1440", "--height", "900", "--quality", "coarse"],
+                   cwd=ROOT, check=True)
+
+
+def motor_detail():
+    # On the bench the motor withdraws along its own axis, away from the bearing housing.
+    # The carrier journal and bearing stack are shown in assembly order with extra spacings.
+    shift = (150, 0, 0)
+    commands = [
+        insert(ROOT / "purchased/rs06_step.sc", "RS06 withdrawing", (-31, 0, 0), assembly.rot("y", 90)),
+        insert(BUILD / "roll_housing.sc", "RS06 cradle", (96, 0, 0)),
+        insert(BUILD / "roll_retainer.sc", "Bearing retainer", (130, 0, 0)),
+        insert(BUILD / "brg_6810.sc", "Inner 6810", (50, 0, 0), assembly.rot("y", 90)),
+        insert(BUILD / "brg_6810.sc", "Outer 6810", (65, 0, 0), assembly.rot("y", 90)),
+        insert(BUILD / "carrier.sc", "Carrier and common output journal", shift),
+    ]
+    return commands
+
+
+def main():
+    CAD.mkdir(exist_ok=True)
+    belly, cover = hatch_openings(), cover_block()
+    stop = metal_stop()
+    leg = front_right_leg()
+    structure = bare_frame(stop)
+    shell = installed_skin(belly, cover, open_corner=(1, -1))
+    cad = {
+        "frame": build("Frame", structure + sum([roll_parts(k) for k in assembly.LEGS], [])),
+        "exploded": build("Exploded", bare_frame(stop, True) + roll_parts("FR", (36, -86, -2))),
+        "service": build("Service", structure + shell
+                         + sum([roll_parts(k) for k in ("FL", "RL", "RR")], [])
+                         + [insert(leg, "FR limb out", (1.5, -150, 0))]),
+        "motor": build("Motor", motor_detail()),
+        "pocket": build("Pocket", shell),
+    }
+    for stem, design in cad.items():
+        snap(stem, design)
+
+
+if __name__ == "__main__":
+    main()
