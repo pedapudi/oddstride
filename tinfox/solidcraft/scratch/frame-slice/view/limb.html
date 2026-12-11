@@ -79,6 +79,7 @@
     <p id="details" aria-live="polite">The roll assembly separates front to back. The pitch stack separates sideways.</p>
   </main>
   <script type="module">
+const STAMP = Date.now();  // always load the latest exported parts
     const el = (id) => document.getElementById(id);
     const viewport = el('viewport');
     const slider = el('explode');
@@ -91,7 +92,7 @@
     try {
       const [THREE, {OrbitControls}, {GLTFLoader}, response] = await Promise.all([
         import('three'), import('three/addons/controls/OrbitControls.js'),
-        import('three/addons/loaders/GLTFLoader.js'), fetch('./limb-parts.json'),
+        import('three/addons/loaders/GLTFLoader.js'), fetch('./limb-parts.json?t='+Date.now()),
       ]);
       if (!response.ok) throw new Error('The parts list is unavailable.');
       const parts = await response.json();
@@ -133,7 +134,7 @@
         groups.get(part.group).append(option);
       }
       await Promise.all(parts.map(async (part) => {
-        const glb = await loader.loadAsync(`./limb-parts/${part.id}.glb`);
+        const glb = await loader.loadAsync(`./limb-parts/${part.id}.glb?t=${STAMP}`);
         part.mesh = glb.scene;
         part.material = new THREE.MeshStandardMaterial({
           color: part.colour, metalness: .25, roughness: .58,

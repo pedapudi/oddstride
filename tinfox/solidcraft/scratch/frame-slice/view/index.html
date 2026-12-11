@@ -7,5 +7,6 @@
 <button onclick="mv.src='inside-covers.glb?t='+Date.now()">Inside the covers</button>
 <a href="limb.html">Exploded limb</a>
 <span style="color:#555">drag to orbit · scroll to zoom · right-drag to pan</span></header>
-<model-viewer id="mv" src="frame.glb" camera-controls shadow-intensity="0.6" exposure="1.05" environment-image="neutral"></model-viewer>
+<model-viewer id="mv" camera-controls shadow-intensity="0.6" exposure="1.05" environment-image="neutral"></model-viewer>
+<script>mv.src='frame.glb?t='+Date.now()</script>
 </body></html>

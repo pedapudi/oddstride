@@ -37,14 +37,16 @@ CAMERA = {
 STOP_FACE_X = 173.8
 # Pull the cradle clear of everything that enters the wall before sliding it
 # sideways. The ring's bearing pilot reaches about 5.6 mm into the motor window,
-# deeper than the 4 mm flat ear pads (and level with the old 5.5 mm keys).
+# deeper than the 5 mm flat ear pads (and level with the old 5.5 mm keys).
 RELEASE_MM = 6.6
 RECESSED_CRADLE = True
 if RECESSED_CRADLE:
     CRADLE_SCREW_D, CRADLE_SCREW_L = 6, 30
     CRADLE_WASHER_OD, CRADLE_WASHER_ID, CRADLE_WASHER_T = 12, 6.4, 1.6
     CRADLE_ROW = sculpt_profiles.M6_ROW
-    CRADLE_SEAT_X = STOP_FACE_X + sculpt_profiles.M6_EAR_T - sculpt_profiles.M6_RECESS_DEPTH
+    # Flat keys deepen the counterbore by the pad depth (cradle_m6.DROP).
+    CRADLE_SEAT_X = (STOP_FACE_X + sculpt_profiles.M6_EAR_T - sculpt_profiles.M6_RECESS_DEPTH
+                     - (sculpt_profiles.FLAT_EAR_DEPTH if sculpt_profiles.FLAT_KEYS else 0))
     SERVICE_ROLL = sculpt_profiles.M6_SERVICE_ROLL
 else:
     CRADLE_SCREW_D, CRADLE_SCREW_L = 5, 35
