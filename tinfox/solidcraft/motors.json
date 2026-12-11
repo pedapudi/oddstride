@@ -1,5 +1,5 @@
 {
- "_comment": "Motor library: one named set per actuator model, measured from the maker's STEP (RS02: purchased/RS02.stp; RS06: RobStride Product_Information RS06-20261030.stp, kept at scratch/rs06_fit/vendor/RS06.stp). Canonical frame of each `part`: axis Z, output face at z = 0 facing +Z, body toward -Z. r: largest radius of the body over its length (lugs included); body_r: the plain barrel; depth: output face to the rearmost point; proud: output face ahead of the stator mounting face (the carrier flange, the knee stator ring and the roll housing web seat on the stator face, <joint>_seat in params.json); bc_r, n: stator M3 tap circle and count, holes at 180/n + k*360/n deg (symmetric about +x); thread: stator tap depth; pilot_r: output pilot radius; cap_r, cap_len: rear cap radius and length; port_z: output face to the centre of the two connector sockets; port_a: direction of the first socket in the canonical XY plane (the second is opposite); vendor_canonical: the maker's solid moved to the canonical frame (purchased/); mass_g, rated_Nm, peak_Nm, vel_rads (no-load, 48 V): datasheet (electronics/ACTUATORS.md). rib_w, rib_t: the barrel rib at canonical 180 deg (RS06 14 x 2.6 from r 41; 0 where there is none; the roll housing spigot ring is slotted for it). out_thread (RS06 only, from the maker's STEP: scratch/rs06_fit/holes06.json): depth of the output M4 taps.",
+ "_comment": "Motor library: one named set per actuator model, measured from the maker's STEP (RS02: purchased/RS02.stp; RS06: RobStride Product_Information RS06-20261030.stp, kept at scratch/rs06_fit/vendor/RS06.stp). Canonical frame of each `part`: axis Z, output face at z = 0 facing +Z, body toward -Z. r: largest radius of the body over its length (lugs included); body_r: the plain barrel; depth: output face to the rearmost point; proud: output face ahead of the stator mounting face (the carrier flange, the knee stator ring and the roll housing web seat on the stator face, <joint>_seat in params.json); bc_r, n: stator tap circle (M3 unless stator_thread is specified) and count, holes at 180/n + k*360/n deg (symmetric about +x); thread: stator tap depth; pilot_r: output pilot radius; cap_r, cap_len: rear cap radius and length; port_z: output face to the socket or cable-exit centre; port_a: direction in the canonical XY plane (second socket opposite on dual-port motors); vendor_canonical: the maker's solid moved to the canonical frame (purchased/); mass_g, rated_Nm, peak_Nm, vel_rads (no-load, 48 V): datasheet (electronics/ACTUATORS.md). rib_w, rib_t: the barrel rib at canonical 180 deg (RS06 14 x 2.6 from r 41; 0 where there is none; the roll housing spigot ring is slotted for it). out_thread: output tap depth where sourced.",
  "RS02": {
   "part": "rs02_envelope",
   "r": "39.25 mm",
@@ -20,6 +20,45 @@
   "vel_rads": 43,
   "rib_w": "0 mm",
   "rib_t": "0 mm"
+ },
+ "RS04": {
+  "part": "rs04_envelope",
+  "r": "60 mm",
+  "body_r": "60 mm",
+  "depth": "52.7 mm",
+  "proud": "0.5 mm",
+  "bc_r": "53 mm",
+  "n": 10,
+  "thread": "5 mm",
+  "pilot_r": "25 mm",
+  "cap_r": "47 mm",
+  "cap_len": "13.2 mm",
+  "port_z": "45.803 mm",
+  "port_a": "72 deg",
+  "mass_g": 1420,
+  "rated_Nm": 40,
+  "peak_Nm": 120,
+  "vel_rads": 20.943951,
+  "rib_w": "0 mm",
+  "rib_t": "0 mm",
+  "out_thread": "6.5 mm",
+  "stator_thread": "M4",
+  "rear_stator_thread": "M4 x 6 mm",
+  "output_thread": "M5",
+  "output_bc_r": "18 mm",
+  "output_n": 9,
+  "output_dowel": {"n": 3, "diameter": "6 mm", "bc_r": "17.93 mm", "proud": "3 mm"},
+  "port_count": 1,
+  "study_only": true,
+  "source": {
+    "step": "https://github.com/RobStride/Product_Information/blob/9dcbce6d/Product%20Literature/CAN2.0/RS04/RS04-20261030.stp",
+    "manual": "https://github.com/RobStride/Product_Information/blob/9dcbce6d/%E4%BA%A7%E5%93%81%E8%B5%84%E6%96%99/CAN2.0/RS04/RS04%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B9%A6261023.pdf",
+    "geometry_revision": "3_1_02_120_0002_ASM_SW0002, 2026-10-30T16:50:39",
+    "manual_revision": "261023, printed pp. 6–10",
+    "canonical_transform": "Translate STEP Z by -25.5 mm and turn -3 degrees about Z to align front stator holes to the library clocking. Depth excludes the 3 mm projecting output dowels.",
+    "interface_notes": "The STEP puts the front stator face at Z 25.0 and extends to Z -27.2. The rear sealed cable exit is a single radial port, not an opposed socket pair. Pilot radius is the output journal envelope; the drawing locates the output with dowels. Thread depths are drawing minimums; the STEP models a 3.5 mm straight output hole, so check usable thread depth on the purchased motor.",
+    "ratings_notes": "40 N m requires the maker's 345 x 345 mm heat plate at 50 rpm. 35 N m is specified with a 220 x 200 mm plate. The manual mass is 1420 +/-20 g, while the 261009 range sheet lists 1510 g."
+  }
  },
  "RS06": {
   "part": "rs06_envelope",

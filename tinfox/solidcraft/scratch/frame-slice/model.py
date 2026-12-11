@@ -13,6 +13,7 @@ SC = ROOT / "bin" / "sc"
 sys.path.insert(0, str(ROOT))
 # assemble.py uses sys.argv for its frame and motor selection.
 import assemble as assembly
+import edge_parts
 
 WIDTH = 60
 HEIGHT = 30
@@ -27,6 +28,7 @@ CAMERA = {
     "service": ([45, -62, -110], 2010, -0.91, 0.39, 0.34),
     "pocket": ([86, -65, -28], 405, 0.32, 0.24, 0.39),
     "motor": ([43, 0, 0], 680, -0.49, 0.29, 0.38),
+    "edges": ([132, 0, 34], 570, -0.96, 0.63, 0.35),
 }
 
 
@@ -57,11 +59,8 @@ def build(name, commands, base=None):
     return design
 
 
-def metal_stop():
-    return build("MetalStop", [
-        c("material.assign", bodies=["Stop"], material="Aluminum"),
-        c("appearance.assign", bodies=["Stop"], color="#8094a0"),
-    ], BUILD / "chassis_ev_stop.sc")
+def machined_parts():
+    return {part: build(f"Edge_{part}", edge_parts.recipe(part)) for part in edge_parts.RIMS}
 
 
 def hatch_openings():
@@ -122,7 +121,7 @@ def roll_parts(corner, move=(0, 0, 0), motor=True):
     return parts
 
 
-def bare_frame(stop, explode=False):
+def bare_frame(parts, explode=False):
     offsets = {
         "EndFrameFront": (37, 0, 0), "EndFrameRear": (-37, 0, 0),
         "StopFront": (83, 0, 0), "StopRear": (-83, 0, 0),
@@ -132,7 +131,7 @@ def bare_frame(stop, explode=False):
     commands = []
     for e in manifest[:7]:
         rotation = assembly.rot("z", e.get("rot_z_deg", 0))
-        path = stop if e["part"] == "chassis_ev_stop" else BUILD / f"{e['part']}.sc"
+        path = parts[e["part"].removeprefix("chassis_ev_")]
         commands.append(insert(path, e["name"],
                                offsets.get(e["name"], (0, 0, 0)), rotation))
     return commands
@@ -214,24 +213,29 @@ def motor_detail():
     return commands
 
 
-def main():
-    CAD.mkdir(exist_ok=True)
-    belly, cover = hatch_openings(), cover_block()
-    stop = metal_stop()
-    leg = front_right_leg()
-    structure = bare_frame(stop)
+def frame_views(parts, belly, cover, leg):
+    structure = bare_frame(parts)
     shell = installed_skin(belly, cover, open_corner=(1, -1))
     cad = {
         "frame": build("Frame", structure + sum([roll_parts(k) for k in assembly.LEGS], [])),
-        "exploded": build("Exploded", bare_frame(stop, True) + roll_parts("FR", (36, -86, -2))),
+        "exploded": build("Exploded", bare_frame(parts, True) + roll_parts("FR", (36, -86, -2))),
         "service": build("Service", structure + shell
                          + sum([roll_parts(k) for k in ("FL", "RL", "RR")], [])
                          + [insert(leg, "FR limb out", (1.5, -150, 0))]),
-        "motor": build("Motor", motor_detail()),
-        "pocket": build("Pocket", shell),
+        "edges": build("Edges", structure),
     }
     for stem, design in cad.items():
         snap(stem, design)
+
+
+def main():
+    CAD.mkdir(exist_ok=True)
+    belly, cover = hatch_openings(), cover_block()
+    parts = machined_parts()
+    leg = front_right_leg()
+    frame_views(parts, belly, cover, leg)
+    snap("motor", build("Motor", motor_detail()))
+    snap("pocket", build("Pocket", installed_skin(belly, cover, open_corner=(1, -1))))
 
 
 if __name__ == "__main__":
