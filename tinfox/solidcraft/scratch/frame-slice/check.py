@@ -3,7 +3,7 @@
 import json
 import subprocess
 
-from model import CAD, FRAME_REVISION, PLUGS, POCKET_Z, ROOT, SC, bare_frame, baseline_parts, build, c, box, insert, sculpt_profiles
+from model import CAD, FRAME_REVISION, PLUGS, POCKET_Z, RELEASE_MM, ROOT, SC, bare_frame, baseline_parts, build, c, box, insert, sculpt_profiles
 
 
 def inspect(design, command, params):
@@ -67,11 +67,10 @@ def verify_hip_tool():
     return summarize(result)
 
 
-def verify_limb_path():
-    # The initial 1.5 mm step frees the sleeve locating seats. Compare the
-    # sideways travel with the new pockets and the retained tunnel geometry.
-    design = build("LimbTravel", [
-        insert(CAD / "FrontRightLeg.sc", "TravelLimb", (1.5, 0, 0)),
+def verify_limb_path(axial=False):
+    # Unseat the ear keys along X before moving the complete limb sideways.
+    design = build("LimbAxialRelease" if axial else "LimbTravel", [
+        insert(CAD / "FrontRightLeg.sc", "TravelLimb", (0 if axial else RELEASE_MM, 0, 0)),
         insert(CAD / f"{FRAME_REVISION}_wall_front.sc", "FrontWall"),
         insert(CAD / f"{FRAME_REVISION}_stop.sc", "FrontStop"),
         insert(CAD / f"{FRAME_REVISION}_spine.sc", "Spine"),
@@ -81,8 +80,9 @@ def verify_limb_path():
     items = inspect(design, "inspect.measure", {"names_only": True})["bodies"]
     pockets = [item["name"] for item in items if item["name"].startswith(("Power", "CAN", "Cover"))]
     result = inspect(design, "inspect.sweep_clearance",
-                     {"occurrence": "TravelLimb:1", "direction": [0, -1, 0],
-                      "from": 0, "to": 100, "step": 2, "clearance": .01,
+                     {"occurrence": "TravelLimb:1", "direction": [1,0,0] if axial else [0,-1,0],
+                      "from": .02 if axial else 0, "to": RELEASE_MM if axial else 100,
+                      "step": .5 if axial else 2, "clearance": .01,
                       "against": pockets + ["Belly", "TunnelFront", "Wall", "Stop", "Spine", "Floor", "Deck"]})
     return {key: result[key] for key in ("steps", "pairs_tested", "pairs_culled", "pairs")}
 
@@ -104,6 +104,12 @@ def verify_installed_frame():
     return result
 
 
+def verify_spine_brow():
+    result = inspect(CAD/f"{FRAME_REVISION}PackageAudit.sc", "inspect.clearance",
+                     {"pairs": [["Spine", "Brow"]], "clearance": 4, "min_volume": .001})
+    return summarize(result) | {"near": result["near"]}
+
+
 def verify_roll_stop():
     design = build("RollStopsAudit", [
         insert(CAD / f"{FRAME_REVISION}_wall_front.sc", "Front wall"),
@@ -116,7 +122,23 @@ def verify_roll_stop():
     return {key: result[key] for key in ("steps", "pairs_tested", "pairs_culled", "pairs")}
 
 
+def verify_insets():
+    results = {}
+    for motor in ("RS02", "RS06"):
+        design = build(f"{motor}InsetFit", [
+            insert(CAD/f"{FRAME_REVISION}_wall_front.sc", "Wall"),
+            insert(CAD/f"{FRAME_REVISION}_stop.sc", "Stop"),
+            insert(CAD/f"Pocket{motor}Housing.sc", "Housing", (250.25,68,0)),
+        ])
+        results[motor] = summarize(inspect(design, "inspect.clearance", {
+            "pairs": [["Wall","RollHousing"],["Stop","RollHousing"],["Wall","Stop"]],
+            "min_volume": .001}))
+    return results
+
+
 if __name__ == "__main__":
     print(json.dumps({"pocket": verify_pocket(), "tools": verify_hip_tool(),
-                      "limb": verify_limb_path(), "installed": verify_installed_frame(),
+                      "release_mm": RELEASE_MM,
+                      "limb": verify_limb_path(), "axial_release": verify_limb_path(axial=True),
+                      "installed": verify_installed_frame(), "brow": verify_spine_brow(), "insets": verify_insets(),
                       "stop_range": verify_roll_stop()}, indent=2))

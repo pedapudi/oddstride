@@ -1,4 +1,11 @@
 {
+  "revision": "Pocketed",
+  "release_mm": 6.6,
+  "service_pose_roll_pitch_knee_deg": [
+    0,
+    30,
+    -60
+  ],
   "pocket": {
     "bodies": 62,
     "pairs_checked": 16,
@@ -13,10 +20,62 @@
     "overlaps": [],
     "unchecked": []
   },
+  "axial_release": {
+    "steps": 15,
+    "pairs_tested": 5,
+    "pairs_culled": 1199,
+    "pairs": [
+      {
+        "a": "RollHousing",
+        "at": 0.02,
+        "b": "Wall",
+        "first_contact": null,
+        "min_clearance": 0.019999999999924967,
+        "overlap_intervals": [],
+        "unchecked_steps": 0
+      },
+      {
+        "a": "RollHousing",
+        "at": 0.02,
+        "b": "Stop",
+        "first_contact": null,
+        "min_clearance": 0.999999999999984,
+        "overlap_intervals": [],
+        "unchecked_steps": 0
+      },
+      {
+        "a": "RS06",
+        "at": 6.52,
+        "b": "TunnelFront",
+        "first_contact": null,
+        "min_clearance": 1.1100000000020294,
+        "overlap_intervals": [],
+        "unchecked_steps": 0
+      },
+      {
+        "a": "RS06",
+        "at": 5.52,
+        "b": "Wall",
+        "first_contact": null,
+        "min_clearance": 1.739537686454432,
+        "overlap_intervals": [],
+        "unchecked_steps": 0
+      },
+      {
+        "a": "Carrier",
+        "at": 0.02,
+        "b": "Floor",
+        "first_contact": null,
+        "min_clearance": 20.848355299672136,
+        "overlap_intervals": [],
+        "unchecked_steps": 0
+      }
+    ]
+  },
   "limb": {
     "steps": 51,
-    "pairs_tested": 4,
-    "pairs_culled": 1200,
+    "pairs_tested": 3,
+    "pairs_culled": 1201,
     "pairs": [
       {
         "a": "RollHousing",
@@ -32,16 +91,7 @@
         "at": 0.0,
         "b": "TunnelFront",
         "first_contact": null,
-        "min_clearance": 1.1100000000020307,
-        "overlap_intervals": [],
-        "unchecked_steps": 0
-      },
-      {
-        "a": "RollHousing",
-        "at": 0.0,
-        "b": "Wall",
-        "first_contact": null,
-        "min_clearance": 1.499999999918082,
+        "min_clearance": 1.1100000000020294,
         "overlap_intervals": [],
         "unchecked_steps": 0
       },
@@ -50,17 +100,17 @@
         "at": 0.0,
         "b": "Wall",
         "first_contact": null,
-        "min_clearance": 1.7395376864544196,
+        "min_clearance": 1.739537686454432,
         "overlap_intervals": [],
         "unchecked_steps": 0
       }
     ]
   },
   "installed": {
-    "Web": {
+    "Pocketed": {
       "bodies": 32,
-      "pairs_checked": 35,
-      "pairs_pruned": 161,
+      "pairs_checked": 37,
+      "pairs_pruned": 159,
       "overlaps": [],
       "unchecked": [
         {
@@ -69,17 +119,52 @@
           "distance_mm": 0.0,
           "reason": "overlap at [30.050, -18.250, 67.750] could not be intersected by the boolean kernel"
         }
-      ],
-      "deck_spine_mate_section": {
-        "spine_top_z_mm": 67.75,
-        "tongue_bottom_z_mm": 67.75,
-        "nominal_vertical_gap_mm": 0.0
-      }
+      ]
     },
     "Edge": {
       "bodies": 32,
       "pairs_checked": 31,
       "pairs_pruned": 165,
+      "overlaps": [],
+      "unchecked": []
+    }
+  },
+  "brow": {
+    "bodies": 2,
+    "pairs_checked": 1,
+    "pairs_pruned": 0,
+    "overlaps": [],
+    "unchecked": [],
+    "near": [
+      {
+        "a": "Brow",
+        "b": "Spine",
+        "distance_mm": 0.287085772684854,
+        "from": [
+          173.79999999999995,
+          -20.05,
+          62.200000016684285
+        ],
+        "to": [
+          173.51303191939104,
+          -20.041780414262572,
+          62.200000012121755
+        ]
+      }
+    ]
+  },
+  "insets": {
+    "RS02": {
+      "bodies": 3,
+      "pairs_checked": 3,
+      "pairs_pruned": 0,
+      "overlaps": [],
+      "unchecked": []
+    },
+    "RS06": {
+      "bodies": 3,
+      "pairs_checked": 3,
+      "pairs_pruned": 0,
       "overlaps": [],
       "unchecked": []
     }
@@ -108,5 +193,15 @@
         "unchecked_steps": 0
       }
     ]
+  },
+  "deck_spine_lap": {
+    "spine_top_z_mm": 67.75,
+    "tongue_bottom_z_mm": 67.75,
+    "nominal_vertical_gap_mm": 0.0
+  },
+  "review_assets_sha256": {
+    "view/frame.glb": "1336604efe6a0e2c0263b204ba6e718a94b43656eb872a979f6ddf2c165efa0d",
+    "view/inside-covers.glb": "20f1bc282fc38cce46a1e04a410f9a754e5ca8faf92212d29f146cdf67bfacac",
+    "view/limb-parts.json": "dd84723b77e62900588400de5349ed02814515996a866ac1d7fd0df8d7d6d8d8"
   }
 }

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tinfox · Front-left hip assembly</title>
+  <style>
+    :root { color-scheme: light; font: 15px/1.5 system-ui, sans-serif;
+      color: #182835; background: #e9eef1; accent-color: #336e91; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1440px; margin: auto; padding: clamp(16px, 3vw, 46px); }
+    h1 { font-size: clamp(24px, 3vw, 38px); letter-spacing: -.035em; margin: 0; line-height: 1.13; }
+    header p { margin: 7px 0 22px; color: #4a5f6c; }
+    .controls { display: grid; grid-template-columns: minmax(170px, 360px) auto minmax(195px, 1fr);
+      align-items: end; gap: 22px; margin-bottom: 13px; }
+    .control-name { display: flex; justify-content: space-between; font-weight: 600; }
+    output { font-weight: 400; font-variant-numeric: tabular-nums; color: #3e5563; }
+    input[type="range"] { display: block; width: 100%; height: 28px; margin: 0; }
+    .wall-switch { min-height: 36px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .inspect-control { justify-self: end; width: min(100%, 350px); }
+    select { display: block; width: 100%; min-height: 36px; margin-top: 3px; padding: 3px 8px;
+      background: #f7fafb; color: inherit; border: 1px solid #aebdc6; border-radius: 5px; font: inherit; }
+    #viewport { position: relative; height: clamp(400px, 66vh, 800px); overflow: hidden;
+      background: radial-gradient(ellipse at 50% 42%, #fbfdff, #dce5ea);
+      border: 1px solid #bbc8d0; border-radius: 8px; }
+    canvas { display: block; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    #status, #hover-name {
+      position: absolute; z-index: 1; pointer-events: none; margin: 0; padding: 8px 12px;
+      border-radius: 5px; color: #fff; background: #203643; font-size: 13px;
+    }
+    #status { left: 12px; top: 12px; }
+    #hover-name { max-width: calc(100% - 14px); white-space: normal; }
+    .footer { display: flex; flex-wrap: wrap; gap: 5px 24px; justify-content: space-between;
+      padding-top: 10px; color: #3d5361; font-size: 13px; }
+    .groups { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; margin: 0; list-style: none; }
+    .groups li::before, #sample { content: ""; display: inline-block; background: var(--swatch);
+      width: 10px; height: 10px; border-radius: 2px; border: 1px solid #ffffffb0; margin-right: 6px; }
+    #details { margin: 10px 0 0; color: #304754; }
+    @media (max-width: 740px) {
+      .controls { grid-template-columns: 1fr auto; gap: 8px 14px; }
+      .inspect-control { justify-self: stretch; grid-column: 1 / -1; width: 100%; }
+      #viewport { height: clamp(350px, 54vh, 620px); }
+    }
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Front-left hip assembly</h1>
+      <p>Tinfox · RS06 roll drive and paired 6810 bearings</p>
+    </header>
+    <div class="controls">
+      <label>
+        <span class="control-name">Explode <output id="amount" for="explode">72%</output></span>
+        <input id="explode" type="range" min="0" max="100" value="72" disabled>
+      </label>
+      <label class="wall-switch"><input id="wall" type="checkbox" disabled> Hide end wall</label>
+      <label class="inspect-control"><span class="control-name">Inspect a part</span>
+        <select id="pick" disabled><option value="">All parts</option></select>
+      </label>
+    </div>
+    <div id="viewport">
+      <p id="status" role="status">Loading the hip assembly…</p>
+      <span id="hover-name" aria-hidden="true" hidden></span>
+    </div>
+    <div class="footer">
+      <ul class="groups" aria-label="Part groups">
+        <li style="--swatch:#6b97ab">Fixed to the body</li>
+        <li style="--swatch:#c6cbb3">Roll bearings</li>
+        <li style="--swatch:#c88256">Turns with roll</li>
+      </ul>
+      <span>Drag to orbit · Scroll or pinch to zoom</span>
+    </div>
+    <p id="details" aria-live="polite">The roll assembly separates front to back. The pitch stack separates sideways.</p>
+  </main>
+  <script type="module">
+    const el = (id) => document.getElementById(id);
+    const viewport = el('viewport');
+    const slider = el('explode');
+    const status = el('status');
+    const tooltip = el('hover-name');
+    const wall = el('wall');
+    const pick = el('pick');
+    const directions = 'The roll assembly separates front to back. The pitch stack separates sideways.';
+
+    try {
+      const [THREE, {OrbitControls}, {GLTFLoader}, response] = await Promise.all([
+        import('three'), import('three/addons/controls/OrbitControls.js'),
+        import('three/addons/loaders/GLTFLoader.js'), fetch('./limb-parts.json'),
+      ]);
+      if (!response.ok) throw new Error('The parts list is unavailable.');
+      const parts = await response.json();
+      const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = false;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      renderer.domElement.setAttribute('aria-label', 'Interactive front-left hip assembly');
+      viewport.prepend(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 5);
+      const orbit = new OrbitControls(camera, renderer.domElement);
+      orbit.minZoom = .55;
+      orbit.maxZoom = 5;
+      orbit.enablePan = true;
+      camera.position.set(.43, .47, .95);
+
+      scene.add(new THREE.HemisphereLight(0xf2f8ff, 0x9da8a6, 2.1));
+      for (const [position, colour, intensity] of [
+        [[.5, .8, -.7], 0xfff4e5, 3], [[-.7, .1, .6], 0xc2ddff, 2],
+      ]) {
+        const light = new THREE.DirectionalLight(colour, intensity);
+        light.position.set(...position);
+        scene.add(light);
+      }
+
+      const loader = new GLTFLoader();
+      const groups = new Map();
+      for (const part of parts) {
+        if (!groups.has(part.group)) {
+          const group = document.createElement('optgroup');
+          group.label = part.group;
+          pick.append(group);
+          groups.set(part.group, group);
+        }
+        const option = new Option(part.title, part.id);
+        groups.get(part.group).append(option);
+      }
+      await Promise.all(parts.map(async (part) => {
+        const glb = await loader.loadAsync(`./limb-parts/${part.id}.glb`);
+        part.mesh = glb.scene;
+        part.material = new THREE.MeshStandardMaterial({
+          color: part.colour, metalness: .25, roughness: .58,
+        });
+        part.mesh.traverse((node) => {
+          if (!node.isMesh) return;
+          node.material = part.material;
+          node.userData.part = part;
+        });
+        part.bounds = new THREE.Box3().setFromObject(part.mesh);
+        const [x, y, z] = part.movement;
+        part.offset = new THREE.Vector3(x, z, -y).multiplyScalar(.001);
+        scene.add(part.mesh);
+      }));
+
+      const render = () => renderer.render(scene, camera);
+      const available = () => parts.filter((part) => part.mesh.visible);
+
+      function resize() {
+        const width = viewport.clientWidth;
+        const height = viewport.clientHeight;
+        renderer.setSize(width, height);
+        camera.updateMatrixWorld();
+        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+        let extentX = 0, extentY = 0;
+        for (const part of available()) {
+          const {min, max} = part.bounds;
+          for (const x of [min.x, max.x]) {
+            for (const y of [min.y, max.y]) {
+              for (const z of [min.z, max.z]) {
+                const p = new THREE.Vector3(x, y, z).add(part.mesh.position).sub(orbit.target);
+                extentX = Math.max(extentX, Math.abs(p.dot(right)));
+                extentY = Math.max(extentY, Math.abs(p.dot(up)));
+              }
+            }
+          }
+        }
+        camera.top = 1.10 * Math.max(extentY, extentX * height / width);
+        camera.bottom = -camera.top;
+        camera.right = camera.top * width / height;
+        camera.left = -camera.right;
+        camera.updateProjectionMatrix();
+        render();
+      }
+
+      function updateAssembly() {
+        const percent = slider.valueAsNumber;
+        el('amount').value = percent === 0 ? 'Assembled' : `${percent}%`;
+        tooltip.hidden = true;
+        const bounds = new THREE.Box3();
+        for (const part of parts) {
+          part.mesh.visible = part.id !== 'end-wall' || !wall.checked;
+          part.mesh.position.copy(part.offset).multiplyScalar(percent / 100);
+          if (part.mesh.visible) bounds.union(part.bounds.clone().translate(part.mesh.position));
+        }
+        const next = bounds.getCenter(new THREE.Vector3());
+        camera.position.add(next.clone().sub(orbit.target));
+        orbit.target.copy(next);
+        orbit.update();
+        resize();
+      }
+
+      function inspect(id) {
+        pick.value = id;
+        const selected = parts.find((part) => part.id === id);
+        for (const part of parts) {
+          part.material.emissive.setHex(part === selected ? 0x423225 : 0);
+        }
+        if (selected?.id === 'end-wall' && wall.checked) {
+          wall.checked = false;
+          updateAssembly();
+        }
+        const details = el('details');
+        if (selected) {
+          const swatch = document.createElement('span');
+          swatch.id = 'sample';
+          swatch.style.setProperty('--swatch', selected.colour);
+          details.replaceChildren(swatch, `${selected.title} · ${selected.group}. ${selected.note}`);
+        } else {
+          details.textContent = directions;
+        }
+        render();
+      }
+
+      const ray = new THREE.Raycaster();
+      function partAt(event) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const uv = new THREE.Vector2(2 * (event.clientX - rect.x) / rect.width - 1,
+          1 - 2 * (event.clientY - rect.y) / rect.height);
+        ray.setFromCamera(uv, camera);
+        return ray.intersectObjects(available().map((part) => part.mesh), true)[0]?.object.userData.part;
+      }
+      renderer.domElement.addEventListener('pointermove', (event) => {
+        const part = event.buttons ? null : partAt(event);
+        tooltip.hidden = !part;
+        if (!part) return;
+        const rect = viewport.getBoundingClientRect();
+        tooltip.textContent = `${part.title} · ${part.group}`;
+        tooltip.style.left = `${Math.min(event.clientX - rect.x + 12, rect.width - tooltip.offsetWidth - 7)}px`;
+        tooltip.style.top = `${Math.min(event.clientY - rect.y + 14, rect.height - tooltip.offsetHeight - 7)}px`;
+      });
+      renderer.domElement.addEventListener('pointerleave', () => { tooltip.hidden = true; });
+      let pressed;
+      renderer.domElement.addEventListener('pointerdown', (event) => { pressed = [event.clientX, event.clientY]; });
+      renderer.domElement.addEventListener('click', (event) => {
+        if (pressed && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) < 4) {
+          inspect(partAt(event)?.id ?? '');
+        }
+      });
+      slider.addEventListener('input', updateAssembly);
+      wall.addEventListener('input', () => {
+        if (wall.checked && pick.value === 'end-wall') inspect('');
+        updateAssembly();
+      });
+      pick.addEventListener('change', () => inspect(pick.value));
+      orbit.addEventListener('change', () => { tooltip.hidden = true; render(); });
+      new ResizeObserver(resize).observe(viewport);
+      updateAssembly();
+      status.hidden = true;
+      for (const control of [slider, wall, pick]) control.disabled = false;
+    } catch (error) {
+      status.textContent = `Unable to load the assembly. ${error.message}`;
+      console.error(error);
+    }
+  </script>
+</body>
+</html>

@@ -11,7 +11,7 @@ ROOT = HERE.parents[1]
 CAD = HERE / "cad"
 BUILD = ROOT / "build"
 SC = ROOT / "bin" / "sc"
-FRAME_REVISION = "Web"
+FRAME_REVISION = "Pocketed"
 sys.path.insert(0, str(ROOT))
 # assemble.py uses sys.argv for its frame and motor selection.
 import assemble as assembly
@@ -34,6 +34,9 @@ CAMERA = {
     "wall-stop": ([180, 0, 6], 355, -1.13, 0.23, 0.40),
     "inside-covers": ([0, 0, 3], 1250, -0.91, 0.64, 0.39),
 }
+STOP_FACE_X = 173.8
+RELEASE_MM = sculpt_profiles.EAR_DEPTH+1.1
+
 TRANSLUCENT_SKIN = ("Belly", "Nose", "Lid", "Brow", "Dock", "TunnelFront", "TunnelRear",
                     "TTrack", "TTrack (2)", "Pack", "Pack (2)", "RubberBase", "RubberBase (2)")
 
@@ -67,8 +70,38 @@ def build(name, commands, base=None, render_only=False):
     return design
 
 
+def frame_recipe(part):
+    return sculpt_profiles.recipe(part)
+
+
+def revised_housing(rs02=False):
+    name = "PocketRS02Housing" if rs02 else "PocketRS06Housing"
+    original = BUILD / "v_rs02roll/roll_housing.sc" if rs02 else BUILD / "roll_housing.sc"
+    # The key floor and ear shoulder share the clamp reaction. Finish-fit the
+    # two faces together so the inner toe has a broad compression land.
+    depth = sculpt_profiles.EAR_DEPTH
+    keys = sculpt_profiles.ear_insets("RollHousing",f"hx0 - {depth} mm",depth+.6,"join",local_y=-68)
+    # Open between the ears and outside the bearing seats. The relief reaches
+    # past the stop's Z=±15.13 cheek tangency and clears its 21.45 mm tip.
+    release = sculpt_profiles.locating_box("Stop service relief", "RollHousing",
+        "hx0 - 1 mm", 34, (-75,-45.35), (-15.4,15.4), 3, "cut")
+    return build(name, keys+release, original)
+
+
+def revised_carrier():
+    "Build the widened and reinforced fingers on the original carrier datums."
+    recipe = json.loads((ROOT/"parts/carrier.json").read_text())["commands"]
+    changes = {"ca_lr2": "ca_lr1 + 4.5 mm", "ca_ra1": "ca_th1 + 14 deg"}
+    for command in recipe:
+        params = command["params"]
+        if command["command"]=="parameters.add" and params["name"] in changes:
+            params["expression"] = changes[params["name"]]
+    import tinfox_params
+    return build("JointCarrier", tinfox_params.resolve_picks(tinfox_params.commands()+recipe))
+
+
 def machined_parts():
-    return {part: build(f"{FRAME_REVISION}_{part}", sculpt_profiles.recipe(part))
+    return {part: build(f"{FRAME_REVISION}_{part}", frame_recipe(part))
             for part in sculpt_profiles.PARTS}
 
 
@@ -131,8 +164,8 @@ def pocket(sx, sy, open_plugs):
 def roll_parts(corner, move=(0, 0, 0), motor=True):
     sx, sy, rotation, _ = assembly.LEGS[corner]
     hip = (sx * 250.25 + move[0], sy * 68 + move[1], move[2])
-    parts = [insert(BUILD / f"{name}.sc", f"{corner}_{name}", hip, rotation)
-             for name in ("roll_housing", "roll_retainer")]
+    parts = [insert(CAD/"PocketRS06Housing.sc", f"{corner}_roll_housing", hip, rotation),
+             insert(BUILD/"roll_retainer.sc", f"{corner}_roll_retainer", hip, rotation)]
     if motor:
         motor_xyz = (hip[0] - sx * 78.5, hip[1], hip[2])
         parts.append(insert(ROOT / "purchased/rs06_step.sc", f"{corner}_RS06", motor_xyz,
@@ -151,8 +184,8 @@ def bare_frame(parts, explode=False):
     for e in manifest[:7]:
         rotation = assembly.rot("z", e.get("rot_z_deg", 0))
         path = parts[e["part"].removeprefix("chassis_ev_")]
-        commands.append(insert(path, e["name"],
-                               offsets.get(e["name"], (0, 0, 0)), rotation))
+        shift = offsets.get(e["name"], (0, 0, 0))
+        commands.append(insert(path, e["name"], shift, rotation))
     return commands
 
 
@@ -199,8 +232,18 @@ def front_right_leg():
         "rod_group_R": lambda: assembly.group_rod(-1),
         "shin_group_R": lambda: assembly.group_shin(-1),
     }
+    carrier = revised_carrier()
     for name, group in groups.items():
-        build(name, group())
+        features = group()
+        if name == "roll_fixed":
+            for feature in features:
+                if Path(feature["params"].get("path","")).stem == "roll_housing":
+                    feature["params"]["path"] = str(CAD/"PocketRS06Housing.sc")
+        if name == "carrier_group":
+            for feature in features:
+                if Path(feature["params"].get("path","")).stem == "carrier":
+                    feature["params"]["path"] = str(carrier)
+        build(name, features)
     commands = assembly.leg_commands("FR", "unused")
     sources = [entry for entry in commands if entry["command"] == "component.insert_design"]
     joints = [entry for entry in commands if entry["command"] in {"joint.create", "joint.dynamics"}]
@@ -226,11 +269,11 @@ def motor_detail():
     shift = (150, 0, 0)
     commands = [
         insert(ROOT / "purchased/rs06_step.sc", "RS06 withdrawing", (-31, 0, 0), assembly.rot("y", 90)),
-        insert(BUILD / "roll_housing.sc", "RS06 cradle", (96, 0, 0)),
+        insert(CAD / "PocketRS06Housing.sc", "RS06 cradle", (96, 0, 0)),
         insert(BUILD / "roll_retainer.sc", "Bearing retainer", (130, 0, 0)),
         insert(BUILD / "brg_6810.sc", "Inner 6810", (50, 0, 0), assembly.rot("y", 90)),
         insert(BUILD / "brg_6810.sc", "Outer 6810", (65, 0, 0), assembly.rot("y", 90)),
-        insert(BUILD / "carrier.sc", "Carrier and common output journal", shift),
+        insert(CAD / "JointCarrier.sc", "Carrier and common output journal", shift),
     ]
     return commands
 
@@ -288,7 +331,7 @@ def frame_views(parts, belly, cover, leg):
         "exploded": build("Exploded", bare_frame(parts, True) + roll_parts("FR", (36, -86, -2))),
         "service": build("Service", structure + shell
                          + sum([roll_parts(k) for k in ("FL", "RL", "RR")], [])
-                         + [insert(leg, "FR limb out", (1.5, -150, 0))]),
+                         + [insert(leg, "FR limb out", (RELEASE_MM, -150, 0))]),
         "edges": build("Edges", structure),
         "wall-stop": build("WallStop", [
             insert(parts["wall_front"], "Front wall"),
@@ -306,6 +349,8 @@ def main():
     CAD.mkdir(exist_ok=True)
     belly, cover = hatch_openings(), cover_block()
     parts = machined_parts()
+    revised_housing()
+    revised_housing(rs02=True)
     leg = front_right_leg()
     frame_views(parts, belly, cover, leg)
     snap("motor", build("Motor", motor_detail()))
