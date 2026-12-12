@@ -1,0 +1,66 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": "fdf72f1e3012db5a90fb305aafa571a1e288b33be2a071913f1c53ca78a37777",
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_E_e/tinfox.sc",
+ "assembly_sha256": "023de031b7b147371ab58827adf2dbde763ed4d840940243e47075ef9c59d883",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/023de031b7b14737-chord0.05",
+ "bodies": 144,
+ "triangles": 2497752,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 8.41,
+   "stl": 25.07,
+   "holes": 29.13,
+   "convert": 2.36,
+   "total": 64.97
+  },
+  "load_and_bvh": 4.48,
+  "check": 0.28
+ },
+ "utc": "2026-12-08T06:01:35Z",
+ "check": "access",
+ "pose": "saved",
+ "tool": "straight cylinder \u00d83.0 x 60.0 from 0.3 mm outside the hole entry",
+ "skipped": [
+  "Lid",
+  "TTrack",
+  "TTrack (TrackLeft:2)"
+ ],
+ "holes": 1,
+ "blocked": 0,
+ "rows": [
+  {
+   "hole": "-52,-58,52.5,0,0,1",
+   "entry": [
+    -52.0,
+    -58.0,
+    52.5
+   ],
+   "tool_dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "free": true,
+   "blocked_by": [],
+   "clearance_mm": 0.41,
+   "free_tool_radius_mm": 4.34
+  }
+ ],
+ "secs": 0.28
+}

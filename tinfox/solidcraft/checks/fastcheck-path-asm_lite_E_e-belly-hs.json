@@ -1,0 +1,1063 @@
+{
+ "checker": {
+  "tool": "checks/fastcheck.py",
+  "fastcheck_sha256": "f99c7e0a600d287ed957c1716833f77140570484967f0ba1e823d8154c669321",
+  "kernels_sha256": "12738d52121f8319f7abc3ef2005a5c3065c6aee8571a0728c58015d7cd340b7",
+  "kit_checks_sha256 (kernels copied from)": "fdf72f1e3012db5a90fb305aafa571a1e288b33be2a071913f1c53ca78a37777",
+  "python_fcl": "0.7.0.11",
+  "trimesh": "5.2.0",
+  "numpy": "2.5.4",
+  "mesh_chord_mm": 0.05,
+  "procs": 4
+ },
+ "assembly": "build/asm_lite_E_e/tinfox.sc",
+ "assembly_sha256": "023de031b7b147371ab58827adf2dbde763ed4d840940243e47075ef9c59d883",
+ "solidcraft_export": "solidcraft-cli 0.55.0",
+ "cache": "build/fastcheck_cache/023de031b7b14737-chord0.05",
+ "bodies": 144,
+ "triangles": 2497752,
+ "tolerances": {
+  "distance_note": "mesh chord 0.05 mm: distances within about 0.1 mm of exact; contact = meshes intersect",
+  "overlap_vs_touch_depth_mm": 0.1
+ },
+ "timings_s": {
+  "export_this_run": null,
+  "export_recorded": {
+   "tree": 8.41,
+   "stl": 25.07,
+   "holes": 29.13,
+   "convert": 2.36,
+   "total": 64.97
+  },
+  "load_and_bvh": 4.48,
+  "check": 9.23
+ },
+ "utc": "2026-12-08T05:59:35Z",
+ "check": "path",
+ "pose": "saved",
+ "moved": "0,0,0;0,0,-170",
+ "moving": [
+  "Body:1"
+ ],
+ "moving_bodies": 2,
+ "obstacles": 142,
+ "skipped": [],
+ "steps": 341,
+ "margin_mm": 5.0,
+ "overlapping_pairs": 1,
+ "touching_pairs": 4,
+ "min_clear_mm": 0.175,
+ "pairs": [
+  {
+   "moving": "Belly",
+   "obstacle": "Cable_PackMidGh4",
+   "min_clear_mm": 0.2634,
+   "at": [
+    0.0,
+    0.0,
+    -70.0
+   ],
+   "points": [
+    [
+     51.947,
+     -65.2,
+     -21.975
+    ],
+    [
+     51.947,
+     -65.056,
+     -22.196
+    ]
+   ],
+   "max_depth_mm": 0.788,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     -70.5
+    ],
+    [
+     0.0,
+     0.0,
+     -82.5
+    ],
+    3
+   ],
+   "overlap": [
+    [
+     0.0,
+     0.0,
+     -71.5
+    ],
+    [
+     0.0,
+     0.0,
+     -82.0
+    ],
+    22
+   ]
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Dock",
+   "min_clear_mm": 0.3,
+   "at": [
+    0.0,
+    0.0,
+    -1.5
+   ],
+   "points": [
+    [
+     -91.7,
+     -65.2,
+     52.525
+    ],
+    [
+     -91.7,
+     -65.2,
+     52.825
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    3
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Floor",
+   "min_clear_mm": 0.5,
+   "at": [
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "points": [
+    [
+     -173.8,
+     -60.5,
+     -51.0
+    ],
+    [
+     -173.8,
+     -60.5,
+     -50.5
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    1
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "BellyFan",
+   "obstacle": "Floor",
+   "min_clear_mm": 0.5,
+   "at": [
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "points": [
+    [
+     -60.0,
+     -56.874,
+     -51.0
+    ],
+    [
+     -60.0,
+     -56.874,
+     -50.5
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    1
+   ],
+   "overlap": null
+  },
+  {
+   "moving": "BellyFan",
+   "obstacle": "CoreCap",
+   "min_clear_mm": 0.175,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -46.872,
+     -38.966,
+     -50.5
+    ],
+    [
+     -46.872,
+     -38.966,
+     -50.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Cable_SeriesJumper",
+   "min_clear_mm": 0.3647,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -66.28,
+     65.2,
+     54.025
+    ],
+    [
+     -66.28,
+     65.102,
+     54.376
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Lid",
+   "min_clear_mm": 0.3983,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     111.072,
+     -67.2,
+     54.025
+    ],
+    [
+     111.072,
+     -67.598,
+     54.045
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Deck",
+   "min_clear_mm": 0.4,
+   "at": [
+    0.0,
+    0.0,
+    -4.5
+   ],
+   "points": [
+    [
+     -115.85,
+     -65.2,
+     49.25
+    ],
+    [
+     -115.85,
+     -64.8,
+     49.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Cable_Batterym",
+   "min_clear_mm": 0.45,
+   "at": [
+    0.0,
+    0.0,
+    -44.0
+   ],
+   "points": [
+    [
+     -50.906,
+     65.2,
+     4.161
+    ],
+    [
+     -50.906,
+     64.75,
+     4.161
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Cable_Batteryp",
+   "min_clear_mm": 0.45,
+   "at": [
+    0.0,
+    0.0,
+    -97.0
+   ],
+   "points": [
+    [
+     -93.042,
+     -65.2,
+     -43.0
+    ],
+    [
+     -93.042,
+     -64.75,
+     -43.0
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "FanAdapter",
+   "min_clear_mm": 0.6,
+   "at": [
+    0.0,
+    0.0,
+    -67.0
+   ],
+   "points": [
+    [
+     -62.0,
+     -67.6,
+     -14.975
+    ],
+    [
+     -62.0,
+     -67.0,
+     -14.975
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Cable_Link",
+   "min_clear_mm": 0.7,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     64.009,
+     -65.2,
+     50.318
+    ],
+    [
+     64.009,
+     -64.5,
+     50.318
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "TunnelFront",
+   "min_clear_mm": 0.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     116.45,
+     -67.6,
+     -47.325
+    ],
+    [
+     117.25,
+     -67.6,
+     -47.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "TunnelRear",
+   "min_clear_mm": 0.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -159.6,
+     -70.0,
+     -48.125
+    ],
+    [
+     -159.6,
+     -70.0,
+     -47.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Nose",
+   "min_clear_mm": 0.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     116.45,
+     -63.008,
+     -73.397
+    ],
+    [
+     117.25,
+     -63.008,
+     -73.397
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Cable_EstopGh3",
+   "min_clear_mm": 0.8,
+   "at": [
+    0.0,
+    0.0,
+    -78.0
+   ],
+   "points": [
+    [
+     43.0,
+     -67.6,
+     -26.001
+    ],
+    [
+     43.0,
+     -66.8,
+     -26.001
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Cable_PowerGh2",
+   "min_clear_mm": 0.8,
+   "at": [
+    0.0,
+    0.0,
+    -78.0
+   ],
+   "points": [
+    [
+     0.53,
+     -67.6,
+     -26.001
+    ],
+    [
+     0.53,
+     -66.8,
+     -26.001
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Heatsink",
+   "min_clear_mm": 1.0,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     47.0,
+     -66.0,
+     49.2
+    ],
+    [
+     46.0,
+     -66.0,
+     49.2
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Pdn2Booster",
+   "min_clear_mm": 1.1,
+   "at": [
+    0.0,
+    0.0,
+    -63.0
+   ],
+   "points": [
+    [
+     -83.06,
+     -67.6,
+     -11.0
+    ],
+    [
+     -83.06,
+     -66.5,
+     -11.0
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "BatMidPlug",
+   "min_clear_mm": 1.2,
+   "at": [
+    0.0,
+    0.0,
+    -83.5
+   ],
+   "points": [
+    [
+     48.886,
+     -65.2,
+     -29.6
+    ],
+    [
+     48.886,
+     -64.0,
+     -29.6
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "EStopPlug",
+   "min_clear_mm": 1.3,
+   "at": [
+    0.0,
+    0.0,
+    -83.5
+   ],
+   "points": [
+    [
+     47.0,
+     -65.2,
+     -29.475
+    ],
+    [
+     46.5,
+     -64.0,
+     -29.475
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "ContactBlock (SledRight:2)",
+   "min_clear_mm": 1.985,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -63.44,
+     65.85,
+     54.025
+    ],
+    [
+     -63.44,
+     65.85,
+     56.01
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "EndFrame (2)",
+   "min_clear_mm": 3.175,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -173.8,
+     -26.5,
+     -50.5
+    ],
+    [
+     -173.8,
+     -26.5,
+     -47.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Skin (2)",
+   "min_clear_mm": 3.175,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -173.8,
+     -56.337,
+     -50.5
+    ],
+    [
+     -173.8,
+     -56.337,
+     -47.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "Skin (2) (2)",
+   "min_clear_mm": 3.175,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -173.8,
+     -56.337,
+     -50.5
+    ],
+    [
+     -173.8,
+     -56.337,
+     -47.325
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "PowerPlug",
+   "min_clear_mm": 3.6,
+   "at": [
+    0.0,
+    0.0,
+    -81.5
+   ],
+   "points": [
+    [
+     3.5,
+     -67.6,
+     -29.475
+    ],
+    [
+     3.5,
+     -64.0,
+     -29.475
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "RollHousing (3)",
+   "min_clear_mm": 4.125,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -170.25,
+     68.0,
+     -48.125
+    ],
+    [
+     -170.25,
+     68.0,
+     -44.0
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "RollHousing (4)",
+   "min_clear_mm": 4.125,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -169.3,
+     -68.0,
+     -48.125
+    ],
+    [
+     -169.3,
+     -68.0,
+     -44.0
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "BellyFan",
+   "obstacle": "Cable_Batterym",
+   "min_clear_mm": 4.25,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     56.0,
+     14.0,
+     -50.5
+    ],
+    [
+     56.0,
+     14.0,
+     -46.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "BellyFan",
+   "obstacle": "Cable_Batteryp",
+   "min_clear_mm": 4.25,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -11.546,
+     -58.93,
+     -50.5
+    ],
+    [
+     -11.546,
+     -58.93,
+     -46.25
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "ContactBlock",
+   "min_clear_mm": 4.3523,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -61.359,
+     -67.6,
+     52.025
+    ],
+    [
+     -61.359,
+     -65.85,
+     56.01
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "RS06 (7)",
+   "min_clear_mm": 4.575,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -151.139,
+     68.0,
+     -48.125
+    ],
+    [
+     -151.139,
+     68.0,
+     -43.55
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "BreakoutRear",
+   "min_clear_mm": 4.675,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -114.5,
+     -39.5,
+     -50.5
+    ],
+    [
+     -114.5,
+     -39.5,
+     -45.825
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "BreakoutFront",
+   "min_clear_mm": 4.675,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     95.5,
+     -30.0,
+     -50.5
+    ],
+    [
+     95.5,
+     -30.0,
+     -45.825
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "BellyFan",
+   "obstacle": "Core",
+   "min_clear_mm": 4.675,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -60.0,
+     -58.0,
+     -50.5
+    ],
+    [
+     -60.0,
+     -58.0,
+     -45.825
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "RS06",
+   "min_clear_mm": 4.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     116.45,
+     67.6,
+     -32.234
+    ],
+    [
+     121.25,
+     67.6,
+     -32.234
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "RS06 (4)",
+   "min_clear_mm": 4.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     116.45,
+     -70.0,
+     -34.921
+    ],
+    [
+     121.25,
+     -70.0,
+     -34.921
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  },
+  {
+   "moving": "Belly",
+   "obstacle": "RS06 (10)",
+   "min_clear_mm": 4.8,
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "points": [
+    [
+     -116.45,
+     -70.0,
+     -31.821
+    ],
+    [
+     -121.25,
+     -70.0,
+     -31.821
+    ]
+   ],
+   "max_depth_mm": 0.0,
+   "touch": null,
+   "overlap": null
+  }
+ ],
+ "secs": 9.23
+}
