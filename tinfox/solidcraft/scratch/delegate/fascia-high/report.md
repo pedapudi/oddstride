@@ -1,0 +1,6 @@
+[Comparison sheet](/home/sunil/git/oddstride/tinfox/solidcraft/renders/fascia_high_compare.png) shows A, H1 and H2 from all three views.
+
+- **H1** meets the lidar base from below. Standing camera height **383.7 mm**. [Studio](/home/sunil/git/oddstride/tinfox/solidcraft/renders/fascia_high_h1_studio.png) · [Front](/home/sunil/git/oddstride/tinfox/solidcraft/renders/fascia_high_h1_front.png) · [Side](/home/sunil/git/oddstride/tinfox/solidcraft/renders/fascia_high_h1_side.png)
+- **H2** wraps the lidar base with a short collar. Standing camera height **389.7 mm**. [Studio](/home/sunil/git/oddstride/tinfox/solidcraft/renders/fascia_high_h2_studio.png) · [Front](/home/sunil/git/oddstride/tinfox/solidcraft/renders/fascia_high_h2_front.png) · [Side](/home/sunil/git/oddstride/tinfox/solidcraft/renders/fascia_high_h2_side.png)
+
+Both fascias are **70 mm tall** with **61 mm half-width**. The outer camera centres moved inward to ±32 mm. I opened every render and confirmed clear forward sightlines in standing. The camera model omits vertical FOV, so the downward viewing limit is unknown.

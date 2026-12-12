@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "/home/sunil/git/oddstride/tinfox/solidcraft/scratch/body_form/strength.py", line 24, in <module>
+    crown_40N=strips('out_A_Hood.stl', np.arange(-15, 100, 15.), W, (100, 112.2), 600.),
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sunil/git/oddstride/tinfox/solidcraft/scratch/body_form/strength.py", line 17, in strips
+    r = section(m, x, y0, y1, *zwin)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sunil/git/oddstride/tinfox/solidcraft/scratch/body_form/strength.py", line 8, in section
+    P = np.c_[np.full(Y.size, x), Y.ravel(), Z.ravel()]; ins = np.concatenate([m.contains(P[i:i + 4000]) for i in range(0, len(P), 4000)])
+                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sunil/.cache/uv/archive-v0/M6MSYTqhWz_7VQes/trimesh/base.py", line 3164, in contains
+    return self.ray.contains_points(points)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sunil/.cache/uv/archive-v0/M6MSYTqhWz_7VQes/trimesh/ray/ray_triangle.py", line 174, in contains_points
+    return contains_points(self, points)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sunil/.cache/uv/archive-v0/M6MSYTqhWz_7VQes/trimesh/constants.py", line 151, in timed
+    result = method(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sunil/.cache/uv/archive-v0/M6MSYTqhWz_7VQes/trimesh/ray/ray_util.py", line 58, in contains_points
+    _location, index_ray, _c = intersector.intersects_location(
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sunil/.cache/uv/archive-v0/M6MSYTqhWz_7VQes/trimesh/ray/ray_triangle.py", line 93, in intersects_location
+    (index_tri, index_ray, locations) = self.intersects_id(
+                                        ^^^^^^^^^^^^^^^^^^^
+  File "/home/sunil/.cache/uv/archive-v0/M6MSYTqhWz_7VQes/trimesh/ray/ray_triangle.py", line 55, in intersects_id
+    (index_tri, index_ray, locations) = ray_triangle_id(
+                                        ^^^^^^^^^^^^^^^^
+  File "/home/sunil/.cache/uv/archive-v0/M6MSYTqhWz_7VQes/trimesh/ray/ray_triangle.py", line 259, in ray_triangle_id
+    barycentric = triangles_mod.points_to_barycentric(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sunil/.cache/uv/archive-v0/M6MSYTqhWz_7VQes/trimesh/triangles.py", line 580, in points_to_barycentric
+    return method_cramer()
+           ^^^^^^^^^^^^^^^
+  File "/home/sunil/.cache/uv/archive-v0/M6MSYTqhWz_7VQes/trimesh/triangles.py", line 553, in method_cramer
+    barycentric[:, 2] = (dot00 * dot12 - dot01 * dot02) * inverse_denominator
+                                         ~~~~~~^~~~~~~
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 275. MiB for an array with shape (36054579,) and data type float64

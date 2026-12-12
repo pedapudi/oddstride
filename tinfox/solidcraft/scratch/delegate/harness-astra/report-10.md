@@ -1,0 +1,3 @@
+Lowering the rear-right knee power bundle increased withdrawal clearance from **0.199 to 0.911 mm**. All 20 plugs clear the **0.80 mm** stack-up, combining 0.30 mm print tolerance with the 0.50 mm axial terminal allowance. The drawing specifies ±0.30 mm for the connector body. [Drawing](https://www.china-amass.com/ueditor/php/upload/image/20241017/1729135722891554.png)
+
+The **698-pose harness sweep passed** with zero failures. [Results](/home/sunil/git/oddstride/tinfox/solidcraft/build/chassis_d_withdrawal/results.json)

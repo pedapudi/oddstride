@@ -1,0 +1,18 @@
+DFMA chassis cable fit
+
+The 698 rows of scratch/sweepD/joint_range.json were read without editing that file or the earlier sweep. Joint indexing and clamps match the kit checker. Fixed breakout stubs, mate envelopes, the fixed computer-power link, and pose-specific roll and pitch cable bodies were checked against the DFMA body and the stock moving legs. There are no built motor tails between these sections. The cable shapes do not qualify the eventual guides, seals, moving tails or installed harness.
+
+Kit poses checked: 698
+Modeled cable-solid overlaps: 0
+Modeled cable-solid gaps under 2 mm: 0 in kit poses
+Minimum kit gap: 2.088 mm after tessellation allowance
+Pair: front-right roll crossing, positive hip lead / right-front inner thigh
+Pose: 175 (zero-based)
+
+Nine additional stand, sit and level-tuck cases at −62°, 0° and +62° were checked. These are additional to the 698 kit rows. The front moving roll cables contact the thigh and shin at full positive roll in tuck. The negative full-roll tuck has fixed front breakout stubs touching the inner thighs. There are 43 cable-solid overlap pairs over the two additional extreme poses. Other added cases have 18 positive gaps below 2 mm, including the fixed computer-power link near the roll crossing at positive roll. Pair-by-pair rows are in HarnessClockSweep.json.
+
+The native CAD boolean confirms 48.69 mm³ overlap for the front-left hip return with ThighInner at full positive roll in level tuck. It also finds 43.60 mm³ for the front-left knee positive lead with ThighInner and 31.38 mm³ with ShinInner in the same pose. Native overlap volumes are reported here because the mesh depth estimate is unreliable on these slender cable bodies.
+
+The stock hip interfaces and leg meshes were reused. The latest rack cut only removes material near the relocated core's rear terminals. The separate extended pack bridge is a load-path study and is excluded from this sweep.
+
+Release status: open. The 2 mm criterion is met for the sections modeled in the 698 kit poses. The extra tuck cases, the 400 mm knee-feed limit, terminal routing, sealed guides, and one-cover service at the upper boards still prevent system release.

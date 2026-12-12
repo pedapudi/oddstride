@@ -1,0 +1,10 @@
+Follow-up on the same task; all hard rules of the first brief apply (write only under scratch/hang/ and the two render files; private builds; derive, do not search; quick study, no full checks).
+
+Owner variant to evaluate, "centreline front/back": the two packs sit on the robot's centreline, in line along X; one is inserted and removed from the FRONT, the other from the REAR. Each slides out along X past its end of the body.
+Derive whether it works:
+- Withdrawal paths along X must clear the roll motors and hip clusters at each end, the head and neck at the front, and the legs at stand and tuck (one static/path clearance query per pack). A pack probably has to pass BELOW the roll motors: state the Z this needs (roll housing lowest point, plus rail and clearance) and what that does to ground clearance at stand, tuck and sit versus today and versus your first hanging variant.
+- Rail direction: establish which way the pack's slide rails run relative to its long side (web lookup in generic product terms allowed; cite the source, mark published vs third-party measured vs unknown; envelope 94 x 134 x 89 stays PROVISIONAL), and whether that suits sliding along X with the pack's narrow side across Y. If the rails force a different orientation, say what it does to width and height.
+- Gains to quantify: belly width (pack width across Y instead of length), mass symmetric on the centreline (CoM lateral offset and height versus today), no side door (pieces and screws removed).
+- Costs to quantify: body length or overhang needed, ground clearance, whether the release button is reachable at each end (the head/neck is at the front: state the hand path), and what blocks the front pack if the head sits low.
+Add ONE panel (labelled "centreline front/back", "pack envelope provisional") to the same render set: renders/hang_studio.png and renders/hang_side.png become four columns: today | V2 | hanging | centreline front/back.
+REPORT under 200 words: one table row per variant with the same columns as before plus required pass-under Z and belly width; verdict "works / works with these changes / does not work" with the governing number.

@@ -1,0 +1,7 @@
+Chassis D is now the default shared body. All 19 promoted definitions match the accepted solids, and both full and lite builds passed with the stock legs and actuators. [Body manifest](/home/sunil/git/oddstride/tinfox/solidcraft/frames/D.json) · [Status](/home/sunil/git/oddstride/tinfox/solidcraft/STATUS.md)
+
+- **698-pose sweep:** zero moving overlaps. Leg-to-body clearance was **1.345 mm**. The overall **1.199 mm** minimum was at the stock thigh and pushrod.
+- **Standing:** two confirmed body clashes at the crown–door jamb and bridge–rack guide, plus five overlaps in simplified PCB geometry.
+- **Harness:** Across all 701 poses, moving clearances passed. The stock hip carriers intersect four bundles and block all eight hip connector withdrawals. The private release passed with port-windowed carriers. [Phase 2 report](/home/sunil/git/oddstride/tinfox/solidcraft/REPORT.md#phase-2-chassis-d)
+
+The quote pack contains the CNC end-frame STEP, three folded-sheet DXFs, and eight oriented, watertight STLs. The flats need brake-tooling and hole-seating confirmation before cutting. The studio render is refreshed. [Quote pack](/home/sunil/git/oddstride/tinfox/solidcraft/releases/quote-chassisD/README.md) · [Studio render](/home/sunil/git/oddstride/tinfox/solidcraft/renders/chassisD_studio.png)

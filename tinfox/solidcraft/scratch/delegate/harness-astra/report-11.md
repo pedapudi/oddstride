@@ -1,0 +1,5 @@
+**The upper reroute is blocked by the current silhouette.** Across both full tucks, the best possible lower height for a carrier-mounted roll anchor is **Z +30.71 mm**, below the housing crest at **Z +43.50 mm**. Even the cable centreline would require **26.54 mm** of projected silhouette expansion.
+
+The installed cable lows are **Z −83.63 mm at both front corners** and **Z −76.58 mm at both rear corners**, against a **Z −69.06 mm** floor. The 698-pose rerun confirmed snag exposure. Installed withdrawal still clears by **0.856 mm** against the **0.80 mm** requirement. The upper trial failed moving clearances and blocked two withdrawals.
+
+A different joint-side transfer or a revised guarded envelope is needed. [Report](/home/sunil/git/oddstride/tinfox/solidcraft/REPORT.md#upper-harness-clearance) · [Tuck comparison](/home/sunil/git/oddstride/tinfox/solidcraft/renders/chassisD_harness.png)

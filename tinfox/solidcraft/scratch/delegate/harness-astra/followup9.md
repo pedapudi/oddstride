@@ -1,0 +1,3 @@
+# Follow-up 9: withdrawal margin (coordinator, 2026-12-05)
+
+Same rules as follow-up 7. The tightest plug withdrawal clears by 0.199 mm. Basis for a limit: printed-part dimensional tolerance (FDM ASA/PETG-CF, about ±0.3 mm on features of this size) plus connector body tolerance from its drawing. Give that withdrawal path at least the stack-up of those tolerances (state it; about 0.5–1 mm), by opening the printed part's window or the path, not by moving the connector. Re-run the withdrawal check and the 698 sweep only if the edited part is near a moving part. Update the quote pack if the part changed. Final message under 80 words.

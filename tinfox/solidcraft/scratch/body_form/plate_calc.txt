@@ -1,0 +1,9 @@
+I 1664 mm4  My 101.2 N.m  Mp 151.8 N.m
+3 g: root M 2.19 N.m stress 4.2 MPa; camera deflection 0.313 mm; camera rotation vs body 0.141 deg; vs lidar seat 0.0315 deg
+face-plant: E 27.5 J; plate first-yield face load 552 N at 18.8 mm, stores 5.2 J
+  skin crush 2.9 mm only -> 9.5 kN mean, root stress 3317 MPa vs yield 193
+  elastic needs a crush element of 40 mm at <= 552 N; else plastic hinge at the riser: 8 deg permanent bend
+frontal: first-yield face load 1773 N (riser lever 57 mm)
+pad 90A E 20.8 MPa, 114 mm2 x 4.76 mm: 0.51 J at 30 %, 713 N = 33 N.m, extra travel 1.8 deg; power-off upright 0.33 J, robot on its side <= 1.98 J
+  I 0.012: pad takes 9.2 rad/s; brake 0.7 peak = 992 rad/s2; envelope w <= sqrt(85 + 1983*dtheta) -> 10 deg 20.8, 30 deg 33.5 rad/s
+  I 0.045: pad takes 4.8 rad/s; brake 0.7 peak = 264 rad/s2; envelope w <= sqrt(23 + 529*dtheta) -> 10 deg 10.7, 30 deg 17.3 rad/s
