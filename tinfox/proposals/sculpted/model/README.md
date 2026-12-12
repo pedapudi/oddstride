@@ -107,7 +107,7 @@ Checks omit intended bearing and motor-output interfaces, rigidly attached pairs
 
 ## The battery cassette improves belly clearance
 
-Two assumed 125 × 85 × 65 mm packs sit side by side under the electronics shelf. Each compact 5 Ah pack and adapter is allocated 0.70 kg. Exact commercial packs, contacts, latches and electrical protection remain unselected.
+Two assumed 125 × 85 × 65 mm packs sit side by side under the electronics shelf. Each compact 5 Ah pack and adapter is allocated 0.70 kg. The selected packs are two matching Milwaukee M18 FORGE 8.0 Ah (the 12.0 Ah is too large for Tinfox; see [battery facts](../../../../electronics/BATTERIES.md)). The 8.0 does not fit the current 125 × 85 × 65 mm space in any orientation, so the battery space needs a redesign. Adapters, latches and electrical protection remain unselected.
 
 The battery audit found 0 intersections against checked rigid parts, including fixed chassis parts. The skid is 48 mm higher than the preceding 119 mm-deep arrangement.
 
