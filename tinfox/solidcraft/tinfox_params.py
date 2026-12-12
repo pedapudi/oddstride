@@ -66,6 +66,8 @@ def entries():
     for j in JOINTS:
         model = raw["_motors"][j]
         m = lib[model]
+        if m.get("study_only"):
+            raise ValueError(f"{model} is for packaging studies. The {j} mount and output recipes do not support its interfaces.")
         for f, unit in FIELDS:
             out.append((f"{j}_m_{f}", str(m[f]), unit))
     out += [(k, v, None) for k, v in raw.items() if not k.startswith("_")]
