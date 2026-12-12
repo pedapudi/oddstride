@@ -16,3 +16,9 @@ viewer/.native-candidate/
 *.gz
 *.log
 *.glb.txt
+# Generated model snapshots, mesh caches and build scripts; the model scripts
+# rebuild them. Tracked reference.json snapshots stay tracked.
+**/model/output/**/model.json
+proposals/compact/model/.cache/
+proposals/sculpted/model/fusion_native/snapshots/**/model.json
+proposals/sculpted/model/fusion_native/source/last_local_script.py
