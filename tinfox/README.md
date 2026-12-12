@@ -47,24 +47,15 @@ cradle and two unchanged generated case gauges. The complete package uses native
 exports with recorded print transforms. All files are unsliced; choose the
 actual H2D, nozzle and filament profile and review layers/supports in Bambu Studio.
 
-## Use native Fusion as the CAD source of truth
+## SolidCraft is the CAD source of truth
 
-The native migration uses four logical documents: Tinfox (the complete assembly),
-Chassis, Leg and Head.
-Custom parts require editable native sketches and features. Imported custom
-meshes or BRep solids do not satisfy the migration requirement; purchased
-hardware can remain reference geometry.
-
-The current low-profile assembly passed surface and interface comparisons,
-parameter edit/restore checks, native placement and motion checks, and saved
-document reopening. Motors and connectors remain independently hideable
-references. The optional raised-head variant is outside this baseline's scope.
-
-Generate review geometry, print files and manufacturing exports
-from the verified saved native parts. Preserve the generated source and hashed
-snapshots as migration references. Do not regenerate competing current geometry
-from them. The [native export manifest](proposals/sculpted/model/fusion_native/manifests/native-low-profile-exports.json)
-records the approved baseline, source versions, native backups and part provenance.
+The Tinfox geometry lives in the SolidCraft model in [`solidcraft/`](solidcraft/)
+(owner decision, 2026-12-11). Review renders, print files and manufacturing
+exports are generated from it. The earlier native Fusion migration (documents
+Tinfox, Chassis, Leg and Head, and the
+[native export manifest](proposals/sculpted/model/fusion_native/manifests/native-low-profile-exports.json))
+and the sculpted-proposal generators are historical references; do not
+regenerate current geometry from them.
 
 ## Keep actuator mass close to the body
 

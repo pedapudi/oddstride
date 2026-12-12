@@ -3,7 +3,7 @@
 Date: 2026-12-04. Tool: SolidCraft CLI 0.55.0 (official Linux x86_64 release, checksum
 verified; source at `~/git/solidcraft`, tag v0.55.0, commit 021f715). Host: 24 cores,
 122 GB RAM. All work was headless through command scripts; no GUI was used.
-Fusion was not touched; the Fusion model remains the source of truth for Tinfox.
+Fusion was not touched; the Fusion model remains the source of truth for Tinfox. (Superseded 2026-12-11: SolidCraft is now the source of truth; see `AGENTS.md`.)
 
 ## Phase 1 result in short
 

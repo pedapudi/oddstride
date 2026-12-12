@@ -55,7 +55,7 @@ full migration audits belong to source adoption, not every CAD iteration.
 Do not repeat whole-robot exports, inventories, reopen cycles or backup sets for
 small isolated part changes without a specific unresolved reason.
 
-Use Fusion's native modeling, tessellation, mesh and validation capabilities
+Use SolidCraft's native modeling, tessellation, mesh and validation capabilities
 where appropriate. Check existing capabilities before recreating them externally.
 Use an external tool only for a demonstrated capability gap or a concrete
 efficiency benefit with the required fidelity retained. Prefer small direct
@@ -110,53 +110,25 @@ structural part split instead. Preserve bearing support and load paths when
 removing an undercut. Audit existing geometry before describing it as
 compliant; unreviewed features remain unverified.
 
-## Native Fusion migration
+## CAD source of truth
 
-Name the top-level Fusion document `Tinfox`. Use this single-word name in
-Fusion document and component labels. Refer to it as the Tinfox assembly in prose.
+SolidCraft is the source of truth for Tinfox geometry (owner decision,
+2026-12-11). Frame work moved from Fusion to SolidCraft on 2026-12-04 because
+SolidCraft rebuilds the whole robot in seconds where each Fusion step took from
+30 s to several minutes, and because it builds the sculpted parts. The model is
+`tinfox/solidcraft/`: part and frame command scripts, the parameter files, and
+the generator scripts that write them. Refer to it as the Tinfox assembly in prose.
 
-Rebuild custom parts as native, editable Fusion features and sketches. Imported
-meshes or imported BRep solids do not satisfy this requirement. Standard hardware
-may remain reference geometry.
+Generate review renders, meshes, manufacturing exports (STEP, DXF) and
+downstream checks from the SolidCraft source. Record the source commit or model
+hash, the checker, the conditions and the limitations with each export and check,
+so a result can be traced to the geometry it validated. A check of an older
+revision does not validate a newer candidate. Interference results alone do not
+establish CNC cutter access or structural strength; validate those separately.
 
-Until the native conversion passes comparison audits, the current generated CAD
-remains authoritative. Preserve a hashed reference snapshot for each converted
-part. Audit surfaces and silhouettes, critical dimensions and interfaces,
-assembly placement, linkage closure, motion clearance, and service access.
-Record existing limitations separately from translation defects. Check that
-design parameters can be edited and restored without breaking the model.
-
-Use Fusion for review and validation where native geometry improves the check:
-targeted solid interference and critical interfaces, feature health, parameter
-edit/restore behavior, occurrence placement, and independent component visibility.
-Batch related checks inside Fusion scripts and reuse loaded native geometry.
-Use local batch checks for broad motion and removal sweeps when they are more
-efficient, then inspect suspect or critical pairs on native solids in Fusion.
-Record the document versions or model hashes, checker, conditions and limitations
-with each result. A native check of an older revision does not validate a newer
-browser candidate. Interference results alone do not establish CNC cutter access
-or structural strength; retain separate validation for those requirements.
-
-After the audited native models are ready, make Fusion the source of truth and
-generate review meshes, manufacturing exports, and downstream checks from those
-models. Keep the previous generators as migration references; do not silently
-regenerate competing authoritative geometry from them.
-
-Fusion uses the Personal plan. Before creating a document or saving a cloud
-copy, inspect `app.data.personalUseLimits` and account for editable files across
-all projects. Keep the robot assembly and current work editable, and retain one
-free slot after publication. Closing a document tab does not release its editable
-slot. Saved referenced parts can remain Read-Only in the assembly.
-
-The documented `PersonalUseLimits` inventory and `DataFile.isReadOnly` properties
-are read-only. Change editable status only through a supported control. Only
-verified, saved Tinfox documents that are no longer being edited are eligible;
-preserve unsaved work and unrelated documents. Never delete files to free slots.
-If a limit dialog blocks the MCP, stop sending writes. Reconcile any interrupted
-publication before retrying it, even after the endpoint responds again.
-
-Fusion's `Make Editable` and `Make Read-Only` commands can be invoked through
-`userInterface.commandDefinitions` when available. Select the verified Tinfox
-document first, check capacity and saved state, then verify the resulting status
-in a separate read. Do not infer success from command acceptance. Working
-subsystems and the robot assembly remain protected from automatic deactivation.
+The Fusion documents, the native-migration manifests and audits, and the
+sculpted-proposal generators under `tinfox/proposals/` are historical references.
+Do not regenerate competing current geometry from them, and do not create or edit
+Fusion documents unless the owner asks. The earlier Fusion migration and
+Personal-plan slot rules are in this file's git history before this section, for
+use if Fusion work resumes.

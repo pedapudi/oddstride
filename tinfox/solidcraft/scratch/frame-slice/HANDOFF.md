@@ -11,7 +11,7 @@ This study designs the Tinfox chassis as machined and sheet parts in SolidCraft:
 - two 7075 roll stops with TPU bumper pads;
 - four roll cradles, each a 7075 housing and a 6061 retainer carrying the hip-roll motor on two 6810 bearings.
 
-The owner moved frame work from Fusion to SolidCraft on 2026-12-04, for rebuild speed and sculpted parts. Fusion is still nominally the source of truth under `AGENTS.md`. Do not treat SolidCraft output as authoritative manufacturing geometry until the owner says so.
+The owner moved frame work from Fusion to SolidCraft on 2026-12-04, for rebuild speed and sculpted parts. Since 2026-12-11 SolidCraft is the source of truth (`AGENTS.md`, "CAD source of truth"); Fusion is a historical reference. The open items below still have to close before parts are ordered.
 
 `PROPOSAL.md` is written for the owner and a third-party reviewer. Every adopted change gets a section that:
 - quotes the owner's words;
@@ -98,7 +98,7 @@ Python is `/home/sunil/git/oddstride/tinfox/.venv/bin/python`; run it from this 
 4. **Boss root:** R0.5 gives about 190 MPa local bending peak against 241 MPa yield. A larger root costs bearing band: R1 gives about 175 MPa bearing, 1.03×.
 5. **Lid:** the E-stop bezel collides with the lid. The lid openings have not moved to the one-piece top's switch positions.
 6. **The brake-resistor body** is not yet checked; there is a mounting land only.
-7. **Fusion is still nominally authoritative.** Native migration and audits under `AGENTS.md` are not done for these parts.
+7. **SolidCraft is the source of truth (2026-12-11).** Manufacturing exports come from these scripts; record the source commit with each export.
 
 ## 7. Not mine; leave alone
 
