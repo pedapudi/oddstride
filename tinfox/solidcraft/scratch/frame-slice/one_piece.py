@@ -22,7 +22,7 @@ def current_frame():
     chords, walls, baseline_k, *_ = structure.twist_inputs()
     for side, part, z in (('F', 'wall_front', 61.4), ('R', 'wall_rear', 49.25)):
         old = structure.section('Pocketed', part, 0, 172.5)
-        new = structure.section('M6', f'{part}_rt', 0, 172.5)
+        new = structure.section('M6', f'{part}_rt', 0, p.WALL_OUTLINE_X)
         t = p.WALL_THICKNESS[part]
         old_c = structure.wall_compliance(old, z, t, pocketed=True)
         limits = {k: v for k, v in cradle_m6.KEY_CHANGES.items() if hasattr(structure, k)}

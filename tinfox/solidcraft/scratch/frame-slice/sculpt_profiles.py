@@ -60,9 +60,23 @@ FLAT_EAR_DEPTH, FLAT_STOP_DEPTH = 5.0, 6.0
 POCKET_FLOOR_R, KEY_ROOT_R, KEY_BREAK = .5, .5, .6
 EAR_PAD_IN, EAR_PAD_LOW, EAR_PAD_BODY = 7.4, 15.5, 20.6
 EAR_PAD_ROUND = 2.0      # pocket corners take a 4 mm end mill
+# Flat housing back (owner, 2026-12-11, "shaping the ears like the letter C"):
+# the cradle housing's whole back (ears, webs, ring face) is one plane, 5 mm
+# into the wall. Each ear's M6 runs through a round boss left standing in the
+# wall pocket, and a bore in the ear's back fits over it, so the ear wraps the
+# boss and the two bosses locate the housing in every in-plane direction. The
+# pocket follows the housing outline with 1 mm clearance and locates nothing.
+# Rounds: pocket floor and boss root R0.5 (corner-radius end mill), bore floor
+# R0.5; boss top, bore mouth, back-face edge and pocket rim chamfered 0.6.
+FLAT_BACK = True
+# Twist models read the M6 walls' plate outline here, below the deepest
+# outer-face cut (the 6 mm stop slot): the flat-back pocket runs out through
+# the wall's sides, so a section inside it no longer shows the plate width.
+WALL_OUTLINE_X = 173.8 - 6.5
+BACK_GAP, BOSS_D, BORE_GAP, BOSS_TOP_DROP = 1.0, 12.0, .02, .1
 STOP_KEY_HALF, STOP_KEY_END = 6.0, 13.0
-# Wall columns (owner, 2026-12-11): the walls come from 1-inch plate, so the
-# column between the motor windows stays 20 mm thick over |y| <= 19, |z| <= 44,
+# Wall columns (owner, 2026-12-11): the column between the motor windows
+# stays 20 mm thick (within ⅞-inch plate) over |y| <= 19, |z| <= 44,
 # clear of the tunnel liners and the front logic relief; the interior parts
 # leave 6.5 mm free behind both columns. It replaces the front wall's 2 mm waist
 # land and roughly halves the columns' share of body twist.
@@ -470,7 +484,61 @@ def pad_edges(target, face, local_y=0):
             c("solid.chamfer", body=target, distance=KEY_BREAK, name="Ear pad tip chamfers", edges=tip)]
 
 
+def flat_back_outline(side, g=BACK_GAP):
+    """The wall pocket for the housing's flat back, in body YZ, for the hip at y = side*68.
+
+    Each ear's end round (R9.2 about the M6, grown by g) runs from the pocket's
+    inner side over the ear top, then a straight run at the ear-top height out
+    past the wall's motor scallop (r 45.5 about the hip). The housing's own
+    barrel blend lies below that run, so it clears by g. The run leaves the wall
+    at a blunt corner (141 deg at the lower ear, where it crosses the 45.5 mm
+    motor scallop; about 90 deg at the upper ear, through the straight side)
+    where following the blend would cross the scallop near-tangentially and
+    leave a knife-edge of wall. The stop land between the ears is restored separately.
+    """
+    ey, ez, R = M6_ROW - 68, 25.0, M6_EAR_R
+    inner, top, out = ey-R-g, ez+R+g, -20.0      # out: local y well past the scallop
+    local = [line((inner, -ez), (inner, ez)), circle_arc((ey, ez), (inner, ez), (ey, top)),
+             line((ey, top), (out, top)), line((out, top), (out, -top)), line((out, -top), (ey, -top)),
+             circle_arc((ey, -ez), (ey, -top), (inner, -ez))]
+    return [(kind, tuple((side*(y+68), z) for y, z in points)) for kind, points in local]
+
+
+def flat_back_pockets():
+    """One clearance pocket per hip with two M6 bosses left standing."""
+    D, g = FLAT_EAR_DEPTH, BACK_GAP
+    inner = M6_ROW - M6_EAR_R - g            # body |y| of the pocket's inner side
+    out = []
+    for side in (-1, 1):
+        name = f"Housing pocket {side:+}"
+        out += [c("sketch.create", plane="YZ", offset=f"e_fo - {D} mm", name=name),
+                *sketch(flat_back_outline(side)), c("sketch.finish"),
+                c("solid.extrude", sketch=name, distance=D+1, operation="cut", targets=["Wall"], name=name)]
+        # The wall between the ears where the housing is relieved for the stop.
+        ys = sorted(side*y for y in (-7.0, 68-45.35-g))
+        out += locating_box(f"Stop land {side:+}", "Wall", f"e_fo - {D} mm", D, ys, (-15.4+g, 15.4-g), 3-g, "join")
+        out += [c("solid.fillet", body="Wall", radius=EAR_PAD_ROUND+g, tangent_chain=False,
+                  edges=[[173.8-D/2, side*inner, end*(15.4-g)] for end in (-1, 1)], name=f"Pocket corners {side:+}")]
+        out += [c("solid.cylinder", base=[f"e_fo - {D} mm", side*M6_ROW, end*25], axis="X", diameter=BOSS_D,
+                  height=D-BOSS_TOP_DROP, operation="join", targets=["Wall"], name=f"M6 boss {side:+} {end:+}")
+                for end in (-1, 1)]
+    face, floor = 173.8, 173.8-D
+    bosses = [(side*(M6_ROW+BOSS_D/2), end*25) for side in (-1, 1) for end in (-1, 1)]
+    out += [c("solid.fillet", body="Wall", radius=POCKET_FLOOR_R, name="Pocket floor and boss roots",
+              edges=[[floor, side*inner, 20] for side in (-1, 1)]+[[floor, y, z] for y, z in bosses]),
+            c("solid.chamfer", body="Wall", distance=KEY_BREAK, name="Pocket rims and boss tops",
+              edges=[[face, side*inner, 20] for side in (-1, 1)]+[[face-BOSS_TOP_DROP, y, z] for y, z in bosses])]
+    return out
+
+
 def wall_insets():
+    if FLAT_BACK:
+        slot = STOP_KEY_HALF+FIT_GAP
+        return flat_back_pockets() + stop_key("Stop slot", "Wall", f"e_fo - {FLAT_STOP_DEPTH} mm",
+                                              FLAT_STOP_DEPTH+1, "cut") + [
+            c("solid.fillet", body="Wall", radius=POCKET_FLOOR_R, name="Slot floor round",
+              edges=[[173.8-FLAT_STOP_DEPTH, slot, 0]]),
+            c("solid.chamfer", body="Wall", distance=KEY_BREAK, name="Slot rim chamfer", edges=[[173.8, slot, 0]])]
     if FLAT_KEYS:
         return ear_pads("Wall", f"e_fo - {FLAT_EAR_DEPTH} mm", FLAT_EAR_DEPTH+1, "cut") + stop_key(
             "Stop slot", "Wall", f"e_fo - {FLAT_STOP_DEPTH} mm", FLAT_STOP_DEPTH+1, "cut") + pocket_edges()

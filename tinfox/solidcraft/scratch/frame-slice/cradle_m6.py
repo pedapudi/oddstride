@@ -16,7 +16,10 @@ ROW, EAR_R, EAR_T = p.M6_ROW,p.M6_EAR_R,p.M6_EAR_T
 # With flat keys the ear pad drops FLAT_EAR_DEPTH into the wall and the tap
 # starts at the pocket floor. Deepen the counterbore and the inside thread pads
 # by the same amount: the M6 x 30, its grip and its 17.2 mm engagement stay.
-DROP = p.FLAT_EAR_DEPTH if p.FLAT_KEYS else 0
+# With the flat back the thread starts at the top of the wall's boss, level with
+# the wall face again, so nothing drops.
+DROP = 0 if p.FLAT_BACK else p.FLAT_EAR_DEPTH if p.FLAT_KEYS else 0
+BACK = p.FLAT_EAR_DEPTH   # flat back: the housing's back plane sits this far into the wall
 CB_D, CB_DEPTH, CLEAR = p.M6_RECESS_D,p.M6_RECESS_DEPTH+DROP,p.M6_PASSAGE_D
 SEAT = 173.8 + EAR_T - CB_DEPTH
 WASHER_T = 1.6
@@ -91,11 +94,19 @@ def wall(part):
         if tap['params']['name'].startswith('StopTap'):
             tap['params']['height'] = f'ev_t + {depth+2} mm'
     commands += taps
+    # Inboard thread pads lengthen the M6 thread where the wall is thin. When
+    # the column land is already at least as deep (flat back: thread from the
+    # wall face, land face at 153.8), the land carries the thread and the tap
+    # runs through it.
+    land_face = 173.8-p.COLUMN_T
+    pads = BOSS_INNER < land_face
+    tap_from = (BOSS_INNER if pads else land_face)-1
     for side,sign in product((-1,1),repeat=2):
         y,z=side*ROW,sign*25
-        commands += [c('solid.cylinder',base=[BOSS_INNER,y,z],diameter=10.5,height=4.5+DROP,
-                       axis='X',operation='join',targets=['Wall'],name=f'Thread pad {side:+} {sign:+}'),
-                     c('solid.cylinder',base=[BOSS_INNER-1,y,z],diameter=5,height=21+DROP,
+        if pads:
+            commands += [c('solid.cylinder',base=[BOSS_INNER,y,z],diameter=10.5,height=4.5+DROP,
+                           axis='X',operation='join',targets=['Wall'],name=f'Thread pad {side:+} {sign:+}')]
+        commands += [c('solid.cylinder',base=[tap_from,y,z],diameter=5,height=175.3-tap_from,
                        axis='X',operation='cut',targets=['Wall'],name=f'M6 tap drill {side:+} {sign:+}')]
     state=build(f'M6_{part}',commands)
     step=state.with_suffix('.step')
@@ -119,14 +130,37 @@ def housing(motor):
         if cmd['command']=='parameters.add' and name in update: q['expression']=update[name]
         if name in ('SleeveBoreTop','SleeveBoreBottom'): q['diameter']=CLEAR
     commands=[cmd for cmd in commands if not cmd['params'].get('name','').startswith('SleeveRelief')]
-    if p.FLAT_KEYS:
+    relief_start, relief_depth = 'hx0 - 1 mm', 34
+    if p.FLAT_BACK:
+        # The ear plate's own sketch, extruded back BACK mm right after the ears
+        # (before the bores and motor pilot are cut), makes one flat back.
+        at = next(i for i,cmd in enumerate(commands) if cmd['params'].get('name')=='Ears')
+        start = next(i for i,cmd in enumerate(commands) if cmd['params'].get('name')=='EarSketch')
+        copy = json.loads(json.dumps(commands[start:at]))
+        copy[0]['params'].update(offset=f'hx0 - {BACK} mm', name='FlatBackSketch')
+        copy.append(c('solid.extrude',sketch='FlatBackSketch',distance=f'{BACK} mm',operation='join',
+                      targets=['RollHousing'],name='Flat back'))
+        commands[at+1:at+1] = copy
+        relief_start, relief_depth = f'hx0 - {BACK+1} mm', 34+BACK
+    elif p.FLAT_KEYS:
         commands += p.ear_pads('RollHousing',f'hx0 - {DROP} mm',DROP+.6,'join',local_y=-68)
         hx0=-76.45  # the cradle's mating face in its own coordinates
         commands += p.pad_edges('RollHousing',hx0,local_y=-68)
     else:
         with temporary(p,KEY_CHANGES):
             commands += p.ear_insets('RollHousing','hx0 - 5.5 mm',6.1,'join',local_y=-68)
-    commands += p.locating_box('Stop service relief','RollHousing','hx0 - 1 mm',34,(-75,-45.35),(-15.4,15.4),3,'cut')
+    commands += p.locating_box('Stop service relief','RollHousing',relief_start,relief_depth,(-75,-45.35),(-15.4,15.4),3,'cut')
+    if p.FLAT_BACK:
+        hx0, ey = -76.45, ROW-68
+        back, bore_floor, rb = hx0-BACK, hx0+p.BOSS_TOP_DROP, p.BOSS_D/2+p.BORE_GAP
+        commands += [c('solid.fillet',body='RollHousing',radius=p.EAR_PAD_ROUND,tangent_chain=False,
+                       edges=[[hx0-2,ey-EAR_R,s*15.4] for s in (-1,1)],name='Ear inner corner rounds')]
+        commands += [c('solid.cylinder',base=[back-1,ey,s*25],axis='X',diameter=2*rb,height=1+BACK+p.BOSS_TOP_DROP,
+                       operation='cut',targets=['RollHousing'],name=f'Boss bore {s:+}') for s in (-1,1)]
+        commands += [c('solid.fillet',body='RollHousing',radius=p.POCKET_FLOOR_R,name='Boss bore floor rounds',
+                       edges=[[bore_floor,ey+rb,s*25] for s in (-1,1)]),
+                     c('solid.chamfer',body='RollHousing',distance=p.KEY_BREAK,name='Back edge and bore mouth chamfers',
+                       edges=[[back,ey,25+EAR_R],[back,ey,-25-EAR_R]]+[[back,ey+rb,s*25] for s in (-1,1)])]
     for sign in (-1,1):
         commands += [c('solid.cylinder',base=['hx0 - 6 mm',f'{ROW} mm - roll_y',sign*25],
                        diameter=CLEAR,height=25,axis='X',operation='cut',targets=['RollHousing'],name=f'M6 passage {sign:+}'),
@@ -171,7 +205,7 @@ def physical():
             "surface_grip_mm":EAR_T+WASHER_T,"full_thread_mm":effective_thread,
             "m6_grip_with_head_and_thread_compliance_mm":length,"bolt_stiffness_N_per_mm":stiff,
             "stretch_at_nominal_mm":preload/stiff,"wall_thread_capacity_N":capacity,
-            "wall_deeper_threads_mm":173.8-DROP-BOSS_INNER,"min_bolt_projection_mm":SCREW-grip-.4,
+            "wall_deeper_threads_mm":173.8-DROP-min(BOSS_INNER,173.8-p.COLUMN_T),"min_bolt_projection_mm":SCREW-grip-.4,
             "scatters":alternatives}
 
 

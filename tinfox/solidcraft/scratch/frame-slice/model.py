@@ -46,7 +46,7 @@ if RECESSED_CRADLE:
     CRADLE_ROW = sculpt_profiles.M6_ROW
     # Flat keys deepen the counterbore by the pad depth (cradle_m6.DROP).
     CRADLE_SEAT_X = (STOP_FACE_X + sculpt_profiles.M6_EAR_T - sculpt_profiles.M6_RECESS_DEPTH
-                     - (sculpt_profiles.FLAT_EAR_DEPTH if sculpt_profiles.FLAT_KEYS else 0))
+                     - (sculpt_profiles.FLAT_EAR_DEPTH if sculpt_profiles.FLAT_KEYS and not sculpt_profiles.FLAT_BACK else 0))
     SERVICE_ROLL = sculpt_profiles.M6_SERVICE_ROLL
 else:
     CRADLE_SCREW_D, CRADLE_SCREW_L = 5, 35

@@ -18,12 +18,17 @@ leave 1.3 mm webs, and those webs are what the ears push against. The key is
 therefore the rib's own section over |z| <= 13, a slot with R6 ends: its sides
 are the rib's sides, so only the two end steps are machined.
 
-The geometry lives in sculpt_profiles (FLAT_KEYS). This module screens the
+Flat back (owner, 2026-12-11, ears "like the letter C"): the housing's whole
+back is one plane in a clearance pocket, and each ear's bore wraps a Ø12 boss
+left standing round its M6 in the wall. flat_back_cuts and boss_bearing screen
+it; the ear-pad functions stay for the record (sculpt_profiles.FLAT_BACK).
+
+The geometry lives in sculpt_profiles (FLAT_KEYS, FLAT_BACK). This module screens the
 twist and the pocket bearing and checks the built wall against the model.
 """
 from functools import cache
 from itertools import product
-from math import degrees, hypot, sqrt
+from math import degrees, hypot, pi, sqrt
 import json
 import sys
 
@@ -157,6 +162,30 @@ def compliance(profile, top, thickness, cuts, rib=None, h=.5):
 WALLS = (('F', 'wall_front', 61.4), ('R', 'wall_rear', 49.25))
 
 
+def flat_back_cuts(z):
+    """Outer-face bands of the flat-back wall (sculpt_profiles.flat_back_pockets) at height z.
+
+    The pocket runs from its inner side out through the wall's edge, except
+    over the stop land between the ears; above z 25 its inner side follows
+    the ear end round. The M6 bosses standing in it are left out (a little
+    conservative); so are the R2-R3 corner rounds.
+    """
+    z, g, D = abs(z), p.BACK_GAP, p.FLAT_EAR_DEPTH
+    cy, cz, r = p.M6_ROW, 25.0, p.M6_EAR_R+g
+    land_y, land_z = 68-45.35-g, 15.4-g
+    out = []
+    s = stop_half(z)
+    if s is not None:
+        out.append((0, s, p.FLAT_STOP_DEPTH))
+    if z <= land_z:
+        out.append((land_y, 1e3, D))
+    elif z <= cz:
+        out.append((cy-r, 1e3, D))
+    elif z <= cz+r:
+        out.append((cy-sqrt(r*r-(z-cz)**2), 1e3, D))
+    return out
+
+
 def twist(variants):
     """Twist of the one-piece-top frame with each wall-pocket variant.
 
@@ -168,7 +197,7 @@ def twist(variants):
     chords = one_piece.one_piece(chords)
     walls = one_piece.lap_walls(walls)
     reference, _ = one_piece.degrees(chords, walls)
-    outlines = {part: structure.section('M6', f'{part}_rt', 0, 172.5) for _, part, _ in WALLS}
+    outlines = {part: structure.section('M6', f'{part}_rt', 0, p.WALL_OUTLINE_X) for _, part, _ in WALLS}
     base = {}
     for side, part, top in WALLS:
         rib = p.FRONT_WAIST if part == 'wall_front' else None
@@ -212,16 +241,10 @@ def bearing(ear_depth=p.FLAT_EAR_DEPTH, stop_depth=p.FLAT_STOP_DEPTH):
     cradle = [("motor", (0, 0, 0), (2*loads.PEAK, 0, 0))] + free + [(n, f, m) for n, (_, _, _, f, m) in hits]
     ear_side = max(abs(f[1])/2+abs(m[0])/50 for _, f, m in cradle)
     ear_vertical = max(abs(f[2]) for _, f, m in cradle)
-    r = p.EAR_PAD_ROUND+GAP
-    shoulder_top = EAR_CENTRE[1]+sqrt(EAR_END_R**2-(EAR_BODY-EAR_CENTRE[0])**2)
-    faces = {"shoulder_side_mm": shoulder_top-EAR_LOW-2*r,              # +y, toward the ring
-             "inner_side_projected_mm": EAR_CENTRE[1]+EAR_END_R-EAR_LOW-r,  # -y, straight side and end round
-             "lower_end_mm": EAR_BODY-EAR_IN-2*r,                       # flat end
-             "round_end_projected_mm": EAR_BODY-EAR_IN}                # R9.2 end
-    d = ear_depth-EAR_LOSS
-    ear = {"side_force_per_ear_N": ear_side, "vertical_force_one_ear_N": ear_vertical, "faces": faces,
-           "side_MPa": ear_side/(min(faces["shoulder_side_mm"], faces["inner_side_projected_mm"])*d),
-           "end_MPa": ear_vertical/(min(faces["lower_end_mm"], faces["round_end_projected_mm"])*d)}
+    if p.FLAT_BACK:
+        ear = boss_bearing(cradle)
+    else:
+        ear = pad_bearing(ear_side, ear_vertical, ear_depth)
     stop_cases = [(n, f, m) for n, (_, f, m, _, _) in hits]
     powered = [(f, m) for n, f, m in stop_cases if n == "severe feet and powered"]
     stop_cases += [("two powered severe feet", *loads.both_wings(a, b)) for a, b in product(powered, repeat=2)]
@@ -246,9 +269,55 @@ def bearing(ear_depth=p.FLAT_EAR_DEPTH, stop_depth=p.FLAT_STOP_DEPTH):
                                  "stop": loads.AL_YIELD/max(stop["side_MPa"], stop["end_MPa"])}}
 
 
+def pad_bearing(ear_side, ear_vertical, ear_depth):
+    r = p.EAR_PAD_ROUND+GAP
+    shoulder_top = EAR_CENTRE[1]+sqrt(EAR_END_R**2-(EAR_BODY-EAR_CENTRE[0])**2)
+    faces = {"shoulder_side_mm": shoulder_top-EAR_LOW-2*r,              # +y, toward the ring
+             "inner_side_projected_mm": EAR_CENTRE[1]+EAR_END_R-EAR_LOW-r,  # -y, straight side and end round
+             "lower_end_mm": EAR_BODY-EAR_IN-2*r,                       # flat end
+             "round_end_projected_mm": EAR_BODY-EAR_IN}                # R9.2 end
+    d = ear_depth-EAR_LOSS
+    return {"side_force_per_ear_N": ear_side, "vertical_force_one_ear_N": ear_vertical, "faces": faces,
+           "side_MPa": ear_side/(min(faces["shoulder_side_mm"], faces["inner_side_projected_mm"])*d),
+           "end_MPa": ear_vertical/(min(faces["lower_end_mm"], faces["round_end_projected_mm"])*d)}
+
+
+def boss_bearing(cradle):
+    """The flat back's Ø12 wall boss in the ear's bore, case by case.
+
+    Each ear's side load (half the transverse force plus the roll couple over
+    the 50 mm pitch) and the whole vertical shear (its partner may have the
+    clearance) act on one boss together, so the boss takes their resultant.
+    Band: the 5 mm pocket less the boss's 0.1 mm top drop, its 0.6 mm top
+    chamfer and the bore's 0.6 mm mouth chamfer (which clears the R0.5 boss
+    root). The round boss bears on its projected diameter.
+    """
+    D, depth = p.BOSS_D, p.FLAT_EAR_DEPTH
+    band = depth - p.BOSS_TOP_DROP - 2*p.KEY_BREAK
+    force = max(hypot(abs(f[1])/2+abs(m[0])/50, f[2]) for _, f, m in cradle)
+    # Boss root: a stub of Ø12 round the 5 mm tap drill, loaded at mid-band.
+    tap, arm = 5.0, p.KEY_BREAK + band/2
+    area = pi/4*(D**2-tap**2)
+    modulus = pi*(D**4-tap**4)/(32*D)
+    # Ear ring round the bore: the load toward the ear's end round must shear
+    # the ring on two planes over the bore depth and the bore-floor patch
+    # behind it (the ear above the bore floor is solid round the M6 passage).
+    rb = D/2 + p.BORE_GAP
+    ligament = p.M6_EAR_R - rb
+    tearout = (2*ligament*(depth+p.BOSS_TOP_DROP) + ligament*D)*loads.AL_SHEAR
+    return {"resultant_per_boss_N": force, "boss_diameter_mm": D, "band_mm": band,
+            "side_MPa": force/(D*band), "end_MPa": force/(D*band),
+            "boss_root": {"shear_MPa": force/area, "bending_MPa": force*arm/modulus,
+                          "note": "nominal; the R0.5 root raises the local bending peak (Kt about 2 for r/d 0.04)"},
+            "ear_ring": {"ligament_mm": ligament, "tearout_N": tearout, "margin": tearout/force,
+                         "note": "approximate block shear; ignores clamp friction"}}
+
+
 def cad_check():
     """Section the built walls inside the pockets and compare with the model's bands."""
     from shapely.geometry import Polygon
+    if p.FLAT_BACK:
+        return flat_back_cad_check()
     out = {}
     for _, part, _ in WALLS:
         out[part] = {}
@@ -272,11 +341,44 @@ def cad_check():
     return out
 
 
+def flat_back_cad_check():
+    """Width the outer-face cuts remove 1 mm below the face, CAD against flat_back_cuts.
+
+    At each height over the pocket (|z| <= 36): the plate section below the
+    cuts less the section 1 mm below the face, so holes through both cancel;
+    the model's bands are clipped to the plate width less the two M6 bosses'
+    whole chords there (the pocket leaves the boss; its tap is open in both
+    sections). Integrated over z.
+    The model leaves out the pocket's R2-R3 corner rounds.
+    """
+    from shapely.geometry import LineString
+    def chord(r, dz):
+        return 2*sqrt(r*r-dz*dz) if abs(dz) < r else 0
+    out = {}
+    for _, part, _ in WALLS:
+        plate = structure.section('M6', f'{part}_rt', 0, p.WALL_OUTLINE_X)
+        face = structure.section('M6', f'{part}_rt', 0, 172.8)
+        dz, cad, model, worst = .05, 0, 0, 0
+        for z in np.arange(-36+dz/2, 36, dz):
+            line = LineString([(-100, z), (100, z)])
+            w = structure.halfwidth(plate, z)
+            c = plate.intersection(line).length-face.intersection(line).length
+            m = sum(2*max(0, min(hi, w)-lo) for lo, hi, _ in flat_back_cuts(z))
+            m -= 2*chord(p.BOSS_D/2, abs(z)-25)
+            cad, model, worst = cad+c*dz, model+m*dz, max(worst, abs(m-c))
+        out[part] = {"cad_removed_mm2": cad, "model_removed_mm2": model, "worst_width_difference_mm": worst}
+    return out
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['report']:
-        variants = {"adopted": flat_cuts(p.FLAT_EAR_DEPTH, p.FLAT_STOP_DEPTH, p.STOP_KEY_END)}
-        result = {"twist": twist(variants), "bearing": bearing(), "cad_check": cad_check(),
-                  "depth_alternatives": {f"ear {e} stop {s}": bearing(e, s) for e, s in ((4, 5), (4.5, 5.5), (5.5, 6.5))}}
+        pads = flat_cuts(p.FLAT_EAR_DEPTH, p.FLAT_STOP_DEPTH, p.STOP_KEY_END)
+        variants = {"adopted": flat_back_cuts if p.FLAT_BACK else pads}
+        if p.FLAT_BACK:
+            variants["previous ear pads"] = pads
+        result = {"twist": twist(variants), "bearing": bearing(), "cad_check": cad_check()}
+        if not p.FLAT_BACK:
+            result["depth_alternatives"] = {f"ear {e} stop {s}": bearing(e, s) for e, s in ((4, 5), (4.5, 5.5), (5.5, 6.5))}
         path = structure.ROOT/'scratch/frame-slice/flat-keys-results.json'
         if path.exists():  # keep the CAD checks recorded from cradle_m6.py
             result.setdefault("checks", json.loads(path.read_text()).get("checks"))

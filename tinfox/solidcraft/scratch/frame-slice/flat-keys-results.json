@@ -1,12 +1,19 @@
 {
  "twist": {
-  "committed_deg": 1.8377519274258114,
+  "committed_deg": 1.837763381172215,
   "variants": {
    "adopted": {
-    "twist_deg": 1.5558214261253474,
+    "twist_deg": 1.5936292252716187,
     "column_stiffness_ratio": {
-     "wall_front": 1.3151806106783785,
-     "wall_rear": 1.8014866632130737
+     "wall_front": 1.244662708031497,
+     "wall_rear": 1.6800288235840193
+    }
+   },
+   "previous ear pads": {
+    "twist_deg": 1.5557985483295038,
+    "column_stiffness_ratio": {
+     "wall_front": 1.3152647438894844,
+     "wall_rear": 1.8015401751558289
     }
    }
   }
@@ -15,16 +22,22 @@
   "ear_depth_mm": 5.0,
   "stop_depth_mm": 6.0,
   "ear": {
-   "side_force_per_ear_N": 4627.997519334608,
-   "vertical_force_one_ear_N": 4565.620931644877,
-   "faces": {
-    "shoulder_side_mm": 13.704926070883188,
-    "inner_side_projected_mm": 16.660000000000004,
-    "lower_end_mm": 9.120000000000001,
-    "round_end_projected_mm": 13.200000000000001
+   "resultant_per_boss_N": 6501.019576223495,
+   "boss_diameter_mm": 12.0,
+   "band_mm": 3.7,
+   "side_MPa": 146.41935982485347,
+   "end_MPa": 146.41935982485347,
+   "boss_root": {
+    "shear_MPa": 69.55760676928726,
+    "bending_MPa": 96.8044326161915,
+    "note": "nominal; the R0.5 root raises the local bending peak (Kt about 2 for r/d 0.04)"
    },
-   "side_MPa": 88.86542530301577,
-   "end_MPa": 131.7411395326892
+   "ear_ring": {
+    "ligament_mm": 3.1799999999999997,
+    "tearout_N": 9822.827324494307,
+    "margin": 1.5109671966563254,
+    "note": "approximate block shear; ignores clamp friction"
+   }
   },
   "stop": {
    "force_N": 8480.985571370944,
@@ -36,143 +49,28 @@
   "screen_MPa": 180.75,
   "yield_MPa": 241,
   "margins_on_screen": {
-   "ear": 1.3720087790431639,
+   "ear": 1.2344679024427696,
    "stop": 1.207133288206395
   },
   "margins_on_yield": {
-   "ear": 1.8293450387242185,
+   "ear": 1.6459572032570262,
    "stop": 1.60951105094186
   }
  },
  "cad_check": {
   "wall_front": {
-   "1 mm below face": {
-    "cad_pocket_area_mm2": 1192.0380210634198,
-    "model_area_mm2": 1202.29332928486,
-    "pockets": 5
-   },
-   "5.5 mm below face (stop slot only)": {
-    "cad_pocket_area_mm2": 283.48930246372737,
-    "model_area_mm2": 283.7185603694653,
-    "pockets": 1
-   }
+   "cad_removed_mm2": 1676.9532999495914,
+   "model_removed_mm2": 1680.2622056616094,
+   "worst_width_difference_mm": 5.737863501889475
   },
   "wall_rear": {
-   "1 mm below face": {
-    "cad_pocket_area_mm2": 1192.0408691570306,
-    "model_area_mm2": 1202.29332928486,
-    "pockets": 5
-   },
-   "5.5 mm below face (stop slot only)": {
-    "cad_pocket_area_mm2": 283.48930246372737,
-    "model_area_mm2": 283.7185603694653,
-    "pockets": 1
-   }
-  }
- },
- "depth_alternatives": {
-  "ear 4 stop 5": {
-   "ear_depth_mm": 4,
-   "stop_depth_mm": 5,
-   "ear": {
-    "side_force_per_ear_N": 4627.997519334608,
-    "vertical_force_one_ear_N": 4565.620931644877,
-    "faces": {
-     "shoulder_side_mm": 13.704926070883188,
-     "inner_side_projected_mm": 16.660000000000004,
-     "lower_end_mm": 9.120000000000001,
-     "round_end_projected_mm": 13.200000000000001
-    },
-    "side_MPa": 120.60307719694997,
-    "end_MPa": 178.79154650864962
-   },
-   "stop": {
-    "force_N": 8480.985571370944,
-    "end_MPa": 189.98623591780787,
-    "side_MPa": 166.8944150260478,
-    "wall_tearout_N": 7567.400645941375,
-    "tearout_margin": 0.8922784483311073
-   },
-   "screen_MPa": 180.75,
-   "yield_MPa": 241,
-   "margins_on_screen": {
-    "ear": 1.0109538371896998,
-    "stop": 0.9513847101965657
-   },
-   "margins_on_yield": {
-    "ear": 1.3479384495862663,
-    "stop": 1.2685129469287542
-   }
-  },
-  "ear 4.5 stop 5.5": {
-   "ear_depth_mm": 4.5,
-   "stop_depth_mm": 5.5,
-   "ear": {
-    "side_force_per_ear_N": 4627.997519334608,
-    "vertical_force_one_ear_N": 4565.620931644877,
-    "faces": {
-     "shoulder_side_mm": 13.704926070883188,
-     "inner_side_projected_mm": 16.660000000000004,
-     "lower_end_mm": 9.120000000000001,
-     "round_end_projected_mm": 13.200000000000001
-    },
-    "side_MPa": 102.32988368226057,
-    "end_MPa": 151.7019182497633
-   },
-   "stop": {
-    "force_N": 8480.985571370944,
-    "end_MPa": 167.47601839200127,
-    "side_MPa": 147.1201952362317,
-    "wall_tearout_N": 8584.524388675429,
-    "tearout_margin": 1.0122083473003418
-   },
-   "screen_MPa": 180.75,
-   "yield_MPa": 241,
-   "margins_on_screen": {
-    "ear": 1.191481308116432,
-    "stop": 1.0792589992014803
-   },
-   "margins_on_yield": {
-    "ear": 1.5886417441552425,
-    "stop": 1.4390119989353072
-   }
-  },
-  "ear 5.5 stop 6.5": {
-   "ear_depth_mm": 5.5,
-   "stop_depth_mm": 6.5,
-   "ear": {
-    "side_force_per_ear_N": 4627.997519334608,
-    "vertical_force_one_ear_N": 4565.620931644877,
-    "faces": {
-     "shoulder_side_mm": 13.704926070883188,
-     "inner_side_projected_mm": 16.660000000000004,
-     "lower_end_mm": 9.120000000000001,
-     "round_end_projected_mm": 13.200000000000001
-    },
-    "side_MPa": 78.532236314293,
-    "end_MPa": 116.42240237772533
-   },
-   "stop": {
-    "force_N": 8480.985571370944,
-    "end_MPa": 135.3924899644148,
-    "side_MPa": 118.93624978867773,
-    "wall_tearout_N": 10618.771874143542,
-    "tearout_margin": 1.2520681452388118
-   },
-   "screen_MPa": 180.75,
-   "yield_MPa": 241,
-   "margins_on_screen": {
-    "ear": 1.552536249969896,
-    "stop": 1.33500757721131
-   },
-   "margins_on_yield": {
-    "ear": 2.0700483332931947,
-    "stop": 1.7800101029484132
-   }
+   "cad_removed_mm2": 1698.6262627693156,
+   "model_removed_mm2": 1701.7667813240523,
+   "worst_width_difference_mm": 5.737863501889475
   }
  },
  "checks": {
-  "checker": "SolidCraft inspect.clearance / inspect.sweep_clearance via cradle_m6.py fit, withdrawal, roll, loads; 5 mm ear pads, 6 mm stop slot, R0.5 floors and roots, 0.6 mm breaks (2026-12-11)",
+  "checker": "SolidCraft 0.55.0 inspect.clearance / inspect.sweep_clearance via cradle_m6.py fit, withdrawal, roll, loads; flat housing back on \u00d812 wall bosses, 5 mm clearance pocket, 6 mm stop slot, R0.5 floors, roots and bore floors, 0.6 mm breaks, M6 tap through the column land (2026-12-11)",
   "package": {
    "overlaps": [],
    "near_0_7mm": [
@@ -226,8 +124,7 @@
      "Stop (2)",
      0.0
     ]
-   ],
-   "unchecked": []
+   ]
   },
   "housing_fit": {
    "RS02": {
@@ -245,10 +142,10 @@
      ]
     ],
     "washer_seat_mm2": [
-     70.71764333136376,
-     70.71764333136376
+     70.71764333136379,
+     70.71764333136379
     ],
-    "mass_g": 273.2390320723209
+    "mass_g": 278.6914390866836
    },
    "RS06": {
     "overlaps": [],
@@ -265,15 +162,15 @@
      ]
     ],
     "washer_seat_mm2": [
-     70.71764333136376,
-     70.71764333136376
+     70.71764333136379,
+     70.71764333136379
     ],
-    "mass_g": 247.41927328361484
+    "mass_g": 252.86698768856294
    }
   },
   "wall_mass_g": {
-   "wall_front": 259.9,
-   "wall_rear": 241.9
+   "wall_front": 248.8,
+   "wall_rear": 230.5
   },
   "withdrawal_release_mm": 6.6,
   "withdrawal": {
@@ -482,7 +379,7 @@
     ]
    ]
   },
-  "withdrawal_note": "The ring's bearing pilot enters the motor window about 5.6 mm, so the 6.6 mm pull is kept.",
+  "withdrawal_note": "The ring's bearing pilot enters the motor window about 5.6 mm, so the 6.6 mm pull is kept; it lifts the flat back 1.7 mm clear of the 4.9 mm bosses before the sideways slide (nominal geometry; the sweep culls that pair as distant).",
   "roll_travel": {
    "RS02": [
     [
@@ -554,7 +451,8 @@
   "roll_note": "Carrier to housing 0.47 mm at +40 deg is the same with the committed C keys rebuilt against the current carrier; the 0.985 mm in m6-study-results.json predates it.",
   "m6_screws": {
    "grip_mm": 10.900000000000011,
-   "thread_depth_mm": 18.5,
+   "thread_depth_mm": 20.0,
+   "min_bolt_projection_mm": 18.69999999999999,
    "scatters": {
     "0.2": {
      "retained_clamp_low_N": 7884.0,
@@ -578,6 +476,6 @@
     }
    }
   },
-  "column_land": "20 mm columns (|y|<=19, |z|<=44, R4) on both walls, 2026-12-11: package overlaps none, near pairs unchanged (lid 0.25, tunnels 0.5)"
+  "column_land": "20 mm columns (|y|<=19, |z|<=44, R4) on both walls: they now carry the M6 thread (20 mm), so the inboard thread pads are dropped and the tap drill runs through"
  }
 }

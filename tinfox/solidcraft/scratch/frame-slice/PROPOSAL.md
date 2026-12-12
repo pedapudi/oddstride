@@ -54,12 +54,12 @@ The previous D body budget was $406 with new end frames and $190 with reworked d
 
 | Fabricated piece | Qty per robot | Stock and operations |
 |---|---:|---|
-| Front and rear end walls | 1 each | 6061-T6/T651 with the same hip features on both designs. Finish the main front wall to 16.0 mm and the rear to 15.5 mm. Leave 23.5 mm at the inboard thread bosses, which carry the M6 thread below the ear pockets. Use nominal 1-inch 6061-T651, which cleans up at that thickness. See [Flat keys](#flat-keys-on-the-ears-and-stop-adopted). Mill the profile and locating pockets from the end. Round the reverse face and drill each lap along its normal. |
+| Front and rear end walls | 1 each | 6061-T6/T651 with the same hip features on both designs. Finish the main front wall to 16.0 mm and the rear to 15.5 mm. Leave 20 mm at the inboard column land, which also carries the M6 thread. Use nominal ⅞-inch 6061-T651, which leaves 2.2 mm for facing. See [Flat housing back](#flat-housing-back-on-wall-bosses-adopted). Mill the profile and locating pockets from the end. Round the reverse face and drill each lap along its normal. |
 | Roll stop | 2 identical | 7075-T651, nominal 2-inch plate to include the 38.87 mm axial span and facing allowance. Use the front and back for the profile, M4 seats and locating key. The key is the 12 mm rib itself over |Z| ≤ 13 mm with R6 ends; face the rib ends back 6 mm. Mill the fin cheeks from the two sides. The front part turns 180° at the rear. Two M4 × 35 screws and hardened washers per stop. |
 | Floor | 1 | ⅛-inch 6061 sheet per the E model. Cut the outline and holes flat, then the normal-axis post-operations. |
 | One-piece top | 1 | ⅛-inch 6061-T6 sheet, replacing the deck and the ¼-inch spine. Laser-cut flat, form one joggle (two 35° bends, 6.35 mm inside radius in the CAD; confirm the shop's 6061-T6 tooling), tap six M3 holes (four lid, two dock), then ream the four dowel holes through the matched walls. Deburr or tumble the edges. See [One-piece top](#one-piece-top-adopted). |
 | Local hatch | 4 identical caps | Printed ASA for splash and abrasion protection. One open 60 × 30 mm service opening per corner, with a split elastomer cable gland, plug retention and two standard M3 screws. The concept model contains the opening, cap and plug envelopes. |
-| Roll cradle | 4 installed | Motor-specific 7075-T651 housing and 6061 retainer, one of each per limb. Both housings get the same flat ear pads, each the ear's own outline standing 5 mm proud with R0.5 roots and 0.6 mm tip chamfers. Allow a 116 × 110 × 32 mm blank for the housing, milled from both ends with axial boring for the bearing seat. The retainer is turned from nominal Ø4-inch × ½-inch stock, then spot-faced and drilled axially. The cradle also carries its existing metal bearing spacers and journal clamp washer. |
+| Roll cradle | 4 installed | Motor-specific 7075-T651 housing and 6061 retainer, one of each per limb. Both housings get the same flat back: one plane 5 mm behind the old ear face, with a Ø12.04 × 5.1 mm bore in each ear (R0.5 floor, 0.6 mm chamfers). Allow a 116 × 110 × 32 mm blank for the housing, milled from both ends with axial boring for the bearing seat. The retainer is turned from nominal Ø4-inch × ½-inch stock, then spot-faced and drilled axially. The cradle also carries its existing metal bearing spacers and journal clamp washer. |
 
 The structural package has six pieces instead of E's five: the one-piece top removes the midspan lap and its four M4 screws and two dowels. Four more M4 screws attach the stops. Each remaining lap keeps four screws and two locating dowels. At each lap, a plate overlaps the top or bottom edge of the wall, so the dowels can take shear across a broad face. Front and rear use the same wall machining strategy. A single wall shape adds a spacer at the front or puts the front spine post in the rear pack space. Keep the tension and compression path through the top and floor, with no splices between the end walls. The printed covers carry equipment and close the air path.
 
@@ -152,6 +152,8 @@ The recessed grip stretches about 0.060 mm at the selected preload. A surface-se
 
 ### Flat keys on the ears and stop (adopted)
 
+*The ear pads, the deeper M6 tap and the 1-inch walls in this section are superseded by the [flat housing back](#flat-housing-back-on-wall-bosses-adopted). The stop key stands.*
+
 **Each wall pocket now takes the outline of the part that sits in it.** The cradle ears and the stop lose their shaped keys, so neither needs a profiled block on its mating face.
 
 - **Ears.** Each ear ends in a pad that is the ear's own outline: the straight inner side, the straight lower side and the R9.2 end round the M6. One straight shoulder at |Y| = 20.6 mm cuts it off where the ear meets the ring body. The pad stands 5 mm proud, because the bearing ring seats on the wall face and fixes the hip position. The pocket is the same outline plus 0.04 mm a side. Its inside corners are R2, so one Ø4 mm end mill cuts all four ear pockets and the stop slot. The old C-shaped key needed a Ø2 mm cutter at 5.5 mm depth around a tapped island.
@@ -197,6 +199,53 @@ The stop margin is the smaller one. Its end load still puts 8.48 kN on the R6 en
 Re-running roll travel against the current carrier gives 0.47 mm from carrier to housing at +40°. The committed C-key housing gives the same 0.47 mm when rebuilt against that carrier. The 0.985 mm in the earlier results predates the current carrier, so this gap is not caused by the flat keys. It is nominal and still needs a tolerance check.
 
 [Screen, twist model and CAD cross-check](flat_keys.py) · [Results](flat-keys-results.json)
+
+### Flat housing back on wall bosses (adopted)
+
+Owner, 2026-12-11: asked whether "the whole back face of that carrier housing" could be flat, "including the ears", with the ears shaped "like the letter C" so they cannot slide away from the wall.
+
+![Wall pocket and bosses, the housing's flat back, the housing seated, and a cut through an ear screw](flat-back.png)
+
+**The housing's whole back is one plane, and each ear wraps a boss on the wall.**
+
+- **Housing.** The ear plate's own outline is extended 5 mm back, so the ears, the web between them and the ring face meet the wall in one flat face. Each ear has a Ø12.04 × 5.1 mm bore in that face, on its M6. The pads and their shoulders go.
+- **Wall.** One pocket per hip, 5 mm deep, follows the housing's outline with 1 mm clearance and locates nothing. Each ear's M6 runs through a Ø12 boss left standing in the pocket, 0.1 mm short of the wall face. The screws therefore clamp the flat back onto the pocket floor, not onto the bosses. The two bosses and the two bores of each housing are its only close fits.
+- **Why this works where the earlier flat back did not.** That version had only about 2.7 mm of each ear's blend arc facing outward, about 450 MPa. A round boss inside the ear takes the load in every direction.
+
+**No sharp corners.**
+
+- The pocket floor, the boss roots and the bore floors are R0.5, cut with the 0.5 mm corner-radius end mill. The pocket corners at the stop land are R3 and the ears' inner corners R2.
+- The boss tops, the bore mouths, the back-face edge and the pocket rims carry 0.6 mm chamfers.
+- The pocket edge runs straight out from each ear's top to the wall's side. Following the housing's barrel blend instead would cross the 45.5 mm motor scallop almost tangentially and leave a knife-edge of wall. The straight run leaves the wall at about 90° at the upper ears and 141° at the lower.
+- Beside the stop land, a strip of pocket floor up to about 0.9 mm wide runs along the wall's waist. It is open to the side.
+
+**The M6 stack returns to the one before the pockets.** The thread starts at the boss top, level with the wall face, so the ISO 4762 M6 × 30 class 12.9 keeps its grip and 17.2 mm of engagement with the 8 mm counterbore. The 20 mm column land now carries 20 mm of thread, so the inboard thread pads go and the tap drill runs through the land. The screw tip stops about 1.3 mm inside the wall. The thickest wall section is the 20 mm land, **so the walls go back to ⅞-inch 6061-T651.**
+
+| Check | Ear pads | Flat back |
+|---|---:|---:|
+| Body twist at 33.8 N·m, one-piece top, 20 mm columns | 1.56° | **1.59°** |
+| Ear bearing | 89 / 132 MPa (side / end) | 146 MPa on the boss |
+| Ear margin on the 181 MPa screen | 1.37× | 1.23× |
+| Boss root, nominal shear / bending | — | 70 / 97 MPa |
+| Ear ring round the bore (3.18 mm), shear-out | — | 1.51× |
+| Stop margin, shear-out toward the M4 taps | 1.21×, 1.13× | unchanged |
+| M6 separation / proof / thread margins at ±25% preload | 1.12× / 1.17× / 1.20× | unchanged |
+| Wall mass, front / rear | 260 / 242 g | 249 / 231 g |
+| Housing mass, RS06 / RS02 | 247 / 273 g | 253 / 279 g |
+| Wall stock | 1-inch | ⅞-inch |
+
+- **Bearing.** The boss takes each case's ear side load and the whole vertical shear together: 6.50 kN on one boss, over a 3.7 mm band. The band is the 5 mm pocket less the 0.1 mm top drop and the two 0.6 mm breaks. No friction is credited.
+- **Boss root.** The figures are nominal. The R0.5 root roughly doubles the local bending stress, to about 190 MPa, still under the 241 MPa yield. A larger root radius would shorten the bearing band. An R1 root needs a 1.2 mm mouth chamfer, which leaves 3.1 mm and about 175 MPa, 1.03×.
+- **Ear ring.** The figure is an approximate block shear: two planes from the bore to the ear's edge over the bore depth, plus the bore-floor patch behind them.
+- **Twist.** The model leaves the bosses out, so it reads slightly high. Its removed area matches the built walls within 0.2%. The previous pads' 1.56° and the committed 1.84° reproduce exactly. Both twist models now read the plate outline 6.5 mm below the wall face, beneath the pocket.
+
+**Fit and motion.**
+
+- The installed package and both housings show no overlap, with the same near pairs as before. Each washer seat is still 70.7 mm².
+- The withdrawal gaps are unchanged at 1.09, 1.11, 1.20 and 2.86 mm. The 6.6 mm pull lifts the flat back 1.7 mm clear of the bosses before the sideways slide.
+- Roll travel is unchanged, at 0.47 mm from carrier to housing at +40°.
+
+[Wall pocket and bosses](sculpt_profiles.py) · [Housing](cradle_m6.py) · [Screen](flat_keys.py) · [Results](flat-keys-results.json)
 
 ### Can the roll stop be printed?
 
@@ -322,20 +371,20 @@ What a simple addition would buy:
 - **A closed tube from wall to wall** adds G·J/L in parallel. A 1 × 1 × 1/16-inch 6061 square tube with rigid end fittings would bring the frame to about 0.68°. No straight path is free for it. A 1 × ½-inch flat tube fits at only one place, Y 12–19 mm and Z 38–39 mm, with 0.5 mm all round. It would give about 1.2° and would take the last free channel above the boards.
 - **An open U-channel adds almost nothing.** Its torsion constant goes with the wall thickness cubed: about 100 mm⁴ against 9,660 mm⁴ for the same channel closed by the floor. Closing it against the floor needs a continuous seam, about 24 N/mm of shear flow, which means a fastener every 20–25 mm.
 - **Gussets at the top laps** could recover at most the 0.33° the laps account for, and realistically about half of that, for added screws. The lap stiffness itself is an assumed value with low confidence.
-- **Thicker wall columns need no extra part.** The walls already come from 1-inch plate. The interior is clear for 6.5 mm behind both columns, within |Y| < 19.5 mm and |Z| < 44 mm. The first screen, which thickened each wall's whole width, gave 1.50° at 19.05 mm and 1.33° at 22.5 mm. [Study](stiffen_study.py) · [Results](stiffen-results.json)
+- **Thicker wall columns need no extra part.** The walls came from 1-inch plate at the time; with the flat housing back they return to ⅞-inch, which still covers the 20 mm column. The interior is clear for 6.5 mm behind both columns, within |Y| < 19.5 mm and |Z| < 44 mm. The first screen, which thickened each wall's whole width, gave 1.50° at 19.05 mm and 1.33° at 22.5 mm. [Study](stiffen_study.py) · [Results](stiffen-results.json)
 
 **Adopted: 20 mm wall columns (owner, 2026-12-11).** Each wall keeps a land on its inside face over |Y| ≤ 19 mm and |Z| ≤ 44 mm, with R4 corners, so the column between the motor windows is 20 mm thick. The land replaces the front wall's earlier 2 mm waist land.
 
 - **Where it sits:** the land stops 1 mm short of the tunnel-liner reliefs and below the front logic relief.
 - **Clearances:** the installed package shows no overlap and no new near pair; the lid at 0.25 mm and the tunnels at 0.5 mm are unchanged. The plug withdrawal paths run at |Y| 63–84 mm, well outside the land.
-- **Twist:** 1.82° becomes **1.56°** at 33.8 N·m, with the land modelled as an inboard rib in the column's finite-difference section.
+- **Twist:** 1.82° becomes **1.56°** at 33.8 N·m (1.59° with the later flat housing back), with the land modelled as an inboard rib in the column's finite-difference section.
 - **Mass:** front wall 238 → 260 g, rear 205 → 242 g, so about 59 g for both.
-- **Taps:** the brake-resistor and stop M4 taps start on the land face, and the stop taps still run through. The M6 thread bosses stand 3.5 mm proud of the land. The stop's M4 × 35 keeps its 11.55 mm engagement.
+- **Taps:** the brake-resistor and stop M4 taps start on the land face, and the stop taps still run through. With the flat housing back the land carries the M6 thread and its tap runs through. The stop's M4 × 35 keeps its 11.55 mm engagement.
 - **Machining:** the land is cut in the same inboard setup as the bosses and reliefs.
 
 **Considered and not adopted (owner's questions, 2026-12-11):**
 
-- **A fully flat cradle-housing back.** Here the ring face and its webs would drop to the ear-pad plane in one pocket of the housing's outline. Twist would rise only to about 1.85°. But the pad's straight shoulder is the face that stops the housing sliding outward toward its own leg. A flat back runs on into the motor window, where there is no wall. Only about 2.7 mm of each ear's blend arc faces outward, which gives about 450 MPa against the 181 MPa screen. A spigot fit in the window cannot take over that job, because the motor (44 mm radius) passes through the 45.5 mm window.
+- **A fully flat cradle-housing back on the ear pads' outline alone** (later adopted on wall bosses; see [Flat housing back](#flat-housing-back-on-wall-bosses-adopted)). Here the ring face and its webs would drop to the ear-pad plane in one pocket of the housing's outline. Twist would rise only to about 1.85°. But the pad's straight shoulder is the face that stops the housing sliding outward toward its own leg. A flat back runs on into the motor window, where there is no wall. Only about 2.7 mm of each ear's blend arc faces outward, which gives about 450 MPa against the 181 MPa screen. A spigot fit in the window cannot take over that job, because the motor (44 mm radius) passes through the 45.5 mm window.
 - **A full-length stop slot.** A 12 mm slot over the rib's whole length leaves 1.3 mm webs between the slot and the ear pockets. With the fit gap behind them, the webs bend and yield before the rib backs them. Widening the rib to the ears' inner sides removes the webs, but then an ear pushing inward has only the rib behind it. The rib carries that load either into the slot sides below the ears (about 280 MPa) or across into the other housing's ear shoulder (about 178 MPa when both legs push sideways together, about 1.0×). The R6-ended key over |Z| ≤ 13 mm stays. Its rib-end steps are cut in the stop's existing back-face setup, with the cheek reliefs.
 - **Laps bent into flanges on the wall faces**, which would leave the walls with only two setups. This was built and rejected in the chassis E study: the chord-end moment would bend the ⅛-inch leg to 110–400 MPa. [COST-VARIANTS](../chassis_e/COST-VARIANTS.md)
 
@@ -429,8 +478,8 @@ Two recessed M6 screws pass through the cradle's ears and fasten it to the end w
 
 1. Support the robot and bring the roll to neutral for screw access. Shut down and slide both packs out to isolate power. Leave the pack sleds, boards and skin attached. Remove the affected corner's hatch with a 2.5 mm hex key.
 2. Draw the three power pairs and one CAN pair outward on their pigtail slack, then separate them outside the hatch. The pair of signal wires runs to the logic board and through that limb's motor chain. The board-side XT30(2+2) outlets keep their original three separate fused power circuits. The current breakout's two signal positions are unconnected, so CAN bypasses the breakout PCB. Release the local split gland and park the body-side leads. [Breakout wiring and fuse ratings](../../../../electronics/pdn/breakout6/placement_notes.md)
-3. At neutral roll, remove both M6 screws and washers with a straight 5 mm hex driver. Keep the cradle seated and support the limb while turning the front-right roll to −50° for extraction. Use the mirrored pose at the front-left. The 50° setting clears the brow while the cradle moves forward. Pull axially by 6.6 mm to clear the 5 mm ear pads and the bearing pilot, then slide sideways. The motor and bearings leave with the limb. The stop stays bolted to the wall.
-4. On the bench, release the journal and stator screws as above. Replace the motor and use its matching cradle if its pattern differs. Seat both ears in their pockets, bring the two clamp screws to verified preload, reconnect the marked leads, verify the installed fuse, and check joint zero and direction before returning it to load.
+3. At neutral roll, remove both M6 screws and washers with a straight 5 mm hex driver. Keep the cradle seated and support the limb while turning the front-right roll to −50° for extraction. Use the mirrored pose at the front-left. The 50° setting clears the brow while the cradle moves forward. Pull axially by 6.6 mm to lift the flat back off the wall bosses and clear the bearing pilot, then slide sideways. The motor and bearings leave with the limb. The stop stays bolted to the wall.
+4. On the bench, release the journal and stator screws as above. Replace the motor and use its matching cradle if its pattern differs. Seat both ear bores on their wall bosses, bring the two clamp screws to verified preload, reconnect the marked leads, verify the installed fuse, and check joint zero and direction before returning it to load.
 
 ![One roll motor withdrawing axially from its cradle on the bench](motor.png)
 
@@ -496,7 +545,7 @@ The seven machined pieces rebuilt as closed solids in SolidCraft 0.55.0. The flo
 
 The assembled structure clears the checked covers, rails, packs, boards and fans. Both housings seat in the same wall pockets. The one-piece top seats on both walls and the rear tunnel with no overlap. Its only collision in the installed package is the E-stop bezel against the lid, whose opening has not yet moved to the new switch position. [One-piece fit](one-piece-fit.json) The sixteen harness-pair pull gauges and the straight tool, washer and head paths at all eight hip screws also clear. The nominal M6 tips and their allowance clear the checked parts on the inside of the walls. In native CAD the front-right carrier clears the stop and pads through the commanded ±60° range, touches the unloaded pads from ±61.1° and meets the metal lands at ±62° in the 0.1° end sweeps. The tolerance stack, flexible leads, preload verification and repeated impacts remain open. [Fit and roll travel](clearance.json)
 
-The revised front-right RS06 withdrawal uses −50° roll, 30° pitch and −60° knee. The nominal minimum outside the separating ear pads is **1.09 mm** from the motor to the wall. The tunnel gap is **1.11 mm**, the housing-to-stop gap is **1.20 mm**, and the carrier clears the brow by **2.86 mm**. The closest pad gap is **2.60 mm**. Native CAD checked the 6.6 mm axial release and 100 mm sideways pull at 0.5 mm and 2 mm steps. The front-right screw and washer path is clear at neutral. At −50° the upper washer path intersects the carrier, so remove both screws and washers before turning to the service pose. [Current withdrawal results](clearance.json) · [Screw and washer checks](m6-study-results.json)
+The revised front-right RS06 withdrawal uses −50° roll, 30° pitch and −60° knee. The nominal minimum outside the separating housing back is **1.09 mm** from the motor to the wall. The tunnel gap is **1.11 mm**, the housing-to-stop gap is **1.20 mm**, and the carrier clears the brow by **2.86 mm**. The closest pad gap is **2.60 mm**. Native CAD checked the 6.6 mm axial release and 100 mm sideways pull at 0.5 mm and 2 mm steps. The front-right screw and washer path is clear at neutral. At −50° the upper washer path intersects the carrier, so remove both screws and washers before turning to the service pose. [Current withdrawal results](clearance.json) · [Screw and washer checks](m6-study-results.json)
 
 Run `python3 scratch/frame-slice/model.py` and `python3 scratch/frame-slice/check.py` from `tinfox/solidcraft` to regenerate the renders and clearance results. Run `../.venv/bin/python scratch/frame-slice/sculpt_loads.py` for the load, stiffness and floor-service calculations. Run `python3 scratch/frame-slice/bumper_loads.py` for the bumper comparison. The rounded-edge recipes supply the reference geometry for the comparison.
 
