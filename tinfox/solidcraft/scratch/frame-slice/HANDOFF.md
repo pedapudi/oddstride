@@ -1,4 +1,4 @@
-# Frame-slice handoff: state at commit a323c13 (2026-12-11)
+# Frame-slice handoff: design at a323c13, repository at abdffe4 (2026-12-11)
 
 This note lets another agent continue the Tinfox machined-frame study without the earlier session. Paths are relative to `tinfox/solidcraft/scratch/frame-slice/` unless absolute. Read this note first, then `PROPOSAL.md`, the design record.
 
@@ -92,21 +92,33 @@ Python is `/home/sunil/git/oddstride/tinfox/.venv/bin/python`; run it from this 
 
 ## 6. Open items
 
-1. **The two-boss location is over-constrained.** Each housing has two round Ø12 bosses in two Ø12.04 bores, 50 mm apart, with 0.02 mm a side. That needs the boss pitch and the bore pitch held to about ±0.02 mm, or the housing won't seat. Usual practice is one round locator and one diamond (relieved) or slotted locator. Propose a fit class and a position tolerance, or a slotted second bore, to the owner.
+0. **The 6810 bearing pair may be overloaded in the powered stop case. Resolve this first.** An independent review written by another agent on 2026-12-11 (`optimization/REVIEW.md`, "The load path to resolve first"; not committed, not written in this session) applies this study's stop case to the bearing pair. The case is roll +62°, 500 N normal, 300 N horizontal, a 36 N·m drive and the stop at r 47.2. The review finds radial reactions of **6.09 and 10.29 kN** at the 14 mm bearing spacing, against about 6.09 kN static for a generic 6810. I re-ran `optimization/screens.py` on 2026-12-11; it reproduces these numbers exactly from `joint_loads.hard_stop`. The mechanism is sound: the stop reacts 195 N·m of roll torque (foot moment plus the 36 N·m drive) as a 4.1 kN contact force at r 47.2, and with the foot force that leaves 4.7 kN of net transverse force plus a moment for the bearing pair to carry. `PROPOSAL.md` checks ears, stop keys and bosses, but never the bearings. Two things are not yet reviewed: the assumption that the motor's own bearing takes none of the load, and whether ground contact can actually produce this wrench at +62°. The review's direction is to bring the stop contact toward the bearing pair or enlarge its radius, before changing spacing (26–28 mm would be needed otherwise). Keep standard paired sealed bearings (`AGENTS.md`).
+1. **The two-boss location is over-constrained.** Each housing has two round Ø12 bosses in two Ø12.04 bores, 50 mm apart, with 0.02 mm a side. That needs the boss pitch and the bore pitch held to about ±0.02 mm, or the housing won't seat. Usual practice is one round locator and one diamond (relieved) or slotted locator. Propose a fit class and a position tolerance, or a slotted second bore, to the owner. The review proposes one round bore and one short obround along the 50 mm boss pitch, with the slot travel derived from the shop's capability.
 2. **Tolerance stack, flexible leads, preload verification and repeated impacts** are still open (`PROPOSAL.md`, fit section). The 0.47 mm carrier-to-housing gap at +40° is nominal and needs a tolerance check.
 3. **A strip of pocket floor up to about 0.9 mm wide** runs along the wall's waist beside the stop land. It's open to the side and harmless, but untidy. It could be removed by extending the stop land outward wherever the housing barrel doesn't reach.
 4. **Boss root:** R0.5 gives about 190 MPa local bending peak against 241 MPa yield. A larger root costs bearing band: R1 gives about 175 MPa bearing, 1.03×.
-5. **Lid:** the E-stop bezel collides with the lid. The lid openings have not moved to the one-piece top's switch positions.
+5. **Lid:** the E-stop bezel collides with the lid. The lid openings have not moved to the one-piece top's switch positions. The review gives the targets: openings at X −9 and +24 mm, first lid screw at +40 mm; check the E-stop with its real head.
 6. **The brake-resistor body** is not yet checked; there is a mounting land only.
 7. **SolidCraft is the source of truth (2026-12-11).** Manufacturing exports come from these scripts; record the source commit with each export.
 
-## 7. Not mine; leave alone
+## 7. Repository state after the 2026-12-11 tidy
 
-- **Uncommitted changes elsewhere in the repo** from other workstreams: electronics outputs, `proposals/sculpted/model/*`, `renders/layout_2deck_*`, `scratch/layout2/*`, `scratch/delegate/*/report.md`, `scratch/phase2-notes.txt`, `tinfox_params.py`. Do not commit them with frame-slice work.
+The owner asked for every untracked file to be classified and the useful ones committed. Since then the working tree has no modified tracked files. What a continuing agent needs to know:
+
+- **Source of truth.** SolidCraft (`AGENTS.md`, "CAD source of truth"). Fusion documents, `fusion_native/` audits and the sculpted-proposal generators are historical; their leftover outputs are ignored in `tinfox/.gitignore`. Frame A's laser-cut design is committed in `tinfox/proposals/sculpted/model/frame_a/` with its review `fusion_native/audits/frameA-review.md`.
+- **Renders are ignored by default** (`tinfox/solidcraft/.gitignore`: `/renders/**`). Commit a render a document cites with `git add -f`. The same applies here: `frame-slice/.gitignore` is a whitelist, so new PNGs and JSON need `git add -f`.
+- **Cited evidence gets committed.** If a tracked note links to a log, JSON or CSV, force-add that exact file; leave the rest of the work folder local. Electronics ignore rules name exact work folders, because smaller `*-checks` and `*-work` folders are tracked by convention; do not replace them with wildcards.
+- **Vendor datasheets are not committed** (public repository; vendor copyright). `electronics/DATASHEETS.md` lists each cited datasheet with its source, an Internet Archive snapshot where one exists, its revision and the SHA-256 of the copy read. `electronics/XT30.md` transcribes the XT30 figures and the pad-1-plus polarity rule. **Open: check XT30 polarity with a meter on the first delivered parts** before any board is powered.
+- **`electronics/tools/out/logic/post/post.json`** was overwritten after the 2026-12-10 release by a run on the superseded pre-fan-clamp board. It is restored to the released result; the stray run sits beside its board as `superseded/before-deep-stock-fan-clamps-2026-12-10/post/*-rerun-2026-12-10-1525.*`. A confirmation re-solve of the released board did not finish in 15 minutes (41 CPU-minutes), so the released numbers are still the release agent's own.
+- **Left for the owner:** `tinfox/design/06-studio-concept.svg`, `tinfox/proposals/compact/analysis/` baselines, `tinfox/solidcraft/superseded/params_rs06.json`, and loose electronics renders and work trees.
+
+## 8. Not mine; leave alone
+
+- **`optimization/`** in this folder (REVIEW.md, three CSVs, screens.py), written 2026-12-11 22:20–22:25 by another agent. Read it; do not commit or edit it without the owner. Its PCB findings (LM5017 feedback ripple, 22 µF polymer cans back into assembly, contact C7429476, brake heat, two-set buy) belong to the electronics workstream.
 - **`scratch/HANDOFF.md`** is a separate, older orchestration handoff from 2026-12-04.
-- **PID 1303013 / 1303018:** an orphaned Codex sandbox serving the older copy `scratch/frame-slice-limb/view` on port 8796, alive since 2026-12-10. It's harmless; ask before stopping it, and kill only by PID.
+- **PID 1303013 / 1303018:** an orphaned Codex sandbox serving the older copy `scratch/frame-slice-limb/view` on port 8796, still alive on 2026-12-11 evening. It's harmless; ask before stopping it, and kill only by PID.
 - **Codex quota was below minimum on 2026-12-11**, so this session did all the work itself.
 
-## 8. More detail
+## 9. More detail
 
 The full session transcript is `/home/sunil/.claude/projects/-home-sunil-git-oddstride/ea76f761-6ea2-407b-967b-0ad9f9799a4a.jsonl`. It holds the owner's exact words, the rejected attempts (a window ring, a full-rib slot, flanged laps) and the numbers behind them.
