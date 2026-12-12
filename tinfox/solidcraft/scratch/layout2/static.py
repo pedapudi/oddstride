@@ -28,7 +28,7 @@ def joints():
                                   ("TuckP", 62, 80), ("TuckN", -62, 80),
                                   ("Tucked", 10*sy, 80), ("Stand", 0, 30)):
             roll_tf = rx(roll)
-            if not label.startswith("Tuck") or label != "Tucked":
+            if label != "Tucked":
                 yield insert(ROOT / "build/carrier.sc", f"{leg}_Carrier_{label}", tf(mul(roll_tf, r0), origin))
             suf = "" if sy == 1 else "_R"
             for part in ("thigh_inner", "thigh_outer", "thigh_fork_plate"):

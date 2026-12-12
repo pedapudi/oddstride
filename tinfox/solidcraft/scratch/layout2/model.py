@@ -12,7 +12,7 @@ ROOT = D.parents[1]
 REFERENCE = ROOT / "scratch/cover_opts"
 SC = ROOT / "bin/sc"
 ENV = {**os.environ, "TINFOX_ASM_TAG": "layout2", "SOLIDCRAFT_GPU": "software", "RAYON_NUM_THREADS": "2"}
-CAMERA = dict(target=[0, 0, -112], yaw=0.81, pitch=0.36, distance=1120, fov=0.68)
+CAMERA = dict(target=[0, 0, -112], yaw=0.85, pitch=0.08, distance=1120, fov=0.68)
 SIZE = (930, 790)
 BOARD_HOLES = [(3.7, 18), (3.7, 51), (87.3, 18), (87.3, 51), (47.38, 18), (43.62, 51)]
 PLUG_X = (32.08, 55.58, 79.08)
@@ -20,8 +20,9 @@ FUSE_XY = [(32.08, 19.15), (32.08, 34.25), (55.58, 26.95),
            (55.58, 42.05), (79.08, 26.95), (79.08, 42.05)]
 # End PCB upper edge is 43 mm barrel radius + 5 mm cable/assembly margin below the roll axis.
 END_PCB = (145.45 + 3 + 8.5, 34.5, -43 - 5 - 91)
-# The belly PCB is behind the frame face by 3 mm and below the floor by its support stack.
-BELLY_PCB = (145.45 - 3 - 69, -45.5, -49.175 - 3 - 8.5)
+# The R1 cap ends at local X 100. The inner thigh in the closed-guard strip
+# begins at X 125.63, so X 122.6 leaves 3.03 mm before plug detail.
+BELLY_PCB = (22.6, 34.5, -49.175 - 3 - 8.5)
 
 
 def op(command, **params):
@@ -80,6 +81,7 @@ def cap():
     for yy in (-6, 70):
         for xx in PLUG_X:
             yield box(f"CableExit{yy}_{xx}", [xx - 8.5, yy, low - 1], [17, 6, 17], "Cap")
+    yield box("LinkExit", [-10, 6.5, low - 1], [7, 56, 18], "Cap")
     for xx in (-6, 97):
         yield bore(f"CapScrew{xx}", [xx, 34.5, low - 1], 1.7, top - low + 2, target="Cap")
     # Recessed key pockets enter on the flat short-end lands, away from the shoulder.
@@ -95,7 +97,7 @@ def base(tag):
     for i, x in enumerate((-6, 97)):
         yield bore(f"CapSeat{i}", [x, 34.5, -8.6], 2.7, 8.1, target="Base", operation="join")
         yield bore(f"CapTap{i}", [x, 34.5, -7], 1.25, 7, target="Base")
-    mount = [(100, 15), (100, 54)] if tag == "ends" else [(22, 9), (69, 59)]
+    mount = [(100, 15), (100, 54)] if tag == "ends" else [(31, 18), (69, 51)]
     for i, (x, y) in enumerate(mount):
         yield bore(f"FrameClear{i}", [x, y, -12], 2.25, 5, target="Base")
     yield paint(["Base"], "#859092")
@@ -131,7 +133,7 @@ def matrix(tag, end=1):
     x, y, z = END_PCB if tag == "ends" else BELLY_PCB
     if tag == "ends":
         return [0, 0, end, end*x, 0, -end, 0, end*y, 1, 0, 0, z]
-    return [0, end, 0, end*x, end, 0, 0, end*y, 0, 0, -1, z]
+    return [end, 0, 0, end*x, 0, -end, 0, end*y, 0, 0, -1, z]
 
 
 def point(tag, end, pos):
@@ -162,10 +164,17 @@ def snapshot(name, steps, *, base_model=None, camera=CAMERA, size=SIZE):
        log=name, timeout=56)
 
 
+def today_top():
+    top = commands(REFERENCE / "studio_today.json")
+    # The read-only puck has since returned to its H 0 seat (Z 100).
+    top[1]["params"].pop("matrix", None)
+    return top
+
+
 def scene(tag):
     base_ref = REFERENCE / "studio_frame_b.sc"
-    top = commands(REFERENCE / "studio_today.json")
-    snapshot(tag, top + list(placed(tag)), base_model=base_ref)
+    top = today_top()
+    snapshot(tag, top + ([] if tag == "today" else list(placed(tag))), base_model=base_ref)
 
 
 def open_scene(tag):
@@ -174,7 +183,7 @@ def open_scene(tag):
     if tag == "ends":
         shot = dict(target=[166, 0, -93.5], yaw=-1.38, pitch=0.30, distance=224, fov=0.73)
     else:
-        shot = dict(target=[108, 0, -67], yaw=-0.63, pitch=-1.19, distance=224, fov=0.73)
+        shot = dict(target=[68.1, 0, -67], yaw=-0.95, pitch=-1.19, distance=224, fov=0.73)
     tf = matrix(tag)
     snapshot(f"open_{tag}", [insert(D / f"base_{tag}.sc", "BaseMounted", tf),
                              insert(D / "breakout.sc", "ExposedFuses", tf)],
