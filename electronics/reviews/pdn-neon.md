@@ -1,5 +1,7 @@
 # Board 1 (PDN) Independent Hardware Design Review
 
+> Local datasheet copies cited below (`ds/`, `evidence/`) were not kept. Their sources, and the revisions where known, are in [DATASHEETS.md](../DATASHEETS.md).
+
 Scope: `connections.csv` (146 refs, 100 nets), `bom.csv` (42 LCSC lines), `architecture.md` (v8.6), `connections-other-board.csv`.
 
 ## Findings Summary

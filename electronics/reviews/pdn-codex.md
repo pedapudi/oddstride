@@ -1,3 +1,5 @@
+> Local datasheet copies cited below (`ds/`, `evidence/`) were not kept. Their sources, and the revisions where known, are in [DATASHEETS.md](../DATASHEETS.md).
+
 | ID | Severity | Refs / nets | Disproved claim |
 |---|---|---|---|
 | P01 | CRITICAL | D_TVS_IN; R_BUCK12_FB_TOP; BOM power parts | The purchasable BOM implements the described circuit. |

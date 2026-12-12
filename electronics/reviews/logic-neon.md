@@ -1,5 +1,7 @@
 # Board 2 (`Isolated_Logic_Hub_Board_v5_0_PCBA`) — Hardware Design Review
 
+> Local datasheet copies cited below (`ds/`, `evidence/`) were not kept. Their sources, and the revisions where known, are in [DATASHEETS.md](../DATASHEETS.md).
+
 **Verdict: DO NOT LAYOUT OR FABRICATE.** Audit found **9 CRITICAL**, **8 MAJOR**, and **4 MINOR** defects.
 
 ## Findings Table

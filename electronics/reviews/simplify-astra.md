@@ -1,5 +1,7 @@
 # Two-board architecture before layout
 
+> Local datasheet copies cited below (`ds/`, `evidence/`) were not kept. Their sources, and the revisions where known, are in [DATASHEETS.md](../DATASHEETS.md).
+
 Build one 10S power entry and four independent motor CAN-FD trunks. Keep the plug-in limb controllers for the first two sets. The largest optional PDN saving is the auxiliary USB-PD supply. The clearest logic-board saving is the passive CAN bridge, provided the owner can still diagnose a limb with its controller missing.
 
 ## Ranked changes

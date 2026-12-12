@@ -1,3 +1,5 @@
+> Local datasheet copies cited below (`ds/`, `evidence/`) were not kept. Their sources, and the revisions where known, are in [DATASHEETS.md](../DATASHEETS.md).
+
 | ID | Severity | Finding |
 |---|---|---|
 | B2-01 | CRITICAL | Isolated CAN supply has reversed input and wrong output pins |

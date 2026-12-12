@@ -1,5 +1,7 @@
 # Independent logic-board review
 
+> Local datasheet copies cited below (`ds/`, `evidence/`) were not kept. Their sources, and the revisions where known, are in [DATASHEETS.md](../DATASHEETS.md).
+
 **Do not release for manufacture.** The unchanged `/usr/bin/python3 -B logic/verify.py` reports **212 of 212 checks pass**. Deliberately broken inputs also pass. No CRITICAL fault was established; the MAJOR findings below block sign-off. This review covers the corrected CSVs, supplied footprints, earlier reviews, manufacturer documents and independent arithmetic; no hardware was tested.
 
 ## FAULTS — MAJOR
