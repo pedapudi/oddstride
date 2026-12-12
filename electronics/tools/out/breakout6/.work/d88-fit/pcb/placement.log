@@ -1,0 +1,79 @@
+PASS  XT30 plugs: three on N, three on S, centre to centre (rule 23.5 mm): [23.5] mm
+PASS  XT30 courtyards inside the board, side by side: courtyard gaps 0.01..0.01 mm; first/last x 20.16/91.00
+PASS  XT30 mating face at the board edge, facing out: face 0.5..0.5 mm inside the N/S edge  (courtyard reaches 0.5 mm past the face; the mated plug overhangs)
+PASS  H_BRK hole within 25 mm of every plug (courtyard centre to hole): worst 18.7 mm (J_LIMB_XT30_2P2_1); 6 holes
+PASS  Clip hole rows 13.5 mm apart on one line, fuse centred: [13.5] mm
+PASS  L clip left, R clip right in the clip frame (closed backs outward): L = _1 rail, R = _2 outlet in each pair
+PASS  Every fuse has a 10 mm finger lane along one long side: 6/6 fuses
+PASS  Fuses face one lane in pairs (15.1 mm centre to centre, 10 mm lane between tubes): N/S fuse spacing [15.1] mm
+PASS  Blade-tip strips (1.5..7.9 mm, 1 mm wide): F.Cu only the clip net, masked, no vias: 0 foreign items; own-net copper 67.5 mm2 over 24 strips  (pour, mask on, no vias or tracks)
+PASS  LED within 10 mm of its fuse outline (LED courtyard to 19.1 x 5.1 outline): 1.26..7.26 mm
+PASS  D76 parts joined by 0.3 mm tracks, not the pours (FLED nets): track widths [0.3], nets ['FLED_X30']; LED K and D A sit in the outlet pour, R pad 1 in VBUS_MOTOR pour
+PASS  C_BRK_BULK within 30 mm of the link pads (pad 1 to pad centres): PLUS 15.84, MINUS 18.89, MINUS_2 39.0 mm  (MINUS_2 is a second ground link)
+PASS  C_BRK_BULK outside the link strip: courtyard from x 21.51
+PASS  Link strip x 0..20.1: only the link pads and their pours (parts by body): none
+PASS  Link pads on one line, 23.0 mm apart, PLUS -> MINUS -> MINUS_2: {'P_IN_MINUS_2': (12.6, 11.5), 'P_IN_MINUS': (12.6, 34.5), 'P_IN_PLUS': (12.6, 57.5)}; PLUS->MINUS (0.0, -23.0)
+PASS  7.5 mm free round each link pad (other courtyards): none inside 7.5 mm
+PASS  H_BRK centre to routed copper on every layer (minimum 4.60 mm): [4.602, 4.602, 4.602, 4.602, 4.602, 4.602]
+FAIL  H_BRK centre to fixed and placed copper lands (minimum 4.60 mm): [(4.02, 'P_IN_MINUS_2'), (4.02, 'P_IN_PLUS'), (4.918, 'J_LIMB_XT30_2P2_3'), (4.699, 'R_FUSE_X30_6'), (4.679, 'R_FUSE_X30_2'), (4.989, 'C_BRK_BULK_2')]
+PASS  XT30 pins 3 and 4: no net, no copper but their own pads: 24/24 pad checks clear (pour gap >= 0.6 mm outer, 0.2 mm inner)
+FAIL  Clip metal 3 mm from other metal (other-net or unconnected pads and holes, top side): 2.89 mm (XF_X30_4_2 to R_FUSE_X30_4.1)
+PASS  Front silkscreen text clear of the 3.50 mm hardware radius: 3.53 mm minimum
+PASS  Silk: legend once: 1x
+PASS  Silk: XT30 beside each outlet, 1.5 mm letters: 6x, [1.5] mm
+PASS  Silk: two empty tick boxes marked 20 and 40 beside each clip pair: 12 boxes, 6x "20", 6x "40"
+PASS  Silk: "LIT = FUSE OPEN" beside each LED: 6 texts (one or two-line forms)
+PASS  Silk: "POWER PINS ONLY, NO STOCK 4-WIRE LEADS" once along each outlet edge: 2x (two lines each, N band of column 1, S band of column 1)
+PASS  Silk text height >= 1.0 mm, stroke >= 0.153 mm (JLC): heights [1.0, 1.5] mm, strokes [0.16, 0.2] mm
+{
+ "pour_area_mm2": {
+  "PWR_GND": {
+   "F.Cu": 2465,
+   "B.Cu": 2533,
+   "In1.Cu": 4915,
+   "In3.Cu": 5021
+  },
+  "VBUS_X30_4": {
+   "F.Cu": 248,
+   "B.Cu": 270
+  },
+  "VBUS_MOTOR": {
+   "F.Cu": 1458,
+   "B.Cu": 1595,
+   "In2.Cu": 4876,
+   "In4.Cu": 4922
+  },
+  "VBUS_X30_5": {
+   "F.Cu": 146,
+   "B.Cu": 167,
+   "In1.Cu": 43
+  },
+  "VBUS_X30_3": {
+   "F.Cu": 160,
+   "B.Cu": 175,
+   "In2.Cu": 33,
+   "In3.Cu": 64
+  },
+  "VBUS_X30_2": {
+   "F.Cu": 156,
+   "B.Cu": 209,
+   "In3.Cu": 38
+  },
+  "VBUS_X30_1": {
+   "F.Cu": 119,
+   "B.Cu": 147,
+   "In1.Cu": 114
+  },
+  "VBUS_X30_6": {
+   "F.Cu": 188,
+   "B.Cu": 216
+  }
+ },
+ "vias": {
+  "FLED_X30_4": 2,
+  "PWR_GND": 108,
+  "VBUS_MOTOR": 57,
+  "VBUS_X30_3": 1
+ },
+ "tracks": 22
+}

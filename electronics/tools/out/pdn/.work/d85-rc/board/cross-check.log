@@ -1,0 +1,14 @@
+ok   both boards have the same 16-pin link plug 
+ok   D81: same net on the same pin, including the five power ground contacts []
+ok   loop pins are two different nets on board 1 and one wire on board 2 
+ok   five battery and five ground contacts 
+ok   battery pins touch only battery or ground pins []
+ok   loop pins touch only loop or ground pins 
+ok   motor board has no logic-side net; no link wire is a logic-side net 
+ok   no net is on both boards except through the link set()
+ok   every link net on board 2 has its source protected: battery through the fuse clips (F_AUX fuse fitted by hand) 
+ok   5 V leaves board 1 only through the resistors 
+ok   D85: AUX_EN reaches only the link receiver on the computer board 
+ok   D81: battery input reaches the buck, input bypass, voltage sense and clamp 
+ok   D81: link data wires reach the B side of the grounded level shifter 
+RESULT cross-board checks pass

@@ -1,0 +1,269 @@
+{
+ "board": "tools/out/logic/logic.kicad_pcb",
+ "board_sha256": "533d55adfcd4450c6443fa686e95158b8ed7e20a8febfea0eedf5397d24e3b05",
+ "spec": "layout/logic/post-spec.json",
+ "spec_sha256": "9315ccf3814fcb87ff62f9c4f12161b26c9cf308e9ba2e92910cf0b822fbe256",
+ "contract_stale": null,
+ "zone_fill_seconds": 2.1,
+ "assumptions": {
+  "rho20_ohm_m": 1.72e-08,
+  "alpha_per_k": 0.0039,
+  "temperature_c": 100.0,
+  "rho_ohm_m": 2.25664e-08,
+  "plating_um": 18.000000000000004,
+  "stackup_source": "board file",
+  "copper_um": [
+   70.0,
+   35.0,
+   35.0,
+   35.0,
+   35.0,
+   70.0
+  ],
+  "dielectric_mm": [
+   0.18,
+   0.4,
+   0.14,
+   0.4,
+   0.18
+  ],
+  "dielectric_er": [
+   4.4,
+   4.4,
+   4.4,
+   4.4,
+   4.4
+  ],
+  "cell_mm": 0.2,
+  "contact": "terminal pads and via rings are equipotential contacts (20 squares^-1 per cell)",
+  "dc_limits": "2-D sheet per layer (current uniform through copper thickness), cell-averaged coverage; tracks narrower than ~2 cells and diagonal tracks are approximate; current density peaks at re-entrant corners are grid dependent; cells under terminal pads are excluded from the peak; 45-degree tracks read high (+7 % resistance at 5 cells per width, +20 % at 2.5); non-terminal plated holes are modelled as bare plating (pins ignored)."
+ },
+ "dc": [],
+ "series": [],
+ "isolation": [],
+ "loops": [],
+ "rails": [],
+ "pairs": [
+  {
+   "name": "HUB1_UP",
+   "nets": [
+    "HUB1_UP_DM",
+    "HUB1_UP_DP"
+   ],
+   "sides": {
+    "HUB1_UP_DM": {
+     "length_mm": 6.199,
+     "vias": 0,
+     "uncoupled_mm": 2.0581118318204297,
+     "unreferenced_mm": 0.0
+    },
+    "HUB1_UP_DP": {
+     "length_mm": 6.891,
+     "vias": 0,
+     "uncoupled_mm": 2.6197223898805286,
+     "unreferenced_mm": 0.0
+    }
+   },
+   "skew_mm": 0.692,
+   "skew_ps": 4.16,
+   "coupled_threshold_gap_mm": 0.3,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "widths_mm": [
+      0.25
+     ],
+     "gap_min_mm": 0.25,
+     "gap_median_mm": 0.25,
+     "gap_max_mm": 0.2828,
+     "length_mm": {
+      "HUB1_UP_DM": 6.199,
+      "HUB1_UP_DP": 6.891
+     },
+     "unreferenced_mm": {
+      "HUB1_UP_DM": 0.0,
+      "HUB1_UP_DP": 0.0
+     },
+     "model": "edge-coupled microstrip, IPC-2141: Z0=87/sqrt(er+1.41) ln(5.98h/(0.8w+t)), Zdiff=2Z0(1-0.48exp(-0.96s/h)); solder mask ignored",
+     "h_mm": 0.18,
+     "er": 4.4,
+     "z0_ohm": 49.9,
+     "zdiff_ohm": 87.2,
+     "eps_eff": 3.248
+    }
+   ],
+   "reference_nets": [
+    "LOGIC_GND"
+   ],
+   "method": "track centre lines sampled every 0.1 mm; edge gap to the nearest other-net track on the same layer; reference = filled reference-net zone on an adjacent copper layer covering the trace eroded by w/2 + dielectric height; lengths exclude via barrels.",
+   "pass_impedance": true,
+   "pass_skew": true
+  },
+  {
+   "name": "HUB_CASCADE2",
+   "nets": [
+    "HUB_CASCADE2_DM",
+    "HUB_CASCADE2_DP"
+   ],
+   "sides": {
+    "HUB_CASCADE2_DM": {
+     "length_mm": 29.216,
+     "vias": 0,
+     "uncoupled_mm": 1.559115971597294,
+     "unreferenced_mm": 0.0
+    },
+    "HUB_CASCADE2_DP": {
+     "length_mm": 29.216,
+     "vias": 0,
+     "uncoupled_mm": 1.559115971597294,
+     "unreferenced_mm": 0.0
+    }
+   },
+   "skew_mm": 0.0,
+   "skew_ps": 0.0,
+   "coupled_threshold_gap_mm": 0.3,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "widths_mm": [
+      0.25
+     ],
+     "gap_min_mm": 0.25,
+     "gap_median_mm": 0.25,
+     "gap_max_mm": 0.2933,
+     "length_mm": {
+      "HUB_CASCADE2_DM": 29.216,
+      "HUB_CASCADE2_DP": 29.216
+     },
+     "unreferenced_mm": {
+      "HUB_CASCADE2_DM": 0.0,
+      "HUB_CASCADE2_DP": 0.0
+     },
+     "model": "edge-coupled microstrip, IPC-2141: Z0=87/sqrt(er+1.41) ln(5.98h/(0.8w+t)), Zdiff=2Z0(1-0.48exp(-0.96s/h)); solder mask ignored",
+     "h_mm": 0.18,
+     "er": 4.4,
+     "z0_ohm": 49.9,
+     "zdiff_ohm": 87.2,
+     "eps_eff": 3.248
+    }
+   ],
+   "reference_nets": [
+    "LOGIC_GND"
+   ],
+   "method": "track centre lines sampled every 0.1 mm; edge gap to the nearest other-net track on the same layer; reference = filled reference-net zone on an adjacent copper layer covering the trace eroded by w/2 + dielectric height; lengths exclude via barrels.",
+   "pass_impedance": true,
+   "pass_skew": true
+  },
+  {
+   "name": "USB_EXP1",
+   "nets": [
+    "USB_EXP1_DM",
+    "USB_EXP1_DP"
+   ],
+   "sides": {
+    "USB_EXP1_DM": {
+     "length_mm": 25.942,
+     "vias": 0,
+     "uncoupled_mm": 1.008111831820432,
+     "unreferenced_mm": 0.0
+    },
+    "USB_EXP1_DP": {
+     "length_mm": 25.921,
+     "vias": 0,
+     "uncoupled_mm": 1.008111831820432,
+     "unreferenced_mm": 0.0
+    }
+   },
+   "skew_mm": 0.021,
+   "skew_ps": 0.13,
+   "coupled_threshold_gap_mm": 0.3,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "widths_mm": [
+      0.25
+     ],
+     "gap_min_mm": 0.25,
+     "gap_median_mm": 0.25,
+     "gap_max_mm": 0.3,
+     "length_mm": {
+      "USB_EXP1_DM": 25.942,
+      "USB_EXP1_DP": 25.921
+     },
+     "unreferenced_mm": {
+      "USB_EXP1_DM": 0.0,
+      "USB_EXP1_DP": 0.0
+     },
+     "model": "edge-coupled microstrip, IPC-2141: Z0=87/sqrt(er+1.41) ln(5.98h/(0.8w+t)), Zdiff=2Z0(1-0.48exp(-0.96s/h)); solder mask ignored",
+     "h_mm": 0.18,
+     "er": 4.4,
+     "z0_ohm": 49.9,
+     "zdiff_ohm": 87.2,
+     "eps_eff": 3.248
+    }
+   ],
+   "reference_nets": [
+    "LOGIC_GND"
+   ],
+   "method": "track centre lines sampled every 0.1 mm; edge gap to the nearest other-net track on the same layer; reference = filled reference-net zone on an adjacent copper layer covering the trace eroded by w/2 + dielectric height; lengths exclude via barrels.",
+   "pass_impedance": true,
+   "pass_skew": true
+  },
+  {
+   "name": "USB_EXP2",
+   "nets": [
+    "USB_EXP2_DM",
+    "USB_EXP2_DP"
+   ],
+   "sides": {
+    "USB_EXP2_DM": {
+     "length_mm": 9.778,
+     "vias": 0,
+     "uncoupled_mm": 1.1081118318204308,
+     "unreferenced_mm": 0.0
+    },
+    "USB_EXP2_DP": {
+     "length_mm": 9.757,
+     "vias": 0,
+     "uncoupled_mm": 1.1081118318204308,
+     "unreferenced_mm": 0.0
+    }
+   },
+   "skew_mm": 0.021,
+   "skew_ps": 0.13,
+   "coupled_threshold_gap_mm": 0.3,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "widths_mm": [
+      0.25
+     ],
+     "gap_min_mm": 0.25,
+     "gap_median_mm": 0.25,
+     "gap_max_mm": 0.3,
+     "length_mm": {
+      "USB_EXP2_DM": 9.778,
+      "USB_EXP2_DP": 9.757
+     },
+     "unreferenced_mm": {
+      "USB_EXP2_DM": 0.0,
+      "USB_EXP2_DP": 0.0
+     },
+     "model": "edge-coupled microstrip, IPC-2141: Z0=87/sqrt(er+1.41) ln(5.98h/(0.8w+t)), Zdiff=2Z0(1-0.48exp(-0.96s/h)); solder mask ignored",
+     "h_mm": 0.18,
+     "er": 4.4,
+     "z0_ohm": 49.9,
+     "zdiff_ohm": 87.2,
+     "eps_eff": 3.248
+    }
+   ],
+   "reference_nets": [
+    "LOGIC_GND"
+   ],
+   "method": "track centre lines sampled every 0.1 mm; edge gap to the nearest other-net track on the same layer; reference = filled reference-net zone on an adjacent copper layer covering the trace eroded by w/2 + dielectric height; lengths exclude via barrels.",
+   "pass_impedance": true,
+   "pass_skew": true
+  }
+ ],
+ "seconds": 6.0
+}

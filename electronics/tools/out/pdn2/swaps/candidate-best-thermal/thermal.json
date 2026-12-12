@@ -1,0 +1,566 @@
+{
+  "board_sha256": "35716dd3bb7b7dddab81a3c649d786ce5933a426a025318c6aa4b7489317eae1",
+  "ambient_c": 40.0,
+  "plate_to_ambient_k_w": 1.9,
+  "plate_face_to_mean_air_k_w": 1.6384511537651942,
+  "air_rise_k_w": 0.2615488462348056,
+  "airflow_m3_s": 0.00168,
+  "contacts": [
+    [
+      [
+        31.5,
+        53.0,
+        53.6,
+        69.5
+      ],
+      0.00017307559999999998
+    ],
+    [
+      [
+        40.2,
+        45.0,
+        53.6,
+        53.0
+      ],
+      0.00017307559999999998
+    ],
+    [
+      [
+        53.2,
+        40.0,
+        83.0,
+        62.35
+      ],
+      0.00017307559999999998
+    ],
+    [
+      [
+        95.7,
+        51.0,
+        119.4,
+        63.0
+      ],
+      0.00023624925269461074
+    ],
+    [
+      [
+        105.0,
+        12.0,
+        115.4,
+        40.7
+      ],
+      0.00023624925269461074
+    ]
+  ],
+  "fet_junction_to_plate_k_w": {
+    "Q_BUCK_HS": 9.840387890773318,
+    "Q_BUCK_LS": 7.585914470286049,
+    "Q_OVP": 8.651261304251534,
+    "Q_OVP_FWD": 7.786220718958806
+  },
+  "thresholds": {
+    "trip_a": [
+      16.672851317716336,
+      18.168170427509423
+    ],
+    "rearm_a": [
+      9.05438866407527,
+      11.434956784894673
+    ],
+    "min_hysteresis_a": 6.162736458650453,
+    "usb_hysteresis_c": 6.5834061161639035,
+    "all_hysteresis_c": 5.871854828742503,
+    "usb_hot": [
+      72.1074280375112,
+      80.07504375699881
+    ],
+    "usb_cool": [
+      63.78689544644996,
+      72.21113490756949
+    ],
+    "all_hot": [
+      81.39209477501677,
+      91.47687454613072
+    ],
+    "all_cool": [
+      72.8690270192071,
+      83.35886823329952
+    ],
+    "brake_rise_v": [
+      42.9377255155185,
+      46.62749545015651
+    ],
+    "brake_fall_v": [
+      42.219238749613595,
+      45.98280842113724
+    ],
+    "brake_hysteresis_min_v": 0.44922947072573294
+  },
+  "cases": {
+    "Orange Pi": {
+      "input_v": 42.0,
+      "output_a": 8.6,
+      "usb_input_a": 4.3,
+      "supply_loss_w": 3.498959447214937,
+      "copper_loss_w": 0.5103711731907937,
+      "board_heat_w": 8.502109142144858,
+      "plate_c": 53.42240147892683,
+      "bay_air_c": 42.223716846937194,
+      "plate_heat_w": 6.83492126466804,
+      "board_hot_c": 86.91218503601579,
+      "ntc_c": 59.04984548984031,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 65.22794254897951,
+        "Q_BUCK_LS": 58.69897317006766,
+        "Q_OVP": 59.31678448345708,
+        "Q_OVP_FWD": 58.246017669871286
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 104.94337067810966,
+        "U_PDN_PD_2": 106.33554911155377
+      },
+      "inductor_winding_c": 75.7370688517862,
+      "comparator_land_c": {
+        "U_OVP_COMP": 60.46912851948989,
+        "U_OVP_GUARD": 62.615188660723724
+      }
+    },
+    "Jetson": {
+      "input_v": 42.0,
+      "output_a": 12.6,
+      "usb_input_a": 4.3,
+      "supply_loss_w": 5.328754428136647,
+      "copper_loss_w": 0.7151457197622566,
+      "board_heat_w": 10.741878669638032,
+      "plate_c": 57.01889283666515,
+      "bay_air_c": 42.80952594914868,
+      "plate_heat_w": 8.67243851295968,
+      "board_hot_c": 91.09929171141405,
+      "ntc_c": 65.23822246689602,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 74.33201670205949,
+        "Q_BUCK_LS": 65.67617883934072,
+        "Q_OVP": 65.03843478794697,
+        "Q_OVP_FWD": 65.04527411062556
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 108.66157064167786,
+        "U_PDN_PD_2": 110.52265578695204
+      },
+      "inductor_winding_c": 86.61291746436743,
+      "comparator_land_c": {
+        "U_OVP_COMP": 64.40329741743248,
+        "U_OVP_GUARD": 66.75785456207483
+      }
+    },
+    "Rated before USB-C shed": {
+      "input_v": 42.0,
+      "output_a": 20.0,
+      "usb_input_a": 3.37,
+      "supply_loss_w": 10.37541638601324,
+      "copper_loss_w": 1.4848612299961024,
+      "board_heat_w": 17.089934936009342,
+      "plate_c": 67.16861005536725,
+      "bay_air_c": 44.46985273949592,
+      "plate_heat_w": 13.853789454576766,
+      "board_hot_c": 130.34547967267793,
+      "ntc_c": 82.37228459763921,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 98.93596516481568,
+        "Q_BUCK_LS": 85.76259772032981,
+        "Q_OVP": 82.82316445960781,
+        "Q_OVP_FWD": 85.1742520532902
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 72.66638361021839,
+        "U_PDN_PD_2": 168.78390391510217
+      },
+      "inductor_winding_c": 117.86347528733104,
+      "comparator_land_c": {
+        "U_OVP_COMP": 77.95037741618991,
+        "U_OVP_GUARD": 80.84526154354424
+      }
+    },
+    "58.8 V brake upper bound": {
+      "input_v": 58.8,
+      "output_a": 20.0,
+      "usb_input_a": 3.37,
+      "supply_loss_w": 11.057564085302475,
+      "copper_loss_w": 1.4829412129472708,
+      "board_heat_w": 17.770162618249746,
+      "plate_c": 68.26815752984007,
+      "bay_air_c": 44.647765491581524,
+      "plate_heat_w": 14.416293085075147,
+      "board_hot_c": 131.40066875801293,
+      "ntc_c": 85.30703331950252,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 103.99261459096415,
+        "Q_BUCK_LS": 88.97823477194603,
+        "Q_OVP": 83.8890051953871,
+        "Q_OVP_FWD": 86.26967027860469
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 73.71131079160489,
+        "U_PDN_PD_2": 169.83909300043717
+      },
+      "inductor_winding_c": 119.20908325036072,
+      "comparator_land_c": {
+        "U_OVP_COMP": 79.02742589387313,
+        "U_OVP_GUARD": 81.8882336632383
+      }
+    },
+    "Normal-line current trip": {
+      "input_v": 42.0,
+      "output_a": 18.168170427509423,
+      "usb_input_a": 1.5381704275094243,
+      "supply_loss_w": 8.925246395739,
+      "copper_loss_w": 1.2938631727415935,
+      "board_heat_w": 13.086037350724283,
+      "plate_c": 60.83185486422646,
+      "bay_air_c": 43.422638059366456,
+      "plate_heat_w": 10.625410934499477,
+      "board_hot_c": 90.9842913589427,
+      "ntc_c": 74.18588286100758,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 88.62344856750644,
+        "Q_BUCK_LS": 76.62418767639413,
+        "Q_OVP": 72.03282843190185,
+        "Q_OVP_FWD": 74.92185319039501
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 63.784963977828035,
+        "U_PDN_PD_2": 108.52875647756535
+      },
+      "inductor_winding_c": 105.07584975339361,
+      "comparator_land_c": {
+        "U_OVP_COMP": 66.6671911767404,
+        "U_OVP_GUARD": 68.14966526479255
+      }
+    },
+    "Brake-shed edge": {
+      "input_v": 46.62749545015651,
+      "output_a": 18.168170427509423,
+      "usb_input_a": 1.5381704275094243,
+      "supply_loss_w": 9.077481703184114,
+      "copper_loss_w": 1.292760216337558,
+      "board_heat_w": 13.23716970176536,
+      "plate_c": 61.0768138088887,
+      "bay_air_c": 43.46216649518581,
+      "plate_heat_w": 10.750791851941432,
+      "board_hot_c": 91.21893148932523,
+      "ntc_c": 74.77584048193224,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 89.5737576787497,
+        "Q_BUCK_LS": 77.41002666843592,
+        "Q_OVP": 72.27042054518702,
+        "Q_OVP_FWD": 75.16646039142555
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 64.01704656418451,
+        "U_PDN_PD_2": 108.76339660794788
+      },
+      "inductor_winding_c": 105.40010009854207,
+      "comparator_land_c": {
+        "U_OVP_COMP": 66.90644645392469,
+        "U_OVP_GUARD": 68.38170143460711
+      }
+    },
+    "Rated with USB-C off": {
+      "input_v": 42.0,
+      "output_a": 16.63,
+      "usb_input_a": 0.0,
+      "supply_loss_w": 7.809648049416056,
+      "copper_loss_w": 1.1037052160909964,
+      "board_heat_w": 9.891179315507053,
+      "plate_c": 55.77934984314914,
+      "bay_air_c": 42.58702656804661,
+      "plate_heat_w": 8.051703735437165,
+      "board_hot_c": 76.82101985148576,
+      "ntc_c": 67.69967477036019,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 80.48059733759654,
+        "Q_BUCK_LS": 69.41751863256736,
+        "Q_OVP": 63.67614665562182,
+        "Q_OVP_FWD": 66.82387585415049
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 56.757996136566945,
+        "U_PDN_PD_2": 58.47820326696656
+      },
+      "inductor_winding_c": 95.11215900295161,
+      "comparator_land_c": {
+        "U_OVP_COMP": 58.08319983080523,
+        "U_OVP_GUARD": 57.970265136339286
+      }
+    },
+    "Braking with USB-C off": {
+      "input_v": 58.8,
+      "output_a": 16.63,
+      "usb_input_a": 0.0,
+      "supply_loss_w": 8.49406213681105,
+      "copper_loss_w": 1.1035094589650352,
+      "board_heat_w": 10.575397645776086,
+      "plate_c": 56.88267511182603,
+      "bay_air_c": 42.765983051720106,
+      "plate_heat_w": 8.615876053225916,
+      "board_hot_c": 81.81559865209425,
+      "ntc_c": 70.87929742104812,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 86.20022983970976,
+        "Q_BUCK_LS": 72.33782865445858,
+        "Q_OVP": 64.74644573127243,
+        "Q_OVP_FWD": 67.92230964955971
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 57.82156664326406,
+        "U_PDN_PD_2": 59.53501813009263
+      },
+      "inductor_winding_c": 96.46556565218602,
+      "comparator_land_c": {
+        "U_OVP_COMP": 59.18314225808115,
+        "U_OVP_GUARD": 58.99909760387681
+      }
+    }
+  },
+  "max_miller_charge_cases": {
+    "Orange Pi": {
+      "input_v": 42.0,
+      "output_a": 8.6,
+      "usb_input_a": 4.3,
+      "supply_loss_w": 3.7489586217222794,
+      "copper_loss_w": 0.5103711731907937,
+      "board_heat_w": 8.752108316652201,
+      "plate_c": 53.823489138401975,
+      "bay_air_c": 42.28910385522309,
+      "plate_heat_w": 7.03981028465367,
+      "board_hot_c": 87.29947231711154,
+      "ntc_c": 60.4694090956835,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 68.05290477738875,
+        "Q_BUCK_LS": 59.69218106162704,
+        "Q_OVP": 59.70477137372022,
+        "Q_OVP_FWD": 58.64279769689864
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 105.3332008304662,
+        "U_PDN_PD_2": 106.72283639264953
+      },
+      "inductor_winding_c": 76.15178584634276,
+      "comparator_land_c": {
+        "U_OVP_COMP": 60.86565333458053,
+        "U_OVP_GUARD": 62.997282204904565
+      }
+    },
+    "Jetson": {
+      "input_v": 42.0,
+      "output_a": 12.6,
+      "usb_input_a": 4.3,
+      "supply_loss_w": 5.673117103782836,
+      "copper_loss_w": 0.7151457197622566,
+      "board_heat_w": 11.08624134528422,
+      "plate_c": 57.57137320522392,
+      "bay_air_c": 42.89959363779281,
+      "plate_heat_w": 8.954664003083085,
+      "board_hot_c": 91.63276267403361,
+      "ntc_c": 67.19360802564007,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 78.22327615847907,
+        "Q_BUCK_LS": 67.02747197806355,
+        "Q_OVP": 65.57286943102594,
+        "Q_OVP_FWD": 65.59260052042559
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 109.19854429605192,
+        "U_PDN_PD_2": 111.0561267495716
+      },
+      "inductor_winding_c": 87.18417163446881,
+      "comparator_land_c": {
+        "U_OVP_COMP": 64.9503335950735,
+        "U_OVP_GUARD": 67.27781159541358
+      }
+    },
+    "Rated before USB-C shed": {
+      "input_v": 42.0,
+      "output_a": 20.0,
+      "usb_input_a": 3.37,
+      "supply_loss_w": 10.894351538766296,
+      "copper_loss_w": 1.4848612299961024,
+      "board_heat_w": 17.608870088762398,
+      "plate_c": 68.00116671923759,
+      "bay_air_c": 44.60557965153757,
+      "plate_heat_w": 14.279087303845746,
+      "board_hot_c": 131.14939023706177,
+      "ntc_c": 85.318940083546,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 104.79987317686621,
+        "Q_BUCK_LS": 87.41464321391403,
+        "Q_OVP": 83.62899467510749,
+        "Q_OVP_FWD": 85.99904199271874
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 73.46511691455699,
+        "U_PDN_PD_2": 169.587814479486
+      },
+      "inductor_winding_c": 118.72432300779938,
+      "comparator_land_c": {
+        "U_OVP_COMP": 78.77346276769164,
+        "U_OVP_GUARD": 81.63839122207344
+      }
+    },
+    "58.8 V brake upper bound": {
+      "input_v": 58.8,
+      "output_a": 20.0,
+      "usb_input_a": 3.37,
+      "supply_loss_w": 11.963716394521798,
+      "copper_loss_w": 1.4829412129472708,
+      "board_heat_w": 18.67631492746907,
+      "plate_c": 69.72194838432335,
+      "bay_air_c": 44.88476863145303,
+      "plate_heat_w": 15.158938181217062,
+      "board_hot_c": 132.80443846775086,
+      "ntc_c": 90.45241385805427,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 114.23203261440418,
+        "Q_BUCK_LS": 91.96492272435992,
+        "Q_OVP": 85.29612695470165,
+        "Q_OVP_FWD": 87.70989906169939
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 75.10604009168699,
+        "U_PDN_PD_2": 171.2428627101751
+      },
+      "inductor_winding_c": 120.71227528227217,
+      "comparator_land_c": {
+        "U_OVP_COMP": 80.4646781656626,
+        "U_OVP_GUARD": 83.27317804377395
+      }
+    },
+    "Normal-line current trip": {
+      "input_v": 42.0,
+      "output_a": 18.168170427509423,
+      "usb_input_a": 1.5381704275094243,
+      "supply_loss_w": 9.400967085504584,
+      "copper_loss_w": 1.2938631727415935,
+      "board_heat_w": 13.561758040489867,
+      "plate_c": 61.59507985973508,
+      "bay_air_c": 43.547062229344476,
+      "plate_heat_w": 11.015291843712198,
+      "board_hot_c": 91.72125577663802,
+      "ntc_c": 76.88715386529557,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 93.99903618240104,
+        "Q_BUCK_LS": 78.1845665896659,
+        "Q_OVP": 72.77155264053714,
+        "Q_OVP_FWD": 75.6779582403196
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 64.51718227499553,
+        "U_PDN_PD_2": 109.26572089526067
+      },
+      "inductor_winding_c": 105.86548496248331,
+      "comparator_land_c": {
+        "U_OVP_COMP": 67.42289528510207,
+        "U_OVP_GUARD": 68.8767465814976
+      }
+    },
+    "Brake-shed edge": {
+      "input_v": 46.62749545015651,
+      "output_a": 18.168170427509423,
+      "usb_input_a": 1.5381704275094243,
+      "supply_loss_w": 9.641841819606677,
+      "copper_loss_w": 1.292760216337558,
+      "board_heat_w": 13.801529818187927,
+      "plate_c": 61.982247948459225,
+      "bay_air_c": 43.60977420185381,
+      "plate_heat_w": 11.21331795847871,
+      "board_hot_c": 92.09321200594738,
+      "ntc_c": 77.98043011826263,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 95.95096052587436,
+        "Q_BUCK_LS": 79.26299297675307,
+        "Q_OVP": 73.14678874872854,
+        "Q_OVP_FWD": 76.06344794991475
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 64.88569663159443,
+        "U_PDN_PD_2": 109.63767712457003
+      },
+      "inductor_winding_c": 106.33686537790936,
+      "comparator_land_c": {
+        "U_OVP_COMP": 67.80295836464848,
+        "U_OVP_GUARD": 69.24425736532532
+      }
+    },
+    "Rated with USB-C off": {
+      "input_v": 42.0,
+      "output_a": 16.63,
+      "usb_input_a": 0.0,
+      "supply_loss_w": 8.249081952459633,
+      "copper_loss_w": 1.1037052160909964,
+      "board_heat_w": 10.330613218550628,
+      "plate_c": 56.48435787543184,
+      "bay_air_c": 42.7019599621917,
+      "plate_heat_w": 8.411845468549906,
+      "board_hot_c": 81.09056683622892,
+      "ntc_c": 70.19489923067663,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 85.44614819477981,
+        "Q_BUCK_LS": 70.89638744914573,
+        "Q_OVP": 64.35897146025577,
+        "Q_OVP_FWD": 67.52230703322915
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 57.445040867958724,
+        "U_PDN_PD_2": 59.15579733761934
+      },
+      "inductor_winding_c": 95.84156274163468,
+      "comparator_land_c": {
+        "U_OVP_COMP": 58.7964656588388,
+        "U_OVP_GUARD": 58.62978931842744
+      }
+    },
+    "Braking with USB-C off": {
+      "input_v": 58.8,
+      "output_a": 16.63,
+      "usb_input_a": 0.0,
+      "supply_loss_w": 9.2599131266328,
+      "copper_loss_w": 1.1035094589650352,
+      "board_heat_w": 11.341248635597834,
+      "plate_c": 58.1113722452302,
+      "bay_air_c": 42.96629046021747,
+      "plate_heat_w": 9.243535732029008,
+      "board_hot_c": 89.25662049694134,
+      "ntc_c": 75.22800698930251,
+      "fet_junction_c": {
+        "Q_BUCK_HS": 94.85425607710863,
+        "Q_BUCK_LS": 75.19350318598421,
+        "Q_OVP": 65.93648164805433,
+        "Q_OVP_FWD": 69.13954455789923
+      },
+      "pd_junction_c": {
+        "U_PDN_PD_1": 59.01895710303582,
+        "U_PDN_PD_2": 60.715937855904684
+      },
+      "inductor_winding_c": 97.73677993858406,
+      "comparator_land_c": {
+        "U_OVP_COMP": 60.426231184760255,
+        "U_OVP_GUARD": 60.14852489378465
+      }
+    }
+  },
+  "brake_transition": {
+    "upper_initial_fet_c": 97.59088732503818,
+    "drain_land_heat_capacity_j_k": 0.0054328688168702914,
+    "added_power_w": 4.874785109281142,
+    "allowed_cutoff_us": 2684.916941919746
+  },
+  "checks": {
+    "all_steady_cases_under_board_and_fet_limit": true,
+    "computer_loads_retain_usb": true,
+    "guaranteed_branches_stay_on": true,
+    "usb_junctions_below_datasheet_limit": true,
+    "inductor_winding_below_datasheet_limit": true,
+    "brake_after_shed_under_temperature_limit": true,
+    "brake_comparator_trips_before_58v8": true
+  }
+}

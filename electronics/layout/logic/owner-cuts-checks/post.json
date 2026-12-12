@@ -1,0 +1,1549 @@
+{
+ "board": "/home/sunil/git/oddstride/electronics/tools/out/logic/logic.kicad_pcb",
+ "board_sha256": "3f4efa486b04ae7fb3cb9f1ec5bde9cbf77958f967436f27fdc01573d4b2683e",
+ "spec": "layout/logic/post-spec.json",
+ "spec_sha256": "c9169ebfdcab73e09f436284b60be1c50c2baf1e519d44a2080e5c4201f0b21c",
+ "contract_stale": false,
+ "zone_fill_seconds": 1.1,
+ "assumptions": {
+  "rho20_ohm_m": 1.72e-08,
+  "alpha_per_k": 0.0039,
+  "temperature_c": 100.0,
+  "rho_ohm_m": 2.25664e-08,
+  "plating_um": 18.000000000000004,
+  "stackup_source": "board file",
+  "copper_um": [
+   70.0,
+   35.0,
+   35.0,
+   35.0,
+   35.0,
+   70.0
+  ],
+  "dielectric_mm": [
+   0.18,
+   0.4,
+   0.14,
+   0.4,
+   0.18
+  ],
+  "dielectric_er": [
+   4.4,
+   4.4,
+   4.4,
+   4.4,
+   4.4
+  ],
+  "cell_mm": 0.2,
+  "contact": "terminal pads and via rings are equipotential contacts (20 squares^-1 per cell)",
+  "dc_limits": "2-D sheet per layer (current uniform through copper thickness), cell-averaged coverage; tracks narrower than ~2 cells and diagonal tracks are approximate; current density peaks at re-entrant corners are grid dependent; cells under terminal pads are excluded from the peak; 45-degree tracks read high (+7 % resistance at 5 cells per width, +20 % at 2.5); non-terminal plated holes are modelled as bare plating (pins ignored)."
+ },
+ "dc": [],
+ "series": [],
+ "isolation": [
+  {
+   "name": "CAN isolation strip, x 88\u201396 mm above y 102 mm",
+   "a": [
+    "+12V_LOGIC",
+    "+12V_ORIN_IN",
+    "+12V_ORIN_OUT",
+    "+3V3_CLEAN",
+    "+5V_AUX",
+    "+5V_SBC_HDR",
+    "+5V_SYS",
+    "+5V_USBC_BANK2",
+    "BUCK5_B1_BOOT",
+    "BUCK5_B1_FB",
+    "BUCK5_B1_MODE",
+    "BUCK5_B1_SS",
+    "BUCK5_B1_SW",
+    "BUCK5_B1_VREG5",
+    "BUCK5_B2_BOOT",
+    "BUCK5_B2_FB",
+    "BUCK5_B2_MODE",
+    "BUCK5_B2_SS",
+    "BUCK5_B2_SW",
+    "BUCK5_B2_VREG5",
+    "CAN1_MCU_RXD",
+    "CAN1_MCU_TXD",
+    "CAN2_MCU_RXD",
+    "CAN2_MCU_TXD",
+    "CAN3_MCU_RXD",
+    "CAN3_MCU_TXD",
+    "CAN4_MCU_RXD",
+    "CAN4_MCU_TXD",
+    "HUB1_UP_DM",
+    "HUB1_UP_DP",
+    "HUB1_VDD33_LOCAL",
+    "HUB1_XI",
+    "HUB1_XO",
+    "HUB2_SUP_DM",
+    "HUB2_SUP_DP",
+    "HUB2_VDD33_LOCAL",
+    "HUB2_XI",
+    "HUB2_XO",
+    "HUB_CASCADE2_DM",
+    "HUB_CASCADE2_DP",
+    "LED_LOGIC_12V_A",
+    "LED_LOGIC_3V3_A",
+    "LED_LOGIC_5V_A",
+    "LED_SYNC_1KHZ_A",
+    "LIPO_IN",
+    "LIPO_UPS_VBAT_BUS",
+    "LOGIC_5V_PGOOD",
+    "LOGIC_GND",
+    "ORIN_DVDT",
+    "ORIN_EN",
+    "ORIN_ILM",
+    "ORIN_ILM_M",
+    "PORT1_DVDT",
+    "PORT1_EN",
+    "PORT1_ILM",
+    "PORT2_DVDT",
+    "PORT2_EN",
+    "PORT2_ILM",
+    "SBCHDR_DVDT",
+    "SBCHDR_EN",
+    "SBCHDR_ILM",
+    "SBC_SYNC_RAW",
+    "SUP_CANFD_RXD",
+    "SUP_CANFD_TXD",
+    "SUP_D0_WS2812_RGB",
+    "SUP_D10_SPI_MOSI",
+    "SUP_D2_GPIO",
+    "SUP_D8_SPI_SCK",
+    "SUP_D9_SPI_MISO",
+    "SUP_I2C_SCL",
+    "SUP_I2C_SDA",
+    "SUP_MCP1_ACT_LED_A",
+    "SUP_MCP1_ACT_LED_K",
+    "SUP_MCP1_OSC1",
+    "SUP_MTMS_SPARE",
+    "SUP_OSC_40M_RAW",
+    "SUP_REC_BOOT",
+    "SUP_REC_BOOT_EN_N",
+    "SUP_REC_P5",
+    "SUP_REC_P6",
+    "SUP_REC_P7",
+    "SUP_REC_RST1",
+    "SUP_REC_RST2",
+    "SUP_REC_RST3",
+    "SUP_REC_RST4",
+    "SUP_TWAI1_RX_NET",
+    "SUP_TWAI1_TX_NET",
+    "SUP_WS2812_EXT_CHAIN",
+    "SYNC_1",
+    "SYNC_2",
+    "SYNC_3",
+    "SYNC_4",
+    "SYNC_BUF_OUT",
+    "SYNC_SUP",
+    "UART1_FTDI_RX",
+    "UART1_FTDI_TX",
+    "UART2_FTDI_RX",
+    "UART2_FTDI_TX",
+    "UART3_FTDI_RX",
+    "UART3_FTDI_TX",
+    "UART4_FTDI_RX",
+    "UART4_FTDI_TX",
+    "USBC1_REF",
+    "USBC1_REF_RTN",
+    "USBC2_REF",
+    "USBC2_REF_RTN",
+    "USBC_15W_1_DN_CONN",
+    "USBC_15W_1_DP_CONN",
+    "USBC_15W_2_DN_CONN",
+    "USBC_15W_2_DP_CONN",
+    "USBC_DATA_15W_1_CC1",
+    "USBC_DATA_15W_1_CC2",
+    "USBC_DATA_15W_1_VBUS",
+    "USBC_DATA_15W_2_CC1",
+    "USBC_DATA_15W_2_CC2",
+    "USBC_DATA_15W_2_VBUS",
+    "USBC_PORT1_ATTACH_N",
+    "USBC_PORT2_ATTACH_N",
+    "USB_EXP1_DM",
+    "USB_EXP1_DP",
+    "USB_EXP2_DM",
+    "USB_EXP2_DP",
+    "USB_HOST_VBUS_IN",
+    "USB_HUB_TREE_RST_N",
+    "USB_NO_VBUS",
+    "USB_UP_CC1",
+    "USB_UP_CC2",
+    "USB_UP_DN_CONN",
+    "USB_UP_DP_CONN",
+    "XIAO1_3V3_LOCAL_OUT",
+    "XIAO1_BOOT0_PAD",
+    "XIAO1_D0_PA0_PWM",
+    "XIAO1_D10_SPI3_MOSI",
+    "XIAO1_D2_PA2_ADC_CS",
+    "XIAO1_D3_PA3_GPIO",
+    "XIAO1_D8_SPI3_SCK",
+    "XIAO1_D9_SPI3_MISO",
+    "XIAO1_I2C1_SCL",
+    "XIAO1_I2C1_SDA",
+    "XIAO1_NRST_PAD",
+    "XIAO1_USB_DM",
+    "XIAO1_USB_DP",
+    "XIAO1_VBUS_5V_IN",
+    "XIAO2_3V3_LOCAL_OUT",
+    "XIAO2_BOOT0_PAD",
+    "XIAO2_D0_PA0_PWM",
+    "XIAO2_D10_SPI3_MOSI",
+    "XIAO2_D2_PA2_ADC_CS",
+    "XIAO2_D3_PA3_GPIO",
+    "XIAO2_D8_SPI3_SCK",
+    "XIAO2_D9_SPI3_MISO",
+    "XIAO2_I2C1_SCL",
+    "XIAO2_I2C1_SDA",
+    "XIAO2_NRST_PAD",
+    "XIAO2_USB_DM",
+    "XIAO2_USB_DP",
+    "XIAO2_VBUS_5V_IN",
+    "XIAO3_3V3_LOCAL_OUT",
+    "XIAO3_BOOT0_PAD",
+    "XIAO3_D0_PA0_PWM",
+    "XIAO3_D10_SPI3_MOSI",
+    "XIAO3_D2_PA2_ADC_CS",
+    "XIAO3_D3_PA3_GPIO",
+    "XIAO3_D8_SPI3_SCK",
+    "XIAO3_D9_SPI3_MISO",
+    "XIAO3_I2C1_SCL",
+    "XIAO3_I2C1_SDA",
+    "XIAO3_NRST_PAD",
+    "XIAO3_USB_DM",
+    "XIAO3_USB_DP",
+    "XIAO3_VBUS_5V_IN",
+    "XIAO4_3V3_LOCAL_OUT",
+    "XIAO4_BOOT0_PAD",
+    "XIAO4_D0_PA0_PWM",
+    "XIAO4_D10_SPI3_MOSI",
+    "XIAO4_D2_PA2_ADC_CS",
+    "XIAO4_D3_PA3_GPIO",
+    "XIAO4_D8_SPI3_SCK",
+    "XIAO4_D9_SPI3_MISO",
+    "XIAO4_I2C1_SCL",
+    "XIAO4_I2C1_SDA",
+    "XIAO4_NRST_PAD",
+    "XIAO4_USB_DM",
+    "XIAO4_USB_DP",
+    "XIAO4_VBUS_5V_IN",
+    "XIAO_INTERNAL_CANFD2_H",
+    "XIAO_INTERNAL_CANFD2_L",
+    "XIAO_SUP_3V3_LOCAL",
+    "XIAO_SUP_NRST_PAD",
+    "XIAO_SUP_USB_DM",
+    "XIAO_SUP_USB_DP",
+    "XIAO_SUP_VBUS_5V_IN"
+   ],
+   "b": [
+    "+5V_CAN_ISO_BUS",
+    "CAN1_H_OUT",
+    "CAN1_H_RAW",
+    "CAN1_ISO_RXD",
+    "CAN1_ISO_TXD",
+    "CAN1_L_OUT",
+    "CAN1_L_RAW",
+    "CAN2_H_OUT",
+    "CAN2_H_RAW",
+    "CAN2_ISO_RXD",
+    "CAN2_ISO_TXD",
+    "CAN2_L_OUT",
+    "CAN2_L_RAW",
+    "CAN3_H_OUT",
+    "CAN3_H_RAW",
+    "CAN3_ISO_RXD",
+    "CAN3_ISO_TXD",
+    "CAN3_L_OUT",
+    "CAN3_L_RAW",
+    "CAN4_H_OUT",
+    "CAN4_H_RAW",
+    "CAN4_ISO_RXD",
+    "CAN4_ISO_TXD",
+    "CAN4_L_OUT",
+    "CAN4_L_RAW",
+    "CAN_ISO_GND"
+   ],
+   "nets_a": 192,
+   "nets_b": 26,
+   "required_mm": 8.0,
+   "required_through_mm": 8.0,
+   "minimum": {
+    "layer_a": "F.Cu",
+    "layer_b": "F.Cu",
+    "lateral_mm": 2.6,
+    "distance_mm": 2.6,
+    "at_a": [
+     90.7,
+     107.925
+    ],
+    "at_b": [
+     93.3,
+     107.925
+    ],
+    "item_a": "LOGIC_GND C_Y_ISO1.1",
+    "item_b": "CAN_ISO_GND C_Y_ISO1.2",
+    "required_mm": 8.0,
+    "pass": false
+   },
+   "layers": [
+    {
+     "layer_a": "F.Cu",
+     "layer_b": "F.Cu",
+     "lateral_mm": 2.6,
+     "distance_mm": 2.6,
+     "at_a": [
+      90.7,
+      107.925
+     ],
+     "at_b": [
+      93.3,
+      107.925
+     ],
+     "item_a": "LOGIC_GND C_Y_ISO1.1",
+     "item_b": "CAN_ISO_GND C_Y_ISO1.2",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "F.Cu",
+     "layer_b": "In1.Cu",
+     "lateral_mm": 2.65,
+     "distance_mm": 2.6561,
+     "at_a": [
+      90.7,
+      107.925
+     ],
+     "at_b": [
+      93.35,
+      107.925
+     ],
+     "item_a": "LOGIC_GND C_Y_ISO1.1",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In1.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "F.Cu",
+     "layer_b": "In2.Cu",
+     "lateral_mm": 4.45,
+     "distance_mm": 4.4923,
+     "at_a": [
+      90.7,
+      107.53
+     ],
+     "at_b": [
+      95.15,
+      107.53
+     ],
+     "item_a": "LOGIC_GND C_Y_ISO1.1",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "F.Cu",
+     "layer_b": "In3.Cu",
+     "lateral_mm": 4.45,
+     "distance_mm": 4.5196,
+     "at_a": [
+      90.7,
+      107.53
+     ],
+     "at_b": [
+      95.15,
+      107.53
+     ],
+     "item_a": "LOGIC_GND C_Y_ISO1.1",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "F.Cu",
+     "layer_b": "In4.Cu",
+     "lateral_mm": 2.65,
+     "distance_mm": 2.9194,
+     "at_a": [
+      90.7,
+      107.925
+     ],
+     "at_b": [
+      93.35,
+      107.925
+     ],
+     "item_a": "LOGIC_GND C_Y_ISO1.1",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In4.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "F.Cu",
+     "layer_b": "B.Cu",
+     "lateral_mm": 2.65,
+     "distance_mm": 3.016,
+     "at_a": [
+      90.7,
+      107.925
+     ],
+     "at_b": [
+      93.35,
+      107.925
+     ],
+     "item_a": "LOGIC_GND C_Y_ISO1.1",
+     "item_b": "+5V_CAN_ISO_BUS zone +5V_CAN_ISO_BUS B.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In1.Cu",
+     "layer_b": "F.Cu",
+     "lateral_mm": 2.65,
+     "distance_mm": 2.6561,
+     "at_a": [
+      90.65,
+      106.075
+     ],
+     "at_b": [
+      93.3,
+      106.075
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In1.Cu",
+     "item_b": "CAN_ISO_GND C_Y_ISO1.2",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In1.Cu",
+     "layer_b": "In1.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.7,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In1.Cu",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In1.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In1.Cu",
+     "layer_b": "In2.Cu",
+     "lateral_mm": 4.5,
+     "distance_mm": 4.5177,
+     "at_a": [
+      90.65,
+      107.47
+     ],
+     "at_b": [
+      95.15,
+      107.47
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In1.Cu",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In1.Cu",
+     "layer_b": "In3.Cu",
+     "lateral_mm": 4.5,
+     "distance_mm": 4.5366,
+     "at_a": [
+      90.65,
+      107.47
+     ],
+     "at_b": [
+      95.15,
+      107.47
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In1.Cu",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In1.Cu",
+     "layer_b": "In4.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.8827,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In1.Cu",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In4.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In1.Cu",
+     "layer_b": "B.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.9649,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In1.Cu",
+     "item_b": "+5V_CAN_ISO_BUS zone +5V_CAN_ISO_BUS B.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In2.Cu",
+     "layer_b": "F.Cu",
+     "lateral_mm": 4.1237,
+     "distance_mm": 4.1693,
+     "at_a": [
+      89.2,
+      108.37
+     ],
+     "at_b": [
+      93.301,
+      107.939
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "CAN_ISO_GND C_Y_ISO1.2",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In2.Cu",
+     "layer_b": "In1.Cu",
+     "lateral_mm": 4.15,
+     "distance_mm": 4.1692,
+     "at_a": [
+      89.2,
+      108.43
+     ],
+     "at_b": [
+      93.35,
+      108.43
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In1.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In2.Cu",
+     "layer_b": "In2.Cu",
+     "lateral_mm": 6.0091,
+     "distance_mm": 6.0091,
+     "at_a": [
+      89.2,
+      108.37
+     ],
+     "at_b": [
+      95.15,
+      107.53
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In2.Cu",
+     "layer_b": "In3.Cu",
+     "lateral_mm": 6.0091,
+     "distance_mm": 6.0108,
+     "at_a": [
+      89.2,
+      108.37
+     ],
+     "at_b": [
+      95.15,
+      107.53
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In2.Cu",
+     "layer_b": "In4.Cu",
+     "lateral_mm": 4.15,
+     "distance_mm": 4.1896,
+     "at_a": [
+      89.2,
+      108.43
+     ],
+     "at_b": [
+      93.35,
+      108.43
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In4.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In2.Cu",
+     "layer_b": "B.Cu",
+     "lateral_mm": 4.15,
+     "distance_mm": 4.2245,
+     "at_a": [
+      89.2,
+      108.43
+     ],
+     "at_b": [
+      93.35,
+      108.43
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "+5V_CAN_ISO_BUS zone +5V_CAN_ISO_BUS B.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In3.Cu",
+     "layer_b": "F.Cu",
+     "lateral_mm": 4.1237,
+     "distance_mm": 4.1987,
+     "at_a": [
+      89.2,
+      108.37
+     ],
+     "at_b": [
+      93.301,
+      107.939
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "CAN_ISO_GND C_Y_ISO1.2",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In3.Cu",
+     "layer_b": "In1.Cu",
+     "lateral_mm": 4.15,
+     "distance_mm": 4.1896,
+     "at_a": [
+      89.2,
+      108.43
+     ],
+     "at_b": [
+      93.35,
+      108.43
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In1.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In3.Cu",
+     "layer_b": "In2.Cu",
+     "lateral_mm": 6.0091,
+     "distance_mm": 6.0108,
+     "at_a": [
+      89.2,
+      108.37
+     ],
+     "at_b": [
+      95.15,
+      107.53
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In3.Cu",
+     "layer_b": "In3.Cu",
+     "lateral_mm": 6.0091,
+     "distance_mm": 6.0091,
+     "at_a": [
+      89.2,
+      108.37
+     ],
+     "at_b": [
+      95.15,
+      107.53
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In3.Cu",
+     "layer_b": "In4.Cu",
+     "lateral_mm": 4.15,
+     "distance_mm": 4.1692,
+     "at_a": [
+      89.2,
+      108.43
+     ],
+     "at_b": [
+      93.35,
+      108.43
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In4.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In3.Cu",
+     "layer_b": "B.Cu",
+     "lateral_mm": 4.15,
+     "distance_mm": 4.1953,
+     "at_a": [
+      89.2,
+      108.43
+     ],
+     "at_b": [
+      93.35,
+      108.43
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "+5V_CAN_ISO_BUS zone +5V_CAN_ISO_BUS B.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In4.Cu",
+     "layer_b": "F.Cu",
+     "lateral_mm": 2.65,
+     "distance_mm": 2.9194,
+     "at_a": [
+      90.65,
+      106.075
+     ],
+     "at_b": [
+      93.3,
+      106.075
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In4.Cu",
+     "item_b": "CAN_ISO_GND C_Y_ISO1.2",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In4.Cu",
+     "layer_b": "In1.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.8827,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In4.Cu",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In1.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In4.Cu",
+     "layer_b": "In2.Cu",
+     "lateral_mm": 4.5,
+     "distance_mm": 4.5366,
+     "at_a": [
+      90.65,
+      107.47
+     ],
+     "at_b": [
+      95.15,
+      107.47
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In4.Cu",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In4.Cu",
+     "layer_b": "In3.Cu",
+     "lateral_mm": 4.5,
+     "distance_mm": 4.5177,
+     "at_a": [
+      90.65,
+      107.47
+     ],
+     "at_b": [
+      95.15,
+      107.47
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In4.Cu",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In4.Cu",
+     "layer_b": "In4.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.7,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In4.Cu",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In4.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "In4.Cu",
+     "layer_b": "B.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.706,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In4.Cu",
+     "item_b": "+5V_CAN_ISO_BUS zone +5V_CAN_ISO_BUS B.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "B.Cu",
+     "layer_b": "F.Cu",
+     "lateral_mm": 2.65,
+     "distance_mm": 3.016,
+     "at_a": [
+      90.65,
+      106.075
+     ],
+     "at_b": [
+      93.3,
+      106.075
+     ],
+     "item_a": "+5V_SYS zone +5V_SYS B.Cu",
+     "item_b": "CAN_ISO_GND C_Y_ISO1.2",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "B.Cu",
+     "layer_b": "In1.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.9649,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "+5V_SYS zone +5V_SYS B.Cu",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In1.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "B.Cu",
+     "layer_b": "In2.Cu",
+     "lateral_mm": 4.5,
+     "distance_mm": 4.5688,
+     "at_a": [
+      90.65,
+      107.47
+     ],
+     "at_b": [
+      95.15,
+      107.47
+     ],
+     "item_a": "+5V_SYS zone +5V_SYS B.Cu",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "B.Cu",
+     "layer_b": "In3.Cu",
+     "lateral_mm": 4.5,
+     "distance_mm": 4.5418,
+     "at_a": [
+      90.65,
+      107.47
+     ],
+     "at_b": [
+      95.15,
+      107.47
+     ],
+     "item_a": "+5V_SYS zone +5V_SYS B.Cu",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "B.Cu",
+     "layer_b": "In4.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.706,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "+5V_SYS zone +5V_SYS B.Cu",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In4.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    },
+    {
+     "layer_a": "B.Cu",
+     "layer_b": "B.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.7,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "+5V_SYS zone +5V_SYS B.Cu",
+     "item_b": "+5V_CAN_ISO_BUS zone +5V_CAN_ISO_BUS B.Cu",
+     "required_mm": 8.0,
+     "pass": false
+    }
+   ],
+   "unplated_holes": [],
+   "copper_in_gap": [],
+   "pass": false,
+   "method": "shapely exact distance between unions of filled zones, tracks, pads, via rings and plated barrels (hole + 18 um); across layers: hypot(lateral, dielectric between copper faces). Straight-line distance: surface creepage around slots is not computed."
+  },
+  {
+   "name": "South Y-cap transition, minimum 2.6 mm",
+   "a": [
+    "+12V_LOGIC",
+    "+12V_ORIN_IN",
+    "+12V_ORIN_OUT",
+    "+3V3_CLEAN",
+    "+5V_AUX",
+    "+5V_SBC_HDR",
+    "+5V_SYS",
+    "+5V_USBC_BANK2",
+    "BUCK5_B1_BOOT",
+    "BUCK5_B1_FB",
+    "BUCK5_B1_MODE",
+    "BUCK5_B1_SS",
+    "BUCK5_B1_SW",
+    "BUCK5_B1_VREG5",
+    "BUCK5_B2_BOOT",
+    "BUCK5_B2_FB",
+    "BUCK5_B2_MODE",
+    "BUCK5_B2_SS",
+    "BUCK5_B2_SW",
+    "BUCK5_B2_VREG5",
+    "CAN1_MCU_RXD",
+    "CAN1_MCU_TXD",
+    "CAN2_MCU_RXD",
+    "CAN2_MCU_TXD",
+    "CAN3_MCU_RXD",
+    "CAN3_MCU_TXD",
+    "CAN4_MCU_RXD",
+    "CAN4_MCU_TXD",
+    "HUB1_UP_DM",
+    "HUB1_UP_DP",
+    "HUB1_VDD33_LOCAL",
+    "HUB1_XI",
+    "HUB1_XO",
+    "HUB2_SUP_DM",
+    "HUB2_SUP_DP",
+    "HUB2_VDD33_LOCAL",
+    "HUB2_XI",
+    "HUB2_XO",
+    "HUB_CASCADE2_DM",
+    "HUB_CASCADE2_DP",
+    "LED_LOGIC_12V_A",
+    "LED_LOGIC_3V3_A",
+    "LED_LOGIC_5V_A",
+    "LED_SYNC_1KHZ_A",
+    "LIPO_IN",
+    "LIPO_UPS_VBAT_BUS",
+    "LOGIC_5V_PGOOD",
+    "LOGIC_GND",
+    "ORIN_DVDT",
+    "ORIN_EN",
+    "ORIN_ILM",
+    "ORIN_ILM_M",
+    "PORT1_DVDT",
+    "PORT1_EN",
+    "PORT1_ILM",
+    "PORT2_DVDT",
+    "PORT2_EN",
+    "PORT2_ILM",
+    "SBCHDR_DVDT",
+    "SBCHDR_EN",
+    "SBCHDR_ILM",
+    "SBC_SYNC_RAW",
+    "SUP_CANFD_RXD",
+    "SUP_CANFD_TXD",
+    "SUP_D0_WS2812_RGB",
+    "SUP_D10_SPI_MOSI",
+    "SUP_D2_GPIO",
+    "SUP_D8_SPI_SCK",
+    "SUP_D9_SPI_MISO",
+    "SUP_I2C_SCL",
+    "SUP_I2C_SDA",
+    "SUP_MCP1_ACT_LED_A",
+    "SUP_MCP1_ACT_LED_K",
+    "SUP_MCP1_OSC1",
+    "SUP_MTMS_SPARE",
+    "SUP_OSC_40M_RAW",
+    "SUP_REC_BOOT",
+    "SUP_REC_BOOT_EN_N",
+    "SUP_REC_P5",
+    "SUP_REC_P6",
+    "SUP_REC_P7",
+    "SUP_REC_RST1",
+    "SUP_REC_RST2",
+    "SUP_REC_RST3",
+    "SUP_REC_RST4",
+    "SUP_TWAI1_RX_NET",
+    "SUP_TWAI1_TX_NET",
+    "SUP_WS2812_EXT_CHAIN",
+    "SYNC_1",
+    "SYNC_2",
+    "SYNC_3",
+    "SYNC_4",
+    "SYNC_BUF_OUT",
+    "SYNC_SUP",
+    "UART1_FTDI_RX",
+    "UART1_FTDI_TX",
+    "UART2_FTDI_RX",
+    "UART2_FTDI_TX",
+    "UART3_FTDI_RX",
+    "UART3_FTDI_TX",
+    "UART4_FTDI_RX",
+    "UART4_FTDI_TX",
+    "USBC1_REF",
+    "USBC1_REF_RTN",
+    "USBC2_REF",
+    "USBC2_REF_RTN",
+    "USBC_15W_1_DN_CONN",
+    "USBC_15W_1_DP_CONN",
+    "USBC_15W_2_DN_CONN",
+    "USBC_15W_2_DP_CONN",
+    "USBC_DATA_15W_1_CC1",
+    "USBC_DATA_15W_1_CC2",
+    "USBC_DATA_15W_1_VBUS",
+    "USBC_DATA_15W_2_CC1",
+    "USBC_DATA_15W_2_CC2",
+    "USBC_DATA_15W_2_VBUS",
+    "USBC_PORT1_ATTACH_N",
+    "USBC_PORT2_ATTACH_N",
+    "USB_EXP1_DM",
+    "USB_EXP1_DP",
+    "USB_EXP2_DM",
+    "USB_EXP2_DP",
+    "USB_HOST_VBUS_IN",
+    "USB_HUB_TREE_RST_N",
+    "USB_NO_VBUS",
+    "USB_UP_CC1",
+    "USB_UP_CC2",
+    "USB_UP_DN_CONN",
+    "USB_UP_DP_CONN",
+    "XIAO1_3V3_LOCAL_OUT",
+    "XIAO1_BOOT0_PAD",
+    "XIAO1_D0_PA0_PWM",
+    "XIAO1_D10_SPI3_MOSI",
+    "XIAO1_D2_PA2_ADC_CS",
+    "XIAO1_D3_PA3_GPIO",
+    "XIAO1_D8_SPI3_SCK",
+    "XIAO1_D9_SPI3_MISO",
+    "XIAO1_I2C1_SCL",
+    "XIAO1_I2C1_SDA",
+    "XIAO1_NRST_PAD",
+    "XIAO1_USB_DM",
+    "XIAO1_USB_DP",
+    "XIAO1_VBUS_5V_IN",
+    "XIAO2_3V3_LOCAL_OUT",
+    "XIAO2_BOOT0_PAD",
+    "XIAO2_D0_PA0_PWM",
+    "XIAO2_D10_SPI3_MOSI",
+    "XIAO2_D2_PA2_ADC_CS",
+    "XIAO2_D3_PA3_GPIO",
+    "XIAO2_D8_SPI3_SCK",
+    "XIAO2_D9_SPI3_MISO",
+    "XIAO2_I2C1_SCL",
+    "XIAO2_I2C1_SDA",
+    "XIAO2_NRST_PAD",
+    "XIAO2_USB_DM",
+    "XIAO2_USB_DP",
+    "XIAO2_VBUS_5V_IN",
+    "XIAO3_3V3_LOCAL_OUT",
+    "XIAO3_BOOT0_PAD",
+    "XIAO3_D0_PA0_PWM",
+    "XIAO3_D10_SPI3_MOSI",
+    "XIAO3_D2_PA2_ADC_CS",
+    "XIAO3_D3_PA3_GPIO",
+    "XIAO3_D8_SPI3_SCK",
+    "XIAO3_D9_SPI3_MISO",
+    "XIAO3_I2C1_SCL",
+    "XIAO3_I2C1_SDA",
+    "XIAO3_NRST_PAD",
+    "XIAO3_USB_DM",
+    "XIAO3_USB_DP",
+    "XIAO3_VBUS_5V_IN",
+    "XIAO4_3V3_LOCAL_OUT",
+    "XIAO4_BOOT0_PAD",
+    "XIAO4_D0_PA0_PWM",
+    "XIAO4_D10_SPI3_MOSI",
+    "XIAO4_D2_PA2_ADC_CS",
+    "XIAO4_D3_PA3_GPIO",
+    "XIAO4_D8_SPI3_SCK",
+    "XIAO4_D9_SPI3_MISO",
+    "XIAO4_I2C1_SCL",
+    "XIAO4_I2C1_SDA",
+    "XIAO4_NRST_PAD",
+    "XIAO4_USB_DM",
+    "XIAO4_USB_DP",
+    "XIAO4_VBUS_5V_IN",
+    "XIAO_INTERNAL_CANFD2_H",
+    "XIAO_INTERNAL_CANFD2_L",
+    "XIAO_SUP_3V3_LOCAL",
+    "XIAO_SUP_NRST_PAD",
+    "XIAO_SUP_USB_DM",
+    "XIAO_SUP_USB_DP",
+    "XIAO_SUP_VBUS_5V_IN"
+   ],
+   "b": [
+    "+5V_CAN_ISO_BUS",
+    "CAN1_H_OUT",
+    "CAN1_H_RAW",
+    "CAN1_ISO_RXD",
+    "CAN1_ISO_TXD",
+    "CAN1_L_OUT",
+    "CAN1_L_RAW",
+    "CAN2_H_OUT",
+    "CAN2_H_RAW",
+    "CAN2_ISO_RXD",
+    "CAN2_ISO_TXD",
+    "CAN2_L_OUT",
+    "CAN2_L_RAW",
+    "CAN3_H_OUT",
+    "CAN3_H_RAW",
+    "CAN3_ISO_RXD",
+    "CAN3_ISO_TXD",
+    "CAN3_L_OUT",
+    "CAN3_L_RAW",
+    "CAN4_H_OUT",
+    "CAN4_H_RAW",
+    "CAN4_ISO_RXD",
+    "CAN4_ISO_TXD",
+    "CAN4_L_OUT",
+    "CAN4_L_RAW",
+    "CAN_ISO_GND"
+   ],
+   "nets_a": 192,
+   "nets_b": 26,
+   "required_mm": 2.6,
+   "required_through_mm": 2.6,
+   "minimum": {
+    "layer_a": "F.Cu",
+    "layer_b": "F.Cu",
+    "lateral_mm": 2.6,
+    "distance_mm": 2.6,
+    "at_a": [
+     90.7,
+     107.925
+    ],
+    "at_b": [
+     93.3,
+     107.925
+    ],
+    "item_a": "LOGIC_GND C_Y_ISO1.1",
+    "item_b": "CAN_ISO_GND C_Y_ISO1.2",
+    "required_mm": 2.6,
+    "pass": true
+   },
+   "layers": [
+    {
+     "layer_a": "F.Cu",
+     "layer_b": "F.Cu",
+     "lateral_mm": 2.6,
+     "distance_mm": 2.6,
+     "at_a": [
+      90.7,
+      107.925
+     ],
+     "at_b": [
+      93.3,
+      107.925
+     ],
+     "item_a": "LOGIC_GND C_Y_ISO1.1",
+     "item_b": "CAN_ISO_GND C_Y_ISO1.2",
+     "required_mm": 2.6,
+     "pass": true
+    },
+    {
+     "layer_a": "In1.Cu",
+     "layer_b": "In1.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.7,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In1.Cu",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In1.Cu",
+     "required_mm": 2.6,
+     "pass": true
+    },
+    {
+     "layer_a": "In2.Cu",
+     "layer_b": "In2.Cu",
+     "lateral_mm": 6.0091,
+     "distance_mm": 6.0091,
+     "at_a": [
+      89.2,
+      108.37
+     ],
+     "at_b": [
+      95.15,
+      107.53
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 2.6,
+     "pass": true
+    },
+    {
+     "layer_a": "In3.Cu",
+     "layer_b": "In3.Cu",
+     "lateral_mm": 6.0091,
+     "distance_mm": 6.0091,
+     "at_a": [
+      89.2,
+      108.37
+     ],
+     "at_b": [
+      95.15,
+      107.53
+     ],
+     "item_a": "LOGIC_GND via@88.90,108.40",
+     "item_b": "+5V_CAN_ISO_BUS via@95.45,107.50",
+     "required_mm": 2.6,
+     "pass": true
+    },
+    {
+     "layer_a": "In4.Cu",
+     "layer_b": "In4.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.7,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "LOGIC_GND zone LOGIC_GND In4.Cu",
+     "item_b": "CAN_ISO_GND zone CAN_ISO_GND In4.Cu",
+     "required_mm": 2.6,
+     "pass": true
+    },
+    {
+     "layer_a": "B.Cu",
+     "layer_b": "B.Cu",
+     "lateral_mm": 2.7,
+     "distance_mm": 2.7,
+     "at_a": [
+      90.65,
+      102.124
+     ],
+     "at_b": [
+      93.35,
+      102.124
+     ],
+     "item_a": "+5V_SYS zone +5V_SYS B.Cu",
+     "item_b": "+5V_CAN_ISO_BUS zone +5V_CAN_ISO_BUS B.Cu",
+     "required_mm": 2.6,
+     "pass": true
+    }
+   ],
+   "unplated_holes": [],
+   "copper_in_gap": [],
+   "pass": true,
+   "method": "shapely exact distance between unions of filled zones, tracks, pads, via rings and plated barrels (hole + 18 um); across layers: hypot(lateral, dielectric between copper faces). Straight-line distance: surface creepage around slots is not computed."
+  }
+ ],
+ "loops": [],
+ "rails": [],
+ "pairs": [
+  {
+   "name": "HUB1_UP",
+   "nets": [
+    "HUB1_UP_DM",
+    "HUB1_UP_DP"
+   ],
+   "sides": {
+    "HUB1_UP_DM": {
+     "length_mm": 6.199,
+     "vias": 0,
+     "uncoupled_mm": 2.05811183182043,
+     "unreferenced_mm": 0.4222222222222219
+    },
+    "HUB1_UP_DP": {
+     "length_mm": 5.178,
+     "vias": 0,
+     "uncoupled_mm": 1.1081118318204308,
+     "unreferenced_mm": 0.9101219330881971
+    }
+   },
+   "skew_mm": 1.021,
+   "skew_ps": 6.14,
+   "coupled_threshold_gap_mm": 0.3,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "widths_mm": [
+      0.25
+     ],
+     "gap_min_mm": 0.25,
+     "gap_median_mm": 0.25,
+     "gap_max_mm": 0.2828,
+     "length_mm": {
+      "HUB1_UP_DM": 6.199,
+      "HUB1_UP_DP": 5.178
+     },
+     "unreferenced_mm": {
+      "HUB1_UP_DM": 0.422,
+      "HUB1_UP_DP": 0.91
+     },
+     "model": "edge-coupled microstrip, IPC-2141: Z0=87/sqrt(er+1.41) ln(5.98h/(0.8w+t)), Zdiff=2Z0(1-0.48exp(-0.96s/h)); solder mask ignored",
+     "h_mm": 0.18,
+     "er": 4.4,
+     "z0_ohm": 49.9,
+     "zdiff_ohm": 87.2,
+     "eps_eff": 3.248
+    }
+   ],
+   "reference_nets": [
+    "LOGIC_GND"
+   ],
+   "method": "track centre lines sampled every 0.1 mm; edge gap to the nearest other-net track on the same layer; reference = filled reference-net zone on an adjacent copper layer covering the trace eroded by w/2 + dielectric height; lengths exclude via barrels.",
+   "pass_impedance": true,
+   "pass_skew": true
+  },
+  {
+   "name": "HUB_CASCADE2",
+   "nets": [
+    "HUB_CASCADE2_DM",
+    "HUB_CASCADE2_DP"
+   ],
+   "sides": {
+    "HUB_CASCADE2_DM": {
+     "length_mm": 30.384,
+     "vias": 2,
+     "uncoupled_mm": 3.6414557979101723,
+     "unreferenced_mm": 10.449208630618406
+    },
+    "HUB_CASCADE2_DP": {
+     "length_mm": 30.405,
+     "vias": 0,
+     "uncoupled_mm": 3.7914557979089922,
+     "unreferenced_mm": 10.934165892181543
+    }
+   },
+   "skew_mm": 0.021,
+   "skew_ps": 0.15,
+   "coupled_threshold_gap_mm": 0.3,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "widths_mm": [
+      0.25
+     ],
+     "gap_min_mm": 0.25,
+     "gap_median_mm": 0.25,
+     "gap_max_mm": 0.29,
+     "length_mm": {
+      "HUB_CASCADE2_DM": 28.72,
+      "HUB_CASCADE2_DP": 30.405
+     },
+     "unreferenced_mm": {
+      "HUB_CASCADE2_DM": 8.785,
+      "HUB_CASCADE2_DP": 10.934
+     },
+     "model": "edge-coupled microstrip, IPC-2141: Z0=87/sqrt(er+1.41) ln(5.98h/(0.8w+t)), Zdiff=2Z0(1-0.48exp(-0.96s/h)); solder mask ignored",
+     "h_mm": 0.18,
+     "er": 4.4,
+     "z0_ohm": 49.9,
+     "zdiff_ohm": 87.2,
+     "eps_eff": 3.248
+    },
+    {
+     "layer": "In2.Cu",
+     "widths_mm": [
+      0.25
+     ],
+     "gap_min_mm": null,
+     "gap_median_mm": null,
+     "gap_max_mm": null,
+     "length_mm": {
+      "HUB_CASCADE2_DM": 1.664,
+      "HUB_CASCADE2_DP": 0
+     },
+     "unreferenced_mm": {
+      "HUB_CASCADE2_DM": 1.664,
+      "HUB_CASCADE2_DP": 0
+     }
+    }
+   ],
+   "reference_nets": [
+    "LOGIC_GND"
+   ],
+   "method": "track centre lines sampled every 0.1 mm; edge gap to the nearest other-net track on the same layer; reference = filled reference-net zone on an adjacent copper layer covering the trace eroded by w/2 + dielectric height; lengths exclude via barrels.",
+   "pass_impedance": true,
+   "pass_skew": true
+  },
+  {
+   "name": "USB_EXP1",
+   "nets": [
+    "USB_EXP1_DM",
+    "USB_EXP1_DP"
+   ],
+   "sides": {
+    "USB_EXP1_DM": {
+     "length_mm": 25.942,
+     "vias": 0,
+     "uncoupled_mm": 1.008111831820432,
+     "unreferenced_mm": 5.230641953732109
+    },
+    "USB_EXP1_DP": {
+     "length_mm": 25.921,
+     "vias": 0,
+     "uncoupled_mm": 1.008111831820432,
+     "unreferenced_mm": 11.910073228163968
+    }
+   },
+   "skew_mm": 0.021,
+   "skew_ps": 0.13,
+   "coupled_threshold_gap_mm": 0.3,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "widths_mm": [
+      0.25
+     ],
+     "gap_min_mm": 0.25,
+     "gap_median_mm": 0.25,
+     "gap_max_mm": 0.3,
+     "length_mm": {
+      "USB_EXP1_DM": 25.942,
+      "USB_EXP1_DP": 25.921
+     },
+     "unreferenced_mm": {
+      "USB_EXP1_DM": 5.231,
+      "USB_EXP1_DP": 11.91
+     },
+     "model": "edge-coupled microstrip, IPC-2141: Z0=87/sqrt(er+1.41) ln(5.98h/(0.8w+t)), Zdiff=2Z0(1-0.48exp(-0.96s/h)); solder mask ignored",
+     "h_mm": 0.18,
+     "er": 4.4,
+     "z0_ohm": 49.9,
+     "zdiff_ohm": 87.2,
+     "eps_eff": 3.248
+    }
+   ],
+   "reference_nets": [
+    "LOGIC_GND"
+   ],
+   "method": "track centre lines sampled every 0.1 mm; edge gap to the nearest other-net track on the same layer; reference = filled reference-net zone on an adjacent copper layer covering the trace eroded by w/2 + dielectric height; lengths exclude via barrels.",
+   "pass_impedance": true,
+   "pass_skew": true
+  },
+  {
+   "name": "USB_EXP2",
+   "nets": [
+    "USB_EXP2_DM",
+    "USB_EXP2_DP"
+   ],
+   "sides": {
+    "USB_EXP2_DM": {
+     "length_mm": 9.778,
+     "vias": 0,
+     "uncoupled_mm": 1.1081118318204308,
+     "unreferenced_mm": 0.8111269837220804
+    },
+    "USB_EXP2_DP": {
+     "length_mm": 9.757,
+     "vias": 0,
+     "uncoupled_mm": 1.1081118318204308,
+     "unreferenced_mm": 1.1081118318204308
+    }
+   },
+   "skew_mm": 0.021,
+   "skew_ps": 0.13,
+   "coupled_threshold_gap_mm": 0.3,
+   "layers": [
+    {
+     "layer": "F.Cu",
+     "widths_mm": [
+      0.25
+     ],
+     "gap_min_mm": 0.25,
+     "gap_median_mm": 0.25,
+     "gap_max_mm": 0.3,
+     "length_mm": {
+      "USB_EXP2_DM": 9.778,
+      "USB_EXP2_DP": 9.757
+     },
+     "unreferenced_mm": {
+      "USB_EXP2_DM": 0.811,
+      "USB_EXP2_DP": 1.108
+     },
+     "model": "edge-coupled microstrip, IPC-2141: Z0=87/sqrt(er+1.41) ln(5.98h/(0.8w+t)), Zdiff=2Z0(1-0.48exp(-0.96s/h)); solder mask ignored",
+     "h_mm": 0.18,
+     "er": 4.4,
+     "z0_ohm": 49.9,
+     "zdiff_ohm": 87.2,
+     "eps_eff": 3.248
+    }
+   ],
+   "reference_nets": [
+    "LOGIC_GND"
+   ],
+   "method": "track centre lines sampled every 0.1 mm; edge gap to the nearest other-net track on the same layer; reference = filled reference-net zone on an adjacent copper layer covering the trace eroded by w/2 + dielectric height; lengths exclude via barrels.",
+   "pass_impedance": true,
+   "pass_skew": true
+  }
+ ],
+ "seconds": 5.2
+}

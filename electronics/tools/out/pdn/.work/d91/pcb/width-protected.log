@@ -1,0 +1,17 @@
+PASS VBAT_RAW        60.0 A P_BAT_PLUS -> Q_ID sources                    eq   36.9 /  28.0 mm  2.58 mm2  F.C=2.0 In1=5.88 In2=5.5 In3=5.88 In4=5.88 B.C=11.75
+PASS VBAT_PROT       60.0 A Q_ID tabs -> R_SHUNT pad 1                    eq   43.1 /  28.0 mm  3.02 mm2  F.C=9.75 In1=6.0 In2=4.62 In3=4.75 In4=6.0 B.C=12.0
+PASS HS_DRAIN_NODE   60.0 A R_SHUNT pad 4 -> Q_HS tabs                    eq   45.6 /  28.0 mm  3.19 mm2  F.C=10.75 In1=5.88 In2=5.88 In3=5.5 In4=5.88 B.C=11.75
+PASS VBUS_MOTOR      60.0 A Q_HS sources -> P_OUT_PLUS                    eq   28.2 /  28.0 mm  1.98 mm2  F.C=8.75 In1=0.0 In2=0.0 In3=5.62 In4=2.62 B.C=11.25
+FAIL PWR_GND         60.0 A P_OUT_MINUS + _2 -> P_BAT_MINUS               eq   27.6 /  28.0 mm  1.93 mm2  F.C=0.0 In1=10.0 In2=11.25 In3=0.0 In4=6.38 B.C=0.0
+PASS VBUS_MOTOR      27.3 A Q_HS sources -> brake choke pad 1             eq   11.2 /   9.4 mm  0.79 mm2  F.C=7.5 In1=0.0 In2=0.0 In3=3.75 In4=0.0 B.C=0.0
+PASS BRAKE_FEED      27.3 A Brake choke pad 2 -> XF_BRAKE_1               eq   10.6 /   9.4 mm  0.74 mm2  F.C=2.75 In1=0.0 In2=0.0 In3=2.62 In4=0.0 B.C=5.25
+PASS BRAKE_POS       27.3 A XF_BRAKE_2 -> J_BRAKE_DUMP.1                  eq   10.2 /   9.4 mm  0.72 mm2  F.C=5.25 In1=1.62 In2=0.0 In3=3.38 In4=0.0 B.C=0.0
+PASS BRAKE_DRAIN     27.3 A J_BRAKE_DUMP.2 -> Q_CHOP tab                  eq    9.8 /   9.4 mm  0.68 mm2  F.C=4.5 In1=0.0 In2=0.0 In3=3.25 In4=0.0 B.C=2.0
+PASS BRAKE_POS       27.3 A D_BRAKE_FREEWHEEL tab -> J_BRAKE_DUMP.1       eq   17.2 /   9.4 mm  1.21 mm2  F.C=11.5 In1=0.0 In2=0.0 In3=5.75 In4=0.0 B.C=0.0
+PASS BRAKE_DRAIN     27.3 A J_BRAKE_DUMP.2 -> D_BRAKE_FREEWHEEL anodes    eq   18.0 /   9.4 mm  1.26 mm2  F.C=18.0 In1=0.0 In2=0.0 In3=0.0 In4=0.0 B.C=0.0
+PASS PWR_GND         27.3 A Q_CHOP source -> P_OUT_MINUS (brake return)   eq   16.1 /   9.4 mm  1.13 mm2  F.C=0.0 In1=4.38 In2=0.88 In3=2.38 In4=4.75 B.C=3.75
+FAIL VBAT_PROT       30.0 A R_SHUNT pad 1 -> XF_AUX_1 (link feed)         terminal has no copper
+PASS VBAT_AUX        30.0 A XF_AUX_2 -> J_LINK VBAT_AUX pins              eq   13.8 /  10.7 mm  0.96 mm2  F.C=5.5 In1=0.0 In2=0.0 In3=2.75 In4=0.0 B.C=5.5
+PASS PCH_DRAIN       59.9 A Q_PCH tab -> pulse shunt                      eq    1.2 /   0.8 mm  0.09 mm2  F.C=1.25 In1=0.0 In2=0.0 In3=0.0 In4=0.0 B.C=0.0
+PASS VBAT_PROT       59.9 A R_SHUNT pad 1 -> pulse shunt                  eq   12.6 /   0.8 mm  0.88 mm2  F.C=9.0 In1=0.0 In2=0.0 In3=0.0 In4=3.38 B.C=0.25
+vias by net: {'PWR_GND': 651, 'VBAT_RAW': 543, 'VBAT_PROT': 337, 'HS_DRAIN_NODE': 309, 'VBUS_MOTOR': 260, 'BRAKE_DRAIN': 108, '+5V_PRI': 42, 'VBAT_AUX': 27, 'FAULT_N': 18, 'DONE': 13, 'BRAKE_POS': 12, 'PDN_PRI_I2C_SDA': 12}

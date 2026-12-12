@@ -1,0 +1,1709 @@
+[
+ {
+  "case": "12 V in, all loads",
+  "net": "+12V_LOGIC",
+  "fail": [
+   "U_BUCK_5V_BANK1:2,11 is not joined to J_UMBILICAL_LOGIC_XT60:1",
+   "U_BUCK_5V_BANK2:2,11 is not joined to J_UMBILICAL_LOGIC_XT60:1"
+  ]
+ },
+ {
+  "case": "12 V tap short",
+  "net": "+12V_LOGIC",
+  "amps": 17.5,
+  "drop_mV": 3.13,
+  "heat_mW": 54.9,
+  "rise_C": 0.1,
+  "pin_neck": {
+   "j_A_mm": 4.88,
+   "layer": "F.Cu",
+   "at": [
+    4.25,
+    16.45
+   ],
+   "equal_width_mm": 3.58
+  },
+  "wide": {
+   "ipc_rise_C": 3.8,
+   "layer": "In3.Cu",
+   "near": [
+    9.5,
+    13.7
+   ],
+   "amps_in_5mm": 2.3,
+   "copper_mm": 4.43
+  },
+  "via": {
+   "busiest_A": 0.385,
+   "limit_A": 0.5,
+   "where": "via 2.9,19.7",
+   "carrying": 69,
+   "vias": 69,
+   "over": []
+  },
+  "fail": []
+ },
+ {
+  "case": "Orin fuse to eFuse",
+  "net": "+12V_ORIN_IN",
+  "amps": 7.02,
+  "drop_mV": 10.02,
+  "heat_mW": 70.3,
+  "rise_C": 2.45,
+  "pin_neck": {
+   "j_A_mm": 29.95,
+   "layer": "F.Cu",
+   "at": [
+    25.35,
+    15.35
+   ],
+   "equal_width_mm": 0.23
+  },
+  "wide": {
+   "ipc_rise_C": 11.1,
+   "layer": "F.Cu",
+   "near": [
+    25.0,
+    14.1
+   ],
+   "amps_in_5mm": 3.43,
+   "copper_mm": 0.77
+  },
+  "fail": []
+ },
+ {
+  "case": "Orin eFuse to output",
+  "net": "+12V_ORIN_OUT",
+  "amps": 7.02,
+  "drop_mV": 13.95,
+  "heat_mW": 97.9,
+  "rise_C": 3.92,
+  "pin_neck": {
+   "j_A_mm": 32.3,
+   "layer": "F.Cu",
+   "at": [
+    22.35,
+    14.65
+   ],
+   "equal_width_mm": 0.22
+  },
+  "wide": {
+   "ipc_rise_C": 14.6,
+   "layer": "F.Cu",
+   "near": [
+    22.9,
+    12.4
+   ],
+   "amps_in_5mm": 10.74,
+   "copper_mm": 3.15
+  },
+  "fail": []
+ },
+ {
+  "case": "Orin eFuse maximum to output",
+  "net": "+12V_ORIN_OUT",
+  "amps": 7.02,
+  "drop_mV": 13.95,
+  "heat_mW": 97.9,
+  "rise_C": 3.92,
+  "pin_neck": {
+   "j_A_mm": 32.3,
+   "layer": "F.Cu",
+   "at": [
+    22.35,
+    14.65
+   ],
+   "equal_width_mm": 0.22
+  },
+  "wide": {
+   "ipc_rise_C": 14.6,
+   "layer": "F.Cu",
+   "near": [
+    22.9,
+    12.4
+   ],
+   "amps_in_5mm": 10.74,
+   "copper_mm": 3.15
+  },
+  "fail": []
+ },
+ {
+  "case": "Orin eFuse maximum at fuse",
+  "net": "+12V_ORIN_IN",
+  "amps": 7.02,
+  "drop_mV": 10.02,
+  "heat_mW": 70.3,
+  "rise_C": 2.45,
+  "pin_neck": {
+   "j_A_mm": 29.95,
+   "layer": "F.Cu",
+   "at": [
+    25.35,
+    15.35
+   ],
+   "equal_width_mm": 0.23
+  },
+  "wide": {
+   "ipc_rise_C": 11.1,
+   "layer": "F.Cu",
+   "near": [
+    25.0,
+    14.1
+   ],
+   "amps_in_5mm": 3.43,
+   "copper_mm": 0.77
+  },
+  "fail": []
+ },
+ {
+  "case": "5 V bank 1",
+  "net": "+5V_SYS",
+  "fail": [
+   "U_USB_HUB_1:12 is not joined to L_BUCK5_B1:2",
+   "U_USB_HUB_2:12 is not joined to L_BUCK5_B1:2"
+  ]
+ },
+ {
+  "case": "5 V bank 1, RGB header overloaded",
+  "net": "+5V_SYS",
+  "fail": [
+   "U_USB_HUB_1:12 is not joined to L_BUCK5_B1:2",
+   "U_USB_HUB_2:12 is not joined to L_BUCK5_B1:2"
+  ]
+ },
+ {
+  "case": "5 V raw tap short",
+  "net": "+5V_SYS",
+  "amps": 17.5,
+  "drop_mV": 11.71,
+  "heat_mW": 204.9,
+  "rise_C": 0.18,
+  "pin_neck": {
+   "j_A_mm": 3.82,
+   "layer": "F.Cu",
+   "at": [
+    48.45,
+    108.15
+   ],
+   "equal_width_mm": 4.58
+  },
+  "wide": {
+   "ipc_rise_C": 5.2,
+   "layer": "In3.Cu",
+   "near": [
+    43.3,
+    84.3
+   ],
+   "amps_in_5mm": 2.83,
+   "copper_mm": 4.87
+  },
+  "via": {
+   "busiest_A": 0.564,
+   "limit_A": 0.5,
+   "where": "via 35.1,65.7",
+   "carrying": 147,
+   "vias": 176,
+   "over": [
+    [
+     0.564,
+     "via 35.1,65.7"
+    ],
+    [
+     0.431,
+     "via 32.2,66.9"
+    ],
+    [
+     0.427,
+     "via 32.2,68.2"
+    ],
+    [
+     0.42,
+     "via 32.2,69.5"
+    ]
+   ]
+  },
+  "fail": [
+   "4 via(s) over the limit, worst 0.56 A x 1.25 against 0.500 A at via 35.1,65.7"
+  ]
+ },
+ {
+  "case": "5 V bank 2, Orange Pi USB-C",
+  "net": "+5V_USBC_BANK2",
+  "amps": 9.01,
+  "drop_mV": 15.79,
+  "heat_mW": 103.1,
+  "rise_C": 0.74,
+  "pin_neck": {
+   "j_A_mm": 17.77,
+   "layer": "F.Cu",
+   "at": [
+    6.75,
+    81.15
+   ],
+   "equal_width_mm": 0.51
+  },
+  "wide": {
+   "ipc_rise_C": 4.4,
+   "layer": "B.Cu",
+   "near": [
+    24.0,
+    85.8
+   ],
+   "amps_in_5mm": 8.19,
+   "copper_mm": 4.49
+  },
+  "via": {
+   "busiest_A": 1.284,
+   "limit_A": 0.5,
+   "where": "via 17.9,83.0",
+   "carrying": 85,
+   "vias": 94,
+   "over": [
+    [
+     1.284,
+     "via 17.9,83.0"
+    ],
+    [
+     1.163,
+     "via 14.7,34.2"
+    ],
+    [
+     1.068,
+     "via 27.0,85.0"
+    ],
+    [
+     0.949,
+     "via 22.2,86.3"
+    ],
+    [
+     0.721,
+     "via 7.0,82.3"
+    ],
+    [
+     0.611,
+     "via 7.3,83.0"
+    ],
+    [
+     0.537,
+     "via 22.2,83.7"
+    ],
+    [
+     0.469,
+     "via 8.6,85.6"
+    ],
+    [
+     0.456,
+     "via 16.4,34.9"
+    ],
+    [
+     0.454,
+     "via 28.6,87.3"
+    ],
+    [
+     0.451,
+     "via 11.4,80.9"
+    ],
+    [
+     0.449,
+     "via 6.6,84.3"
+    ],
+    [
+     0.416,
+     "via 28.2,88.0"
+    ],
+    [
+     0.409,
+     "via 27.9,88.7"
+    ]
+   ]
+  },
+  "fail": [
+   "14 via(s) over the limit, worst 1.28 A x 1.25 against 0.500 A at via 17.9,83.0"
+  ]
+ },
+ {
+  "case": "5 V bank 2, PORT_1 overloaded",
+  "net": "+5V_USBC_BANK2",
+  "amps": 10.57,
+  "drop_mV": 16.64,
+  "heat_mW": 131.5,
+  "rise_C": 1.28,
+  "pin_neck": {
+   "j_A_mm": 22.67,
+   "layer": "F.Cu",
+   "at": [
+    17.55,
+    82.95
+   ],
+   "equal_width_mm": 0.47
+  },
+  "wide": {
+   "ipc_rise_C": 6.3,
+   "layer": "B.Cu",
+   "near": [
+    24.0,
+    85.8
+   ],
+   "amps_in_5mm": 9.61,
+   "copper_mm": 4.49
+  },
+  "via": {
+   "busiest_A": 2.057,
+   "limit_A": 0.5,
+   "where": "via 17.9,83.0",
+   "carrying": 82,
+   "vias": 94,
+   "over": [
+    [
+     2.057,
+     "via 17.9,83.0"
+    ],
+    [
+     1.254,
+     "via 27.0,85.0"
+    ],
+    [
+     1.163,
+     "via 14.7,34.2"
+    ],
+    [
+     1.126,
+     "via 22.2,86.3"
+    ],
+    [
+     0.721,
+     "via 7.0,82.3"
+    ],
+    [
+     0.655,
+     "via 22.2,83.7"
+    ],
+    [
+     0.611,
+     "via 7.3,83.0"
+    ],
+    [
+     0.532,
+     "via 28.6,87.3"
+    ],
+    [
+     0.488,
+     "via 28.2,88.0"
+    ],
+    [
+     0.48,
+     "via 27.9,88.7"
+    ],
+    [
+     0.47,
+     "via 21.9,83.0"
+    ],
+    [
+     0.47,
+     "via 8.6,85.6"
+    ],
+    [
+     0.456,
+     "via 16.4,34.9"
+    ],
+    [
+     0.45,
+     "via 6.6,84.3"
+    ],
+    [
+     0.448,
+     "via 11.4,80.9"
+    ],
+    [
+     0.439,
+     "via 29.2,87.3"
+    ],
+    [
+     0.409,
+     "via 28.6,88.7"
+    ]
+   ]
+  },
+  "fail": [
+   "17 via(s) over the limit, worst 2.06 A x 1.25 against 0.500 A at via 17.9,83.0"
+  ]
+ },
+ {
+  "case": "5 V bank 2, PORT_2 overloaded",
+  "net": "+5V_USBC_BANK2",
+  "amps": 10.57,
+  "drop_mV": 17.08,
+  "heat_mW": 141.6,
+  "rise_C": 1.67,
+  "pin_neck": {
+   "j_A_mm": 27.02,
+   "layer": "F.Cu",
+   "at": [
+    6.75,
+    81.15
+   ],
+   "equal_width_mm": 0.39
+  },
+  "wide": {
+   "ipc_rise_C": 7.1,
+   "layer": "F.Cu",
+   "near": [
+    4.9,
+    79.6
+   ],
+   "amps_in_5mm": 1.38,
+   "copper_mm": 0.29
+  },
+  "via": {
+   "busiest_A": 1.253,
+   "limit_A": 0.5,
+   "where": "via 27.0,85.0",
+   "carrying": 85,
+   "vias": 94,
+   "over": [
+    [
+     1.253,
+     "via 27.0,85.0"
+    ],
+    [
+     1.232,
+     "via 17.9,83.0"
+    ],
+    [
+     1.163,
+     "via 14.7,34.2"
+    ],
+    [
+     1.113,
+     "via 7.0,82.3"
+    ],
+    [
+     1.108,
+     "via 22.2,86.3"
+    ],
+    [
+     0.935,
+     "via 7.3,83.0"
+    ],
+    [
+     0.72,
+     "via 11.4,80.9"
+    ],
+    [
+     0.681,
+     "via 8.6,85.6"
+    ],
+    [
+     0.677,
+     "via 6.6,84.3"
+    ],
+    [
+     0.619,
+     "via 22.2,83.7"
+    ],
+    [
+     0.532,
+     "via 28.6,87.3"
+    ],
+    [
+     0.488,
+     "via 28.2,88.0"
+    ],
+    [
+     0.483,
+     "via 5.8,87.0"
+    ],
+    [
+     0.48,
+     "via 27.9,88.7"
+    ],
+    [
+     0.456,
+     "via 16.4,34.9"
+    ],
+    [
+     0.439,
+     "via 29.2,87.3"
+    ],
+    [
+     0.433,
+     "via 21.9,83.0"
+    ],
+    [
+     0.409,
+     "via 28.6,88.7"
+    ]
+   ]
+  },
+  "fail": [
+   "18 via(s) over the limit, worst 1.25 A x 1.25 against 0.500 A at via 27.0,85.0"
+  ]
+ },
+ {
+  "case": "5 V bank 2, Orange Pi port overloaded",
+  "net": "+5V_USBC_BANK2",
+  "amps": 10.57,
+  "drop_mV": 21.84,
+  "heat_mW": 161.9,
+  "rise_C": 1.7,
+  "pin_neck": {
+   "j_A_mm": 22.51,
+   "layer": "F.Cu",
+   "at": [
+    14.55,
+    32.55
+   ],
+   "equal_width_mm": 0.47
+  },
+  "wide": {
+   "ipc_rise_C": 7.1,
+   "layer": "F.Cu",
+   "near": [
+    13.1,
+    34.7
+   ],
+   "amps_in_5mm": 2.62,
+   "copper_mm": 0.7
+  },
+  "via": {
+   "busiest_A": 1.765,
+   "limit_A": 0.5,
+   "where": "via 14.7,34.2",
+   "carrying": 84,
+   "vias": 94,
+   "over": [
+    [
+     1.765,
+     "via 14.7,34.2"
+    ],
+    [
+     1.253,
+     "via 27.0,85.0"
+    ],
+    [
+     1.23,
+     "via 17.9,83.0"
+    ],
+    [
+     1.106,
+     "via 22.2,86.3"
+    ],
+    [
+     0.704,
+     "via 7.0,82.3"
+    ],
+    [
+     0.692,
+     "via 16.4,34.9"
+    ],
+    [
+     0.618,
+     "via 22.2,83.7"
+    ],
+    [
+     0.605,
+     "via 7.3,83.0"
+    ],
+    [
+     0.534,
+     "via 17.0,34.9"
+    ],
+    [
+     0.532,
+     "via 28.6,87.3"
+    ],
+    [
+     0.499,
+     "via 8.6,85.6"
+    ],
+    [
+     0.488,
+     "via 28.2,88.0"
+    ],
+    [
+     0.48,
+     "via 27.9,88.7"
+    ],
+    [
+     0.455,
+     "via 6.6,84.3"
+    ],
+    [
+     0.439,
+     "via 29.2,87.3"
+    ],
+    [
+     0.433,
+     "via 21.9,83.0"
+    ],
+    [
+     0.422,
+     "via 17.7,34.9"
+    ],
+    [
+     0.42,
+     "via 11.4,80.9"
+    ],
+    [
+     0.409,
+     "via 28.6,88.7"
+    ]
+   ]
+  },
+  "fail": [
+   "19 via(s) over the limit, worst 1.77 A x 1.25 against 0.500 A at via 14.7,34.2"
+  ]
+ },
+ {
+  "case": "Orange Pi USB-C",
+  "net": "USB_HOST_VBUS_RAW",
+  "amps": 3.0,
+  "drop_mV": 7.1,
+  "heat_mW": 21.3,
+  "rise_C": 0.28,
+  "pin_neck": {
+   "j_A_mm": 12.02,
+   "layer": "F.Cu",
+   "at": [
+    7.65,
+    34.05
+   ],
+   "equal_width_mm": 0.25
+  },
+  "wide": {
+   "ipc_rise_C": 1.0,
+   "layer": "F.Cu",
+   "near": [
+    9.9,
+    36.0
+   ],
+   "amps_in_5mm": 0.78,
+   "copper_mm": 0.43
+  },
+  "via": {
+   "busiest_A": 0.781,
+   "limit_A": 0.5,
+   "where": "via 14.0,29.3",
+   "carrying": 36,
+   "vias": 38,
+   "over": [
+    [
+     0.781,
+     "via 14.0,29.3"
+    ],
+    [
+     0.609,
+     "via 13.4,29.3"
+    ],
+    [
+     0.431,
+     "via 12.7,29.3"
+    ]
+   ]
+  },
+  "fail": [
+   "3 via(s) over the limit, worst 0.78 A x 1.25 against 0.500 A at via 14.0,29.3"
+  ]
+ },
+ {
+  "case": "Orange Pi USB-C, limit",
+  "net": "USB_HOST_VBUS_RAW",
+  "amps": 4.56,
+  "drop_mV": 10.8,
+  "heat_mW": 49.2,
+  "rise_C": 0.64,
+  "pin_neck": {
+   "j_A_mm": 18.27,
+   "layer": "F.Cu",
+   "at": [
+    7.65,
+    34.05
+   ],
+   "equal_width_mm": 0.25
+  },
+  "wide": {
+   "ipc_rise_C": 2.6,
+   "layer": "F.Cu",
+   "near": [
+    9.9,
+    36.0
+   ],
+   "amps_in_5mm": 1.18,
+   "copper_mm": 0.43
+  },
+  "via": {
+   "busiest_A": 1.187,
+   "limit_A": 0.5,
+   "where": "via 14.0,29.3",
+   "carrying": 36,
+   "vias": 38,
+   "over": [
+    [
+     1.187,
+     "via 14.0,29.3"
+    ],
+    [
+     0.926,
+     "via 13.4,29.3"
+    ],
+    [
+     0.655,
+     "via 12.7,29.3"
+    ],
+    [
+     0.427,
+     "via 7.2,37.4"
+    ],
+    [
+     0.4,
+     "via 7.2,35.1"
+    ]
+   ]
+  },
+  "fail": [
+   "5 via(s) over the limit, worst 1.19 A x 1.25 against 0.500 A at via 14.0,29.3"
+  ]
+ },
+ {
+  "case": "camera port 1",
+  "net": "USBC_DATA_15W_1_VBUS",
+  "fail": [
+   "J_USBC_DATA_15W_1:A4,A9,B4,B9 is not joined to U_EFUSE_PORT_1:6"
+  ]
+ },
+ {
+  "case": "camera port 2",
+  "net": "USBC_DATA_15W_2_VBUS",
+  "amps": 3.0,
+  "drop_mV": 16.65,
+  "heat_mW": 49.9,
+  "rise_C": 1.18,
+  "pin_neck": {
+   "j_A_mm": 14.07,
+   "layer": "F.Cu",
+   "at": [
+    7.65,
+    55.95
+   ],
+   "equal_width_mm": 0.21
+  },
+  "wide": {
+   "ipc_rise_C": 9.3,
+   "layer": "B.Cu",
+   "near": [
+    0.4,
+    71.8
+   ],
+   "amps_in_5mm": 3.34,
+   "copper_mm": 0.83
+  },
+  "via": {
+   "busiest_A": 0.929,
+   "limit_A": 0.5,
+   "where": "via 3.6,80.3",
+   "carrying": 36,
+   "vias": 36,
+   "over": [
+    [
+     0.929,
+     "via 3.6,80.3"
+    ],
+    [
+     0.757,
+     "via 3.0,80.3"
+    ]
+   ]
+  },
+  "fail": [
+   "2 via(s) over the limit, worst 0.93 A x 1.25 against 0.500 A at via 3.6,80.3"
+  ]
+ },
+ {
+  "case": "camera port 1, limit",
+  "net": "USBC_DATA_15W_1_VBUS",
+  "fail": [
+   "J_USBC_DATA_15W_1:A4,A9,B4,B9 is not joined to U_EFUSE_PORT_1:6"
+  ]
+ },
+ {
+  "case": "camera port 2, limit",
+  "net": "USBC_DATA_15W_2_VBUS",
+  "amps": 4.56,
+  "drop_mV": 25.31,
+  "heat_mW": 115.4,
+  "rise_C": 2.74,
+  "pin_neck": {
+   "j_A_mm": 21.38,
+   "layer": "F.Cu",
+   "at": [
+    7.65,
+    55.95
+   ],
+   "equal_width_mm": 0.21
+  },
+  "wide": {
+   "ipc_rise_C": 24.0,
+   "layer": "B.Cu",
+   "near": [
+    0.4,
+    71.8
+   ],
+   "amps_in_5mm": 5.08,
+   "copper_mm": 0.83
+  },
+  "via": {
+   "busiest_A": 1.412,
+   "limit_A": 0.5,
+   "where": "via 3.6,80.3",
+   "carrying": 36,
+   "vias": 36,
+   "over": [
+    [
+     1.412,
+     "via 3.6,80.3"
+    ],
+    [
+     1.151,
+     "via 3.0,80.3"
+    ],
+    [
+     0.528,
+     "via 7.2,55.4"
+    ],
+    [
+     0.527,
+     "via 2.0,78.3"
+    ],
+    [
+     0.457,
+     "via 1.0,75.0"
+    ],
+    [
+     0.422,
+     "via 6.6,55.4"
+    ]
+   ]
+  },
+  "fail": [
+   "6 via(s) over the limit, worst 1.41 A x 1.25 against 0.500 A at via 3.6,80.3",
+   "copper away from pins: 24.0 C by IPC-2221 near (0.4, 71.8) B.Cu"
+  ]
+ },
+ {
+  "case": "5 V RGB header",
+  "net": "+5V_AUX",
+  "amps": 0.2,
+  "drop_mV": 0.19,
+  "heat_mW": 0.0,
+  "rise_C": 0.0,
+  "pin_neck": {
+   "j_A_mm": 0.21,
+   "layer": "B.Cu",
+   "at": [
+    81.65,
+    72.95
+   ],
+   "equal_width_mm": 0.95
+  },
+  "wide": {
+   "ipc_rise_C": 0.0,
+   "layer": "B.Cu",
+   "near": [
+    81.5,
+    71.0
+   ],
+   "amps_in_5mm": 0.2,
+   "copper_mm": 2.82
+  },
+  "via": {
+   "busiest_A": 0.046,
+   "limit_A": 0.5,
+   "where": "via 84.2,72.1",
+   "carrying": 6,
+   "vias": 6,
+   "over": []
+  },
+  "fail": []
+ },
+ {
+  "case": "5 V header, trip current",
+  "net": "+5V_AUX",
+  "amps": 3.0,
+  "drop_mV": 2.84,
+  "heat_mW": 8.5,
+  "rise_C": 0.11,
+  "pin_neck": {
+   "j_A_mm": 3.17,
+   "layer": "B.Cu",
+   "at": [
+    81.65,
+    72.95
+   ],
+   "equal_width_mm": 0.95
+  },
+  "wide": {
+   "ipc_rise_C": 1.0,
+   "layer": "B.Cu",
+   "near": [
+    81.5,
+    71.0
+   ],
+   "amps_in_5mm": 3.0,
+   "copper_mm": 2.82
+  },
+  "via": {
+   "busiest_A": 0.692,
+   "limit_A": 0.5,
+   "where": "via 84.2,72.1",
+   "carrying": 6,
+   "vias": 6,
+   "over": [
+    [
+     0.692,
+     "via 84.2,72.1"
+    ],
+    [
+     0.568,
+     "via 84.2,73.4"
+    ],
+    [
+     0.511,
+     "via 86.5,72.7"
+    ],
+    [
+     0.493,
+     "via 84.2,74.7"
+    ],
+    [
+     0.489,
+     "via 86.5,74.1"
+    ],
+    [
+     0.474,
+     "via 86.5,75.4"
+    ]
+   ]
+  },
+  "fail": [
+   "6 via(s) over the limit, worst 0.69 A x 1.25 against 0.500 A at via 84.2,72.1"
+  ]
+ },
+ {
+  "case": "backup battery in",
+  "net": "LIPO_IN",
+  "fail": [
+   "F_LIPO:1 is not joined to J_LIPO_UPS_BACKUP:1"
+  ]
+ },
+ {
+  "case": "backup battery in, trip current",
+  "net": "LIPO_IN",
+  "fail": [
+   "F_LIPO:1 is not joined to J_LIPO_UPS_BACKUP:1"
+  ]
+ },
+ {
+  "case": "backup battery fused",
+  "net": "LIPO_UPS_VBAT_BUS",
+  "fail": [
+   "POGO_SUP_VBAT:1 is not joined to F_LIPO:2"
+  ]
+ },
+ {
+  "case": "backup battery fused, trip current",
+  "net": "LIPO_UPS_VBAT_BUS",
+  "fail": [
+   "POGO_SUP_VBAT:1 is not joined to F_LIPO:2"
+  ]
+ },
+ {
+  "case": "bank 1 switch node",
+  "net": "BUCK5_B1_SW",
+  "amps": 2.12,
+  "drop_mV": 1.5,
+  "heat_mW": 3.2,
+  "rise_C": 0.07,
+  "pin_neck": {
+   "j_A_mm": 1.78,
+   "layer": "F.Cu",
+   "at": [
+    23.15,
+    75.85
+   ],
+   "equal_width_mm": 1.19
+  },
+  "wide": {
+   "ipc_rise_C": 0.4,
+   "layer": "F.Cu",
+   "near": [
+    24.3,
+    75.1
+   ],
+   "amps_in_5mm": 2.28,
+   "copper_mm": 3.11
+  },
+  "fail": []
+ },
+ {
+  "case": "bank 1 switch node, limit",
+  "net": "BUCK5_B1_SW",
+  "amps": 15.87,
+  "drop_mV": 11.2,
+  "heat_mW": 177.7,
+  "rise_C": 4.18,
+  "pin_neck": {
+   "j_A_mm": 13.32,
+   "layer": "F.Cu",
+   "at": [
+    23.15,
+    75.85
+   ],
+   "equal_width_mm": 1.19
+  },
+  "wide": {
+   "ipc_rise_C": 42.6,
+   "layer": "F.Cu",
+   "near": [
+    24.3,
+    75.1
+   ],
+   "amps_in_5mm": 17.05,
+   "copper_mm": 3.11
+  },
+  "fail": [
+   "copper away from pins: 42.6 C by IPC-2221 near (24.3, 75.1) F.Cu"
+  ]
+ },
+ {
+  "case": "bank 2 switch node",
+  "net": "BUCK5_B2_SW",
+  "amps": 9.01,
+  "drop_mV": 6.79,
+  "heat_mW": 61.2,
+  "rise_C": 1.5,
+  "pin_neck": {
+   "j_A_mm": 9.13,
+   "layer": "F.Cu",
+   "at": [
+    24.55,
+    95.55
+   ],
+   "equal_width_mm": 0.99
+  },
+  "wide": {
+   "ipc_rise_C": 12.6,
+   "layer": "F.Cu",
+   "near": [
+    26.6,
+    96.8
+   ],
+   "amps_in_5mm": 10.4,
+   "copper_mm": 3.31
+  },
+  "fail": []
+ },
+ {
+  "case": "bank 2 switch node, limit",
+  "net": "BUCK5_B2_SW",
+  "amps": 15.87,
+  "drop_mV": 11.95,
+  "heat_mW": 189.6,
+  "rise_C": 4.65,
+  "pin_neck": {
+   "j_A_mm": 16.08,
+   "layer": "F.Cu",
+   "at": [
+    24.55,
+    95.55
+   ],
+   "equal_width_mm": 0.99
+  },
+  "wide": {
+   "ipc_rise_C": 45.5,
+   "layer": "F.Cu",
+   "near": [
+    26.6,
+    96.8
+   ],
+   "amps_in_5mm": 18.32,
+   "copper_mm": 3.31
+  },
+  "fail": [
+   "copper away from pins: 45.5 C by IPC-2221 near (26.6, 96.8) F.Cu"
+  ]
+ },
+ {
+  "case": "3.3 V",
+  "net": "+3V3_CLEAN",
+  "amps": 0.2,
+  "drop_mV": 0.92,
+  "heat_mW": 0.1,
+  "rise_C": 0.0,
+  "pin_neck": {
+   "j_A_mm": 0.37,
+   "layer": "F.Cu",
+   "at": [
+    11.15,
+    20.85
+   ],
+   "equal_width_mm": 0.54
+  },
+  "wide": {
+   "ipc_rise_C": 0.0,
+   "layer": "In2.Cu",
+   "near": [
+    43.2,
+    10.5
+   ],
+   "amps_in_5mm": 0.07,
+   "copper_mm": 2.25
+  },
+  "via": {
+   "busiest_A": 0.1,
+   "limit_A": 0.5,
+   "where": "via 45.9,9.2",
+   "carrying": 13,
+   "vias": 30,
+   "over": []
+  },
+  "fail": []
+ },
+ {
+  "case": "3.3 V, tap overload (1.7 A model)",
+  "net": "+3V3_CLEAN",
+  "fail": [
+   "TP_TAP_3V3:1 is not joined to U_LDO_3V3_CLEAN:2"
+  ]
+ },
+ {
+  "case": "ground, all loads, Orange Pi USB-C",
+  "net": "LOGIC_GND",
+  "amps": 18.16,
+  "drop_mV": 6.87,
+  "heat_mW": 93.0,
+  "rise_C": 2.83,
+  "pin_neck": {
+   "j_A_mm": 4.24,
+   "layer": "In2.Cu",
+   "at": [
+    10.8,
+    19.4
+   ],
+   "equal_width_mm": 4.28
+  },
+  "wide": {
+   "ipc_rise_C": 14.1,
+   "layer": "In1.Cu",
+   "near": [
+    10.2,
+    13.0
+   ],
+   "amps_in_5mm": 4.39,
+   "copper_mm": 4.89
+  },
+  "via": {
+   "busiest_A": 1.198,
+   "limit_A": 0.5,
+   "where": "via 21.0,93.8",
+   "carrying": 162,
+   "vias": 324,
+   "over": [
+    [
+     1.198,
+     "via 21.0,93.8"
+    ],
+    [
+     1.004,
+     "via 12.4,20.6"
+    ],
+    [
+     0.647,
+     "via 22.9,18.4"
+    ],
+    [
+     0.516,
+     "via 24.9,97.9"
+    ],
+    [
+     0.46,
+     "via 24.9,93.5"
+    ],
+    [
+     0.436,
+     "via 7.5,14.3"
+    ]
+   ]
+  },
+  "fail": [
+   "6 via(s) over the limit, worst 1.20 A x 1.25 against 0.500 A at via 21.0,93.8"
+  ]
+ },
+ {
+  "case": "ground, Orange Pi at port current limit",
+  "net": "LOGIC_GND",
+  "amps": 19.72,
+  "drop_mV": 7.54,
+  "heat_mW": 113.8,
+  "rise_C": 3.55,
+  "pin_neck": {
+   "j_A_mm": 4.83,
+   "layer": "In2.Cu",
+   "at": [
+    11.0,
+    19.4
+   ],
+   "equal_width_mm": 4.08
+  },
+  "wide": {
+   "ipc_rise_C": 18.4,
+   "layer": "In1.Cu",
+   "near": [
+    10.2,
+    13.0
+   ],
+   "amps_in_5mm": 4.94,
+   "copper_mm": 4.89
+  },
+  "via": {
+   "busiest_A": 1.201,
+   "limit_A": 0.5,
+   "where": "via 21.0,93.8",
+   "carrying": 170,
+   "vias": 324,
+   "over": [
+    [
+     1.201,
+     "via 21.0,93.8"
+    ],
+    [
+     1.192,
+     "via 12.4,20.6"
+    ],
+    [
+     0.756,
+     "via 22.9,18.4"
+    ],
+    [
+     0.516,
+     "via 24.9,97.9"
+    ],
+    [
+     0.49,
+     "via 7.5,14.3"
+    ],
+    [
+     0.46,
+     "via 24.9,93.5"
+    ],
+    [
+     0.412,
+     "via 3.6,20.6"
+    ]
+   ]
+  },
+  "fail": [
+   "7 via(s) over the limit, worst 1.20 A x 1.25 against 0.500 A at via 21.0,93.8"
+  ]
+ },
+ {
+  "case": "wire tap return 1, 12 V short",
+  "net": "LOGIC_GND",
+  "amps": 17.5,
+  "drop_mV": 0.83,
+  "heat_mW": 14.6,
+  "rise_C": 0.89,
+  "pin_neck": {
+   "j_A_mm": 3.62,
+   "layer": "F.Cu",
+   "at": [
+    4.2,
+    11.4
+   ],
+   "equal_width_mm": 4.84
+  },
+  "wide": {
+   "ipc_rise_C": 1.2,
+   "layer": "F.Cu",
+   "near": [
+    3.4,
+    11.8
+   ],
+   "amps_in_5mm": 5.0,
+   "copper_mm": 5.0
+  },
+  "via": {
+   "busiest_A": 0.558,
+   "limit_A": 0.5,
+   "where": "via 0.9,13.0",
+   "carrying": 49,
+   "vias": 324,
+   "over": [
+    [
+     0.558,
+     "via 0.9,13.0"
+    ],
+    [
+     0.528,
+     "via 3.2,11.0"
+    ],
+    [
+     0.516,
+     "via 3.9,11.0"
+    ],
+    [
+     0.503,
+     "via 2.6,11.0"
+    ],
+    [
+     0.446,
+     "via 0.9,11.7"
+    ],
+    [
+     0.433,
+     "via 1.9,11.0"
+    ],
+    [
+     0.404,
+     "via 5.2,12.3"
+    ]
+   ]
+  },
+  "fail": [
+   "7 via(s) over the limit, worst 0.56 A x 1.25 against 0.500 A at via 0.9,13.0"
+  ]
+ },
+ {
+  "case": "wire tap return 2, 12 V short",
+  "net": "LOGIC_GND",
+  "amps": 17.5,
+  "drop_mV": 17.38,
+  "heat_mW": 304.1,
+  "rise_C": 6.05,
+  "pin_neck": {
+   "j_A_mm": 7.71,
+   "layer": "F.Cu",
+   "at": [
+    56.8,
+    108.6
+   ],
+   "equal_width_mm": 2.27
+  },
+  "wide": {
+   "ipc_rise_C": 29.1,
+   "layer": "In1.Cu",
+   "near": [
+    10.2,
+    13.0
+   ],
+   "amps_in_5mm": 6.04,
+   "copper_mm": 4.89
+  },
+  "via": {
+   "busiest_A": 1.465,
+   "limit_A": 0.5,
+   "where": "via 57.6,109.8",
+   "carrying": 222,
+   "vias": 324,
+   "over": [
+    [
+     1.465,
+     "via 57.6,109.8"
+    ],
+    [
+     1.352,
+     "via 57.9,110.5"
+    ],
+    [
+     1.285,
+     "via 22.9,18.4"
+    ],
+    [
+     1.075,
+     "via 58.2,109.8"
+    ],
+    [
+     1.002,
+     "via 57.9,109.2"
+    ],
+    [
+     0.951,
+     "via 55.9,107.8"
+    ],
+    [
+     0.838,
+     "via 66.1,67.0"
+    ],
+    [
+     0.825,
+     "via 57.6,108.5"
+    ],
+    [
+     0.803,
+     "via 56.6,107.8"
+    ],
+    [
+     0.627,
+     "via 58.2,108.5"
+    ],
+    [
+     0.607,
+     "via 59.0,95.4"
+    ],
+    [
+     0.607,
+     "via 7.5,14.3"
+    ],
+    [
+     0.552,
+     "via 57.2,107.8"
+    ],
+    [
+     0.548,
+     "via 66.2,100.3"
+    ],
+    [
+     0.543,
+     "via 63.5,93.8"
+    ],
+    [
+     0.507,
+     "via 3.6,20.6"
+    ],
+    [
+     0.48,
+     "via 75.0,100.3"
+    ],
+    [
+     0.47,
+     "via 7.5,13.0"
+    ],
+    [
+     0.441,
+     "via 66.3,40.4"
+    ],
+    [
+     0.429,
+     "via 63.0,94.9"
+    ],
+    [
+     0.428,
+     "via 63.5,98.1"
+    ],
+    [
+     0.422,
+     "via 53.7,100.2"
+    ]
+   ]
+  },
+  "fail": [
+   "22 via(s) over the limit, worst 1.47 A x 1.25 against 0.500 A at via 57.6,109.8",
+   "copper away from pins: 29.1 C by IPC-2221 near (10.2, 13.0) In1.Cu"
+  ]
+ },
+ {
+  "case": "LiPo return, burst",
+  "net": "LOGIC_GND",
+  "amps": 0.6,
+  "drop_mV": 0.4,
+  "heat_mW": 0.2,
+  "rise_C": 0.0,
+  "pin_neck": {
+   "j_A_mm": 0.35,
+   "layer": "F.Cu",
+   "at": [
+    25.8,
+    107.6
+   ],
+   "equal_width_mm": 1.72
+  },
+  "wide": {
+   "ipc_rise_C": 0.0,
+   "layer": "In4.Cu",
+   "near": [
+    40.6,
+    49.0
+   ],
+   "amps_in_5mm": 0.12,
+   "copper_mm": 4.1
+  },
+  "via": {
+   "busiest_A": 0.077,
+   "limit_A": 0.5,
+   "where": "via 25.7,106.5",
+   "carrying": 111,
+   "vias": 324,
+   "over": []
+  },
+  "fail": []
+ },
+ {
+  "case": "LiPo return, PTC trip",
+  "net": "LOGIC_GND",
+  "amps": 1.5,
+  "drop_mV": 1.0,
+  "heat_mW": 1.5,
+  "rise_C": 0.03,
+  "pin_neck": {
+   "j_A_mm": 0.87,
+   "layer": "F.Cu",
+   "at": [
+    25.8,
+    107.6
+   ],
+   "equal_width_mm": 1.72
+  },
+  "wide": {
+   "ipc_rise_C": 0.0,
+   "layer": "In4.Cu",
+   "near": [
+    40.6,
+    49.0
+   ],
+   "amps_in_5mm": 0.3,
+   "copper_mm": 4.1
+  },
+  "via": {
+   "busiest_A": 0.192,
+   "limit_A": 0.5,
+   "where": "via 25.7,106.5",
+   "carrying": 111,
+   "vias": 324,
+   "over": []
+  },
+  "fail": []
+ },
+ {
+  "case": "ground, camera 1 at port current limit",
+  "net": "LOGIC_GND",
+  "amps": 19.72,
+  "drop_mV": 7.68,
+  "heat_mW": 115.1,
+  "rise_C": 3.56,
+  "pin_neck": {
+   "j_A_mm": 4.79,
+   "layer": "In2.Cu",
+   "at": [
+    11.0,
+    19.4
+   ],
+   "equal_width_mm": 4.11
+  },
+  "wide": {
+   "ipc_rise_C": 18.4,
+   "layer": "In1.Cu",
+   "near": [
+    10.2,
+    13.0
+   ],
+   "amps_in_5mm": 4.94,
+   "copper_mm": 4.89
+  },
+  "via": {
+   "busiest_A": 1.215,
+   "limit_A": 0.5,
+   "where": "via 21.0,93.8",
+   "carrying": 161,
+   "vias": 324,
+   "over": [
+    [
+     1.215,
+     "via 21.0,93.8"
+    ],
+    [
+     1.148,
+     "via 12.4,20.6"
+    ],
+    [
+     0.761,
+     "via 22.9,18.4"
+    ],
+    [
+     0.516,
+     "via 24.9,97.9"
+    ],
+    [
+     0.49,
+     "via 7.5,14.3"
+    ],
+    [
+     0.46,
+     "via 24.9,93.5"
+    ],
+    [
+     0.403,
+     "via 3.6,20.6"
+    ]
+   ]
+  },
+  "fail": [
+   "7 via(s) over the limit, worst 1.21 A x 1.25 against 0.500 A at via 21.0,93.8"
+  ]
+ },
+ {
+  "case": "ground, camera 2 at port current limit",
+  "net": "LOGIC_GND",
+  "amps": 19.72,
+  "drop_mV": 7.64,
+  "heat_mW": 115.2,
+  "rise_C": 3.56,
+  "pin_neck": {
+   "j_A_mm": 4.8,
+   "layer": "In2.Cu",
+   "at": [
+    10.8,
+    19.4
+   ],
+   "equal_width_mm": 4.1
+  },
+  "wide": {
+   "ipc_rise_C": 18.4,
+   "layer": "In1.Cu",
+   "near": [
+    10.2,
+    13.0
+   ],
+   "amps_in_5mm": 4.94,
+   "copper_mm": 4.89
+  },
+  "via": {
+   "busiest_A": 1.205,
+   "limit_A": 0.5,
+   "where": "via 21.0,93.8",
+   "carrying": 167,
+   "vias": 324,
+   "over": [
+    [
+     1.205,
+     "via 21.0,93.8"
+    ],
+    [
+     1.161,
+     "via 12.4,20.6"
+    ],
+    [
+     0.763,
+     "via 22.9,18.4"
+    ],
+    [
+     0.516,
+     "via 24.9,97.9"
+    ],
+    [
+     0.49,
+     "via 7.5,14.3"
+    ],
+    [
+     0.46,
+     "via 24.9,93.5"
+    ],
+    [
+     0.408,
+     "via 3.6,20.6"
+    ]
+   ]
+  },
+  "fail": [
+   "7 via(s) over the limit, worst 1.21 A x 1.25 against 0.500 A at via 21.0,93.8"
+  ]
+ }
+]

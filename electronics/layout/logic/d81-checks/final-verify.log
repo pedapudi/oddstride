@@ -1,0 +1,555 @@
+PASS  file headers
+PASS  no repeated reference or pad row
+PASS  every footprint loads and its pads equal netlist.csv: 303 parts, 979 pads
+PASS  subsystems match
+PASS  no net has fewer than two real parts: 197 nets
+PASS  every bought part has an LCSC code (XIAO modules are bought from the maker)
+PASS  every fitted part has an LCSC code and part number
+PASS  class values
+PASS  each LCSC code has one part number, one footprint, one class
+PASS  every LCSC code is the part number and type read from LCSC: 84 codes
+PASS  every resistor, capacitor, inductor and fuse value agrees with the maker's part number: []
+PASS  charged Extended types stay at or below 24 (23 plus the spring contact the plug-in modules need), not counting named safety fixes, the parts of D33, D47 and D64 and the coordinator-ruled types (5 V divider, A5 replacement for Round 14 XH 3): 18 and ['G15 and G20 backup fuse clips (D69)'] and ['A2 and A3 replacement for the ten D64 breakout sockets', 'D33 Jetson sensor', 'D33 its shunt', 'D47 CAN transceiver: no one-chip part in high stock has the ratings', 'D64 factory-fitted through-hole 2x3 header', 'D64 factory-fitted through-hole 2x4 header', 'D64 factory-fitted through-hole 2x5 header', 'D64 factory-fitted through-hole XT60 female', 'D64 factory-fitted through-hole XT60 male', 'D64 factory-fitted through-hole screw terminal', 'L55 replaces the owner-required D64 battery connector'] and ['A5: keyed three-position GH data header replacing the Round 14 XH', 'pin check: 5 V divider bottom', 'pin check: 5 V divider top']; 28 in all
+PASS  machine-fitted parts are surface mount, except the D64 through-hole plugs: []
+PASS  D64: no hand soldering: every plug, header and socket with a part number is factory fitted: []
+PASS  net +12V_ORIN_OUT joins exactly its pins
+PASS  net ORIN_EN joins exactly its pins
+PASS  net ORIN_DVDT joins exactly its pins
+PASS  net ORIN_ILM joins exactly its pins
+PASS  net ORIN_ILM_M joins exactly its pins
+PASS  net PORT1_EN joins exactly its pins
+PASS  net PORT2_EN joins exactly its pins
+PASS  net USBC_PORT1_ATTACH_N joins exactly its pins
+PASS  net USBC_PORT2_ATTACH_N joins exactly its pins
+PASS  net PORT1_DVDT joins exactly its pins
+PASS  net PORT2_DVDT joins exactly its pins
+PASS  net PORT1_ILM joins exactly its pins
+PASS  net PORT2_ILM joins exactly its pins
+PASS  net +5V_AUX joins exactly its pins
+PASS  net LED_LOGIC_12V_A joins exactly its pins
+PASS  net LED_LOGIC_5V_A joins exactly its pins
+PASS  net LED_LOGIC_3V3_A joins exactly its pins
+PASS  net BUCK5_B1_SW joins exactly its pins
+PASS  net BUCK5_B2_SW joins exactly its pins
+PASS  net BUCK5_B1_BOOT joins exactly its pins
+PASS  net BUCK5_B2_BOOT joins exactly its pins
+PASS  net BUCK5_B1_VREG5 joins exactly its pins
+PASS  net BUCK5_B2_VREG5 joins exactly its pins
+PASS  net BUCK5_B1_MODE joins exactly its pins
+PASS  net BUCK5_B2_MODE joins exactly its pins
+PASS  net BUCK5_B1_SS joins exactly its pins
+PASS  net BUCK5_B2_SS joins exactly its pins
+PASS  net BUCK5_B1_FB joins exactly its pins
+PASS  net BUCK5_B2_FB joins exactly its pins
+PASS  net LOGIC_5V_PGOOD joins exactly its pins
+PASS  net USBC1_REF_RTN joins exactly its pins
+PASS  net USBC2_REF_RTN joins exactly its pins
+PASS  net USBC1_REF joins exactly its pins
+PASS  net USBC2_REF joins exactly its pins
+PASS  net USBC_DATA_15W_1_CC1 joins exactly its pins
+PASS  net USBC_DATA_15W_2_CC1 joins exactly its pins
+PASS  net USBC_DATA_15W_1_CC2 joins exactly its pins
+PASS  net USBC_DATA_15W_2_CC2 joins exactly its pins
+PASS  net USBC_DATA_15W_1_VBUS joins exactly its pins
+PASS  net USBC_DATA_15W_2_VBUS joins exactly its pins
+PASS  net USBC_15W_1_DP_CONN joins exactly its pins
+PASS  net USBC_15W_2_DP_CONN joins exactly its pins
+PASS  net USBC_15W_1_DN_CONN joins exactly its pins
+PASS  net USBC_15W_2_DN_CONN joins exactly its pins
+PASS  net USB_EXP1_DP joins exactly its pins
+PASS  net USB_EXP1_DM joins exactly its pins
+PASS  net USB_EXP2_DP joins exactly its pins
+PASS  net USB_EXP2_DM joins exactly its pins
+PASS  net USB_UP_CC1 joins exactly its pins
+PASS  net USB_UP_CC2 joins exactly its pins
+PASS  net SBCHDR_DVDT joins exactly its pins
+PASS  net SBCHDR_ILM joins exactly its pins
+PASS  net SBC_SYNC_RAW joins exactly its pins
+PASS  net USB_UP_DP_CONN joins exactly its pins
+PASS  net USB_UP_DN_CONN joins exactly its pins
+PASS  net HUB1_UP_DP joins exactly its pins
+PASS  net HUB1_UP_DM joins exactly its pins
+PASS  net HUB_CASCADE2_DM joins exactly its pins
+PASS  net HUB_CASCADE2_DP joins exactly its pins
+PASS  net XIAO1_USB_DM joins exactly its pins
+PASS  net XIAO1_USB_DP joins exactly its pins
+PASS  net XIAO2_USB_DM joins exactly its pins
+PASS  net XIAO2_USB_DP joins exactly its pins
+PASS  net XIAO3_USB_DM joins exactly its pins
+PASS  net XIAO3_USB_DP joins exactly its pins
+PASS  net XIAO4_USB_DM joins exactly its pins
+PASS  net XIAO4_USB_DP joins exactly its pins
+PASS  net HUB2_SUP_DM joins exactly its pins
+PASS  net HUB2_SUP_DP joins exactly its pins
+PASS  net XIAO_SUP_USB_DM joins exactly its pins
+PASS  net XIAO_SUP_USB_DP joins exactly its pins
+PASS  net USB_HUB_TREE_RST_N joins exactly its pins
+PASS  net HUB1_VDD33_LOCAL joins exactly its pins
+PASS  net HUB2_VDD33_LOCAL joins exactly its pins
+PASS  net HUB1_XO joins exactly its pins
+PASS  net HUB2_XO joins exactly its pins
+PASS  net HUB1_XI joins exactly its pins
+PASS  net HUB2_XI joins exactly its pins
+PASS  net XIAO_SUP_VBUS_5V_IN joins exactly its pins
+PASS  net SUP_D0_WS2812_RGB joins exactly its pins
+PASS  net SYNC_SUP joins exactly its pins
+PASS  net SUP_D2_GPIO joins exactly its pins
+PASS  net SUP_I2C_SDA joins exactly its pins
+PASS  net SUP_I2C_SCL joins exactly its pins
+PASS  net SUP_TWAI1_RX_NET joins exactly its pins
+PASS  net SUP_TWAI1_TX_NET joins exactly its pins
+PASS  net XIAO_SUP_NRST_PAD joins exactly its pins
+PASS  net LIPO_UPS_VBAT_BUS joins exactly its pins
+PASS  net LIPO_IN joins exactly its pins
+PASS  net SUP_WS2812_EXT_CHAIN joins exactly its pins
+PASS  net SUP_TWAI_ACT_LED_A joins exactly its pins
+PASS  net XIAO_INTERNAL_CANFD2_H joins exactly its pins
+PASS  net XIAO_INTERNAL_CANFD2_L joins exactly its pins
+PASS  net SYNC_BUF_OUT joins exactly its pins
+PASS  net LED_SYNC_1KHZ_A joins exactly its pins
+PASS  net CAN1_H_OUT joins exactly its pins
+PASS  net CAN1_L_OUT joins exactly its pins
+PASS  net CAN2_H_OUT joins exactly its pins
+PASS  net CAN2_L_OUT joins exactly its pins
+PASS  net CAN3_H_OUT joins exactly its pins
+PASS  net CAN3_L_OUT joins exactly its pins
+PASS  net CAN4_H_OUT joins exactly its pins
+PASS  net CAN4_L_OUT joins exactly its pins
+PASS  net CAN1_MCU_RXD joins exactly its pins
+PASS  net CAN2_MCU_RXD joins exactly its pins
+PASS  net CAN3_MCU_RXD joins exactly its pins
+PASS  net CAN4_MCU_RXD joins exactly its pins
+PASS  net CAN1_MCU_TXD joins exactly its pins
+PASS  net CAN2_MCU_TXD joins exactly its pins
+PASS  net CAN3_MCU_TXD joins exactly its pins
+PASS  net CAN4_MCU_TXD joins exactly its pins
+PASS  net SYNC_1 joins exactly its pins
+PASS  net SYNC_2 joins exactly its pins
+PASS  net SYNC_3 joins exactly its pins
+PASS  net SYNC_4 joins exactly its pins
+PASS  net XIAO1_VBUS_5V_IN joins exactly its pins
+PASS  net XIAO2_VBUS_5V_IN joins exactly its pins
+PASS  net XIAO3_VBUS_5V_IN joins exactly its pins
+PASS  net XIAO4_VBUS_5V_IN joins exactly its pins
+PASS  net XIAO1_3V3_LOCAL_OUT joins exactly its pins
+PASS  net XIAO2_3V3_LOCAL_OUT joins exactly its pins
+PASS  net XIAO3_3V3_LOCAL_OUT joins exactly its pins
+PASS  net XIAO4_3V3_LOCAL_OUT joins exactly its pins
+PASS  net XIAO1_D0_PA0_PWM joins exactly its pins
+PASS  net XIAO2_D0_PA0_PWM joins exactly its pins
+PASS  net XIAO3_D0_PA0_PWM joins exactly its pins
+PASS  net XIAO4_D0_PA0_PWM joins exactly its pins
+PASS  net XIAO1_D2_PA2_ADC_CS joins exactly its pins
+PASS  net XIAO2_D2_PA2_ADC_CS joins exactly its pins
+PASS  net XIAO3_D2_PA2_ADC_CS joins exactly its pins
+PASS  net XIAO4_D2_PA2_ADC_CS joins exactly its pins
+PASS  net XIAO1_D3_PA3_GPIO joins exactly its pins
+PASS  net XIAO2_D3_PA3_GPIO joins exactly its pins
+PASS  net XIAO3_D3_PA3_GPIO joins exactly its pins
+PASS  net XIAO4_D3_PA3_GPIO joins exactly its pins
+PASS  net XIAO1_I2C1_SDA joins exactly its pins
+PASS  net XIAO2_I2C1_SDA joins exactly its pins
+PASS  net XIAO3_I2C1_SDA joins exactly its pins
+PASS  net XIAO4_I2C1_SDA joins exactly its pins
+PASS  net XIAO1_I2C1_SCL joins exactly its pins
+PASS  net XIAO2_I2C1_SCL joins exactly its pins
+PASS  net XIAO3_I2C1_SCL joins exactly its pins
+PASS  net XIAO4_I2C1_SCL joins exactly its pins
+PASS  net UART1_FTDI_RX joins exactly its pins
+PASS  net UART2_FTDI_RX joins exactly its pins
+PASS  net UART3_FTDI_RX joins exactly its pins
+PASS  net UART4_FTDI_RX joins exactly its pins
+PASS  net UART1_FTDI_TX joins exactly its pins
+PASS  net UART2_FTDI_TX joins exactly its pins
+PASS  net UART3_FTDI_TX joins exactly its pins
+PASS  net UART4_FTDI_TX joins exactly its pins
+PASS  net XIAO1_D8_SPI3_SCK joins exactly its pins
+PASS  net XIAO2_D8_SPI3_SCK joins exactly its pins
+PASS  net XIAO3_D8_SPI3_SCK joins exactly its pins
+PASS  net XIAO4_D8_SPI3_SCK joins exactly its pins
+PASS  net XIAO1_D9_SPI3_MISO joins exactly its pins
+PASS  net XIAO2_D9_SPI3_MISO joins exactly its pins
+PASS  net XIAO3_D9_SPI3_MISO joins exactly its pins
+PASS  net XIAO4_D9_SPI3_MISO joins exactly its pins
+PASS  net XIAO1_D10_SPI3_MOSI joins exactly its pins
+PASS  net XIAO2_D10_SPI3_MOSI joins exactly its pins
+PASS  net XIAO3_D10_SPI3_MOSI joins exactly its pins
+PASS  net XIAO4_D10_SPI3_MOSI joins exactly its pins
+PASS  net XIAO1_NRST_PAD joins exactly its pins
+PASS  net XIAO2_NRST_PAD joins exactly its pins
+PASS  net XIAO3_NRST_PAD joins exactly its pins
+PASS  net XIAO4_NRST_PAD joins exactly its pins
+PASS  net XIAO1_BOOT0_PAD joins exactly its pins
+PASS  net XIAO2_BOOT0_PAD joins exactly its pins
+PASS  net XIAO3_BOOT0_PAD joins exactly its pins
+PASS  net XIAO4_BOOT0_PAD joins exactly its pins
+PASS  net SUP_REC_RST1 joins exactly its pins
+PASS  net SUP_REC_RST2 joins exactly its pins
+PASS  net SUP_REC_RST3 joins exactly its pins
+PASS  net SUP_REC_RST4 joins exactly its pins
+PASS  net SUP_REC_BOOT_EN_N joins exactly its pins
+PASS  net SUP_REC_BOOT joins exactly its pins
+PASS  net SUP_REC_P5 joins exactly its pins
+PASS  net SUP_REC_P6 joins exactly its pins
+PASS  net SUP_REC_P7 joins exactly its pins
+PASS  net +12V_ORIN_IN joins exactly its pins
+PASS  net USB_HOST_VBUS_RAW joins exactly its pins
+PASS  net USB_UP_ATTACH_N joins exactly its pins
+PASS  net USBUP_REF joins exactly its pins
+PASS  net USBUP_REF_RTN joins exactly its pins
+PASS  net SUP_D3_GPIO joins exactly its pins
+PASS  net SUP_D6_GPIO joins exactly its pins
+PASS  net SUP_D7_GPIO joins exactly its pins
+PASS  net USB_NO_VBUS joins exactly its pins
+PASS  net SBCHDR_EN joins exactly its pins
+PASS  net SUP_MTMS_SPARE joins exactly its pins
+PASS  no net is left out of the wiring list: []
+PASS  every supply capacitor sits between its supply and its ground: 55
+PASS  supply +5V_SYS feeds exactly its pins
+PASS  supply +5V_USBC_BANK2 feeds exactly its pins
+PASS  supply +3V3_CLEAN feeds exactly its pins
+PASS  supply XIAO_SUP_3V3_LOCAL feeds exactly its pins
+PASS  supply +12V_LOGIC feeds exactly its pins
+PASS  logic ground joins exactly its pins
+PASS  values: TPS25810 reference is 100k: 3
+PASS  values: USB attach and reset bias pull-ups: 3
+PASS  values: gate and input pull-downs: 2
+PASS  values: logic pull resistors: 10
+PASS  values: I2C pull-ups at 400 kHz: 10
+PASS  values: series resistors: 4
+PASS  values: series resistor: 1
+PASS  values: source-port VBUS discharge: 2
+PASS  values: 100 nF chip capacitors: 18
+PASS  values: 1 uF capacitors: 13
+PASS  values: 10 uF capacitors: 11
+PASS  values: USB-C VBUS cap: 1 to 10 uF when off: 2
+PASS  values: 22 uF capacitors: 1
+PASS  U_BUCK_5V_BANK? is TPS56C215RNNR: 2
+PASS  U_USBC_PORT_? is TPS25810RVCR: 2
+PASS  U_USBC_UP_CC is TPS25810RVCR: 1
+PASS  Q_SBCUSB_EN is AO3400A: 1
+PASS  U_EFUSE_SBC_* is TPS259470ARPWR: 1
+PASS  U_EFUSE_PORT_? is TPS259470ARPWR: 2
+PASS  U_EFUSE_ORIN is TPS259814ARPWR: 1
+PASS  F_ORIN is ATO-58V-10A: 1
+PASS  XF_ORIN_? is T508: 2
+PASS  Q_PORT?_EN is AO3400A: 2
+PASS  Q_USB_VBUS_SENSE is AO3400A: 1
+PASS  Q_USB_RESET is AO3400A: 1
+PASS  D_ORIN_OUT is B5819W SL: 1
+PASS  U_USB_HUB_? is CH334R: 2
+PASS  U_SUP_CANFD_PHY is TJA1051T/3/1J: 1
+PASS  U_CAN_PHY_* is TCAN1042HGVDRQ1: 4
+PASS  U_LDO_3V3_CLEAN is TLV1117LV33DCYR: 1
+PASS  U_SYNC_STAR_BUF is SN74LVC1G17QDCKRQ1: 1
+PASS  U_USB*ESD* is USBLC6-2SC6: 3
+PASS  Q_SUP_USB_D? is BSS138: 2
+PASS  U_RGB_BUF is SN74LV1T34DCKR: 1
+PASS  D_XIAO* is B5819W SL: 5
+PASS  L_BUCK5_B? is SRP1265A-4R7M: 2
+PASS  Y_USB_HUB? is X322512MSB4SI: 2
+PASS  LED_BI_* is TJ-S1615SW6TGLCRK-A5: 3
+PASS  POGO_* is YZ02615125R-01: 40
+PASS  J_USBC* is TYPE-C-31-M-12: 3
+PASS  J_EXP_* is BM08B-GHS-TBT(LF)(SN): 9
+PASS  J_CAN_BUS_? is BM03B-GHS-TBT(LF)(SN): 4
+PASS  U_RECOVERY is TCA9534PWR: 1
+PASS  Q_REC_BOOT is AO3401A: 1
+PASS  J_UMBILICAL_* is XT60PW-M: 1
+PASS  J_ORIN* is XT60PW-F: 1
+PASS  J_LIPO_UPS_BACKUP is BM02B-GHS-TBT(LF)(SN): 1
+PASS  F_LIPO is BSMD1812-075-24V: 1
+PASS  F_AUX_5V is BSMD1812-150-24V: 1
+PASS  every part outside the hand-fitted connectors is fitted: []
+PASS  J_UMBILICAL_PDN_XT60 is on exactly one power board
+PASS  J_PDN_TELEM_QWIIC is on exactly one power board
+PASS  12 V plugs: live side female, our inputs male, all right-angle
+PASS  D81: motor core omits the CAN supply and cable
+PASS  D74: no CAN net, socket or far-end resistor on any power board; the XT30(2+2) outlet CAN pins are unconnected: ([], [], [])
+PASS  D81: the computer board 12 V return reaches the motor-core star through J_LINK
+PASS  D81: telemetry carries 3.3 V and I²C with pin 1 open at both ends
+PASS  D81: power-board telemetry uses the non-isolated level shifter on shared ground
+PASS  H8: first USB-C chip moves to 0x62 at startup
+PASS  recovery address straps are tied to logic rails
+PASS  H8: addresses on both power boards are the ones in CHANGES.md: 0x20, 0x21, 0x22, 0x2E, 0x3C, 0x40, 0x41, 0x48, 0x61, 0x62
+PASS  H8: no two chips share an address: ['0x20', '0x21', '0x22', '0x2e', '0x3c', '0x40', '0x41', '0x48', '0x61', '0x62']
+PASS  H8: second USB-C chip is held off until the first has moved to its own address
+PASS  H8: CHANGES.md lists every address
+PASS  H8: link pin 14 is AUX_EN on both power boards and does not come here
+PASS  H8: 0x21 expander pins: disarm, brake, armed, fault, computer off, battery mode
+PASS  H8: display and power boards are on the same two wires, so the list above is complete
+PASS  D81: one ground and no CAN isolation or separate 5 V feed
+PASS  bank 1 divider: tolerance and drift are known: RT0603BRD0747KL
+PASS  bank 1 voltage: 5.074 / 5.148 / 5.223 V
+PASS  bank 1 inductor: ripple 1.62 A (0.54 A or more), 17.9 A at the highest current limit, 28 A saturation
+PASS  bank 1 output capacitors: 176 uF nominal, about 77 uF at 5 V; inductor x capacitor inside Table 7-2
+PASS  bank 1 feed-forward capacitor: 220 pF, table 100-220
+PASS  bank 1 BOOT, VREG5, SS capacitors
+PASS  bank 1 MODE is 400 kHz, forced continuous, 13.8 A valley limit; EN open (on)
+PASS  bank 1 input capacitors: 30 uF, and 100 nF at each input pin
+PASS  bank 1 TPS56C215 pins
+PASS  bank 2 divider: tolerance and drift are known: RT0603BRD0747KL
+PASS  bank 2 voltage: 5.074 / 5.148 / 5.223 V
+PASS  bank 2 inductor: ripple 1.62 A (0.54 A or more), 17.9 A at the highest current limit, 28 A saturation
+PASS  bank 2 output capacitors: 176 uF nominal, about 77 uF at 5 V; inductor x capacitor inside Table 7-2
+PASS  bank 2 feed-forward capacitor: 220 pF, table 100-220
+PASS  bank 2 BOOT, VREG5, SS capacitors
+PASS  bank 2 MODE is 400 kHz, forced continuous, 13.8 A valley limit; EN open (on)
+PASS  bank 2 input capacitors: 40 uF, and 100 nF at each input pin
+PASS  bank 2 TPS56C215 pins
+PASS  L48/L57: four limb A pin-7 terminals are open and no expansion port has a 5 V feed
+PASS  bank loads, 12 A each with 1.1x margin: bank 1 2.12 A, bank 2 9.01 A
+PASS  F3: both data ports offer 3 A, on bank 2: {'U_USBC_PORT_1': 3.0, 'U_USBC_PORT_2': 3.0}
+PASS  one data port shorted: bank 2 still delivers: 10.57 A of 11.73 A (lowest valley limit)
+PASS  F1: one 12 V input
+PASS  L54: Orin feed keeps blade fuse and eFuse in series
+PASS  F2: Orin port delivers 65 W at its lowest limit: 5.73 A x 11.46 V = 65.7 W; limit 5.73/6.37/7.02 A
+PASS  F2: the limiter stays inside the part: 7.02 A against 10 A; fast trip at most 17.0 A
+PASS  F2: no trip delay (ITIMER open)
+PASS  F2: enable divider: 2.11 V at 12 V
+PASS  L54: the Orin current monitor and sense branch are removed
+PASS  B2-1: maximum Orin current plus logic stays below both upstream limits: 5.61 + 7.02 = 12.63 A
+PASS  G15: backup fuse in front of the Jetson limiter: 10 A blade carries 8.00 A at 60 C without the life margin; 7.02 A at the eFuse maximum; opens within 5 s at 20 A
+PASS  L58: 10 A Orin blade and accepted 60 C mismatch: 6.00 A life-margined against 7.02 A eFuse maximum
+OPEN  L58: accepted Orin fuse thermal margin: 6.00 A vs 7.02 A at 60 C. Owner will change the blade if needed.
+PASS  G20: no fuse is soldered for good: the F_ORIN blade pulls out of two clips, the others reset themselves
+PASS  G22: every power switch is the self-retrying version: 4
+PASS  G15: a normal limiter trip does not wear the fuse: 0.0005 A2s against 26.46
+PASS  L49: all screw-terminal output branches removed; RGB retains its PTC
+PASS  Bare taps: TP_TAP_12V is a bare 2 x 3 mm wire pad on +12V_LOGIC, excluded from BOM and placement files
+PASS  Bare taps: TP_TAP_5V is a bare 2 x 3 mm wire pad on +5V_SYS, excluded from BOM and placement files
+PASS  Bare taps: TP_TAP_3V3 is a bare 2 x 3 mm wire pad on +3V3_CLEAN, excluded from BOM and placement files
+PASS  Bare taps: TP_TAP_GND_1 is a bare 2 x 3 mm wire pad on LOGIC_GND, excluded from BOM and placement files
+PASS  Bare taps: TP_TAP_GND_2 is a bare 2 x 3 mm wire pad on LOGIC_GND, excluded from BOM and placement files
+PASS  Bare taps: TP_SUP_D7 is a bare 2 x 3 mm wire pad on SUP_D7_GPIO, excluded from BOM and placement files
+PASS  Bare taps: TP_SUP_REC_P5 is a bare 2 x 3 mm wire pad on SUP_REC_P5, excluded from BOM and placement files
+PASS  G17: every TPS259470A has OVLO at ground: 3
+PASS  G17: data port 1 enable pin: 2.51 to 2.64 V
+PASS  G17: data port 2 enable pin: 2.51 to 2.64 V
+PASS  L60: attach-gated eFuse enable divider: 2.51 to 2.64 V
+PASS  G19: soft start brings up 1000 uF beside 1 A, and 470 uF beside 4 A: 50% of the heat limit at worst (keep under 50%; typical graph)
+PASS  F1: 12 V plug contact margin at the new total: 12.63 A against 30 A (outlet): 2.38x, and 2.77x on our plug
+PASS  D81: the computer board uses the single 100 V buck
+PASS  F5: shared 12 V table adds up, holds our figures, at most 25 A: [5.61, 7.02, 6.0, 5.97, 24.6, 25.0]
+OK    F5 the table is the same on both boards: identical
+PASS  3.3 V regulator heat at 50 C air: 0.39 W, junction 75 C
+PASS  light data: one 3.3 V to 5 V buffer, not inverted, powered and decoupled from the LED 5 V; pin 1 grounded for the AHCT1G125 second source
+PASS  light data reaches its input level: 4.97 V out at the 5 V minimum against 3.66 V (0.7 VDD at the maximum); edges under 7.5 ns, against the LED 150 ns timing tolerance
+PASS  buffer reads the supervisor data and stays low while it boots: 2.64 V high against VIH 2.11 V; 0.33 V low against VIL 0.8 V; 100k pull-down with 1 uA leakage holds 0.1 V, so the chain stays dark
+PASS  supervisor data edge meets the buffer input rate with 2x margin: 5.0 ns/V against 20 ns/V (100 ohm pin, 10 pF input plus 50 pF trace and breakout pin, assumed)
+PASS  with 5 V off, a high RGB pin feeds nothing: the buffer input has no clamp to VCC, so no PGOOD-low firmware rule is needed
+PASS  F3: voltage at USB-C data port 1 at 3 A, worst case: 4.82 V (4.75 to 5.5), 5.22 V with no load
+PASS  F3: voltage at USB-C data port 2 at 3 A, worst case: 4.82 V (4.75 to 5.5), 5.22 V with no load
+PASS  SBC supply at the USB-C receptacle, 3 A, worst case: 4.82 V; 23 mΩ cable loop allowance for 4.75 V at the Pi
+PASS  SBC supply with no load stays under the USB limit of 5.5 V: 5.22 V
+PASS  Q_SUP_USB_DM: gate on main 5 V, body diode points away from the hub
+PASS  Q_SUP_USB_DP: gate on main 5 V, body diode points away from the hub
+PASS  supervisor USB switch passes a full USB high: 3.47 V, need 2.8 V
+PASS  U_USBC_PORT_1 advertises 3 A
+PASS  U_USBC_PORT_1 100k reference resistor
+PASS  U_USBC_PORT_2 advertises 3 A
+PASS  U_USBC_PORT_2 100k reference resistor
+PASS  U_USBC_UP_CC advertises 3 A
+PASS  U_USBC_UP_CC 100k reference resistor
+PASS  USB-C controller power outputs left open
+PASS  F3: data port VBUS waits for an attached device
+PASS  F3: data port VBUS reaches 5 V only through its own switch
+PASS  F3: data port VBUS discharges after detach
+PASS  SBCHDR current limit: 3.58 / 4.07 / 4.56 A with 1% resistor, connector 5 A
+PASS  SBCHDR start-up current into 470 uF: 0.09 A
+PASS  PORT1 current limit: 3.58 / 4.07 / 4.56 A with 1% resistor, connector 5 A
+PASS  PORT1 start-up current into 470 uF: 0.09 A
+PASS  PORT2 current limit: 3.58 / 4.07 / 4.56 A with 1% resistor, connector 5 A
+PASS  PORT2 start-up current into 470 uF: 0.09 A
+PASS  L60/D82: Rp source enables the eFuse only on Rd attach
+PASS  L60: always-reverse-blocking TPS259470A is the only VBUS feed
+PASS  L60: local switched VBUS qualifies both hub resets
+PASS  L60: GPIO header carries sync and ground with all supply pins open
+PASS  USB-C SBU pins open
+PASS  L60: locally sourced VBUS discharges after detach
+OPEN  L60: Orange Pi single-cable host while powered: Bench test: retain Rd and disable the Pi VBUS source, force host in the device tree, and confirm 3 A power and enumeration.
+PASS  D82: one upstream host receptacle on board ground and no USB isolator
+PASS  G8 (D74): each of the four motor buses has one 3-pin header on this board; its far end is in the harness: {'1': ['J_CAN_BUS_1'], '2': ['J_CAN_BUS_2'], '3': ['J_CAN_BUS_3'], '4': ['J_CAN_BUS_4']}
+PASS  CAN1 board end: 77.6 ohm
+PASS  L51: CAN1 fixed 120∥220 Ω logic-end termination, 240 Ω at last motor: 58.67 Ω total
+PASS  L59: motor CAN1 transceiver directly connects to the header and fixed termination
+PASS  CAN2 board end: 77.6 ohm
+PASS  L51: CAN2 fixed 120∥220 Ω logic-end termination, 240 Ω at last motor: 58.67 Ω total
+PASS  L59: motor CAN2 transceiver directly connects to the header and fixed termination
+PASS  CAN3 board end: 77.6 ohm
+PASS  L51: CAN3 fixed 120∥220 Ω logic-end termination, 240 Ω at last motor: 58.67 Ω total
+PASS  L59: motor CAN3 transceiver directly connects to the header and fixed termination
+PASS  CAN4 board end: 77.6 ohm
+PASS  L51: CAN4 fixed 120∥220 Ω logic-end termination, 240 Ω at last motor: 58.67 Ω total
+PASS  L59: motor CAN4 transceiver directly connects to the header and fixed termination
+PASS  L59: all four chokes and TVS footprints are removed
+PASS  L51/D83: no motor CAN 5 or join hardware; supervisor retains the classic internal bus
+PASS  D81: motor CAN1 uses direct 3.3 V TX/RX, 5 V VCC and common ground
+PASS  D81: motor CAN2 uses direct 3.3 V TX/RX, 5 V VCC and common ground
+PASS  D81: motor CAN3 uses direct 3.3 V TX/RX, 5 V VCC and common ground
+PASS  D81: motor CAN4 uses direct 3.3 V TX/RX, 5 V VCC and common ground
+PASS  motor CAN timing at 5 Mbit/s: TCAN1042HGV loop delay at most 175 ns and pulse-width distortion at most 80 ns
+PASS  D83: controller and oscillator removed, D8–D10 are spares
+PASS  D83: GPIO40 MTDO TX and GPIO41 MTDI RX reach the classic 1 Mbit/s bus with two 120 Ω ends
+PASS  internal transceiver supply pins
+PASS  module CAN pads
+PASS  bus load 4 controllers, 12 motors, FD 1/5: 3 on the busiest bus at 1000 Hz: 47% of 50%; ceiling 1058 Hz
+PASS  bus load 4 controllers, 20 motors, FD 1/5: 5 on the busiest bus at 800 Hz: 63% of 70%; ceiling 888 Hz
+PASS  bus load 4 controllers, 12 motors, classic 1 Mbit/s: 3 on the busiest bus at 700 Hz: 67% of 70%; ceiling 729 Hz
+PASS  bus load 4 controllers, 20 motors, classic 1 Mbit/s: 5 on the busiest bus at 400 Hz: 64% of 70%; ceiling 437 Hz
+PASS  D81/D74: each CAN header is GH3 with H on 1, L on 3 and no ground contact
+PASS  D81: CAN local bypass and supply voltage
+PASS  U_SUP_CANFD_PHY runs from the supervisor module supply
+PASS  J_LOGIC_OLED_I2C runs from the supervisor module supply
+PASS  J_QWIIC_SUP_PDN runs from the supervisor module supply
+PASS  no supervisor signal runs into a part whose supply is off during a battery swap: []
+PASS  F9/D81: A-side driver and receiver low levels allow 0.15 V ground shift
+PASS  F9/D81: A-side buffer and display sink the pull-up loads: 2.41 and 2.27 mA
+PASS  F9: rise time into 100 pF within 300 ns: 189 ns
+PASS  every power board part on our 3.3 V has a known current: ['Q_FAN_T_1', 'Q_FAN_T_2', 'U_LINK_I2C', 'U_PDN_FAN_CTRL', 'U_USB_IOX']
+PASS  telemetry plug: board 2 draws no more than the plug row holds: 8 mA of 50 mA
+PASS  module 3.3 V carries its own radio peak (355 mA) and everything else, 1.2x inside 650 mA on battery: 73 mA extra, 428 mA in all
+PASS  supervisor module 5 V budget, 0.37 A: 0.311 A (0.25 A module and charging, 73 mA extra at 3.3 V, 85 % converter, 4.6 V)
+PASS  A1: four independent series-limited resets, four BOOT branches and defined spare pins
+PASS  A2: expansion pin access on limb 1
+PASS  A2: expansion pin access on limb 2
+PASS  A2: expansion pin access on limb 3
+PASS  A2: expansion pin access on limb 4
+PASS  L57: supervisor GH8 pin map and two ground contacts
+PASS  L57: D7 and expander P5 are tap-only; D2/D3/D6 reach GH8
+PASS  LED_BI_PWR_12V_5V pads 1 and 3 are anodes
+PASS  LED_BI_3V3_SYNC pads 1 and 3 are anodes
+PASS  R_LED_LOGIC_12V current: 2.3 mA
+PASS  R_LED_LOGIC_5V current: 3.4 mA
+PASS  R_LED_LOGIC_3V3 current: 3.3 mA
+PASS  R_LED_SYNC_1KHZ current: 3.3 mA
+PASS  R_LED_CANFD1_ACT current: 3.3 mA
+PASS  SPI 16 MHz is under the 17 MHz limit
+PASS  module resets have no pull-up to the carrier 3.3 V rail
+PASS  display, power-board link and their pull-ups run from the supervisor module supply
+PASS  supervisor can see that main power is lost
+PASS  L52: remove UI/hub buttons and pull-ups, retain supervisor reset and OLED I2C
+PASS  L56: retain both ports, bucks, hubs, sync buffer and three status packages; internal CAN green stays wired
+PASS  L55: GH2 battery polarity, 0.75 A PTC, 0.40 A continuous and 0.60 A burst design at 50 C: 0.535 A at 3.1 V after the fuse
+PASS  backup cell is fused
+PASS  D70: no buzzer driver; header pin 4 is the supervisor D2 GPIO, wired like the other header pins
+PASS  sync has one 100 ohm resistor per branch
+PASS  H_LOGIC_HS_M3_1 is not connected
+PASS  H_LOGIC_HS_M3_2 is not connected
+PASS  +5V_AUX is fused
+PASS  J_CAN_BUS_k order: pin 1 CANk_H, pin 2 open, pin 3 CANk_L (D74, Round 14)
+PASS  CAN headers: each bus runs from PHY CANH to pin 1 and CANL to pin 3: []
+PASS  D81: J_QWIIC_SUP_PDN preserves SDA/SCL and 3.3 V with return through XT60
+PASS  XT60 polarity: pad 1 is +
+PASS  every spring contact has a fixed place: 40
+PASS  U_XIAO_SUP_5 contacts land on the module pads and clear each other: closest pair 2.54 mm, base 2.1 mm
+PASS  U_XIAO_1 contacts land on the module pads and clear each other: closest pair 2.38 mm, base 2.1 mm
+PASS  U_XIAO_2 contacts land on the module pads and clear each other: closest pair 2.38 mm, base 2.1 mm
+PASS  U_XIAO_3 contacts land on the module pads and clear each other: closest pair 2.38 mm, base 2.1 mm
+PASS  U_XIAO_4 contacts land on the module pads and clear each other: closest pair 2.38 mm, base 2.1 mm
+PASS  module socket pads: 1-7 and 8-14 on 15.24 mm rows
+PASS  spring contact travel: socket 8.5 mm plus header 2.5 mm against 12.5 mm free, 11.0 working, 10.5 limit: gap 10.6-11.7 mm, at least 0.6 mm of travel used
+PASS  layout keeps every spring contact under its module pad: []
+PASS  every net has one class: []
+PASS  high-current nets are pours or planes
+PASS  every pair has two real nets
+PASS  class current covers the budget
+PASS  F07: every terminal of the copper cases exists on the stated net: 39 cases
+PASS  F07: ground case carries simultaneous Orange Pi and Orin loads
+PASS  F07: steady copper cases carry the full load on every power net: 14
+PASS  F07: fault copper cases carry the limiter, fuse and regulator limit currents: 15
+PASS  L60: copper cases include Orange Pi USB return at eFuse limit
+PASS  D82: power cases use the sole on-board USB host and actual camera returns
+PASS  F07/D81: main 5 V, 3.3 V and ground cases include every motor CAN load
+PASS  F07: every pour or plane net has a copper case: []
+PASS  via rule: 0.5 A per 0.3 mm via, 1.25 sharing margin
+PASS  F08: the short simulation exits with an error when a required case fails
+PASS  every switch, fuse and power connector has a rating row: 53
+PASS  every rating row is a real part
+PASS  rating SW_BTN_SUP_RST: TS-1187A-B-A-B: 50.00x, need 2.0x, load 0.00 A
+PASS  rating U_USBC_PORT_1: TPS25810RVCR: 3000.00x, need 1.5x, load 0.00 A
+PASS  rating U_USBC_PORT_2: TPS25810RVCR: 3000.00x, need 1.5x, load 0.00 A
+PASS  rating U_EFUSE_SBC_HDR: TPS259470ARPWR: 1.83x, need 1.5x, load 3.00 A
+PASS  rating Q_SUP_USB_DM: BSS138: 7.50x, need 1.5x, load 0.00 A
+PASS  rating Q_SUP_USB_DP: BSS138: 7.50x, need 1.5x, load 0.00 A
+PASS  rating U_BUCK_5V_BANK1: TPS56C215RNNR: 4.80x, need 1.1x, load 2.12 A
+PASS  rating U_BUCK_5V_BANK2: TPS56C215RNNR: 1.33x, need 1.1x, load 9.01 A
+PASS  rating L_BUCK5_B1: SRP1265A-4R7M: 5.40x, need 1.25x, load 2.12 A
+PASS  rating L_BUCK5_B2: SRP1265A-4R7M: 1.50x, need 1.25x, load 9.01 A
+PASS  rating U_LDO_3V3_CLEAN: TLV1117LV33DCYR: 3.21x, need 1.5x, load 0.20 A
+PASS  rating F_AUX_5V: BSMD1812-150-24V: 5.45x, need 1.25x, load 0.20 A
+PASS  rating F_LIPO: BSMD1812-075-24V: 1.42x, need 1.25x, load 0.40 A
+PASS  rating D_XIAO_SUP_VBUS: B5819W SL: 2.70x, need 2.0x, load 0.00 A
+PASS  rating D_XIAO_VBUS_1: B5819W SL: 4.00x, need 2.0x, load 0.00 A
+PASS  rating D_XIAO_VBUS_2: B5819W SL: 4.00x, need 2.0x, load 0.00 A
+PASS  rating D_XIAO_VBUS_3: B5819W SL: 4.00x, need 2.0x, load 0.00 A
+PASS  rating D_XIAO_VBUS_4: B5819W SL: 4.00x, need 2.0x, load 0.00 A
+PASS  rating J_UMBILICAL_LOGIC_XT60: XT60PW-M: 2.56x, need 2.0x, load 12.63 A
+PASS  rating J_ORIN_12V_XT60: XT60PW-F: 5.22x, need 2.0x, load 5.67 A
+PASS  rating J_LIPO_UPS_BACKUP: BM02B-GHS-TBT(LF)(SN): 2.00x, need 2.0x, load 0.50 A
+OPEN  L21 J_USBC_DATA_15W_1 contact margin: 1.67x at 3 A, the rule is 2.0x; USB-C plugs stop at 5 A. Owner decides
+PASS  rating J_USBC_DATA_15W_1: TYPE-C-31-M-12: 1.67x, need 1.5x, load 3.00 A
+OPEN  L21 J_USBC_DATA_15W_2 contact margin: 1.67x at 3 A, the rule is 2.0x; USB-C plugs stop at 5 A. Owner decides
+PASS  rating J_USBC_DATA_15W_2: TYPE-C-31-M-12: 1.67x, need 1.5x, load 3.00 A
+PASS  rating J_USBC_UPSTREAM_DATA: TYPE-C-31-M-12: 1.67x, need 1.5x, load 3.00 A
+PASS  rating J_SBC_GPIO_5V: HX PZ2.54-2x3P ZZ: 6000.00x, need 2.0x, load 0.00 A
+PASS  rating J_SUP_RGB_GPIO: HX PZ2.54-2x3P ZZ: 6.00x, need 2.0x, load 0.00 A
+PASS  rating J_QWIIC_SUP_PDN: BM04B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.00 A
+PASS  rating J_LOGIC_OLED_I2C: BM04B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.00 A
+PASS  rating J_EXP_A_1: BM08B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.05 A
+PASS  rating J_EXP_A_2: BM08B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.05 A
+PASS  rating J_EXP_A_3: BM08B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.05 A
+PASS  rating J_EXP_A_4: BM08B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.05 A
+PASS  rating J_CAN_BUS_1: BM03B-GHS-TBT(LF)(SN): 10.00x, need 2.0x, load 0.10 A
+PASS  rating J_CAN_BUS_2: BM03B-GHS-TBT(LF)(SN): 10.00x, need 2.0x, load 0.10 A
+PASS  rating J_CAN_BUS_3: BM03B-GHS-TBT(LF)(SN): 10.00x, need 2.0x, load 0.10 A
+PASS  rating J_CAN_BUS_4: BM03B-GHS-TBT(LF)(SN): 10.00x, need 2.0x, load 0.10 A
+PASS  rating U_EFUSE_PORT_1: TPS259470ARPWR: 1.83x, need 1.5x, load 3.00 A
+PASS  rating U_EFUSE_PORT_2: TPS259470ARPWR: 1.83x, need 1.5x, load 3.00 A
+PASS  rating U_EFUSE_ORIN: TPS259814ARPWR: 1.74x, need 1.5x, load 5.67 A
+PASS  rating D_ORIN_OUT: B5819W SL: 5.00x, need 2.0x, load 0.00 A
+PASS  rating Q_PORT1_EN: AO3400A: 4700.00x, need 1.5x, load 0.00 A
+PASS  rating Q_PORT2_EN: AO3400A: 4700.00x, need 1.5x, load 0.00 A
+PASS  rating F_ORIN: ATO-58V-10A: 0.85x, need 0.95x, load 7.02 A (L58 accepted)
+PASS  rating J_EXP_B_1: BM08B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.05 A
+PASS  rating J_EXP_B_2: BM08B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.05 A
+PASS  rating J_EXP_B_3: BM08B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.05 A
+PASS  rating J_EXP_B_4: BM08B-GHS-TBT(LF)(SN): 20.00x, need 2.0x, load 0.05 A
+PASS  rating J_EXP_SUP: BM08B-GHS-TBT(LF)(SN): 1000.00x, need 2.0x, load 0.00 A
+PASS  rating Q_REC_BOOT: AO3401A: 500.00x, need 1.5x, load 0.00 A
+PASS  rating Q_USB_VBUS_SENSE: AO3400A: 4700.00x, need 1.5x, load 0.00 A
+PASS  rating Q_USB_RESET: AO3400A: 4700.00x, need 1.5x, load 0.00 A
+PASS  rating U_USBC_UP_CC: TPS25810RVCR: 3000.00x, need 1.5x, load 0.00 A
+PASS  rating Q_SBCUSB_EN: AO3400A: 4700.00x, need 1.5x, load 0.00 A
+PASS  every pour or plane net has a copper area: 15
+PASS  a coupled pair has exactly two pads on each net: []
+PASS  thermal holes are told apart by place, not by number alone
+PASS  XT60 holes have the shape, size and place of the maker's drawing: []
+PASS  holes are 0.3 mm or more with enough copper round them: []
+PASS  parts cover less than 80% of 110 x 112 mm: 5482 mm2, 44% (100 x 76 would be 72%)
+PASS  positions.csv places every part: []
+PASS  every part fits on 110 x 112 mm without touching another: 302 parts
+PASS  L47: each expansion port is within 40 mm of its module: []
+PASS  parts that must be close are close (the layout tool checks exact pad distances): []
+PASS  regulators: coil within 9 mm and bucks 15 mm apart
+PASS  D40: the shared numbers are not weakened
+PASS  L47: GH latch clearance is 4 mm and only expansion reach is 40 mm
+PASS  D40: every plug, fuse and module is in one service class: []
+PASS  D40: only jumpers are exempt: 0
+PASS  D40: the screwdriver list holds screw terminals only
+PASS  D40: every part shape has a height: []
+PASS  D40/L47: upright hand space, 4 mm on GH latch side and 10 mm on both sides otherwise: 18 plugs
+PASS  D40: upright plugs are at least 3 mm apart: []
+PASS  D40: XT60 plugs have 8 mm or more between bodies: 8.2 mm
+PASS  D40: USB-C plugs are at least 18 mm center to center: 18.0
+PASS  D40: 10 mm past both ends of each module, at module height: []
+PASS  D40: a screw is near every plug: 7 screws
+PASS  every mounting hole is bare
+PASS  D69: the Jetson blade sits centred in two clips 13.5 mm apart, L clip first, as on board 1: ([(19.25, 24.65, 0.0), (32.75, 24.65, 0.0)], (26.0, 24.65, 0.0))
+PASS  D40: Jetson fuse has 8 mm for a puller on two sides and 10 mm for a finger on one: {'north': 11.2, 'south': 30, 'west': 1.1, 'east': 0.9}
+PASS  D40: every plug has a readable label on the board, not under any part: []
+PASS  L51: retired CAN join labels removed from the placement block
+PASS  L50: solder-wire taps are within 4 mm of a board edge
+PASS  L57: supervisor tap centers are within 8 mm of J_EXP_SUP
+
+548 of 548 checks pass; 4 open owner choice(s)

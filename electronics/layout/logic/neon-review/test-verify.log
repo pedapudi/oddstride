@@ -1,0 +1,36 @@
+caught  A1: recovery at occupied address: supply XIAO_SUP_3V3_LOCAL feeds exactly its pins, logic ground joins exactly its pins, H8: addresses on both p
+caught  A2: expansion UART crossed: net UART1_FTDI_RX joins exactly its pins, net UART1_FTDI_TX joins exactly its pins, A2: expansion pin access o
+caught  L48: pin 7 joined to 5 V: supply +5V_SYS feeds exactly its pins, L48/L57: four limb A pin-7 terminals are open and no expansion port has
+caught  L57: supervisor expansion pins 6 and 7 crossed: net SUP_D3_GPIO joins exactly its pins, net SUP_D6_GPIO joins exactly its pins, L57: supervisor GH8 pin map an
+caught  L57: D7 tap left open: no net has fewer than two real parts, net SUP_D7_GPIO joins exactly its pins, Bare taps: TP_SUP_D7 is a bare 2
+caught  L58: Orin blade changed: every resistor, capacitor, inductor and fuse value agrees with the maker's part number, F_ORIN is ATO-58V-10A,
+caught  L59: CAN1 PHY disconnected from its direct bus: no net has fewer than two real parts, net CAN1_H_OUT joins exactly its pins, no net is left out of the wiring 
+MISSED  L60: upstream eFuse leaves the Rd detector: net USB_UP_ATTACH_N joins exactly its pins, logic ground joins exactly its pins, L60/D82: Rp source enables th
+caught  A4: external RGB disconnected: no net has fewer than two real parts, net SUP_WS2812_EXT_CHAIN joins exactly its pins, light data: one 3.3 V t
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ~~~~^^^^^^^^^^^^^^^
+  File "/home/sunil/git/oddstride/electronics/logic/test_verify.py", line 241, in by_index
+    def by_index(i): return run(ALL[i])
+                            ~~~^^^^^^^^
+  File "/home/sunil/git/oddstride/electronics/logic/test_verify.py", line 225, in run
+    else: edit(d, f, fn)
+          ~~~~^^^^^^^^^^
+  File "/home/sunil/git/oddstride/electronics/logic/test_verify.py", line 13, in edit
+    r = rd(d, f); n = fn(r); assert n, 'the break changed nothing'
+                                    ^
+AssertionError: the break changed nothing
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/sunil/git/oddstride/electronics/logic/test_verify.py", line 248, in <module>
+    for n, f, good in pool.imap(by_index, range(len(NAMED))): bad += not good; print(('caught  ' if good else 'MISSED  ')+n+': '+(', '.join(f)[:110] or 'nothing failed'))
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/multiprocessing/pool.py", line 873, in next
+    raise value
+AssertionError: the break changed nothing

@@ -1,0 +1,298 @@
+ok   each pad listed exactly once 265 parts, 842 pads []
+ok   no netlist row for an unknown part 
+ok   no duplicate refs 
+ok   no single-pin nets []
+ok   each assembly part has an LCSC code 
+ok   no orphan LCSC class 
+ok   D81: one board ground 
+ok   D81: obsolete supply, return switch and isolators retired 
+-- USB-C and the 12 V budget
+ok   the 24 V supply and its net are gone 
+ok   USB-C port 1: power-share input is driven by the other port attach output, with one pull-up to this chip VCC 
+ok   USB-C port 1: power return and shell use the board ground 
+ok   F05: USB-C port 1: the shunt is on the positive wire and drives the chip sense pins through the amplifier; no shunt in any ground 
+ok   USB-C port 2: power-share input is driven by the other port attach output, with one pull-up to this chip VCC 
+ok   USB-C port 2: power return and shell use the board ground 
+ok   F05: USB-C port 2: the shunt is on the positive wire and drives the chip sense pins through the amplifier; no shunt in any ground 
+ok   USB-C chip input (V; 4.8 to 36): 13.2  [4.8 .. 36]
+ok   USB-C temperature comparators can independently pull down the fast-charge enable 
+ok   USB-C temperature comparators have a shared trip reference 
+ok   USB-C port 1: NTC to ground and positive feedback on its own channel 
+ok   USB-C port 1: nominal thermistor trip (C): 95.05  [94 .. 96]
+ok   USB-C port 1: nominal thermistor hysteresis (C): 3.703  [3 .. 5]
+ok   USB-C port 2: NTC to ground and positive feedback on its own channel 
+ok   USB-C port 2: nominal thermistor trip (C): 95.05  [94 .. 96]
+ok   USB-C port 2: nominal thermistor hysteresis (C): 3.703  [3 .. 5]
+OPEN measure each USB-C thermistor response against converter junction temperature on the installed plate
+ok   logic board amps found in its own file 
+   logic board maximum: 12.63 A
+ok   D81: 100 V synchronous controller and MOSFETs 
+ok   Each Kelvin pickup terminates on its shunt and the intended sense input 
+ok   D81: high-side switch feeds the inductor and the return remains bonded 
+ok   D81: the 12 V loads are downstream of the overvoltage disconnect and its shunt 
+ok   D81: nominal 12 V raw setpoint (V): 12  [11.99 .. 12.01]
+ok   Bay switching frequency stays above the controller minimum (kHz): 102.7  [100 .. ]
+ok   Bay loss model uses the installed buck timing resistor 
+ok   Coilcraft mounting tab has no net 
+ok   Bay LM5146 external VCC lower bound (V): 9.968  [9.96 .. ]
+ok   Bay LM5146 external VCC upper bound (V): 12.2  [ .. 13.0]
+ok   Bay bias regulator preload at its minimum reference (mA): 1.165  [1.0 .. ]
+ok   External bias only from the protected rail and cannot re-energize battery feed 
+ok   Protected-side reverse switch has margin above the external rail clamp 
+ok   D84: averaged loop crossover at the high corner (kHz): 10.73  [ .. 11.001100110011]
+ok   D84: averaged loop minimum phase margin (degrees): 53.63  [50 .. ]
+ok   Bay current-limit calculation uses the specified thin-film resistor 
+ok   D81: worst-case minimum average current limit at 30 V (A): 20.12  [20.0 .. ]
+ok   D1a: inductor peak at 58.8 V with regulated pulse width (A): 44.12  [ .. 45.9]
+ok   D81: inductor peak with the steady-duty 80 V screening assumption (A): 45.64  [ .. 45.9]
+OPEN D81: verify the first clamped PWM pulse and hot saturation during an output overload coincident with the motor-core cut-off surge
+ok   D81: minimum OV threshold above modeled regulation and ripple (V): 12.49  [12.35 .. ]
+ok   D84: buck feedback and raw rail ripple below OV trip (V): 12.29  [ .. 12.485906715150202]
+ok   D81: maximum OV threshold (V): 13.38  [ .. 13.4]
+ok   D81: output-disconnect shunt trip lower bound (A): 39.41  [20.0 .. ]
+ok   D16: each fan has its own limit (one bad fan cannot stop the other) ['FAN1_12V', 'FAN2_12V']
+ok   D16: USB-C and fans do not share a limit (['FAN1_12V', 'FAN2_12V'], ['+12V_USBC', '+12V_USBC'])
+ok   D16: fan limits are fed straight from the 12 V supply, not from the USB-C branch ['+12V_SUP', '+12V_SUP']
+ok   USB-C has its own limit, fed straight from the 12 V supply ('U_USBC_EFUSE', '+12V_SUP', 5.0198696841657595, 5.9711007795376485, 7.0)
+ok   fan and USB-C limits have separate on/off pins 
+ok   D84: fan 1 current-limit low corner (A): 2.067  [2.0 .. ]
+ok   D84: fan 1 current-limit high corner (A): 2.58  [ .. 3]
+ok   D84: fan 2 current-limit low corner (A): 2.067  [2.0 .. ]
+ok   D84: fan 2 current-limit high corner (A): 2.58  [ .. 3]
+ok   D84: guaranteed computers and fans (A): 16.63  [ .. 20.0]
+ok   D84: two fan limit high corners and computers after USB-C shed (A): 17.79  [ .. 20.0]
+ok   settings: clock-on is the first write; no register is listed twice 
+ok   settings: chip 1 moves to 0x62; power share on GPIO1, attach output on GPIO2; direct VBUS control stays off 
+   offers, one port alone: [('fixed', 5.0, 3.0, 15.0), ('fixed', 9.0, 3.0, 27.0), ('fixed', 12.0, 3.0, 36.0), ('fixed', 15.0, 3.0, 45.0), ('fixed', 20.0, 2.26, 45.2), ('pps', 16.0, 3.0, 48.0), ('pps', 21.0, 2.25, 47.2)]
+   F05: highest real current over the set current in PPS: 9.7 % (both ports in use); reading is set 1.5 % high on purpose
+ok   F05: lowest real limit on a 3 A offer (A; 10 % under is our allowance, the chip alone gives 2.85): 2.77  [2.7 .. ]
+OPEN F05: the chip sense-pin input current is not in its data sheet; 9.5 ohm of source resistance on both pins is meant to cancel it. Also the 3 A offer may stop at about 2.75 A with the lowest tolerances. Bench test both
+ok   F05: 12 V plug ground: the ratings row carries the stray charging current too (A): 14.55  [14.26 .. ]
+ok   F05: ... times the plug rating (x): 2.102  [2 .. ]
+OPEN F05: 12 V plug ground is below the 2x rule with a broken charging-cable ground: 1.85x for one, 1.54x for two (30 A plug)
+OPEN F05: a device that charges here and draws 3 A from a logic-board camera port can put 6.25 A through one USB-C plug ground (5 A) if either cable has an open ground. One broken cable is enough
+   F05: with a ground shunt, the logic return drop (12.6 A x 7.5 mohm = 95 mV) would push 0.9 to 1.6 A through it (cable loop 60 to 110 mohm, estimate)
+OPEN XT60PW-F sheet has no board drawing; its tab slots are copied from XT60PW-M (C98732 p2). Fit a first part before ordering
+OPEN F05: a shorted shunt reads zero. Then only the branch limit (5.97 A) and the chip peak limits hold. A ground short or a second ground cable no longer affects the reading
+   branch always delivers 52.7 W
+ok   J7: one port alone (W): the promised 45: 45.2  [45 .. ]
+ok   J7: both ports, each (W): the promised 23.5, now 24: 24  [23.5 .. ]
+ok   one port alone, largest fixed offer plus the other port just plugged in (W): 52.7  [ .. 52.71527169780067]
+ok   one port alone, largest PPS offer at its limit error (W): 52.66  [ .. 52.71527169780067]
+ok   P13: 48 W PPS plus a device just plugged into the other port (W), typical parts, 90 % efficient: 55.5  [ .. 59.27351852144352]
+OPEN P13: the same at the LOWEST branch limit: 60.2 W against 52.7 W. Until the first port steps down, the limiter may restart both ports (no damage). The required 16 V 3 A range is 48 W, so this cannot be avoided without a bigger 12 V share
+ok   both ports: two shared offers, with PPS limit error (W): 52.66  [ .. 52.71527169780067]
+ok   every reduced-power mode is no larger than the shared offer 
+ok   P05: no fixed voltage offers more power than a higher one [(5.0, 15.0), (9.0, 27.0), (12.0, 36.0), (15.0, 45.0), (20.0, 45.2)]
+ok   P05: 5, 9, 12 and 15 V each offer the full 3 A, and 20 V at least 2.24 A, as before 
+ok   P05: every port power is a whole number of watts: alone (20 V offer rounded down) 45, shared as set 
+ok   P13: the 45 W list has the required 3.3 to 16 V 3 A programmable range 
+ok   P13: the 21 V programmable range offers 45 W / 20 V rounded down to 50 mA 
+ok   P03: the USB-C connector rating is above the highest port voltage, 21 V + 5 % 
+OPEN P03: GCT rates the USB4105 at 48 V DC in its specification (A3, 27/02/23); its 2019 drawing on the seller page says 20 V. Ask GCT which one covers the stocked lot
+OPEN P05: the chip counts fixed current in 20 mA, so 20 V is 2.26 A (45.2 W); the USB rule for exactly 45 W is 2.25 A. How the chip reports its power rating is not in its sheet. Read the whole list on the wire
+OPEN P13: with both ports in use the chip works out programmable current from the highest voltage of the range (9 V range 2.18 A); the USB rule says watts / 9 (2.65 A). The chip maker states a PD 3.1 test pass. The list follows PD 3.1 (3.3 V lowest); PD 3.2 says 5 V and adds another mode. Check on the wire
+ok   each port current is at most 3 A (no marked cable needed) 
+OPEN below v8.6: 24 W per port with both in use and 45.2 W alone; v8.6 stated 60 to 65 W per port, fed by one 116 W supply (58 W each, both in use)
+OPEN below v8.6: old fast-charge wires (QC, FCP) are open here
+ok   expander on logic ground, logic-board 3.3 V and the telemetry I2C 
+ok   heartbeat pump: one output through C_USB_HB, two diodes, 47 nF, 1M 
+ok   nothing else drives the heartbeat nets 
+ok   heartbeat every 5 ms: lowest gate voltage (V): 1.819  [1.7 .. ]
+ok   heartbeat stops: switches open after, at worst (ms): 77.18  [ .. 85]
+ok   settings lost: one interval + switches open + 5 ms, under the 100 ms attach delay (ms; datasheet p11): 87.18  [ .. 100]
+ok   F04: USB-C port 1: each CC line reaches the plug only through two transistors with joined sources, gates on USB_CCG 
+ok   USB-C port 1: I2C reaches the chip only through its own pass transistors, gated by its own supply 
+ok   USB-C port 1: old-charger wires are open, so no fast-charge request can raise the voltage 
+ok   F04: USB-C port 2: each CC line reaches the plug only through two transistors with joined sources, gates on USB_CCG 
+ok   USB-C port 2: I2C reaches the chip only through its own pass transistors, gated by its own supply 
+ok   USB-C port 2: old-charger wires are open, so no fast-charge request can raise the voltage 
+ok   chip 2 starts disabled and only the expander can enable it; chip 1 is always enabled but has no CC 
+ok   chip 2 enable held low at power-up by 10k against the chip pull-up, 9 uA (V; turns on at 1.25): 0.09  [ .. 1.2]
+OPEN firmware must confirm one telltale register per chip before each heartbeat (every 5 ms; about 0.4 ms of I2C per chip at 100 kHz), read all registers in turn, and keep OLED writes under 4 ms; a check cannot see firmware
+ok   F04: heartbeat lost opens all CC lines: ALIVE low -> CCOFF high -> CC gates shorted to ground 
+ok   F04: CC pin shorted to VBUS at over-voltage trip (V) against the transistor rating: 24.57  [ .. 36.0]
+ok   F04: gate to source at that short, gates off or on (V; limit 20): 13.2  [ .. 20]
+ok   F04: chip CC pin with the gate on, shorted to VBUS: gate - threshold (V; chip pin limit 24): 12.4  [ .. 24]
+ok   F04: VCONN room: gate over CC at 5 V, lowest 12 V (V; transistor resistance stated at 5 V): 6.76  [5 .. ]
+ok   F04: capacitance on each CC line at the plug (pF; USB-C allows 200 to 600; transistor 11 pF output and 22 pF input each, listing): 583  [200 .. 600]
+OPEN CC capacitance includes typical transistor values only and no chip pin value; CC, VCONN and the PPS current limit are bench tests
+OPEN guesses, not datasheet facts: chip 2 address change is instant; a chip with EN low stays off the I2C bus; the enable pin low keeps or clears registers; BSS138 limits when hot and cold
+OPEN D47: MPQ4242B stock is 100 (2026-12-05). See the parts availability audit for the sourcing constraints
+ok   D81: translator pinout, two supplies and common ground 
+ok   D81: SDA local bus reaches the supervisor, fan controller, expander and USB-C gates 
+ok   D81: SDA link-side bus reaches only the translator and link on pdn2 
+ok   D81: SCL local bus reaches the supervisor, fan controller, expander and USB-C gates 
+ok   D81: SCL link-side bus reaches only the translator and link on pdn2 
+ok   D81: logic SDA 30–70% rise at 100 kHz (ns): 470.7  [ .. 1000]
+ok   D81: logic SDA pull-up current at 0.4 V (mA): 1.469  [ .. 3]
+ok   D81: logic SCL 30–70% rise at 100 kHz (ns): 470.7  [ .. 1000]
+ok   D81: logic SCL pull-up current at 0.4 V (mA): 1.469  [ .. 3]
+ok   D81: pdn SDA 30–70% rise at 100 kHz (ns): 905  [ .. 1000]
+ok   D81: pdn SDA pull-up current at 0.4 V (mA): 1.064  [ .. 3]
+ok   D81: pdn SCL 30–70% rise at 100 kHz (ns): 905  [ .. 1000]
+ok   D81: pdn SCL pull-up current at 0.4 V (mA): 1.064  [ .. 3]
+OPEN D81: scope both I2C segments at 100 kHz and confirm motor-side low during ACK contention
+ok   G14: A alone at its largest, B set to 1.5 A by software (W) fits what the branch always delivers: 52.7  [ .. 52.71527169780067]
+ok   G14: A at 37 W, B plain Type-C 3 A (W) fits what the branch always delivers: 52  [ .. 52.71527169780067]
+ok   G14: both shared, PPS error (W) fits what the branch always delivers: 52.66  [ .. 52.71527169780067]
+ok   G14: A shared, B 3 A plain Type-C (W) fits what the branch always delivers: 41.33  [ .. 52.71527169780067]
+ok   G14: both plain Type-C 3 A (W) fits what the branch always delivers: 30  [ .. 52.71527169780067]
+ok   X-1: a plain Type-C device gets 5 V 3 A at startup (register 0x16) 
+OPEN X-1: software must write 1.5 A to an empty port when the other holds more than 37 W; a late write lets the draw reach 60 W against 52.7 W and the branch limiter restarts both ports (no damage). Whether the chip re-advertises Rp on a live port is a bench test
+OPEN second port plugged in: until the first steps down, offers can reach 69.2 W against 52.7 W; the fuse limits and both ports may restart; not simulated
+ok   USB-C limit, highest (A); part rating: 5.971  [ .. 7.0]
+ok   U_FAN_EFUSE_1 has an on/off divider 
+ok   U_FAN_EFUSE_1 on/off pin at 12 V (V; 1.2 turns on, 6.5 max): 2.164  [1.3 .. 6]
+ok   U_FAN_EFUSE_1 turns off below (V): 6.363  [ .. 9]
+ok   U_FAN_EFUSE_2 has an on/off divider 
+ok   U_FAN_EFUSE_2 on/off pin at 12 V (V; 1.2 turns on, 6.5 max): 2.164  [1.3 .. 6]
+ok   U_FAN_EFUSE_2 turns off below (V): 6.363  [ .. 9]
+ok   U_USBC_EFUSE has an on/off divider 
+ok   U_USBC_EFUSE on/off pin at 12 V (V; 1.2 turns on, 6.5 max): 2.164  [1.3 .. 6]
+ok   U_USBC_EFUSE turns off below (V): 6.363  [ .. 9]
+ok   F5: computer budget rows match the read-only logic board table 
+OPEN D84: logic-board coordinator to copy the revised fans, total and USB-C budget rows
+ok   D84: table guaranteed load matches computers and fans (A): 0  [ .. 0.005]
+ok   D84: table USB-C headroom matches guaranteed load (A): 0  [ .. 0.005]
+ok   D84: table supply rating (A): 20  [20.0 .. 20.0]
+ok   supply output capacitance, -20 % (uF; needs 470): 528  [470 .. ]
+OPEN D81: confirm that the branch limiters coordinate with the buck hiccup protection during overload
+OPEN electronic-fuse heat, USB-C chip heat at 45 W (about 3 to 4 W, a guess) and power-share timing are not simulated; bench test
+OPEN right-angle plug pads: XT60PW-F has no maker board layout; XT30 CAN hole order (H or L) is not verified; check the first parts
+ok   D47: fan chip is MAX31790: address 0x2E (ADD1 at VCC, ADD0 at SDA), full speed at start, 25 kHz, 30 s watchdog, full-speed pin off, supply, ground and crystal pins 
+ok   D47: each fan has its own PWM and speed input, and full speed when the chip is off or its pin is high (two transistors, so the sense is not inverted) 
+ok   D47: fan 1: first transistor can sink the second transistor base drive (mA): 4.95  [0.7736943907156673 .. ]
+ok   D47: fan 1: second transistor can sink the fan PWM pull-up (mA): 8.008  [5 .. ]
+ok   D47: fan 1: chip pin sinks its pull-up (mA; 3 at 0.4 V, and 0.4 V is under a transistor turn-on): 0.3636  [ .. 3]
+ok   Round 13: fan 1: highest voltage the transistor can pass to the speed pin (V over the chip supply; 0.3 allowed): gate minus lowest threshold, 5.5 V speed signal: -0.65  [ .. 0.3]
+ok   Round 13: fan 1: ... supply off, 5 uA leak (guess, hot) into the pull-up (V; 0.3 allowed): 0.0505  [ .. 0.3]
+ok   Round 13: fan 1: speed signal low at the chip (V; fan 0.4 V plus 0.36 mA in the transistor, 10 ohm guess), read low under 0.9 V: 0.4036  [ .. 0.9]
+ok   Round 13: fan 1: the transistor is on (V gate drive over its highest threshold; lowest supply 3.0 V): 0.9  [0.5 .. ]
+ok   D47: fan 2: first transistor can sink the second transistor base drive (mA): 4.95  [0.7736943907156673 .. ]
+ok   D47: fan 2: second transistor can sink the fan PWM pull-up (mA): 8.008  [5 .. ]
+ok   D47: fan 2: chip pin sinks its pull-up (mA; 3 at 0.4 V, and 0.4 V is under a transistor turn-on): 0.3636  [ .. 3]
+ok   Round 13: fan 2: highest voltage the transistor can pass to the speed pin (V over the chip supply; 0.3 allowed): gate minus lowest threshold, 5.5 V speed signal: -0.65  [ .. 0.3]
+ok   Round 13: fan 2: ... supply off, 5 uA leak (guess, hot) into the pull-up (V; 0.3 allowed): 0.0505  [ .. 0.3]
+ok   Round 13: fan 2: speed signal low at the chip (V; fan 0.4 V plus 0.36 mA in the transistor, 10 ohm guess), read low under 0.9 V: 0.4036  [ .. 0.9]
+ok   Round 13: fan 2: the transistor is on (V gate drive over its highest threshold; lowest supply 3.0 V): 0.9  [0.5 .. ]
+ok   Round 12 review: fan chip middle pad is inside the maker outline for T2844-1 (2.5 to 2.7 mm) [2.6]
+OPEN D47: the MAX31790 pad drawing (21-0139) was not opened (outline numbers come from a maker sheet that copies the T2844-1 table); check the pads against the first part. Transistor switching at 25 kHz moves the fan setting a few percent (guess)
+ok   link pins as agreed 
+ok   the arm loop is only joined at the link plug (one wire on this board) 
+ok   D81: AUX_EN controls both high-side stages 
+ok   D81: minimum LM5146 enable with 8 V and 114 kΩ motor-core source (V): 2.304  [1.236 .. ]
+ok   D85: the spare comparator senses the battery and inhibits the buck 
+ok   D85: buck disabled with AUX_EN floating even at 80 V (V): 1.122  [ .. 1.164]
+ok   D85: maximum battery UVLO re-enable (V): 27.31  [ .. 30]
+ok   D85: battery UVLO opens before output dropout at 12 V (V): 23.49  [15 .. ]
+ok   D85: guaranteed battery UVLO hysteresis (V): 0.4236  [0.4 .. ]
+   battery UVLO nominal on, off, hysteresis: (25.96, 24.97, 0.99)
+ok   D85: raw UVLO recovery threshold below the settled buck output (V): 11.76  [ .. 11.816426773027546]
+ok   D85: raw UVLO falling threshold below minimum regulated voltage and ripple (V): 11.06  [ .. 11.70751555624307]
+ok   D85: minimum raw UVLO hysteresis (V): 0.4062  [0.39 .. ]
+ok   D85: raw buck charging current (A): 3.733  [ .. 20.0]
+   buck SS nominal 8.0 ms, range 4.95–12.25 ms
+ok   D85: group-enable delay starts the logic and fans after the pass gate ramps (ms): 148.3  [87.648395 .. ]
+ok   D85: passive startup delay and eFuse slew capacitors are wired 
+ok   D85: charging current (A) for output switch, 840.5 µF at 2.553 V/ms: 2.146  [ .. 20.0]
+   output switch: nominal 0.745 V/ms
+ok   D85: charging current (A) for fan 1, 111.0 µF at 0.499 V/ms: 0.05543  [ .. 0.0666057732533818]
+   fan 1: nominal 0.200 V/ms
+ok   D85: charging current (A) for fan 2, 111.0 µF at 0.499 V/ms: 0.05543  [ .. 0.0666057732533818]
+   fan 2: nominal 0.200 V/ms
+ok   D85: charging current (A) for logic, 99.4 µF at 0.827 V/ms: 0.08228  [ .. 1.1428239000000016]
+   logic: nominal 0.460 V/ms
+ok   D85: charging current (A) for USB-C, 44.2 µF at 0.745 V/ms: 0.03295  [ .. 5.0198696841657595]
+   USB-C: nominal 0.330 V/ms
+ok   D85: charging current (A) for Orin, 1001.1 µF at 2.258 V/ms: 2.26  [ .. 5.7310306300892035]
+   Orin: nominal 1.000 V/ms
+ok   D85: overlapping main-rail and USB-C capacitor charging (A): 2.179  [ .. 20.0]
+ok   D85: fans and logic after the main ramp, including their capacitor currents (A): 16.86  [ .. 20.0]
+   gate fast-off charge estimate 10.46 µs at the specified gate-charge test point
+ok   D85: expander P2 can disable USB-C without dropping the buck or fans 
+OPEN D85: scope the loaded ramps, pass MOSFET turn-off and branch release. Measure the connected fan and Orin capacitance and confirm the gate capacitor bias allowance
+OPEN D85: confirm early heartbeat stop and the upstream hold of AUX_EN, VBAT_AUX and +5V_LINK through supervisor release or the motor-core timeout
+OPEN D81: short the high-side switch on a current-limited fixture to measure peak protected voltage and disconnect timing
+ok   X-1: 12 V light on the supply output 
+ok   X-1: 12 V light current (mA; part 20): 2.128  [1 .. 10]
+-- G18: limiter between the 12 V supply and the logic outlet
+ok   G18: supply output and the plug are different nets joined only by the limiter 
+ok   G18: limit resistors, retry, slew, supervisor-free enable 
+   limit 13.77 .. 17.49 A, nominal 15.93
+ok   G18: lowest limit vs the shared table, logic + Jetson (A): 13.77  [12.629999999999999 .. ]
+ok   G18: highest limit vs the limiter rating (A; 24 A fault-current): 17.49  [ .. 24]
+ok   F06: declared current of +12V_SUP against its load (A): 20  [19.98 .. ]
+ok   F06: declared current of GND against its load (A): 20  [19.98 .. ]
+ok   F06: declared current of +12V_LOGIC against its load (A): 17.5  [17.4679241238 .. ]
+ok   F06: declared current of +12V_USBC against its load (A): 6  [5.965129678758111 .. ]
+ok   F06: declared current of FAN1_12V against its load (A): 2.6  [2.577724148527529 .. ]
+ok   F06: declared current of FAN2_12V against its load (A): 2.6  [2.577724148527529 .. ]
+ok   F06: declared current of PDN_PD1_VBUS against its load (A): 4  [3.3440496029999998 .. ]
+ok   F06: declared current of PDN_PD1_VOUT against its load (A): 4  [3.3440496029999998 .. ]
+ok   F06: declared current of PDN_PD1_SW1 against its load (A): 6  [5.965129678758111 .. ]
+ok   F06: declared current of PDN_PD1_SW2 against its load (A): 6  [5.965129678758111 .. ]
+-- D84: total output-current shedding and hardware temperature cutoffs
+ok   D84: current monitor senses across the shunt before all branch splits 
+ok   D84: both cut signals reach the USB-C branch enable through Schottky diodes 
+ok   D84: the thermostat stays powered when the buck is off and drops both enable pins 
+ok   D84: total current trip low corner including protected gate bias (A): 16.67  [16.663 .. ]
+ok   D84: total current trip high corner (A): 18.17  [ .. 20.0]
+ok   D84: hysteresis exceeds the USB-C branch limit (A): 6.163  [5.9711007795376485 .. ]
+ok   Bay USB-C returns at full normal battery voltage (V): 42.22  [42.0 .. ]
+ok   Bay USB-C is shed before the braking envelope (V): 46.63  [ .. 58.8]
+ok   Bay minimum brake-shed hysteresis (V): 0.4492  [0.0 .. ]
+ok   Bay LM2903B low at hot corner against USB-C eFuse UVLO (V): 0.55  [ .. 1.076]
+ok   Bay LM2903B brake reference stays within common-mode range (V): 1.306  [0.0 .. 2.1500000000000004]
+ok   Bay comparator maximum battery-sense voltage at 80 V (V): 2.297  [ .. 4.15]
+ok   Brake voltage comparator pulls down only the USB-C enable 
+ok   LTC4368 FAULT goes to telemetry expander P3 with its own pull-up 
+ok   Maximum fault sink current (mA, LTC4368 low-level test limit): 0.35  [ .. 0.5]
+OPEN Bay: measure the brake comparator and eFuse release and cutoff delays while switching at rated load
+ok   D84: lowest whole-output trip above highest USB-C thermal trip (°C): 4.169  [0 .. ]
+ok   D84: USB-C minimum thermal hysteresis (°C): 7.16  [0 .. ]
+ok   D84: whole-output minimum thermal hysteresis (°C): 6.587  [0 .. ]
+ok   Logic limiter carries logic plus Jetson if its fast limit fails (A): 13.77  [13.65 .. ]
+OPEN D84: measure current cutoff timing at a full load step and substrate-to-thermistor tracking on the clamped board
+ok   D81: raw capacitors return to the common plane 
+ok   Input ceramics bypass the battery bus to common ground 
+ok   The polymer returns through two series damping resistors 
+ok   Damping capacitance at minimum tolerance divided by maximum ceramic capacitance: 4.216  [4.0 .. ]
+ok   Maximum steady capacitor charging current at the specified motor-core slew (A): 0.6115  [ .. 0.62]
+ok   Reservoir switching ripple with specified source inductance (A): 3.159  [ .. 3.5]
+OPEN Confirm the assembled motor-core feed guarantees 0.50–2.30 µH and that AUX_EN stays low during the source ramp
+OPEN D81: confirm buck loop response, inrush, switch-node ringing and temperature with hardware
+-- board 2 against the logic board
+ok   telemetry pinout matches the logic board, with pin 1 open on this board 
+ok   12 V plug pin 1 is +12 V on both 
+OPEN link plug: 5 A per contact (about 11 A over 5) is a guess; the maker gives 9 A for one contact. Measure temperature
+-- ratings file
+ok   every switch, fuse and main connector has a row []
+ok   no row fails its absolute limit []
+-- M4: hand space around plugs and fuses (D40). service.csv holds the rules; footprint outlines force the pitches; positions.csv is checked when a layout exists
+ok   M4: every plug, switch, terminal and fuse a person touches has a service rule set()
+ok   M4: J_UMBILICAL_PDN_XT60: rule not below the shared table 
+ok   M4: J_UMBILICAL_PDN_XT60: outline keeps the 23.5 mm pitch (23.59) 
+ok   M4: J_PDN_USBC_PD_1: rule not below the shared table 
+ok   M4: J_PDN_USBC_PD_1: outline keeps the 18 mm pitch (18.09) 
+ok   M4: J_PDN_NOCTUA_FAN_1: rule not below the shared table 
+ok   M4: J_PDN_USBC_PD_2: rule not below the shared table 
+ok   M4: J_PDN_USBC_PD_2: outline keeps the 18 mm pitch (18.09) 
+ok   M4: J_PDN_NOCTUA_FAN_2: rule not below the shared table 
+ok   M4: J_PDN_TELEM_QWIIC: rule not below the shared table 
+ok   M4: J_LINK: rule not below the shared table 
+ok   M4: enough mounting holes for the plugs (10) 
+ok   F10: every part over 5 mm is treated as an obstacle, with the converter 
+ok   pin check: XT60PW-F tabs sit in 0.8 x 1.9 mm slots, 13.5 mm apart, 6 mm ahead of the pins (Amass XT60PW-M drawing, C98732 p2) 
+ok   LAY-2: no net class asks for more spacing than its parts have [] 
+ok   LAY-2: no power net class asks for a track wider than its narrowest pad [] 
+ok   LAY-2: OUT12 copper width in its note against its current (mm): 5.1  [5.010656930640922 .. ]
+ok   LAY-2: USB12 copper width in its note against its current (mm): 1.2  [1.0674910459580065 .. ]
+ok   LAY-2: PDOUT copper width in its note against its current (mm): 0.7  [0.5673736620466608 .. ]
+ok   LAY-3: every part hole has a copper ring of 0.254 mm or more [] 
+ok   F06: ... the 12 V supply output (A): 20  [20.0 .. 30]
+ok   M4: the placement checker finds PDN_USBC_PD_1 plugs 17.9 mm apart and accepts 18 
+ok   M4: the placement checker finds a screw too far from J_PDN_USBC_PD_1 
+ok   M4: every placed plug and fuse has its hand space 
+OPEN M4: 5 mm low limit, finger room, plug body width 15.5 mm (the socket drawing; the mated plug is not measured), cable bend room, screw distances and pull forces are assumptions; tall-part list is by footprint name, heights not all read
+RESULT checks pass ; 34 OPEN items not proven
